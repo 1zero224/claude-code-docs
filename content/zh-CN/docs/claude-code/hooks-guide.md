@@ -903,7 +903,9 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 使用 `type: "http"` hooks 将事件数据 POST 到 HTTP 端点，而不是运行 shell 命令。端点接收命令 hook 在 stdin 上接收的相同 JSON，并使用相同的 JSON 格式通过 HTTP 响应体返回结果。
 
-当您希望由 web 服务器、云函数或外部服务（例如团队的共享审计服务）处理 hook 逻辑时，HTTP hooks 非常有用。以下配置会将每个成功的工具调用 POST 到本地日志服务：
+当您希望由 web 服务器、云函数或外部服务（例如团队的共享审计服务）处理 hook 逻辑时，HTTP hooks 非常有用。
+
+以下配置会将 [`PostToolUse`](https://code.claude.com/docs/zh-CN/hooks#posttooluse) 事件发送到审计服务，并使用 `MY_TOKEN` 环境变量中的令牌进行身份验证：
 
 ```json theme={null}
 {
@@ -913,7 +915,7 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
         "hooks": [
           {
             "type": "http",
-            "url": "http://localhost:8080/hooks/tool-use",
+            "url": "https://hooks.example.com/tool-use",
             "headers": {
               "Authorization": "Bearer $MY_TOKEN"
             },

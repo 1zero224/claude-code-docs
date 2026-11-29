@@ -595,7 +595,7 @@ config/dev-credentials.json
 
 您很少需要自己清理这些：
 
-* 当您退出一个未命名的 worktree 会话时，如果其中没有任何内容，Claude Code 会[删除它使用 git 创建的 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#clean-up-worktrees)。对于已命名的会话或有更改的会话，它会询问如何处理。
+* 当您退出一个未命名的 worktree 会话时，如果 `git status` 是干净的且没有新的提交，Claude Code [可以删除它使用 git 创建的 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#clean-up-worktrees)。否则，或者如果您已使用 [`-n` 或 `/rename`](https://code.claude.com/docs/zh-CN/sessions#name-your-sessions) 为会话命名，Claude Code 会先询问。
 * 被遗留下来的子代理和后台会话 worktree，一旦超过 `cleanupPeriodDays` 且不包含任何工作，就[可以被自动删除](https://code.claude.com/docs/zh-CN/worktrees.md#clean-up-subagent-and-background-session-worktrees)。
 
 > [!NOTE]

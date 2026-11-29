@@ -286,11 +286,23 @@ on('prompt.submit', async ($, e, next) => {
 
 当您发送诸如 `open a PR for this change` 之类的提示词时，您的消息在会话记录中看起来不变，而 Claude 还会在其后读取诸如 `Current branch: feature/auth` 的一行。未提及 Pull Request 的提示词会原样通过，且不会运行 `git`。
 
-要阻止提示词，请在不调用 `next` 的情况下返回 `{ drop: 'the reason' }`。文本会返回到用户的提示词输入框中，用户会看到 `Prompt dropped by a hook:` 后跟您的原因，因此请以用户为对象撰写原因。不要依赖 `drop` 来阻止每个提示词。例如，在以下情况下，提示词仍会被发送：
+#### 阻止提示词
 
-* **您的 hook 在其 `next(e)` 调用已放行提示词之后返回 `drop`**：轮次仍会运行，并且该 hook 会[失败](#handle-a-hook-that-fails)，错误消息中包含 `a drop after its next() was answered`
-* **您的 hook 抛出异常或超时**：Claude Code 会跳过它并发送提示词。请[添加 `.catch` 处理程序](#handle-a-hook-that-fails)，以免失败时发送了本应被该 hook 阻止的提示词。
-* **提示词是[带有 `context: fork` 的 skill](https://code.claude.com/docs/zh-CN/skills#run-skills-in-a-subagent) 的 `/command`**：您的 hook 不会运行。要阻止该命令，请在不调用 `next` 的情况下从 [`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command) hook 返回 `{ text: 'the reason' }`。
+要阻止提示词，请在 `prompt.submit` hook 中不调用 `next`，直接返回 `{ drop: 'the reason' }`。文本会返回到用户的提示词输入框中，用户会看到 `Prompt dropped by a hook:` 后跟您的原因。
+
+某些提示词仍会被发送，例如：
+
+* **延迟丢弃**：如果您在 `next(e)` 已放行提示词之后返回 `drop`，该 hook 会[失败](#handle-a-hook-that-fails)，错误消息中包含 `a drop after its next() was answered`。请在调用 `next` 之前决定是否丢弃。
+* **hook 失败**：如果您的 hook 在调用 `next` 之前抛出异常或超时，Claude Code 会跳过该 hook。若要改为阻止该提示词，请[添加 `.catch` 处理程序](#handle-a-hook-that-fails)。
+* **分叉的 skill**：对于[带有 `context: fork` 的 skill](https://code.claude.com/docs/zh-CN/skills#run-skills-in-a-subagent) 的 `/command`，您的 hook 不会运行。要阻止该命令，请在不调用 `next` 的情况下从 [`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command) hook 返回 `{ text: 'the reason' }`。
+
+#### 更改命令参数
+
+要更改 `/command` 的参数，请从 [`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command) hook 返回 `next({ ...e, args: newArgs })`。
+
+然后，在任何改写 `text` 的 `prompt.submit` hook 中，当设置了 `e.command` 时，对命令跳过改写。`e.command` 需要 Claude Code v2.1.299 或更高版本。
+
+#### 更改系统提示词、上下文或 skill 文本
 
 [其他事件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#prompts-and-what-claude-reads)涵盖了 Claude 读取的其余内容：`prompt.section` 用于系统提示词的每个部分，`prompt.context` 用于随第一条消息发送的上下文，`skill.prompt` 用于 skill 的文本。要在对话开始后更改某个部分，请参阅[发送更改后的系统提示词部分或工具描述](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#break-prompt-cache)。在 `skill.prompt` hook 中，您还可以读取[该 skill 来自哪个插件或文件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#skill-prompt-fields)。
 

@@ -807,7 +807,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 要追踪单个提示词触发的所有活动，请按特定的 `prompt.id` 值筛选事件。这将返回处理该提示词期间发生的 user\_prompt 事件、所有 api\_request 事件以及所有 tool\_result 事件。
 
-`event.sequence` 在每次 Claude Code 进程启动时从 0 开始，并在该进程的整个生命周期内递增。它在 `/clear` 之后继续计数，而 `/clear` 会分配新的 `session.id`。如果您[在不分叉的情况下恢复会话](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#resume-or-fork-sessions)，会话会保留其 `session.id`，但其 `event.sequence` 值取自恢复它的进程，因此在一个会话内，较晚的事件可能携带比较早事件更低的值，或与某个值重复。要对会话的事件排序，请按 `event.timestamp` 排序，并使用 `event.sequence` 对共享同一时间戳的事件排序。
+`event.sequence` 在每次 Claude Code 进程启动时从 0 开始，并在该进程的整个生命周期内递增。它在 `/clear`（会分配新的 `session.id`）之后仍会继续计数。如果您[在不分叉的情况下恢复会话](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#resume-or-fork-sessions)，该会话会保留其 `session.id`，但其 `event.sequence` 值取自恢复它的那个进程，因此在同一会话中，较晚的事件可能携带比较早事件更小的值，或者与之重复。要对会话的事件排序，请按 `event.timestamp` 排序，并使用 `event.sequence` 对时间戳相同的事件排序。
 
 为实现消息级重建，每类事件都携带一个与会话记录中某个字段相匹配的键。会话记录条目格式[属于 Claude Code 内部实现](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored)，且会在版本之间变化，因此基于这些字段进行关联的管道可能在任何版本中失效；请将这些关联视为特定于版本的，而不是稳定的约定：
 
@@ -1435,7 +1435,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 #### Hook 插件指标事件
 
-在官方市场插件的 hook 发出每次调用的指标时记录。只有从 Anthropic 官方市场安装的插件才能发出这些指标。第三方市场插件和用户配置的 hook 不会向此事件发出数据。使用此事件可以在您自己的可观测性技术栈中监控插件行为，例如发现率、成本和持续时间。
+在官方市场插件的 hook 发出每次调用的指标时记录。只有从 Anthropic 官方市场安装的插件才能发出这些指标。可使用此事件在您自己的可观测性技术栈中监控插件行为，例如发现率、成本和持续时间。
 
 **事件名称**：`claude_code.hook_plugin_metrics`
 

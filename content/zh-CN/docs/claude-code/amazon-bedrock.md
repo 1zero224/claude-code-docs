@@ -133,7 +133,7 @@ Amazon Bedrock API 密钥是一种持有者令牌，可代替 AWS 凭据对您�
 export AWS_BEARER_TOKEN_BEDROCK=your-bedrock-api-key
 ```
 
-设置 `AWS_BEARER_TOKEN_BEDROCK` 后，Claude Code 会使用该密钥进行身份验证，并且不会解析凭据链，即使存在其他 AWS 凭据也是如此。[了解更多关于 Amazon Bedrock API 密钥](https://aws.amazon.com/blogs/machine-learning/accelerate-ai-development-with-amazon-bedrock-api-keys/)。
+设置 `AWS_BEARER_TOKEN_BEDROCK` 后，Claude Code 会使用该密钥进行身份验证。[了解更多关于 Amazon Bedrock API 密钥](https://aws.amazon.com/blogs/machine-learning/accelerate-ai-development-with-amazon-bedrock-api-keys/)。
 
 #### 凭证缓存和解析超时
 
@@ -234,7 +234,9 @@ export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 
 将这些环境变量设置为特定的 Amazon Bedrock 模型 ID。
 
-没有 `ANTHROPIC_DEFAULT_OPUS_MODEL` 时，Amazon Bedrock 上的 `opus` 别名解析为 Opus 5.5，没有 `ANTHROPIC_DEFAULT_SONNET_MODEL` 时，`sonnet` 别名解析为 Sonnet 4.5。此示例将每个别名固定到特定版本：
+没有 `ANTHROPIC_DEFAULT_OPUS_MODEL` 时，Amazon Bedrock 上的 `opus` 别名解析为 Opus 5.5。没有 `ANTHROPIC_DEFAULT_SONNET_MODEL` 时，`sonnet` 别名解析为 Sonnet 4.5，在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中则解析为 Sonnet 5。
+
+此示例将每个别名固定到特定版本：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='us.anthropic.claude-opus-4-8'
@@ -258,18 +260,18 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='us.anthropic.claude-haiku-4-5-20251001-v1:
 | 模型类型 | 默认模型 |
 | :- | :- |
 | 主要模型 | Opus 5.5，例如 `us-*` 区域中的 `us.anthropic.claude-opus-5-5` |
-| 小型/快速模型 | Sonnet 4.5，例如 `us-*` 区域中的 `us.anthropic.claude-sonnet-4-5-20250929-v1:0` |
+| 小型/快速模型 | Invoke API 上为 Sonnet 4.5，例如 `us-*` 区域中的 `us.anthropic.claude-sonnet-4-5-20250929-v1:0` |
 
 在 v2.1.280 之前，Amazon Bedrock 上的主要模型默认为 Opus 5，`opus` 别名从 v2.1.219 起解析为 Opus 5。
 
-后台任务（如会话标题生成）使用小型/快速模型，通常是 Haiku 级别的模型。在 Amazon Bedrock 上，Claude Code 为后台任务使用默认 Sonnet 模型，因为 Haiku 可能不会在每个账户或区域中启用。两个选择改变哪个模型执行它们：
+后台任务（如会话标题生成）使用小型/快速模型，通常是 Haiku 级别的模型。在 Invoke API 上，Claude Code 为后台任务使用默认 Sonnet 模型，因为 Haiku 可能不会在每个账户或区域中启用。在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中，后台任务使用主要模型。两个选择改变哪个模型执行它们：
 
 * 当您使用 `--model`、`ANTHROPIC_MODEL` 或 `model` 设置选择主要模型时，后台任务使用该模型。当 Claude Code 在您使用 [`ANTHROPIC_DEFAULT_MODEL`](https://code.claude.com/docs/zh-CN/model-config#set-a-default-model-for-new-sessions) 设置的模型上启动会话时，后台任务也使用该模型。设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 而不设置 `ANTHROPIC_DEFAULT_SONNET_MODEL` 也算作选择，因为内置 Sonnet 模型可能在引导自己的 Opus 的账户中不启用。
 * 要为后台任务使用 Haiku，请将 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 设置为在您的账户中可用的模型 ID。
 
 > [!WARNING]
 >
-> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主要模型，将按 Opus 费率计费。要将 Sonnet 4.5 用作主要模型，请将 `ANTHROPIC_MODEL` 设置为其完整模型 ID。使用 `ANTHROPIC_DEFAULT_SONNET_MODEL` 引导默认值且不设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 的部署保留其引导的 Sonnet 模型作为默认值。
+> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主要模型，将按 Opus 费率计费。要将 Sonnet 4.5 用作主要模型，请将 `ANTHROPIC_MODEL` 设置为其完整模型 ID。在 Invoke API 上，使用 `ANTHROPIC_DEFAULT_SONNET_MODEL` 引导默认值且不设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 的部署保留其引导的 Sonnet 模型作为默认值，除非启用了 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)。
 
 要进一步自定义模型，请使用以下方法之一：
 
@@ -343,9 +345,11 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 
 ### 当您的组织强制执行模型允许列表时
 
-如果您在托管设置中设置了 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)，启动模型检查将仅使用您的 `availableModels` 列表允许的模型。这适用于 Amazon Bedrock Invoke API，并且需要 Claude Code v2.1.287 或更高版本。未设置 `enforceAvailableModels` 的列表不会限制这些检查。
+要将启动模型检查及其[回退](#startup-model-checks)限制为您的 `availableModels` 列表允许的模型，请在托管设置中设置 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)。这适用于 Amazon Bedrock Invoke API，并且需要 Claude Code v2.1.287 或更高版本。
 
-检查会将每个条目与其将要发送的推理配置文件 ID（包括其[区域前缀](#cross-region-inference-profile-prefixes)）进行比较，因此请使用这些 ID 编写列表。此示例为模型解析为 `us.` 配置文件的部署允许 Opus 4.8 和 Sonnet 4.5：
+检查会将每个条目与其将要发送的推理配置文件 ID（包括其[区域前缀](#cross-region-inference-profile-prefixes)）进行比较，因此请使用这些 ID 编写列表。
+
+此示例为模型解析为 `us.` 配置文件的部署允许 Opus 4.8 和 Sonnet 4.5：
 
 ```json theme={null}
 {
@@ -619,7 +623,7 @@ Amazon Bedrock 以二进制事件流格式流式传输 `InvokeModelWithResponseS
 
 ### /context 中的零令牌计数
 
-`/context` 命令通过将工具架构发送到 Amazon Bedrock count-tokens API 来计算每个工具组的令牌。在 Claude Code v2.1.196 之前的版本中，Amazon Bedrock 拒绝了该请求，因为架构包含其 count-tokens API 不接受的字段，因此每个工具组显示 0 个令牌。分解中的其他行（如消息和内存文件）不受影响。
+`/context` 命令通过将工具 schema 发送到 Amazon Bedrock count-tokens API 来计算每个工具组的 token。在 Claude Code v2.1.196 之前的版本中，Amazon Bedrock 拒绝了该请求，因为 schema 包含其 count-tokens API 不接受的字段，因此每个工具组显示 0 个 token。
 
 更新到 v2.1.196 或更高版本。
 

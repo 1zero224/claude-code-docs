@@ -153,7 +153,7 @@
 }
 ```
 
-您不需要一次性填写所有内容。合理的推出方式：从默认值开始，添加您的源代码控制组织和关键内部服务，这解决了最常见的误报，例如推送到您自己的仓库。接下来添加受信域和云存储桶。当出现阻止时填写其余部分。
+合理的推出方式：从默认值开始，添加您的源代码控制组织和关键内部服务，这解决了最常见的误报，例如推送到您自己的仓库。接下来添加受信域和云存储桶。当出现阻止时填写其余部分。
 
 ## 使用 `/auto-mode-setup` 生成环境条目
 
@@ -419,6 +419,7 @@ claude auto-mode reset
 如果拒绝显示以下名称之一，则表示[服务器端分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)阻止了该调用，并给出了一个宽泛的策略作为理由：
 
 * `[Destructive or Unwanted Actions]`
+* `[Sensitive Information Leakage]`
 * `[Unauthorized Access]`
 * `[Undermining Oversight]`
 * `[Unsanctioned Communication]`

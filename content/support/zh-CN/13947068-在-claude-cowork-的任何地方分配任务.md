@@ -52,11 +52,11 @@ Claude 向您发送结果消息（电子表格、备忘录、比较表、拉取�
 
 5. 您将进入描述功能的页面。点击 “Get started”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2169954086/419674f781edb2977b93cce062b4/93b1893c-d79a-4eb6-b2f1-2fe3e043bd90?expires=1795793400&amp;signature=06b4664dcdc0e727f5a9fd604ec89e49ebf3cd3a9d65d448fbe283ba806ca2ea&amp;req=diEhH8B7mYFXX%2FMW1HO4zSZP05eMHA37B32drIe5EDmnd3mANma11geFY6dM%0A7Y9X%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2169954086/419674f781edb2977b93cce062b4/93b1893c-d79a-4eb6-b2f1-2fe3e043bd90?expires=1795963500&amp;signature=76fd31ca160c278dd4bd993f3e19e288fd32964fd6bbf97274062c6fda5f74fa&amp;req=diEhH8B7mYFXX%2FMW1HO4zSZP05eCEw36B32drIe5EDl%2B6%2FcvfHaRRy2Tf4M3%0AKCPh%0A)
 
 6. 在下一个屏幕上，您可以通过切换来授予 Claude 访问您的文件的权限并保持计算机唤醒：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2169955082/de4053ee0eab8fcb9263584bb171/d39b77da-1a69-4682-9fdb-7ed488f236b0?expires=1795793400&amp;signature=be95c03fc2624171abbe33a1963176017216ea496f3e365de5b3257d1caa1865&amp;req=diEhH8B7mIFXW%2FMW1HO4zaZWst%2BfVAIaepuGRb1rD3I%2F%2F1PhLz5JthTxQuiC%0AvqD2%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2169955082/de4053ee0eab8fcb9263584bb171/d39b77da-1a69-4682-9fdb-7ed488f236b0?expires=1795963500&amp;signature=26a44890336802a1ddb2b1f6796b10383ea4c28d17955d7ed961732518bf2091&amp;req=diEhH8B7mIFXW%2FMW1HO4zaZWst%2BRWwIbepuGRb1rD3K0GFAYiLiEYsKH12ul%0Aj%2BtL%0A)
 
 7. 点击 “Finish setup。”
 

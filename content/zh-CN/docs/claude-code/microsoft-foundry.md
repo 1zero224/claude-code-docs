@@ -124,7 +124,9 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 
 设置模型变量以匹配您在第 1 步中创建的部署名称。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Microsoft Foundry 上的 `opus` 别名会解析为 Opus 4.6。将其设置为 Opus 4.8 等更新的 Opus 模型的 ID：
+如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Microsoft Foundry 上的 `opus` 别名会解析为 Opus 5.5。在 v2.1.332 之前，它解析为 Opus 4.6。
+
+将该变量设置为您所部署的 Opus 模型的 ID，例如 Opus 4.8：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'

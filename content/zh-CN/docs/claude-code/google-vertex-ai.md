@@ -160,7 +160,9 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 将这些环境变量设置为特定的 Google Cloud 的 Agent Platform 模型 ID。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 4.5。此示例将每个别名固定到特定版本：
+如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。
+
+此示例将每个别名固定到特定版本：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
@@ -175,9 +177,11 @@ Claude Code 在未设置固定变量时使用这些默认模型：
 | 模型类型 | 默认值 |
 | :- | :- |
 | 主模型 | `claude-opus-5-5` |
-| 小型/快速模型 | `claude-sonnet-4-5@20250929` |
+| 小型/快速模型 | `claude-sonnet-5-5` |
 
 在 v2.1.280 之前，Google Cloud 的 Agent Platform 上的主模型默认为 Opus 5，`opus` 别名从 v2.1.219 起解析为 Opus 5。
+
+在 v2.1.332 之前，Google Cloud 的 Agent Platform 上的 `sonnet` 别名和小型/快速模型为 Sonnet 4.5。
 
 后台任务（如会话标题生成）使用小型/快速模型，通常是 Haiku 级别的模型。在 Google Cloud 的 Agent Platform 上，Claude Code 为后台任务使用默认的 Sonnet 模型，因为 Haiku 可能不会在每个项目或区域中启用。两个选择会改变哪个模型执行这些任务：
 
@@ -186,7 +190,7 @@ Claude Code 在未设置固定变量时使用这些默认模型：
 
 > [!WARNING]
 >
-> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主模型，将按 Opus 费率计费。要将 Sonnet 4.5 用作主模型，请将 `ANTHROPIC_MODEL` 设置为其完整模型 ID。使用 `ANTHROPIC_DEFAULT_SONNET_MODEL` 引导默认值且不设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 的部署会保持其引导的 Sonnet 模型作为默认值。
+> Opus 模型的每 token 价格高于 Sonnet 模型，因此如果您不固定主模型，将按 Opus 费率计费。要将 Sonnet 5 用作主模型，请将 `ANTHROPIC_MODEL` 设置为其完整模型 ID。使用 `ANTHROPIC_DEFAULT_SONNET_MODEL` 引导默认值且不设置 `ANTHROPIC_DEFAULT_OPUS_MODEL` 的部署会保持其引导的 Sonnet 模型作为默认值，除非启用了 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)。
 
 要进一步自定义模型：
 
@@ -224,13 +228,15 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 ### 当您的组织强制执行模型允许列表时
 
-如果您在托管设置中设置了 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)，启动模型检查将仅使用您的 `availableModels` 列表允许的模型。这需要 Claude Code v2.1.287 或更高版本。没有 `enforceAvailableModels` 的列表不会限制这些检查。
+要将启动模型检查及其[回退](#startup-model-checks)限制为您的 `availableModels` 列表允许的模型，请在托管设置中设置 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/model-config#enforce-the-allowlist-for-the-default-model)。这需要 Claude Code v2.1.287 或更高版本。
 
-这些检查会将每个条目与它们将发送到 Agent Platform 的模型 ID 进行比较，因此请使用这些 ID 编写列表。此示例允许 Opus 4.8 和 Sonnet 4.5：
+这些检查会将每个条目与它们将发送到 Agent Platform 的模型 ID 进行比较，因此请使用这些 ID 编写列表。
+
+此示例允许 Opus 4.8 和 Sonnet 4.6：
 
 ```json theme={null}
 {
-  "availableModels": ["claude-opus-4-8", "claude-sonnet-4-5@20250929"],
+  "availableModels": ["claude-opus-4-8", "claude-sonnet-4-6"],
   "enforceAvailableModels": true
 }
 ```

@@ -106,15 +106,15 @@ Starring a project allows for quick access from your projects and chats list, vi
 
 You can move a standalone chat into a project by clicking on the dropdown arrow next to the chat name, then “Add to project”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190248/0f19c8de18b494a27be252fdfaff/d4e7a5c5-25f5-4623-862b-c593d2dc0b39?expires=1795793400&amp;signature=e27f31d8062a83396083b4f348c2fcb6b115442d801f5d53f85e15db7326b6d8&amp;req=dScvEsh3nYNbUfMW1HO4zQABaGRrQ6MRBSXNVFXQ%2FVFeDd%2Bxvmz%2BbFyNu%2FXC%0AWUY44Y9a%2FPUSqzj2lmI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190248/0f19c8de18b494a27be252fdfaff/d4e7a5c5-25f5-4623-862b-c593d2dc0b39?expires=1795963500&amp;signature=d893ae6e7e7efbceaa082988cc402d971bf0a18dabf2392a75bfc62e53c032ad&amp;req=dScvEsh3nYNbUfMW1HO4zQABaGRlTKMQBSXNVFXQ%2FVEsNruWI2YUyNN1Twmj%0AxgXr70SUiumwLXrP8Bk%3D%0A)
 
 Browse or search for the correct project in the **Move chat** modal that appears, then click on it to move the chat.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1795793400&amp;signature=d1f924255c17e228edf27efd0736c8464003c4103d9d143f4951c2fa0138b477&amp;req=dScvEsh3nYhaWPMW1HO4zSMECyW3wgoFgYbpTjViBxDEOEOzru%2FhbNnrQ3Sn%0AYzA75CzlxzCz8ezHtg8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1795963500&amp;signature=552a24f48d38ef9bc72043e186278ac5269d4f42598add020533081c55bc36f9&amp;req=dScvEsh3nYhaWPMW1HO4zSMECyW5zQoEgYbpTjViBxBT18OY7I9AKkbqe4ce%0Abz8B9OUUH2x5xmX3dD0%3D%0A)
 
 You can also remove chats from projects, or move them between projects, using the same dropdown menu within the chat:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1795793400&amp;signature=3d4ae056c756a72067f2c64245082758becde4a6c3b8c12d6069c90d5aac3b6b&amp;req=dScvEsh2mIdXW%2FMW1HO4zb6DufIrB0YOS2r1%2FGRlqOS3wyFyMdTAKukbD7Hz%0AQZXb65pgg950345qH5Y%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1795963500&amp;signature=6ab2eb9b023452d84c9370a8b4d665d00287c28b629dc2b12ff6cb10512f43c9&amp;req=dScvEsh2mIdXW%2FMW1HO4zb6DufIlCEYPS2r1%2FGRlqOQpYJInz4QsS13six0D%0ArV7uTto5Mt6PGusi87E%3D%0A)
 
 ---
 

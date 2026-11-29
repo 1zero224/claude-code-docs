@@ -102,11 +102,21 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 
 **3. 确认您要使用 Code Mode**
 
-在您的第一个 Code Mode 会话之前，Claude Code 会要求您确认。选择 **Yes, turn on Code Mode**。Claude Code 会重新启动，并在会话顶部附近显示以下这行内容：
+在您的第一个 Code Mode 会话之前，Claude Code 会要求您确认。选择 **Yes, turn on Code Mode**。
+
+会话顶部附近出现以下这行内容，表示 Code Mode 已开启：
 
 ```text theme={null}
 Code Mode (experimental) is on · this session can be resumed only with Code Mode on
 ```
+
+如果您看到的是以下这行内容，则表示此会话中 Code Mode 处于关闭状态：
+
+```text theme={null}
+Code Mode (experimental) will be on after you quit and start Claude Code again the same way. This session uses the ordinary tools.
+```
+
+如需启用 Code Mode，请退出 Claude Code，并按照上一步中的方式重新启动。然后查找包含 `is on` 的那行内容。
 
 如果您看到的是其他内容或没有看到这行内容，请参阅 [Code Mode 无法启动](#code-mode-doesnt-start)。
 

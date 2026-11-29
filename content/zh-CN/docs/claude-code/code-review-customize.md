@@ -19,7 +19,7 @@
 
 ## 使用 CLAUDE.md 设置项目范围的规则
 
-Code Review 将仓库中的 `CLAUDE.md` 文件作为项目上下文读取。违反其中某条规则的更改会成为一项发现，并按照与问题相符的[严重程度级别](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)进行标记。
+请将项目范围的规则放在仓库的 `CLAUDE.md` 文件中，Code Review 会将这些文件作为项目上下文读取。当某项更改明显违反其中某条规则时，Code Review 可以按照与问题相符的[严重程度级别](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)将其标记出来。
 
 审查会读取仓库根目录下的 `CLAUDE.md`，以及每个已更改文件的各级父目录中的 `CLAUDE.md` 文件。当 Pull Request 更改了某个子目录路径下的文件时，会读取该子目录中的 `CLAUDE.md`。
 
@@ -55,9 +55,9 @@ your-repo/
 * **生成的代码**：`generated`
 * **第三方代码**：`vendor`、`third_party`、`third-party`、`thirdparty`、`node_modules`、`bower_components`、`external`、`extern`、`deps`、`godeps`、`pods`、`carthage`、`site-packages`、`contrib`
 
-请将针对这些子目录的检查项写在根目录的 `REVIEW.md` 中，或者写在某个父子目录的 `REVIEW.md` 中（前提是该父目录及其上方的任何目录都不在此列表中）。
+请将针对这些子目录的检查项写在根目录的 `REVIEW.md` 中，或者写在 Code Review 会读取的某个父子目录的 `REVIEW.md` 中。
 
-Pull Request 所更改路径上的其余子目录 `REVIEW.md` 文件共享 150,000 字节的上限，根文件不计入其中。如果[检查运行](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#check-run-output)报告其中某些文件未能容纳，请缩短这些文件以符合该上限。
+对于 Pull Request 所更改的路径，请使子目录 `REVIEW.md` 文件合计不超过 150,000 字节，根文件不计入其中。如果[检查运行](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#check-run-output)报告其中某些文件未能容纳，请缩短这些文件。
 
 ### REVIEW\.md 示例
 
@@ -93,13 +93,13 @@ Report at most five Nits per review.
 
 ### 选择在 REVIEW\.md 中写入的内容
 
-`REVIEW.md` 是格式自由的 Markdown，用于更改审查发现和报告的内容。它不会改变审查的格式。找到您遇到的问题，然后添加类似所示的指令。[示例](#example-review-md)使用了前四项。
+请使用格式自由的 Markdown 编写 `REVIEW.md`，以更改审查发现和报告的内容。它不会改变审查的格式。找到您遇到的问题，然后添加类似所示的指令。[示例](#example-review-md)使用了前四项。
 
 * **错误的内容被标记为 Important**：为您的仓库重新定义 🔴 Important 的含义。默认校准以生产代码为目标，而文档仓库、配置仓库或原型可能需要更窄的定义。说明哪些类别的发现属于 Important，哪些最多属于 Nit。您也可以提高级别，例如将任何违反 `CLAUDE.md` 的情况视为 Important。
 * **nit 过多**：限制单次审查发布的 🟡 Nit 评论数量。诸如“最多报告五个 nit”之类的上限可以让审查保持可操作性。
 * **对生成文件或 CI 已检查的内容发表评论**：列出 Claude 应跳过发现的路径和发现类别。常见的候选项包括生成的代码、锁文件和 vendored 依赖，以及 CI 已强制执行的任何内容，如 lint 或拼写检查。对于值得一定程度审查但无需全面审视的路径，可改为设置更高的门槛：“在 `scripts/` 中，仅在几乎确定且严重时才报告。”
 * **某条团队规则未被检查**：添加您希望在每个 Pull Request 上标记的规则，例如“新的 API 路由必须有集成测试”。
-* **事后证明有误的发现**：要求某类发现在发布前提供证据。例如，“关于行为的断言需要在源代码中引用 `file:line`，而不是根据命名进行推断”，这可以减少误报，否则作者需要为此额外往返一次。
+* **事后证明有误的发现**：要求某类发现在发布前提供证据。例如，写入“关于行为的断言需要在源代码中引用 `file:line`，而不是根据命名进行推断”。
 
 其中一些指令[需要根文件位于受保护的默认分支上](#which-branch-review-md-is-read-from)。
 
@@ -145,7 +145,7 @@ Code Review 仅在从受保护分支读取 `REVIEW.md` 时才会包含这些文�
 
 ### 包含 Skill 文件
 
-要让审查遵循您在 [skill](https://code.claude.com/docs/zh-CN/skills.md) 中维护的指导，请在根目录的 `REVIEW.md` 中包含该 skill 的 `SKILL.md`。Code Review 不会运行 skill。
+要让审查遵循您在 [skill](https://code.claude.com/docs/zh-CN/skills.md) 中维护的指导，请在根目录的 `REVIEW.md` 中包含该 skill 的 `SKILL.md`。
 
 在单独的一行中添加 `@` 和 `SKILL.md` 的路径，格式为 `.claude/skills/<folder>/SKILL.md`：
 
@@ -165,25 +165,25 @@ Treat any change under `migrations/` as Important.
 
 请使用不含空格的文件夹名称。路径中含有空格的行会作为纯文本保留在 `REVIEW.md` 中，且检查运行不会将其报告为被跳过的包含项。
 
-如果某个 skill 的 `@` 行违反了以下任一规则，Code Review 不会从该行包含该 skill：
+要让 Code Review 从 `@` 行包含 skill，请遵循以下规则：
 
 * **路径**：从仓库根目录以 `.claude/skills/<folder>/SKILL.md` 的形式写出路径，skill 的文件夹须直接位于 `skills/` 下。与根目录下的文件名不同，此形式的路径如果不匹配任何文件，会被跳过并计数。
-* **来源**：将 `.claude/` 下任何其他文件中的指导，或[内置、个人或插件 skill](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live) 中的指导，复制到与 `REVIEW.md` 同级的文件中。您无法直接包含这些内容。
-* **文件**：将 `SKILL.md` 作为常规文本文件提交。Code Review 不会跟随符号链接，无论该链接是文件本身还是其路径中的某个文件夹。
+* **来源**：如需使用 `.claude/` 下任何其他文件中的指导，或[内置、个人或插件 skill](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live) 中的指导，请将其复制到与 `REVIEW.md` 同级的文件中
+* **文件**：将 `SKILL.md` 作为常规文本文件提交。如果该文件或其路径中的某个文件夹是符号链接，请用副本替换该链接。
 * **大小**：使 `SKILL.md` 不超过 30,000 字节（包括 frontmatter）
-* **数量**：最多编写八个 skill 行。重复的行会再次计入这八个。
+* **数量**：最多写八行 skill。如果重复某一行，该行会再次计入这八行。
 * **`REVIEW.md` 中的块**：不要将 `@` 行放在代码围栏内。关闭其上方的每个 HTML 注释以及每个 `<pre>`、`<script>`、`<style>` 或 `<textarea>` 块。
 
 当 Code Review 因违反文件、大小、数量或块规则而跳过某个 skill 行时，检查运行中[关于被跳过包含行的消息](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#the-check-run-mentions-review-md)会将其计入。仅当审查从受保护分支应用 `REVIEW.md` 时，才会显示该消息。
 
 #### 检查审查从 Skill 中获得的内容
 
-当 skill 被包含时，审查只会获得 `SKILL.md` 的正文，而不会获得该 skill 的其他任何内容，因此请对照以下列表检查该 skill。
+请对照以下列表检查您的 skill，因为对于被包含的 skill，审查只会获得 `SKILL.md` 的正文。
 
 * **Frontmatter**：在正文中重复审查所需的 [frontmatter](https://code.claude.com/docs/zh-CN/skills.md#frontmatter-reference) 内容，例如 `description` 给出的使用该 skill 的条件
 * **注入的命令**：写出 [`!` 命令](https://code.claude.com/docs/zh-CN/skills#inject-dynamic-context)本应提供的内容。Code Review 不会运行该命令，并会用占位符替换包含该命令的整行或整个块。
-* **替换变量**：将 `$ARGUMENTS` 和其他[替换变量](https://code.claude.com/docs/zh-CN/skills.md#available-string-substitutions)替换为固定文本，因为审查不传递任何参数，并会将它们原样保留
-* **支持文件**：将审查所需的内容复制到 `SKILL.md` 中，因为 Code Review 不会加载脚本、链接的文件或 `@file` 引用
+* **替换变量**：将 `$ARGUMENTS` 和其他[替换变量](https://code.claude.com/docs/zh-CN/skills.md#available-string-substitutions)替换为固定文本，因为审查会将它们原样保留
+* **支持文件**：将审查所需的内容从脚本、链接的文件或 `@file` 引用复制到 `SKILL.md` 中
 * **排除项和 Nit 上限**：将排除发现或限制 Nit 数量的指令写在 `REVIEW.md` 或与其同级的文件中，而不是写在 skill 中。Code Review 不接受以 skill 的文本作为这两者的依据。
 * **指向仓库文件的链接**：用文字说明链接或 `@file` 引用所指向的内容。审查会将该路径视为纯文本或占位符。
 
@@ -222,7 +222,7 @@ Code Review 将以下设置视为保护：
 * **默认分支**：经典分支保护规则或规则集
 * **任何其他分支**：仅限规则集
 
-当规则集限制更新，或要求 Pull Request 获得至少一次审批时，该规则集才算作保护。如果它要求 Pull Request，则还必须在有新推送时撤销该审批，或要求审批发生在最后一次推送之后。
+要让规则集算作保护，请将其设置为限制更新，或要求 Pull Request 获得至少一次审批。如果您选择要求 Pull Request，还需将其设置为在有新推送时撤销该审批，或要求审批发生在最后一次推送之后。
 
 #### 针对每种分支设置，审查会读取哪些内容
 

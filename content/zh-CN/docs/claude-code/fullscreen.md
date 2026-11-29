@@ -14,10 +14,6 @@
 
 在渲染吞吐量是瓶颈的终端模拟器中，如 VS Code 集成终端、tmux 和 iTerm2，差异最为明显。如果您的终端滚动位置在 Claude 工作时跳到顶部，或者工具输出流入时屏幕闪烁，此模式可以解决这些问题。
 
-> [!NOTE]
->
-> 术语"全屏"描述的是 Claude Code 如何接管终端的绘制表面，就像 `vim` 一样。它与最大化终端窗口无关，在任何窗口大小下都能工作。
-
 ## 启用全屏渲染
 
 在任何 Claude Code 对话中运行 `/tui fullscreen`。CLI 会保存 [`tui` 设置](https://code.claude.com/docs/zh-CN/settings-reference#tui)并重新启动到全屏模式。运行 `/tui default` 来切换回经典渲染器，或运行不带参数的 `/tui` 来打印当前活动的渲染器。

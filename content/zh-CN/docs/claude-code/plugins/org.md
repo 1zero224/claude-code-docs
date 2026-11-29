@@ -289,7 +289,8 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
       "source": { "source": "github", "repo": "anthropics/claude-plugins-official" }
     },
     "your-marketplace": {
-      "source": { "source": "github", "repo": "your-org/your-marketplace" }
+      "source": { "source": "github", "repo": "your-org/your-marketplace" },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
@@ -351,7 +352,8 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 {
   "extraKnownMarketplaces": {
     "stable-tools": {
-      "source": { "source": "github", "repo": "your-org/stable-tools" }
+      "source": { "source": "github", "repo": "your-org/stable-tools" },
+      "autoUpdate": true
     }
   }
 }

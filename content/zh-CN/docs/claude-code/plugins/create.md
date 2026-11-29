@@ -369,7 +369,7 @@ claude --plugin-dir ./my-plugin
 
 虽然原始文件仍在 `.claude/` 下，但它们与插件的副本一起保持加载：
 
-* **技能和代理**：这两个集合不会冲突，因为插件的技能和代理带有 `my-plugin:` 前缀。`/deploy` 和 `/my-plugin:deploy` 都有效，Claude 将 `reviewer` 和 `my-plugin:reviewer` 视为两个子代理。
+* **Skill 和 Agent**：插件的 skill 和 Agent 带有 `my-plugin:` 前缀。`/deploy` 和 `/my-plugin:deploy` 都有效，Claude 将 `reviewer` 和 `my-plugin:reviewer` 视为两个子代理。
 * **Hooks**：hooks 没有前缀，因此同时在您的设置文件和 `hooks/hooks.json` 中的 hook 在其事件每次触发时运行两次。
 
 在您确认插件有效后，从 `.claude/` 中删除原始文件，并从您的设置文件中删除 `hooks` 对象。

@@ -162,7 +162,7 @@ Bash 工具在单独的进程中运行每个命令。
 
 ### 超时和输出限制
 
-每个命令在超时下运行，Claude 管理它：当它需要比命令的默认值更长的时间时，它会传递 `timeout` 参数进行该调用。您永远不会设置每个命令的超时。
+每个命令在超时下运行，Claude 管理它：当它需要比命令的默认值更长的时间时，它会传递 `timeout` 参数进行该调用。
 
 两个[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)控制 Claude 获得的内容，用于在前台运行的命令：
 
@@ -257,7 +257,7 @@ Claude Code 也可以将它启动的其他类型的进程计入同一限制。�
 
 ## Edit 工具行为
 
-Edit 工具执行精确字符串替换。它接受一个 `old_string` 和一个 `new_string`，并用后者替换前者。它不使用正则表达式或模糊匹配。
+Edit 工具执行精确字符串替换。它接受一个 `old_string` 和一个 `new_string`，并用后者替换前者。
 
 编辑应用必须通过以下检查。在任何检查之前，与 [`Read` 拒绝规则](https://code.claude.com/docs/zh-CN/permissions#tool-specific-permission-rules)匹配的路径会被拒绝，包括在该路径创建新文件。
 
@@ -447,7 +447,7 @@ Claude Code 拒绝指向私有、链接本地或云元数据地址的 URL，包�
 
 ## NotebookEdit 工具行为
 
-NotebookEdit 一次修改一个 Jupyter notebook 单元格，按其 `cell_id` 定位单元格。它不像 [Edit](#edit-tool-behavior) 在纯文本文件上那样在整个 notebook 中执行字符串替换。
+NotebookEdit 一次修改一个 Jupyter notebook 单元格，按其 `cell_id` 定位单元格。
 
 三种编辑模式控制目标单元格发生的情况：
 

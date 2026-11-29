@@ -25,7 +25,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 
 要停止使用自动模式，请在您回答后使用 `Shift+Tab` 切换权限模式。
 
-在无法等待答案的地方，Claude Code 报告相同的文本，会话继续以自动模式运行，除非此机器上过去 24 小时内的网关确认已将其关闭。在 [non-interactive mode](https://code.claude.com/docs/zh-CN/headless.md) 中使用 `-p` 时，它会将文本打印到 stderr，在 `stream-json` 输出中，它会发出 `system` 警告消息，Agent SDK 应用程序可以从消息流中读取该消息。
+当通知无法等待回答时（例如在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中），会话将继续以自动模式运行。使用 `-p` 时，请在 stderr 中查找通知的文本。在 `stream-json` 输出中，请改为查找 `system` 警告消息，Agent SDK 应用程序可以从消息流中读取该消息。在您确认命名了网关的通知后，Claude Code 可以在这台机器上的 24 小时内跳过该通知的文本。
 
 ## 使会话符合条件
 

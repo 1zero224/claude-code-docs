@@ -101,7 +101,7 @@ type "hooks", and tell me what results appear
 
 ### 默认启用 Chrome
 
-如需无需每次传递 `--chrome` 即可连接 Chrome，请在 CLI 会话中运行 `/chrome` 并选择默认启用 Chrome 的选项。在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)中，在输入框中输入 `/chrome` 并打开**默认启用**开关。CLI 和 VS Code 共享同一个设置，因此在任一处启用后，两者都会启用该设置。
+如需无需每次传递 `--chrome` 即可连接 Chrome，请在 CLI 会话中运行 `/chrome` 并选择默认启用 Chrome 的选项。在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#automate-browser-tasks-with-chrome)中，在输入框中输入 `/chrome` 并打开**默认启用**开关。CLI 和 VS Code 共享同一个设置。
 
 启用该设置并使用 Claude Code v2.1.287 或更高版本时，每个 VS Code 会话都会在启动时连接到您的浏览器，因此 Claude 无需您输入 `@browser` 即可使用浏览器。在更早的版本中，或者关闭该设置时，VS Code 会话会在您输入 `@browser` 时连接。
 

@@ -146,6 +146,8 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 >
 > 对于需要在计算机关闭时运行或应该通过 API 调用或 GitHub 事件触发的任务，请改为创建[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)。
 
+如果某个任务所用的模型在您的套餐中[需要使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，Desktop 可能会跳过该任务的运行，包括 **Run now**。要再次运行该任务，请打开其[详情页面](#manage-scheduled-tasks)，然后切换模型或选择继续使用使用额度。
+
 ### 查找某次运行的会话
 
 要打开某次运行所启动的会话，请前往该任务的[详情页面](#manage-scheduled-tasks)，然后在 **History** 列表中点击该次运行所在的行。
@@ -155,7 +157,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 * **当前布局**：打开[**Group and sort** 菜单](https://code.claude.com/docs/zh-CN/desktop.md#organize-and-find-sessions)，选择 **Show**，然后选择 **Scheduled**。该分组默认处于折叠状态，因此请点击其标题将其展开。
 * **早期布局**：该分组直接显示在会话列表中，无需启用任何选项
 
-无论通过哪种方式进入某次运行的会话，您都可以查看 Claude 做了什么、审查更改并响应权限提示。Claude 可以编辑文件、运行命令、创建提交和打开 Pull Request，与您自己启动的会话相同。
+在某次运行的会话中，您可以查看 Claude 做了什么、审查更改并响应权限提示。
 
 ## 错过的运行
 
@@ -176,7 +178,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 在 **Code** 选项卡中，单击侧边栏中的 **Scheduled**，然后单击列表中的任务以打开其详细信息页面。从这里您可以：
 
 * **Run now**：立即启动任务，无需等待下一个计划时间
-* **Status**：在 Active 和 Paused 之间切换，以暂停或恢复定期运行，而无需删除任务
+* **Status**：在 Active 和 Paused 之间切换，以暂停或恢复定时运行
 * **Edit**：更改 instructions、schedule、folder 或其他设置
 * **Review history**：查看每次过去的运行，包括跳过的运行。将鼠标悬停在跳过的条目上以查看原因：您的计算机处于睡眠状态、前一次运行仍在进行中，或其他定期任务已在运行。单击 **Show more** 以加载较早的条目。
 * **Review allowed permissions**：从 **Always allowed** 面板查看和撤销此任务的已保存工具批准

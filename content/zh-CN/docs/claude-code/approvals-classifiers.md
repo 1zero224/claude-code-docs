@@ -210,7 +210,7 @@ rules:
 
 #### `reviewers`
 
-在提示词中按登录名说明要添加谁。当某条[适用](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)的规则[读取分类器的回答](#read-a-classifier’s-answer-from-a-rule)时，除 [`seats`](https://code.claude.com/docs/zh-CN/approvals-policy#verdict) 之外，**Claude Approvals** 检查还可以等待他们的批准。请指定具有写入权限的人员。如果策略文件位于子目录中，请[仅在 `advisory` 下列出该分类器](https://code.claude.com/docs/zh-CN/approvals-policy#policy-files-in-subdirectories)。
+在提示词中按登录名说明要添加谁。当某条[适用](https://code.claude.com/docs/zh-CN/approvals-policy.md#how-rules-combine-into-one-verdict)的规则[读取分类器的回答](#read-a-classifier’s-answer-from-a-rule)时，除 [`seats`](https://code.claude.com/docs/zh-CN/approvals-policy#verdict) 之外，**Claude Approvals** 检查还可以等待他们的批准。请指定具有写入权限的人员。如果子目录中有策略文件，请[仅在 `advisory` 下列出该分类器](https://code.claude.com/docs/zh-CN/approvals-policy#policy-files-in-subdirectories)。
 
 要移除无法批准的审查者，如果提示词中点名了此人，请先合并对提示词的更改，并等待五分钟。然后在 Pull Request 上评论 [`@claude approvals rerun`](https://code.claude.com/docs/zh-CN/approvals-pull-requests#comment-commands-for-approvals)。
 

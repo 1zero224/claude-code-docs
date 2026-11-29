@@ -113,7 +113,7 @@ function startup(params?: {
 
 #### 返回值
 
-返回一个 `Promise<`[`WarmQuery`](#warmquery)`>`，在子进程启动并完成初始化握手后解析。
+返回一个 `Promise<`[`WarmQuery`](#warmquery)`>`，在子进程启动并完成初始化握手后解析。如果该 promise 被拒绝，请检查错误中是否有一个无类型的 `startupFailureReason` 属性，其中保存一个 [`startup_failure_reason`](#startup_failure_reason) 值。`startupFailureReason` 需要 Agent SDK v0.3.312 或更高版本。
 
 对于 `SessionStart` 或 `Setup` hook 在握手完成之前发出的 [`hook_progress`](#sdkhookprogressmessage) 消息，您只会收到最新的一条，其中包含该 hook 截至当时的全部输出。`startup()` 会暂存该消息、该 hook 的 [`hook_started`](#sdkhookstartedmessage) 消息，以及子进程在握手完成之前发出的所有其他内容。当您对 `WarmQuery` 调用 `.query()` 并迭代结果时，这些暂存的消息才会传递给您。
 
@@ -1129,10 +1129,13 @@ type SDKControlReadFileResponse = {
   absPath: string;
   truncated?: boolean;
   encoding?: 'base64';
+  lossy?: boolean;
 };
 ```
 
 `contents` 保存文件文本；当您请求 `encoding: 'base64'` 时则保存 base64 数据，此时响应的 `encoding` 字段会被设置为 `'base64'`。`absPath` 是解析后的绝对路径。当文件长度超过 `maxBytes` 上限且内容在该限制处被截断时，会设置 `truncated`。
+
+当 `lossy` 为 `true` 时，表示读取的字节并非全部是有效的 UTF-8，因此请使用 `encoding: 'base64'` 重新读取该文件。`lossy` 需要 Claude Code v2.1.317 或更高版本。
 
 #### `readFile()` 可以读取的内容
 
@@ -1704,6 +1707,7 @@ type SDKMessage =
   | SDKModelRefusalNoFallbackMessage
   | SDKMirrorErrorMessage
   | SDKInformationalMessage
+  | SDKSessionWritesLostMessage
   | SDKConversationResetMessage;
 ```
 
@@ -2085,6 +2089,7 @@ type SDKStartupFailureReason =
   | "worktree_unverified"
   | "cli_version_too_old"
   | "bypass_root"
+  | "initialize_not_first"
   | "org_config_required_unavailable"
   | "org_config_refused"
   | "sandbox_required_unavailable"
@@ -2113,6 +2118,7 @@ type SDKStartupFailureReason =
 | `worktree_unverified` | 会话的 worktree 现在无法验证，重试可能成功 |
 | `cli_version_too_old` | 此 Claude Code 版本低于 Anthropic 需要的最低版本 |
 | `bypass_root` | 在以 root 身份运行时请求了绕过权限模式 |
+| `initialize_not_first` | Claude Code stdin 上的第一行不是预期的 [`initialize`](#sdkcontrolinitializeresponse) 控制请求。在启动 Claude Code 的包装脚本中，请原样传递 stdin。需要 Claude Code v2.1.317 或更高版本 |
 | `org_config_required_unavailable` | 会话在启动前需要组织的策略和托管设置，但无法加载它们，例如由于网络故障或 Anthropic 服务器错误。需要 Agent SDK v0.3.293 或更高版本 |
 | `org_config_refused` | Anthropic 拒绝为此次登录提供组织的策略和托管设置，例如因为登录已过期或被吊销，或组织不允许此账户使用 Claude Code。需要 Agent SDK v0.3.293 或更高版本 |
 | `sandbox_required_unavailable` | [`failIfUnavailable`](#sandboxsettings) 已开启且沙箱无法启动。`errors` 中的文本以 `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` 结尾。需要 Agent SDK v0.3.314 或更高版本 |
@@ -2173,6 +2179,7 @@ type SDKSystemMessage = {
 | - | - |
 | `interrupt_receipt_v1` | [`interrupt()`](#query-object) 使用 [`SDKControlInterruptResponse`](#sdkcontrolinterruptresponse) 收据解析，列出中断到达时待处理的消息 |
 | `interrupt_cancel_queued_v1` | `interrupt` 控制请求尊重 `cancel_queued: true`，取消收据在 `still_queued` 下列出的消息，并改为在 `cancelled` 下列出它们。请参阅 [`SDKControlInterruptResponse`](#sdkcontrolinterruptresponse)。需要 Claude Code v2.1.219 或更高版本 |
+| `ask_user_question_unanswered_v1` | 您的应用可以用 `unanswered` 标记被跳过的 [`AskUserQuestion`](#askuserquestion) 问题。Claude Code 在 v2.1.312 或更高版本中声明此能力 |
 | `sdk_mcp_manifests` | `initialize` 控制请求接受 `sdkMcpServerManifests`，即从您的进程内 [SDK MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)捕获的 MCP 握手结果。Claude Code 在 v2.1.286 或更高版本中公布此能力 |
 | `sdk_mcp_tools_list_changed` | 来自 [SDK MCP 服务器](https://code.claude.com/docs/zh-CN/agent-sdk/custom-tools.md)的 `tools/list_changed` 通知会使 Claude Code 重新列出该服务器的工具，因此服务器在会话中途添加的工具能够到达 Claude。Claude Code 在 v2.1.286 或更高版本中公布此能力 |
 
@@ -2261,6 +2268,22 @@ type SDKWorkerShuttingDownMessage = {
   type: "system";
   subtype: "worker_shutting_down";
   reason: string;
+  uuid: UUID;
+  session_id: string;
+};
+```
+
+### `SDKSessionWritesLostMessage`
+
+由于磁盘或磁盘配额已满，Claude Code 无法保存对 `~/.claude.json` 或部分会话记录的更改。请检查 `lost` 以了解哪些内容未被保存。值 `global_config` 表示 `~/.claude.json`。请在下次运行前[释放空间](https://code.claude.com/docs/zh-CN/errors.md#could-not-save-because-the-disk-is-full)。需要 Claude Code v2.1.317 或更高版本。
+
+```typescript theme={null}
+type SDKSessionWritesLostMessage = {
+  type: "system";
+  subtype: "session_writes_lost";
+  error_code: "ENOSPC" | "EDQUOT";
+  lost: ("transcript" | "global_config")[];
+  transcript_session_ids?: string[]; // the sessions whose transcripts lost lines
   uuid: UUID;
   session_id: string;
 };
@@ -3406,6 +3429,21 @@ type AskUserQuestionInput = {
 
 在执行期间向用户提出澄清问题。请参阅[处理批准和用户输入](https://code.claude.com/docs/zh-CN/agent-sdk/user-input.md#handle-clarifying-questions)了解使用详情。
 
+当用户跳过某个问题时，请在 `answers` 中描述该跳过，Claude 会读取它。要在 [`tool_use_result`](#sdkusermessage) 中区分跳过与回答，还需在 `updatedInput.annotations` 中该问题的条目上设置 [`unanswered`](#askuserquestion-2)。仅当 [`SDKSystemMessage.capabilities`](#sdksystemmessage) 列出 `ask_user_question_unanswered_v1` 时才设置 `unanswered`。
+
+以下 `canUseTool` 返回值设置了 `answers` 和 `unanswered`：
+
+```typescript theme={null}
+return {
+  behavior: "allow",
+  updatedInput: {
+    questions: input.questions,
+    answers: { "Which database should I use?": "The user skipped this question" },
+    annotations: { "Which database should I use?": { unanswered: "skipped" } }
+  }
+};
+```
+
 ### Bash
 
 **工具名称：** `Bash`
@@ -4201,12 +4239,14 @@ type AskUserQuestionOutput = {
   }>;
   answers: Record<string, string>;
   response?: string;
-  annotations?: Record<string, { preview?: string; notes?: string }>;
+  annotations?: Record<string, { preview?: string; notes?: string; unanswered?: "skipped" | "replied_in_chat" | "dismissed" }>;
   afkTimeoutMs?: number;
 };
 ```
 
 返回提出的问题和用户的答案。当用户输入自由形式的回复而不是回答结构化问题时，`response` 被设置；当存在时，Claude 会收到"用户回复：…"而不是每个问题的答案列表。
+
+当您的应用设置 `unanswered` 时，如果用户跳过了该问题，请使用 `skipped`；如果用户改为发送了聊天消息，请使用 `replied_in_chat`；如果用户关闭了该问题，请使用 `dismissed`。
 
 ### Bash
 
@@ -4370,18 +4410,32 @@ type FileReadOutput =
         mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
         error?: string;
       }[];
-    }
-  | {
-      type: "file_unchanged";
-      file: {
-        filePath: string;
-      };
-      /** Set when the dedup matched a startup-seeded entry (CLAUDE.md / nested memory) rather than a prior Read tool_result. */
-      source?: "seeded";
     };
 ```
 
 返回适合文件类型的格式的文件内容。在 `type` 字段上进行区分。
+
+Agent SDK v0.3.317 从 `FileReadOutput` 中移除了 `"file_unchanged"`，因此检查该值的代码将无法编译。请根据生成 Read 结果的 [Claude Code 版本](#installation)选择相应的修复方式：
+
+* **仅 v2.1.317 或更高版本**：删除该检查。
+* **早期版本（包括已保存的结果）**：声明已移除的类型，并对 Read 调用的 [`tool_use_result`](#sdkusermessage) 进行类型转换。
+
+对于早期版本，将携带 Read 结果的用户消息传给此函数，然后检查其返回值的 `type`：
+
+```typescript theme={null}
+import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { FileReadOutput } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
+
+type FileUnchanged = {
+  type: "file_unchanged";
+  file: { filePath: string };
+  source?: "seeded";
+};
+
+function readResult(message: SDKUserMessage) {
+  return message.tool_use_result as FileReadOutput | FileUnchanged;
+}
+```
 
 ### Write
 
@@ -5362,6 +5416,8 @@ type ModelUsage = {
   thinkingTokens?: number;
   cacheReadInputTokens: number;
   cacheCreationInputTokens: number;
+  cacheCreationEphemeral5mInputTokens?: number;
+  cacheCreationEphemeral1hInputTokens?: number;
   webSearchRequests: number;
   costUSD: number;
   contextWindow: number;
@@ -5379,6 +5435,10 @@ type ModelUsage = {
 `provider` 指明提供该模型的 API 后端，例如 `firstParty`、`bedrock`、`vertex`、`foundry`、`anthropicAws`、`mantle` 或 `gateway`。
 
 `costBasis` 指明为该模型最近一次请求定价所使用的价格表：`list` 表示标价，`managed` 表示 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 表，`unknown` 表示两者都未匹配该模型 ID。该字段需要 Claude Code v2.1.246 或更高版本。
+
+#### 缓存写入 token 字段
+
+`cacheCreationEphemeral5mInputTokens` 和 `cacheCreationEphemeral1hInputTokens` 分别统计生命周期为 5 分钟和 1 小时的缓存写入 token。要获取缓存写入总数，请使用 `cacheCreationInputTokens`，它已包含 5 分钟和 1 小时的计数，并且可能超过两者之和。5 分钟和 1 小时字段需要 Agent SDK v0.3.311 或更高版本。
 
 ### `ConfigScope`
 

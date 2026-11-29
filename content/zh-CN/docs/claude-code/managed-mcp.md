@@ -299,9 +299,11 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 #### `serverCommand` 条目如何匹配
 
-`serverCommand` 条目将命令及其参数保存为一个数组，如 `{ "serverCommand": ["npx", "-y", "server"] }`。Claude Code 将该数组与服务器配置中的命令和参数进行比较：
+`serverCommand` 条目将命令及其参数保存为一个数组，如 `{ "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }`。Claude Code 将该数组与服务器配置中的命令和参数进行比较：
 
-* **命令精确匹配。** 每个参数，按顺序。`["npx", "-y", "server"]` 不匹配 `["npx", "server"]` 或 `["npx", "-y", "server", "--flag"]`。
+* **命令精确匹配。** 每个参数，按顺序。条目 `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` 不匹配以下任一命令：
+  * `["npx", "@modelcontextprotocol/server-filesystem", "."]`，它去掉了 `-y`
+  * `["npx", "-y", "@modelcontextprotocol/server-filesystem", ".", "--flag"]`，它增加了一个参数
 * **不比较 `env` 块。** `["node", "server.js"]` 匹配以任何 `env` 值运行该命令的服务器。某些环境变量会改变 `node` 在启动时加载的内容。要自行设置 `env` 值，请在 [`managed-mcp.json`](#exclusive-control-with-managed-mcp-json) 中定义该服务器。
 
 #### `serverUrl` 条目如何匹配
@@ -390,7 +392,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
   ],
   "deniedMcpServers": [
     { "serverName": "dangerous-server" },
-    { "serverCommand": ["npx", "-y", "unapproved-package"] },
+    { "serverCommand": ["python", "/usr/local/bin/unapproved-server.py"] },
     { "serverUrl": "https://*.untrusted.example.com/*" }
   ]
 }
@@ -427,14 +429,14 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 > ```json theme={null}
 > {
 >   "allowedMcpServers": [
->     { "serverCommand": ["npx", "-y", "approved-package"] }
+>     { "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }
 >   ]
 > }
 > ```
 >
 > | 服务器 | 结果 |
 > | :- | :- |
-> | 具有 `["npx", "-y", "approved-package"]` 的 Stdio 服务器 | 允许：匹配命令 |
+> | 具有 `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` 的 Stdio 服务器 | 允许：匹配命令 |
 > | 具有 `["node", "server.js"]` 的 Stdio 服务器 | 阻止：不匹配命令 |
 > | 名为 `my-api` 的 HTTP 服务器 | 阻止：没有名称条目可匹配 |
 
@@ -444,14 +446,14 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 > {
 >   "allowedMcpServers": [
 >     { "serverName": "github" },
->     { "serverCommand": ["npx", "-y", "approved-package"] }
+>     { "serverCommand": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "."] }
 >   ]
 > }
 > ```
 >
 > | 服务器 | 结果 |
 > | :- | :- |
-> | 名为 `local-tool` 的 Stdio 服务器，具有 `["npx", "-y", "approved-package"]` | 允许：匹配命令 |
+> | 名为 `local-tool` 的 Stdio 服务器，具有 `["npx", "-y", "@modelcontextprotocol/server-filesystem", "."]` | 允许：匹配命令 |
 > | 名为 `local-tool` 的 Stdio 服务器，具有 `["node", "server.js"]` | 阻止：命令条目存在但不匹配 |
 > | 名为 `github` 的 Stdio 服务器，具有 `["node", "server.js"]` | 阻止：stdio 服务器在存在命令条目时必须匹配命令 |
 > | 名为 `github` 的 HTTP 服务器 | 允许：匹配名称 |

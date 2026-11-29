@@ -58,7 +58,7 @@ claude --bare -p "Summarize README.md" --allowedTools "Read"
 | [自定义 Agent](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-the-subagent-scope) | `--agents <file-or-json>` |
 | 插件 | `--plugin-dir <path>`, `--plugin-url <url>` |
 
-在 bare 模式下，即使您通过 `--settings` 传递 hook，或者 hook 位于您通过标志加载的插件的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components#hooks) 或 [`hooks` 清单键](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#hooks) 中，hook 仍然不会运行。对于需要 hook 的运行，请不要使用 bare 模式。
+在 bare 模式下，即使您通过 `--settings` 传递 hook，或者 hook 位于您通过标志加载的插件的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components#hooks) 或 [`hooks` 清单键](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#hooks) 中，hook 仍然不会运行。[Agent SDK hook 回调](https://code.claude.com/docs/zh-CN/agent-sdk/hooks.md) 也不会运行。对于需要这些 hook 的运行，请不要使用 bare 模式。
 
 bare 模式还会限制会话运行期间发生的事情：
 
@@ -70,7 +70,7 @@ bare 模式还会限制会话运行期间发生的事情：
 
 > [!NOTE]
 >
-> `--bare` 是脚本和 SDK 调用的推荐模式，将在未来版本中成为 `-p` 的默认值。
+> 对于不需要 hook 的脚本和 SDK 调用，`--bare` 是推荐模式，将在未来版本中成为 `-p` 的默认值。
 
 ### 退出时的后台任务
 
@@ -281,7 +281,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 | 字段 | 类型 | 描述 |
 | - | - | - |
 | `plugins` | 数组 | 成功加载的插件，每个都有 `name` 和 `path` |
-| `plugin_errors` | 数组 | 插件加载时错误，每个都有 `plugin`、`type` 和 `message`。包括不满足的依赖版本和 `--plugin-dir` 加载失败，例如缺失路径或无效存档。未加载的插件不会出现在 `plugins` 中。当没有错误时，该键被省略 |
+| `plugin_errors` | 数组 | 插件加载时错误，每个都有 `plugin`、`type` 和 `message`。包括不满足的依赖版本和 `--plugin-dir` 加载失败，例如缺失路径或无效存档。当没有错误时，该键被省略 |
 
 当 `--plugin-dir` 目录或存档本身加载失败时，其 `plugin_errors` 条目包括解析的绝对路径作为 `path`。使用它来判断哪个 `--plugin-dir` 值失败。`path` 字段需要 Claude Code v2.1.283 或更高版本。
 

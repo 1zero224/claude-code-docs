@@ -167,7 +167,7 @@ rate_limits:
     * `xff_unparseable`：事件也携带无法读取的 `X-Forwarded-For` 条目
     * `client_ip_unknown`：事件不携带客户端 IP，因为连接没有对等地址，而设置了 `access_control` 列表
   * `access.public_client` 携带每个进程从公共地址到达的第一个请求的客户端 IP，而 `access_control.allow_cidrs` 为空。网关照常提供请求；该事件表示网关可能可从公共互联网访问。请参阅 [`access_control` 参考](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#http-tuning) 了解什么被视为公共以及推荐的允许列表。
-  * `inference` 记录哪个上游提供了请求以及响应状态
+  * `inference` 记录哪个上游提供了请求、响应状态，以及任何可提供给上游支持团队的 `upstream_request_id` 或 `upstream_cloud_request_id`。网关服务器需要 Claude Code v2.1.295 或更高版本才能记录 `upstream_request_id`，需要 v2.1.311 或更高版本才能记录 `upstream_cloud_request_id`。
   * `desktop_bootstrap.denied` 记录被拒绝的 Claude Desktop bootstrap 获取，包含原因（`not_configured`、`policy_not_opted_in` 或 `no_policy_matched`）和用户的身份
   * `guardrail.trace` 记录[触发了哪个过滤器](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#log-which-guardrail-filter-fired)，不包含匹配的文本
   * `admin.denied` 记录被拒绝的管理员 API 身份验证尝试，包括客户端 IP、方法、路径和原因，不包括呈现的密钥材料：当呈现了 `x-api-key` 但与配置的密钥不匹配时为 `invalid_key`，当仅呈现了 `Authorization` 标头且其未验证为 `admin.admin_groups` 中的网关会话时为 `bearer_rejected`，或当两个标头都未呈现时为 `no_credentials`

@@ -410,7 +410,7 @@ Claude Code 通过 stdin 向您的脚本发送以下 JSON 字段：
 | `misses` | 重新处理了缓存中已有内容的请求：超过该请求本可从缓存读取内容的 5% 且至少 2,000 个 token，并且没有压缩或工具结果清除可以解释缓存读取的不足 |
 | `expected_rebuilds` | 在压缩或清除旧工具结果之后发生的缓存重建次数 |
 | `hit_ratio` | 本次会话中缓存读取 token 占所有输入 token 的比例，范围为 0 到 1。分母包括缓存读取、缓存写入和未缓存的输入。当这些计数全部为零时为 `null` |
-| `cache_write_tokens` | 本次会话中写入缓存的所有 token，包括第一个请求的初始写入 |
+| `cache_write_tokens` | 本次会话中写入缓存的所有 token |
 | `miss_recache_tokens` | 被计为未命中的请求写入缓存的 token |
 | `last_miss_at` | 最后一次未命中发生的时间，以纪元秒表示。当会话中没有未命中时为 `null` |
 | `last_miss_cause` | Claude Code 判定的最后一次未命中的可能原因，详见[最后一次未命中原因](#last-miss-cause)。需要 Claude Code v2.1.260 或更高版本 |
@@ -436,7 +436,7 @@ Claude Code 在终端中的 [`/usage` 命令的 `Prompt cache (main)` 行](https
 2. 使其可执行：`chmod +x ~/.claude/statusline.sh`
 3. 将路径添加到你的[设置](#manually-configure-a-status-line)
 
-Bash 示例使用 [`jq`](https://jqlang.org/) 来解析 JSON。Python 和 Node.js 具有内置的 JSON 解析。
+Bash 示例使用 [`jq`](https://jqlang.org/) 来解析 JSON。
 
 ### 上下文窗口使用情况
 

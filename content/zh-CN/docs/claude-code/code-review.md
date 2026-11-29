@@ -16,7 +16,7 @@
 >
 > Code Review 使用 AI 审查代码，可能会遗漏错误、安全漏洞或其他问题。没有发现的审查并不意味着您的代码没有错误或是安全的。
 
-要启用 Code Review，需由您 Claude 组织的 Owner 按照[设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)进行操作。Claude 也可以在不使用此服务的情况下审查代码。在任何套餐上，都可以在 Claude Code 会话中运行 [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local)，或[比较所有选项](#compare-ways-to-get-a-review)。
+要启用 Code Review，需由您 Claude 组织的 Owner 按照[设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)进行操作。如需通过其他方式获取审查，可在任何套餐上于 Claude Code 会话中运行 [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local)，或[比较所有选项](#compare-ways-to-get-a-review)。
 
 ## 可用性
 
@@ -54,7 +54,7 @@
 
 ## 审查工作原理
 
-默认情况下，Code Review 专注于正确性：会破坏生产的错误，而不是格式偏好或缺失的测试覆盖。要更改其标记的内容，请[向仓库添加指导文件](https://code.claude.com/docs/zh-CN/code-review-customize.md)。
+默认情况下，Code Review 专注于正确性：会破坏生产的错误。要更改其标记的内容，请[向仓库添加指导文件](https://code.claude.com/docs/zh-CN/code-review-customize.md)。
 
 审查在 Anthropic 基础设施上分四个阶段运行：
 
@@ -71,7 +71,7 @@
 
 Code Review 会选择运行审查所用的 Claude 模型，其管理设置中不提供模型选择。要让审查更深入或更轻量，请更改[审查级别](#review-levels)。
 
-Owner 启用 Code Review 后，每个仓库都有一个设置，用于指定[审查的运行时机](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)：在 Pull Request 打开时运行一次、每次推送后运行，或仅在请求时运行。无论选择哪一项，对仓库具有写入权限的人员都可以在 Pull Request 上评论 `@claude review` 来[启动审查](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)。
+启用 Code Review 后，Owner 可以更改每个仓库关于[审查运行时机](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-when-reviews-run)的设置。无论设置了哪个选项，对仓库具有写入权限的人员都可以在 Pull Request 上评论 `@claude review` 来[启动审查](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)。
 
 ### 审查级别
 
@@ -93,7 +93,7 @@ Owner 可以[为组织选择一个级别](https://code.claude.com/docs/zh-CN/cod
 
 ### 谁可以控制审查
 
-* **谁可以启动审查**：在自动运行审查的仓库中，打开 Pull Request 或向其推送都会启动审查，[草稿和 fork 除外](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)。在某些推送之后，Code Review 会改为[保留之前的结果](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)。[评论命令](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)只有在来自对仓库具有写入权限的人员时才会启动审查。
+* **谁可以启动审查**：在自动运行审查的仓库中，打开 Pull Request 或向其推送都可以启动审查，[草稿和 fork 除外](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#review-drafts-and-pull-requests-from-forks)。在某些推送之后，Code Review 会改为[保留之前的结果](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#when-a-push-keeps-the-earlier-result)。只有对仓库具有写入权限的人员才能通过[评论命令](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#comment-commands)启动审查。
 * **遵循哪些指令**：来自基础分支或默认分支的 `REVIEW.md`，[绝不会来自 Pull Request 自身的更改](https://code.claude.com/docs/zh-CN/code-review-customize.md#which-branch-review-md-is-read-from)。
 
 ## 比较获取审查的方式
@@ -104,7 +104,7 @@ Owner 可以[为组织选择一个级别](https://code.claude.com/docs/zh-CN/cod
 | :- | :- | :- | :- |
 | [Code Review](#how-reviews-work) | 按各仓库设置的 Pull Request 活动，或 `@claude review` 评论 | Anthropic 基础设施 | 拥有 GitHub 仓库、使用 Team 或 Enterprise 套餐的组织，在 Owner 启用后即可使用 |
 | [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) | 您在自己的分支上运行该命令 | 您的 Claude Code 会话 | 任何人，任何套餐 |
-| [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) | 您从 Claude Code 启动 | 云沙箱 | 需要使用 claude.ai 账户登录。有关不可用的情况，请参阅 [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) |
+| [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) | 您从 Claude Code 启动 | 云沙箱 | 需要使用 claude.ai 账户登录。有关可用性，请参阅 [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) |
 | 在您自己的 CI 中运行 Claude，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md) | 您的流水线事件，例如每个 Pull Request 或 merge request | 您自己的 CI 运行器 | 在 GitHub 或 GitLab 上拥有 Claude API 密钥或云提供商凭据的任何人 |
 | 您自己的审查器，作为[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或 [skill](https://code.claude.com/docs/zh-CN/skills.md) | 您或 Claude 在会话中调用它 | 您运行 Claude Code 的任何位置 | 任何编写了审查器的人 |
 

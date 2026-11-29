@@ -262,7 +262,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 一个 `npm` 源采用这些字段：
 
-* `package`：一个 registry 包名，如 `@your-org/formatter`；一个附加了版本的名称，如 `@your-org/formatter@2.0.0`；或一个指向包 tarball 文件的 `https` 链接
+* `package`：一个 registry 包名，如 `@<SCOPE>/<NAME>`；一个附加了版本的名称，如 `@<SCOPE>/<NAME>@2.0.0`；或一个指向包 tarball 文件的 `https` 链接
 * `version`：一个版本、一个 semver 范围或一个 dist-tag，在 `package` 是未附加版本的包名时使用。省略它则获取 `latest`
 * `registry`：一个不在默认 registry 上的包的 registry URL
 
@@ -281,7 +281,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
   "name": "formatter",
   "source": {
     "source": "npm",
-    "package": "@your-org/formatter",
+    "package": "@<SCOPE>/<NAME>",
     "version": "^2.0.0",
     "registry": "https://npm.example.com"
   }

@@ -323,7 +323,7 @@ claude self-hosted-runner orchestrator \
 | :- | :- |
 | `CLAUDE_RUNNER_WORK_ORDER_FILE` | 包含新运行器注册所用的已签名工作单 JWT 的临时文件的路径。hook 退出后删除。不要记录文件的内容。 |
 | `CLAUDE_RUNNER_ORDER_ID` | 不透明的幂等性密钥，每个生成请求唯一，对 Kubernetes 资源名称安全。仅将订单 ID 用作您的配置器的去重密钥。 |
-| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重密钥。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器，因此不要假设变量已设置。 |
+| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重密钥。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器。 |
 | `CLAUDE_RUNNER_SESSION_UUID` | 相同的会话 ID，采用规范 UUID 形式。对于预热请求为空。 |
 | `CLAUDE_RUNNER_ATTEMPT` | 用于日志记录的按会话计数器。它不是重试次数，也不是请求次数。对于预热请求为 `0`，但针对某个会话的请求也可能携带 `0`。 |
 | `CLAUDE_RUNNER_ORDER_SERVER_TIME` | 来自轮询响应的 HTTP `Date` 标头的服务器时间。当 hook 验证工作单 JWT 的 `exp` 时，与此值进行比较而不是本地时钟，以容忍时钟偏差。当网关省略标头时为空。 |
@@ -820,9 +820,9 @@ Stop hook 检查的是每个子模块所处的提交，而不是其中的文件�
 
 ### 替换旧版 Stop hook 脚本
 
-在您的 `stop-hook-nudge.sh` 副本中搜索文本 `checked out in the project directory`。如果找不到，说明您使用的是旧版副本。请立即在所有安装位置将其替换为[当前脚本](#prompt-sessions-to-push-their-work)，然后重启运行器。保留您的 Stop hook 设置，但在大型检出上可调高 `timeout`。
+在您的 `stop-hook-nudge.sh` 副本中搜索文本 `checked out in the project directory`。如果找不到该文本，请立即在安装该脚本的所有位置，将旧副本替换为[当前脚本](#prompt-sessions-to-push-their-work)，然后重启 runner。保留您的 Stop hook 设置，但对于大型检出，请调高 `timeout`。
 
-替换脚本后，关于未推送提交的提示将不再包含分支名称。如果您的旧版副本曾因子模块中未提交的文件而提示 Claude，该提示将不再出现。有关当前脚本如何处理子模块，请参阅[子模块与 Stop hook](#submodules-and-the-stop-hook)。
+如果您的检出包含子模块，请查看[当前脚本如何处理子模块](#submodules-and-the-stop-hook)。替换脚本后，任何关于子模块中未提交文件的提示都将不再出现。
 
 > [!WARNING]
 >

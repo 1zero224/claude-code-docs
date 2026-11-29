@@ -52,7 +52,7 @@
 
 4. 打开**密码管理器**：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2546126596/ba71ca47e2df21cec62c243831f8/5b1c67e1-607d-4c73-8f61-d1ceb081082a?expires=1795793400&amp;signature=c5dc402ec70c51185e9c5161e3344c1d51c6241850b4b83dd8c4d09acefac938&amp;req=diUjEMh8m4RWX%2FMW1HO4zU5ln25ppMZnGkiu4hEpcPWnN93RKuZi3W9a8FQ%2B%0An%2Bf43IaAtyZbwQyrk5g%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2546126596/ba71ca47e2df21cec62c243831f8/5b1c67e1-607d-4c73-8f61-d1ceb081082a?expires=1795963500&amp;signature=2b5b1694a86cfc0ae728908d54e0c5fc5f7b18cabf6679512ecf1e551d94a38d&amp;req=diUjEMh8m4RWX%2FMW1HO4zU5ln25nq8ZmGkiu4hEpcPUPvCOVDNKgYhR%2B6ZSz%0A4gksyt5QRJBLc6JU%2B%2FU%3D%0A)
 
 启用后，符合条件的用户将看到上述发现选项。用户仍需要自己安装和设置所需的应用和扩展。
 

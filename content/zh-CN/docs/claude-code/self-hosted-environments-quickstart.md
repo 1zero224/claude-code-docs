@@ -54,7 +54,7 @@ claude self-hosted-runner --help
 
 ### 运行引导式设置
 
-引导式设置会引导您在管理 UI 中创建环境、使用您保存的密钥文件启动本地运行器、确认运行器已注册，并将速查表写入 `./runner-setup/CHEAT-SHEET.md`。运行之前，请确认您的登录状态和版本：
+引导式设置会引导您在管理 UI 中创建环境、启动本地运行器、确认运行器已注册，并将速查表写入 `./runner-setup/CHEAT-SHEET.md`。运行之前，请确认您的登录状态和版本：
 
 * **登录**：在您已使用拥有所有者角色的帐户通过 `claude auth login` 登录的机器上运行它。如果仅使用 API 密钥或第三方模型提供商，会话虽然会启动，但其组织检查会失败。
 * **版本**：确认[版本检查](#software-on-the-runner-host)已通过。在 2.1.224 之前的版本上，此设置命令会启动一个 Claude 会话，并将这些词作为提示词，而不是启动引导式设置。
@@ -137,7 +137,7 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
   * **会话启动失败**：[修复原因](#session-doesnt-start)，然后再次启动运行器
 * **失去联系**：日志显示一行包含 `runner record gone server-side` 或 `poll auth failed` 的 `[runner:fatal]`。如果运行器与 Anthropic 失去联系一段时间（例如因为主机休眠），它可能会在下次连接到 Anthropic 时退出。
 
-一个轮次结束并不会结束您的测试会话。第一轮之后，会话仍处于连接状态，运行器也仍在运行，因此您可以[向会话发送后续消息](#send-a-follow-up-message-to-a-running-session)，而无需先重新启动运行器。
+第一轮之后，会话仍处于连接状态，运行器也仍在运行，因此您可以[向会话发送后续消息](#send-a-follow-up-message-to-a-running-session)，而无需先重新启动运行器。
 
 对于生产，在编排器下部署运行器，该编排器在退出时重新启动它，并在运行器启动后立即继续退出时等待更长的时间再重新启动。请参阅[部署到生产环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md)和[当运行器退出时](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#when-the-runner-exits)。
 

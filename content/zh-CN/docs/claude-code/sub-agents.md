@@ -367,7 +367,7 @@ experimental:
 
 默认情况下，您定义的[嵌套子代理](#let-subagents-spawn-their-own-subagents)在其父级（即生成它的子代理）的模型上运行。若要让嵌套子代理在其他模型上运行，请将其 `model` 字段设置为该模型。
 
-例如，假设您的主对话在 Opus 上运行，并在 Haiku 上启动了一个审查子代理。默认情况下，当该审查子代理生成以下子代理时，它们会在 Haiku 而不是 Opus 上运行：
+例如，假设您的主对话在 Opus 上运行，并在 Haiku 上启动了一个审查子代理。默认情况下，当该审查子代理生成以下子代理时，它们会在 Haiku 上运行：
 
 * 设置了 `model: inherit` 或没有 `model` 字段的子代理
 * 内置的 Explore、Plan 和 general-purpose 子代理
@@ -911,7 +911,7 @@ claude --agent code-reviewer
 
 Agent 名称会以 `@<name>` 的形式显示在启动标题中，方便您确认其已生效。
 
-这适用于内置和自定义子代理，并且在恢复会话时该选择会保留：Claude Code 会随对话一起恢复该 Agent 的工具限制和模型。如果恢复时该 Agent 已不存在，会话将使用默认工具继续，并显示一条[指明该 Agent 的警告](https://code.claude.com/docs/zh-CN/errors.md#session-agent-no-longer-available)。关于这两种情况下的系统提示词，请参阅[已恢复对话中的系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags-in-resumed-conversations)。
+您也可以传递内置子代理，例如 `Explore`。
 
 对于插件提供的子代理，您可以只传递 Agent 名称，Claude Code 会自行找到它：
 
@@ -1005,7 +1005,7 @@ Claude Code 会以两种方式之一从输入框下方的子代理面板中清�
 因 API 错误（例如用量限制或反复出现的服务器错误）而结束运行的子代理会将该失败报告给 Claude。Claude 收到的内容取决于子代理的运行位置：
 
 * **前台**：如果速率限制、过载或服务器错误截断了已经产生文本输出的子代理，Agent 工具会返回该部分输出，并附注说明子代理被截断、未完成其任务。未产生任何输出、或输出仅包含工具调用的子代理会以 [`Agent terminated early due to an API error`](https://code.claude.com/docs/zh-CN/errors#agent-terminated-early-due-to-an-api-error) 失败，后跟错误详情。
-* **后台**：子代理会被标记为失败，Claude 在其结束时收到的消息会指明该 API 错误，并包含子代理的最后输出，因此部分工作不会丢失。
+* **后台**：子代理会被标记为失败，Claude 在其结束时收到的消息会指明该 API 错误，并包含子代理的最后输出。
 
 如果子代理的报告以下面这一行开头，说明该子代理是在备用模型上完成的：
 
@@ -1172,7 +1172,7 @@ Continue that code review and now analyze the authorization logic
 
 当 Claude 使用 `SendMessage` 工具向已完成的子代理发送消息时，该子代理可以在后台恢复，无需新的 `Agent` 调用。对于 Claude 使用 `TaskStop` 工具停止的子代理，在其被停止的运行退出后同样适用。恢复后的运行会保留[子代理首次运行时的工具集](#run-subagents-in-foreground-or-background)，并且可以继续读取[原始运行预热的提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#subagents-and-the-cache)。
 
-拥有 `SendMessage` 工具的子代理也可以发送这种消息。在交互式会话中，被恢复的 Agent 随后会向恢复它的那个子代理汇报，而不是向您的主对话汇报。该子代理会等待结果后再完成自己的工作。当子代理向它所汇报的 Agent（例如其自身的启动者）发送消息时，Claude Code 会恢复该 Agent，且不会重定向其结果。
+拥有 `SendMessage` 工具的子代理也可以发送这种消息。在交互式终端会话中，被恢复的 Agent 随后会向恢复它的那个子代理汇报。该子代理会等待结果后再完成自己的工作。当子代理向它所汇报的 Agent（例如其自身的启动者）发送消息时，Claude Code 会恢复该 Agent，且不会重定向其结果。
 
 由您亲自停止的子代理（通过在 `/tasks` 中按 `x` 或发出 SDK `stop_task` 请求）不会自动恢复。如果 Claude 向它发送消息，该消息会被拒绝，并告知 Claude 该 Agent 已被取消。
 

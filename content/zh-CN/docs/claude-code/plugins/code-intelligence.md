@@ -20,7 +20,7 @@
 
 ## 安装代码智能插件
 
-代码智能插件告诉 Claude Code 哪个命令启动语言服务器以及它处理哪些文件扩展名。它不包括语言服务器。首先安装语言服务器二进制文件，然后安装插件，最后确认服务器启动。
+代码智能插件告诉 Claude Code 哪个命令启动语言服务器以及它处理哪些文件扩展名。首先安装语言服务器二进制文件，然后安装插件，最后确认服务器启动。
 
 **1. 安装语言服务器二进制文件**
 
@@ -29,18 +29,18 @@
 | 语言 | 插件 | 二进制文件 |
 | :- | :- | :- |
 | C/C++ | [`clangd-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/clangd-lsp) | `clangd` |
-| C# | [`csharp-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/csharp-lsp) | `csharp-ls` |
-| Go | [`gopls-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/gopls-lsp) | `gopls` |
-| Java | [`jdtls-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/jdtls-lsp) | `jdtls` |
-| Kotlin | [`kotlin-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/kotlin-lsp) | `kotlin-lsp` |
+| C# | [`csharp-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/csharp-lsp) | `csharp-ls`，一个 .NET 工具 |
+| Go | [`gopls-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/gopls-lsp) | `gopls`，使用 `go install` 安装 |
+| Java | [`jdtls-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/jdtls-lsp) | `jdtls`，来自 Eclipse JDT.LS |
+| Kotlin | [`kotlin-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/kotlin-lsp) | `kotlin-lsp`，来自 JetBrains 的 Homebrew tap |
 | Liquid | [`liquid-lsp`](https://github.com/Shopify/liquid-skills/tree/main/plugins/liquid-lsp) | `shopify`，来自 Shopify CLI |
-| Lua | [`lua-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/lua-lsp) | `lua-language-server` |
-| PHP | [`php-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/php-lsp) | `intelephense` |
-| Python | [`pyright-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp) | `pyright-langserver` |
-| Ruby | [`ruby-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ruby-lsp) | `ruby-lsp` |
-| Rust | [`rust-analyzer-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/rust-analyzer-lsp) | `rust-analyzer` |
-| Swift | [`swift-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/swift-lsp) | `sourcekit-lsp` |
-| TypeScript 和 JavaScript | [`typescript-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp) | `typescript-language-server` |
+| Lua | [`lua-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/lua-lsp) | `lua-language-server`，可从 Homebrew、Linux 包管理器或其发布页面获取 |
+| PHP | [`php-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/php-lsp) | `intelephense`，使用 npm 安装 |
+| Python | [`pyright-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pyright-lsp) | `pyright-langserver`，来自 `pyright` 包 |
+| Ruby | [`ruby-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ruby-lsp) | `ruby-lsp`，一个 gem |
+| Rust | [`rust-analyzer-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/rust-analyzer-lsp) | `rust-analyzer`，一个 rustup 组件 |
+| Swift | [`swift-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/swift-lsp) | `sourcekit-lsp`，随 Swift 工具链提供 |
+| TypeScript 和 JavaScript | [`typescript-lsp`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp) | `typescript-language-server`，使用 npm 安装 |
 
 Anthropic 维护表格中的每个插件，除了 `liquid-lsp`，由 Shopify 维护，官方市场列出。
 
@@ -97,7 +97,7 @@ Claude 编辑服务器处理的文件后，对话仅显示 `Found N new diagnost
 
 * **是，安装**：Claude Code 为您的用户帐户安装插件并打印 `<plugin> installed · restart to apply`。启动新会话以加载服务器。
 * **暂不**：对话框关闭，稍后的会话可以再次提供该插件。按 **Esc** 也会执行相同操作。
-* **永不为此插件**：对话框停止为该插件出现，但仍为其他插件出现。
+* **永不为此插件**：对话框停止为该插件出现。
 * **禁用所有 LSP 推荐**：对话框停止为每种语言出现。
 
 如果您不选择选项，Claude Code 会在 30 秒后关闭它，并将其计为忽略。计数在会话中保持。忽略五个对话框后，Claude Code 停止推荐插件，与您选择**禁用所有 LSP 推荐**相同。

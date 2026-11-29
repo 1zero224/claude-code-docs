@@ -159,7 +159,7 @@ export function register(on) {
 
 每个 hook 也做代码没有明确说明的事情：
 
-* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session)** 也从 [`$.store`](#keep-state) 读取保存的计数，这是一个在会话之间持久化的键值存储。
+* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session)** 也从 [`$.store`](#keep-state) 读取保存的计数，这是一个在您的机器上于会话之间持久化的键值存储。
 * **[`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command)** 只告诉 Claude Code 窗格存在。打开窗格本身不绘制任何内容：Claude Code 然后触发 `ui.render` 来询问在其中放入什么。
 * **`ui.render`** 返回元素树，即一个保存其他框、文本和按钮的 `Box`，并在每次运行时根据 `tab` 和 `count` 重新构建它。
 
@@ -441,6 +441,8 @@ export function register(on) {
 * **背景是否被绘制**：当连接到该会话的 Desktop 或移动应用表示它会绘制背景时，`$.theme.set` 以 `isDrawn: true` 解析。否则 `isDrawn` 为 `false`，`reason` 说明原因。
 * **每个会话一个主题**：无论会话的背景、[颜色](#change-the-colors-of-the-desktop-app)、[消息样式](#style-messages-in-the-desktop-app)和[声音](#add-sound-to-a-theme)是由哪个 mod 设置的，调用 `$.theme.set` 的 mod 都会替换它们，调用 `$.theme.clear()` 的 mod 都会移除它们。请仅在用户要求时调用 `$.theme.clear()`。
 
+如果您使用 [`Svg`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#elements) 元素绘制的背景在 Desktop 应用中显示为空白，请对照 [背景 `Svg` 限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference#limits)检查其标记。
+
 ### 使用着色器为背景添加动画
 
 要在 Desktop 应用的 Code 选项卡中制作一个会移动并跟随用户指针的[背景](#put-a-backdrop-behind-the-conversation)，请将 `Svg` 包裹在 [`Shader`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#elements) 元素中。该元素指定一个着色器文件，即在 GPU 上计算每个像素颜色的代码。应用会将结果绘制在 `Svg` 之上。`Shader` 需要 Code 选项卡中的 Claude Code 为 v2.1.326 或更高版本，因此请先[在那里检查版本](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)。
@@ -540,7 +542,9 @@ export function register(on) {
 
 在 Code 选项卡中发送一条消息，以启动一个新的本地会话。背景会变为深蓝色。如果没有变化，请关闭任何其他设置主题的 mod 并启动新会话，因为一个会话只有[一个主题](#put-a-backdrop-behind-the-conversation)。如果背景仍然没有变化，请[找出 mod 不起作用的原因](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)。
 
-移动指针。一道蓝光会跟随指针，并在您停止移动时逐渐消失。如果没有出现光，请参阅[修复只显示 `Svg` 的背景](#fix-a-backdrop-that-shows-only-the-svg)。点击对话旁边的空白区域，然后再次移动指针。光现在变为橙色。如果仍然是蓝色，请回答 Claude 的任何权限提示或问题，然后在远离消息和按钮的位置再次快速点击，且不要拖动。
+移动指针。一道蓝光会跟随指针，并在您停止移动时逐渐消失。如果没有出现光，请参阅[修复只显示 `Svg` 的背景](#fix-a-backdrop-that-shows-only-the-svg)。
+
+点击对话旁边的空白区域，然后再次移动指针。光现在变为橙色。如果仍然是蓝色，请回答 Claude 的任何权限提示或问题，然后在远离消息和按钮的位置点击一次，不要按住或拖动，再移动指针。
 
 要试用某项更改，请保存 `glow.ts` 或 `register.js`，mod 会在正在运行的会话中重新加载。如果几秒钟内未显示更改，请发送一条消息来加载它。要关闭该 mod，请将 `glow` 移出 `~/.claude/skills/` 并启动新会话。
 
@@ -747,7 +751,7 @@ Object.assign(theme.inputs.dark, { 'bg-user-message': '#4a3a2b', 'text-user-mess
 * **调用被拒绝**：像[示例](#style-messages-in-the-desktop-app)那样捕获 `$.theme.set` 的错误并将其写入会话记录。如果错误包含 `theme.set does not know the attribute "style"`，请在显示该错误的应用中[更新 Claude Code](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#turn-mods-on-or-off)。如果错误指出了某个属性，例如 `style.Text.fontSize is a number of points, 11 to 28`，请更改该属性的值。
 * **另一个 `$.theme` 调用**：如果会话中的任何 mod 调用 `$.theme.clear()`，或在不带您的 `style` 的情况下调用 `$.theme.set`，样式就会消失。在您自己的 mod 中，请[在一次调用中传递整个主题](#combine-a-style-with-colors-or-a-backdrop)。关闭任何其他设置主题的 mod。
 * **对比度低**：当文本与其背景的对比度低于 3:1 时，该消息、标题或工具行会以应用自己的颜色显示。`$.theme.set` 不会报告错误。请选择差异更大的颜色，并同时检查浅色模式和深色模式。
-* **背景**：在[背景](#put-a-backdrop-behind-the-conversation)之上，文本颜色只会在纯色或接近纯色的背景上显示。凡是为 `UserMessage`、`AssistantMessage` 和 `ToolUse` 的文本设置颜色的地方（包括通过 `Text` 或 `Heading` 设置），都请为它们设置纯色的 `backgroundColor`。
+* **背景**：在[背景](#put-a-backdrop-behind-the-conversation)之上，文本颜色只会在不透明或接近不透明的背景上显示。凡是为 `UserMessage`、`AssistantMessage` 和 `ToolUse` 的文本设置颜色的地方（包括通过 `Text` 或 `Heading` 设置），都请为它们设置不透明的 `backgroundColor`。
 * **辅助功能设置**：在应用或操作系统中开启更高对比度时，消息显示时不会应用该样式。使用 OpenDyslexic 等辅助功能字体时，消息会保留该字体。要查看完整样式，请关闭这些设置。
 * **未关闭的提示**：当屏幕上有权限提示或 Claude 的问题时，新样式会等待。回答后即可看到样式。
 
@@ -1164,7 +1168,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 每次更改都遵循与 `hello-tabs` 相同的渲染周期：回调更改 `notes`，调用 `redraw`，并将列表保存到 `$.store`。如果您的 hook 在用户输入笔记时再次绘制窗格，只要 hook 每次传入相同的 `value`，字段就会保留用户的文本。要用您自己的文本替换用户的文本，请传入不同的 `value`。
 
-示例保存笔记但不加载它们。要在下一个会话中恢复它们，请在 `session.start` hook 中读取它们，就像 `hello-tabs` 读取 `count` 的方式一样。
+示例保存笔记但不加载它们。要在下一个本地会话中恢复它们，请在 `session.start` hook 中读取它们，就像 `hello-tabs` 读取 `count` 的方式一样。
 
 以下属性组成字段的这一行，`Note: Type a note and press Enter ⏎ add`：
 
@@ -1246,9 +1250,16 @@ mod 将值保存在何处，决定了该值持续多长时间：直到模块重�
 | :- | :- | :- |
 | 模块级变量 | 模块重新加载，这在开发期间每次保存文件时发生 | 您可以丢失的值，如 `hello-tabs` 中的 `tab` |
 | `$.state` | 会话结束，或用户运行 `/clear`、`/resume` 或 `/branch` | 绘制依赖的值，应该在重新加载后存活 |
-| `$.store` | 您的 mod 删除它，或没有会话在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 内读取或写入存储。存储是一个键值存储，保存为您的插件自己的 JSON 文件，位于 `~/.claude/plugins/store/` 下。 | 设置、历史记录、用户期望下次找到的任何内容 |
+| `$.store` | 您的 mod 删除它，或没有会话在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 内读取或写入存储。在 Anthropic 托管的云端会话中，[值可能会更早丢失](#store-in-cloud-sessions)。 | 设置、历史记录、用户期望下次找到的任何内容 |
 
-`$.store.get(key)` 解析为值或 `undefined`，`$.store.set(key, value)` 接受任何 JSON 值。
+`$.store` 是一个键值存储，保存为您的插件自己的 JSON 文件，位于 `~/.claude/plugins/store/` 下。`$.store.get(key)` 解析为值或 `undefined`，`$.store.set(key, value)` 接受任何 JSON 值。
+
+### 在云端会话中处理缺失的 `$.store` 值
+
+在 Anthropic 托管的[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中，Claude Code 将 `$.store` 保存在会话的 VM 上，因此对于您的 mod 仅在另一台机器或 VM 上保存的键，`$.store.get` 会解析为 `undefined`。请为每个值提供默认值，例如 `(await $.store.get('count')) ?? 0`，以应对如下情况：
+
+* **用户启动新的云端会话**：它在开始时不包含先前本地会话或云端会话保存的值
+* **用户在会话的 VM 被[回收](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#environment-expired)后重新打开该会话**：它在新的 VM 上运行，不包含它自己保存的值
 
 ### 在 `$.state` 中保存值
 
@@ -1356,7 +1367,7 @@ on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e,
 
 ### 从多个会话保存
 
-您的机器上运行您的 mod 的每个会话共享一个 `$.store`。`get` 后跟 `set` 不是原子的。当两个会话各自读取值、更改它并写回时，它们会发生竞争，第二次写入会替换第一次。
+您机器上运行您的 mod 的本地会话共享一个 `$.store`。`get` 后跟 `set` 不是原子的。当两个会话各自读取值、更改它并写回时，它们会发生竞争，第二次写入会替换第一次。
 
 要降低这种情况发生的可能性：
 

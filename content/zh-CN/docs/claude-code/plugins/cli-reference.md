@@ -34,7 +34,7 @@
 
 ### plugin init
 
-在 `~/.claude/skills/<name>/` 下生成一个新插件的脚手架。除非您的管理员已[阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)，否则它会在您的下一个会话中以 `<name>@skills-dir` 的形式加载，无需安装步骤。
+在 `~/.claude/skills/<name>/` 下生成一个新插件的脚手架。除非您的管理员已[阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)，否则它会在您的下一个会话中以 `<name>@skills-dir` 的形式加载。
 
 `new` 是 `init` 的别名。
 
@@ -694,7 +694,7 @@ Claude Code 会打印它验证的文件、所有错误和警告及其路径，�
 
 #### 关于 README 的建议
 
-`claude plugin validate` 输出中的 `Advice` 块表示插件的 README 中没有从市场安装该插件的行，并会给出一行供您添加。建议不是错误也不是警告。无论是否使用 `--strict`，它都不会改变结论行或退出码。它需要 Claude Code v2.1.295 或更高版本。
+`claude plugin validate` 输出中的 `Advice` 块表示插件的 README 中没有从市场安装该插件的行，并会给出一行供您添加。建议不是错误也不是警告。它需要 Claude Code v2.1.295 或更高版本。
 
 例如，验证 `acme-tools` 市场的目录时，会为其 `deploy-helper` 插件打印以下建议：
 

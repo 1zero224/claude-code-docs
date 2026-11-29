@@ -418,7 +418,7 @@ mod 通过 mods API 访问文件系统、进程和网络，具有与运行 Claud
 | `$.fs` | `read(path)`、`write(path, text)`、`exists(path)`、`stat(path)` 和 `list(path)` 作用于文件和目录 |
 | `$.process` | `run(['git', 'status'])` 启动命令并在其退出时解析。`spawn` 流式传输长时间运行命令的输出。 |
 | `$.http` | `fetch(url, init)` 通过 `http` 或 `https`。它在读取体后解析为 `{ status, ok, headers, text }`。 |
-| `$.store` | 您的插件自己的 JSON 键值存储，在会话之间保留 |
+| `$.store` | 您的插件自己的 JSON 键值存储，在同一台机器上的本地会话之间保留。有关值在本地以及在 Anthropic 托管的云端会话中能保留多长时间，请参阅[保留状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。 |
 | `$.env` | `get` 和 `set` 环境变量。将名称写为文字字符串。 |
 | `$.settings` | `read()` 解析为合并成一个对象的全部设置。传入 `{ source }` 或 `{ key }` 时，它改为解析为[单个来源的设置或单个键的值](#read-one-source-or-one-key)。 |
 | `$.session` | `messages()` 将会话记录作为 `{ role, text, toolUses }` 列表返回。还有工作目录、模型等。[`usage()`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-methods) 返回上下文窗口使用和计划限制。 |

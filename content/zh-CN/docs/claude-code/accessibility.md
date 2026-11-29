@@ -28,7 +28,7 @@ Claude Code 打印的第一行确认该模式：`[Screen Reader Mode: on via fla
 
 启动时显示的 `Screen reader mode is off: project settings can't turn it on` 这一行表示项目请求了屏幕阅读器模式，但没有其他方式将其打开。Claude Code 会忽略项目的 `.claude/settings.json` 和 `.claude/settings.local.json` 中的 `axScreenReader` 键以及 `env` 下的 `CLAUDE_AX_SCREEN_READER` 值，无论其值为何。
 
-* **要打开该模式**：使用 `--ax-screen-reader` 启动 Claude Code，在您的 shell 中将 `CLAUDE_AX_SCREEN_READER` 设置为 `1`，或将 `"axScreenReader": true` 添加到您的用户[设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重新启动 Claude Code。您无需更改项目的文件。打开该模式后，启动时将改为显示[确认行](#turn-on-screen-reader-mode)。
+* **要打开该模式**：使用 `--ax-screen-reader` 启动 Claude Code，在您的 shell 中将 `CLAUDE_AX_SCREEN_READER` 设置为 `1`，或将 `"axScreenReader": true` 添加到您的用户[设置文件](https://code.claude.com/docs/zh-CN/settings.md)并重新启动 Claude Code。打开该模式后，启动时将改为显示[确认行](#turn-on-screen-reader-mode)。
 * **如果您不使用屏幕阅读器**：您无需执行任何操作。要阻止该行出现，请将 `"axScreenReader": false` 添加到您的用户设置文件，或从项目的设置文件中删除 `axScreenReader` 键和 `CLAUDE_AX_SCREEN_READER` 变量。
 
 ## 关闭屏幕阅读器模式

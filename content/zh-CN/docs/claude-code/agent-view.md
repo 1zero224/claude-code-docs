@@ -378,6 +378,7 @@ agent view 对会话进行分组，使需要输入的会话位于顶部，`Ready
 | `Esc` | 关闭窥视面板、清空输入框或退出。在 Claude Code v2.1.323 或更高版本中，清空提示词需要按两次。当您通过用 `←` 将会话转入后台而打开 agent view 时，最后一次 `Esc` 会返回该对话而不是退出。启用 [vim 编辑器模式](https://code.claude.com/docs/zh-CN/interactive-mode.md#vim-editor-mode)时，在输入框中按 `Esc` 会从 INSERT 模式切换到 NORMAL 模式并保留您的文本，与主提示输入框相同 |
 | `Ctrl+Y` | 在分派输入框中，恢复您上次清空的文本，或用 `Ctrl+K`、`Ctrl+U` 或 `Ctrl+W` 删除的文本。agent view 退出后，该文本将丢失 |
 | `Ctrl+C` | 清空输入框；按两次退出。当屏幕上有选中的文本时，按下该键会改为清除选区；除非[选中时已自动复制](https://code.claude.com/docs/zh-CN/settings-reference.md#copyonselect)，否则会先复制选区 |
+| `Ctrl+D` | 删除光标后的字符。在 Claude Code v2.1.311 或更高版本中，在空的分派输入框中按两次即可退出 |
 | `?` | 显示快捷键 |
 
 在 [`Agents` 上下文](https://code.claude.com/docs/zh-CN/keybindings#agents-actions)中有对应操作的快捷键遵循您的 [`keybindings.json`](https://code.claude.com/docs/zh-CN/keybindings)。`Ctrl+G` 也是如此，它通过 `Chat` 上下文的 `chat:externalEditor` 绑定进行配置。
@@ -429,7 +430,7 @@ Skill、您自己的命令以及会展开为提示词的内置命令（如 `/ini
 * 在父目录中打开 `claude agents`，并在提示词中使用 `@<repo>` 提及子仓库。输入 `@` 会列出这些目标：
 
   * 启动目录下一级的 Git 仓库
-  * 您启动时所在仓库已注册的、位于其目录树内的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md)，例如 Claude 在 `.claude/worktrees/` 下创建的 worktree，并标注其检出的分支。在仓库外添加的 worktree（例如使用 `git worktree add ../feature` 添加的）不会列出
+  * 您启动时所在仓库已注册的、位于其目录树内的 [git worktree](https://code.claude.com/docs/zh-CN/worktrees.md)，例如 Claude 在 `.claude/worktrees/` 下创建的 worktree，并标注其检出的分支
   * 列表中已有会话的任何目录
 
   名称包含空格的目录不会列出。
@@ -591,7 +592,7 @@ claude --bg --exec 'pytest -x'
 Claude 在以下情况下跳过 worktree：
 
 * 您使用 `←` 或 `/background` [将已打开的会话移到后台](#from-inside-a-session)。该会话会继续在其原本工作的位置编辑文件
-* 会话已位于链接的 git worktree 内，无论该 worktree 是 Claude 在 `.claude/worktrees/` 下创建的，还是您使用 `git worktree add` 在其他位置创建的
+* 会话已位于链接的 git worktree 内
 * Claude 正在编辑的文件位于链接的 git worktree 内，例如会话或其子代理使用 `git worktree add` 创建的 worktree
 * 工作目录不是 git 仓库，且没有配置 [`WorktreeCreate` hook](https://code.claude.com/docs/zh-CN/hooks#worktreecreate)
 * 写入位置在工作目录之外

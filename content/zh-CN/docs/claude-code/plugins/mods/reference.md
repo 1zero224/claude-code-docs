@@ -446,6 +446,9 @@ hook 和 mods API 调用受时间和大小限制。Claude Code 会跳过超出�
 | `$.ui.invalidate('ui.render')` 重绘 | 限制为每秒 10 次；在终端中，对于可见窗格、展开区域以及输入框下方的提示行，限制为每秒 30 次。更早到达的调用会被合并。 |
 | [`ui.pointer`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#animate-a-backdrop-with-a-shader) 点击 | 每秒两次。应用会丢弃其余的点击。 |
 | [`Shader`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#animate-a-backdrop-with-a-shader) 的 `values` | 八个数字 |
+| Desktop 应用中[背景](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#put-a-backdrop-behind-the-conversation) `Svg` 的 `source` 中的嵌套标签 | 128 层，包括根 `<svg>`。请为每个属性值加上引号，否则未嵌套的标签也可能被计为层级。超出此限制时，不会绘制该 `Svg`。 |
+| Desktop 应用中背景 `Svg` 的 `source` 中的元素 | 名称以 `fe` 开头的滤镜元素（如 `<feOffset>` 或 `<feMergeNode>`）最多 512 个，`<pattern>`、`<mask>`、`<clipPath>` 和 `<marker>` 元素合计最多 256 个。超出任一限制时，不会绘制该 `Svg`。 |
+| Desktop 应用中背景 `Svg` 的 `source` 中嵌套标签的最深层级乘以链接数 | 4,096，根 `<svg>` 计为一层。链接数为 `<use>`、`<pattern>`、`<mask>`、`<clipPath>` 和 `<marker>` 元素的总数，上限为 `id` 属性的数量。超出此限制时，不会绘制该 `Svg`。 |
 | `$.ui.toast` | 显示 4 秒，除非您传入 `{ timeoutMs }`。在[经典渲染器](https://code.claude.com/docs/zh-CN/fullscreen.md#enable-fullscreen-rendering)中，mod 较新的 toast 可能会[取代其较早的 toast](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#a-toast-doesn’t-appear)，无论较早的 toast 正在显示还是正在等待显示。 |
 | 非用户主动打开的窗格 | 终端至少 144 列宽时放置；用户打开过一次后，110 列宽即可 |
 | 单个 mod 在一个对话中同时拥有的来自 `$.ui.place` 的行 | 500。达到此限制时，使用新 `id` 的调用会解析为 `{ isPlaced: false, reason: 'a plugin holds at most 500 placed rows' }`。 |

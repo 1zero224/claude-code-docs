@@ -115,7 +115,7 @@
 | [`forceLoginGatewayUrl`](#forcelogingatewayurl) | 设置登录界面连接的[网关 URL](https://code.claude.com/docs/zh-CN/claude-apps-gateway#set-the-gateway-url) | 身份验证与提供商 | 用户或托管 |
 | [`forceLoginMethod`](#forceloginmethod) | 将[登录限制](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)为 claude.ai、Claude Console 或[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | 身份验证与提供商 | 任意文件 |
 | [`forceLoginOrgUUID`](#forceloginorguuid) | [将 claude.ai 登录固定到您的组织](https://code.claude.com/docs/zh-CN/authentication.md#restrict-login-to-your-organization)；仅托管设置会强制执行 | 身份验证与提供商 | 任意文件 |
-| [`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh) | 在重新获取[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)之前阻止启动 | 企业与托管设置 | 托管 |
+| [`forceRemoteSettingsRefresh`](#forceremotesettingsrefresh) | 阻止启动，直到重新获取了最新的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) | 企业与托管设置 | 托管 |
 | [`gatewayInternalNetworks`](#gatewayinternalnetworks) | 允许 `/login` 访问位于您的组织内部使用的公共 IPv4 地址空间上的[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own) | 身份验证与提供商 | 托管 |
 | [`gcpAuthRefresh`](#gcpauthrefresh) | 使用您自己的命令刷新 [Google Cloud 凭据](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#advanced-credential-configuration) | 身份验证与提供商 | 任意文件 |
 | [`hooks`](#hooks) | 在 Claude Code 生命周期的各个节点，以 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 形式运行您自己的命令 | hook 与自动化 | 任意文件 |
@@ -504,7 +504,7 @@ Team 或 Enterprise 计划的所有者可以通过[服务器托管设置](https:
 
 为会话可以使用的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)设置上限，较低的级别仍然可用。任何更高的级别都会改为以上限运行，包括来自 `/effort`、`/model` 选择器、`--effort`、[`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars)、skill 或子代理的 `effort` frontmatter 或模型自身默认值的级别。Claude Code 会在每个请求之前自行应用该上限，因此它在所有提供商上都有效，包括 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry。需要 Claude Code v2.1.267 或更高版本。
 
-* **作用域**：[`Any file`](#scopes)。在托管设置中部署此项可对整个组织强制执行。当多个作用域设置了上限时，以最低的上限为准，因此在一个作用域中设置的上限无法从另一个作用域提高
+* **作用域**：[`Any file`](#scopes)。在托管设置中部署此项可对整个组织强制执行。当多个作用域设置了上限时，以最低的上限为准
 * **类型**：字符串，可以是 `"low"`、`"medium"`、`"high"`、`"xhigh"` 或 `"max"` 之一。值为 `"max"` 时不设上限
 * **默认值**：未设置，因此不应用任何上限
 * **按模型设置上限**：在模型的 [`modelSettings`](#modelsettings) 条目中添加 `maxEffortLevel`。只有在同时设置了两者的设置来源中（例如您的用户设置或某个[托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)），该条目才会针对该模型替代此键。在该条目中设置 `"max"` 可使该模型不受该来源上限的限制；Claude Code 仍会应用来自其他来源的上限
@@ -2512,11 +2512,11 @@ Claude Code 仅对沙箱化命令强制执行此设置；`WebFetch` 等进程内
 
 ### `fileCheckpointingEnabled`
 
-让 Claude Code 在每次编辑前为文件创建快照，以便 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing) 可以恢复它们。在 `/config` 中显示为 **Rewind code (checkpoints)**，在其中切换时会将此键写入您的用户设置。
+让 Claude Code 为 Claude 编辑的文件创建快照，以便 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing) 可以恢复它们。在 `/config` 中显示为 **Rewind code (checkpoints)**，在其中切换时会将此键写入您的用户设置。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
-  * `true`：Claude Code 在每次编辑前为文件创建快照，以便 `/rewind` 可以恢复它们
+  * `true`：Claude Code 为 Claude 编辑的文件创建快照，以便 `/rewind` 可以恢复它们
   * `false`：Claude Code 不为文件创建快照，因此 `/rewind` 无法恢复它们
 * **默认值**：`true`
 * **单会话覆盖**：[`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](https://code.claude.com/docs/zh-CN/env-vars) 可为单个会话关闭检查点功能；两者中任意一个将其关闭后，另一个都无法重新将其开启
@@ -2780,7 +2780,9 @@ Compacted using a summary written while you were away · turn off with "idleComp
 
 ### `dialogExpiry`
 
-为 Claude Code [转发到远程客户端](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)（例如 Remote Control 或 SDK 主机）的对话框，以及[被暂留的跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)的批准对话框设置截止时间。在 Claude Code v2.1.236 或更高版本中，同一截止时间也适用于在可能无人值守终端的会话中出现的会话中途 [Fable 使用额度同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。如果在截止时间之前未收到答复，Claude Code 会取消该对话框，并按其不执行操作的默认行为继续。需要 Claude Code v2.1.224 或更高版本。
+为 Claude Code [转发到远程客户端](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)（例如 Remote Control 或 SDK 主机）的对话框，以及[被暂留的跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)的批准对话框设置截止时间。需要 Claude Code v2.1.224 或更高版本。在 Claude Code v2.1.236 或更高版本中，同一截止时间在某些会话中也适用于会话中途的 [Fable 使用额度同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。
+
+如果在截止时间之前未收到答复，Claude Code 会取消该对话框，并按其不执行操作的默认行为继续；对于 Fable 提示，则会结束当前轮次。
 
 * **作用域**：[`User or managed`](#scopes)
 * **类型**：字符串，取值为 `"60s"`、`"5m"`、`"10m"` 或 `"never"`（禁用截止时间）之一
@@ -3077,7 +3079,7 @@ your-repo-file-index --query "$query" | head -20
 
 向 Claude 工作时 Claude Code 显示的[加载指示器提示](#spinnertipsenabled)中添加您自己的提示，或用您的提示替换内置提示。Claude Code 会将您的提示与内置提示放在同一轮换中。
 
-如果您将 [`spinnerTipsEnabled`](#spinnertipsenabled) 设置为 `false`，Claude Code 会隐藏所有提示，包括您的提示。
+如果您将 [`spinnerTipsEnabled`](#spinnertipsenabled) 设置为 `false`，Claude Code 会隐藏所有提示。
 
 * **作用域**：[`Any file`](#scopes)。Claude Code 接受来自用户设置、`--settings` 标志和托管设置的提示对象、`tipsFile`、`label` 和 `excludeDefault`；从项目和本地设置中仅读取纯字符串提示。
 * **类型**：对象，包含 `tips`、`tipsFile`、`label` 和 `excludeDefault` 字段，均为可选
@@ -3216,7 +3218,7 @@ Claude Code 仅在支持该指示器的终端中报告：ConEmu、Ghostty 1.2.0 
 
 ### `terminalTitleFromRename`
 
-Claude Code 会设置您的终端标签页标题。默认情况下，它使用根据对话生成的标题；一旦您使用 `/rename` 或 `--name` 为会话[命名](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，标签页就会改为显示该名称。将此键设置为 `false` 可在您为会话命名后仍在标签页上保留生成的标题。名称本身仍然生效，因此 `/resume <name>` 和会话选择器都能找到它。
+Claude Code 会设置您终端标签页的标题。默认情况下，它使用根据对话生成的标题；一旦您通过 `/rename` 或 `--name` 为会话[命名](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，标签页便会改为显示该名称。将此键设置为 `false`，即可在为会话命名后仍在标签页上保留生成的标题。名称本身仍然生效，因此 `/resume <name>` 和会话选择器仍可找到该会话。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：布尔值
@@ -4901,8 +4903,6 @@ Claude Code 首先读取托管设置，然后读取 `--settings` 标志，再读
 
 * **作用域**：[`Any file`](#scopes)。Claude Code 也会读取旧版本遗留在 `~/.claude.json` 中的值。
 * **类型**：Boolean
-  * `true`：Claude 在认为值得发送时可以向您的手机发送推送通知
-  * `false`：Claude 不发送这些通知
 * **默认值**：未设置，因此 Claude Code 使用保存在您账户中的值；如果未保存任何值，则使用 `false`
 
 ```json settings.json theme={null}
@@ -4982,10 +4982,10 @@ Claude Code 在非交互模式下从不显示回顾。
 
 桌面应用读取此设置项；终端 CLI 会忽略它。需要 Claude Desktop v1.37937.0 或更高版本。
 
-* **作用域**：[`Managed`](#scopes)。默认情况下，桌面应用从[一个托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)读取此设置项。
-* **类型**：Boolean；只有 JSON Boolean `true` 才会生效
+* **作用域**：[`Managed`](#scopes)。如果您提供服务器托管设置，请[在其中以及每台计算机上都设置此设置项](https://code.claude.com/docs/zh-CN/desktop.md#keys-that-apply-from-server-managed-settings-and-managed-settings-on-a-computer)。否则，默认情况下，桌面应用从[一个托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)读取此设置项。
+* **类型**：Boolean。请使用 JSON Boolean `true`。
   * `true`：桌面应用不提供设备本机的 Code 会话；现有本地会话仍会列出，但无法继续
-  * `false`：本地会话保持可用
+  * `false`：本地会话保持可用，不过另一处的 `true` 仍可将其关闭
 * **默认值**：未设置，因此本地会话可用
 
 ```json managed-settings.json theme={null}
@@ -4994,7 +4994,7 @@ Claude Code 在非交互模式下从不显示回顾。
 }
 ```
 
-桌面应用会忽略任何其他值，而非 Boolean 的值（例如字符串 `"true"` 或 `1`）还会记录一条警告。请将其与 [`sshConfigs`](#sshconfigs) 搭配使用，使用户连接到可用的连接，并与 [`sshHostAllowlist`](#sshhostallowlist) 搭配使用，以限制用户可以访问的主机。请参阅[托管设备上的本地会话](https://code.claude.com/docs/zh-CN/desktop.md#local-sessions-on-managed-devices)。
+请将其与 [`sshConfigs`](#sshconfigs) 搭配使用，使用户拥有可用的连接，并与 [`sshHostAllowlist`](#sshhostallowlist) 搭配使用，以限制用户可以访问的主机。
 
 Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，例如第三方部署中的出站允许列表、文件系统沙箱和 MCP 限制。只要存在[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)（服务器托管设置、MDM 或操作系统级策略，或托管设置文件），Claude Code 就会忽略这些父级设置。因此，在此前没有任何此类来源的设备上通过其中之一部署此设置项（例如在第三方部署中），会使从桌面派生的策略不再生效。[允许嵌入宿主添加策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)说明了父级设置在何种情况下仍可合并；这适用于您以这种方式部署的任何设置项，而不仅仅是此设置项。
 
@@ -5161,9 +5161,9 @@ Claude Code 会忽略来自项目设置或本地设置的 `true`，因此仓库�
 
 在 Claude Desktop v3.1623.0 或更高版本中，会话的[跳板主机](https://code.claude.com/docs/zh-CN/desktop.md#allow-jump-hosts)也必须与某个模式匹配。
 
-* **作用域**：[`Managed`](#scopes)。默认情况下，Desktop 从[一个托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)读取此设置项。
+* **作用域**：[`Managed`](#scopes)。如果您提供服务器托管设置，请在其中以及每台计算机上设置相同的列表：请参阅[哪些 SSH 主机允许列表适用](https://code.claude.com/docs/zh-CN/desktop.md#which-ssh-host-allowlists-apply)。如果没有服务器托管设置，默认情况下，Desktop 从[一个托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)读取此设置项。Desktop 不会从策略辅助程序读取此设置项，因此请[在指定该辅助程序的策略或文件中设置它](#keys-that-only-claude-desktop-uses)。
 * **类型**：主机名模式数组
-* **默认值**：未设置，因此允许任何主机
+* **默认值**：未设置，因此允许任何主机。使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)时，SSH 会话默认处于关闭状态。要开启它们，请参阅[启用 SSH 远程会话](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions#enable-ssh-remote-sessions)。
 
 此示例允许 `devboxes.example.com` 及其子域，以及精确主机 `bastion.example.com`：
 
@@ -5175,7 +5175,7 @@ Claude Code 会忽略来自项目设置或本地设置的 `true`，因此仓库�
 
 Desktop 无法读取为主机列表的值（例如 `true` 或对象）在您更正之前会被视为空数组，但 `null` 除外，它被视为未设置。需要 Claude Desktop v2.26454.0 或更高版本。
 
-如果您在优先级最高的来源中将 [`managedSourcesBehavior`](#managedsourcesbehavior) 设置为 `"merge"`，Desktop 会合并来自每个[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的列表，并允许与其中任一列表匹配的主机。如果您在某个来源中设置了空数组，对于另一个来源所列出的主机，SSH 会话仍保持开启。
+如果您在排名最高的来源中将 [`managedSourcesBehavior`](#managedsourcesbehavior) 设置为 `"merge"`，Desktop 会合并来自每个[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)的列表，并且可以允许仅与其中一个列表匹配的主机。如果您在某个来源中设置了空数组，对于另一个来源列出的主机，SSH 会话仍可保持开启。
 
 ### `sshHostCommands`
 
@@ -5708,7 +5708,7 @@ Claude Code 会缓存该值，并在以下情况下重新运行命令：
 
 阻止 CLI 启动，直到 Claude Code 重新获取了最新的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。如果获取失败，Claude Code 会退出，而不是使用缓存的设置或在没有设置的情况下继续运行。如果您的环境无法接受会话在没有托管策略的情况下运行，哪怕只是短暂的时间窗口，请设置此项。
 
-未设置此键时，Claude Code 不会因获取操作而阻止启动，不过当开发者在启动时登录时，它会最多等待五秒钟以完成获取。[Anthropic 可以要求必须获取这些设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，此时在没有这些设置的情况下确实会阻止启动。Cloud gateway 会话会等待，如果无法连接到网关则会退出。
+未设置此键时，Claude Code 不会因获取操作而阻止启动，不过当开发者在启动时登录时，它会最多等待五秒钟以完成获取。对于已保存的 Team 或 Enterprise claude.ai 登录，[Anthropic 通常会要求必须获取这些设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，此时没有近期缓存副本的会话在这些设置加载完成之前无法启动。Cloud gateway 会话会等待，如果无法连接到网关则会退出。
 
 * **作用域**：[`Managed`](#scopes)。Claude Code 会遵循任何管理员控制的托管来源中的 `true`，即使该来源不是最高优先级的来源。
 * **类型**：Boolean
@@ -5832,6 +5832,10 @@ Claude Code 在不带参数的情况下运行辅助程序，在其环境中设�
 * **[`enforceAnthropicSignIn`](#enforceanthropicsignin)**：Claude Code 从 MDM 策略或托管设置文件中读取此键
 
 如果辅助程序以 `0` 退出，但输出的封装对象中省略了 `managedSettings`，则它不提供任何托管设置，其他来源照常生效。
+
+#### 仅由 Claude Desktop 使用的键
+
+Claude Desktop 在读取仅由其使用的键（例如 [`sshHostAllowlist`](#sshhostallowlist) 和 [`disableDesktopLocalSessions`](#disabledesktoplocalsessions)）时不会运行辅助程序，因此它会将仅由辅助程序输出的键视为未设置。请在指定该辅助程序的 MDM 策略或托管设置文件中设置这些键。
 
 #### 辅助程序失败
 

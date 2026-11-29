@@ -50,7 +50,7 @@ Computer use 作为称为 `computer-use` 的内置 MCP server 可用。默认情
 
 **2. 启用服务器**
 
-选择 `computer-use` 并选择**启用**。该设置按项目持久化，因此您只需为每个想要 computer use 的项目执行一次此操作。
+选择 `computer-use` 并选择**启用**。该设置按项目持久化。
 
 **3. 授予 macOS 权限**
 

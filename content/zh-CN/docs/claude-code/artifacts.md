@@ -353,6 +353,58 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 
 属于代码库的文档（例如 README）保持为文件。要为 Claude 否则会放在 Claude Docs 中的内容获取文件，请命名格式，例如 `.docx` 或仓库中的 Markdown 文件。要仅关闭 `claude.ai Claude Docs` 连接器，请参阅[禁用 claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#disable-claude-ai-connectors)。如果您使用 Sheets 模板，请保持该连接器启用，因为 Sheets 模板也需要它。
 
+## 从您的仓库同步设计系统
+
+[`/design-sync`](https://code.claude.com/docs/zh-CN/commands#all-commands) 会将 React 设计系统仓库中的组件作为 [Design System Artifact](https://support.claude.com/en/articles/14604397) 发布到 claude.ai，使您的设计使用真实的组件。
+
+在该仓库中，于 Claude Code 输入框运行 `/design-sync`，可以选择附带一个提示，例如设计系统的名称：
+
+```text wrap theme={null}
+/design-sync Acme DS
+```
+
+如果该仓库之前没有同步过，Claude 会请您确认名称，创建一个新的 Artifact，并给出其链接。首次同步会验证每个组件，在大型仓库上可能需要几个小时。在您[共享它](#share-an-artifact)之前，新的 Artifact 仅对您可见。要持续同步到同一个 Artifact：
+
+* **在代码中更改设计系统**：同步后 Artifact 的页面为只读，因此请编辑代码并再次运行 `/design-sync`。
+* **提交 `.design-sync/artifact.json`**：Claude 会在此文件中记录 Artifact 的链接，这样您和您的团队成员在之后的同步中会更新同一个 Artifact。
+* **允许团队成员同步**：在 Team 和 Enterprise 计划中，将他们设为该 Artifact 的[编辑者](#let-someone-edit-with-you)，以便他们的同步可以发布到该 Artifact。
+
+### 从独立版 Claude Design 迁移设计系统
+
+如果您的仓库曾同步到独立版 Claude Design（即位于 claude.ai/design 的独立站点），请将设计系统迁移到 Artifact。该站点将于 2026 年 12 月 14 日前关闭。如果设计系统已经迁移，`/design-sync` 会直接跟随它而不询问迁移事宜，因此请转到第 4 步。
+
+**1. 获取设计系统的链接**
+
+当 `/design-sync` 询问"Move this design system to Claude now?"时，选择 **Move it to Claude**。Claude 会给出该设计系统在独立版 Claude Design 中页面的链接，并等待您告知迁移结果。若要将本次同步发送到独立版 Claude Design 并在下次再次收到此问题，请选择 **Not now**。
+
+**2. 开始迁移**
+
+如果您是该设计系统的所有者，请打开链接并[开始迁移](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)。如果所有者是其他人，请将链接发送给对方，并请对方在迁移完成时告知您，同时将您设为该 Artifact 的[编辑者](#let-someone-edit-with-you)。
+
+**3. 同步到已迁移的设计系统**
+
+迁移完成后，告诉 Claude 已完成，或再次运行 `/design-sync`。
+
+**4. 检查文件并确认**
+
+本次同步对 Artifact 所做的更改无法撤销。当 Claude 显示 Artifact 的链接以及要替换或删除的文件时，请判断您是否需要这些文件的当前版本：
+
+* **您不需要它们**：确认。
+* **您需要它们或不确定**：拒绝，打开 Artifact 的链接，并在标题菜单中选择 **Duplicate** 以保留备份。如果 **Duplicate** 不可用，请让所有者复制该 Artifact。然后再次运行 `/design-sync` 并确认。
+
+### 检查 `/design-sync` 未发布 Artifact 的原因
+
+如果 `/design-sync` 提示无法发布、仅提供本地构建选项，或在您未选择的情况下上传到了独立版 Claude Design，请逐项检查以下要求：
+
+* Claude Code v2.1.329 或更高版本，并已开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)
+* 一个本地会话，且您的计划和登录方式下[可以使用 Artifact](#availability)。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)以及由 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control) 提供服务的会话无法同步到 Artifact。
+* 在 Team 和 Enterprise 计划中，已在 [**Organization settings > Artifacts**](https://claude.ai/admin-settings/artifacts) 下启用 **Design systems**。该设置在 Team 计划中默认启用，在 Enterprise 计划中默认关闭。如果您的组织使用自定义角色，您的角色还需要具备 [**Design systems** 能力](https://support.claude.com/en/articles/16994751-artifacts-admin-guide-for-team-and-enterprise-plans#h_d830917488)。如果缺少其中任一项，请让 Owner 启用该设置或为您的角色添加该能力。
+* 如果该设计系统已有 Artifact，您需要以所有者或[编辑者](#let-someone-edit-with-you)身份拥有编辑该 Artifact 的权限，并且该 Artifact 没有[公开链接](#share-an-artifact)。请让所有者将您设为编辑者或移除公开链接。
+
+如果该设计系统尚无 Artifact，而您的版本或会话不满足前两项要求中的任一项，`/design-sync` 会上传到位于 claude.ai/design 的独立版 Claude Design。该站点将于 2026 年 12 月 14 日前关闭。
+
+修复缺失项后，请启动一个新会话并再次运行 `/design-sync`。
+
 ## 页面约束
 
 每个 Artifact 都在严格的内容安全策略 (CSP) 下提供服务，该策略限制了页面可以执行的操作。

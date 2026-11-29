@@ -197,7 +197,7 @@ rules:
 
 当覆盖的 `if` 读取分类器时，**Claude Approvals** 检查会等待该分类器的运行：
 
-* **运行仍在进行中**：检查保持进行中状态。当已有审批已满足该规则仍可能选择的每个 verdict 时，检查可以提前完成，除非该分类器的 `tools` 列出了 [`reviewers`](https://code.claude.com/docs/zh-CN/approvals-classifiers#reviewers)。当策略文件位于子目录中时，[请仅在 `advisory` 下列出此类分类器](#policy-files-in-subdirectories)
+* **运行仍在进行中**：检查保持进行中状态。当已有审批已满足该规则仍可能选择的每个 verdict 时，检查可以提前完成，除非该分类器的 `tools` 列出了 [`reviewers`](https://code.claude.com/docs/zh-CN/approvals-classifiers#reviewers)。如果子目录中有策略文件，[请仅在 `advisory` 下列出此类分类器](#policy-files-in-subdirectories)
 * **运行结束但没有答案**：读取在该覆盖处停止，并应用规则自身的 `verdict`。因此，请将严格的 verdict 放在规则上。
 * **您希望捕获缺失的答案**：在读取答案的覆盖之上，放置一个基于 `= error` 或 `= incomplete` 的覆盖
 
@@ -236,7 +236,7 @@ rules:
 * **当 `claude/diff` 没有给出答案时**：读取它的条件不会保留任何内容
 * **在驳回或强制推送之后**：该示例不会保留被 GitHub 驳回的审批，通常也不会保留在强制推送之前给出的审批。`reuse` 可以在仅读取 `claude/diff` 而不读取其他分类器的 `seats` 条件下保留它们，例如 `"claude/diff <= same_intent"`。
 * **之前的作者也会计入**：当 `reuse` 保留 `seats` 时，在之前某个提交中占据[作者席位](#whether-a-pull-request’s-author-counts)的人员可以继续计入。其中两人可能在无人批准的情况下填满 `seats: 2`。为防止这种情况，请使用 `"!pr/authors"` 将作者从集合中排除。
-* **推送未改动的文件**：在编写了 `reuse` 的策略文件中，审批仅在推送只涉及其他文件时才能保留。这些文件可以是没有规则涵盖的文件，或者其规则无法计入该人员的文件。被 GitHub 驳回的审批通常不会保留
+* **推送未改动的文件**：在编写了 `reuse` 的策略文件中，审批在只涉及其他文件的推送之后仍可能保留。这些文件可以是没有规则涵盖的文件，或者其规则无法计入该人员的文件。被 GitHub 驳回的审批通常不会保留
 
 ### `findings`
 
@@ -319,7 +319,7 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 | 情况 | 结果 |
 | :- | :- |
 | 没有规则覆盖某个更改的文件 | 不会要求任何人审查该文件。[受保护文件](#protected-files)仍可能需要一个人。Claude 不审批该 Pull Request |
-| 没有规则覆盖任何更改的文件 | 通常不会出现检查。如果 GitHub 要求在默认分支上进行该检查，它通常以中性状态结束，标题为 **Nothing ran, not blocking: no file is covered**。GitHub 将其视为通过。如果没有根策略文件，未更改任何目录策略文件之下文件的 Pull Request 可能不会获得检查，因此必需的检查会一直等待 |
+| 没有规则覆盖任何更改的文件 | 通常不会出现检查。如果 GitHub 要求在默认分支上进行该检查，它通常以中性状态结束，标题为 **Nothing ran, not blocking: no file is covered**。GitHub 将其视为通过 |
 | 有规则覆盖某个更改的文件，但没有规则适用 | 检查失败，标题以 **No rule applies to** 开头 |
 | 文件在规则覆盖的路径与不覆盖的路径之间移动 | 不会出现检查，Claude 会评论说明 Approvals 未运行。如果 GitHub 要求该检查，Pull Request 会一直等待 |
 

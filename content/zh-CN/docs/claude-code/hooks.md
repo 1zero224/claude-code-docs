@@ -22,7 +22,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 
 * 每个会话一次：`SessionStart` 和 `SessionEnd`
 * 每轮一次：`UserPromptSubmit`、`Stop` 和 `StopFailure`
-* 代理循环内的每个工具调用：`PreToolUse` 和 `PostToolUse`，除了 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用，它们跳过两者
+* 代理循环内的每个工具调用：`PreToolUse` 和 `PostToolUse`，但 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 调用除外，这类调用会跳过两者
 
 ![Hook 生命周期图，显示可选的 Setup 流入 SessionStart，然后是每轮循环，包含 UserPromptSubmit、用于斜杠命令的 UserPromptExpansion、嵌套的智能体循环（PreToolUse、PermissionRequest、PostToolUse、PostToolUseFailure、PostToolBatch、SubagentStart/Stop、TaskCreated、TaskCompleted）和 Stop 或 StopFailure，然后是 TeammateIdle、PreCompact、PostCompact 和 SessionEnd，Elicitation 和 ElicitationResult 嵌套在 MCP 工具执行内，PermissionDenied 作为 PermissionRequest 的副分支用于自动模式拒绝，WorktreeCreate、WorktreeRemove、Notification、ConfigChange、InstructionsLoaded、CwdChanged、FileChanged 和 DirectoryAdded 作为独立异步事件，PreSkillShellCommand 作为独立阻塞事件，在正在加载的 skill 中的 shell 命令之前运行，PreModelSwitch 作为独立顺序事件，在请求的模型切换之前运行，PostModelSwitch 作为独立异步事件，在会话的模型更改后运行，MessageDisplay 作为仅显示事件，在助手消息文本流式传输时运行](https://mintcdn.com/claude-code/IWhl7FXSx6ARoVoo/images/hooks-lifecycle.svg?fit=max\&auto=format\&n=IWhl7FXSx6ARoVoo\&q=85\&s=a8adf56a3d13b8a8ba9c446bbd7171f8)
 
@@ -264,7 +264,7 @@ Hooks 在 JSON 设置文件中定义。配置有三个嵌套级别：
 
 请参阅 [在 `allowManagedHooksOnly` 下运行的内容](https://code.claude.com/docs/zh-CN/settings-reference#what-runs-under-allowmanagedhooksonly)。
 
-Hook 条目在设置级别之间合并而不是相互替换：用户、项目和本地设置添加自己的 hooks 而不删除托管的 hooks，[`disableAllHooks`](#disable-or-remove-hooks) 设置无法禁用来自托管设置外部的托管 hooks。
+Hook 条目在设置级别之间合并而不是相互替换：用户、项目和本地设置添加自己的 hooks 而不删除托管的 hooks，并且在托管设置外部设置的 [`disableAllHooks`](#disable-or-remove-hooks) 无法禁用托管 hooks。
 
 #### 限制 HTTP hook
 
@@ -515,7 +515,7 @@ Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请�
 
 错误处理与命令 hooks 不同；请参阅 [HTTP 响应处理](#http-response-handling)。
 
-此示例将 `PreToolUse` 事件发送到本地验证服务，使用来自 `MY_TOKEN` 环境变量的令牌进行身份验证：
+此示例将 Bash 工具的每个 `PreToolUse` 事件发送到一个检查该命令的服务，使用来自 `MY_TOKEN` 环境变量的令牌进行身份验证：
 
 ```json theme={null}
 {
@@ -526,7 +526,7 @@ Claude Code 将 hook 的 [JSON 输入](#hook-input-and-output) 作为 POST 请�
         "hooks": [
           {
             "type": "http",
-            "url": "http://localhost:8080/hooks/pre-tool-use",
+            "url": "https://hooks.example.com/pre-tool-use",
             "timeout": 30,
             "headers": {
               "Authorization": "Bearer $MY_TOKEN"
@@ -820,7 +820,7 @@ hook 打印到 stdout 的内容可能会改变结果。例如，当 `PreToolUse`
 
 * **`WorktreeCreate`**：任何非零退出码都会使 worktree 创建失败，无论您的 JSON 说什么。
 * **`WorktreeRemove`**：任何非零退出码会在目录之后仍然存在时使 worktree 移除失败。
-* **`Stop`、`SubagentStop`、`TaskCompleted` 以及插件的 `UserPromptSubmit` hook**：当 hook 以 2 退出、stdout 上无内容且其 stderr 表明某个文件缺失（例如 `No such file or directory`）时，Claude Code 将该运行视为非阻止错误。
+* **`Stop`、`SubagentStop`、`TaskCompleted`、`TeammateIdle` 以及插件的 `UserPromptSubmit` hook**：当 stdout 为空且 stderr 中包含 `No such file` 或 `can't open`（不区分大小写）时，Claude Code 会认为脚本缺失，因此退出码 2 属于非阻止错误。如果脚本路径有误，请更正它。否则，请在 stdout 上打印[带有 `reason` 的 `decision: "block"` JSON](#decision-control) 并以 0 退出。
 * **`Elicitation` 和 `ElicitationResult`**：Claude Code 在 hook 以 0 退出时应用您的 `hookSpecificOutput`，在任何其他退出码上忽略它。
 * **丢弃 hook 输出的事件，如 `StopFailure`**：Claude Code 在任何退出码上都忽略您的 JSON，但 `terminalSequence` 等副作用字段除外，它们仍会触发。
 
@@ -1379,7 +1379,7 @@ SessionStart hook 可以为 Claude 添加上下文、提供第一条用户消息
 
 要让 SessionStart hook 安装的 skill 在同一会话中可用，请返回 `reloadSkills`。skill 发现通常在 SessionStart hook 完成之前运行，因此如果不使用它，hook 写入 `~/.claude/skills/` 或 `.claude/skills/` 的文件在第一个提示词运行时可能尚不可用。
 
-此示例同步一个共享的 skill 仓库并请求重新扫描：
+此示例同步一个在根目录包含一个 `SKILL.md` 的仓库，然后请求重新扫描：
 
 ```bash theme={null}
 #!/bin/bash
@@ -1390,7 +1390,7 @@ git -C ~/.claude/skills/team-skills pull --quiet 2>/dev/null || \
 echo '{"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}'
 ```
 
-仓库 URL 只是占位符。请将其替换为您的 skill 仓库的 HTTPS 或 SSH URL。由于命令中包含 `protocol.file.allow=never`，您无法从文件夹路径克隆。
+仓库 URL 是一个占位符。请将其替换为您的 skill 仓库的 HTTPS 或 SSH URL。由于命令中有 `protocol.file.allow=never`，您无法从文件夹路径克隆。
 
 #### 持久化环境变量
 

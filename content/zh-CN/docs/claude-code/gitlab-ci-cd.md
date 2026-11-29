@@ -36,8 +36,6 @@ Claude Code 使用 GitLab CI/CD 在隔离的作业中运行 AI 任务，并通�
    * Amazon Bedrock（基于 IAM 的访问、跨区域选项）
    * Google Cloud 的 Agent Platform（GCP 原生、Workload Identity Federation）
 
-3. **沙箱执行**：每次交互都在具有严格网络和文件系统规则的容器中运行。Claude Code 强制执行工作区范围的权限以限制写入。每项更改都通过 MR 流动，以便审查者可以看到差异，批准仍然适用。
-
 选择区域端点以降低延迟并满足数据主权要求，同时使用现有的云协议。
 
 ## Claude 可以做什么？

@@ -144,7 +144,7 @@ Claude Code 在沙箱内启动，具有您配置的文件系统和网络边界�
 
 Dev container 在 VS Code 或兼容编辑器管理的 Docker 容器内运行 Claude Code，您的项目挂载在其中。您可以在存储库中使用 `.devcontainer/` 目录定义自己的。
 
-Claude Code 存储库发布了一个 [example dev container](https://code.claude.com/docs/zh-CN/devcontainer.md)，其中包含默认拒绝 iptables 防火墙作为起点。将其复制到您的存储库中，并调整防火墙允许列表、基础镜像和固定的 Claude Code 版本以适应您的环境。因为防火墙阻止未批准的出站，像这样的配置支持使用 `--dangerously-skip-permissions` 运行 Claude Code 以进行无人值守工作。
+claude-code 仓库发布了一个 [example dev container](https://code.claude.com/docs/zh-CN/devcontainer.md)，其中包含默认拒绝 iptables 防火墙作为起点。将其复制到您的仓库中，并调整防火墙允许列表、基础镜像和固定的 Claude Code 版本以适应您的环境。
 
 ## Custom container
 

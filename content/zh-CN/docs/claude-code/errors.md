@@ -41,6 +41,7 @@
 | `Auto mode classifier transcript exceeded context window` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Agent aborted: auto mode classifier request refused by the safety safeguard` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `The server-side auto mode classifier gave no verdict` | [服务器错误](#the-server-returned-no-safety-verdict) |
+| `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` 还会阻止什么](https://code.claude.com/docs/zh-CN/settings-reference#what-else-denyinsteadofprompting-stops) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [服务器错误](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [服务器错误](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [服务器错误](#agent-terminated-early-due-to-an-api-error) |
@@ -49,6 +50,7 @@
 | `Usage credits ran out before the response was finished.` | [添加使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription) |
 | `the prompt to confirm went unanswered · nothing was sent`，自 v2.1.324 起 | [用量限制](#the-prompt-to-confirm-went-unanswered) |
 | `Claude stopped here · send a message to be asked again` | [用量限制](#the-prompt-to-confirm-went-unanswered) |
+| `Claude stopped here because <model> now requires usage credits` | [用量限制](#the-prompt-to-confirm-went-unanswered) |
 | `Server is temporarily limiting requests` | [使用限制](#server-is-temporarily-limiting-requests) |
 | `Request rejected (429)` | [使用限制](#request-rejected-429) |
 | `Credit balance is too low` | [使用限制](#credit-balance-is-too-low) |
@@ -159,6 +161,7 @@
 | `Microsoft Foundry authentication failed` | [身份验证](#microsoft-foundry-authentication-failed) |
 | `Gateway refused the request` | [身份验证](#gateway-refused-the-request) |
 | `Could not load AWS credentials` / `Could not load Google Cloud credentials` | [身份验证](#could-not-load-aws-or-google-cloud-credentials) |
+| `Could not load Azure credentials` | [Foundry 凭据未加载](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `AWS default-chain credential resolve timed out` | [身份验证](#aws-default-chain-credential-resolve-timed-out) |
 | `Timed out after 60s waiting for AWS` | [身份验证](#bedrock-setup-verification-timed-out-waiting-for-aws) |
 | `A request to AWS timed out. Check your network and proxy settings, then try again.` | [身份验证](#bedrock-setup-verification-timed-out-waiting-for-aws) |
@@ -267,6 +270,7 @@
 | `Couldn't verify your organization's policy for cloud sessions` | [命令行错误](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Cloud sessions aren't available:`，后跟无法加载您组织策略的原因 | [命令行错误](#couldnt-verify-your-organizations-policy-for-cloud-sessions) |
 | `Branch '<branch>' was not checked out` | [Teleport 要求](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#teleport-requirements) |
+| `Loaded from the session's last compaction, so the messages it summarized aren't here.` | [在终端中继续云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#from-cloud-to-terminal) |
 | `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.` | [无法获取组织 UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Cloud sessions need a claude.ai sign-in` | [无法获取组织 UUID](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#unable-to-get-organization-uuid) |
 | `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links` | [命令行错误](#nothing-was-stashed-because-a-folder-replaced-a-tracked-file) |
@@ -402,6 +406,8 @@
 | `installed mods are off for now` | [检查 mod 能否加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#check-whether-mods-can-load) |
 | `the hooks worker was lost with <mod>'s <event> hook in flight` | 修复所指名的 mod。关于其中一种原因，请参见 [`it crashed the hooks worker`](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot#it-crashed-the-hooks-worker)。 |
 | `dispatches in a row for fills by <mods>` | 修改所指名的 mod，使它们连续填充输入框的次数不超过八次。 |
+| `changed a slash command's typed line` | [更改命令参数](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#change-command-arguments) |
+| `no prompt.submit in flight carries an attachment under that id` | 在 `e.attachments` 列出了您所传 `id` 的那个 `prompt.submit` hook 内部调用 `$.prompt.media`。在[适用于您构建版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中查找 `$.prompt.media`。 |
 | `Error: No such tool available: <tool name>` | [工具错误](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [工具错误](#connection-closed-before-the-tool-call-was-answered) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [工具错误](#mcp-server-is-disabled) |
@@ -458,7 +464,9 @@
 | `File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary` | [工具错误](#file-is-not-valid-utf-8) |
 | `git is not installed on this Mac. To install it, run xcode-select --install, then try again.` | [工具错误](#git-is-not-installed-on-this-mac) |
 | `Refusing to apply edits to <path>: a hook is configured for file edits in this session` | [工具错误](#a-hook-is-configured-for-file-edits) |
+| `no longer leads where it did` / `Could not confirm that working directory "<cwd>" is the directory that this command was permission-checked in` | 请 Claude 重试。 |
 | `blocking because onFailure is "block"` | [hook 失败时阻止操作](https://code.claude.com/docs/zh-CN/hooks.md#block-the-action-when-a-hook-fails) |
+| `in one call, so a Write could lose` | 请 Claude 在一次 Read 调用中读取整个文件，或改用 Edit。 |
 | `the source file is not valid UTF-8 text` / `the source file is not valid UTF-16 text` | [工具错误](#the-source-file-is-not-valid-utf-8-text) |
 | `the source file has the replacement character U+FFFD` | [工具错误](#the-source-file-is-not-valid-utf-8-text) |
 | `Not published: that file is on a network share` | [工具错误](#not-published-that-file-is-on-a-network-share) |
@@ -550,6 +558,7 @@
 | `MCP server <name> is blocked by enterprise managed policy` | [配置警告](#mcp-server-is-blocked-by-enterprise-managed-policy) |
 | `"<name>" is a reserved MCP server name and was not loaded` | [配置警告](#mcp-server-name-is-reserved) |
 | `Managed settings document could not be parsed as a JSON object; none of its settings are in effect. Fix or remove it.` | [配置警告](#managed-settings-document-could-not-be-parsed) |
+| `Your organization's policy could not be read, so this session cannot run a turn.` | 将该错误发送给您的管理员。 |
 | `Managed settings drop-in directory could not be read` | [配置警告](#managed-settings-document-could-not-be-parsed) |
 | `Unable to read managed policy settings` | [配置警告](#unable-to-read-managed-policy-settings) |
 | `Managed settings contain invalid entries, including PreToolUse/PermissionRequest hooks that are NOT loaded; fix or remove each entry:` | [配置警告](#managed-settings-hooks-not-loaded) |
@@ -1025,24 +1034,26 @@ API Error: Usage credits required for 1M context · run /usage-credits to turn t
 
 ### The prompt to confirm went unanswered
 
-当 [Fable usage-credits consent prompt](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits) 在无人回答的情况下关闭时，Claude Code 会以以下消息之一结束轮次：
+当您关闭会话中途出现的 [Fable usage-credits consent prompt](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，或它在无人回答的情况下关闭时，Claude Code 可能会以以下消息之一结束轮次：
 
 ```text theme={null}
 Fable limit reached · continuing on Fable 5.1 uses usage credits, and the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
 Fable 5.1 now uses usage credits · the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
+Claude stopped here because Fable 5.1 now requires usage credits.
 ```
 
-消息命名会话的 Fable 模型，因此在 Fable 5.2 上它们读作 `continuing on Fable 5.2` 和 `Fable 5.2 now uses usage credits`。连接 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，每条消息可能改为以 `Claude stopped here · send a message to be asked again, or switch models` 结尾。在 v2.1.257 之前，第一条消息以 `Fable 5 limit reached` 开头。
+消息命名会话的 Fable 模型，因此在 Fable 5.2 上您会看到诸如 `continuing on Fable 5.2` 和 `Fable 5.2 now uses usage credits` 的文本。连接 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 时，前两条消息可能改为以 `Claude stopped here · send a message to be asked again, or switch models` 结尾。在 v2.1.257 之前，第一条消息以 `Fable 5 limit reached` 开头。
 
-这发生在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话、[background sessions](https://code.claude.com/docs/zh-CN/agent-view.md)、[agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友会话以及另一个应用程序通过 Agent SDK 托管的会话中。有关 Claude Code 何时关闭提示，请参阅 [Fable and usage credits](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。
+有关 Claude Code 何时关闭提示，请参阅 [Fable and usage credits](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。
 
 **要做什么：**
 
-* 在会话运行的地方，在终端或托管它的应用程序中，发送另一个提示词并在同意提示重新出现时回答它。对于后台会话，首先从 [agents view](https://code.claude.com/docs/zh-CN/agent-view.md) 附加到它。如果消息显示 `Claude stopped here`，您也可以从已连接的设备回复，并在那里回答同意提示。
+* 在会话运行的地方，在终端或托管它的应用程序中，发送另一个提示词并在同意提示重新出现时回答它。对于后台会话，首先从 [agents view](https://code.claude.com/docs/zh-CN/agent-view.md) 附加到它。
+* 当 Remote Control 连接到终端会话时，您也可以从您的设备回复，并在提示出现在那里时回答它
 * 运行 `/model` 切换到不计费使用额度的模型
 * 要给自己更多时间，请将 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 设置为更长的值或 `"never"`
 
-在 v2.1.236 之前，此消息没有出现：当 Remote Control 客户端连接时，Claude Code 等待 60 秒以获得答案，然后在您的默认模型上继续轮次。
+在 v2.1.236 之前，这些消息不会出现。当 Remote Control 客户端连接时，Claude Code 等待 60 秒以获得答案，然后在您的默认模型上继续轮次。
 
 ### Server is temporarily limiting requests
 
@@ -2813,7 +2824,7 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 * **交互式 CLI**：运行 `/model` 从您帐户可用的模型中选择。
 * **非交互模式 (`-p`)**：使用有效的别名或 ID 传递 `--model`，或设置 [`ANTHROPIC_MODEL`](https://code.claude.com/docs/zh-CN/env-vars)。错误文本在此使用入口上显示 `Run --model`。
 * **Agent SDK**：错误文本省略提示，因为模型是以编程方式设置的。在 TypeScript 中的 [`Options` 上设置 `model`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)，或在 Python 中设置 [`ClaudeAgentOptions(model=...)`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions)，并处理结构化的 `model_not_found` 错误以显示您自己的重试或模型选择器。
-* 使用别名（如 `sonnet` 或 `opus`）而不是完整的版本化 ID。别名解析为维护的默认值，因此它们不会过时。请参阅[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)。
+* 在 Anthropic API 上，请使用 `sonnet` 或 `opus` 等别名，而不是完整的带版本 ID。别名会解析为可能随时间变化的默认模型。在第三方提供商上，请[固定当前模型版本](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)。
 * 如果错误的模型在 CLI 中不断返回，则某处设置了过时的 ID。按[优先级顺序](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)检查您可以设置模型的位置，并删除过时的值。
 * 在 v2.1.206 之前，已过期且无法再刷新的 claude.ai 登录会导致每个模型都以此错误失败。在这些版本上，请运行 `/login`。
 * 如果 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，且每个模型都以这种方式失败，请检查您的网关及其上游是否接受[工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#tool-search-through-a-gateway)字段。默认情况下，Claude Code 会发送 `defer_loading` 工具字段和 `tool_reference` 块，以及启用它们的 `anthropic-beta` 标头。在 v2.1.304 之前，在网关后面时工具搜索是关闭的，除非您通过 `ENABLE_TOOL_SEARCH` 开启它。
@@ -2852,7 +2863,7 @@ Model 'claude-opus-9' not found
 
 **要做什么：**
 
-* 运行 `/model` 不带参数并从您帐户可用的模型中选择，或使用[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)（如 `sonnet`），它解析为维护的默认值
+* 不带参数运行 `/model` 并从您账户可用的模型中选择，或在 Anthropic API 上使用 `sonnet` 等[模型别名](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)
 * 如果您输入了完整 ID，请根据您提供商的模型目录检查它。新推出的模型可能在 Anthropic API 上可用，但您的提供商或地区尚未提供。
 * 在 Agent SDK 中，`setModel()` 失败，显示此消息，会话继续在其前一个模型上运行。在 TypeScript SDK 中，调用 [`supportedModels()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#query-object) 以列出您可以切换到的模型。
 * 在 v2.1.265 之前，`/model` 也以此错误拒绝了 `opusplan[1m]` 别名拼写。在这些版本上，更新 Claude Code，或在[设置](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)中或使用 `--model` 设置模型。
@@ -5083,7 +5094,7 @@ Claude Code 会在写入后将该错误传递给 Claude，而不是在您的终�
 
 ### pkill pattern matches the Claude Code process
 
-Bash 工具调用中的 `pkill` 命令使用了一个匹配 Claude Code 进程自身的模式（通常带有 `-f`），因此 Claude Code 拒绝执行该命令，而不是让它结束会话。Claude Code 会在运行 `pkill` 之前使用 `pgrep` 测试该模式，如果结果中包含其自身的进程 ID，则拒绝执行。此检查仅在 Linux 上运行；在 macOS 上，`pkill` 会原样运行。在 v2.1.214 之前，该命令会运行，匹配的模式会在轮次进行中终止 Claude Code 会话。
+Claude Code 拒绝了 Bash 工具调用中的一条 `pkill` 或 `pkill -f` 命令，因为其模式匹配 Claude Code 进程自身。Claude Code 仅在 Linux 上拒绝，具体是在使用 `pgrep` 测试该模式并在结果中发现其自身的进程 ID 之后。在 v2.1.214 之前，该命令会在 Linux 上运行，匹配的模式会在轮次进行中终止 Claude Code 会话。
 
 ```text theme={null}
 pkill: refusing to run — this pattern matches the Claude CLI process (PID 12345). Narrow the pattern, or target your own children with `pkill -P $$ ...`.
@@ -5725,7 +5736,7 @@ Session <id> was stopped while the respawn was in flight
 This session was running agent 'code-reviewer', which is no longer available (no agent by that name in /home/you/project). Continuing with the default tools and system prompt — the agent's tool restrictions no longer apply. To restore it, re-create the agent, or resume with an explicit --agent <name>.
 ```
 
-该警告只会列出 Claude Code 搜索过的目录，无论您是唤醒[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)、运行 `/resume` 或 `claude --resume`，还是在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下恢复，它都会出现在恢复后的对话中；在非交互模式下，它还会输出到 stderr。使用 `--input-format stream-json` 的会话不会显示它，因为 Agent SDK 在启动后才提供 Agent。
+该警告只会列出 Claude Code 搜索过的目录。使用 `--input-format stream-json` 的会话不会显示它，因为 Agent SDK 在启动后才提供 Agent。
 
 Claude Code 不会将回退结果保存到会话中，因此在您采取行动之前，每次恢复时都会重复显示该警告。内置的 `claude` Agent 不会触发该警告，因为回退到默认工具集对它来说没有任何变化。在 v2.1.216 之前，Claude Code 会静默地以默认 Agent 继续，并且查找只覆盖您从中恢复的目录，因此从其他目录进行任何恢复时都会丢失项目范围的 Agent。
 

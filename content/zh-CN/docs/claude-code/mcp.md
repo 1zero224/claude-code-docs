@@ -135,7 +135,7 @@ claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
 >
 > 例如：
 >
-> * `claude mcp add --transport stdio myserver -- npx server` → 运行 `npx server`
+> * `claude mcp add --transport stdio myserver -- npx <MCP_SERVER_PACKAGE>` → 运行 `npx <MCP_SERVER_PACKAGE>`
 > * `claude mcp add --env KEY=value --transport stdio myserver -- python server.py --port 8080` → 在环境中带有 `KEY=value` 的情况下运行 `python server.py --port 8080`
 >
 > 如果没有 `--`，Claude Code 会尝试将服务器的标志（如上面的 `--port`）解析为自己的选项。
@@ -166,10 +166,10 @@ claude mcp add-json events-server \
 
 ### 根据为其他客户端编写的设置说明添加服务器
 
-MCP 服务器并非 Claude Code 专属，因此服务器的设置说明可能是为 Claude Desktop、Cursor 或其他 MCP 客户端编写的，没有给出 `claude mcp add` 命令。如果仍要添加该服务器，请在这些说明中查找 URL、启动命令或 JSON 块：
+MCP 服务器并非 Claude Code 专用，因此服务器的设置说明可能是为 Claude Desktop、Cursor 或其他 MCP 客户端编写的，并不提供 `claude mcp add` 命令。要添加该服务器，请在这些说明中查找 URL、启动命令或 JSON 块：
 
 * **URL**，例如 `https://mcp.example.com/mcp`：该服务器是远程的。
-* **启动命令**，例如 `npx -y @example/mcp-server`：该服务器在您的计算机上运行。
+* **启动命令**，例如 `npx -y <MCP_SERVER_PACKAGE>`：该服务器在您的计算机上运行。
 * **`mcpServers` JSON 块**：为其他客户端的设置文件编写的配置。
 
 每种形式都对应[安装 MCP 服务器](#installing-mcp-servers)中四个选项所接受的某种输入。请在下文中找到您所拥有的形式，将其转换为 Claude Code 接受的命令。除非您添加 `--scope project` 或 `--scope user`，否则每条命令都会写入[本地作用域](#local-scope)。
@@ -189,7 +189,7 @@ claude mcp add --transport http example https://mcp.example.com/mcp
 启动命令表示该服务器作为本地 stdio 进程运行。将整个命令放在 `--` 之后，这样 Claude Code 会将 `-y` 等标志传递给启动服务器的命令，而不是将它们读取为自己的选项。使用 `--env` 传递说明中要求的任何环境变量，放在服务器名称之后、`--` 之前：
 
 ```bash theme={null}
-claude mcp add example --env API_KEY=your-key -- npx -y @example/mcp-server
+claude mcp add <name> --env <KEY>=<value> -- npx -y <MCP_SERVER_PACKAGE>
 ```
 
 [选项 3](#option-3-add-a-local-stdio-server) 完整介绍了 `--` 分隔符。
@@ -208,7 +208,7 @@ claude mcp add example --env API_KEY=your-key -- npx -y @example/mcp-server
   "mcpServers": {
     "example": {
       "command": "npx",
-      "args": ["-y", "@example/mcp-server"]
+      "args": ["-y", "<MCP_SERVER_PACKAGE>"]
     }
   }
 }
@@ -217,7 +217,7 @@ claude mcp add example --env API_KEY=your-key -- npx -y @example/mcp-server
 会变成以下命令：
 
 ```bash theme={null}
-claude mcp add-json example '{"command":"npx","args":["-y","@example/mcp-server"]}'
+claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>"]}'
 ```
 
 [从 JSON 配置添加 MCP 服务器](#add-mcp-servers-from-json-configuration)介绍了 shell 转义以及 `add-json` 的 `--scope` 标志。如果要改为与团队共享该服务器，请添加 `--scope project`，或者将该条目添加到项目根目录下 `.mcp.json` 的 `mcpServers` 中并提交。[项目作用域](#project-scope)介绍了 Claude Code 如何加载和批准该文件。
@@ -1204,7 +1204,7 @@ claude mcp add --transport http \
 > * 您只能在添加服务器时设置客户端密钥。当您使用 `claude mcp login` 或从 `/mcp` 进行身份验证时，Claude Code 使用存储的密钥，不会提示输入密钥或读取 `MCP_CLIENT_SECRET`
 > * 要稍后添加或更改密钥，请使用 `claude mcp remove <name>` 删除服务器，然后使用 `--client-secret` 和相同的 `--scope` 再次添加它
 > * 如果服务器使用没有密钥的公共 OAuth 客户端，请仅使用 `--client-id` 而不使用 `--client-secret`
-> * 这些标志仅适用于 HTTP 和 SSE 传输。它们对 stdio 服务器没有影响
+> * 这些标志仅适用于 HTTP 和 SSE 传输
 > * 使用 `claude mcp get <name>` 验证为服务器配置了 OAuth 凭据
 
 ### 覆盖 OAuth 元数据发现
@@ -1468,7 +1468,7 @@ Connectors 来自 claude.ai 仅在您的活跃 [身份验证方法](https://code
 * `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 处于活跃状态
 * 第三方提供商（如 Amazon Bedrock 或 Google Cloud 的 Agent Platform）处于活跃状态
 * `ANTHROPIC_PROFILE`、联合变量或活跃的 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials) 提供凭据
-* `CLAUDE_CODE_OAUTH_TOKEN` 持有来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的令牌，该令牌只能进行模型请求
+* `CLAUDE_CODE_OAUTH_TOKEN` 持有来自 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 的令牌
 
 如果 `/mcp` 没有列出您添加的 connector，请运行 `/status` 以确认哪个身份验证方法处于活跃状态。取消设置该环境变量，删除 `apiKeyHelper` 设置，或 [关闭配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)，然后运行 `/login` 以选择您的 claude.ai 账户。
 

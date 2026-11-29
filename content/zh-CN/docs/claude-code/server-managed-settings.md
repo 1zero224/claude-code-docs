@@ -220,7 +220,7 @@ Claude Code 在启动时从 Anthropic 的服务器获取设置，并在活动会
 
 > [!NOTE]
 >
-> 对于存储在机器上的 Team 或 Enterprise claude.ai 登录，Anthropic 可能会要求在会话开始前获取您组织的设置。在这种情况下，无论下面的列表如何说明，开发者在以下情况下都[无法启动会话](https://code.claude.com/docs/zh-CN/errors.md#couldnt-load-your-organizations-settings)：
+> 对于由 CLI 或 VS Code 扩展保存的 Team 或 Enterprise claude.ai 登录，Anthropic 通常会要求在会话开始前获取您组织的设置。此要求优先于下面的启动行为。当该要求适用时，开发者在以下等情况下[无法启动会话](https://code.claude.com/docs/zh-CN/errors.md#couldnt-load-your-organizations-settings)：
 >
 > * 其登录已过期，直到他们运行 `claude auth login`
 > * Claude Code 既没有这些设置，也没有最近的缓存副本。请检查机器是否能够访问 `api.anthropic.com`
@@ -231,7 +231,7 @@ Claude Code 在启动时从 Anthropic 的服务器获取设置，并在活动会
 
 * 当开发者在启动时登录（例如首次运行或执行 `/logout` 之后），Claude Code 会在打开会话前等待获取最多五秒。如果策略及时到达，Claude Code 会从第一个屏幕开始执行它，并在该屏幕上显示您的 [`companyAnnouncements`](https://code.claude.com/docs/zh-CN/settings-reference#companyannouncements)。当负载需要[安全批准](#security-approval-dialogs)时，Claude Code 会结束等待，并在开发者批准后应用该负载
 * 在任何其他启动情况下，以及当这五秒等待结束时，Claude Code 会在获取继续进行的同时打开会话，因此在设置加载和限制生效之前会有一段短暂的时间窗口
-* 如果获取失败，Claude Code 会在没有服务器托管设置的情况下继续运行，并在交互式会话和 [Claude Desktop 的 Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中警告没有远程策略生效；端点托管设置仍然生效。如果某个托管来源设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，Claude Code 则会退出
+* 如果获取失败，确实启动的会话会在没有服务器托管设置的情况下运行，端点托管设置仍然生效。Claude Code 会在交互式会话和 [Claude Desktop 的 Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中警告没有远程策略生效。如果某个托管来源设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，Claude Code 则会退出
 
 **后续启动且有缓存设置：**
 
@@ -244,7 +244,7 @@ Claude Code 在启动时从 Anthropic 的服务器获取设置，并在活动会
 * 如果会话的提供商不在缓存的 [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 列表中，Claude Code 可能会等待该获取完成并再次检查，然后才决定是否拒绝。如果获取失败，会话将被拒绝
 * 请按照缓存的设置在上次成功获取后 24 小时过期来进行规划
 * 如果启动时的获取在缓存的设置过期之前失败，Claude Code 会在交互式会话和 Code 标签页中警告缓存的策略正在生效
-* 如果启动时的获取在缓存的设置过期之后失败，会话将在没有服务器托管设置的情况下启动，并且警告会说明没有远程策略生效。要让 Claude Code 改为退出，请设置 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)
+* 如果启动时的获取在缓存的设置过期之后失败，使用已保存 Team 或 Enterprise claude.ai 登录的开发者通常无法启动会话。确实启动的会话可能会在没有服务器托管设置的情况下运行，此时警告会说明没有远程策略生效。要让 Claude Code 改为退出，请设置 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)
 * 在获取成功之前，启动时暂缓的值保持暂缓
 
 Claude Code 会暂缓缓存的 `env` 块中的若干类变量，直到服务器为该会话确认负载。这可以防止缓存的代理、证书颁发机构、端点或凭据值对确认负载的设置获取进行重定向、拦截或重新身份验证。这项加固仅适用于从服务器获取的设置缓存：通过 MDM 或 `managed-settings.json` 部署的[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)不受影响。被暂缓的类别包括：
@@ -292,9 +292,9 @@ Claude Code 会将大多数设置更新应用到正在运行的会话中，无�
 
 ### 强制失败即关闭的启动
 
-默认情况下，如果启动时远程设置获取失败，CLI 会使用上一次成功获取时缓存的设置继续运行，除非这些设置已[过期](#fetch-and-caching-behavior)。Claude Code [暂缓的值](#fetch-and-caching-behavior)在获取成功之前保持暂缓。在缓存的设置已过期或不存在时，CLI 会在没有服务器托管设置的情况下继续运行，并仍然应用设备上的任何[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。[Anthropic 也可能改为要求必须获取这些设置](#fetch-and-caching-behavior)。
+默认情况下，如果启动时远程设置获取失败，CLI 会使用未过期的缓存设置继续运行，但存在[例外情况](#fetch-and-caching-behavior)。Claude Code [暂缓的值](#fetch-and-caching-behavior)在获取成功之前保持暂缓。
 
-要阻止客户端在使用缓存的或缺失的服务器托管设置时启动，请在您的托管设置中设置 `forceRemoteSettingsRefresh: true`。
+如果在缓存的设置已过期或不存在时获取失败，使用已保存 Team 或 Enterprise claude.ai 登录的开发者[通常无法启动会话](#fetch-and-caching-behavior)。确实启动的会话可能会在没有服务器托管设置的情况下运行，并仍然应用设备上的任何[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。要阻止客户端在使用缓存的或缺失的服务器托管设置时启动，请在您的托管设置中设置 `forceRemoteSettingsRefresh: true`。
 
 通过 [Claude apps 网关](#platform-availability)登录的客户端无论是否设置此项都会等待启动时的获取，并按如下方式处理获取失败：
 
@@ -434,7 +434,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 | 用户删除缓存的设置文件 | 发生[首次启动行为](#fetch-and-caching-behavior) |
 | 用户运行修改的 Claude Code 二进制文件 | 能够运行修改的客户端的用户可以绕过任何客户端控制 |
 | 用户运行较旧的 Claude Code 版本 | 早于服务器管理设置的版本不会获取或应用它们 |
-| API 不可用 | 如果缓存的设置可用且未[过期](#fetch-and-caching-behavior)，则应用缓存的设置。没有这样的缓存设置时，Claude Code 在下次成功获取前不强制执行任何服务器管理的设置。[获取和缓存行为](#fetch-and-caching-behavior)列出了例外情况，包括 Anthropic 要求这些设置的情况。使用 `forceRemoteSettingsRefresh: true` 时，CLI 退出而不是继续，但[`claude auth` 子命令](#enforce-fail-closed-startup)除外。通过[Claude 应用网关](#platform-availability)登录的客户端即使没有该设置也会在启动时退出，同样豁免 `claude auth` |
+| API 不可用 | 未过期的缓存设置会被应用，但存在[例外情况](#fetch-and-caching-behavior)。如果缓存的设置已过期或缺失，使用已保存的 Team 或 Enterprise claude.ai 登录的会话[通常无法启动](#fetch-and-caching-behavior)。确实能够启动的会话可以在没有服务器管理设置的情况下运行，直到获取成功。使用 `forceRemoteSettingsRefresh: true` 或通过[Claude 应用网关](#platform-availability)登录时，即使存在缓存副本，CLI 也会在启动时退出，但[`claude auth` 子命令](#enforce-fail-closed-startup)除外 |
 | 用户使用不同的组织进行身份验证 | 不为托管组织外的账户传递设置，包括使用 [Console API 密钥](#platform-availability)进行身份验证的会话 |
 | 用户配置[第三方模型提供商](#platform-availability) | 服务器管理的设置被绕过。这包括设置 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_MANTLE`、`CLAUDE_CODE_USE_VERTEX`、`CLAUDE_CODE_USE_FOUNDRY`、`CLAUDE_CODE_USE_ANTHROPIC_AWS` 或非默认的 `ANTHROPIC_BASE_URL` |
 | 网络流量被拦截或重定向 | 禁用的 TLS 验证或拦截的流量可以改变客户端接收的设置 |

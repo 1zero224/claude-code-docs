@@ -73,7 +73,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 * 如果打开了包含 **Create with Claude** 和 **Set up manually** 的菜单，请选择 **Set up manually** 以打开对话框。**Create with Claude** 则允许您在聊天中描述任务，由 Claude 为您创建。
 * 如果打开的是完整页面而不是对话框，请转到[完整页面表单](#full-page-form)。
 
-如果对话框打开时已显示 **Repositories** 和 **Environment**，请参阅[该对话框有何不同](#dialog-with-repositories-and-environment-in-the-main-view)。否则，此对话框也可用于创建 claude.ai 聊天的定时任务。要将您的任务设为对话框中所称的 Claude Code 任务，请在后续步骤中选择一个仓库，或添加 GitHub 事件触发器或 API 触发器。此类任务会在云端会话中运行 Claude Code。
+如果对话框打开时已显示 **Repositories** 和 **Environment**，请参阅[该对话框有何不同](#dialog-with-repositories-and-environment-in-the-main-view)。
 
 **2. 命名任务并编写提示词**
 
@@ -100,6 +100,10 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 **4. 选择仓库**
 
 在 **Trigger** 下方的 **Repository** 行中，选择一个或多个供 Claude 在其中工作的 GitHub 仓库。如果没有该行，请展开 **Advanced settings**，并在 **General** 标签页中找到 **Repository**。
+
+> [!NOTE]
+>
+> 如果该行显示 **Picking a repository makes this a Claude Code task**，请选择一个仓库，以便任务在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中运行 Claude Code。在这种情况下，如果您跳过仓库并仅添加计划触发器，则会创建一个用于 claude.ai 聊天的定时任务。
 
 每个仓库都会在运行开始时被克隆。Claude 会为其更改创建带有 `claude/` 前缀的分支。
 
@@ -483,7 +487,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 * **应用**：在某些账户中，侧边栏条目和页面标题显示为 **Routines**，按钮显示为 **New routine**，其他标签也使用 routine 一词。如需在此处创建任务，请参阅[完整页面表单](#full-page-form)。
 * **网址**：`claude.ai/code/routines`
-* **CLI**：`/schedule` 的别名 `/routines`、该命令的描述，以及 Claude 在设置任务时的回复
+* **CLI**：`/schedule` 的别名 `/routines`
 * **API**：`/fire` 端点路径、其 beta 标头、其响应中的 `type`、`<routine-fire-payload>` 标签，以及 [Trigger a routine through the API](https://platform.claude.com/docs/en/api/claude-code/routines-fire) 参考页面
 * **组织设置**：**Scheduled tasks (Was Routines)** 或 **Routines** 开关
 
@@ -509,6 +513,10 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 ### 您的组织已关闭定时任务
 
 您的组织已关闭云端定时任务，且您无法通过本地配置更改这一点。请询问您 Team 或 Enterprise 组织的 Owner 能否在 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 打开 **Scheduled tasks (Was Routines)** 或 **Routines** 开关。
+
+### 定时任务因使用额度通知而被关闭
+
+如果任务的模型在您的套餐中[需要使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，claude.ai 可能会跳过下一次运行并关闭该任务。在任务的[详情页面](#edit-and-control-scheduled-tasks)上，重新打开该任务以消耗使用额度，或在打开之前更改其模型。
 
 ### History 下的警告
 

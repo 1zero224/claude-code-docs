@@ -38,6 +38,8 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 | **Changes requested** | 让请求更改的审查者批准，或让某人驳回其审查 |
 | **Claude's approval still stands; dismiss it** | [驳回 Claude 的审查](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/dismissing-a-pull-request-review)，或请有权在该分支上驳回审查的人操作。GitHub 未允许 Approvals 驳回该审查 |
 
+要减少看到 **Claude's approval still stands; dismiss it** 的情况，请让仓库管理员启用 [**Dismiss stale pull request approvals when new commits are pushed**](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#required-reviews-and-codeowners)。这样，GitHub 会在大多数推送时驳回所有人之前的批准，因此相关人员可能需要[重新批准](https://code.claude.com/docs/zh-CN/approvals-policy.md#earlier-approvals-after-a-new-push)。
+
 ### Approvals 等待 Code Review 或分类器
 
 出现以下标题时，Approvals 需要 [Code Review](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md) 或[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)给出回复：
@@ -53,7 +55,7 @@ Approvals 会在推送或批准等事件发生后评估您的 Pull Request。它
 
 | 标题 | 操作 |
 | :- | :- |
-| **因 Code Review 的发现而被挂起** | 修复 Code Review 在 Pull Request 上发布的发现，然后推送。如果策略的 [`findings`](https://code.claude.com/docs/zh-CN/approvals-policy#findings) 列表中列出了您，您可以解决这些发现的讨论线程。如果在您解决这些线程后 **Claude Approvals** 检查仍处于挂起状态，请推送修复 |
+| **Held by Code Review's findings** | 修复 Code Review 在 Pull Request 上发布的发现，然后推送。如果策略的 [`findings`](https://code.claude.com/docs/zh-CN/approvals-policy#findings) 列表中列出了您，您可以解决这些发现的讨论线程。如果在您解决这些线程后 **Claude Approvals** 检查仍处于挂起状态，请推送修复 |
 | **Held by** 加上引号中的规则用途、**Held by a policy rule** | 询问策略文件的维护者，检查摘要中的规则需要什么，然后推送修复 |
 | **No rule applies to** 加上引号中的文件名、**No rule applies to a changed file** | 请策略文件的维护者添加一条不带 `if` 且覆盖该文件的规则。该规则合并后，重新运行检查 |
 | **This change breaks a policy file**、**Default branch policy file cannot be used** | [修复策略文件](https://code.claude.com/docs/zh-CN/approvals-troubleshooting.md#fix-a-policy-file-that-approvals-refuses) |

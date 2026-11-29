@@ -68,7 +68,7 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 
 ## 清理 worktrees
 
-当你退出交互式 worktree 会话时，Claude 会检查 worktree 中是否有删除会丢失的工作：已更改或未跟踪的文件、已检出子模块内的未提交工作，以及新提交。这些规则适用于 Claude 使用 git 创建的 worktrees。对于你的 [WorktreeCreate hook](https://code.claude.com/docs/zh-CN/hooks.md#worktreecreate) 创建的 worktree，请改为参阅 [WorktreeRemove](https://code.claude.com/docs/zh-CN/hooks.md#worktreeremove)。
+当您在 Claude 使用 git 创建的 worktree 中退出交互式会话时，Claude 会检查其中是否有工作：已更改或未跟踪的文件、已检出子模块内的未提交工作，以及新提交。被 gitignore 忽略的文件（例如 `.env`）不计算在内，因此退出时这些文件可能会丢失。请在退出前将所需文件复制出来。对于您的 [WorktreeCreate hook](https://code.claude.com/docs/zh-CN/hooks.md#worktreecreate) 创建的 worktree，请参阅 [WorktreeRemove](https://code.claude.com/docs/zh-CN/hooks.md#worktreeremove)。
 
 * **Claude Code 发现 worktree 中有另一个会话**：即使您选择删除，worktree 和分支也会保留。请按照 `Worktree kept at` 消息操作
 * **worktree 是干净的**：对于未命名的会话，Claude 会自动删除 worktree 及其分支。[已命名](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)的会话会先提示你，以便你可以保留 worktree 供以后使用
@@ -86,7 +86,7 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 
 ### 不使用 `--worktree` 恢复
 
-当您恢复一个在其 worktree 内以[隔离](#how-claude-code-enforces-isolation)状态结束且未[退出它](#clean-up-worktrees)的会话时，Claude Code 会将会话返回到该 worktree 并保持其隔离。这适用于交互式恢复、[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中带有 `-p` 的 `--continue` 和 `--resume`，以及 Agent SDK。回到 worktree 内后，[当会话拥有该工具时](#claude-has-no-enterworktree-tool)，Claude 可以使用 [`ExitWorktree`](https://code.claude.com/docs/zh-CN/tools-reference) 工具退出它。
+当您恢复一个在其 worktree 中以[隔离](#how-claude-code-enforces-isolation)状态结束且您未[退出](#clean-up-worktrees)的会话时，Claude Code 会将该会话返回到该 worktree 并保持其隔离状态。这适用于交互式恢复、在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下与 `-p` 一起使用的 `--continue` 和 `--resume`，以及 Agent SDK。回到 worktree 后，[当会话拥有 `ExitWorktree` 工具时](#claude-has-no-enterworktree-tool)，Claude 可以使用 [`ExitWorktree`](https://code.claude.com/docs/zh-CN/tools-reference) 工具离开。
 
 在将会话返回到其 worktree 之前，Claude Code 会验证 worktree 仍然是与主检出分开的检出，并拒绝重新进入未通过检查的 worktree。对于 git worktree，检查会读取其 git 元数据。没有 git 元数据的 worktree（例如 [`WorktreeCreate` hook](#non-git-version-control) 创建的）可以通过检查；Claude Code 仍然拒绝的情况列在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下及其恢复。有关消息和如何从每个消息恢复，请参阅[会话在其 worktree 外恢复](#the-session-resumes-outside-its-worktree)。
 
@@ -141,7 +141,10 @@ Apply the requested refactor across every affected file, then run the tests
 and report the results.
 ```
 
-子代理完成时，如果 git 显示该 worktree 中有已更改的文件、未跟踪的文件或新的提交，Claude Code 会保留该 worktree。否则，Claude Code 可以立即删除该 worktree。保留的 worktree 会一直留在磁盘上，直到[定期扫描](#clean-up-subagent-and-background-session-worktrees)可以删除它而不会丢失工作。对于由您的 [WorktreeCreate hook](https://code.claude.com/docs/zh-CN/hooks.md#worktreecreate) 创建的 worktree，请改为参阅 [WorktreeRemove](https://code.claude.com/docs/zh-CN/hooks.md#worktreeremove)。
+如果子代理的 worktree 是由您的 [WorktreeCreate hook](https://code.claude.com/docs/zh-CN/hooks.md#worktreecreate) 创建的，请参阅 [WorktreeRemove](https://code.claude.com/docs/zh-CN/hooks.md#worktreeremove)。否则，Claude Code 会在子代理完成时使用 git 检查该 worktree：
+
+* **已更改的文件、未跟踪的文件或新的提交**：该 worktree 会一直保留，直到符合[定期扫描](#clean-up-subagent-and-background-session-worktrees)的条件。
+* **`git status` 干净且没有新的提交**：Claude Code 可以立即删除该 worktree。
 
 子代理 worktrees 使用与 `--worktree` 相同的[基础分支](#choose-the-base-branch)，因此它们从您的存储库的默认分支分支，除非 `worktree.baseRef` 设置为 `"head"`。
 
@@ -153,9 +156,9 @@ Claude Code 运行定期扫描，删除 Claude 为子代理和[后台会话](htt
 
 当您将 `--worktree` 会话[转入后台](https://code.claude.com/docs/zh-CN/agent-view.md#send-the-session-to-the-background)时，其 worktree 会成为后台会话 worktree，清理过程可以将其移除。在以下等情况下，清理过程会保留 worktree：
 
-* worktree 仍然保留工作：已更改或未跟踪的文件，或未推送的提交。
+* worktree 仍然保留工作：已更改或未跟踪的文件，或未推送的提交。被 git 忽略的文件不计算在内，因此请将您需要的文件复制出来。
 * worktree 中已检出的子模块保留已更改或未跟踪的文件，或 Claude Code 无法检查 worktree 的子模块。此检查需要 Claude Code v2.1.274 或更高版本。
-* Claude Code 无法确定存储库配置定义的过滤驱动程序，或在其中找到它无法关闭的设置，或[四种也阻止 worktree 创建的情况](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)中的任何一种适用。
+* 存在某个[会阻止 worktree 创建的 git 配置错误](#git-lfs-content-is-missing-from-a-worktree-claude-code-created)。
 * worktree 属于您未后台的 `--worktree` 会话，无论其年龄如何。
 * 您在 `.claude/worktrees/` 之外使用 `git worktree add` 创建了该 worktree。
 
@@ -173,7 +176,7 @@ Claude Code 的 worktree 创建默认值涵盖大多数会话：它在 `.claude/
 
 ### 选择基础分支
 
-新 worktrees 从存储库的默认分支分支，因此大多数会话不需要此设置。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree)中设置 `worktree.baseRef` 以改为从您的当前工作分支。该设置接受两个值：
+新 worktrees 从仓库的默认分支分支。在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#worktree)中设置 `worktree.baseRef` 以改为从您的当前工作分支。该设置接受两个值：
 
 * `"fresh"`（默认）：从存储库在远程上的默认分支分支，通常是 `main`，因此 worktree 从与远程匹配的干净树开始。
 * `"head"`：从您当前的本地 `HEAD` 分支，因此 worktree 携带您未推送的提交和功能分支状态。当隔离需要在进行中的工作上操作的子代理时使用此选项。在 worktree 内，`"head"` 解析为该 worktree 的 `HEAD`，而不是主检出的。
@@ -363,7 +366,7 @@ Claude Code 在创建 worktree 时跳过存储库自己的过滤驱动程序，�
 
 要获取真实文件，请在 worktree 内运行 `git lfs pull`。
 
-在四种罕见的情况下，Claude Code 无法判断存储库的配置定义的过滤驱动程序，或找到一个它无法关闭的设置，因此根本不创建 worktree。将错误与其修复匹配：
+如果 worktree 创建因以下错误之一而失败，请将错误与其修复匹配：
 
 * **`Could not read the repository git config to neutralize filter drivers`**：Claude Code 无法读取存储库的 `.git/config`，例如因为其权限。修复它并重试。
 * **`The repository git config defines a filter driver whose name cannot be neutralized (contains "=" or a newline)`**：在 `.git/config` 中重命名或删除该过滤驱动程序并重试。

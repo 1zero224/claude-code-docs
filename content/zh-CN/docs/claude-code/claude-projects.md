@@ -255,7 +255,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 在具有任务需要的文件夹的计算机上，通过以下两种方式之一通过远程控制使其可用。两者都需要该计算机上的 Claude Code v2.1.280 或更高版本。
 
-* **在 Claude 桌面应用中**：打开**设置 > Code** 或**设置 > Claude Code**，然后启用**从您的手机和 claude.ai 使用此计算机**。将文件夹添加到该开关下方的列表中。应用打开期间，线程可以在此计算机上运行。
+* **在 Claude 桌面应用中**：打开**设置 > Code** 或**设置 > Claude Code**，然后启用**允许您的手机和 claude.ai 在此处启动会话**。将文件夹添加到该开关下方的列表中。应用打开期间，线程可以在此计算机上运行。
 * **在终端中**：在文件夹中运行 `claude remote-control` 并保持其运行。在 git 仓库中，添加 `--spawn worktree` 可为在那里运行的每个线程提供其自己的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md)，而不是使用文件夹本身。
 
 **2. 提出任务**
@@ -264,9 +264,11 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 如果**本地工作**呈灰色并附有关于受信任设备的提示，说明您的账户已启用[**需要受信任的设备**](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices)，此项目无法在您的计算机上运行线程。要在该文件夹中工作，请直接在该计算机上运行 Claude Code。
 
-**3. 在卡片上允许**
+**3. 如果 Claude 询问，请允许该文件夹**
 
-Claude 会回复一张**允许 Claude 在您计算机上的文件夹中工作**卡片。如果您连接了多个文件夹，请选择其中一个。两个线程同时在同一文件夹中工作可能会覆盖彼此的更改。如果该文件夹是 git 仓库，您可以在文件夹的选项中启用 **Worktree**，改为给此线程提供其自己的 worktree。然后点击**允许一次**。
+对于不在**项目设置 > 环境**中的 **Claude 无需询问即可使用的文件夹**之列的文件夹，Claude 会回复一张**允许 Claude 在您计算机上的文件夹中工作**卡片。如果卡片列出了多个文件夹，请选择其中一个。
+
+两个线程同时在同一文件夹中工作可能会覆盖彼此的更改。如果该文件夹是 git 仓库，您可以在文件夹的选项中启用 **Worktree**，改为给此线程提供其自己的 worktree。然后点击卡片上的**允许一次**。
 
 线程在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中运行，因此 Claude 在该文件夹中运行命令和编辑文件而不每次都询问你。如果自动模式在该计算机的 Claude Code 中不可用或已关闭，线程在没有它的情况下运行，它引发的任何权限提示都会在线程中等待你的答案，如[解除等待批准的线程](#unblock-a-thread-waiting-on-approval)所述。
 
@@ -497,7 +499,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 在您的计算机上运行的线程在该处的 Claude Code 会话停止响应时显示此消息，通常是因为计算机进入睡眠状态，或桌面应用或 `claude remote-control` 退出。唤醒计算机。如果桌面应用或 `claude remote-control` 不再在那里运行，请重新启动它：
 
-* **桌面应用**：重新打开应用，并确认 **Settings > Code** 或 **Settings > Claude Code** 下的 **Use this computer from your phone and claude.ai** 仍处于打开状态
+* **桌面应用**：重新打开应用，并确认 **Settings > Code** 或 **Settings > Claude Code** 下的 **Let your phone and claude.ai start sessions here** 仍处于打开状态
 * **终端**：在同一文件夹中再次运行 `claude remote-control`
 
 ### 其他消息

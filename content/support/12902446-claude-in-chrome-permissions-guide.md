@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1795793400&amp;signature=40448c0e771fd5bc0236bd30163b7d18939fc82cbf4f574507ee44330b8ca1d8&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMdK9YGzgN0ADj5oqFDZAT%2BmpVRfOiEbZlm0%0A0T9giLdwaJvGKbSeISw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1795963500&amp;signature=17945a04a76f09fd7fc052a24ae43448822d283cfb805ca4f338c53fb8d3623d&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMdE%2BoGygN0ADj5oqFCT535mojiEn9dkDD29%0A%2F9f1Q5iIqk%2B2cX3Ysf8%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1795793400&amp;signature=791a01b9c7e182923ee5e11650a5b52244e602779d4a553cf12c346e70b37c7e&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2N3gS%2Fo7A4lHPBihAVj6QZCSUZOuN%2FZNBhm%0Ave3LHxDjzI5aL%2FIpf8Y%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1795963500&amp;signature=689d1f8b1c8ef565ccd02615b0878adc2ae08c73a86f7dadf9d7b8734f5bd93f&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2N5ji%2Fp7A4lHPBihAXK0X2IYI3pc0ijq05E%0AFA5kloX2ahm1YDZOrd0%3D%0A)
 
 ### Permission options
 

@@ -467,8 +467,6 @@ Read 和 Edit 规则都使用[gitignore](https://git-scm.com/docs/gitignore)模�
 
 #### 特殊字符和 `!` 否定
 
-当您使用"是，不再询问"批准文件路径时，Claude Code 会转义该路径中的 gitignore 模式字符，如 `[`、`]` 和 `*`，因此生成的规则仅匹配您批准的字面路径。您自己编写的规则不会被转义。
-
 Claude Code 将您编写的路径读作 gitignore 模式：
 
 * **括号**：`Edit(./Finance (2024)/**)` 匹配按拼写的 `Finance (2024)` 文件夹。
@@ -794,7 +792,7 @@ Claude Code 从当前工作目录及其父目录、您在 `~/.claude/` 的用户
 
 ## 设置优先级
 
-权限规则遵循与所有其他 Claude Code 设置相同的[设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)，托管设置最高：没有其他级别（包括命令行参数）可以覆盖托管权限规则。
+默认情况下，Claude Code 会[合并来自每个设置级别以及命令行参数的权限规则](https://code.claude.com/docs/zh-CN/settings.md#lists-merge-instead-of-overriding)，但[等待工作区信任的 allow 规则](#project-allow-rules-and-workspace-trust)除外。要了解由哪条规则起决定作用，请查看[评估顺序](#manage-permissions)。
 
 如果工具在任何级别被拒绝，没有其他级别可以允许它。例如，托管设置 deny 无法被 `--allowedTools` 覆盖，`--disallowedTools` 可以添加超出托管设置定义的限制。
 

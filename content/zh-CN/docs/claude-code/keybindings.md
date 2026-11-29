@@ -693,7 +693,7 @@ Claude Code 在 `ctrl+x` 前缀上按上下文绑定以下默认和弦：
 * 在 vim NORMAL 模式中，`?` 显示帮助菜单（vim 行为）
 * 在 vim NORMAL 模式中，`/` 打开历史搜索，与标准模式中的 Ctrl+R 相同
 
-在 Claude 提出的问题的 `Other` 行中，vim 模式下按 Escape 不会立即取消该问题。除[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)外，每次聚焦该行时，它都会以 INSERT 模式开始。在 `Other` 行中按 Escape 时，该行会切换到 NORMAL 模式或丢弃输入到一半的 vim 命令，问题仍保持打开状态。在 NORMAL 模式下再次按 Escape 即可取消该问题。
+在 Claude 提出的问题的 `Other` 行中，vim 模式下按 Escape 不会立即取消该问题。除[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)外，每次聚焦该行时，它都会以 INSERT 模式开始。在 `Other` 行中按 Escape 时，该行会切换到 NORMAL 模式或丢弃输入到一半的 vim 命令。在 NORMAL 模式下再次按 Escape 即可取消该问题。
 
 ### 按一次键取消问题
 

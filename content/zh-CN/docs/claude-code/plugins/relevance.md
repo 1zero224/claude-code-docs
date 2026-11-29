@@ -119,7 +119,7 @@ Claude Code 为 Claude 运行的每个 shell 命令记录一个命令名称：�
 * `file`：不区分大小写地与清单文件的路径匹配。路径通常是绝对的，因此在末尾而不是开头锚定模式。路径对于此信号不是分隔符规范化的，因此 Windows 路径使用反斜杠。
 * `pattern`：区分大小写地与该文件的内容匹配。
 
-以下示例使用 `manifestDeps` 在 Claude 读取了依赖于您的 SDK npm 包（此处名为 `your-sdk`）的 `package.json` 后建议您的插件。
+以下示例使用 `manifestDeps` 在 Claude 读取了依赖于您的 SDK npm 包（此处名为 `<SDK_PACKAGE>`）的 `package.json` 后建议您的插件。
 
 ```json theme={null}
 {
@@ -130,7 +130,7 @@ Claude Code 为 Claude 运行的每个 shell 命令记录一个命令名称：�
       "manifestDeps": [
         {
           "file": "[/\\\\]package\\.json$",
-          "pattern": "\"your-sdk\"\\s*:"
+          "pattern": "\"<SDK_PACKAGE>\"\\s*:"
         }
       ]
     }

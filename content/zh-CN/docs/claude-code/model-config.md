@@ -46,8 +46,9 @@
 | Anthropic API | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 | [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) | Opus 5.5 | Sonnet 4.6 | Haiku 4.5 |
 | [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/claude-models-on-google-cloud-anthropic-managed.md) | Opus 5.5 | Sonnet 5.5 | Haiku 4.5 |
-| Amazon Bedrock、Google Cloud 的 Agent Platform | Opus 5.5 | Sonnet 4.5 | Haiku 4.5 |
-| Microsoft Foundry | Opus 4.6 | Sonnet 4.5 | Haiku 4.5 |
+| Amazon Bedrock | Opus 5.5 | Sonnet 4.5 | Haiku 4.5 |
+| 仅 [Mantle](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint) | Opus 5.5 | Sonnet 5 | Haiku 4.5 |
+| Google Cloud 的 Agent Platform、Microsoft Foundry | Opus 5.5 | Sonnet 5.5 | Haiku 4.5 |
 
 除非您设置 `ANTHROPIC_DEFAULT_FABLE_MODEL`，否则 `fable` 别名在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话中解析到 Fable 5，在其他所有情况下解析到 Fable 5.2。
 
@@ -101,20 +102,16 @@
 在交互式会话中，Claude Code 可能会显示 Fable 使用额度同意提示。您可以选择使用使用额度继续使用 Fable，或切换到您的默认模型。您也可以关闭提示：
 
 * 当您使用 `/model` 选择 Fable 模型时，将保持当前模型。
-* 在会话中途，Claude Code 会在您的默认模型上继续该轮次。
+* 在会话中途，Claude Code 会[结束该轮次](https://code.claude.com/docs/zh-CN/errors.md#the-prompt-to-confirm-went-unanswered)，或在您的默认模型上继续该轮次。
 
-在您选择使用使用额度继续使用 Fable 后，Claude Code 不会再显示该提示。
+当您通过 `/login` 登录并在终端或 VS Code 中选择继续使用 Fable 时，Claude Code 会为之后的会话保存该选择。在连接了 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 的交互式终端会话中，您也可以在设备上回答会话中途的提示，该回答在该会话期间持续有效。在设备上回答需要 Claude Code v2.1.323 或更高版本。
 
-在连接了 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 的会话、[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)或 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友的会话中，终端前可能没有人，因此 Claude Code 会将会话中途的同意提示保留到 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 截止时间，默认为五分钟。如果到截止时间仍无人回答，Claude Code 会结束该轮次而不发送请求，并在会话记录中添加通知，Remote Control 客户端也会显示该通知。您的模型选择保持不变，Claude Code 会在您发送下一条消息时再次请求同意。
+会话中途的提示会一直等待您的回答。但在以下会话中，它可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 截止时间（默认为五分钟）关闭：
 
-提示等待期间您可以执行的操作取决于会话：
+* **连接了 Remote Control 的会话，或[分屏队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)的会话**：在终端按右方向键可取消截止时间。
+* **[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，或 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 应用（如 VS Code）**：请在截止时间前回答，即使连接了 Remote Control 也是如此。
 
-* 在连接了 Remote Control 的会话或队友的会话中，在终端按任意键可取消截止时间，Claude Code 会等待您的回答。
-* 在连接了 Remote Control 的交互式终端会话中，您也可以在已连接的设备上回答，该回答在该会话期间持续有效。需要 Claude Code v2.1.323 或更高版本。
-* 在后台会话中，请在截止时间前回答。
-* 如果在有人在终端输入之前，您从远程客户端发送了新消息，Claude Code 会以相同的方式结束该轮次，您的新消息将开始下一轮。在有人在终端输入之后，Claude Code 会继续等待回答，并将您的新消息排在其后。
-
-在由其他应用通过 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 托管的会话中，是否显示提示由该应用决定。如果显示了提示，并且在相同的 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 截止时间前无人回答，Claude Code 会结束该轮次而不发送请求。
+如果超过截止时间，Claude Code 会结束该轮次而不发送请求，并保持您的模型不变。当您在 Fable 上发送下一条消息时，提示会再次出现。如果您在提示打开期间发送消息，该轮次也可能以相同的方式结束。
 
 在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中，以及在不显示提示的 Agent SDK 应用中，Claude Code 永远不会请求同意。当其中的 Fable 请求会计入使用额度时，Claude Code 会直接计费而不询问。
 
@@ -143,7 +140,7 @@
 
 如果您使用 `/model` 切换模型，该切换也会影响[继承主对话模型的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)，因为 Claude Code 会在 Claude 启动它们时根据会话正在使用的模型解析它们的模型。在 Claude 将研究或测试运行委派给其中某个子代理之前切换到 Opus，该工作也会在 Opus 上运行。要让自定义子代理保持使用较小的模型，请在其定义中设置 `model`。
 
-如果您在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中通过 `/model` 设置模型，您的选择仅适用于当前会话，不会保存为默认值。该模式中的 `/model` 需要 Claude Code v2.1.205 或更高版本。
+如果您在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中通过 `/model` 设置模型，您的选择仅适用于当前会话。该模式中的 `/model` 需要 Claude Code v2.1.205 或更高版本。
 
 在 v2.1.144 到 v2.1.152 中，`/model` 仅适用于当前会话，在选择器中按 `d` 可保存默认值。
 
@@ -264,6 +261,8 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 * 版本前缀，如 `claude-sonnet-4-5`。它也会匹配以另一个段扩展它的后续模型 ID。例如，`claude-fable-5` 允许 Fable 5、Fable 5.1 和 Fable 5.2，而 `claude-fable-5-1` 仅允许 Fable 5.1
 * 完整模型 ID，如 `claude-sonnet-4-5-20250929`
 
+命名 `claude-sonnet-5` 的前缀匹配列表允许未固定版本的 `sonnet` 运行 Sonnet 5.5，因为该条目也匹配后续版本。这从 v2.1.332 起适用于 Google Cloud 的 Agent Platform 和 Microsoft Foundry。
+
 要阻止列表允许的模型，或使每个模型 ID 条目仅允许它命名的版本，请参阅[阻止特定模型或版本](#block-specific-models-or-versions)。
 
 在嵌入 Claude Code 并设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的平台上，主机的模型配置优先于托管模型设置，而托管的 `availableModels` 允许列表保持有效，除非主机提供自己的列表；[托管设置优先级的例外](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence)说明了主机覆盖的键和变量。
@@ -282,7 +281,7 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 
 替换需要一个允许的版本来落地：当允许列表不允许别名系列的任何版本时，别名遵循下面的拒绝和替换行为，就像任何其他被阻止的值一样。
 
-Claude Code 根据模型的设置位置处理任何其他被阻止的选择：
+当选择仍被阻止时，Claude Code 根据模型的设置位置进行处理：
 
 * **`/model`**：Claude Code 以错误拒绝切换
 * **`--model` 标志、`ANTHROPIC_MODEL` 或 `model` 设置**：Claude Code 在启动时用警告替换该值，命名请求的和替换的模型，会话在默认模型上启动
@@ -300,9 +299,9 @@ Claude Code 根据模型的设置位置处理任何其他被阻止的选择：
 Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 ID 是否也会获得自己的一行，因提供商而异：
 
 * **Anthropic API、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)或通过 `ANTHROPIC_BASE_URL` 设置的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)**：您列出的没有内置选择器行的 Anthropic 模型 ID 显示为其自己的标记行。Claude Code 会为 Opus、Sonnet 和 Haiku 版本添加这样的行，例如列表固定的较旧版本。如果您在 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 阵容中设置了 `replaceBuiltInOptions`，则该行不会显示。在 v2.1.199 之前，这样的 ID 只能通过键入 `/model <id>` 来选择。
-* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry**：除非您列出的模型 ID 以 `anthropic.` 开头，否则 Claude Code 不会为其添加行，无论它是 Anthropic 模型 ID 还是提供商特定的 ID。[Mantle 模型 ID](#mantle-model-ids) 带有该前缀。要显示没有内置行的已列出版本，还需将其添加到 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 阵容中，该阵容接受您的提供商格式的 ID。
+* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry**：除非您列出的模型 ID 以 `anthropic.` 开头，否则 Claude Code 不会为其添加行。[Mantle 模型 ID](#mantle-model-ids) 带有该前缀。要显示没有内置行的已列出版本，还需将其添加到 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 阵容中，该阵容接受您的提供商格式的 ID。
 
-Claude Code 代表您进行的模型更改以相同的方式检查：
+当 Claude Code 代表您更改模型时，在以下大多数情况下它会避开被排除的模型：
 
 * **[备用模型链](#fallback-model-chains)**：允许列表外的条目被删除
 * **计划模式升级**：在 Anthropic API 和 AWS 上的 Claude Platform 上，升级（如 [`opusplan`](#opusplan-model-setting)）到排除的模型使用升级系列允许的最新版本。在具有提供商特定模型 ID 的提供商上，以及当不允许任何版本时，升级被跳过，规划继续在会话的模型上进行
@@ -459,7 +458,7 @@ Claude Enterprise 计划上的组织管理员可以从 claude.ai 管理控制台
 
 管理员还可以配置组织默认值以覆盖用户选择。启用覆盖后，它优先于用户、项目和本地设置中的 `model` 值。此时您使用 `/model` 保存的模型在当前会话中应用，组织默认值在新会话中恢复。当您的选择不同时，`/model` 显示 `Your organization's default (<model>) applies on restart`。
 
-即使启用了覆盖，`--model` 标志、`ANTHROPIC_MODEL`、托管设置和 `--settings` 仍然优先。要限制成员可以选择的模型，请改用[组织模型限制](#organization-model-restrictions)或 [`availableModels`](#restrict-model-selection)。
+在终端中，即使启用了覆盖，新会话仍会以 `--model` 标志、`ANTHROPIC_MODEL`、托管设置或 `--settings` 所设置的模型启动。要限制成员可以选择的模型，请使用[组织模型限制](#organization-model-restrictions)或 [`availableModels`](#restrict-model-selection)。
 
 Claude Code 在启动时读取组织默认值一次，因此管理员在会话中期更改的默认值在下次启动时生效。
 
@@ -498,7 +497,7 @@ Claude Enterprise 计划上的组织管理员可以为每个自定义角色按�
 
 * **Pro、Max、Ultra、Team、Enterprise 和 Anthropic API**：默认为 Opus 5.5
 * **Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Amazon Bedrock 和 Google Cloud's Agent Platform**：默认为 Opus 5.5
-* **Microsoft Foundry**：默认为 Sonnet 4.5
+* **Microsoft Foundry**：默认为 Sonnet 5.5
 
 在 v2.1.280 之前，`default` 在 Pro 和 Team Standard 上解析为 Sonnet 5，在 Max、Ultra、Team Premium、Enterprise、Anthropic API、Claude Platform on AWS、Amazon Bedrock 和 Google Cloud's Agent Platform 上从 v2.1.219 开始解析为 Opus 5。在 v2.1.219 之前，`default` 在 Anthropic API、Max、Ultra、Team Premium 和 Enterprise 按量付费上从 v2.1.154 开始解析为 Opus 4.8，在 Claude Platform on AWS、Amazon Bedrock 和 Google Cloud's Agent Platform 上从 v2.1.207 开始解析为 Opus 4.8。在 v2.1.207 之前，`default` 在 Claude Platform on AWS 上解析为 Opus 4.7，在 Amazon Bedrock 和 Google Cloud's Agent Platform 上解析为 Sonnet 4.5。
 
@@ -630,13 +629,13 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 * Claude Code 必须将当前模型识别为回退源。当模型 ID 包含 `claude-fable-5`、匹配 `ANTHROPIC_DEFAULT_FABLE_MODEL` 的值或使用 [`modelOverrides`](#override-model-ids-per-version) 映射时，Fable 模型被识别。Opus 5.5、Sonnet 5.5 和 Opus 5 通过其提供商模型 ID 或 [`modelOverrides`](#override-model-ids-per-version) 映射被识别。
 * 一个 Opus 目标必须在您的部署中解析，无论哪个模型拒绝：设置 `ANTHROPIC_DEFAULT_OPUS_MODEL`，或在提供商的模型列表中保留一个 Opus 4.8 条目。没有一个，回退对每个源模型都保持关闭，包括 Sonnet 5.5，标记的请求以拒绝结束。
-* 标记的类别的备用模型必须在您的部署中解析。从 Fable 模型、Opus 5.5 或 Opus 5，如果您设置了 `ANTHROPIC_DEFAULT_OPUS_MODEL`，标记的请求会在该模型上为每个具有回退的类别重新运行；Opus 5 上的生物学标记仍以拒绝结束。如果您没有设置它，网络安全标记的请求会在 Opus 4.8 条目上重新运行，来自 Fable 模型或 Opus 5.5 的生物学标记请求会在 Opus 5 条目上重新运行。从 Sonnet 5.5，网络安全标记的请求会在您在 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中设置的模型上重新运行，或在提供商模型列表中的 Sonnet 5 条目上（如果您没有设置它）。
+* 标记的类别的备用模型必须在您的部署中解析。如果您设置了 `ANTHROPIC_DEFAULT_OPUS_MODEL`，则在每个[具有备用模型的类别](#automatic-model-fallback)中，该模型都是 Fable 模型、Opus 5.5 和 Opus 5 的备用模型。
 
 如果任一模型无法识别，Claude Code 不会切换。标记的请求以拒绝消息结束，您可以使用 [`/model`](#setting-your-model) 切换模型并重试。要使两个模型都可识别，为您的源模型设置固定值：
 
-* **Fable 模型**：将 `ANTHROPIC_DEFAULT_FABLE_MODEL` 设置为您的 Fable 模型 ID，以便 Claude Code 将其识别为回退源。
-* **每个源模型**：将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为 Opus 模型 ID 以打开回退并为标记的类别提供目标。命名 Opus 系列外的模型或拒绝的模型的固定值会使拒绝成立。
-* **Sonnet 5.5**：除了 Opus 固定值外，设置 `ANTHROPIC_DEFAULT_SONNET_MODEL` 或在提供商的模型列表中保留 Sonnet 5 条目以提供请求重新运行的模型。命名 Sonnet 系列外的模型或 Sonnet 5.5 本身的 Sonnet 固定值会使拒绝成立。
+* **Fable 模型**：将 `ANTHROPIC_DEFAULT_FABLE_MODEL` 设置为您的 Fable 模型 ID，并将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为 Opus 模型 ID。
+* **Opus 5.5 或 Opus 5**：使用完整模型 ID [启动会话](#setting-your-model)，并将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为另一个 Opus 模型 ID。如果 Claude Code 将该 ID 识别为非 Opus 模型或拒绝的那个模型，请求会以拒绝结束。
+* **Sonnet 5.5**：使用完整模型 ID 启动会话，并将 `ANTHROPIC_DEFAULT_OPUS_MODEL` 设置为 Opus 模型 ID。将 `ANTHROPIC_DEFAULT_SONNET_MODEL` 设置为您希望网络安全标记的请求重新运行所在的 Sonnet 模型 ID。如果 Claude Code 将该 ID 识别为非 Sonnet 模型或 Sonnet 5.5，请求会以拒绝结束。
 
 备用模型的上下文窗口还必须至少与会话的上下文窗口一样大，否则 Claude Code 不会切换，标记的请求会以相同的拒绝结束。在这些提供商上，源模型默认运行 [1M 上下文窗口](#extended-context)。请固定一个同样如此的模型，例如在 `ANTHROPIC_DEFAULT_OPUS_MODEL` 中固定 Opus 4.8，或在 `ANTHROPIC_DEFAULT_SONNET_MODEL` 中固定 Sonnet 5，并使用 Claude Code [能够匹配到该模型](#pin-models-for-third-party-deployments)的 ID。
 
@@ -742,7 +741,7 @@ Opus 5.5 [默认为 `medium`](#adjust-effort-level)，比 Opus 5 的默认值 `h
 如果您开始新轮次时该词没有以彩虹色显示，请尝试以下方法之一：
 
 * 在不以 `/` 开头的提示词中重新键入该词，并确保它不在引号、括号、路径或命令等任何内容之内
-* 如果 `CLAUDE_CODE_EFFORT_LEVEL` 设置为低于 `xhigh` 的级别，请取消设置它，或将您自己的 [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 提高到 `xhigh` 或更高。如果您所在的组织设有 [effort 限制](#organization-effort-limits)，请让组织管理员提高该限制
+* 如果 `CLAUDE_CODE_EFFORT_LEVEL` 设置为低于 `xhigh` 的级别，请取消设置它。或者将您自己的 [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 提高到 `xhigh` 或更高。如果您所在的组织设有 [effort 限制](#organization-effort-limits)，请让组织管理员提高该限制
 * 在会话中运行 `/model` 切换到 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 或 Fable 5.1 模型。在该词无法提升轮次的情况下（例如在 Amazon Bedrock、Google Cloud's Agent Platform 或 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 上），请改为[设置 effort 级别](#set-the-effort-level)
 
 要关闭该关键字（包括其上下文内指令），请在您的 shell 或[设置文件](https://code.claude.com/docs/zh-CN/env-vars.md#in-settings-files)中将 `CLAUDE_CODE_DISABLE_ULTRATHINK` 设置为 `1`。需要 Claude Code v2.1.316 或更高版本。
@@ -1028,6 +1027,14 @@ Claude Code 跳过对 `ANTHROPIC_CUSTOM_MODEL_OPTION` 中设置的模型 ID 的�
 > [!WARNING]
 >
 > 在初始设置中将模型环境变量设置为特定版本 ID。固定让您控制用户何时迁移到新模型。
+>
+> 在 [Google Cloud's Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/sonnet-4-5) 和 [Microsoft Foundry](https://platform.claude.com/docs/en/about-claude/model-deprecations) 上，请在 Sonnet 4.5 于 2026 年 11 月 30 日在这些平台上退役之前停止使用它：
+>
+> * **在 v2.1.332 之前的 Claude Code 上**：`sonnet` 别名解析为 Sonnet 4.5，Microsoft Foundry 上的默认模型也是如此。请将 `ANTHROPIC_DEFAULT_SONNET_MODEL` 设置为较新的模型（如 `claude-sonnet-5`），在 Microsoft Foundry 上则设置为您的部署名称。同时设置 `ANTHROPIC_DEFAULT_OPUS_MODEL`，否则 Agent Platform 上的默认模型可能会变成您设置的 Sonnet 模型。
+>   * 如果强制执行的 `availableModels` 列表包含 `sonnet` 但不包含 Opus，请在该列表中用较新模型的 ID 替换它。
+> * **在任何版本上**：在您的配置中凡是指定 Sonnet 4.5 的地方（如 `ANTHROPIC_MODEL`、`--model` 或 `availableModels`），都将其替换。
+>
+> 该日期之后，这些平台上对 Sonnet 4.5 的请求将停止工作，包括后台任务。
 
 对您的提供商使用以下环境变量和特定版本的模型 ID：
 
@@ -1074,7 +1081,7 @@ export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-6[1m]'
 * **已识别**：Claude Code 知道的模型的确切 ID，例如其 Anthropic API ID 或您的提供商或网关的形式，带或不带 `[1m]` 后缀。固定 `us.anthropic.claude-sonnet-4-5-20250929-v1:0`，该行显示 `Sonnet 4.5`。
 * **未识别**：任何其他 ID，例如应用推理配置文件 ARN 或 Claude Code 不知道的模型版本，除非 [`modelOverrides`](#override-model-ids-per-version) 条目将模型映射到该 ID。在 Microsoft Foundry 上，部署名称是用户定义的，因此 Claude Code 在那里永远不会识别固定 ID，无论是否映射，该行默认显示部署名称。
 
-当行显示模型的名称时，其默认描述包括固定 ID，以便您仍然可以看到固定了哪个 ID。
+当行显示模型的名称时，其默认描述包括固定 ID。
 
 Claude Code 也可能无法识别固定模型支持的功能。您可以自己设置显示名称和描述，并为每个固定模型使用伴随环境变量声明功能。
 
@@ -1164,6 +1171,7 @@ Claude Code 自动使用[提示缓存](https://code.claude.com/docs/zh-CN/prompt
 
 | 版本 | 更改 |
 | :- | :- |
+| v2.1.332 | `sonnet` 在 Google Cloud 的 Agent Platform 和 Microsoft Foundry 上解析为 Sonnet 5.5，仅在 Mantle 上解析为 Sonnet 5。在 Foundry 上，`opus` 和 `default` 分别解析为 Opus 5.5 和 Sonnet 5.5 |
 | v2.1.321 | `fable` 解析为 Fable 5.2，Claude 应用网关会话中除外 |
 | v2.1.321 | `best` 解析为与 `opus` 相同的模型。在可使用 Fable 的情况下，更早版本使用 `fable` 所解析的模型 |
 | v2.1.293 | `haiku` 在 Anthropic API 上解析为 Haiku 5.5 |

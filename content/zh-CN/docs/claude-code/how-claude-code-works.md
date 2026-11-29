@@ -92,7 +92,7 @@ Claude Code 在三个环境中运行，每个环境对代码执行位置有不�
 
 ## 使用会话
 
-Claude Code 在您工作时将您的对话保存在本地。每条消息、工具使用和结果都被写入 `~/.claude/projects/` 下的纯文本 JSONL 文件，这使得[回退](#undo-changes-with-checkpoints)、[恢复和分叉](#resume-or-fork-sessions)会话成为可能。在 Claude 进行代码更改之前，它还会对受影响的文件进行快照，以便您在需要时可以恢复。有关路径、保留和如何清除此数据，请参阅[`~/.claude` 中的应用数据](https://code.claude.com/docs/zh-CN/claude-directory#application-data)。
+Claude Code 在您工作时将您的对话保存在本地。每条消息、工具使用和结果都被写入 `~/.claude/projects/` 下的纯文本 JSONL 文件，这使得[回退](#undo-changes-with-checkpoints)、[恢复和分叉](#resume-or-fork-sessions)会话成为可能。Claude Code 还会对 Claude 编辑的文件进行快照。有关路径、保留和如何清除此数据，请参阅[`~/.claude` 中的应用数据](https://code.claude.com/docs/zh-CN/claude-directory#application-data)。
 
 **会话是独立的。** 每个新会话都以新的上下文窗口开始，没有来自以前会话的对话历史。Claude 可以使用[自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)跨会话保持学习，您可以在 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 中添加您自己的持久说明。
 
@@ -155,7 +155,7 @@ Claude 有两个安全机制：checkpoints 让您撤销文件更改，权限控�
 
 ### 使用 checkpoints 撤销更改
 
-**文件编辑是可逆的。** 在 Claude 编辑文件之前，它会对当前内容进行快照。如果出现问题，按两次 `Esc` 以回退到之前的状态，或要求 Claude 撤销。
+Claude Code 会对 Claude 编辑的文件进行快照，以便您恢复这些文件。请参阅[检查点的限制](https://code.claude.com/docs/zh-CN/checkpointing.md#limitations)。如果出现问题，按两次 `Esc` 以回退到之前的状态，或要求 Claude 撤销。
 
 Checkpoints 独立于 git，在您恢复对话时仍然可用。它们仅涵盖文件更改，restore 会[跳过符号链接和硬链接文件](https://code.claude.com/docs/zh-CN/checkpointing.md#symlinked-and-hard-linked-paths-not-restored)。影响远程系统的操作（数据库、API、部署）无法进行 checkpointing。您可以通过权限模式和权限规则来控制这些操作。
 

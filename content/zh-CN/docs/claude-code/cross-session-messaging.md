@@ -254,7 +254,7 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 
 除了套接字的路径，Claude Code 还会将每个会话的令牌导出为 [`CLAUDE_CODE_MESSAGING_TOKEN`](https://code.claude.com/docs/zh-CN/env-vars#variables)。向其自身会话的套接字发布消息的脚本可以将 `{"type":"auth","token":"<token>"}` 作为其连接的第一行发送，其中 `<token>` 是 `CLAUDE_CODE_MESSAGING_TOKEN` 的值。Claude Code 是否要求该行取决于平台：
 
-* **macOS 和 Linux，包括 WSL 2**：该行是可选的。无论是否包含该行，Claude Code 都会接受连接。
+* **macOS 和 Linux，包括 WSL 2**：该行是可选的。
 * **原生 Windows**：该行是必需的。Claude Code 会关闭第一行不是有效身份验证行的任何连接，并且不会传递来自该连接的任何内容。
 
 仅在您要发布的消息准备就绪时才打开连接。Claude Code 会关闭在 30 秒内未发送完整一行的连接，因此请先捕获慢速命令的输出，然后再打开连接发送它。
@@ -287,7 +287,7 @@ Claude Code 会为每个启用了跨会话消息传递的会话绑定一个收�
 
 接收和发送是单独的控制，因此关闭您需要的任何方向，或两者。对到达的消息使用 `crossSessionInbound`，对 Claude 可以发送或列出的内容使用权限规则：
 
-* **停止接收**：设置 `crossSessionInbound` 为 `refuse`，Claude Code 删除入站对等消息而不传递它们。从项目或本地设置，`refuse` 适用于每个其他来源，从您的用户设置它适用，除非托管设置或 `--settings` 标志设置值。
+* **停止接收**：设置 `crossSessionInbound` 为 `refuse`，Claude Code 删除入站对等消息而不传递它们。从项目或本地设置，`refuse` 优先于所有其他来源，从您的用户设置它适用，除非托管设置或 `--settings` 标志设置值。
 * **停止发送和列出**：添加[权限拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)命名 `SendMessage` 和 `ListAgents`。两者都采用没有说明符的裸工具名称。
 
 管理员可以在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中为组织关闭两个方向，结合拒绝规则与 `refuse`：

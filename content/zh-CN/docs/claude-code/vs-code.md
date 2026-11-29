@@ -955,7 +955,7 @@ claude mcp add --transport http github https://api.githubcopilot.com/mcp/ \
 
 hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode__getDiagnostics`。要同时涵盖 CLI 和聊天面板中的诊断功能，请在您的 hook 或规则中同时指定 `mcp__ide__getDiagnostics` 和 `mcp__claude-vscode__getDiagnostics`。
 
-以下 `settings.json` 示例会拒绝这两个工具：
+以下 `settings.json` 示例使用[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#mcp)按名称阻止这两个工具：
 
 ```json theme={null}
 {
@@ -967,8 +967,6 @@ hook 和权限规则会将聊天面板的诊断工具视为 `mcp__claude-vscode_
   }
 }
 ```
-
-`Read` 拒绝规则不涵盖这两个工具中的任何一个，因此请像示例那样使用[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#mcp)按名称阻止它们。
 
 **Jupyter 执行始终会先询问。** `mcp__ide__executeCode` 无法静默运行任何内容。每次调用都会经过以下步骤：
 

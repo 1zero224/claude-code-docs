@@ -32,7 +32,7 @@
 
 这些方法中的每一种都会为主模型[支持它](#choose-an-advisor-model)的会话启用顾问。会话启动后，Claude Code 会显示一条 `Advisor Tool (experimental) is on and may use more tokens · /advisor` 通知。要停止使用顾问，请参阅[关闭顾问](#turn-the-advisor-off)。
 
-在某些计划中，使用 Fable 作为顾问还需要您一次性[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。有关您给予该同意之前会发生什么，请参阅 [Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。
+在某些计划中，使用 Fable 作为顾问还需要您[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。有关您给予该同意之前会发生什么，请参阅 [Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。
 
 ### 使用 `/advisor` 命令
 
@@ -53,8 +53,6 @@
 Claude Code 不会调用被您设置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 允许列表排除的已保存顾问。要使用顾问，请使用 `/advisor` 选择允许的模型。
 
 Claude Code 仍然会保存您当前主模型不支持的顾问。该顾问在您使用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 切换到[兼容的主模型](#choose-an-advisor-model)后激活。如果 API 已在当前对话中拒绝了已保存的顾问，它将保持关闭状态，直到 `/clear` 或 `/compact`，即使在您切换模型之后。
-
-在某些计划中，使用 Fable 作为顾问还需要您一次性[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)。有关您给予该同意之前 `/advisor fable` 会做什么，请参阅 [Fable 顾问和使用额度](#fable-advisor-and-usage-credits)。
 
 ### 在设置中设置 `advisorModel`
 
@@ -116,7 +114,7 @@ Claude Code 在发送请求之前验证配对，API 也会再次验证：
 
 ### Fable 顾问和使用额度
 
-在某些计划中，Fable 使用费用计入使用额度，Fable 作为顾问也以相同方式计费。如果您的账户需要 [一次性同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，当您使用 `/model` 选择 Fable 模型时，Claude Code 会要求您同意，在您接受该同意之前不会将 Fable 应用为顾问。
+在某些计划中，Fable 使用费用计入使用额度，Fable 作为顾问也以相同方式计费。如果您的账户需要[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，请在将 Fable 用作顾问之前接受该同意。
 
 在您接受之前，当您输入 `/advisor fable` 或在 `/advisor` 选择器中选择 Fable 时，Claude Code 不会将 Fable 保存为顾问。它会改为指向您 `/model fable`。使用 `claude --advisor fable`，Claude Code 在启动时会退出并显示指向 `/model fable` 的消息。在 [后台会话](#use-the-advisor-flag) 中，它会在没有顾问的情况下启动会话，而不是退出。如果 Fable 已保存为您的 `advisorModel`，Claude Code 会在没有顾问的情况下发送请求。在支持顾问的交互式会话中，它还会显示指向 `/model fable` 的通知。
 

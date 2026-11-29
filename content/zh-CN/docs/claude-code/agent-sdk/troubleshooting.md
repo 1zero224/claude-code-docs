@@ -165,7 +165,11 @@ options = ClaudeAgentOptions(max_buffer_size=64 * 1024 * 1024)
 工具已做出的任何更改都会保留，而消息过长的那次工具调用也可能已经做出了更改。要继续已中断的工作：
 
 1. 如果您保持着一个打开的 `ClaudeSDKClient`，请调用 `disconnect()`。发生此错误后，客户端不会再接收任何消息，但 Claude Code 会继续运行，并且仍可能做出更改。
-2. 使用更大的限制和 [`continue_conversation=True`](https://code.claude.com/docs/zh-CN/agent-sdk/sessions#continue-resume-and-fork) 启动新的 `query()` 或 `ClaudeSDKClient`，这会选取工作目录中最近的会话。要选取特定会话，请将 `resume` 设置为初始化 [`SystemMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/python#systemmessage) 中的 `data["session_id"]`。
+2. 使用更大的限制启动新的 `query()` 或 `ClaudeSDKClient`，并将 `resume` 设置为初始化 [`SystemMessage`](https://code.claude.com/docs/zh-CN/agent-sdk/python#systemmessage) 中的 `data["session_id"]`。
+
+   在为多个用户提供服务的应用中，请保存每个用户的会话 ID 并使用它来恢复；对于未保存其 ID 的用户，请启动新会话。
+
+   如果您的应用一次只运行一个对话，且您未保存该 ID，请改为设置 [`continue_conversation=True`](https://code.claude.com/docs/zh-CN/agent-sdk/sessions#continue-resume-and-fork)，以恢复工作目录中最近的会话。
 
 ## 流式输入
 
