@@ -310,8 +310,8 @@
 | `Error: MCP tool <name> (passed via --permission-prompt-tool) not found` | [命令行错误](#mcp-permission-prompt-tool-not-found) |
 | `OAuth callback port <port> is already in use — another process may be holding it` | [命令行错误](#oauth-callback-port-is-already-in-use) |
 | `No available ports for OAuth redirect` | [命令行错误](#no-available-ports-for-oauth-redirect) |
-| `Shell command failed for pattern "..."`, from `/security-review` or any skill that injects dynamic context | [命令行错误](#security-review-fails-without-origin-head) |
-| `Shell command permission check failed for pattern "..."`, from a skill that injects dynamic context | [命令行错误](#security-review-fails-without-origin-head) |
+| `Shell command failed for pattern "..."`，来自 `/security-review` 或任何注入动态上下文的 skill | [命令行错误](#security-review-fails-without-origin-head) |
+| `Shell command permission check failed for pattern "..."`，来自注入动态上下文的 skill | [命令行错误](#security-review-fails-without-origin-head) |
 | ``Couldn't run `<command>` for <name>. A file named HEAD or .git in this folder or one above it may not be yours``，来自注入动态上下文的 skill | [注入命令的权限检查](https://code.claude.com/docs/zh-CN/skills.md#permission-checks-on-injected-commands) |
 | 来自 `/security-review` 或注入动态上下文的 skill 的 `Not run in /<name>` / `Ran anyway in /<name>` / `[not run: blocked by hook` | [PreSkillShellCommand 决策控制](https://code.claude.com/docs/zh-CN/hooks.md#preskillshellcommand-decision-control) |
 | ``Skill <name> requires bash (`shell: bash` in frontmatter) but Git Bash was not found`` | [命令行错误](#security-review-fails-without-origin-head) |
@@ -519,6 +519,13 @@
 | `A message is still queued` / `A /clear is still queued`（在 VS Code 中回退代码时） | 停止 Claude，然后按照消息的其余部分操作。 |
 | `Couldn’t load the diff view or code colors`（在 VS Code 中） | 点击某个 diff 重试，或重新加载窗口。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（在 VS Code 中） | 请在一分钟后重试。如果该消息反复出现，请在文件中写入 `{}`。 |
+| `Session was interrupted`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Claude Code on <host> stopped when its sign-in expired`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Folder not found on <host>`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Claude no longer has the earlier messages`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Couldn’t create a worktree on <host>`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
+| `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host`（出现在 Desktop 应用的 SSH 会话中） | [SSH 会话停止或无法启动](https://code.claude.com/docs/zh-CN/desktop.md#ssh-session-stops-or-fails-to-start) |
 | `Could not locate the Claude CLI on PATH` | [包装器和 IDE 错误](#could-not-locate-the-claude-cli-on-path) |
 | `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build` | 如果您设置了 [`claudeCode.claudeProcessWrapper`](https://code.claude.com/docs/zh-CN/vs-code#extension-settings)，请将其指向为 `<build>` 构建的程序。否则，请安装适用于 `<build>` 的 VS Code 扩展包。 |
 | `The Claude Code program for this computer, the <build> build, could not be found` | [包装器和 IDE 错误](#the-claude-code-program-for-this-computer-could-not-be-found) |
@@ -619,7 +626,7 @@ Claude Code 不重试这些故障：
 
 * TLS 证书验证失败，例如 TLS 检查代理、缺失的 `NODE_EXTRA_CA_CERTS` 包或过期的证书。Claude Code 在第一次尝试时报告错误，以便您可以立即修复证书设置；请参阅 [SSL certificate errors](#ssl-certificate-errors)。Claude Code 仍然重试瞬时 TLS 条件，例如握手超时。在 v2.1.199 之前，Claude Code 通过完整重试预算重试证书失败，然后显示错误。
 * 服务器错误、断开连接或停滞流在 Claude 完成文本块或工具调用之后到达，或在完成思考之后开始一个但在完成响应之前。Claude Code 不重新运行请求，因为这可能会执行相同的工具调用两次。它保留 Claude 完成的内容，运行 Claude 完成的任何工具调用，并从其结果继续轮次。对于您在交互式会话和非交互式会话中看到的内容，请阅读 [The response above may be incomplete](#the-response-above-may-be-incomplete)。在 v2.1.199 之前，当服务器错误在流中途到达时，Claude Code 丢弃部分输出并将整个轮次报告为错误。
-* 在 Claude 完成响应之后到达的故障：无需重试任何内容，所以 Claude Code 保留完整响应并正常结束轮次。
+* 在 Claude 完成响应之后出现的服务器错误、断开连接或停滞流。Claude Code 保留完整响应并正常结束轮次。
 * [Amazon Bedrock 流式响应具有意外的 content-type](#bedrock-streaming-response-has-an-unexpected-content-type)，因为重写响应的网关或代理会以相同方式重写重试。需要 Claude Code v2.1.208 或更高版本。
 * 失败的流式请求的非流式重试获得成功状态但 [body 中没有 Claude API 消息](#api-returned-an-empty-or-malformed-response)。Claude Code 以该错误结束轮次。
 * 您的组织的策略检查拒绝的请求，其表现为携带拒绝消息的 `API Error:` 行。您的组织管理员使用 [Inference hooks](https://platform.claude.com/docs/en/manage-claude/inference-hooks)（Claude Enterprise 功能）设置检查，消息以他们配置的说明结尾，或默认告诉您联系他们。Claude Code 不会将拒绝的请求重新发送到相同模型或 [备用模型](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，因为拒绝涉及请求的内容而不是模型。在 v2.1.239 之前，Claude Code 可以重新发送拒绝的请求，不流式传输或在配置的备用模型上，然后向您显示拒绝。
@@ -807,7 +814,7 @@ API Error: The response stream was malformed. The response above may be incomple
 在四种情况下，Claude Code 处理故障而不立即显示此通知：
 
 * 在响应的早期，Claude Code 要么重试故障，要么以不同的错误结束轮次。请参阅[自动重试](#automatic-retries)。
-* 当这些故障之一在 Claude 完成响应后到达时，Claude Code 保留完整响应并正常结束轮次，没有此通知。在 v2.1.222 之前，当连接在响应完成后断开或停滞时，Claude Code 显示此通知，并将轮次报告为错误，即使响应是完整的。
+* 当服务器错误、连接断开或停滞发生在 Claude 完成响应之后时，Claude Code 保留完整响应并正常结束轮次。在 v2.1.222 之前，当连接在响应完成后断开或停滞时，Claude Code 会显示此通知，并将轮次报告为错误。
 * 在[非交互式会话](https://code.claude.com/docs/zh-CN/headless.md)中，例如 `-p` 运行、[Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 运行或[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，当截断响应在主对话中且包含文本但没有工具调用时，您不必自己发送 `continue`：Claude Code 保留部分输出并提示 Claude 从停止的地方继续，最多连续三次。您只有在 Claude Code 用完这些继续后才会看到此通知。在 v2.1.246 之前，Claude Code 在第一次截断时以此通知结束非交互式轮次。
 * 在[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#api-errors-in-subagents)中，无论会话是否交互式：当其截断响应包含文本但没有工具调用时，Claude Code 提示子代理继续。通知仅在这些继续用完后才成为子代理的最后一条消息。在 v2.1.257 之前，子代理在第一次截断时显示此通知。
 
@@ -2824,7 +2831,7 @@ There's an issue with the selected model (claude-...). It may not exist or you m
 * **交互式 CLI**：运行 `/model` 从您帐户可用的模型中选择。
 * **非交互模式 (`-p`)**：使用有效的别名或 ID 传递 `--model`，或设置 [`ANTHROPIC_MODEL`](https://code.claude.com/docs/zh-CN/env-vars)。错误文本在此使用入口上显示 `Run --model`。
 * **Agent SDK**：错误文本省略提示，因为模型是以编程方式设置的。在 TypeScript 中的 [`Options` 上设置 `model`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)，或在 Python 中设置 [`ClaudeAgentOptions(model=...)`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions)，并处理结构化的 `model_not_found` 错误以显示您自己的重试或模型选择器。
-* 在 Anthropic API 上，请使用 `sonnet` 或 `opus` 等别名，而不是完整的带版本 ID。别名会解析为可能随时间变化的默认模型。在第三方提供商上，请[固定当前模型版本](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)。
+* 在 Anthropic API 上，请使用 `sonnet` 或 `opus` 等别名，而不是完整的带版本 ID。别名会解析为可能随时间变化的默认模型。在第三方提供商上，请[固定一个当前可用的模型版本](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)。
 * 如果错误的模型在 CLI 中不断返回，则某处设置了过时的 ID。按[优先级顺序](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)检查您可以设置模型的位置，并删除过时的值。
 * 在 v2.1.206 之前，已过期且无法再刷新的 claude.ai 登录会导致每个模型都以此错误失败。在这些版本上，请运行 `/login`。
 * 如果 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/env-vars) 指向 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)，且每个模型都以这种方式失败，请检查您的网关及其上游是否接受[工具搜索](https://code.claude.com/docs/zh-CN/mcp.md#tool-search-through-a-gateway)字段。默认情况下，Claude Code 会发送 `defer_loading` 工具字段和 `tool_reference` 块，以及启用它们的 `anthropic-beta` 标头。在 v2.1.304 之前，在网关后面时工具搜索是关闭的，除非您通过 `ENABLE_TOOL_SEARCH` 开启它。
@@ -3538,9 +3545,9 @@ Temp directory /tmp/claude-501 is not readable (its mode may have been altered, 
 **解决方法：**
 
 * 对于 `could not be created` 后跟 `is full (ENOSPC)` 的情况，请释放消息所指卷上的磁盘空间。当消息改为 `your disk quota on the volume holding /tmp is used up (EDQUOT)` 时，请删除您在该卷上不再需要的自有文件
-* 对于 `Refusing to use it` 形式，请删除所指出的条目本身（而不是链接指向的内容），然后再次启动 Claude Code；对于 `owned by uid` 形式，只有管理员或该用户才能删除它
+* 对于 `is not a directory`，请删除错误中指出的符号链接（而不是其目标），然后再次启动 Claude Code
 * 对于 `is not readable`，请对所指出的目录运行 `chmod 0700`，或将其删除后重新启动
-* 在上述任何情况下，都可以将 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 设置为您控制的目录，然后再次启动 Claude Code，而不必处理被拒绝的路径
+* 对于 `owned by uid`，或在上述任何一种情况下，都可以将 [`CLAUDE_CODE_TMPDIR`](https://code.claude.com/docs/zh-CN/env-vars) 设置为您可控制的目录，然后再次启动 Claude Code，不必处理被拒绝的路径
 
 在 v2.1.309 之前，当卷已满或配额已用尽时，Claude Code 只打印操作系统的错误文本。例如 `ENOSPC: no space left on device, mkdir '/tmp/claude-501'`，同样适用上述步骤。
 
@@ -3904,7 +3911,7 @@ Error: MCP tool mcp__permissions__approve (passed via --permission-prompt-tool) 
 
 **解决方法：**
 
-* 检查服务器能否启动并保持连接：在同一目录中运行 `claude mcp list`，并确认该服务器被列为已连接
+* 检查 Claude Code 是否连接到了该服务器：使用 `--output-format stream-json --verbose` 重新运行您的 `claude -p` 命令。在[包含 `"subtype":"init"` 的那一行](https://code.claude.com/docs/zh-CN/headless#read-session-metadata)中，确认 `mcp_servers` 字段将该服务器列为 `connected`。如果没有，请参阅[可能的状态及检查内容](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#error-handling)。
 * 确认工具名称与服务器公开的 `mcp__<server>__<tool>` 名称一致
 * 如果服务器需要超过 30 秒才能启动，请调高 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars)
 

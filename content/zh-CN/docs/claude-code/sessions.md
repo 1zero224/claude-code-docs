@@ -50,7 +50,7 @@
 * 中断的工具调用：如果工具在上一个进程结束时仍在运行（例如在崩溃中），当您恢复时它不会重新运行。
 * 模型：使用 `claude --resume` 或 `--continue` 时，会话继续使用它之前使用的模型，[恢复的会话使用哪个模型](https://code.claude.com/docs/zh-CN/model-config.md#which-model-a-resumed-session-uses)中所述的情况除外。
 * 权限模式：如果您从终端使用 `claude --continue`、`claude --resume <session-id>` 或 `claude --resume <name>`（当名称与一个会话匹配时）恢复，且不带 `-p`，Claude Code 会恢复会话所在的权限模式，[恢复时的权限模式](#permission-mode-on-resume)中的情况除外，该部分也涵盖会话选择器、`/resume` 和使用 `claude -p` 恢复。传递 `--permission-mode` 或 `--dangerously-skip-permissions` 以覆盖恢复的模式。
-* 活跃目标：会话结束时仍然活跃的[目标](https://code.claude.com/docs/zh-CN/goal.md#resume-with-an-active-goal)会延续；其轮次计数、计时器和 token 支出基线会重置。
+* 活跃目标：会话结束时仍然活跃的[目标](https://code.claude.com/docs/zh-CN/goal.md#resume-with-an-active-goal)会延续。
 * 会话范围的定时任务：会被恢复，但有[例外情况](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#limitations)。后台 Bash 和监视任务不会被恢复。
 * 后台工作：随上一个进程结束的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)、后台 Bash 命令或[工作流](https://code.claude.com/docs/zh-CN/workflows.md)，会在恢复的会话记录中显示为未完成的注记。Claude Code 不会因这些注记启动轮次；Claude 会随您的下一个提示词读取它们。
 

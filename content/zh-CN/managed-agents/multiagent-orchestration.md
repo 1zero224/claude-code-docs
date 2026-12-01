@@ -30,9 +30,11 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock:
+      availability: beta
+      note: 在 Amazon Bedrock 上，智能体的 `multiagent` 块仅接受 `coordinator` 类型。`multiagent_20261001` 类型和顾问模型不可用。
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -647,7 +649,7 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
   			Subagents: anthropic.BetaManagedAgentsMultiagentSubagentsParamsUnion{
   				OfEnabled: &anthropic.BetaManagedAgentsMultiagentSubagentsEnabledParams{
   					PredefinedAgents: []anthropic.BetaManagedAgentsMultiagentPredefinedAgentParamsUnion{{
-  						OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  						OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   							ID: researcher.ID,
   						},
   					}},
@@ -863,6 +865,11 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
 * **运行如何开始：** 您在 `user.message` 中描述工作。智能体据此决定是否以及何时开始运行，因此无需额外的 API 调用。您可以通过在 `user.message` 或智能体的系统提示中描述何时使用运行来影响智能体的决定。（权限策略适用于运行中的智能体所调用的工具，而不适用于开始运行本身。）
 * **使用哪些智能体：** 工作流定义的[内联智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#predefined-and-inline-agents)、您在 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出的预定义智能体，或两者兼有。如果您没有列出任何智能体，则全部由工作流定义。内联智能体使用会话所运行的智能体的模型。要让运行对其中部分智能体使用其他模型，请将它们创建为智能体，并在 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出它们。
 * **如何跟踪：** 运行事件会出现在会话的事件流中，运行中的每个智能体都在一个您可以列出、读取和流式传输的[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)中工作。有关事件、中断、[限制](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#limits)以及[运行的线程显示什么](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#a-runs-threads)，请参阅[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)。
+
+以下完整示例使用了动态工作流：
+
+* 在 GitHub 上的[使用动态工作流构建知识 wiki](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/knowledge-wiki) 快速入门中，一个工作流运行根据源文档在[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)中构建 wiki。
+* 在 Claude Cookbook 的[使用动态工作流进行梦境](https://platform.claude.com/cookbook/managed-agents-cma-dreaming-with-a-dynamic-workflow)示例中，一个工作流运行将过去的会话记录提炼到记忆存储中。
 
 ### 开启动态工作流
 
@@ -1389,7 +1396,10 @@ You review contracts. When you're asked to review more than a few contracts, sta
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | 所有支持的平台 |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+
+1. 在 Amazon Bedrock 上，智能体的 `multiagent` 块仅接受 `coordinator` 类型。`multiagent_20261001` 类型和顾问模型不可用。
 
 ### 所需的 beta 请求头
 

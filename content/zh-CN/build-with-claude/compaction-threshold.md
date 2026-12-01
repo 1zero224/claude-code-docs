@@ -220,23 +220,26 @@ featureMetadata:
   import com.anthropic.models.beta.messages.BetaContextManagementConfig;
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .addBeta("compact-2026-01-12")
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .addUserMessage("Help me build a website")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder().build())
-                  .build())
-              .build();
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          BetaMessage response = client.beta().messages().create(params);
+      MessageCreateParams params = MessageCreateParams.builder()
+          .addBeta("compact-2026-01-12")
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder().build())
+              .build())
+          .build();
 
-          // 将响应（包括任何压缩块）追加到对话中以继续对话
-          // 方法是将其包含在下一个请求的 messages 中
-          System.out.println(response);
+      BetaMessage response = client.beta().messages().create(params);
+
+      // 要继续对话，请将 response.toParam()（包括任何
+      // compaction 块）添加到下一个请求的 messages 中
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
@@ -314,7 +317,7 @@ featureMetadata:
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -337,7 +340,7 @@ featureMetadata:
   max_tokens: 4096
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -349,7 +352,7 @@ featureMetadata:
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
@@ -369,7 +372,7 @@ featureMetadata:
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   const response = await client.beta.messages.create({
@@ -393,7 +396,7 @@ featureMetadata:
 
   ```csharp C#
   AnthropicClient client = new();
-  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Hello" }];
+  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Help me build a website" }];
 
   var parameters = new MessageCreateParams
   {
@@ -416,7 +419,7 @@ featureMetadata:
 
   ```go Go
   client := anthropic.NewClient()
-  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))}
+  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))}
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
@@ -442,29 +445,32 @@ featureMetadata:
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   import com.anthropic.models.beta.messages.BetaInputTokensTrigger;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .addBeta("compact-2026-01-12")
-              .addUserMessage("Hello, Claude")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .trigger(BetaInputTokensTrigger.builder()
-                          .value(150000L)
-                          .build())
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addBeta("compact-2026-01-12")
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .trigger(BetaInputTokensTrigger.builder()
+                      .value(150000L)
                       .build())
                   .build())
-              .build();
+              .build())
+          .build();
 
-          BetaMessage response = client.beta().messages().create(params);
-          System.out.println(response);
+      BetaMessage response = client.beta().messages().create(params);
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
   $client = new Client();
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
+  $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $message = $client->beta->messages->create(
       maxTokens: 4096,
@@ -489,7 +495,7 @@ featureMetadata:
 
   ```ruby Ruby
   client = Anthropic::Client.new
-  messages = [{ role: "user", content: "Hello, Claude" }]
+  messages = [{ role: "user", content: "Help me build a website" }]
 
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
@@ -514,7 +520,7 @@ featureMetadata:
 
 ### 自定义摘要指令
 
-默认摘要提示因模型而异。每个默认提示都会指示 Claude 在 `<summary></summary>` 标签内编写摘要，其中包含在未来的上下文窗口中继续任务所需的信息。例如，某些模型使用以下提示：
+默认摘要提示因模型而异。每个默认提示都会指示 Claude 在 `<summary></summary>` 标签内编写摘要，其中包含在未来的上下文窗口中继续任务所需的信息。例如，以下是其中一个默认提示：
 
 ```text wrap
 You have written a partial transcript for the initial task above. Please write a summary of the transcript. The purpose of this summary is to provide continuity so you can continue to make progress towards solving the task in a future context, where the raw history above may not be accessible and will be replaced with this summary. Write down anything that would be helpful, including the state, next steps, learnings etc. You must wrap your summary in a <summary></summary> block.
@@ -535,7 +541,7 @@ You have written a partial transcript for the initial task above. Please write a
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -555,7 +561,7 @@ You have written a partial transcript for the initial task above. Please write a
   max_tokens: 4096
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -567,7 +573,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
@@ -587,7 +593,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   const response = await client.beta.messages.create({
@@ -664,24 +670,27 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaContextManagementConfig;
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .addBeta("compact-2026-01-12")
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .addUserMessage("Help me build a Python web scraper")
-              .addAssistantMessage("I'll help you build a web scraper...")
-              .addUserMessage("Add support for JavaScript-rendered pages")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .instructions("Focus on preserving code snippets, variable names, and technical decisions.")
-                      .build())
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .addBeta("compact-2026-01-12")
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addUserMessage("Help me build a Python web scraper")
+          .addAssistantMessage("I'll help you build a web scraper...")
+          .addUserMessage("Add support for JavaScript-rendered pages")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .instructions("Focus on preserving code snippets, variable names, and technical decisions.")
                   .build())
-              .build();
+              .build())
+          .build();
 
-          BetaMessage response = client.beta().messages().create(params);
-          System.out.println(response);
+      BetaMessage response = client.beta().messages().create(params);
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
@@ -746,10 +755,9 @@ You have written a partial transcript for the initial task above. Please write a
 
 <CodeGroup>
   ```bash cURL
-  # pause_after_compaction 会在生成压缩（compaction）摘要后立即停止响应，
-  # 以便您在继续之前调整消息。继续这一步
-  # 不便用一次性 shell 命令实现；完整的暂停并继续流程
-  # 请参阅 SDK 选项卡。单个暂停请求：
+  # pause_after_compaction 会在生成 compaction（压缩）摘要后立即停止响应，
+  # 以便您在继续之前调整消息。继续执行
+  # 所需的逻辑比一次性 shell 命令更多。单个暂停的请求：
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -761,7 +769,7 @@ You have written a partial transcript for the initial task above. Please write a
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -776,16 +784,15 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 
   ```bash CLI
-  # pause_after_compaction 会在生成 compaction（压缩）摘要后立即停止响应，
-  # 以便您在继续之前调整消息。“继续”
-  # 步骤不便用一次性 CLI 命令实现；请参阅 SDK 选项卡了解
-  # 完整的暂停并继续流程。单个暂停请求：
-  ant beta:messages create --beta compact-2026-01-12 --format jsonl <<'YAML'
+  # pause_after_compaction 会在压缩摘要生成后立即停止响应，
+  # 以便您在继续之前调整消息。继续执行
+  # 需要的逻辑比一次性 CLI 命令更多。单个暂停的请求：
+  ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
   max_tokens: 4096
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -795,7 +802,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
@@ -824,7 +831,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   let response = await client.beta.messages.create({
@@ -867,7 +874,7 @@ You have written a partial transcript for the initial task above. Please write a
   var client = new AnthropicClient();
   var messages = new List<BetaMessageParam>
   {
-      new BetaUserMessageParam { Content = "Hello, Claude" }
+      new BetaUserMessageParam { Content = "Help me build a website" }
   };
 
   var parameters = new MessageCreateParams
@@ -914,7 +921,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```go Go
   client := anthropic.NewClient()
-  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))}
+  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))}
 
   compactEdit := anthropic.BetaContextManagementConfigParam{
   	Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -962,52 +969,55 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   import com.anthropic.models.beta.messages.BetaStopReason;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addBeta("compact-2026-01-12")
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .pauseAfterCompaction(true)
+                  .build())
+              .build())
+          .build();
+
+      BetaMessage response = client.beta().messages().create(params);
+
+      // 检查 compaction（压缩）是否触发了暂停
+      if (response.stopReason().isPresent()
+              && response.stopReason().get().equals(BetaStopReason.COMPACTION)) {
+          // 追加压缩块并继续请求
+          // 方法是使用压缩后的上下文构建新请求
+          MessageCreateParams continueParams = MessageCreateParams.builder()
               .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(4096L)
               .addBeta("compact-2026-01-12")
               .addUserMessage("Help me build a website")
+              .addMessage(response)
               .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .pauseAfterCompaction(true)
-                      .build())
+                  .addEdit(BetaCompact20260112Edit.builder().build())
                   .build())
               .build();
 
-          BetaMessage response = client.beta().messages().create(params);
+          response = client.beta().messages().create(continueParams);
+      }
 
-          // 检查 compaction（压缩）是否触发了暂停
-          if (response.stopReason().isPresent()
-                  && response.stopReason().get().equals(BetaStopReason.COMPACTION)) {
-              // 追加压缩块并继续请求
-              // 方法是使用压缩后的上下文构建新请求
-              MessageCreateParams continueParams = MessageCreateParams.builder()
-                  .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096L)
-                  .addBeta("compact-2026-01-12")
-                  .addUserMessage("Help me build a website")
-                  .addMessage(response)
-                  .contextManagement(BetaContextManagementConfig.builder()
-                      .addEdit(BetaCompact20260112Edit.builder().build())
-                      .build())
-                  .build();
-
-              response = client.beta().messages().create(continueParams);
-          }
-
-          System.out.println(response);
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
   $client = new Client();
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
+  $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $response = $client->beta->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       contextManagement: [
           'edits' => [
@@ -1028,7 +1038,7 @@ You have written a partial transcript for the initial task above. Please write a
       $response = $client->beta->messages->create(
           maxTokens: 4096,
           messages: $messages,
-          model: 'claude-opus-5-5',
+          model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
           contextManagement: [
               'edits' => [
@@ -1043,7 +1053,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```ruby Ruby
   client = Anthropic::Client.new
-  messages = [{ role: "user", content: "Hello, Claude" }]
+  messages = [{ role: "user", content: "Help me build a website" }]
 
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
@@ -1084,12 +1094,20 @@ You have written a partial transcript for the initial task above. Please write a
 
 当模型处理包含大量工具使用迭代的长任务时，总令牌消耗可能会显著增长。您可以将 `pause_after_compaction` 与压缩计数器结合使用，以估算累计用量，并在达到预算后优雅地结束任务。
 
-此示例仅以 SDK 语言提供：其价值在于请求周围的预算跟踪逻辑。原始请求将[触发配置](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#trigger-configuration)中的 `trigger` 与[压缩后暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#pausing-after-compaction)中的 `pause_after_compaction` 结合使用。
+该请求将[触发配置](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#trigger-configuration)中的 `trigger` 与[压缩后暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#pausing-after-compaction)中的 `pause_after_compaction` 结合使用。
 
-<CodeGroup exclude="shell">
+<CodeGroup exclude="shell:cURL, shell:CLI">
+  <CodeGroupItem language="cURL">
+    此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 Anthropic SDK 运行它。
+  </CodeGroupItem>
+
+  <CodeGroupItem language="CLI">
+    此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 Anthropic SDK 运行它。
+  </CodeGroupItem>
+
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   TRIGGER_THRESHOLD = 100_000
   TOTAL_TOKEN_BUDGET = 3_000_000
   n_compactions = 0
@@ -1127,7 +1145,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
   const TRIGGER_THRESHOLD = 100_000;
   const TOTAL_TOKEN_BUDGET = 3_000_000;
@@ -1165,7 +1183,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```csharp C#
   AnthropicClient client = new();
-  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Hello, Claude" }];
+  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Help me build a website" }];
 
   const int TriggerThreshold = 100_000;
   const int TotalTokenBudget = 3_000_000;
@@ -1210,7 +1228,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```go Go
   client := anthropic.NewClient()
-  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))}
+  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))}
 
   const triggerThreshold = 100_000
   const totalTokenBudget = 3_000_000
@@ -1253,45 +1271,48 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaInputTokensTrigger;
   import com.anthropic.models.beta.messages.BetaStopReason;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          long triggerThreshold = 100_000;
-          long totalTokenBudget = 3_000_000;
-          int compactionCount = 0;
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          List<BetaMessageParam> messages = new ArrayList<>();
-          messages.add(BetaMessageParam.ofUser("Hello, Claude"));
+      long triggerThreshold = 100_000;
+      long totalTokenBudget = 3_000_000;
+      int compactionCount = 0;
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .addBeta("compact-2026-01-12")
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .messages(messages)
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .trigger(BetaInputTokensTrigger.builder()
-                          .value(triggerThreshold)
-                          .build())
-                      .pauseAfterCompaction(true)
+      List<BetaMessageParam> messages = new ArrayList<>();
+      messages.add(BetaMessageParam.ofUser("Help me build a website"));
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .addBeta("compact-2026-01-12")
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .messages(messages)
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .trigger(BetaInputTokensTrigger.builder()
+                      .value(triggerThreshold)
                       .build())
+                  .pauseAfterCompaction(true)
                   .build())
-              .build();
+              .build())
+          .build();
 
-          BetaMessage response = client.beta().messages().create(params);
+      BetaMessage response = client.beta().messages().create(params);
 
-          if (response.stopReason().isPresent()
-                  && response.stopReason().get().equals(BetaStopReason.COMPACTION)) {
-              compactionCount += 1;
-              messages.add(response.toParam());
+      if (response.stopReason().isPresent()
+              && response.stopReason().get().equals(BetaStopReason.COMPACTION)) {
+          compactionCount += 1;
+          messages.add(response.toParam());
 
-              // 估算已消耗的令牌总数；若超出预算，则提示收尾
-              if (compactionCount * triggerThreshold >= totalTokenBudget) {
-                  messages.add(BetaMessageParam.ofUser(
-                      "Please wrap up your current work and summarize the final state."));
-              }
+          // 估算已消耗的令牌总数；若超出预算，则提示收尾
+          if (compactionCount * triggerThreshold >= totalTokenBudget) {
+              messages.add(BetaMessageParam.ofUser(
+                  "Please wrap up your current work and summarize the final state."));
           }
+      }
 
-          System.out.println(response);
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
@@ -1301,12 +1322,12 @@ You have written a partial transcript for the initial task above. Please write a
   $totalTokenBudget = 3_000_000;
   $compactionCount = 0;
 
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
+  $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $response = $client->beta->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       contextManagement: [
           'edits' => [
@@ -1335,7 +1356,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```ruby Ruby
   client = Anthropic::Client.new
-  messages = [{ role: "user", content: "Hello, Claude" }]
+  messages = [{ role: "user", content: "Help me build a website" }]
   TRIGGER_THRESHOLD = 100_000
   TOTAL_TOKEN_BUDGET = 3_000_000
   compaction_count = 0
@@ -1405,35 +1426,39 @@ You have written a partial transcript for the initial task above. Please write a
     此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
   </CodeGroupItem>
 
-  ```python Python
-  client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
-  response = client.beta.messages.create(
-      betas=["compact-2026-01-12"],
-      model="claude-opus-5-5",
-      max_tokens=4096,
-      messages=messages,
-      context_management={"edits": [{"type": "compact_20260112"}]},
-  )
-  # 收到包含压缩块的响应后
-  messages.append({"role": "assistant", "content": response.content})
+  <CodeGroupItem>
+    ```python Python
+    client = anthropic.Anthropic()
+    messages = [{"role": "user", "content": "Help me build a website"}]
+    response = client.beta.messages.create(
+        betas=["compact-2026-01-12"],
+        model="claude-opus-5-5",
+        max_tokens=4096,
+        messages=messages,
+        context_management={"edits": [{"type": "compact_20260112"}]},
+    )
+    # 收到包含压缩块的响应后
+    messages.append({"role": "assistant", "content": response.content})
 
-  # 继续对话
-  messages.append({"role": "user", "content": "Now add error handling"})
+    # 继续对话
+    messages.append({"role": "user", "content": "Now add error handling"})
 
-  response = client.beta.messages.create(
-      betas=["compact-2026-01-12"],
-      model="claude-opus-5-5",
-      max_tokens=4096,
-      messages=messages,
-      context_management={"edits": [{"type": "compact_20260112"}]},
-  )
-  ```
+    response = client.beta.messages.create(
+        betas=["compact-2026-01-12"],
+        model="claude-opus-5-5",
+        max_tokens=4096,
+        messages=messages,
+        context_management={"edits": [{"type": "compact_20260112"}]},
+    )
+    ```
+
+    在 Python 中，请像本页示例那样使用 `client.beta.messages`。如果您调用 `client.messages` 并自行序列化块，普通的 `model_dump()` 会向 `compaction` 块添加 `text: null` 和 `citations: null`。API 随后会以 400 错误（`Extra inputs are not permitted`）拒绝该请求。请改用 `to_dict()` 或 `model_dump(exclude_none=True)`。
+  </CodeGroupItem>
 
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   const response = await client.beta.messages.create({
@@ -1554,36 +1579,39 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaContextManagementConfig;
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          // 第一个请求
-          BetaMessage response = client.beta().messages().create(
-              MessageCreateParams.builder()
-                  .addBeta("compact-2026-01-12")
-                  .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096L)
-                  .addUserMessage("Help me build a web scraper")
-                  .contextManagement(BetaContextManagementConfig.builder()
-                      .addEdit(BetaCompact20260112Edit.builder().build())
-                      .build())
-                  .build());
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          // 收到包含压缩块的响应后，追加完整的
-          // 内容（包括压缩块）并继续对话
-          BetaMessage nextResponse = client.beta().messages().create(
-              MessageCreateParams.builder()
-                  .addBeta("compact-2026-01-12")
-                  .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096L)
-                  .addUserMessage("Help me build a web scraper")
-                  .addMessage(response)
-                  .addUserMessage("Now add error handling")
-                  .contextManagement(BetaContextManagementConfig.builder()
-                      .addEdit(BetaCompact20260112Edit.builder().build())
-                      .build())
-                  .build());
+      // 第一个请求
+      BetaMessage response = client.beta().messages().create(
+          MessageCreateParams.builder()
+              .addBeta("compact-2026-01-12")
+              .model(Model.CLAUDE_OPUS_5_5)
+              .maxTokens(4096L)
+              .addUserMessage("Help me build a web scraper")
+              .contextManagement(BetaContextManagementConfig.builder()
+                  .addEdit(BetaCompact20260112Edit.builder().build())
+                  .build())
+              .build());
 
-          System.out.println(nextResponse);
+      // 收到包含压缩块的响应后，追加完整的
+      // 内容（包括压缩块）并继续对话
+      BetaMessage nextResponse = client.beta().messages().create(
+          MessageCreateParams.builder()
+              .addBeta("compact-2026-01-12")
+              .model(Model.CLAUDE_OPUS_5_5)
+              .maxTokens(4096L)
+              .addUserMessage("Help me build a web scraper")
+              .addMessage(response)
+              .addUserMessage("Now add error handling")
+              .contextManagement(BetaContextManagementConfig.builder()
+                  .addEdit(BetaCompact20260112Edit.builder().build())
+                  .build())
+              .build());
+
+      System.out.println(nextResponse);
+  }
   ```
 
   ```php PHP
@@ -1596,7 +1624,7 @@ You have written a partial transcript for the initial task above. Please write a
   $response = $client->beta->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       contextManagement: [
           'edits' => [['type' => 'compact_20260112']]
@@ -1610,7 +1638,7 @@ You have written a partial transcript for the initial task above. Please write a
   $nextResponse = $client->beta->messages->create(
       maxTokens: 4096,
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       contextManagement: [
           'edits' => [['type' => 'compact_20260112']]
@@ -1655,8 +1683,6 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 </CodeGroup>
 
-在 Python 中，请像本页示例那样使用 `client.beta.messages`。如果您调用 `client.messages` 并自行序列化块，普通的 `model_dump()` 会向 `compaction` 块添加 `text: null` 和 `citations: null`。API 随后会以 400 错误（`Extra inputs are not permitted`）拒绝该请求。请改用 `to_dict()` 或 `model_dump(exclude_none=True)`。[从摘要继续](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#continue-from-the-summary)针对按需压缩给出了相同的建议。
-
 当 API 收到 `compaction` 块时，其之前的所有内容块都会被忽略。您可以：
 
 * 将原始消息保留在列表中，让 API 负责移除已压缩的内容
@@ -1684,7 +1710,7 @@ You have written a partial transcript for the initial task above. Please write a
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -1706,7 +1732,7 @@ You have written a partial transcript for the initial task above. Please write a
   max_tokens: 4096
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -1715,7 +1741,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
 
   with client.beta.messages.stream(
       betas=["compact-2026-01-12"],
@@ -1750,7 +1776,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   const stream = await client.beta.messages.stream({
@@ -1798,7 +1824,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```csharp C#
   var client = new AnthropicClient();
-  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Hello" }];
+  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Help me build a website" }];
 
   var parameters = new MessageCreateParams
   {
@@ -1841,7 +1867,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```go Go
   client := anthropic.NewClient()
-  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))}
+  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))}
 
   stream := client.Beta.Messages.NewStreaming(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
@@ -1883,39 +1909,44 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaContextManagementConfig;
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .addBeta("compact-2026-01-12")
-              .addUserMessage("Hello, Claude")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder().build())
-                  .build())
-              .build();
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          try (var streamResponse = client.beta().messages().createStreaming(params)) {
-              streamResponse.stream().forEach(event -> {
-                  event.contentBlockStart().ifPresent(startEvent -> {
-                      startEvent.contentBlock().compaction().ifPresent(compactionBlock ->
-                          System.out.println("Compaction started...")
-                      );
-                      startEvent.contentBlock().text().ifPresent(textBlock ->
-                          System.out.println("Text response started...")
-                      );
-                  });
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addBeta("compact-2026-01-12")
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder().build())
+              .build())
+          .build();
 
-                  event.contentBlockDelta().ifPresent(deltaEvent -> {
-                      deltaEvent.delta().compaction().ifPresent(compactionDelta ->
-                          System.out.println("Compaction complete: " + compactionDelta.content().map(String::length).orElse(0) + " chars")
-                      );
-                      deltaEvent.delta().text().ifPresent(textDelta ->
-                          System.out.print(textDelta.text())
-                      );
-                  });
-              });
-          }
+      try (var streamResponse = client.beta().messages().createStreaming(params)) {
+          streamResponse.stream().forEach(event -> {
+              switch (event.type().value()) {
+                  case CONTENT_BLOCK_START -> {
+                      var block = event.asContentBlockStart().contentBlock();
+                      switch (block.type().value()) {
+                          case COMPACTION -> System.out.println("Compaction started...");
+                          case TEXT -> System.out.println("Text response started...");
+                          default -> {}
+                      }
+                  }
+                  case CONTENT_BLOCK_DELTA -> {
+                      var delta = event.asContentBlockDelta().delta();
+                      switch (delta.type().value()) {
+                          case COMPACTION_DELTA -> System.out.println("Compaction complete: " + delta.asCompaction().content().map(String::length).orElse(0) + " chars");
+                          case TEXT_DELTA -> System.out.print(delta.asText().text());
+                          default -> {}
+                      }
+                  }
+                  default -> {}
+              }
+          });
+      }
+  }
   ```
 
   ```php PHP
@@ -1928,7 +1959,7 @@ You have written a partial transcript for the initial task above. Please write a
   use Anthropic\Messages\Model;
 
   $client = new Client();
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
+  $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $stream = $client->beta->messages->createStream(
       maxTokens: 4096,
@@ -1970,7 +2001,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```ruby Ruby
   client = Anthropic::Client.new
-  messages = [{ role: "user", content: "Hello, Claude" }]
+  messages = [{ role: "user", content: "Help me build a website" }]
 
   stream = client.beta.messages.stream(
     betas: ["compact-2026-01-12"],
@@ -2056,7 +2087,7 @@ You have written a partial transcript for the initial task above. Please write a
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -2080,7 +2111,7 @@ You have written a partial transcript for the initial task above. Please write a
         type: ephemeral
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -2089,7 +2120,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
@@ -2111,7 +2142,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```typescript TypeScript
   const client = new Anthropic();
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [
-    { role: "user", content: "Hello, Claude" }
+    { role: "user", content: "Help me build a website" }
   ];
 
   const response = await client.beta.messages.create({
@@ -2148,7 +2179,7 @@ You have written a partial transcript for the initial task above. Please write a
               CacheControl = new BetaCacheControlEphemeral()
           }
       },
-      Messages = [new BetaUserMessageParam { Content = "Hello, Claude" }],
+      Messages = [new BetaUserMessageParam { Content = "Help me build a website" }],
       ContextManagement = new BetaContextManagementConfig
       {
           Edits = [new BetaCompact20260112Edit()]
@@ -2171,7 +2202,7 @@ You have written a partial transcript for the initial task above. Please write a
   			CacheControl: anthropic.NewBetaCacheControlEphemeralParam(),
   		},
   	},
-  	Messages: []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))},
+  	Messages: []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))},
   	ContextManagement: anthropic.BetaContextManagementConfigParam{
   		Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
   			{OfCompact20260112: &anthropic.BetaCompact20260112EditParam{}},
@@ -2190,26 +2221,29 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .addBeta("compact-2026-01-12")
-              .systemOfBetaTextBlockParams(List.of(
-                  BetaTextBlockParam.builder()
-                      .text("You are a helpful coding assistant...")
-                      .cacheControl(BetaCacheControlEphemeral.builder().build())
-                      .build()
-              ))
-              .addUserMessage("Hello, Claude")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder().build())
-                  .build())
-              .build();
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          BetaMessage response = client.beta().messages().create(params);
-          System.out.println(response);
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .addBeta("compact-2026-01-12")
+          .systemOfBetaTextBlockParams(List.of(
+              BetaTextBlockParam.builder()
+                  .text("You are a helpful coding assistant...")
+                  .cacheControl(BetaCacheControlEphemeral.builder().build())
+                  .build()
+          ))
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder().build())
+              .build())
+          .build();
+
+      BetaMessage response = client.beta().messages().create(params);
+      System.out.println(response);
+  }
   ```
 
   ```php PHP
@@ -2217,7 +2251,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   $response = $client->beta->messages->create(
       maxTokens: 4096,
-      messages: [['role' => 'user', 'content' => 'Hello, Claude']],
+      messages: [['role' => 'user', 'content' => 'Help me build a website']],
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       system: [
@@ -2255,7 +2289,7 @@ You have written a partial transcript for the initial task above. Please write a
         }
       }
     ],
-    messages: [{ role: "user", content: "Hello, Claude" }],
+    messages: [{ role: "user", content: "Help me build a website" }],
     context_management: {
       edits: [{ type: "compact_20260112" }]
     }
@@ -2296,7 +2330,7 @@ You have written a partial transcript for the initial task above. Please write a
 <Note>
   顶层的 `input_tokens` 和 `output_tokens` 不包括压缩迭代的用量。它们反映的是所有非压缩迭代的总和。要计算一个请求消耗和计费的总令牌数，请对 `usage.iterations` 数组中的所有条目求和。
 
-  如果您之前依赖 `usage.input_tokens` 和 `usage.output_tokens` 进行成本跟踪或审计，则在启用压缩时，需要更新跟踪逻辑以汇总 `usage.iterations` 中的数据。启用压缩 beta 后，每个响应都会包含 `usage.iterations`，即使没有发生压缩也是如此。只有在请求期间触发了新的压缩时，才会出现 `compaction` 条目。重新应用之前的 `compaction` 块不会产生额外的压缩成本，在这种情况下顶层用量字段仍然准确。
+  要在启用压缩时跟踪成本或审计用量，请汇总 `usage.iterations` 中的数据，而不是只读取 `usage.input_tokens` 和 `usage.output_tokens`。启用压缩 beta 后，每个响应都会包含 `usage.iterations`，即使没有发生压缩也是如此。只有在请求期间触发了新的压缩时，才会出现 `compaction` 条目。重新应用之前的 `compaction` 块不会产生额外的压缩成本，在这种情况下顶层用量字段仍然准确。
 </Note>
 
 ## 与其他功能结合使用
@@ -2304,6 +2338,67 @@ You have written a partial transcript for the initial task above. Please write a
 ### 服务器工具
 
 使用服务器工具（例如网页搜索）时，会在每次采样迭代开始时检查压缩触发条件。根据您的触发阈值和生成的输出量，单个请求中可能会发生多次压缩。
+
+### 消息线程
+
+[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)仅接受一种形式的 `compact_20260112` 编辑：`pause_after_compaction` 设置为 `true` 且不含 `instructions`。您可以设置 `trigger`。此形式可在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上使用。任何其他形式都会返回 400 错误。
+
+线程是仅追加的，因此您无法用摘要替换其较早的轮次。API 不会存储包含 `compaction` 块的响应，因此您无法追加该响应并继续该线程。请改为从摘要启动一个新线程。关于创建请求、继续请求和重放，请参阅[消息线程的工作原理](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#how-message-threads-work)。
+
+请按以下步骤操作：
+
+1. 从创建请求开始，在线程的每个请求上发送该编辑以及 beta 标头 `message-threads-2026-08-12` 和 `compact-2026-01-12`。它们是固定字段，因此请保持不变，包括 `trigger`（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。在达到触发阈值之前，线程照常工作。
+2. 在每个响应中查找 `compaction` 块。当输入令牌达到触发阈值时，API 会编写摘要并停止。响应包含一个 `compaction` 块，且 `stop_reason` 为 `"compaction"`。响应也可能包含其他块，例如服务器工具的块。API 不会存储此响应或该请求的消息，因此从此响应的 `id` 发起的继续请求会返回 404 错误。
+3. 检查该块的 `content`。如果它为 `null`，则没有摘要。请在此停止，并参阅[当线程未获得摘要时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary)。
+4. 发送一个创建请求，附带 `system`、`tools`、该编辑（仍将 `pause_after_compaction` 设置为 `true`）以及相同的 beta 标头。使其第一条消息为仅包含 `compaction` 块的 `assistant` 消息。省略该响应的其他块以及该块之前的所有消息。摘要涵盖整个对话，包括达到触发阈值的请求中的新消息，例如您的 `tool_result` 块。您无需再次发送这些消息。
+5. 从新线程的第一个响应 `id` 继续。您的对话副本现在从包含该块的 `assistant` 消息开始：出现 404 错误后，请从那里开始重放。
+
+以下示例展示了第 4 步中创建请求的正文：
+
+```json
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 1024,
+  "cache_control": { "type": "ephemeral" },
+  "system": "You are a support agent for Acme. Keep replies short.",
+  "thread": { "type": "create" },
+  "context_management": {
+    "edits": [{ "type": "compact_20260112", "pause_after_compaction": true }]
+  },
+  "messages": [
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "compaction",
+          "content": "Summary of the conversation: the user asked about a late order. The agent confirmed that it shipped on Monday. The user then asked how long standard shipping usually takes."
+        }
+      ]
+    }
+  ]
+}
+```
+
+您也可以逐字保留最近的轮次：将它们作为消息添加到该 `assistant` 消息之后，并以一条 `user` 消息结尾。在[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)中列出的模型上，请在您添加的轮次中省略 `thinking` 和 `redacted_thinking` 块。
+
+以下限制适用：
+
+* 将该块放在一条 `assistant` 消息中，其前面不能有任何消息，并且不要以包含该块之外任何内容的 `assistant` 消息结束请求。否则，API 可能会处理该请求但不存储它，下一个继续请求会返回 404 错误。
+* 在使用此编辑的线程上，不要发送用于[任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets)的 `task-budgets-2026-03-13` beta 标头。带有该标头时，该块可能会在 `encrypted_content` 中包含值，而 API 会处理但不存储带有此类块的创建请求。如果您需要任务预算，请在不使用 `thread` 的情况下发送对话。
+* 在每个包含 `compaction` 块的请求上发送该编辑。没有它，请求会返回 400 错误。
+* 使用支持按阈值压缩的模型。Claude Opus 4.5、Claude Sonnet 4.5 和 Claude Haiku 4.5 不支持，在这些模型上，带有该编辑的请求会返回 400 错误。请参阅[按阈值压缩的 API 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#availability-feature-support)。
+
+#### 当线程未获得摘要时
+
+即使 API 没有编写摘要，它也会在达到触发阈值时停止。此时该块的 `content` 为 `null`，`stop_reason` 为 `"compaction"`，如果安全措施阻止了摘要，则为 `"refusal"`。因此请查找该块，而不要仅检查 `stop_reason`。API 未存储来自达到触发阈值的请求的任何内容，因此[拒绝之后](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#after-a-refusal)不适用。
+
+不要从 `content` 为 `null` 的块启动线程。API 会忽略此类块且不返回错误，因此新线程不包含任何对话内容。如果带有 `compact-2026-09-04` beta 标头，则请求会改为返回 400 错误。
+
+请执行以下操作之一：
+
+* 再次发送相同的请求。对于继续请求，请保持相同的 `previous_message_id`。API 会再次调用摘要生成，这可能会再次失败，例如当请求包含 `tools` 时（请参阅[当前限制](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#current-limitations)）。如果 `stop_reason` 为 `"refusal"`，相同的请求可能会再次被拒绝，因此请优先选择另外两个选项。
+* 自行编写摘要（请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)）。
+* 在不使用 `thread` 的情况下发送完整对话。该请求接受 `instructions`。
 
 ### 令牌计数
 
@@ -2321,7 +2416,7 @@ You have written a partial transcript for the initial task above. Please write a
       "messages": [
         {
           "role": "user",
-          "content": "Hello, Claude"
+          "content": "Help me build a website"
         }
       ],
       "context_management": {
@@ -2339,7 +2434,7 @@ You have written a partial transcript for the initial task above. Please write a
   model: claude-opus-5-5
   messages:
     - role: user
-      content: Hello, Claude
+      content: Help me build a website
   context_management:
     edits:
       - type: compact_20260112
@@ -2348,7 +2443,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```python Python
   client = anthropic.Anthropic()
-  messages = [{"role": "user", "content": "Hello, Claude"}]
+  messages = [{"role": "user", "content": "Help me build a website"}]
   count_response = client.beta.messages.count_tokens(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
@@ -2381,7 +2476,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```csharp C#
   AnthropicClient client = new();
-  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Hello" }];
+  List<BetaMessageParam> messages = [new BetaUserMessageParam { Content = "Help me build a website" }];
 
   var countParams = new MessageCountTokensParams
   {
@@ -2401,7 +2496,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```go Go
   client := anthropic.NewClient()
-  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Hello, Claude"))}
+  messages := []anthropic.BetaMessageParam{anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a website"))}
 
   countResponse, err := client.Beta.Messages.CountTokens(context.TODO(), anthropic.BetaMessageCountTokensParams{
   	Model:    anthropic.ModelClaudeOpus5_5,
@@ -2427,29 +2522,32 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaContextManagementConfig;
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   // ...
-          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          MessageCountTokensParams params = MessageCountTokensParams.builder()
-              .model(Model.CLAUDE_OPUS_5_5)
-              .addUserMessage("Hello, Claude")
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder().build())
-                  .build())
-              .addBeta("compact-2026-01-12")
-              .build();
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-          BetaMessageTokensCount countResponse = client.beta().messages().countTokens(params);
-          System.out.println("Current tokens: " + countResponse.inputTokens());
-          System.out.println("Original tokens: " + countResponse.contextManagement().get().originalInputTokens());
+      MessageCountTokensParams params = MessageCountTokensParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .addUserMessage("Help me build a website")
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder().build())
+              .build())
+          .addBeta("compact-2026-01-12")
+          .build();
+
+      BetaMessageTokensCount countResponse = client.beta().messages().countTokens(params);
+      System.out.println("Current tokens: " + countResponse.inputTokens());
+      System.out.println("Original tokens: " + countResponse.contextManagement().get().originalInputTokens());
+  }
   ```
 
   ```php PHP
   $client = new Client();
-  $messages = [['role' => 'user', 'content' => 'Hello, Claude']];
+  $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $countResponse = $client->beta->messages->countTokens(
       messages: $messages,
-      model: 'claude-opus-5-5',
+      model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
       contextManagement: [
           'edits' => [
@@ -2464,7 +2562,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   ```ruby Ruby
   client = Anthropic::Client.new
-  messages = [{ role: "user", content: "Hello, Claude" }]
+  messages = [{ role: "user", content: "Help me build a website" }]
 
   count_response = client.beta.messages.count_tokens(
     betas: ["compact-2026-01-12"],
@@ -2669,43 +2767,43 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   import com.anthropic.models.beta.messages.BetaInputTokensTrigger;
   // ...
-      private static final AnthropicClient client = AnthropicOkHttpClient.fromEnv();
-      private static final List<BetaMessageParam> messages = new ArrayList<>();
+  final AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  final List<BetaMessageParam> messages = new ArrayList<>();
 
-      public static void main(String[] args) {
-          System.out.println(chat("Briefly, help me build a Python web scraper"));
-          System.out.println(chat("Briefly, add support for JavaScript-rendered pages"));
-          System.out.println(chat("Briefly, add rate limiting and error handling"));
-      }
+  void main() {
+      System.out.println(chat("Briefly, help me build a Python web scraper"));
+      System.out.println(chat("Briefly, add support for JavaScript-rendered pages"));
+      System.out.println(chat("Briefly, add rate limiting and error handling"));
+  }
 
-      private static String chat(String userMessage) {
-          messages.add(BetaMessageParam.ofUser(userMessage));
+  String chat(String userMessage) {
+      messages.add(BetaMessageParam.ofUser(userMessage));
 
-          MessageCreateParams params = MessageCreateParams.builder()
-              .addBeta("compact-2026-01-12")
-              .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
-              .messages(messages)
-              .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .trigger(BetaInputTokensTrigger.builder()
-                          .value(100000L)
-                          .build())
+      MessageCreateParams params = MessageCreateParams.builder()
+          .addBeta("compact-2026-01-12")
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .messages(messages)
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .trigger(BetaInputTokensTrigger.builder()
+                      .value(100000L)
                       .build())
                   .build())
-              .build();
+              .build())
+          .build();
 
-          BetaMessage response = client.beta().messages().create(params);
+      BetaMessage response = client.beta().messages().create(params);
 
-          // 追加响应（compaction（压缩）块会自动包含在内）
-          messages.add(response.toParam());
+      // 追加响应（compaction（压缩）块会自动包含在内）
+      messages.add(response.toParam());
 
-          return response.content().stream()
-              .filter(block -> block.text().isPresent())
-              .map(block -> block.text().get().text())
-              .findFirst()
-              .orElse("");
-      }
+      return response.content().stream()
+          .flatMap(block -> block.text().stream())
+          .map(textBlock -> textBlock.text())
+          .findFirst()
+          .orElse("");
+  }
   ```
 
   ```php PHP
@@ -2719,7 +2817,7 @@ You have written a partial transcript for the initial task above. Please write a
       $response = $client->beta->messages->create(
           maxTokens: 4096,
           messages: $messages,
-          model: 'claude-opus-5-5',
+          model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
           contextManagement: [
               'edits' => [
@@ -2734,7 +2832,7 @@ You have written a partial transcript for the initial task above. Please write a
       $messages[] = ['role' => 'assistant', 'content' => $response->content];
 
       foreach ($response->content as $block) {
-          if ($block->type === 'text') {
+          if ($block instanceof \Anthropic\Beta\Messages\BetaTextBlock) {
               return $block->text;
           }
       }
@@ -2851,7 +2949,9 @@ You have written a partial transcript for the initial task above. Please write a
               else message
               for message in messages[-3:]
           ]
-          preserved_messages = [m for m in preserved_messages if m["content"]]
+          preserved_messages = [
+              message for message in preserved_messages if message["content"]
+          ]
 
           # 构建新的消息列表：压缩块 + 保留的消息
           new_assistant_content = [compaction_block]
@@ -3187,93 +3287,93 @@ You have written a partial transcript for the initial task above. Please write a
   import com.anthropic.models.beta.messages.BetaCompact20260112Edit;
   import com.anthropic.models.beta.messages.BetaInputTokensTrigger;
   // ...
-      private static final AnthropicClient client = AnthropicOkHttpClient.fromEnv();
-      private static final List<BetaMessageParam> messages = new ArrayList<>();
+  final AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  final List<BetaMessageParam> messages = new ArrayList<>();
 
-      public static String chat(String userMessage) {
-          messages.add(BetaMessageParam.ofUser(userMessage));
+  String chat(String userMessage) {
+      messages.add(BetaMessageParam.ofUser(userMessage));
 
-          MessageCreateParams params = MessageCreateParams.builder()
+      MessageCreateParams params = MessageCreateParams.builder()
+          .addBeta("compact-2026-01-12")
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096L)
+          .messages(messages)
+          .contextManagement(BetaContextManagementConfig.builder()
+              .addEdit(BetaCompact20260112Edit.builder()
+                  .trigger(BetaInputTokensTrigger.builder()
+                      .value(100000L)
+                      .build())
+                  .pauseAfterCompaction(true)
+                  .build())
+              .build())
+          .build();
+
+      BetaMessage response = client.beta().messages().create(params);
+
+      // 查找压缩块，而不是停止原因：
+      // 如果摘要被拦截，stopReason() 为 REFUSAL，而不是 COMPACTION
+      var compactionBlock = response.content().stream()
+          .flatMap(block -> block.compaction().stream())
+          .findFirst();
+
+      // 仅在生成了摘要时才替换历史记录
+      if (compactionBlock.flatMap(block -> block.content()).isPresent()) {
+          // 保留先前的交互及当前用户消息（共 3 条消息），
+          // 不含思考块；内容为空的助手轮次将被丢弃
+          List<BetaMessageParam> preservedMessages = new ArrayList<>();
+          for (BetaMessageParam message : messages.subList(Math.max(0, messages.size() - 3), messages.size())) {
+              if (message.isAssistant() && message.asAssistant().content().isContentBlockParams()) {
+                  var keptBlocks = message.asAssistant().content().asContentBlockParams().stream()
+                      .filter(block -> !block.isThinking() && !block.isRedactedThinking())
+                      .toList();
+                  if (keptBlocks.isEmpty()) {
+                      continue;
+                  }
+                  message = BetaMessageParam.ofAssistantOfContentBlockParams(keptBlocks);
+              }
+              preservedMessages.add(message);
+          }
+
+          // 构建新的消息列表：压缩内容 + 保留的消息
+          List<BetaMessageParam> messagesAfterCompaction = new ArrayList<>();
+          messagesAfterCompaction.add(response.toParam());
+          messagesAfterCompaction.addAll(preservedMessages);
+
+          // 更新消息列表以反映压缩结果
+          messages.clear();
+          messages.addAll(messagesAfterCompaction);
+      }
+
+      if (compactionBlock.isPresent()) {
+          // 继续该请求，如果没有摘要则使用完整的历史记录
+          MessageCreateParams continueParams = MessageCreateParams.builder()
               .addBeta("compact-2026-01-12")
               .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(4096L)
               .messages(messages)
               .contextManagement(BetaContextManagementConfig.builder()
-                  .addEdit(BetaCompact20260112Edit.builder()
-                      .trigger(BetaInputTokensTrigger.builder()
-                          .value(100000L)
-                          .build())
-                      .pauseAfterCompaction(true)
-                      .build())
+                  .addEdit(BetaCompact20260112Edit.builder().build())
                   .build())
               .build();
 
-          BetaMessage response = client.beta().messages().create(params);
-
-          // 查找压缩块，而不是停止原因：
-          // 如果摘要被拦截，stopReason() 为 REFUSAL，而不是 COMPACTION
-          var compactionBlock = response.content().stream()
-              .flatMap(block -> block.compaction().stream())
-              .findFirst();
-
-          // 仅在生成了摘要时才替换历史记录
-          if (compactionBlock.flatMap(block -> block.content()).isPresent()) {
-              // 保留先前的交互及当前用户消息（共 3 条消息），
-              // 不含思考块；内容为空的助手轮次将被丢弃
-              List<BetaMessageParam> preservedMessages = new ArrayList<>();
-              for (BetaMessageParam message : messages.subList(Math.max(0, messages.size() - 3), messages.size())) {
-                  if (message.isAssistant() && message.asAssistant().content().isContentBlockParams()) {
-                      var keptBlocks = message.asAssistant().content().asContentBlockParams().stream()
-                          .filter(block -> !block.isThinking() && !block.isRedactedThinking())
-                          .toList();
-                      if (keptBlocks.isEmpty()) {
-                          continue;
-                      }
-                      message = BetaMessageParam.ofAssistantOfContentBlockParams(keptBlocks);
-                  }
-                  preservedMessages.add(message);
-              }
-
-              // 构建新的消息列表：压缩内容 + 保留的消息
-              List<BetaMessageParam> messagesAfterCompaction = new ArrayList<>();
-              messagesAfterCompaction.add(response.toParam());
-              messagesAfterCompaction.addAll(preservedMessages);
-
-              // 更新消息列表以反映压缩结果
-              messages.clear();
-              messages.addAll(messagesAfterCompaction);
-          }
-
-          if (compactionBlock.isPresent()) {
-              // 继续该请求，如果没有摘要则使用完整的历史记录
-              MessageCreateParams continueParams = MessageCreateParams.builder()
-                  .addBeta("compact-2026-01-12")
-                  .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096L)
-                  .messages(messages)
-                  .contextManagement(BetaContextManagementConfig.builder()
-                      .addEdit(BetaCompact20260112Edit.builder().build())
-                      .build())
-                  .build();
-
-              response = client.beta().messages().create(continueParams);
-          }
-
-          // 追加最终响应
-          messages.add(response.toParam());
-
-          return response.content().stream()
-              .filter(block -> block.text().isPresent())
-              .map(block -> block.text().get().text())
-              .findFirst()
-              .orElse("");
+          response = client.beta().messages().create(continueParams);
       }
 
-      public static void main(String[] args) {
-          System.out.println(chat("Briefly, help me build a Python web scraper"));
-          System.out.println(chat("Briefly, add support for JavaScript-rendered pages"));
-          System.out.println(chat("Briefly, add rate limiting and error handling"));
-      }
+      // 追加最终响应
+      messages.add(response.toParam());
+
+      return response.content().stream()
+          .flatMap(block -> block.text().stream())
+          .map(textBlock -> textBlock.text())
+          .findFirst()
+          .orElse("");
+  }
+
+  void main() {
+      System.out.println(chat("Briefly, help me build a Python web scraper"));
+      System.out.println(chat("Briefly, add support for JavaScript-rendered pages"));
+      System.out.println(chat("Briefly, add rate limiting and error handling"));
+  }
   ```
 
   ```php PHP
@@ -3287,7 +3387,7 @@ You have written a partial transcript for the initial task above. Please write a
       $response = $client->beta->messages->create(
           maxTokens: 4096,
           messages: $messages,
-          model: 'claude-opus-5-5',
+          model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
           contextManagement: [
               'edits' => [
@@ -3337,7 +3437,7 @@ You have written a partial transcript for the initial task above. Please write a
           $response = $client->beta->messages->create(
               maxTokens: 4096,
               messages: $messages,
-              model: 'claude-opus-5-5',
+              model: Model::CLAUDE_OPUS_5_5,
               betas: ['compact-2026-01-12'],
               contextManagement: [
                   'edits' => [['type' => 'compact_20260112']]
@@ -3348,7 +3448,7 @@ You have written a partial transcript for the initial task above. Please write a
       $messages[] = ['role' => 'assistant', 'content' => $response->content];
 
       foreach ($response->content as $block) {
-          if ($block->type === 'text') {
+          if ($block instanceof \Anthropic\Beta\Messages\BetaTextBlock) {
               return $block->text;
           }
       }
@@ -3438,6 +3538,8 @@ You have written a partial transcript for the initial task above. Please write a
   ```text wrap
   Summarize the transcript inside <summary></summary> tags. Include relevant information in the summary for continuing the task in the next context window. Do not call any tools while writing this summary; respond with text only.
   ```
+
+  [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)不接受 `instructions`。对于线程，请参阅[当线程未获得摘要时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary)。
 
 ## 后续步骤
 

@@ -171,7 +171,7 @@ Treat any change under `migrations/` as Important.
 * **来源**：如需使用 `.claude/` 下任何其他文件中的指导，或[内置、个人或插件 skill](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live) 中的指导，请将其复制到与 `REVIEW.md` 同级的文件中
 * **文件**：将 `SKILL.md` 作为常规文本文件提交。如果该文件或其路径中的某个文件夹是符号链接，请用副本替换该链接。
 * **大小**：使 `SKILL.md` 不超过 30,000 字节（包括 frontmatter）
-* **数量**：最多写八行 skill。如果重复某一行，该行会再次计入这八行。
+* **数量**：最多编写八个 skill 行。如果重复某一行，该行会再次计入这八行。
 * **`REVIEW.md` 中的块**：不要将 `@` 行放在代码围栏内。关闭其上方的每个 HTML 注释以及每个 `<pre>`、`<script>`、`<style>` 或 `<textarea>` 块。
 
 当 Code Review 因违反文件、大小、数量或块规则而跳过某个 skill 行时，检查运行中[关于被跳过包含行的消息](https://code.claude.com/docs/zh-CN/code-review-troubleshooting.md#the-check-run-mentions-review-md)会将其计入。仅当审查从受保护分支应用 `REVIEW.md` 时，才会显示该消息。

@@ -2,7 +2,7 @@
 
 When you open Claude on a web browser ([claude.ai](https://claude.ai)), the desktop app, or a mobile app, you will see two different options for logging in to your Claude account.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893216804/f2209c3ec6cf4fc2e803d13bbc9d/40520c9e-ff82-4a7c-adca-5a064fe18d8c?expires=1795963500&amp;signature=72a38f6fd4a4c821729ae9cae19c0070a89b6b8ee3de041602f3205d03624a6e&amp;req=dSguFct%2Fm4lfXfMW1HO4zXg5B4eF5RGxzWhrqpWiTMlk3lTrtAUn1QWSr%2FGo%0AxtPk6wRrvbfB%2F4IMcKs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893216804/f2209c3ec6cf4fc2e803d13bbc9d/40520c9e-ff82-4a7c-adca-5a064fe18d8c?expires=1796170500&amp;signature=546759cad05d72f1540c21c1a73e63dfd825ba16c22299f292d8640687e561dc&amp;req=dSguFct%2Fm4lfXfMW1HO4zXg5B4SN5BKxzWhrqpWiTMkeuLpquqnqPt6TFkHa%0AM6RM3mrK50P2YCAJwhM%3D%0A)
 
 ## Continue with Google
 

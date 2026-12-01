@@ -94,7 +94,7 @@ Remote Control 将 [claude.ai/code](https://claude.ai/code) 或 Claude 应用（
 > claude --remote-control "My Project"
 > ```
 >
-> 这会在终端中为您提供一个完整的交互式会话，您还可以从 claude.ai 或 Claude 应用控制它。与 `claude remote-control`（服务器模式）不同，您可以在本地输入消息，同时该会话也可供远程使用。
+> 您可以在本地输入消息，同时该会话也可供远程使用。
 
 > [tab] 从现有会话
 >
@@ -318,11 +318,10 @@ Remote Control 连接时，会话记录（包括您的消息、Claude 的响应�
 
 当您在进行本地工作中途，想要从另一台设备继续工作时，使用远程控制。当您想要在没有任何本地设置的情况下启动任务、处理您没有克隆的仓库，或并行运行多个任务时，使用云会话。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)结合了两者：其线程在云中运行，当您在那里请求时，它使用远程控制来[在您的计算机上运行线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)。
 
-Claude Code 提供了多种方式在您不在终端时进行工作。它们在触发工作的方式、Claude 运行的位置以及所需的设置量方面有所不同。[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 不向新用户开放。
+Claude Code 提供了多种方式在您不在终端时进行工作。它们在触发工作的方式、Claude 运行的位置以及所需的设置量方面有所不同。[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 正在逐步停用，不向新用户开放。
 
 | | 触发方式 | Claude 运行位置 | 设置 | 最适合 |
 | :- | :- | :- | :- | :- |
-| [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) | 从 Claude 移动应用发送任务消息 | 您的机器（Desktop） | [将移动应用与 Desktop 配对](https://support.claude.com/en/articles/13947068) | 在您离开时委派工作，最少设置 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用驱动正在运行的会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | 从聊天应用（如 Telegram 或 Discord）或您自己的服务器推送事件 | 您的机器（CLI） | [安装频道插件](https://code.claude.com/docs/zh-CN/channels.md#quickstart) 或 [构建您自己的](https://code.claude.com/docs/zh-CN/channels-reference.md) | 对外部事件（如 CI 失败或聊天消息）做出反应 |
 | [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 启动 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)并选择您组织的环境 | 您组织的基础设施 | [部署运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，在 Team 和 Enterprise 计划上 | 必须在您的网络内运行的云会话 |
@@ -358,7 +357,7 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 * 在 iOS 上，焦点模式和通知摘要可能会抑制或延迟推送。检查设置 → 通知 → Claude。
 * 在 Android 上，激进的电池优化可能会延迟传递。在系统设置中将 Claude 应用从电池优化中豁免。
 
-当您在连接的终端中输入或专注时，Claude Code 会跳过移动推送通知。要将其扩展到您在机器上的任何时间，即使在另一个窗口中，请将 [`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/zh-CN/env-vars) 设置为标记文件路径：当文件存在时，通知会被跳过。配置屏幕锁定侦听器或类似工具，以在屏幕解锁时创建文件，在屏幕锁定时删除文件。
+当您在连接的终端中输入时，Claude Code 会跳过移动推送通知。在非服务器模式下，将 [`CLAUDE_CLIENT_PRESENCE_FILE`](https://code.claude.com/docs/zh-CN/env-vars) 变量设置为标记文件路径，即可在您位于机器前的任何时间跳过权限提示和问题的推送。配置屏幕锁定侦听器或类似工具，以在屏幕解锁时创建该文件，在屏幕锁定时删除该文件。
 
 ## 限制
 
@@ -371,8 +370,8 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
   * **交互式会话**：继续在本地工作。在您的终端显示 Remote Control 失败之前，Claude Code 会持续重试，并在网络恢复时自动重新连接。如果您的终端显示失败，请等待网络恢复，然后按照[失败后重新连接的步骤](#session-ended-elsewhere)操作。
 * **无法下载的附件**：如果您从手机或浏览器附加的文件无法下载到您的机器，Claude 仍会收到您的消息以及已下载的文件。Claude Code 会在消息中添加一条说明（例如 `[1 of 3 attachments did not arrive]`）来代替缺失的文件。
 * **在线状态心跳失败**：如果交互式会话因 `could not reach the Remote Control server for about 30 minutes` 而断开连接，请运行 `/remote-control` 重新连接。
-* **转发的对话框会过期**：Claude Code 会保持权限提示和 `AskUserQuestion` 问题处于打开状态，直到您作答。当 Claude Code 将其他类型的对话框转发到远程会话时（例如安全拒绝后显示的模型选择提示），默认会等待五分钟，然后关闭该对话框并按对话框的无操作默认值继续。设置 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 可调整或禁用该期限。需要 Claude Code v2.1.224 或更高版本。
-* **未作答的 Fable 使用额度提示可能会结束轮次**：[同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 期限到达时关闭。随后 Claude Code 会[结束该轮次](https://code.claude.com/docs/zh-CN/errors.md#the-prompt-to-confirm-went-unanswered)，而不发送该请求。在终端中的交互式会话里，该提示也可能出现在您已连接的设备上，您可以在那里作答。需要 Claude Code v2.1.323 或更高版本。
+* **转发的对话框会过期**：Claude Code 会保持转发的权限提示和 `AskUserQuestion` 问题处于打开状态，直到您作答。对于其他转发的对话框（例如安全拒绝后显示的模型选择提示），默认会等待五分钟，然后关闭该对话框并按其无操作默认值继续。设置 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 可调整或禁用该期限。需要 Claude Code v2.1.224 或更高版本。
+* **未作答的 Fable 使用额度提示可能会结束轮次**：[同意提示](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 期限到达时关闭。随后 Claude Code 会[结束该轮次](https://code.claude.com/docs/zh-CN/errors.md#the-prompt-to-confirm-went-unanswered)，而不发送该请求。
 * **部分命令仅限本地使用**：仅在终端界面中运行的命令（例如 `/plugin` 或 `/resume`）只能从本地 CLI 使用，无论是否传递参数。从移动端或 Web 端输入 `/claude-api` 时同样不可用。Claude 在那里仍可以[自行加载该 skill](https://code.claude.com/docs/zh-CN/skills.md#work-on-claude-api-projects)。以下命令可在移动端和 Web 端使用：
   * 文本输出命令：`/compact`、`/clear`、`/context`、`/usage`、`/exit`、`/usage-credits`、`/recap` 和 `/reload-plugins`。`/usage-credits` 会以文本形式回复，例如告知在何处管理使用额度。`/reload-plugins` 仅在会话运行于交互式终端中时有效；没有交互式终端的会话会拒绝执行该命令。
   * `/model`、`/effort`、`/fast`、`/color` 和 `/rename`：将值作为参数传递，例如 `/model sonnet` 或 `/effort high`。在移动端和 Web 端，`/model` 和 `/effort` 接受参数，以代替终端中的选择器或滑块。
@@ -568,7 +567,6 @@ Remote Control 服务器接受了请求但以此版本的 Claude Code 无法读�
 * [网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云中运行会话而不是在您的机器上，通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)配置
 * [跨会话消息传递](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)：让 Claude 在其他机器上或在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)上向您的会话发送消息
 * [Channels](https://code.claude.com/docs/zh-CN/channels.md)：将 Telegram、Discord 或 iMessage 转发到会话中，以便 Claude 在您离开时对消息做出反应
-* [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)：从您的手机发送任务消息，它可以生成 Desktop 会话来处理它
 * [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)：设置 `/login` 并管理 claude.ai 的凭证
 * [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md)：包括 `claude remote-control` 的标志和命令的完整列表
 * [安全](https://code.claude.com/docs/zh-CN/security.md)：Remote Control 会话如何适应 Claude Code 安全模型

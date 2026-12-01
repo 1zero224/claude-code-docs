@@ -8,11 +8,11 @@
 
 mods API 是 mod 调用以执行操作的方法集：添加命令和工具、调用模型、在事件之间运行工作，以及访问文件系统、进程和网络。每个 hook 都将其作为第一个参数 `$` 接收，方法按命名空间分组，例如 `$.ui` 和 `$.fs`。[事件](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)决定何时运行 hook，mods API 是 hook 运行后调用的内容。
 
-在开始之前，请构建您的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。对于每个方法，请参阅 [mods API 方法](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-methods)或阅读[您的构建的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)。
+在开始之前，请构建您的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。有关每个方法，请参阅[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)。
 
 ## 添加命令或工具
 
-mod 可以添加供用户运行的命令和供 Claude 调用的工具。在 [`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) hook 中注册两者。Claude Code 在第一个提示之前等待该 hook，因此您注册的内容从第一轮开始就可用。
+mod 可以添加供用户运行的命令和供 Claude 调用的工具。在 `session.start` hook 中注册两者。Claude Code 在第一个提示词之前等待该 hook，因此您注册的内容从第一轮开始就可用。
 
 ### 添加命令
 
@@ -262,7 +262,7 @@ on('turn.complete', ($, e, next) => {
 
 ### 停止后台工作
 
-模块重新加载后，计时器会停止。对于 hook 内的长时间运行工作，[`next.signal`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 是一个 `AbortSignal`，当您的 hook 处理的事件被放弃时（例如用户中断时）会中止。请将其传递给任何长时间运行的内容。
+模块重新加载后，计时器会停止。对于 hook 内的长时间运行工作，`next.signal` 是一个 `AbortSignal`，当您的 hook 处理的事件被放弃时（例如用户中断时）会中止。请将其传递给任何长时间运行的内容。
 
 ### 用户中断轮次后的调用和后台工作
 
@@ -465,4 +465,4 @@ mod 可以在命令已产生输出或已退出之后拒绝您的 `$.process.spaw
 * [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：hook 工具调用、提示和轮次
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：在窗格或提示上方显示您的 mod 收集的内容
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：在测试中存根这些调用中的任何一个
-* [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：事件、mods API 方法和限制
+* [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找方法，以及各项限制

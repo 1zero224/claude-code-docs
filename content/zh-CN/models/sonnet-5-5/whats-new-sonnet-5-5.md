@@ -12,7 +12,7 @@ Claude Sonnet 5.5 提供了速度与智能的最佳组合。有五项破坏性�
 * [部分计算机使用工具版本不受支持](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#computer-20251124-is-not-supported)。
 * [advisor 工具拒绝将四个模型用作顾问](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#advisor-tool-pairings)：Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5 和 Claude Haiku 5.5。
 
-另有一项变更会改变响应结构，但不会导致任何请求失败：[工具调用之间的文本以 `thinking` 块的形式返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#text-between-tool-calls)。会将这些文本流式传输给用户的应用程序在工具调用之间会保持静默，直到它设置一个会返回该文本的 `display` 值，或使用 `between_tools` 关闭前置思考。
+另有一项变更会改变响应结构，但不会导致任何请求失败：模型在工具调用之间写下的较长笔记[以 `thinking` 块的形式返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#text-between-tool-calls)。仅读取 `text` 块的应用程序将不再显示这些笔记。
 
 ## 新模型
 
@@ -28,7 +28,7 @@ Claude Sonnet 5.5 提供了速度与智能的最佳组合。有五项破坏性�
 
 ### 使用 `between_tools` 关闭前置思考
 
-要在 Claude Sonnet 5.5 上关闭前置思考，请发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。这是该模型上最低的思考设置。它在所有提供 Claude Sonnet 5.5 的平台上均可用。模型在工具调用之间写下的简短[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)仍会以 `thinking` 块的形式返回，并附带摘要文本。请将这些块与助手轮次的其余部分一起原样传回。您传回的进度更新块会向模型提供它所写的完整笔记，而不是摘要。如果您的请求不使用工具，响应将只包含文本，与在 Claude Sonnet 5 上使用 `disabled` 时相同。
+要在 Claude Sonnet 5.5 上关闭前置思考，请发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。这是该模型上最低的思考设置。它在所有提供 Claude Sonnet 5.5 的平台上均可用。模型在工具调用之间写下的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)仍会以 `thinking` 块的形式返回，并附带其摘要。请将这些块与助手轮次的其余部分一起原样传回。
 
 在 Claude Sonnet 5.5 上，发送 `thinking: {"type": "disabled"}` 的请求会返回 400 `invalid_request_error`，其消息会提示您改用 `between_tools`。
 
@@ -125,7 +125,7 @@ Claude Sonnet 5.5 生成的思考块仅在生成它们的账户或与其关联�
 有关以下各项的指导，请参阅[Claude Sonnet 5.5 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)。即使不更改任何代码，Claude Sonnet 5.5 在以下方面也会表现出与 Claude Sonnet 5 的不同：
 
 * **努力程度已重新校准。** 同一[努力程度](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)级别产生的思考量与在 Claude Sonnet 5 上不同。请重新测试各个努力程度，而不是沿用原有设置。除非您的工作负载属于智能体类型或对延迟敏感，否则请从 `high` 开始。对于智能体编码和多步骤工具使用，明确定义的任务可从 `medium` 开始，更难或更长的任务再调整为 `high`。对于聊天和其他对延迟敏感的工作，请从 `medium` 或 `low` 开始。
-* **工具调用之间的文本以思考块返回。** 在工具调用之间，长于一两句话的笔记会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)返回。较短的评论仍为 `text`。在默认的 `display: "omitted"` 下，进度更新块的文本为空，因此将这些笔记流式传输给用户的应用程序在工具调用之间会保持静默，且不会报错。如果您[使用 `between_tools` 关闭前置思考](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#turn-off-up-front-thinking)，文本会返回。要接收这些文本，请参阅迁移指南中的[工具调用之间的文本在思考块中返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)。
+* **工具调用之间的文本以思考块返回。** 在工具调用之间，长于一两句话的笔记会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)返回。较短的评论仍为 `text`。在默认的 `display: "omitted"` 下，进度更新块的文本为空。将这些笔记流式传输给用户的应用程序将不再显示它们，且不会报错。要接收这些笔记的摘要，请参阅迁移指南中的[工具调用之间的文本在思考块中返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)。
 * **安全防护类别。** 模型的安全防护措施可能会以五种 [`stop_details` 类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)拒绝请求。`"cyber"` 表示该请求可能导致网络危害。`"bio"` 表示它可能导致生物危害。`"frontier_llm"` 表示它可能有助于开发竞争性 AI 模型。`"reasoning_extraction"` 表示它要求模型在响应文本中复现其内部推理。`"general_harms"` 表示它属于其他使用政策领域。请参阅[拒绝、回退和计费](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#refusals-fallback-and-billing)。
 
 ## 拒绝、回退和计费
@@ -190,16 +190,7 @@ Claude Sonnet 5.5 可在以下平台使用：
   ```
 </CodeGroup>
 
-然后检查以下六项：
-
-1. 如果您的代码使用 `disabled` 关闭思考，请改为在 `high` 或更低的 effort 下发送 `between_tools`。
-2. 将 `tool_choice` 类型 `any` 和 `tool` 替换为 `auto` 加上[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
-3. 保持对话仅追加。如果在编辑较早的历史记录后重放 Claude Sonnet 5.5 的思考块，请求可能会返回 400 错误。请参阅[思考块与模型和对话绑定](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#thinking-blocks-are-tied-to-the-model-that-produced-them)。
-4. 如果您通过 `computer_20251124` 使用计算机使用功能，请[迁移到该工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。
-5. 如果您将 advisor 工具与 Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5 或 Claude Haiku 5.5 顾问一起使用，请[切换到 Claude Sonnet 5.5 接受的顾问](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#advisor-tool-pairings)。
-6. 如果您的界面会显示工具调用之间的文本，请在使用自适应思考时设置 `thinking.display`。使用 `between_tools` 时，无需设置该参数也会返回这些文本。请参阅[工具调用之间的文本在思考块中返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)。
-
-[Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide)提供了从 Claude Sonnet 5 及更早模型迁移的分步说明以及完整的检查清单。
+然后，按照迁移指南检查清单中[所有起始模型](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migration-checklist-from-claude-sonnet-5)下的说明进行更改。
 
 ## 后续步骤
 

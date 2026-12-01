@@ -288,7 +288,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 > [!WARNING]
 >
-> 任一列表中的 `serverName` 条目不是安全控制。该名称是用户在运行 `claude mcp add` 或编辑配置文件时分配的标签，而不是底层服务器，因此用户可以将任何服务器称为 `github`。对于 claude.ai 连接器，名称是 claude.ai 返回的显示名称，可能会更改。要强制执行实际运行的服务器，请添加 `serverCommand` 或 `serverUrl` 条目。
+> 任一列表中的 `serverName` 条目不是安全控制。该名称是用户在运行 `claude mcp add` 或编辑配置文件时分配的标签，而不是底层服务器，因此用户可以将任何服务器称为 `github`。对于 claude.ai 连接器，名称是 claude.ai 返回的显示名称，可能会更改。要强制规定实际运行哪些服务器，请添加 `serverCommand` 或 `serverUrl` 条目。
 
 `serverName` 验证在两个列表之间有所不同：
 

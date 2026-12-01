@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Claude Platform on AWS: stable
@@ -59,6 +58,13 @@ Files API 提供了一种"创建一次、多次使用"的文件处理方式：
 </Warning>
 
 如果您要基于 Files API 构建多租户应用程序，请为每个租户创建一个单独的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)。工作区是文件的隔离边界，因此为每个租户设置一个工作区，可以让该租户的数据与其他所有租户实现硬隔离。默认情况下，每个组织最多可以拥有 1,000 个工作区。如果您需要更多，请联系您的客户团队。
+
+在以下平台上，由您的云提供商的 IAM 控制对工作区的访问：
+
+* **Claude Platform on AWS：** IAM 策略可以指定某个工作区，以授予或拒绝对其的访问。
+* **Claude Models on Google Cloud (Anthropic managed)：** IAM 角色适用于 Google Cloud 项目中的每个工作区。同一项目中的工作区并不会限制谁可以读取、使用或管理其资源。
+
+在这些平台上依赖工作区来隔离租户之前，请先阅读[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
 
 ## 如何使用 Files API
 
@@ -1028,7 +1034,22 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
 
 ### 审计日志
 
-如果您的组织启用了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)，其[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录使用 Claude API 密钥或从 Claude Console 进行的 Files API 操作：每次上传（`POST /v1/files`）、内容下载（`GET /v1/files/{file_id}/content`）和删除（`DELETE /v1/files/{file_id}`）分别显示为 `platform_file_uploaded`、`platform_file_content_downloaded` 或 `platform_file_deleted` 活动。列出文件和检索文件元数据不会被记录。在 Compliance API 关闭期间发生的操作不会被记录，且之后无法恢复，因此在依赖此审计记录之前，请先[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#monitoring-and-logging) 上，请改用 AWS CloudTrail 数据事件来审计文件操作。
+您审计 Files API 请求的位置取决于您发出这些请求的方式。
+
+当您的组织开启了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 时，其[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录使用 Claude API 密钥或从 Claude Console 进行的以下操作：
+
+| 操作 | 请求 | 活动类型 |
+| ----- | ----- | ----- |
+| 上传 | `POST /v1/files` | `platform_file_uploaded` |
+| 内容下载 | `GET /v1/files/{file_id}/content` | `platform_file_content_downloaded` |
+| 删除 | `DELETE /v1/files/{file_id}` | `platform_file_deleted` |
+
+活动源不会记录列出文件或检索文件元数据的操作。它也不会记录在 Compliance API 关闭期间发生的操作，且您之后无法恢复这些记录。在依赖此审计记录之前，请开启 Compliance API。[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access) 中说明了谁可以执行此操作。
+
+在以下平台上，请开启云提供商的日志以审计 Files API 请求：
+
+* **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#monitoring-and-logging)：** AWS CloudTrail 数据事件。
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#monitoring-and-logging)：** Cloud Audit Logs 中的数据访问日志。这些日志可能会遗漏 Claude Console 中的操作。对于这些操作，请启用 Compliance API 并使用其活动源。
 
 ## 从 `files-api-2025-04-14` 迁移
 
@@ -1151,7 +1172,7 @@ Files API在所有模型上可用。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| 可用 | 所有支持的平台 |
+| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### 数据处理
 

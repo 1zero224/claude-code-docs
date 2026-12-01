@@ -121,6 +121,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MESSAGE_BATCHES_2024_09_24("message-batches-2024-09-24")`
@@ -3252,18 +3254,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                                 Powerful intelligence for long-running agents and coding
 
-                              - `CLAUDE_SONNET_4_5("claude-sonnet-4-5")`
-
-                                **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                                High-performance model for agents and coding
-
-                              - `CLAUDE_SONNET_4_5_20250929("claude-sonnet-4-5-20250929")`
-
-                                **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                                High-performance model for agents and coding
-
                             - `JsonValue name = "advisor"`
 
                               Name of the tool.
@@ -4096,7 +4086,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-        Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=java) for which models.
+        Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=java) for which models.
 
         - `STANDARD("standard")`
 
@@ -4676,6 +4666,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MESSAGE_BATCHES_2024_09_24("message-batches-2024-09-24")`
@@ -5008,6 +5000,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MESSAGE_BATCHES_2024_09_24("message-batches-2024-09-24")`
@@ -5337,6 +5331,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MESSAGE_BATCHES_2024_09_24("message-batches-2024-09-24")`
@@ -5659,6 +5655,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MESSAGE_BATCHES_2024_09_24("message-batches-2024-09-24")`
@@ -5882,6 +5880,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
     - `CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `EFS_2026_10_01("efs-2026-10-01")`
+
+    - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -8667,18 +8667,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                             Powerful intelligence for long-running agents and coding
-
-                          - `CLAUDE_SONNET_4_5("claude-sonnet-4-5")`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
-                          - `CLAUDE_SONNET_4_5_20250929("claude-sonnet-4-5-20250929")`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
 
                         - `JsonValue name = "advisor"`
 
@@ -12790,18 +12778,6 @@ public final class Main {
 
                             Powerful intelligence for long-running agents and coding
 
-                          - `CLAUDE_SONNET_4_5("claude-sonnet-4-5")`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
-                          - `CLAUDE_SONNET_4_5_20250929("claude-sonnet-4-5-20250929")`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
                         - `JsonValue name = "advisor"`
 
                           Name of the tool.
@@ -16666,18 +16642,6 @@ public final class Main {
 
                           Powerful intelligence for long-running agents and coding
 
-                        - `CLAUDE_SONNET_4_5("claude-sonnet-4-5")`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
-
-                        - `CLAUDE_SONNET_4_5_20250929("claude-sonnet-4-5-20250929")`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
-
                       - `JsonValue name = "advisor"`
 
                         Name of the tool.
@@ -20503,18 +20467,6 @@ public final class Main {
                         **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                         Powerful intelligence for long-running agents and coding
-
-                      - `CLAUDE_SONNET_4_5("claude-sonnet-4-5")`
-
-                        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                        High-performance model for agents and coding
-
-                      - `CLAUDE_SONNET_4_5_20250929("claude-sonnet-4-5-20250929")`
-
-                        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                        High-performance model for agents and coding
 
                     - `JsonValue name = "advisor"`
 

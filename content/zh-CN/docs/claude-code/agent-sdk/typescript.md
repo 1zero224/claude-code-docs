@@ -1956,7 +1956,7 @@ type SDKResultMessage =
 * `first_content_frame_ms`：直到第一个 `content_block_start` 或 `content_block_delta` 流事件的时间（毫秒），计算思考块作为内容。仅在成功分支上存在，当 `is_error` 为 false 时。需要 Agent SDK v0.3.260 或更高版本。
 * `first_stream_post_ms`、`first_stream_post_ack_ms`、`first_stream_post_wall_ms`：上传轮的第一个流事件的时间。Claude Code 仅在它流式传输到 claude.ai 的会话中记录它们，例如[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，`query()` 产生的结果不携带它们。需要 Agent SDK v0.3.260 或更高版本。
 * `usage`：仅主 Agent 循环。排除子代理和辅助模型调用，在流式输入会话中按轮计算。对于 token/成本核算，优先使用 `modelUsage`。
-* `modelUsage`：在此 `query()` 调用期间通过查询管道进行的每个模型调用的每模型总计，包括主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）被排除。恢复会话的调用也计算[从会话早期调用恢复的每模型总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。在流式输入会话中，总计在轮中是累积的，因此读取最新结果而不是跨结果求和。请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)了解重置，以及[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)了解零化结果。
+* `modelUsage`：在此 `query()` 调用期间通过查询管道进行的每个模型调用的每模型总计，包括主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）被排除。恢复会话的调用也计算[从会话早期调用恢复的每模型总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。在流式输入会话中，总计会跨轮次累积，因此读取最新结果而不是跨结果求和。请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)了解重置，以及[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)了解零化结果。
 * `total_cost_usd`：累积估计成本（美元），涵盖与 `modelUsage` 相同的调用并在相同点重置。恢复会话的调用也计算[从会话早期调用恢复的总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。这是一个估计值，不是账单声明。请参阅[跟踪成本和使用情况](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md)了解准确性注意事项。
 * `queued_turn_count`：您发送的带有 `origin: { kind: "human" }` 的消息数，在 Claude Code 产生结果时仍在等待。请参阅 [`queued_turn_count`](#queued_turn_count) 了解 `0` 和缺失字段告诉您什么。
 * `result_index`：此结果在运行的传递顺序中的位置，从 0 开始计算，跨越进程写入的每个结果。在两个分支上存在。写入失败的结果仍然消耗其编号，因此序列中的间隙意味着结果丢失。需要 Agent SDK v0.3.268 或更高版本。
@@ -2061,7 +2061,7 @@ Claude Code 在两种帧上设置该字段：
 
 Claude Code 拒绝启动的原因，以便您的应用提供修复方法而不是重试。Claude Code 在因已知启动失败而退出之前写入的 `error_during_execution` 结果上设置该字段。该结果携带归零的汇总，其 `errors` 数组携带失败消息。在其他所有结果上该字段都不存在。需要 Agent SDK v0.3.274 或更高版本。
 
-在 [`env`](#options) 中设置 `CLAUDE_CODE_STARTUP_FAILURE_RESULTS` 为 `1` 以接收每个 `SDKStartupFailureReason` 值的此结果。没有该变量，Claude Code 仅为这些失败写入结果，其余的以 stderr 输出、非零退出和无结果消息结束：
+在 [`env`](#options) 选项中将 `CLAUDE_CODE_STARTUP_FAILURE_RESULTS` 设置为 `1`，即可针对每个 `SDKStartupFailureReason` 值收到此结果。未设置该变量时，请检查 stderr 和退出码以判断启动失败。在以下等情况下，您仍会收到该结果：
 
 * Claude Code 停止的恢复，因为它[无法将会话返回到其 worktree](https://code.claude.com/docs/zh-CN/worktrees.md#the-session-resumes-outside-its-worktree)，带有 `worktree_unverified` 或 `worktree_resume_refused`。该部分说明哪个错误携带哪个值。
 * 拒绝后台会话持有的对话的 [`continue`](#options)，带有 `session_held_by_background`。对于这样的对话的拒绝 [`resume`](#options)，Claude Code 仅在设置了变量时写入结果。
@@ -3429,7 +3429,7 @@ type AskUserQuestionInput = {
 
 在执行期间向用户提出澄清问题。请参阅[处理批准和用户输入](https://code.claude.com/docs/zh-CN/agent-sdk/user-input.md#handle-clarifying-questions)了解使用详情。
 
-当用户跳过某个问题时，请在 `answers` 中描述该跳过，Claude 会读取它。要在 [`tool_use_result`](#sdkusermessage) 中区分跳过与回答，还需在 `updatedInput.annotations` 中该问题的条目上设置 [`unanswered`](#askuserquestion-2)。仅当 [`SDKSystemMessage.capabilities`](#sdksystemmessage) 列出 `ask_user_question_unanswered_v1` 时才设置 `unanswered`。
+当用户跳过某个问题时，请在 `answers` 字段中描述该跳过。要在 [`tool_use_result`](#sdkusermessage) 字段中区分跳过与回答，还需在 `updatedInput.annotations` 中被跳过问题的条目上设置 [`unanswered`](#askuserquestion-2) 字段。仅当 [`SDKSystemMessage.capabilities`](#sdksystemmessage) 列出 `ask_user_question_unanswered_v1` 时才设置 `unanswered`。
 
 以下 `canUseTool` 返回值设置了 `answers` 和 `unanswered`：
 
@@ -3969,7 +3969,7 @@ type ReportFindingsInput = {
 * `summary`：缺陷的单句陈述。`failure_scenario` 描述导致错误输出或崩溃的具体输入和状态。
 * `short_summary`：可选的最多 60 个字符的压缩标签，用于紧凑显示。需要 Claude Code v2.1.212 或更高版本。
 * `category`：可选的发现类型的短 kebab-case slug，例如 `correctness` 或 `test-coverage`。需要 Claude Code v2.1.199 或更高版本。
-* `verdict`：在验证通过运行时设置；在仅内联审查中不存在。
+* `verdict`：在运行过验证步骤时设置；在仅内联审查中不存在。
 * `outcome`：仅在应用修复后重新报告时设置。
 
 ### Artifact

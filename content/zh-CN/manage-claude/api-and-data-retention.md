@@ -68,7 +68,6 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 * **Claude 消费者产品：** Claude Free、Pro、Max 和 Ultra 计划。
 * **Claude Console：** 通过 Claude Console 界面的使用（支持从 Console 设置中启用 HIPAA 就绪；通过 Console 处理 PHI 不在涵盖范围内）。
 * **合作伙伴运营的平台：** Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock。请参阅这些平台的合规文档。
-* **Claude Platform on AWS：** Claude Platform on AWS 不提供 HIPAA 就绪。
 * **第三方集成：** 由连接到您应用的外部工具或服务处理的数据。
 * **Claude Code：** Claude Code 不在 HIPAA 就绪涵盖范围内。
 * **Beta 功能：** 处于 beta 阶段的功能通常不在 BAA 涵盖范围内，除非在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中明确列为符合资格。
@@ -111,8 +110,8 @@ Claude API 为处理 “protected health information”（受保护的健康信�
     下载业务伙伴协议（Business Associate Agreement）和 HIPAA 实施指南，然后以您组织的授权法定代表人身份接受该协议。每个步骤都会在您下载前一份文档后变为可用，并且您的启用将与您下载的确切 BAA 版本绑定。
   </Step>
 
-  <Step title="启用立即生效">
-    您接受后，HIPAA 就绪控制措施会立即应用于您的组织。一旦为您的组织启用了 HIPAA 就绪，该配置将是永久性的，管理员无法将其禁用。API 会自动强制执行功能限制，对使用不符合资格功能的请求返回错误。有关该错误和客户端工具例外情况，请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
+  <Step title="启用生效">
+    一旦为您的组织启用了 HIPAA 就绪，该配置将是永久性的，管理员无法将其禁用。API 会自动强制执行功能限制，对使用不符合资格功能的请求返回错误。有关该错误和客户端工具例外情况，请参阅 [HIPAA 错误处理](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-error-handling)。
   </Step>
 </Steps>
 
@@ -287,7 +286,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   </Accordion>
 
   <Accordion title="Claude Platform on AWS 是否符合 ZDR 或 HIPAA 就绪资格？">
-    Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供；请联系您的 Anthropic 客户代表以启用。Claude Platform on AWS 不提供 HIPAA 就绪。有关详细信息，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。
+    Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供；请联系您的 Anthropic 客户代表以启用。有关详细信息，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。
   </Accordion>
 
   <Accordion title="Claude Code 是否符合 ZDR 资格？">

@@ -99,13 +99,11 @@ claude --cloud "Fix the authentication bug in src/auth/login.ts"
 
 `--cloud` 一次只能与单个存储库配合使用。任务在云中运行，而您继续在本地工作。较旧的 `--remote` 拼写仍然可以作为 `--cloud` 的已弃用别名使用。
 
-当云容器启动时，CLI 显示设置步骤的实时清单，例如克隆存储库和运行您的 [设置脚本](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts)。它会将您在配置期间键入的消息排队，并在会话准备好后发送它们。
-
 > [!NOTE]
 >
 > `--cloud` 创建云会话。`--remote-control` 无关：它让您能够从 claude.ai 或 Claude 应用监控和引导本地 CLI 会话。请参阅 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。
 
-在 claude.ai 或 Claude 移动应用上打开会话以检查进度或直接交互。从那里您可以引导 Claude、提供反馈或像在任何其他对话中一样回答问题。
+在 claude.ai 或 Claude 移动应用上打开会话以检查进度或直接交互。
 
 如果 Claude 提出问题且会话处于空闲状态，您仍然可以在返回时回答，直到 [环境过期](#environment-expired)，会话会从您的答案继续。
 
@@ -274,7 +272,7 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 #### 排查 diff 视图中缺失的文件
 
-当 diff 视图与基础分支进行比较时，无论会话是否已推送更改，您预期的某个文件都可能未出现在 diff 视图的文件列表中：
+当 diff 视图与基础分支进行比较时，您预期的某个文件可能未出现在 diff 视图的文件列表中：
 
 * **尚未推送更改**：列表包含 Claude 自己所做的编辑，但不包含 Claude 运行的命令（例如格式化工具）所做的更改
 * **已推送更改**：列表包含已推送的提交，但不包含上次推送之后所做的更改
@@ -297,9 +295,12 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 | `/context` | 是 | 显示当前在上下文窗口中的内容 |
 | `/clear` | 是 | 在同一云端会话中以空上下文开始新的对话 |
 
-自动压缩在上下文窗口接近容量时自动运行。云会话自己设置 [`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`](https://code.claude.com/docs/zh-CN/env-vars)，所以压缩在[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)的中途触发，而不是当窗口填满时。该值覆盖你在[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中添加的值，所以在那里添加变量不会改变压缩何时触发。
+在以下模型上，云端会话可能会在压缩之前达到上下文限制：
 
-要改为更改自动压缩窗口，请在你的环境变量中设置 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars)，或在变量未设置的会话中运行带有令牌计数的 [`/autocompact`](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+* Claude Haiku 4.5、Claude Sonnet 4.5、Claude Opus 4.5 及更早的模型
+* 启用[扩展上下文](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)的 Sonnet 4.6 和 Opus 4.6
+
+在其他模型上，云端会话会在对话填满[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)之前自动压缩。要在任何模型上更早地压缩，请在您的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中使用 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 设置一个更小的窗口，例如 `150000`。
 
 #### 使用子代理和 agent team
 
@@ -359,7 +360,7 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 ## 自动修复拉取请求
 
-Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。Claude 订阅 PR 上的 GitHub 活动，当检查失败或审查者留下评论时，Claude 会调查并推送修复（如果有明确的修复）。
+Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。
 
 > [!NOTE]
 >
@@ -402,7 +403,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ## 故障排除
 
-对于出现在对话中的运行时 API 错误，如 `API Error: 500`、`529 Overloaded`、`429` 或 `Prompt is too long`，请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md)。这些错误及其修复与 CLI 和 Desktop 应用共享。下面的部分涵盖特定于云会话的问题。
+对于出现在对话中的运行时 API 错误，如 `API Error: 500`、`529 Overloaded`、`429` 或 `Prompt is too long`，请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md)。
 
 ### 会话创建失败
 
@@ -473,7 +474,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 * **不会恢复**：VM 被回收时仍在运行或待处理的其他后台工作，包括：
   * **Shell 命令**：Claude Code 会告知 Claude 哪些命令已停止。请让 Claude 重新运行您仍需要的命令。
   * **子代理**：Claude Code 会告知 Claude 哪些子代理已停止，以及其中哪些可以[恢复](https://code.claude.com/docs/zh-CN/sub-agents.md#resume-subagents)而无需从头开始。请让 Claude 继续它们的工作。
-  * **会话范围的定时任务**：您[在会话中安排的任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)以及正在等待下一次迭代的 `/loop` 不会延续到重新打开的会话中。请让 Claude 重新安排这些任务，或再次运行 `/loop` 以重新启动循环。
+  * **会话范围的定时任务**：请让 Claude 重新[安排这些任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)，或重新运行您之前的 `/loop` 命令。
 
 ## 限制
 

@@ -4,10 +4,10 @@ url: https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide
 description: 借助本迁移指南，从较早的 Sonnet 模型或 Claude Haiku 4.5 切换到 Claude Sonnet 5.5。启用 Claude Sonnet 5.5 的指导内容包括会返回错误的设置、思考方面的变化，以及针对每种起始模型的检查清单。
 ---
 
-本指南列出了从 Claude Sonnet 5、Claude Sonnet 4.6、Claude Sonnet 4.5、Claude Sonnet 4、Claude 3.7 Sonnet 或 Claude Haiku 4.5 迁移到 Claude Sonnet 5.5 所需的代码更改。请先阅读前两节，然后向下阅读到与您当前模型对应的章节。[迁移检查清单](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migration-checklist)按起始模型列出了每一项更改。
+本指南列出了从 Claude Sonnet 5、Claude Sonnet 4.6、Claude Sonnet 4.5、Claude Sonnet 4、Claude Sonnet 3.7 或 Claude Haiku 4.5 迁移到 Claude Sonnet 5.5 所需的代码更改。请先阅读前两节，然后向下阅读到与您当前模型对应的章节。[迁移检查清单](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migration-checklist)按起始模型列出了每一项更改。
 
 <Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，则除了更新模型名称之外无需进行任何更改。
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
 </Note>
 
 让 Claude Code 为您迁移代码
@@ -227,13 +227,13 @@ Claude Sonnet 5.5 的价格与 Claude Sonnet 5 相同，但提示缓存读取除
 
 * **按 `type` 读取内容块。** 响应可能以 `thinking` 块开头，因此读取 `content[0].text` 的代码会出错。
 * **在工具使用循环中原样传回 `thinking` 块**，包括空块。请参阅[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)。
-* **重新审视 `max_tokens`。** 它涵盖思考和文本，且思考令牌按输出令牌计费。请参阅[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)。
+* **重新审视 `max_tokens`。** 它涵盖思考和文本，因此响应可能在生成任何文本之前就以 [`stop_reason: "max_tokens"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#stopped-at-max-tokens) 停止。思考令牌按输出令牌计费。请参阅[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)。
 
-思考文本默认被省略。`thinking` 块到达时 `thinking` 字段为空，并带有一个 `signature`。若要获取可读的摘要，请设置 `display: "summarized"`，这是 Claude Sonnet 4.6 及更早模型以及 Claude Haiku 4.5 上的默认值。请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+API 默认省略思考文本。`thinking` 块到达时 `thinking` 字段为空，并带有一个 `signature`。若要获取可读的摘要，请发送 `thinking: {"type": "adaptive", "display": "summarized"}`。请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
 
 ### 关闭前置思考
 
-若要在 Claude Sonnet 5.5 上关闭前置思考，请发送 `thinking: {"type": "between_tools"}`。这是最低的思考设置。它在工具调用之间的进度更新仍会以带有摘要文本的 `thinking` 块形式返回。没有工具时，响应仅包含文本。Claude Sonnet 5 则使用 `thinking: {"type": "disabled"}` 关闭思考，而更早的模型默认不进行思考。在 Claude Sonnet 5.5 上，`disabled` 会返回 400 `invalid_request_error`：
+若要在 Claude Sonnet 5.5 上关闭前置思考，请发送 `thinking: {"type": "between_tools"}`。这是最低的思考设置。工具调用之间的进度更新仍会以 `thinking` 块形式返回，并附带其摘要。Claude Sonnet 5 则使用 `thinking: {"type": "disabled"}` 关闭思考，而更早的模型默认不进行思考。在 Claude Sonnet 5.5 上，`disabled` 会返回 400 `invalid_request_error`：
 
 ```text wrap
 To turn thinking off on this model, send "thinking": {"type": "between_tools"} instead of {"type": "disabled"}. The model does not think before responding. The short updates it writes between tool calls come back as thinking blocks.
@@ -461,28 +461,30 @@ To turn thinking off on this model, send "thinking": {"type": "between_tools"} i
 
 ## 按起始模型划分的迁移检查清单
 
-从上往下依次处理各组，在涉及您的模型的那一组之后停止。对于 Claude Haiku 4.5，请应用除"Claude Sonnet 4 或更早版本"之外的所有组，最后以"仅限 Claude Haiku 4.5"结束。
+从上往下依次处理各组，在涉及您的模型的那一组之后停止。如果您使用的是 Claude Sonnet 5，第一组就是完整的清单。对于 Claude Haiku 4.5，请应用除"Claude Sonnet 4 或更早版本"之外的所有组，最后以"仅限 Claude Haiku 4.5"结束。
 
 ### 所有起始模型
 
 * 将模型 ID 更改为 `claude-sonnet-5-5`。
 * [按 `type` 读取内容块](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-in-responses)，并原样传回 `thinking` 块。
 * 如需在不进行前置思考的情况下继续运行，请在 `high` 或更低的 effort 下发送[最低思考设置](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#turn-off-up-front-thinking)。
+* 如果您的代码原本不进行思考，请[重新审视 `max_tokens`](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-in-responses)。
 * 将[强制工具使用](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#forced-tool-use)替换为 `auto` 和严格工具。
 * 保持对话[仅追加](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-blocks)。
-* 将计算机使用迁移到[工具集](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#computer-use-toolset)，且不使用 `fine-grained-tool-streaming-2025-05-14` beta 标头。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。
+* 迁移到[计算机使用工具集](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#computer-use-toolset)，并将所有 `fine-grained-tool-streaming-2025-05-14` beta 标头替换为在每个需要的用户定义工具上设置 `eager_input_streaming: true`。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。
 * [将顾问工具](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#advisor-tool)与受支持的顾问配对使用，并预期会收到加密的建议。
-* 从 `thinking` 块中读取[工具调用之间的文本](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)。
+* 如果您显示[工具调用之间的文本](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)，请设置 `display`（除非您发送 `between_tools`），并从 `thinking` 块中读取较长说明的摘要。
 * [处理拒绝](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#safety-classifiers-and-fallback)，并配置回退。
 * [重新运行您的 effort 扫描](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#recommended-changes)，并重新确定成本基线。
 
 ### Claude Sonnet 4.6 或更早版本
 
-* 预期[不含 `thinking` 字段的请求也会进行思考](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-on-by-default)，并重新审视 `max_tokens`。
+* [重新审视 `max_tokens`](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-in-responses)，因为[默认启用思考](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-on-by-default)，且思考计入该限制。
 * 用 effort 级别替换[思考预算](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#sonnet-46-breaking-changes)。
 * 移除 `temperature`、`top_p` 和 `top_k`。
 * 如果您[显示思考文本](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-in-responses)，请设置 `display: "summarized"`。
 * [重新计算令牌](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#other-changes-from-claude-sonnet-4-6)，并重新规划图像令牌预算。
+* 如果您的代码会重新缩放点或边界框坐标，请[使用 Claude Sonnet 5.5 的长边和视觉令牌限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。使用其他限制可能导致坐标错误，且不会报错。
 
 ### Claude Sonnet 4.5 或更早版本
 
@@ -490,7 +492,7 @@ To turn thinking off on this model, send "thinking": {"type": "between_tools"} i
 * 使用标准 JSON 解析器解析工具调用输入。
 * 显式设置 `output_config.effort`。
 * 移除所有上下文窗口相关的 beta 标头。
-* 移除 `interleaved-thinking-2025-05-14`，并将 `fine-grained-tool-streaming-2025-05-14` 替换为 `eager_input_streaming`。
+* 移除 `interleaved-thinking-2025-05-14`，并将 `fine-grained-tool-streaming-2025-05-14` 替换为在每个需要的用户定义工具上设置 `eager_input_streaming: true`。
 * 将 `output_format` 移至 `output_config.format`。
 
 ### Claude Sonnet 4 或更早版本
@@ -856,7 +858,7 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
 
 使用工具集的集成无需更改。要迁移到工具集，请将 `computer_20251124` 或 `computer_20250124` 替换为 `computer_toolset_20260801`，并移除该版本的 beta 标头。有关请求和智能体循环方面的更改，请参阅[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)。
 
-如果您发送了 `fine-grained-tool-streaming-2025-05-14` beta 标头，请在迁移到工具集时将其移除。与工具集条目一起使用时，它会返回 400 错误。请改为在每个需要的工具上设置 `eager_input_streaming: true`。
+如果您发送了 `fine-grained-tool-streaming-2025-05-14` beta 标头，请在迁移到工具集时将其移除。将其与工具集条目一起发送的请求会返回 400 错误。请改为在每个需要的用户定义工具上设置 `eager_input_streaming: true`。
 
 ### Advisor 工具接受的顾问更少
 
@@ -866,7 +868,7 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
 
 在 Claude Sonnet 5.5 上，模型在工具调用之间写下的超过一两句话的说明会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回，在默认 `display` 下为空。较短的评论仍为 `text`。在 Claude Sonnet 5 及更早的模型上，工具调用之间的所有文本都以 `text` 块返回。不会有请求失败，但显示这些说明的界面将不再显示它们。
 
-使用自适应思考时，将 `display` 设置为 `"updates"`（beta，需 `thinking-display-updates-2026-08-18` 标头）可单独获取这些更新，设置为 `"summarized"` 则可获取与推理混合在一起的更新。请在其后紧跟的 `tool_use` 块之前渲染每个非空的 `thinking` 块。使用 [`between_tools`](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#turn-off-up-front-thinking) 时，无需 `display` 即可返回该文本。请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#user-facing-progress-updates)。
+使用自适应思考时，将 `display` 设置为 `"updates"` 可单独获取这些更新的摘要，设置为 `"summarized"` 则可获取与推理混合在一起的摘要。`"updates"` 值处于 beta 阶段，需要 `thinking-display-updates-2026-08-18` beta 标头。请在其后紧跟的 `tool_use` 块之前渲染每个非空的 `thinking` 块。使用 [`between_tools`](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#turn-off-up-front-thinking) 时，无需 `display` 即可获取这些摘要。请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#user-facing-progress-updates)。
 
 ### 安全分类器和回退
 
@@ -932,16 +934,11 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```bash CLI
-  ant messages create <<'YAML'
-  model: claude-sonnet-4-6
-  max_tokens: 16000
-  thinking:
-    type: enabled
-    budget_tokens: 10000
-  messages:
-    - role: user
-      content: "..."
-  YAML
+  ant messages create \
+    --model claude-sonnet-4-6 \
+    --max-tokens 16000 \
+    --thinking '{type: enabled, budget_tokens: 10000}' \
+    --message '{role: user, content: "..."}'
   ```
 
   ```python Python
@@ -963,9 +960,6 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```csharp C#
-  using Anthropic;
-  using Anthropic.Models.Messages;
-
   AnthropicClient client = new();
 
   var parameters = new MessageCreateParams
@@ -1066,17 +1060,12 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```bash CLI
-  ant messages create <<'YAML'
-  model: claude-sonnet-5-5
-  max_tokens: 16000
-  thinking:
-    type: adaptive
-  output_config:
-    effort: high
-  messages:
-    - role: user
-      content: "..."
-  YAML
+  ant messages create \
+    --model claude-sonnet-5-5 \
+    --max-tokens 16000 \
+    --thinking '{type: adaptive}' \
+    --output-config '{effort: high}' \
+    --message '{role: user, content: "..."}'
   ```
 
   ```python Python
@@ -1100,9 +1089,6 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```csharp C#
-  using Anthropic;
-  using Anthropic.Models.Messages;
-
   AnthropicClient client = new();
 
   var parameters = new MessageCreateParams
@@ -1200,7 +1186,7 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
 
 ### 从 Claude Sonnet 4.5 或更早版本迁移
 
-如果使用的是 Claude Sonnet 4.5、Claude Sonnet 4 或 Claude 3.7 Sonnet，请首先应用前面的每一节，然后进行以下更改。
+如果使用的是 Claude Sonnet 4.5、Claude Sonnet 4 或 Claude Sonnet 3.7，请首先应用前面的每一节，然后进行以下更改。
 
 **预填充会返回错误。** 与 Claude Sonnet 4.6 和 Claude Sonnet 5 一样，Claude Sonnet 5.5 会以 400 错误拒绝预填充的最后一个助手轮次。Claude Sonnet 4.5、Claude Haiku 4.5 及更早的模型接受预填充。错误内容如下：
 
@@ -1216,6 +1202,8 @@ This model does not support assistant message prefill. The conversation must end
 * **续写：** 将其移至用户消息，例如"您之前的回复被中断了，结尾是 `[previous_response]`。请从中断处继续。"
 * **上下文提醒：** 将其放在用户轮次中。
 
+**Claude Sonnet 5.5 默认启用思考。** 思考计入 `max_tokens`，因此请重新审视您的限制。请参阅[处理响应中的思考](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#thinking-in-responses)和[关闭前置思考](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#turn-off-up-front-thinking)。
+
 **工具输入转义。** 工具调用参数中的转义可能有所不同。请使用标准 JSON 解析器解析 `input`。
 
 **计算机使用。** Claude Sonnet 5.5 不接受 `computer_20250124`。请参阅[部分计算机使用工具版本不受支持](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#computer-use-toolset)。
@@ -1224,9 +1212,9 @@ This model does not support assistant message prefill. The conversation must end
 
 **上下文和输出。** Claude Sonnet 5.5 拥有更大的上下文窗口和更高的输出限制。请参阅 [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) 模型页面。移除所有上下文窗口 beta 标头。
 
-**Beta 标头。** 移除 `interleaved-thinking-2025-05-14`，因为自适应思考会自动交错进行。用每个需要的工具上的 `eager_input_streaming: true` 替换 `fine-grained-tool-streaming-2025-05-14`。该标头与计算机使用或浏览器使用工具集条目一起使用时会返回 400 错误。请参阅[细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming)。
+**Beta 标头。** 移除 `interleaved-thinking-2025-05-14`，因为自适应思考会自动交错进行。用每个需要的用户定义工具上的 `eager_input_streaming: true` 替换 `fine-grained-tool-streaming-2025-05-14`。将该标头与计算机使用或浏览器使用工具集条目一起发送的请求会返回 400 错误。请参阅[细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming)。
 
-**结构化输出。** `output_format` 参数已弃用。若仍要使用它，请添加 `structured-outputs-2025-11-13` beta 标头。否则，API 会返回 400 错误。请改用 `output_config.format`。
+**结构化输出。** 将 `output_format` 移至 [`output_config.format`](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#migrating-from-the-beta)。`output_format` 参数已弃用。在不带 `structured-outputs-2025-11-13` beta 标头的情况下发送它的请求会返回 400 错误。
 
 ### 从 Claude Sonnet 4 或更早版本迁移
 

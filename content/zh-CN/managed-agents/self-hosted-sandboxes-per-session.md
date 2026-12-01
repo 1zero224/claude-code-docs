@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -124,7 +123,7 @@ helm install cma \
     <File filename="Dockerfile">
       ```dockerfile
       FROM your-base-image
-      ARG ANT_VERSION=2.14.0
+      ARG ANT_VERSION=2.15.0
       ARG TARGETARCH
       RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo amd64) && \
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_${ARCH}.tar.gz" \
@@ -148,8 +147,8 @@ helm install cma \
       export ANTHROPIC_WORK_SECRET
       mkdir -p "/host/outputs/$ANTHROPIC_SESSION_ID"
       exec docker run --rm \
-        -e ANTHROPIC_SESSION_ID -e ANTHROPIC_ENVIRONMENT_KEY \
-        -e ANTHROPIC_WORK_ID -e ANTHROPIC_ENVIRONMENT_ID -e ANTHROPIC_BASE_URL \
+        -e ANTHROPIC_SESSION_ID -e ANTHROPIC_WORK_ID \
+        -e ANTHROPIC_ENVIRONMENT_ID -e ANTHROPIC_BASE_URL \
         -e ANTHROPIC_WORK_SECRET \
         -v "/host/outputs/$ANTHROPIC_SESSION_ID":/workspace \
         your-image
@@ -157,6 +156,8 @@ helm install cma \
     </File>
 
     轮询器会设置 `ANTHROPIC_WORK_ID`、`ANTHROPIC_ENVIRONMENT_ID`、`ANTHROPIC_SESSION_ID` 和 `ANTHROPIC_ENVIRONMENT_KEY`。只有当您在轮询器主机上设置了 `ANTHROPIC_BASE_URL` 时，它才会传递给脚本。脚本从标准输入上工作项的 JSON 中读取 `ANTHROPIC_WORK_SECRET`。请参阅[环境变量](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#environment-variables)。
+
+    该脚本将环境密钥保留在主机上，沙箱中的 worker 使用[工作项的机密](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#forward-the-work-items-secret)进行身份验证。如果您替换 `docker run`，请只传递它通过 `-e` 指定的五个变量，而不是脚本的整个环境。
 
     `/host/outputs` 是您选择的主机目录。将其挂载到 `/workspace` 后，您可以在沙箱退出后取回会话的交付成果。该挂载还会包含下载的 `skills/` 目录树以及所有中间文件。
   </Step>
@@ -170,7 +171,7 @@ helm install cma \
 
 ## 转发工作项的机密
 
-每个被认领的工作项都可以携带一个 Anthropic 为该会话签发的 `secret` (csharp, go: `Secret`)。运行该会话的 worker 需要它来挂载[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)。
+每个被认领的工作项都可以携带一个 Anthropic 为该会话签发的 `secret` (csharp, go: `Secret`)。携带机密时，运行该会话的 worker 会使用该机密进行身份验证。worker 还需要它来挂载[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)。
 
 在同一进程中认领并运行会话的 worker 会自行传递该机密。使用 `run()` (go: `Run()`) 的 `EnvironmentWorker` 就是这样的 worker，不带 `--on-work` 的 `ant beta:worker poll` 也是。当您自己的代码位于认领和 worker 之间时，需要由您转发该机密：
 
@@ -179,7 +180,21 @@ helm install cma \
 | `ant beta:worker poll --on-work` | 脚本标准输入上工作项 JSON 的 `secret` 字段 | 沙箱环境中的 `ANTHROPIC_WORK_SECRET` |
 | Python、TypeScript 或 Go SDK 的 `work.poller()` (typescript: `new WorkPoller()`; go: `environments.NewWorkPoller()`) | 每个被认领工作项的 `secret` (go: `Secret`) 字段 | 沙箱环境中的 `ANTHROPIC_WORK_SECRET`，或 `handle_item()` (typescript: `handleItem()`; go: `HandleItem()`) 的 `work_secret` (typescript: `workSecret`; go: `WorkSecret`) 参数 |
 
-只将机密传入为该会话服务的沙箱，并且切勿记录它。有关它与环境密钥的关系，请参阅[安全模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security)。
+智能体的命令可以读取 worker 的环境变量，因此请限制您传入沙箱的内容：
+
+* **机密：** 只将其传入为该会话服务的沙箱，并且切勿记录它。
+* **环境密钥：** 不要将其放入沙箱。它可以访问环境中的每个会话。
+
+有关这两种凭据之间的关系，请参阅[安全模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security)。
+
+要仅凭机密运行，沙箱中的 worker 需要以下版本之一或更高版本：
+
+* `ant` CLI 1.32.0（使用记忆存储需要 1.33.0）
+* Python SDK 1.5.0
+* TypeScript SDK 0.125.0
+* Go SDK 1.72.0
+
+既没有可用机密也没有环境密钥的 worker 会报错退出，且不运行任何工具调用。较旧版本的 worker 也会以同样的方式退出。错误信息会提到环境密钥，但不要添加该密钥。请检查 worker 的版本，并检查机密是否传递到了沙箱。
 
 ## 从 SDK 轮询器启动沙箱
 
@@ -203,7 +218,6 @@ helm install cma \
 
   SANDBOX_ENV = (
       "ANTHROPIC_ENVIRONMENT_ID",
-      "ANTHROPIC_ENVIRONMENT_KEY",
       "ANTHROPIC_WORK_ID",
       "ANTHROPIC_SESSION_ID",
       "ANTHROPIC_WORK_SECRET",
@@ -213,9 +227,9 @@ helm install cma \
 
   async def launch_container(work: BetaSelfHostedWork) -> None:
       print(f"claimed session {work.data.id}")
-      # 将 `docker run` 替换为您自己的沙箱启动器。转发环境
-      # 密钥（切勿转发您的 API 密钥）以及工作项的每会话机密：沙箱内的 worker
-      # 需要该机密来挂载会话的记忆存储。
+      # 将 `docker run` 替换为您自己的沙箱启动器。转发工作项的
+      # 机密，切勿转发环境密钥或您的 API 密钥。沙箱内的 worker
+      # 使用该机密进行身份验证。
       env = os.environ | {
           "ANTHROPIC_WORK_ID": work.id,
           "ANTHROPIC_SESSION_ID": work.data.id,
@@ -252,7 +266,6 @@ helm install cma \
 
   const SANDBOX_ENV = [
     "ANTHROPIC_ENVIRONMENT_ID",
-    "ANTHROPIC_ENVIRONMENT_KEY",
     "ANTHROPIC_WORK_ID",
     "ANTHROPIC_SESSION_ID",
     "ANTHROPIC_WORK_SECRET",
@@ -265,9 +278,9 @@ helm install cma \
 
   async function launchContainer(work: BetaSelfHostedWork): Promise<void> {
     console.log(`claimed session ${work.data.id}`);
-    // 将 `docker run` 替换为您自己的沙箱启动器。转发环境
-    // 密钥（切勿转发您的 API 密钥）以及工作项的每会话机密：沙箱内的 worker
-    // 需要该机密来挂载会话的记忆存储。
+    // 将 `docker run` 替换为您自己的沙箱启动器。转发工作项的
+    // 机密，切勿转发环境密钥或您的 API 密钥。沙箱内的 worker
+    // 使用该机密进行身份验证。
     const env = {
       ...process.env,
       ANTHROPIC_WORK_ID: work.id,
@@ -316,7 +329,6 @@ helm install cma \
 
   var sandboxEnv = []string{
   	"ANTHROPIC_ENVIRONMENT_ID",
-  	"ANTHROPIC_ENVIRONMENT_KEY",
   	"ANTHROPIC_WORK_ID",
   	"ANTHROPIC_SESSION_ID",
   	"ANTHROPIC_WORK_SECRET",
@@ -325,9 +337,9 @@ helm install cma \
 
   func launchContainer(ctx context.Context, work *anthropic.BetaSelfHostedWork) error {
   	fmt.Printf("claimed session %s\n", work.Data.ID)
-  	// 将 `docker run` 替换为您自己的沙箱启动器。转发环境
-  	// 密钥（切勿转发您的 API 密钥）以及工作项的每会话机密：沙箱内的 worker
-  	// 需要该机密来挂载会话的记忆存储。
+  	// 将 `docker run` 替换为您自己的沙箱启动器。转发工作项的
+  	// 机密，切勿转发环境密钥或您的 API 密钥。沙箱内的 worker
+  	// 使用该机密进行身份验证。
   	args := []string{"run", "--rm", "--detach"}
   	for _, name := range sandboxEnv {
   		args = append(args, "-e", name)
@@ -383,7 +395,7 @@ helm install cma \
 
 ## 在沙箱内运行 SDK worker
 
-当沙箱必须[提供自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-custom-tools)或使用[非默认的记忆同步设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#configure-sync)时，请将 `ant beta:worker run` 入口点替换为 SDK 入口点。该入口点构造 `EnvironmentWorker` 并调用 `handle_item()` (typescript: `handleItem()`; go: `HandleItem()`)，后者读取启动脚本所转发的相同 `ANTHROPIC_*` 变量。
+当沙箱必须[提供自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-custom-tools)或使用[非默认的记忆同步设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#configure-sync)时，请将 `ant beta:worker run` 入口点替换为 SDK 入口点。该入口点构造 `EnvironmentWorker` 并调用 `handle_item()` (typescript: `handleItem()`; go: `HandleItem()`)，后者读取启动脚本所转发的相同 `ANTHROPIC_*` 变量。客户端不需要自己的凭据，因为 worker 使用[工作项的机密](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#forward-the-work-items-secret)进行身份验证。
 
 <CodeGroup exclude="shell, csharp, java, php, ruby">
   <CodeGroupItem language="cURL">
@@ -397,19 +409,16 @@ helm install cma \
   ```python Python
   import asyncio
   import contextlib
-  import os
   import signal
   from anthropic import AsyncAnthropic
   from anthropic.lib.environments import EnvironmentWorker
 
 
   async def main() -> None:
-      async with AsyncAnthropic(
-          auth_token=os.environ["ANTHROPIC_ENVIRONMENT_KEY"]
-      ) as client:
+      async with AsyncAnthropic() as client:
           worker = EnvironmentWorker(client, workdir="/workspace")
-          # 不带参数时，handle_item() 会读取启动脚本转发的
-          # ANTHROPIC_* 变量，包括 ANTHROPIC_WORK_SECRET。
+          # 不带参数时，handle_item() 会读取启动
+          # 脚本转发的 ANTHROPIC_* 变量。它使用 ANTHROPIC_WORK_SECRET 进行身份验证。
           task = asyncio.create_task(worker.handle_item())
           # 在容器停止时取消任务，可让 worker 在退出前上传
           # 已更改的记忆文件并删除存储目录。
@@ -427,7 +436,7 @@ helm install cma \
   import Anthropic from "@anthropic-ai/sdk";
   import { EnvironmentWorker } from "@anthropic-ai/sdk/helpers/beta/environments";
 
-  const client = new Anthropic({ authToken: process.env.ANTHROPIC_ENVIRONMENT_KEY });
+  const client = new Anthropic();
   const controller = new AbortController();
   // 在容器停止时中止，可让 worker 在退出前上传已更改的记忆
   // 文件并删除存储目录。
@@ -435,7 +444,7 @@ helm install cma \
   process.once("SIGINT", () => controller.abort());
 
   // 不带参数时，handleItem() 会读取启动
-  // 脚本转发的 ANTHROPIC_* 变量，包括 ANTHROPIC_WORK_SECRET。
+  // 脚本转发的 ANTHROPIC_* 变量。它使用 ANTHROPIC_WORK_SECRET 进行身份验证。
   await new EnvironmentWorker({
     client,
     workdir: "/workspace",
@@ -459,7 +468,6 @@ helm install cma \
 
   	"github.com/anthropics/anthropic-sdk-go/v2"
   	"github.com/anthropics/anthropic-sdk-go/v2/lib/environments"
-  	"github.com/anthropics/anthropic-sdk-go/v2/option"
   )
 
   func main() {
@@ -468,12 +476,12 @@ helm install cma \
   	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
   	defer stop()
 
-  	client := anthropic.NewClient(option.WithAuthToken(os.Getenv("ANTHROPIC_ENVIRONMENT_KEY")))
+  	client := anthropic.NewClient()
   	worker := environments.NewEnvironmentWorker(client, environments.EnvironmentWorkerOptions{
   		Workdir: "/workspace",
   	})
-  	// 使用零值选项时，HandleItem 会读取启动脚本转发的 ANTHROPIC_* 变量，
-  	// 包括 ANTHROPIC_WORK_SECRET。
+  	// 使用零值选项时，HandleItem 会读取启动脚本转发的
+  	// ANTHROPIC_* 变量。它使用 ANTHROPIC_WORK_SECRET 进行身份验证。
   	if err := worker.HandleItem(ctx, environments.HandleItemOptions{}); err != nil {
   		log.Fatalf("worker: %v", err)
   	}

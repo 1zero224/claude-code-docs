@@ -27,6 +27,11 @@ The companies getting the biggest returns from AI are being deliberate about how
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleNov 25, 2026
+### Migrating our Messages API to Rust
+How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
 ArticleNov 23, 2026
 ### The enterprise guide to securing coding agents
 How security and technical leaders can understand and bound risk as they scale Claude Code
@@ -41,9 +46,4 @@ ArticleNov 16, 2026
 ### How the Claude Code team thinks about verification
 How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
 Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)[
-ArticleNov 13, 2026
-### Building always-on agents
-Always-on agents run indefinitely, deciding how and when to act across many sessions. This guide walks through their core primitives and how they fit together.
-Claude Platform
-](https://claude.com/resources/articles/building-always-on-agents)
+(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)

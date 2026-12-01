@@ -11,7 +11,7 @@ Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建�
 * [思考块与模型和对话绑定](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#thinking-blocks-are-tied-to-the-model-that-produced-them)。
 * [不支持某些计算机使用工具版本](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#computer-20251124-is-not-supported)。
 
-前三项同样适用于 Claude Fable 5.1。另有一项变更会改变响应结构，但不会导致任何请求失败：[工具调用之间的文本以 `thinking` 块返回](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#text-between-tool-calls)，并且在默认 `display` 设置下这些块的文本为空。如果应用程序将该文本作为进度更新流式传输给用户，那么在工具调用之间它将不再输出任何内容，直到设置一个会返回该文本的 `display` 值。
+另有一项变更会改变响应结构，但不会导致任何请求失败：[工具调用之间的文本以 `thinking` 块返回](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#text-between-tool-calls)。在默认 `display` 设置下，这些块的 `thinking` 字段为空。仅读取 `text` 块的应用程序会遗漏该文本。
 
 ## 新模型
 

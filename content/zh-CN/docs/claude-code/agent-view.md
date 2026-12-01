@@ -668,7 +668,7 @@ Claude Code 拒绝删除会话的原因之一是 [其 worktree 中有未推送�
 
 * **模型**：`/model <name>`，例如 `/model opus`
 * **[Effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)**：`/effort` 加 `low`、`medium`、`high`、`xhigh` 或 `max`，例如 `/effort high`。要以 [ultracode](https://code.claude.com/docs/zh-CN/workflows.md#let-claude-decide-with-ultracode) 启动会话，请改为从 shell 使用 [`claude agents --effort ultracode`](#dispatch-defaults) 打开 Agent 视图；分派输入框不接受 `/effort ultracode`
-* **快速模式**：`/fast on` 或 `/fast off`。只有当快速模式 [对您可用](https://code.claude.com/docs/zh-CN/fast-mode.md#requirements) 且会话的模型支持快速模式时，会话才会以快速模式启动。在不支持快速模式的模型上，会话会以关闭快速模式的状态启动，因此请先使用 `/model` 选择一个 [支持快速模式的模型](https://code.claude.com/docs/zh-CN/fast-mode.md)。新会话是否启用快速模式，以输入框下方的提示为准，而不是标题栏。
+* **快速模式**：`/fast on` 或 `/fast off`。请先使用 `/model` 选择一个 [支持快速模式的模型](https://code.claude.com/docs/zh-CN/fast-mode.md)。只有当快速模式 [对您可用](https://code.claude.com/docs/zh-CN/fast-mode.md#requirements) 时，您分派的会话才会以快速模式启动。要检查新会话是否会启用快速模式，请查看分派输入框下方的提示，而不是 Agent 视图的标题栏。
 
 要撤销某个选择，请将 `default` 作为值，例如 `/effort default`。
 

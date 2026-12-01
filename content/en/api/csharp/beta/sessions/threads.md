@@ -143,6 +143,8 @@ List Session Threads
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MessageBatches2024_09_24("message-batches-2024-09-24")`
@@ -318,18 +320,6 @@ List Session Threads
             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
             Powerful intelligence for long-running agents and coding
-
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
 
         - `Effort Effort`
 
@@ -1007,7 +997,7 @@ List Session Threads
 
         Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-        pattern: ^(0|[1-9]\d*)$
+        maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
       - `required BetaCurrency Currency`
 
@@ -1250,6 +1240,8 @@ Get Session Thread
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MessageBatches2024_09_24("message-batches-2024-09-24")`
@@ -1425,18 +1417,6 @@ Get Session Thread
             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
             Powerful intelligence for long-running agents and coding
-
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
 
         - `Effort Effort`
 
@@ -2114,7 +2094,7 @@ Get Session Thread
 
         Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-        pattern: ^(0|[1-9]\d*)$
+        maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
       - `required BetaCurrency Currency`
 
@@ -2351,6 +2331,8 @@ Archive Session Thread
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
     - `MessageBatches2024_09_24("message-batches-2024-09-24")`
@@ -2526,18 +2508,6 @@ Archive Session Thread
             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
             Powerful intelligence for long-running agents and coding
-
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
 
         - `Effort Effort`
 
@@ -3215,7 +3185,7 @@ Archive Session Thread
 
         Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-        pattern: ^(0|[1-9]\d*)$
+        maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
       - `required BetaCurrency Currency`
 
@@ -3449,18 +3419,6 @@ Console.WriteLine(betaManagedAgentsSessionThread);
         **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
         Powerful intelligence for long-running agents and coding
-
-      - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
-
-      - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        High-performance model for agents and coding
 
     - `Effort Effort`
 
@@ -4098,18 +4056,6 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
             Powerful intelligence for long-running agents and coding
 
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
         - `Effort Effort`
 
           How hard Claude works on each inference call. One of `low`, `medium`, `high`, `xhigh`, `max`. Always present; resolved to the per-model default at save time when not supplied.
@@ -4786,7 +4732,7 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
         Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-        pattern: ^(0|[1-9]\d*)$
+        maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
       - `required BetaCurrency Currency`
 
@@ -4902,7 +4848,7 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
       Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-      pattern: ^(0|[1-9]\d*)$
+      maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
     - `required BetaCurrency Currency`
 
@@ -5884,7 +5830,7 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
       - `class BetaManagedAgentsToolUseLimitReachedError`
 
-        The turn stopped because the agent loop reached its limit on tool-use rounds (one model response that calls tools, plus running those tools, is one round), not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
 
         - `JsonElement Type = "tool_use_limit_reached_error"`
 
@@ -6780,18 +6726,6 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
             Powerful intelligence for long-running agents and coding
 
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
         - `Effort Effort`
 
           How hard Claude works on each inference call. One of `low`, `medium`, `high`, `xhigh`, `max`. Always present; resolved to the per-model default at save time when not supplied.
@@ -7536,7 +7470,7 @@ Console.WriteLine(betaManagedAgentsSessionThread);
 
           Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-          pattern: ^(0|[1-9]\d*)$
+          maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
         - `required BetaCurrency Currency`
 
@@ -8091,6 +8025,8 @@ List Session Thread Events
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
+
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -9094,7 +9030,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedError`
 
-        The turn stopped because the agent loop reached its limit on tool-use rounds (one model response that calls tools, plus running those tools, is one round), not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
 
         - `JsonElement Type = "tool_use_limit_reached_error"`
 
@@ -9990,18 +9926,6 @@ List Session Thread Events
 
             Powerful intelligence for long-running agents and coding
 
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
         - `Effort Effort`
 
           How hard Claude works on each inference call. One of `low`, `medium`, `high`, `xhigh`, `max`. Always present; resolved to the per-model default at save time when not supplied.
@@ -10746,7 +10670,7 @@ List Session Thread Events
 
           Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-          pattern: ^(0|[1-9]\d*)$
+          maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
         - `required BetaCurrency Currency`
 
@@ -11302,6 +11226,8 @@ Stream Session Thread Events
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
+
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -12305,7 +12231,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedError`
 
-        The turn stopped because the agent loop reached its limit on tool-use rounds (one model response that calls tools, plus running those tools, is one round), not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
 
         - `JsonElement Type = "tool_use_limit_reached_error"`
 
@@ -13201,18 +13127,6 @@ Stream Session Thread Events
 
             Powerful intelligence for long-running agents and coding
 
-          - `ClaudeSonnet4_5("claude-sonnet-4-5")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
-          - `ClaudeSonnet4_5_20250929("claude-sonnet-4-5-20250929")`
-
-            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            High-performance model for agents and coding
-
         - `Effort Effort`
 
           How hard Claude works on each inference call. One of `low`, `medium`, `high`, `xhigh`, `max`. Always present; resolved to the per-model default at save time when not supplied.
@@ -13957,7 +13871,7 @@ Stream Session Thread Events
 
           Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied.
 
-          pattern: ^(0|[1-9]\d*)$
+          maxLength: 19, pattern: ^(0|[1-9]\d*)$
 
         - `required BetaCurrency Currency`
 

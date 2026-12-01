@@ -8,6 +8,8 @@ description: 使用 Google 签名的身份令牌（而非静态 API 密钥）将
 
 本指南介绍如何在 Anthropic 中注册 Google 颁发者，以及如何将 Google 服务账号绑定到 Anthropic 服务账号。随后介绍如何让您的工作负载将其身份令牌交换为短期有效的 Claude API 访问令牌。
 
+如果您使用 Claude Models on Google Cloud (Anthropic managed)，则无需进行此设置。请改用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证。
+
 ## 前提条件
 
 * 熟悉[工作负载身份联合 (WIF) 概念](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#concepts)：服务账号、联合颁发者和联合规则。

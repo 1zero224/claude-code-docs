@@ -197,7 +197,7 @@ plugin 也可以来自以下源类型之一：
 * 顶级或 plugin 条目中的未知字段，作为警告
 * 每个相对路径 plugin 的 `plugin.json` 中的问题，如 `plugins[N] plugin.json → <field>: <message>`
 
-有关 `validate` 可以打印的每条消息，请参阅[验证消息](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#validation-messages)。有关其标志和退出代码，请参阅 [`plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate)。
+要查找某条消息，请参阅[验证消息](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#validation-messages)。有关标志和退出码，请参阅 [`plugin validate`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-validate)。
 
 ### 添加或安装时出现的问题
 

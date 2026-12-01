@@ -249,8 +249,8 @@ description: Claude API 文档
             快速入门
           </HomeJourneyLink>
 
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">
-            在 Claude Console 中获取 API 密钥
+          <HomeJourneyLink icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
+            连接到 API
           </HomeJourneyLink>
 
           <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/models/overview">
@@ -331,8 +331,8 @@ description: Claude API 文档
         </HomeJourneyStep>
 
         <HomeJourneyStep title="运营">
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/workspaces">
-            工作区与管理
+          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/administering-claude">
+            管理 Claude
           </HomeJourneyLink>
 
           <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">
@@ -355,8 +355,8 @@ description: Claude API 文档
             快速入门
           </HomeJourneyLink>
 
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">
-            在 Claude Console 中获取 API 密钥
+          <HomeJourneyLink icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
+            连接到 API
           </HomeJourneyLink>
 
           <HomeJourneyLink icon="message" href="https://platform.claude.com/docs/zh-CN/managed-agents/onboarding">
@@ -389,8 +389,8 @@ description: Claude API 文档
         </HomeJourneyStep>
 
         <HomeJourneyStep title="运营">
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/workspaces">
-            工作区与管理
+          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/administering-claude">
+            管理 Claude
           </HomeJourneyLink>
 
           <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">

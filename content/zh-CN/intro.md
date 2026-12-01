@@ -41,8 +41,8 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
     [前往快速入门](https://platform.claude.com/docs/zh-CN/get-started)
   </Step>
 
-  <Step title="保护您的凭证">
-    在创建 API 密钥时设置过期时间。不要将密钥放入源代码管理、客户端代码和提示中。检查您的工作负载是否可以使用 Workload Identity Federation（工作负载身份联合）来代替静态密钥。
+  <Step title="选择身份验证方式">
+    根据代码运行的位置选择凭据。在您自己的机器上，使用 CLI 登录。在 CI 中或在配有身份提供商的服务器上，使用 Workload Identity Federation（工作负载身份联合）。在两者都不适用的情况下（例如使用需要密钥的工具时），使用开发者 API 密钥。
 
     [阅读身份验证指南](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)
   </Step>

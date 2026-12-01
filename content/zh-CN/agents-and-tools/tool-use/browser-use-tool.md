@@ -303,7 +303,7 @@ Claude 现在持有可以据以执行操作的引用，因此它的下一轮可�
 
   <Step title="按顺序运行调用并返回结果">
     * 遍历 `response.content` 中的每个 `tool_use` 块（不要假设只有一个），并按它们出现的顺序依次运行，因为后面的调用通常依赖于前面的调用。
-    * 在一条新的 `user` 消息中为每个块返回一个 `tool_result`，通过 `tool_use_id` 进行匹配，并在每个结果上回传 `"toolset_name": "browser"`。请回应每一个调用，否则下一个请求将被拒绝。
+    * 在一条新的 `user` 消息中为每个块返回一个 `tool_result`，通过 `tool_use_id` 进行匹配，并在每个结果上回传对应块的 `toolset_name`。请回应每一个调用，否则 API 将拒绝下一个请求。
     * 如果某个调用失败，为该块返回 `is_error: true` 及文本描述，然后对该轮次中所有后续块应用[批量操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#batch-actions)中的中止规则。
   </Step>
 
@@ -1576,13 +1576,13 @@ API 会校验工具集条目以及对话中的每个成员 `tool_use` 和 `tool_
 
 ## 定价和数据保留
 
-浏览器使用遵循标准的[工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用浏览器使用工具时：
+浏览器使用遵循[工具使用概述中的标准工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用浏览器使用工具时：
 
-**工具集定义开销：** 声明带有默认成员的 `browser_toolset_20260801` 会为请求增加约 6,600 个输入令牌（在 Claude Sonnet 5 上约为 6,670 个，在其他受支持的模型上约为 6,610 个），其中涵盖成员工具定义和工具使用系统提示。启用全部四个可选成员会增加约 880 个令牌，而使用 `configs` 禁用成员则会减少令牌数。请求的确切令牌数会在响应的 `usage` 中报告，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
+**工具集定义开销：** 声明带有默认成员的 `browser_toolset_20260801` 会为请求增加约 6,600 个输入令牌：在 Claude Sonnet 5 上约为 6,670 个，在其他受支持的模型上约为 6,610 个。这些令牌涵盖成员工具定义和工具使用系统提示。启用全部四个可选成员会增加约 880 个令牌，而使用 `configs` 禁用成员则会减少令牌数。响应的 `usage` 会报告请求的确切令牌数，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
 
 **额外的令牌消耗：**
 
-* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[视觉定价](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
+* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[分辨率和令牌费用](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
 * 返回给 Claude 的文本工具结果，例如无障碍树、页面文本以及控制台或网络条目
 
 <Note>

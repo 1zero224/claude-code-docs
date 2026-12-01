@@ -8,49 +8,63 @@ description: 使用 Admin API 以编程方式管理组织成员、工作区、�
 
 ## 可用性
 
-Admin API 适用于 Claude Console 和 Claude Enterprise 组织，不适用于 claude.ai Team 计划下的组织或个人 Console 账户。个人 Console 账户必须先在 Claude Console 的[组织](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）中设置组织。有关每种组织类型在何处创建其密钥，请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
+Admin API 适用于 Claude Console 和 Claude Enterprise 组织。
 
-Claude Enterprise（claude.ai）组织使用在 claude.ai 中创建的限定作用域 API 密钥调用 Admin API。在本页中，只有成员、邀请和[组织信息](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)端点适用于它们。在本页之外，它们还可以调用以下 API 和端点：
+<Tip>
+  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
+</Tip>
 
-* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（目前处于 beta 阶段）以及旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)。两者都需要使用具有 `read:analytics` 作用域的密钥。
+如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
+
+Claude Enterprise（claude.ai）组织使用在 claude.ai 中创建的 Enterprise Admin API 密钥调用 Admin API。在本页中，只有成员、邀请和[组织信息](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)端点适用于它们。在本页之外，它们还可以调用以下 API 和端点：
+
+* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（目前处于 beta 阶段），需要使用具有 `read:analytics` 作用域的密钥。
 * Enterprise 专属端点：群组、自定义角色读取，以及[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)。
-* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api) 和 [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)，它们为 Enterprise 专属且目前处于 beta 阶段。
+* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
 
 有关成员、邀请、群组和自定义角色，请参阅[用户管理](https://platform.claude.com/docs/zh-CN/manage-claude/user-management)。
 
-在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，仅以下 Admin API 端点可用：
-
-* 工作区端点：`/v1/organizations/workspaces` 上的创建、获取、列出、更新和归档。
-* 用于 [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws) 的外部密钥端点：`/v1/organizations/external_keys` 上的注册、获取、列出、更新和删除。没有验证端点，因为密钥在附加到工作区时会进行验证。
-* [遥测目标端点](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#telemetry-destinations)。
-* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 端点：`/v1/organizations/analytics/usage` 和 `/v1/organizations/analytics/cost`。
-
-组织成员、工作区成员、邀请、API 密钥、旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)以及速率限制报告在 Claude Platform on AWS 上均不可用。
+[云平台](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms)列出了您可以在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上调用的端点。
 
 ## 身份验证
 
 Admin API 接受以下三种凭证中的任意一种：
 
-* **Admin API 密钥**（以 `sk-ant-admin...` 开头），通过 `x-api-key` 标头发送。只有具有 admin 角色的组织成员才能配置此类密钥。请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
-* 具有 `org:admin` 作用域的 **OAuth bearer 令牌**，通过 `authorization: Bearer` 标头发送。只有具有 admin 角色的用户和服务账户才能获取此类令牌。请参阅[获取 OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。
-* 未限定于特定工作区的**个人密钥**或**服务账户密钥**，通过 `x-api-key` 标头发送。该密钥拥有与所关联账户相同的权限。请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)。
+* **Console Admin API 密钥**（以 `sk-ant-admin...` 开头），通过 `x-api-key` 标头或 `authorization: Bearer` 标头发送。只有具有 admin 角色的组织成员才能配置此类密钥。请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
+* 具有 `org:admin` 作用域的 **OAuth bearer 令牌**，通过 `authorization: Bearer` 标头发送。用户需要具有 admin 角色才能获取此类令牌。请参阅 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。有关服务账户所需的角色，请参阅工作负载身份联合（WIF）参考页面上的[权限边界](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#permission-boundaries)。
+* 作用域为组织的**个人密钥**或**服务账户密钥**，通过 `x-api-key` 标头或 `authorization: Bearer` 标头发送。该密钥拥有与所关联账户相同的权限。请参阅开发者 API 密钥页面上的[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
-Admin API 密钥涵盖大多数端点。服务账户、联合身份颁发者和联合规则端点仅接受 `org:admin` OAuth 令牌。个人密钥或服务账户密钥与 Admin API 密钥一样，通过 `x-api-key` 标头发送。以下示例分别使用 OAuth 令牌和 Admin API 密钥调用[组织信息端点](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)。
+Admin API 密钥涵盖大多数端点，但服务账户、联合身份颁发者和联合规则端点仅接受 `org:admin` OAuth 令牌。以下示例分别使用 OAuth 令牌和 Admin API 密钥调用[组织信息端点](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)。
 
 SDK 在 `client.organization` (csharp, go: `client.Organization`; java: `client.organization()`; php: `$client->organization`) 下公开本页中的端点，`ant` CLI 则在 `ant organization` 下公开这些端点。本页中的示例使用默认客户端，该客户端从 `ANTHROPIC_API_KEY` 读取 Admin API 密钥，或从 `ANTHROPIC_AUTH_TOKEN` 读取 OAuth bearer 令牌。每个列表示例中的注释会说明它是获取更多页面，还是仅读取第一页。有关每个端点的参数和响应，请参阅 [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/organization)。
 
 ### OAuth bearer 令牌
 
-使用 [`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 在具有 `org:admin` 作用域的专用配置文件下登录（请参阅[管理员访问](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#admin-access)），然后导出 bearer 令牌。`--profile admin` 会将 `org:admin` 凭证存储在其自己的配置文件下，并将其设为 CLI 的活动配置文件。导出的变量适用于该 shell 中的每个 SDK 和 CLI 调用。请使用专门用于管理的 shell，完成后取消设置该变量，并使用 `ant profile activate default` 将 CLI 切换回去：
+您需要最新版本的 `ant` CLI。要安装它，请参阅 CLI 快速入门中的[安装](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation)。
+
+与只在一个工作区中生效的普通登录不同，管理员登录可以在整个组织范围内进行更改。
+
+以下命令会更改环境变量，因此请在您专门用于管理的 shell 中运行它们。这些命令会列出您的配置文件、取消设置 `ANTHROPIC_API_KEY`、以具有 `org:admin` 作用域的单独配置文件登录，并导出令牌。`ant auth login` 命令中的 `--admin` 标志会将 `org:admin` 作用域添加到登录原本已请求的作用域中。
+
+登录还会使 `admin` 配置文件成为 CLI 的活动配置文件。您的其他 shell 也会使用它。在您切换回去之前，这些 shell 中使用活动配置文件的客户端（例如 `ant` CLI）可以以管理员身份运行。
 
 ```bash CLI
-ant auth login --profile admin --scope "org:admin"
-export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials --profile admin --access-token)
+# 列出您的配置文件。星号标记的是当前活动的配置文件。
+# 记下它，以便稍后切换回来：
+ant profile list
+
+# 取消设置 API 密钥变量。
+# 设置该变量期间，SDK 和 CLI 会使用该密钥而非令牌：
+unset ANTHROPIC_API_KEY
+
+ant auth login --profile admin --admin
+export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
+  --profile admin --access-token)
 ```
 
-交互式令牌的有效期很短。如果请求开始返回 401，请重新运行 `export` 命令以刷新令牌。
+在此 shell 中，无论哪个配置文件处于活动状态，SDK 和 `ant` CLI 都会在每次调用时发送导出的令牌。
 
-SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell 中保持 `ANTHROPIC_API_KEY` 未设置，以便它们发送 bearer 令牌。自动化工作负载无需登录：它们通过工作负载身份联合进行身份验证，SDK 和 CLI 会根据联合环境变量执行令牌交换。请参阅[引导工作负载以管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#bootstrap-a-workload-to-manage-wif)。
+对于组织 webhook，请按照[为组织 webhook 登录](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#sign-in-for-organization-webhooks)部分所述，以另一种方式登录。
 
 使用导出的令牌调用 Admin API：
 
@@ -132,13 +146,28 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   ```
 </CodeGroup>
 
-`org:admin` 令牌授予对整个组织的访问权限，无论底层配置文件或[联合规则](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#federation-rules)绑定到哪个工作区。
+`ANTHROPIC_AUTH_TOKEN` 中的令牌有效期较短，并且不会在其中自动续期。当请求开始返回 401 时，请按照以下步骤操作：
+
+1. 重新运行 `export` 命令，如果旧令牌已过期，该命令会获取新令牌。
+2. 如果请求仍然返回 401，请使用您之前使用的同一 `ant auth login` 命令重新登录，然后重新运行 `export` 命令。
+
+完成管理工作后，请撤销登录命令所做的更改。针对活动配置文件（profile）需要运行的命令，取决于除登录时所用的配置文件之外，您是否还有其他配置文件：
+
+* **您有其他配置文件：** 切换回登录前处于活动状态的配置文件。如果该配置文件是 `default`，请运行 `ant profile activate default`。
+* **您没有其他配置文件：** `ant auth logout --all` 会在服务器上撤销令牌，并删除所有配置文件和凭据。请运行该命令，以免您登录时所用的配置文件继续保持为活动配置文件。
+
+如果您已切换回原配置文件，登录时所用的配置文件会将其凭据保留在磁盘上。如果您下一次管理会话不需要该凭据，请运行 `ant auth logout --profile` 并附上该配置文件的名称，例如 `admin`。这会在服务器上撤销其令牌并删除该凭据。
+
+`unset` 和 `export` 命令仅更改了您运行它们的 shell 中的环境变量。要撤销这些更改，请执行以下任一操作：
+
+* 关闭该 shell。
+* 如果要继续使用该 shell，请取消设置 `ANTHROPIC_AUTH_TOKEN`，并在您使用 `ANTHROPIC_API_KEY` 的情况下重新设置它。
 
 对于 CI 和其他非交互式工作负载，请使用工作负载身份联合（Workload Identity Federation）签发令牌，而不是交互式登录。请参阅[使用 Admin API 管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#workload-ci-and-automation)。
 
 ### Admin API 密钥
 
-要为您的组织类型创建 Admin API 密钥，请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
+要为您的组织类型创建 Admin API 密钥，请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
 
 <CodeGroup>
   ```bash cURL
@@ -1373,7 +1402,13 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 ### API 密钥
 
-监控和管理 [API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)。响应中的每个密钥都包含其 `expires_at` 时间戳（对于没有[过期时间](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)的密钥为 `null`）以及 `principal`，即该密钥所代表的身份（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。对于个人密钥，`principal` 为 `{"type": "user_actor", "user_id": "user_..."}`。对于服务账户密钥，它为 `{"type": "service_account_actor", "service_account_id": "svac_..."}`。对于工作区密钥，它为 `null`。每个密钥还有一个 `scope` 对象：对于绑定到单个工作区的密钥，为 `{"type": "workspace", "workspace_id": "wrkspc_..."}`；对于可在账户有权访问的任何工作区中使用的密钥，为 `{"type": "organization"}`。使用默认工作区的 ID 按 `workspace_id` 筛选列表时，仅返回绑定到默认工作区的密钥；没有工作区范围的密钥不会在任何 `workspace_id` 筛选条件下返回。
+监控和管理 [API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)。响应中的每个密钥都包含以下字段：
+
+* `expires_at`：密钥的过期时间。对于没有过期时间的密钥，该值为 `null`（请参阅[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)）。
+* `principal`：该密钥所代表的身份（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。对于个人密钥，它为 `{"type": "user_actor", "user_id": "user_..."}`；对于服务账户密钥，它为 `{"type": "service_account_actor", "service_account_id": "svac_..."}`；对于工作区密钥，它为 `null`。
+* `scope`：密钥可以在何处使用。对于作用域为单个工作区的密钥，它为 `{"type": "workspace", "workspace_id": "wrkspc_..."}`；对于作用域为组织的密钥（可在多个工作区中使用），它为 `{"type": "organization"}`。
+
+使用默认工作区的 ID 按 `workspace_id` 筛选列表时，仅返回作用域为默认工作区的密钥。作用域为组织的密钥不会在任何 `workspace_id` 筛选条件下返回。要列出此类密钥，请省略 `workspace_id`：此时列表将包含您的凭据可以列出的所有开发者 API 密钥（请参阅[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)）。
 
 列出工作区中的活动 API 密钥：
 
@@ -1651,7 +1686,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 ### 服务账户
 
-创建和管理服务账户（`svac_...`），即[服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)和[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)令牌所代表的非人类身份。与联合颁发者和联合规则端点一样，这些端点需要 `org:admin` OAuth 令牌。请参阅[使用 Admin API 管理 WIF 中的服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#service-accounts)。
+创建和管理服务账户（`svac_...`），即[服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)和[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)令牌所代表的非人类身份。与联合颁发者和联合规则端点一样，这些端点需要 `org:admin` OAuth 令牌。请参阅[使用 Admin API 管理 WIF 中的服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#service-accounts)。
 
 ### 联合身份颁发者
 
@@ -1763,15 +1798,37 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 ## 速率限制
 
-使用 [Rate Limits API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)（速率限制 API）读取为您的组织及其工作区配置的速率限制，并设置工作区速率限制。
+使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 读取为您的组织及其工作区配置的速率限制，并设置工作区速率限制。
 
 ## 合规 API
 
-使用[合规 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 检索您组织的审计和活动数据。Admin API 密钥只能读取活动源（Activity Feed）。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在您的组织可使用该 API 期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。如需完整访问权限，请参阅[设置合规 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
+使用 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 检索您组织的审计和活动数据。Admin API 密钥只能读取活动源（Activity Feed）。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在您的组织可使用该 API 期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。如需完整访问权限，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
 
 ## 组织 webhook
 
 使用[组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks) 注册 “webhook endpoint”（webhook 端点），以接收有关针对您组织的用户配置文件所采取的执行操作的事件。
+
+## 云平台
+
+在以下云平台上，请将请求发送到该平台的基础 URL。请使用该平台的凭证，而不是[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)中所述的凭证。
+
+在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，仅以下 Admin API 端点可用：
+
+* 工作区端点：`/v1/organizations/workspaces` 上的创建、获取、列出、更新和归档。
+* 用于["customer-managed encryption keys"（客户管理的加密密钥），即 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws) 的外部密钥端点：`/v1/organizations/external_keys` 上的注册、获取、列出、更新和删除。将密钥附加到工作区时会对其进行验证。
+* [遥测目标端点](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#telemetry-destinations)。
+* 合规设置端点，用于读取和更改 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 设置：`/v1/organizations/compliance_settings` 上的获取和更新。
+* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 端点（目前处于 beta 阶段）：`/v1/organizations/analytics/usage` 和 `/v1/organizations/analytics/cost`。
+
+有关基础 URL 和凭证，请参阅[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)。
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，请使用[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中所述的组织级基础 URL。您可以调用以下 Admin API 端点：
+
+* 工作区端点：`/v1/organizations/workspaces` 上的创建、获取、列出、更新和归档。
+* 用于 CMEK 的[外部密钥端点](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#encryption-keys)：`/v1/organizations/external_keys` 上的创建、获取、列出、更新和删除。要验证并附加密钥，请按照[使用 Google Cloud KMS 设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms#register-the-key-with-anthropic) 操作。
+* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 端点（目前处于 beta 阶段）：`/v1/organizations/analytics/usage` 和 `/v1/organizations/analytics/cost`。
+* 旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api) 的用量端点：`/v1/organizations/usage_report/messages`。
+* 读取限制的[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 端点：`GET /v1/organizations/rate_limits` 和 `GET /v1/organizations/workspaces/{workspace_id}/rate_limits`。
 
 ## 最佳实践
 
@@ -1779,13 +1836,13 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 * 处理失败操作产生的错误
 * 定期审计成员角色和权限
 * 归档未使用的工作区，并删除不再需要的待处理邀请
-* 监控 API 密钥使用情况，审计每个密钥的 [`expires_at`](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)，并定期轮换密钥
+* 监控 API 密钥使用情况，审计每个密钥的 `expires_at`（请参阅[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)），并定期轮换密钥
 
 ## 常见问题
 
 <AccordionGroup>
   <Accordion title="使用 Admin API 需要哪些权限？">
-    Admin API 接受 Admin API 密钥（以 `sk-ant-admin` 开头）、具有 `org:admin` 作用域的 OAuth bearer 令牌，或未限定于特定工作区的个人密钥或服务账户密钥。只有具有 admin 角色的组织成员才能配置 Admin API 密钥。只有具有 admin 角色的用户和服务账户才能获取 `org:admin` 令牌。个人密钥或服务账户密钥拥有与所关联账户相同的权限。请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)。
+    在 Claude Console 组织中，您需要具有 admin 组织角色才能创建 Console Admin API 密钥或使用 `org:admin` 作用域登录。有关 Admin API 接受的每种凭据以及角色如何适用于每种凭据，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。Claude Enterprise 组织则改用 Enterprise Admin API 密钥。请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。
   </Accordion>
 
   <Accordion title="Admin API 可以创建 API 密钥吗？">
@@ -1793,7 +1850,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   </Accordion>
 
   <Accordion title="移除用户时 API 密钥会怎样？">
-    具体行为取决于[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)。
+    具体行为取决于[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
     个人密钥在其用户被从组织中移除时停止工作。服务账户密钥在其服务账户被归档时停止工作，但即使创建它们的用户被移除，它们仍会继续工作。工作区 API 密钥会继续工作。在 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)中，每个密钥都绑定到创建它的成员，并在该成员被移除时停止工作。
   </Accordion>

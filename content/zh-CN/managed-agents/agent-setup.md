@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -46,7 +46,7 @@ featureMetadata:
 | 字段 | 描述 |
 | ----- | ----- |
 | `name` (csharp, go: `Name`) | 必填。智能体的可读名称。 |
-| `model` (csharp, go: `Model`) | 必填。为智能体提供支持的 Claude [模型](https://platform.claude.com/docs/zh-CN/models/overview)。接受模型 ID 字符串或对象，例如 `{"id": "claude-opus-5-5"}`。支持 Claude 4.5 及更高版本的模型。对象形式还接受 `speed` (csharp, go: `Speed`)、`effort` (csharp, go: `Effort`) 和 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 字段；请参阅[创建智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#create-an-agent)下的提示、[努力程度级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)以及[固定推理地理位置](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#pin-the-inference-geo)。 |
+| `model` (csharp, go: `Model`) | 必填。为智能体提供支持的 Claude 模型（请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)）。接受模型 ID 字符串（例如 `"claude-opus-5-5"`）或对象（例如 `{"id": "claude-opus-5-5", "speed": "standard", "effort": "high", "inference_geo": "global"}`）。 |
 | `system` (csharp, go: `System`; ruby: `system_`) | 定义智能体行为和角色设定的[系统提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)。系统提示不同于[用户消息](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types)，后者应描述要完成的工作。 |
 | `tools` (csharp, go: `Tools`) | 智能体可用的工具。包括[预构建的智能体工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools)、[MCP 工具](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)和[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)。 |
 | `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) | 提供标准化第三方能力的 [MCP 服务器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)。 |
@@ -61,7 +61,7 @@ featureMetadata:
 
 以下示例定义了一个编码智能体，它使用最新的 Claude Opus 模型，并可访问预构建的智能体工具集。该工具集使智能体能够编写代码、读取文件、搜索网络等。有关受支持工具的完整列表，请参阅[工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools)。
 
-示例使用 curl、`ant` CLI 或 SDK。如果您尚未设置其中任何一种，[快速入门](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart#before-you-begin)介绍了安装和客户端设置。
+示例使用 curl、`ant` CLI 或 SDK。如果您尚未设置其中任何一种，[开始使用 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart#before-you-begin)介绍了安装和客户端设置。
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -213,7 +213,7 @@ featureMetadata:
 工具集上的 `default_config` 显示了其默认的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies) `always_allow`，除非您另行配置，否则将应用该策略。
 
 <Tip>
-  要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如：`{"id": "claude-opus-5-5", "speed": "fast"}`。Claude Opus 4.8 上的快速模式已弃用。有关在 Claude Managed Agents 上支持快速模式的模型，请参阅快速模式页面的[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#supported-models)。
+  要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如：`{"id": "claude-opus-5-5", "speed": "fast"}`。有关在 Claude Managed Agents 上支持快速模式的模型，请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
 </Tip>
 
 <Tip>
@@ -354,13 +354,19 @@ featureMetadata:
   ```
 </CodeGroup>
 
-`inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 固定值会在保存智能体时、基于该智能体创建会话时以及会话处理的每一轮中，根据工作区的 [`allowed_inference_geos`](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions) 进行验证。如果工作区允许列表收窄，导致某个固定值不再被允许，则无法再基于该智能体创建新会话，正在运行的会话也会拒绝后续轮次；固定值永远不会被豁免，因为工作区依赖它们来满足合规和数据驻留要求。
+若要稍后更改或清除固定值，请更新智能体的 `model` (csharp, go: `Model`) 对象。提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除该固定值，如[更新语义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)中所述。
 
-在不支持地理推理固定的模型上设置 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 会返回 400 错误；有关支持该功能的模型，请参阅[模型可用性](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#model-availability)。在 `multiagent` (csharp, go: `Multiagent`) 配置中，该智能体的固定值以及 `subagents` (csharp, go: `Subagents`) 或 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出的每个智能体的固定值，必须全部设置为相同的值或全部不设置；请参阅[多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)。若要稍后更改或清除固定值，请更新智能体的 `model` (csharp, go: `Model`) 对象；提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会将其清除，如[更新语义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)中所述。
+在不支持该功能的模型上设置 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 会返回 400 错误。有关支持该功能的模型，请参阅[模型可用性](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#model-availability)。
+
+在 `multiagent` (csharp, go: `Multiagent`) 配置中，`subagents` (csharp, go: `Subagents`) 和 `workflows` (csharp, go: `Workflows`) 各有一个 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表。该智能体以及这些列表中的每个智能体必须全部固定相同的地理位置，或全部不设置固定值。请参阅[多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)。
+
+API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions) 列表检查 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 固定值。该检查会在您设置固定值时、基于该智能体创建会话时以及该会话的每一轮中运行。如果该列表发生变化且不再允许该固定值，则无法再基于该智能体创建新会话。正在运行的会话也会拒绝后续轮次。即使是设置时已被允许的固定值也适用此规则，因为工作区依赖这些检查来满足合规和数据驻留要求。
 
 ## 更新智能体
 
-当配置发生变化时，更新智能体会生成一个新版本。`version` (csharp, go: `Version`) 字段是可选的：提供它可实现 “optimistic concurrency”（乐观并发）控制（不匹配时返回 409），省略它则无条件应用更新（最后写入者胜出）。对已归档智能体的更新会被拒绝。
+当配置发生变化时，更新智能体会生成一个新版本。`version` (csharp, go: `Version`) 字段是可选的。提供您上次读取的版本，则只有在智能体仍处于该版本时更新才会生效。否则，请求将返回 409 错误。省略 `version` (csharp, go: `Version`) 则无论智能体的当前版本如何都会应用更新。在这种情况下，如果两个更新设置了相同的字段或 `metadata` (csharp, go: `Metadata`) 键，则最后写入者胜出。API 会拒绝对已归档智能体的更新。
+
+若要将智能体从即将停用的模型迁移出去，请参阅[模型停用时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)。
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -559,21 +565,26 @@ featureMetadata:
 
 ### 更新语义
 
-* **`version` (csharp, go: `Version`)** 是可选的，提供时必须至少为 1。提供时，如果它与智能体的当前版本不匹配，请求将返回 409，即使您发送的字段已与存储的值一致也是如此；请重新读取智能体并重试。省略时，更新将无条件应用，最近的更新会静默替换任何并发更新，且不会向任何一方调用者返回错误。对于交互式调用者，建议默认提供 `version` (csharp, go: `Version`)；而省略它适用于声明式 apply 循环，例如同步已签入智能体定义的 CI 作业，此时由该循环拥有智能体。
+* **`version` (csharp, go: `Version`)** 是可选的，提供时必须至少为 1。提供时，它必须与智能体的当前版本匹配。如果不匹配，请求将返回 409，即使您发送的字段已与存储的值一致也是如此。请重新读取智能体并重试。省略时，更新将无条件应用。如果两个并发更新设置了相同的字段或 `metadata` (csharp, go: `Metadata`) 键，则保留较晚的值，且不会向任何一方调用者返回错误。当同时有过多写入到达该智能体时，请求可能会因 429 错误而失败。对于交互式调用者，建议默认提供 `version` (csharp, go: `Version`)。省略它适用于由循环拥有智能体的声明式 apply 循环，例如同步已签入智能体定义的 CI 作业。
 
 * **省略的字段会被保留。** 您只需包含想要更改的字段。
 
-* **标量字段**（`model` (csharp, go: `Model`)、`system` (csharp, go: `System`; ruby: `system_`)、`name` (csharp, go: `Name`)、`description` (csharp, go: `Description`)）会被替换为新值。`system` (csharp, go: `System`; ruby: `system_`) 和 `description` (csharp, go: `Description`) 可以通过传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`) 来清除。`model` (csharp, go: `Model`) 和 `name` (csharp, go: `Name`) 是必填项，无法清除。在您提供的 `model` (csharp, go: `Model`) 对象中，`effort` (csharp, go: `Effort`) 是唯一的例外：如果模型 `id` (csharp, go: `ID`) 未变，省略 `effort` (csharp, go: `Effort`) 会保持存储的 effort 级别不变。如果您更改了模型 `id` (csharp, go: `ID`)，省略的 `effort` (csharp, go: `Effort`) 会重置为新模型的默认值。其他 `model` (csharp, go: `Model`) 字段会随对象一起被替换：提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除智能体的推理地理位置固定值。
+* **`model` (csharp, go: `Model`)、`system` (csharp, go: `System`; ruby: `system_`)、`name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)** 会被替换为新值。若要清除 `system` (csharp, go: `System`; ruby: `system_`) 或 `description` (csharp, go: `Description`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`)。每个智能体都需要 `model` (csharp, go: `Model`) 和 `name` (csharp, go: `Name`)，因此这两者无法清除。当您提供 `model` (csharp, go: `Model`) 时，它会整体替换存储的对象，因此您省略的 `model` (csharp, go: `Model`) 字段不会被保留。例如，提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除智能体的推理地理位置固定值。此规则的唯一例外是 `effort` (csharp, go: `Effort`)。如果模型 `id` (csharp, go: `ID`) 未变，省略 `effort` (csharp, go: `Effort`) 会保持存储的 effort 级别不变。如果您更改了模型 `id` (csharp, go: `ID`)，省略的 `effort` (csharp, go: `Effort`) 会重置为新模型的默认值。
 
 * **数组字段**（`tools` (csharp, go: `Tools`)、`mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`)、`skills` (csharp, go: `Skills`)）会被新数组完全替换。若要完全清除某个数组字段，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['mcp_servers' => null]]`) 或空数组。
 
-* **`multiagent` (csharp, go: `Multiagent`)** 在更新保持 `multiagent_20261001` 类型时，会逐层合并到存储的块中。您省略的设置会保留其存储值，而您发送的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表会替换存储的列表。任何其他发送 `multiagent` (csharp, go: `Multiagent`) 的更新都会整体替换存储的块，其省略的设置将采用默认值。传递 `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`) 可清除整个块。在块内部，`null` 会将设置重置为其默认值，因此将 `workflows` (csharp, go: `Workflows`) 设置为 `null` 会开启动态工作流。请参阅[开启动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)。
+* **`multiagent` (csharp, go: `Multiagent`)** 更新会根据类型进行合并或替换：
+
+  * 当存储的块和更新都使用 `multiagent_20261001` 类型时，更新会合并到存储的块中。您省略的设置会保留其存储值，无论是在块的顶层还是在 `subagents` (csharp, go: `Subagents`) 或 `workflows` (csharp, go: `Workflows`) 内部。您发送的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表会替换存储的列表。您以新的 `type` 发送的设置（例如 `{"type": "disabled"}`）会替换存储的设置。其省略的字段将采用默认值。
+  * 如果存储的块或更新使用 [`coordinator` 类型](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#move-from-the-coordinator-type)，则更新会整体替换存储的块。其省略的设置将采用默认值。
+
+  若要清除整个块，请传递 `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`)。若要将某个设置重置为其默认值，请在块内将其设置为 `null`。例如，将 `workflows` (csharp, go: `Workflows`) 设置为 `null` 会开启动态工作流，因为这是它的默认值。请参阅[开启动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)。
 
 * **元数据**在键级别进行合并。您提供的键会被添加或更新。您省略的键会被保留。若要删除特定键，请将其值设置为 `null`。
 
 * **无操作检测。** 如果更新相对于当前版本没有产生任何变化，则不会创建新版本，并返回现有版本。
 
-* **其他智能体的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表不会被更新。** 在 `subagents` (csharp, go: `Subagents`) 或 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出此智能体的其他智能体，会保留在它们创建时或上次更新发送该列表时所固定的版本，即使引用中省略了 `version` (csharp, go: `Version`) 也是如此。若要委派给新版本，请[更新列出它的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#list-the-subagents)，使列表引用新版本。
+* **其他智能体的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表不会被更新。** 更新此智能体不会更改在 `subagents` (csharp, go: `Subagents`) 或 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出它的任何智能体。列出它的智能体会继续引用此智能体的同一版本。该版本在列出它的智能体创建时设置，并在每次对列出它的智能体的更新包含该列表时再次设置。省略 `version` (csharp, go: `Version`) 的引用会被设置为当时的最新版本，且不会跟随后续版本。若要委派给新版本，请[更新列出它的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#list-the-subagents)，使列表引用新版本。
 
 以下更新会清除描述，从 `metadata` (csharp, go: `Metadata`) 中删除 `team` 键，并将 `workflows` (csharp, go: `Workflows`) 设置为 `null`，从而开启动态工作流：
 
@@ -614,7 +625,7 @@ featureMetadata:
       ```
     </File>
 
-    该文件不再包含 `description` 或 `team` 键，因此 `ant apply` 会为它们发送 `null`。删除 `multiagent` 内的某个设置会保留其存储值，因此该文件将 `workflows` 设置为 `null`。
+    存储的智能体具有 `description` 以及 `metadata` 中的 `team` 键，但该文件没有，因此 `ant apply` 会为它们发送 `null`。`multiagent` 则不同：对于其中缺失的设置，`ant apply` 不会发送任何内容，因此 API 会保留存储的值。若要重置 `workflows`，该文件将其设置为 `null`。
   </CodeGroupItem>
 
   ```python Python
@@ -857,7 +868,7 @@ featureMetadata:
   </Card>
 
   <Card title="启动会话" icon="play" href="https://platform.claude.com/docs/zh-CN/managed-agents/sessions">
-    创建会话以运行您的智能体并开始执行任务。
+    创建会话，开始使用您的智能体执行任务。
   </Card>
 
   <Card title="参考" icon="book" href="https://platform.claude.com/docs/zh-CN/managed-agents/reference">
@@ -877,7 +888,7 @@ featureMetadata:
 
 | 状态 | 云平台 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

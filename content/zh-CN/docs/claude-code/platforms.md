@@ -14,7 +14,7 @@ Claude Code 在任何地方运行相同的底层引擎，但每个界面都针�
 
 | 平台 | 最适合 | 您获得的功能 |
 | :- | :- | :- |
-| [CLI](https://code.claude.com/docs/zh-CN/quickstart.md) | 终端工作流、脚本编写、远程服务器 | 完整功能集、[Agent SDK](https://code.claude.com/docs/zh-CN/headless.md)、[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)在 macOS 上（Pro、Max 和 Ultra）、第三方提供商 |
+| [CLI](https://code.claude.com/docs/zh-CN/quickstart.md) | 终端工作流、脚本编写、远程服务器 | 完整功能集、[Agent SDK](https://code.claude.com/docs/zh-CN/headless.md)、在 macOS 上使用[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)（需[受支持的订阅计划](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)）、第三方提供商 |
 | [Desktop](https://code.claude.com/docs/zh-CN/desktop.md) | 视觉审查、并行会话、托管设置 | Diff 查看器、应用预览、Pro、Max 和 Ultra 上的[计算机使用](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer) |
 | [VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) | 在 VS Code 内工作而无需切换到终端 | 内联 diff、集成终端、文件上下文 |
 | [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) | 在 IntelliJ、PyCharm、WebStorm 或其他 JetBrains IDE 内工作 | Diff 查看器、选择共享、终端会话 |
@@ -41,11 +41,10 @@ CLI 是终端原生工作的最完整界面：脚本编写和 Agent SDK 仅限 C
 
 ## 远离终端时工作
 
-Claude Code 提供了多种方式在您不在终端时进行工作。它们在触发工作的方式、Claude 运行的位置以及所需的设置量方面有所不同。[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 不向新用户开放。
+Claude Code 提供了多种方式在您不在终端时进行工作。它们在触发工作的方式、Claude 运行的位置以及所需的设置量方面有所不同。[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 正在逐步停用，不向新用户开放。
 
 | | 触发方式 | Claude 运行位置 | 设置 | 最适合 |
 | :- | :- | :- | :- | :- |
-| [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) | 从 Claude 移动应用发送任务消息 | 您的机器（Desktop） | [将移动应用与 Desktop 配对](https://support.claude.com/en/articles/13947068) | 在您离开时委派工作，最少设置 |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用驱动正在运行的会话 | 您的机器（CLI、Desktop 或 VS Code） | 运行 [`claude remote-control` 或 `/remote-control`](https://code.claude.com/docs/zh-CN/remote-control#start-a-remote-control-session) | 从另一台设备控制进行中的工作 |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | 从聊天应用（如 Telegram 或 Discord）或您自己的服务器推送事件 | 您的机器（CLI） | [安装频道插件](https://code.claude.com/docs/zh-CN/channels.md#quickstart) 或 [构建您自己的](https://code.claude.com/docs/zh-CN/channels-reference.md) | 对外部事件（如 CI 失败或聊天消息）做出反应 |
 | [Self-hosted environments](https://code.claude.com/docs/zh-CN/self-hosted-environments) | 启动 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)并选择您组织的环境 | 您组织的基础设施 | [部署运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)，在 Team 和 Enterprise 计划上 | 必须在您的网络内运行的云会话 |
@@ -76,7 +75,6 @@ Claude Code 提供了多种方式在您不在终端时进行工作。它们在�
 
 ### 远程访问
 
-* [Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)：从您的手机发送任务，它可以生成 Desktop 会话
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)：从您的手机或浏览器驱动运行中的会话
 * [Channels](https://code.claude.com/docs/zh-CN/channels.md)：将来自聊天应用或您自己的服务器的事件推送到会话中
 * [调度选项](https://code.claude.com/docs/zh-CN/scheduled-tasks.md#compare-scheduling-options)：按定期计划运行提示词

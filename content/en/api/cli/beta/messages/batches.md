@@ -3002,7 +3002,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                           The model that will complete your prompt.
 
@@ -3089,18 +3089,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                             Powerful intelligence for long-running agents and coding
-
-                          - `"claude-sonnet-4-5"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
-                          - `"claude-sonnet-4-5-20250929"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
 
                         - `name: "advisor"`
 
@@ -3389,7 +3377,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               Identifies one hop of a fallback transition.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -3471,7 +3459,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `"max"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
       The model that will complete your prompt.
 
@@ -3722,7 +3710,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       - `union_member_0: array of BetaFallbackParam`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
           The model that will complete your prompt.
 
@@ -3930,7 +3918,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
       The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference.
 
-      Some models require the `fast-mode-2026-02-01` beta header for any `speed` value. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli) for which models.
+      Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=cli) for which models.
 
       - `"standard"`
 
@@ -4315,6 +4303,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -4637,6 +4627,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -4954,6 +4946,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -5283,6 +5277,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -5591,6 +5587,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"efs-2026-10-01"`
 
+  - `"google-managed-data-controls-2026-09-01"`
+
   - `"user-profiles-billing-2026-10-01"`
 
   - `"message-batches-2024-09-24"`
@@ -5800,6 +5798,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
 
   - `"user-profiles-billing-2026-10-01"`
 
@@ -8498,7 +8498,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                           The model that will complete your prompt.
 
@@ -8585,18 +8585,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                             Powerful intelligence for long-running agents and coding
-
-                          - `"claude-sonnet-4-5"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
-                          - `"claude-sonnet-4-5-20250929"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
 
                         - `name: "advisor"`
 
@@ -8818,7 +8806,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -8999,7 +8987,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               - `type: "unavailable"`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
           The model that will complete your prompt.
 
@@ -9301,7 +9289,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -9379,7 +9367,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -9428,7 +9416,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -12607,7 +12595,7 @@ ant beta:messages:batches results \
 
                         - `type: "advisor_20260301"`
 
-                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+                        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                           The model that will complete your prompt.
 
@@ -12694,18 +12682,6 @@ ant beta:messages:batches results \
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                             Powerful intelligence for long-running agents and coding
-
-                          - `"claude-sonnet-4-5"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
-
-                          - `"claude-sonnet-4-5-20250929"`
-
-                            **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            High-performance model for agents and coding
 
                         - `name: "advisor"`
 
@@ -12927,7 +12903,7 @@ ant beta:messages:batches results \
 
               The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -13108,7 +13084,7 @@ ant beta:messages:batches results \
 
               - `type: "unavailable"`
 
-        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+        - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
           The model that will complete your prompt.
 
@@ -13410,7 +13386,7 @@ ant beta:messages:batches results \
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -13488,7 +13464,7 @@ ant beta:messages:batches results \
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -13537,7 +13513,7 @@ ant beta:messages:batches results \
 
                 minimum: 0
 
-              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+              - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                 The model that will complete your prompt.
 
@@ -16483,7 +16459,7 @@ ant beta:messages:batches results \
 
                       - `type: "advisor_20260301"`
 
-                      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+                      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                         The model that will complete your prompt.
 
@@ -16570,18 +16546,6 @@ ant beta:messages:batches results \
                           **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                           Powerful intelligence for long-running agents and coding
-
-                        - `"claude-sonnet-4-5"`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
-
-                        - `"claude-sonnet-4-5-20250929"`
-
-                          **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                          High-performance model for agents and coding
 
                       - `name: "advisor"`
 
@@ -16803,7 +16767,7 @@ ant beta:messages:batches results \
 
             The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
               The model that will complete your prompt.
 
@@ -16984,7 +16948,7 @@ ant beta:messages:batches results \
 
             - `type: "unavailable"`
 
-      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+      - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
         The model that will complete your prompt.
 
@@ -17286,7 +17250,7 @@ ant beta:messages:batches results \
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
               The model that will complete your prompt.
 
@@ -17364,7 +17328,7 @@ ant beta:messages:batches results \
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
               The model that will complete your prompt.
 
@@ -17413,7 +17377,7 @@ ant beta:messages:batches results \
 
               minimum: 0
 
-            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+            - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
               The model that will complete your prompt.
 
@@ -20321,7 +20285,7 @@ ant beta:messages:batches results \
 
                     - `type: "advisor_20260301"`
 
-                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+                    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
                       The model that will complete your prompt.
 
@@ -20408,18 +20372,6 @@ ant beta:messages:batches results \
                         **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
 
                         Powerful intelligence for long-running agents and coding
-
-                      - `"claude-sonnet-4-5"`
-
-                        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                        High-performance model for agents and coding
-
-                      - `"claude-sonnet-4-5-20250929"`
-
-                        **Deprecated**: Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                        High-performance model for agents and coding
 
                     - `name: "advisor"`
 
@@ -20641,7 +20593,7 @@ ant beta:messages:batches results \
 
           The model whose output ends at this point — the model that declined at this hop. When the declining hop is the requested model, its `model` echoes the top-level `model` string the caller sent (alias or canonical); when the declining hop is a fallback model, its `model` is that model's canonical id.
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
             The model that will complete your prompt.
 
@@ -20822,7 +20774,7 @@ ant beta:messages:batches results \
 
           - `type: "unavailable"`
 
-    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+    - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
       The model that will complete your prompt.
 
@@ -21124,7 +21076,7 @@ ant beta:messages:batches results \
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
             The model that will complete your prompt.
 
@@ -21202,7 +21154,7 @@ ant beta:messages:batches results \
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
             The model that will complete your prompt.
 
@@ -21251,7 +21203,7 @@ ant beta:messages:batches results \
 
             minimum: 0
 
-          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 19 more or string`
+          - `model: "claude-fable-5-2" or "claude-mythos-5-2" or "claude-haiku-5-5" or 17 more or string`
 
             The model that will complete your prompt.
 

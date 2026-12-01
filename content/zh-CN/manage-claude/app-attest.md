@@ -12,11 +12,11 @@ App Attest 用于对直接从设备调用 Claude API 的 iOS 和 macOS 应用进
 
 您应用的每个安装实例都会使用 Apple 的 [App Attest](https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity) 服务来证明它是您所注册应用的真实、未经修改的构建版本。随后，Anthropic 会向该设备颁发一个短期有效的 “access token”（访问令牌），并将使用量计入您的工作区。应用中不附带任何 API 密钥，您也无需运营任何代理。
 
-App Attest 身份验证仅在您的应用直接调用 Claude API 时可用。通过 Amazon Bedrock、Google Cloud 或 Microsoft Foundry 无法使用该功能。
+App Attest 身份验证仅在您的应用将其请求发送到 `api.anthropic.com` 上的 Claude API 时可用。
 
 当您的应用首次在某台设备上使用 Claude 时，应用会向 Anthropic 请求一个 challenge（质询），使用 Apple 的 `DCAppAttestService` 对设备进行证明，然后用经过验证的证明换取一个 access token（访问令牌）。Claude for Foundation Models 包会自动运行此流程，并在令牌过期时请求新令牌；您无需编写任何证明代码。
 
-令牌的作用范围限定于您的工作区，1 小时后过期，并且仅授权 [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 调用。令牌不携带任何最终用户身份：App Attest 识别的是您的应用，而不是使用它的人，因此请在您的应用中处理任何针对单个用户的逻辑。
+令牌的作用范围限定于您的工作区，1 小时后过期，并且只能[发送消息](https://platform.claude.com/docs/zh-CN/api/messages/create)和[计算令牌数](https://platform.claude.com/docs/zh-CN/api/messages/count_tokens)。令牌不携带任何最终用户身份：App Attest 识别的是您的应用，而不是使用它的人，因此请在您的应用中处理任何针对单个用户的逻辑。
 
 ## 设置 App Attest
 
@@ -51,6 +51,6 @@ App Attest 身份验证仅在您的应用直接调用 Claude API 时可用。通
   </Card>
 
   <Card title="身份验证" icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
-    比较 API 密钥、Workload Identity Federation（工作负载身份联合）和 App Attest
+    比较 CLI 登录、Workload Identity Federation（工作负载身份联合）、App Attest 和 API 密钥
   </Card>
 </CardGroup>

@@ -55,7 +55,7 @@ Claude Code CLI 和所有本地运行的功能在每个提供商上的工作方�
 * [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)：Team 和 Enterprise 套餐
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)
 * [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md)
-* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)：Pro、Max 和 Ultra 套餐
+* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)
 * [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)：Pro、Max、Ultra、Team 和 Enterprise 套餐
 * [Voice dictation](https://code.claude.com/docs/zh-CN/voice-dictation.md)
 
@@ -94,7 +94,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
     <tr>
       <td>[Fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md)</td>
       <td>✓（[所有者启用](https://code.claude.com/docs/zh-CN/fast-mode.md#enable-fast-mode-for-your-organization) Team 和 Enterprise）</td>
-      <td>✓（Opus 5 和 4.8 需要预配置）</td>
+      <td>✓（Opus 5 需要预配置）</td>
       <td>✗</td>
       <td>✗</td>
       <td>✗</td>
@@ -327,7 +327,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)。
 >
-> [按提供商变化的 CLI 功能](#cli-capabilities-that-vary-by-provider)中的所有内容都可用，除了使用 Claude Opus 5 或 Claude Opus 4.8 的 [fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md) 需要[预配置访问](https://code.claude.com/docs/zh-CN/fast-mode.md#enable-fast-mode-for-your-organization)。在 claude.ai Team 或 Enterprise 组织中配置的 [Server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 不会作用于使用 Console API 密钥进行身份验证的会话。有关如何覆盖这些会话，请参阅[平台可用性](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)。
+> [按提供商变化的 CLI 功能](#cli-capabilities-that-vary-by-provider)中的所有内容都可用，除了使用 Claude Opus 5 的 [fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md) 需要[预配置访问](https://code.claude.com/docs/zh-CN/fast-mode.md#enable-fast-mode-for-your-organization)。在 claude.ai Team 或 Enterprise 组织中配置的 [Server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 不会作用于使用 Console API 密钥进行身份验证的会话。有关如何覆盖这些会话，请参阅[平台可用性](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)。
 >
 > **部分支持：**
 >
@@ -346,8 +346,8 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md) | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Dispatch ([Desktop](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)) | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | ✗ | ✗ |
+| Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | 由所有者启用，正在逐步推出 | 由所有者启用，正在逐步推出 |
+| Dispatch ([Desktop](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)) | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

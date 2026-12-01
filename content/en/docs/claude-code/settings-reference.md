@@ -36,6 +36,8 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`attribution.commit`](#attribution-commit) | Change or hide the trailer Claude Code adds to commits | Git and attribution | Any file |
 | [`attribution.pr`](#attribution-pr) | Change or hide the attribution line in pull request descriptions | Git and attribution | Any file |
 | [`attribution.sessionUrl`](#attribution-sessionurl) | Omit the claude.ai session link from [cloud](https://code.claude.com/docs/en/claude-code-on-the-web.md) and [Remote Control](https://code.claude.com/docs/en/remote-control.md) commits | Git and attribution | Any file |
+| [`attributionProject`](#attributionproject) | Name the claude.ai Project your usage is reported under | Privacy and telemetry | Any file |
+| [`attributionProjectPolicy`](#attributionprojectpolicy) | Set your organization's default Project for usage reports | Privacy and telemetry | Managed |
 | [`autoCompactEnabled`](#autocompactenabled) | Turn [automatic compaction](https://code.claude.com/docs/en/context-window.md) off or on | Memory and context | Any file |
 | [`autoCompactWindow`](#autocompactwindow) | Set how full the context gets before Claude Code [compacts](https://code.claude.com/docs/en/context-window.md) | Memory and context | Any file |
 | [`autoConnectIde`](#autoconnectide) | Connect to a running [VS Code](https://code.claude.com/docs/en/vs-code.md) or [JetBrains](https://code.claude.com/docs/en/jetbrains.md#from-external-terminals) IDE automatically from an external terminal | Global config settings | Global config |
@@ -87,7 +89,7 @@ Every key below links to its entry. Scope lists the [files](https://code.claude.
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | Reject specific servers from a project's [`.mcp.json`](https://code.claude.com/docs/en/mcp#project-scope) | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | Block Claude's tools in the [desktop](https://code.claude.com/docs/en/desktop.md) iOS Simulator pane | Tools | Managed |
 | [`disableRemoteControl`](#disableremotecontrol) | Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md) everywhere it can start | Remote, desktop, and notifications | Any file |
-| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in the Browser pane's HTML previews in the [desktop](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's SSH and WSL sessions | Remote, desktop, and notifications | Managed |
+| [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | Turn off scripts in HTML files that people open in the [desktop](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) app's SSH and WSL sessions | Remote, desktop, and notifications | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | Reject the CLI flags that sideload [plugins](https://code.claude.com/docs/en/plugins/overview.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [MCP servers](https://code.claude.com/docs/en/mcp.md) | Enterprise and managed settings | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | Stop [skills](https://code.claude.com/docs/en/skills.md) and custom commands from running inline shell | Plugins and skills | Any file |
 | [`disableWorkflows`](#disableworkflows) | Turn [dynamic workflows](https://code.claude.com/docs/en/workflows.md) off for everyone; use `enableWorkflows` for yourself | Hooks and automation | Any file |
@@ -451,7 +453,7 @@ Unlike most array settings, this key doesn't merge across settings files: the hi
 
 Turn [fast mode](https://code.claude.com/docs/en/fast-mode.md) on for sessions where it's available, for interactive work such as rapid iteration or live debugging where you want speed at a higher cost per token. You don't usually edit this key yourself. Running `/fast` writes `fastMode: true` to `~/.claude/settings.json`, and running it again to turn fast mode off removes the key.
 
-On the Anthropic API, only Fable 5.2, Opus 5.5, Opus 5, and Opus 4.8 support fast mode. Running `/fast` from another model switches you to Opus, and switching to an unsupported model turns fast mode off. See [Switch models while fast mode is on](https://code.claude.com/docs/en/fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
+On the Anthropic API, Fable 5.2, Opus 5.5, and Opus 5 support fast mode. Running `/fast` from an unsupported model other than Opus 4.8 switches you to Opus. See [Switch models while fast mode is on](https://code.claude.com/docs/en/fast-mode.md#switch-models-while-fast-mode-is-on). On Google Cloud's Agent Platform, [`/fast` switches you to Fable 5.2](https://code.claude.com/docs/en/fast-mode#use-fast-mode-on-agent-platform) instead and doesn't write this key, and Claude Code ignores a saved `true`.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
@@ -1191,7 +1193,7 @@ In `~/.claude/settings.json`, this example starts sessions in auto mode and deni
 }
 ```
 
-The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), local sessions in the [Desktop app](https://code.claude.com/docs/en/desktop.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [agent teams](https://code.claude.com/docs/en/agent-teams.md). To deny what would prompt in a single [non-interactive](https://code.claude.com/docs/en/headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
+The key applies in `-p` runs, interactive terminal sessions, the [VS Code extension](https://code.claude.com/docs/en/vs-code.md), local sessions and [SSH sessions](https://code.claude.com/docs/en/desktop.md#why-a-task-waits-in-auto-mode-or-bypass-permissions) in the [Desktop app](https://code.claude.com/docs/en/desktop.md), [subagents](https://code.claude.com/docs/en/sub-agents.md), and [agent teams](https://code.claude.com/docs/en/agent-teams.md). To deny what would prompt in a single [non-interactive](https://code.claude.com/docs/en/headless.md) run instead, pass [`--permission-prompts none`](https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs) with `-p`.
 
 #### What else `denyInsteadOfPrompting` stops
 
@@ -2320,11 +2322,11 @@ Control what Claude Code loads into context, how it compacts, and where it keeps
 
 ### `autoCompactEnabled`
 
-Have Claude Code [compact the conversation automatically](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) when context approaches the limit. Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings.
+Have Claude Code [compact the conversation automatically](https://code.claude.com/docs/en/context-window.md#when-your-context-fills-up) when context approaches the [auto-compact window](#autocompactwindow). Appears in `/config` as **Auto-compact**, and toggling it there writes this key to your user settings.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: Boolean
-  * `true`: Claude Code compacts the conversation automatically when context approaches the limit
+  * `true`: Claude Code compacts the conversation automatically when context approaches the auto-compact window
   * `false`: Claude Code doesn't compact automatically
 * **Default**: `true`
 * **Per-session overrides**: [`DISABLE_AUTO_COMPACT`](https://code.claude.com/docs/en/env-vars) turns auto-compact off for one session; whichever of the two turns it off, the other can't turn it back on
@@ -2343,7 +2345,7 @@ Set how full the context window gets before Claude Code [compacts automatically]
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: number of tokens, at least `100000`. Claude Code caps the value at your model's context window; the [models overview](https://platform.claude.com/docs/en/about-claude/models/overview) lists each model's window
-* **Default**: unset, so Claude Code picks a window tuned for your model
+* **Default**: unset, so Claude Code picks a [window tuned for your model](https://code.claude.com/docs/en/model-config.md#default-auto-compact-thresholds)
 * **Per-session overrides**: [`--autocompact`](https://code.claude.com/docs/en/cli-reference#cli-flags) takes precedence over this key for one session, and [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/en/env-vars) takes precedence over both unless Claude Code [ignores the variable's value](https://code.claude.com/docs/en/model-config.md#claude_code_auto_compact_window-values)
 
 ```json settings.json theme={null}
@@ -2505,6 +2507,7 @@ This example turns off automatic compaction and routes API requests through a pr
 * [`CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code exports itself, are ignored from every file. Ignoring the socket variable requires Claude Code v2.1.224 or later, and ignoring the token requires v2.1.228 or later.
 * [`CLAUDE_CODE_PROJECT_DIR_NAME`](https://code.claude.com/docs/en/sessions#name-the-project-directory-yourself), which Claude Code reads from the launch environment only, is ignored from every file; requires v2.1.234 or later.
 * [`CLAUDE_CODE_RESTRICTED`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file.
+* [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file; requires Claude Code v2.1.305 or later. To name a Project in a settings file, use [`attributionProject`](#attributionproject).
 * [`CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file. The variable requires Claude Code v2.1.283 or later.
 * [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`, `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`, and `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, are ignored from every file.
 * [`CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS`](https://code.claude.com/docs/en/env-vars#variables), which Claude Code reads from the launch environment only, is ignored from every file.
@@ -3047,7 +3050,7 @@ Show or hide the turn duration message after each response, such as "Cooked for 
 
 ### `spellcheck`
 
-Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](https://code.claude.com/docs/en/interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.
+Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](https://code.claude.com/docs/en/interactive-mode.md#check-spelling-as-you-type) covers installing aspell, hunspell, or ispell and what the checker covers.
 
 * **Scope**: [`User or managed`](#scopes). The block from the highest tier that sets it applies as a whole.
 * **Type**: object with `enabled` (Boolean), `checker` (`"aspell"`, `"hunspell"`, `"ispell"`, or `"auto"`), `language` (string, passed to the checker as its dictionary name), and `color` (string, a terminal color name, `#rrggbb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>`)
@@ -4249,11 +4252,13 @@ Lock the `mcp` surface. Claude Code stops loading MCP servers from `~/.claude.js
 
 ### `enabledPlugins`
 
-Turn individual [plugins](https://code.claude.com/docs/en/plugins/overview.md) on or off, keyed by `plugin-name@marketplace-name`. A plugin with no entry at any scope falls back to its [`defaultEnabled`](https://code.claude.com/docs/en/plugins/manifest-reference#fields) value. When you enable or disable a plugin with `/plugin` or `claude plugin enable`, Claude Code writes this key for you.
+Turn individual [plugins](https://code.claude.com/docs/en/plugins/overview.md) on or off, keyed by `plugin-name@marketplace-name`.
+
+A marketplace plugin with no entry at any scope stays off, and when you install one, Claude Code writes its entry from [`defaultEnabled`](https://code.claude.com/docs/en/plugins/manifest-reference#defaultenabled). For a plugin loaded another way, such as with `--plugin-dir`, see [how each plugin origin turns on or off](https://code.claude.com/docs/en/plugins/loading.md#find-where-a-plugin-came-from). When you enable or disable a plugin with `/plugin` or `claude plugin enable`, Claude Code writes this key for you.
 
 * **Scope**: [`Any file`](#scopes)
 * **Type**: object mapping `plugin-name@marketplace-name` to a Boolean
-* **Default**: unset, so each plugin follows its `defaultEnabled` value
+* **Default**: unset
 
 This example enables two plugins from the `team-tools` marketplace and disables one from `personal`:
 
@@ -5016,13 +5021,13 @@ Turn off [Remote Control](https://code.claude.com/docs/en/remote-control.md): Cl
 
 ### `disableRemotePreviewScripts`
 
-Keep scripts from running when people [preview an HTML file](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) in the desktop app's Browser pane from an SSH or WSL session. External browsing in that pane is unaffected.
+Keep scripts from running when people [open an HTML file](https://code.claude.com/docs/en/desktop.md#preview-html-files-in-ssh-and-wsl-sessions) in an SSH or WSL session, in the desktop app's Browser pane or [**Files** pane](https://code.claude.com/docs/en/desktop.md#open-and-edit-files). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected.
 
-The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later. Earlier versions ignore the key: to stop the scripts there, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too.
+The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane's HTML previews on versions before v5.1231.0, also set [`disableBrowserExternalNavigation`](#disablebrowserexternalnavigation), which turns off external browsing too.
 
 * **Scope**: [`Managed`](#scopes). The desktop app doesn't read the key from the remote machine or the WSL distribution.
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
-  * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don't run scripts
+  * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don't run scripts. The file pane opens those sessions' HTML files as code.
   * `false`: the key doesn't turn scripts off
 * **Default**: unset, so the key has no effect
 
@@ -5336,7 +5341,7 @@ If you set it to `"claudeai"` in any settings file, Claude Code also stops offer
 * **Scope**: [`Any file`](#scopes). Claude Code honors `"gateway"` from the same sources as [`forceLoginGatewayUrl`](#forcelogingatewayurl) and treats it as unset everywhere else.
 * **Type**: string, one of:
   * `"claudeai"`: claude.ai sign-in
-  * `"console"`: Claude Console sign-in
+  * `"console"`: Claude Console sign-in. For Claude Desktop's own sign-in, see [Restrict sign-in to Claude Console](https://code.claude.com/docs/en/desktop.md#restrict-sign-in-to-claude-console).
   * `"gateway"`: Claude Code sends people to a cloud gateway instead of a first-party login
 * **Default**: unset, so people pick a login method
 
@@ -5543,6 +5548,8 @@ Any other value leaves Claude's tools on, and a non-empty string that isn't one 
 
 Turn off external browsing in the desktop app's [Browser pane](https://code.claude.com/docs/en/desktop.md#browse-external-sites) for people and Claude alike. Localhost dev server previews keep working. The Browser pane's HTML previews in SSH and WSL sessions still open, but they [don't run scripts](https://code.claude.com/docs/en/desktop.md#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). The desktop app reads this key; the terminal CLI ignores it.
 
+With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](https://code.claude.com/docs/en/desktop.md#open-and-edit-files) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
+
 * **Scope**: [`Managed`](#scopes)
 * **Type**: Boolean; only the JSON Boolean `true` takes effect
   * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews keep working
@@ -5580,6 +5587,82 @@ The desktop app ignores any other value, and a value that isn't a Boolean, such 
 ## Privacy and telemetry
 
 Control how long Claude Code keeps session data and what it sends. The switches that turn off usage metrics and error reports are environment variables, not settings keys: set `DISABLE_TELEMETRY`, `DISABLE_ERROR_REPORTING`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` in the [`env`](#env) key or in the shell. [Telemetry services](https://code.claude.com/docs/en/data-usage.md#telemetry-services) says what each one stops. Two exceptions turn off from a settings file: [`feedbackDrafts`](#feedbackdrafts) below for Claude-drafted feedback, and [`feedbackSurveyRate`](#feedbacksurveyrate) below for the session survey.
+
+### `attributionProject`
+
+Set this key so that your organization's usage reports group your Claude Code usage under a claude.ai Project. Requires Claude Code v2.1.305 or later. Reporting usage by Project is available only for organizations with Project tags enabled; Project tags are the tags an organization sets on its claude.ai Projects.
+
+Claude Code sends this key's Project to Anthropic only in a session that meets all of these:
+
+* You signed in with your claude.ai account
+* Claude Code uses the Anthropic API provider itself, not an LLM gateway, a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway), or a custom `ANTHROPIC_BASE_URL`. It also isn't set to use Amazon Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform, or Microsoft Foundry
+* The session isn't a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md)
+* [`CLAUDE_CODE_ATTRIBUTION_HEADER`](https://code.claude.com/docs/en/env-vars#variables) isn't set to `0`
+
+For a Project whose address has a UUID after `/project/`, such as `https://claude.ai/project/<uuid>`, set the key to that UUID.
+
+For a project on the new version, use the ID that starts with `chan_` after `/project/`, stopping at any question mark. Requires Claude Code v2.1.318 or later.
+
+For a Project at `https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`, add this to `~/.claude/settings.json` to use it for your own sessions by default:
+
+```json ~/.claude/settings.json theme={null}
+{
+  "attributionProject": "4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13"
+}
+```
+
+The next time you start an interactive session, a line at startup names the Project and the file it came from:
+
+```text theme={null}
+This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for usage reports (~/.claude/settings.json)
+```
+
+Claude Code checks only the value's format, so if the line shows a UUID, compare it with the Project's address. No startup line appears in any `claude -p` or SDK run.
+
+* **Scope**: [`Any file`](#scopes)
+* **Type**: string, a Project UUID or a Project ID, or a billing group on a Claude apps gateway
+* **Default**: unset, so your usage is reported under your organization's default Project, if an administrator set one with [`attributionProjectPolicy`](#attributionprojectpolicy)
+
+To use the key from a repository's own settings files, [trust the repository's folder](https://code.claude.com/docs/en/permissions.md#project-allow-rules-and-workspace-trust), or a folder above it whose trust covers it. `claude -p` and SDK runs read this key from a repository's files only if that trust is already in place, directly or through a folder above it.
+
+#### Usage through a Claude apps gateway
+
+Usage reports can't show Claude apps gateway usage by Project. If your administrator set `admin.billing_group_tag`, set `attributionProject` to one of your IdP groups to log your spend under that billing group. Requires v2.1.327 or later on the gateway and your machine.
+
+The gateway gets the value even when `CLAUDE_CODE_ATTRIBUTION_HEADER` is `0`, and removes it before forwarding the request. In a gateway session, Claude Code skips the Project ID check.
+
+#### Which source sets the Project
+
+When more than one place names a Project, Claude Code sends the first of these with a valid value:
+
+1. The [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/en/env-vars#variables) environment variable
+2. The highest-precedence [settings file](https://code.claude.com/docs/en/settings.md#settings-precedence) that sets `attributionProject`. If that value isn't a valid Project ID, Claude Code skips the lower files and goes to the organization default.
+3. Your organization's default from `attributionProjectPolicy`
+
+#### Fix startup line problems in an interactive session
+
+To fix a startup warning or a missing startup line, find what you see:
+
+* **The line also says `ignored the invalid`**: the value it names isn't valid, so Claude Code used the next source in [the order of sources](#which-source-sets-the-project). Correct that value.
+* **The line starts with `No claude.ai Project for usage reports`**: the value it names isn't a Project UUID or Project ID. Copy the ID from the Project's address again, the part after `/project/` and before any question mark. If the line says to ask your administrator, ask them to correct the value in managed settings or the organization default.
+* **No line appears**: the session can't send a Project, or nothing names one. Check your Claude Code version and the [requirements for sending the Project](#attributionproject), then check that one of the [sources](#which-source-sets-the-project) holds a value that isn't empty.
+
+### `attributionProjectPolicy`
+
+Set your organization's default Project for usage reports. Claude Code sends the default under the same conditions as [`attributionProject`](#attributionproject), unless an [earlier source](#which-source-sets-the-project) has a valid value. Requires Claude Code v2.1.305 or later.
+
+* **Scope**: [`Managed`](#scopes). Claude Code ignores the key in user, project, and local settings and in `--settings`, with a warning. On Windows it also ignores the key, with a warning, in the user-writable HKCU registry.
+* **Type**: object with one field:
+  * `default`: string, the Project's UUID or ID
+* **Default**: none
+
+```json managed-settings.json theme={null}
+{
+  "attributionProjectPolicy": {
+    "default": "0189c4f2-7d3a-7b1e-9c5d-2f6a8b0e1d34"
+  }
+}
+```
 
 ### `cleanupPeriodDays`
 

@@ -44,6 +44,6 @@ The email domain that was used to create your Team or Enterprise plan organizati
 
 Owners can remove domains by opening up the same modal and clicking the trash can icon to the right of the domain:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2053873852/1cbccea3b7067e03205f2ff8546b/CleanShot+2026-02-11+at+11_16_07%402x.png?expires=1795963500&amp;signature=131f5ddcb88c470e07ae6e04af7966d823cfc38d3690ca0adc2f82504cdf5d2b&amp;req=diAiFcF5nolaW%2FMW1HO4zUrhF%2B6RbwsfkeFUnrkrQZi1mSTzb2Lplk9SXx3l%0AN2eVrU57vN1ULLGJeFw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2053873852/1cbccea3b7067e03205f2ff8546b/CleanShot+2026-02-11+at+11_16_07%402x.png?expires=1796170500&amp;signature=5b407871e5f902b82ef25f6ba0035e8953226e9ea652e958d0e43cb3f8e6456d&amp;req=diAiFcF5nolaW%2FMW1HO4zUrhF%2B2ZbggfkeFUnrkrQZjX1okDU3CdxkhwHzYu%0A0PXQu53EJHhKR0sG6fU%3D%0A)
 
 While the account creator must use a business email address, you can add public domains like @gmail.com, @yahoo.com, and @hotmail.com as allowed domains for other members of your organization.

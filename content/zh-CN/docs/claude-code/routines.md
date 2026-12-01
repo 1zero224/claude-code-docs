@@ -8,7 +8,9 @@
 
 > [!NOTE]
 >
-> 定时任务目前为研究预览版。其行为、限制和 API 接口可能会发生变化。
+> 本页介绍的 Claude Code 云端定时任务目前为研究预览版，包括在 Enterprise 套餐中。其行为、限制和 API 接口可能会发生变化。在已启用 [Chat 与 Cowork 统一](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization)的 Enterprise 套餐中，claude.ai 聊天和 Claude Cowork 中的云端定时任务已正式发布。
+>
+> 在 Team 和 Enterprise 套餐中，无论使用哪一类任务，都必须打开 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities) 中的同一个定时任务开关。Owner 无法通过该开关只允许正式发布的那一类而阻止预览的那一类。
 
 云端定时任务（原名 Routine）是一个已保存的 Claude Code 配置：包含一个提示词、一个或多个仓库以及一组[连接器](https://code.claude.com/docs/zh-CN/mcp.md)，一次打包后即可自动运行。定时任务在 Anthropic 管理的云基础设施上执行，或在路由到您组织的[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)时在该环境中执行，因此即使您的笔记本电脑已合上，它们也能继续工作。
 

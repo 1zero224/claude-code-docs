@@ -40,7 +40,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
 
 支持使用 [AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) 将您的 VPC 连接到 Claude Platform on AWS 端点（请参阅[通过 AWS PrivateLink 连接](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#connect-through-aws-privatelink)）。
 
-**何时选择 Bedrock：** 处于受监管行业、需要 FedRAMP High 或 HIPAA 就绪，或需要 AWS 作为唯一数据处理方的组织，应使用 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)。Bedrock 完全运行在 AWS 控制的基础设施上，由 AWS 作为运营方。
+**何时选择 Bedrock：** 处于受监管行业、需要 FedRAMP High，或需要 AWS 作为唯一数据处理方的组织，应使用 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)。Bedrock 完全运行在 AWS 控制的基础设施上，由 AWS 作为运营方。
 
 **您使用的是哪种产品？** Claude 通过几种不同的产品提供：
 
@@ -95,8 +95,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
     对 Claude Console 的访问通过 AWS IAM 进行联合：
 
     1. 代入具有 `aws-external-anthropic:AssumeConsole` 权限的 IAM 角色。请参阅[控制台访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)。
-    2. 在 **Claude Platform on AWS** 服务页面中，点击 **Open Claude Console**。AWS Console 会签发 JWT 并将您重定向到 `platform.claude.com`。
-    3. 首次登录时，系统会提示您输入电子邮件地址。请输入您的工作电子邮件。平台会即时配置您的 Claude Console 用户。
+    2. 在 **Claude Platform on AWS** 服务页面中，选择 **Admin** 或 **Developer**，然后点击 **Sign in**。AWS Console 会签发 JWT 并将您重定向到 `platform.claude.com`。首次登录时，平台会即时配置您的 Claude Console 用户。
 
     当您通过 AWS Console 登录时，Claude Console 的范围限定为您的 Claude Platform on AWS 组织。Claude Console 侧边栏左下角会显示**账户管理方 AWS** 标识。
   </Step>
@@ -313,8 +312,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-aws:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java-aws:3.16.0")
         ```
       </Tab>
 
@@ -323,12 +322,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         ```
       </Tab>
@@ -370,7 +369,6 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
 | Claude Sonnet 5 | `claude-sonnet-5` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
-| Claude Sonnet 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-sonnet-4-5` |
 | Claude Haiku 5.5 | `claude-haiku-5-5` |
 | Claude Haiku 4.5 | `claude-haiku-4-5` |
 
@@ -587,7 +585,7 @@ Claude Platform on AWS 直接使用 Claude API 端点，这意味着您可以获
 * **提示缓存：** 缓存工具、"system prompt"（系统提示）和消息历史记录，以降低 “latency”（延迟）和成本。所有 “prompt caching”（提示缓存）功能（5 分钟 TTL、1 小时 TTL 和自动缓存）均可用。
 * **Files API：** 跨请求上传和引用文件。
 * **客户管理的加密密钥（CMEK）：** [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek) 仅支持 [AWS KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms) 密钥。无法注册 Google Cloud KMS 和 Azure Key Vault 密钥。该密钥必须是与其所附加工作区位于同一 AWS 账户和区域中的单区域 KMS 密钥，并且其密钥策略必须向 `aws-external-anthropic.amazonaws.com` 服务主体授予访问权限；请参阅[在 Claude Platform on AWS 上设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws)。在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中注册和附加密钥；外部密钥端点也可使用，通过 [IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys)进行授权。没有单独的验证步骤：当您将密钥附加到工作区时会隐式验证该密钥（附加调用会执行一轮加密/解密），因此密钥策略问题会在附加时而不是注册时显现。
-* **Compliance API：** [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 可用。访问通过 AWS IAM [`ListComplianceActivities` 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)进行授权。
+* **Compliance API：** 拥有 Admin 角色和 `UpdateComplianceSettings` IAM 操作时，您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。开启后，您可以使用 AWS 凭证读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
 
 有关与 Amazon Bedrock 在功能可用性方面的差异，请参阅[对比表](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#claude-platform-on-aws-vs-amazon-bedrock)。
 
@@ -605,8 +603,7 @@ Claude Platform on AWS 上的会话和自托管 worker 与第一方 Claude Manag
 
 以下功能目前在 Claude Platform on AWS 上不可用：
 
-* **HIPAA 就绪：** Anthropic 的 HIPAA 就绪计划不可用。请参阅 [API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
-* **Admin API：** 工作区端点（`/v1/organizations/workspaces` 上的创建、获取、列出、更新和归档）、外部密钥端点（`/v1/organizations/external_keys` 上的注册、获取、列出、更新和删除，用于 [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)；密钥在附加到工作区时进行验证，而不是通过验证端点）、[遥测目标端点](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#telemetry-destinations)以及[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 端点均可用。其他 Admin API 端点（组织成员、工作区成员、邀请、API 密钥、旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)以及速率限制报告）不可用。AWS IAM 管理组织成员资格。
+* **Admin API 的部分功能：** 有关详细信息，请参阅 Admin API 页面上[云平台](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms)中有关 Claude Platform on AWS 的部分。要管理组织成员资格，请使用 AWS IAM 而不是 Admin API。
 * **工作区成员管理：** 不支持在单个工作区中添加或移除用户。工作区 ARN 上的 AWS IAM 策略控制访问权限。
 * **Claude Code 工作区和 Claude Code 分析 API：** 带有自动速率限制的 Claude Code 工作区不可用。Claude Code 用量显示在常规用量视图中，而不是专用界面中。
 * **OAuth 身份验证：** 不支持。请使用 SigV4 或 API 密钥身份验证。
@@ -627,10 +624,6 @@ Claude Platform on AWS 支持以下推理地理区域：
 </Note>
 
 使用 `inference_geo` 参数为每个请求设置推理地理区域：
-
-<Note>
-  `inference_geo` 参数在 Claude 4.6 及更高版本的模型上受支持。在 Claude Opus 4.5、Claude Sonnet 4.5（已弃用）或 Claude Haiku 4.5 上使用 `inference_geo` 的请求会返回 400 错误。有关模型可用性的详细信息，请参阅[数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency)。
-</Note>
 
 <CodeGroup>
   ```bash cURL
@@ -792,6 +785,8 @@ Claude Platform on AWS 支持以下推理地理区域：
 
 如果您省略 `inference_geo`，请求将使用工作区的 `default_inference_geo`（如果已配置），否则使用 `global`。
 
+`inference_geo` 参数在 Claude 4.6 及更高版本的模型上受支持。在更早的模型上使用 `inference_geo` 的请求会返回 400 错误。有关模型可用性的详细信息，请参阅[数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#model-availability)。
+
 工作区级别的推理地理区域控制（`allowed_inference_geos` 和 `default_inference_geo`）在 Claude Platform on AWS 上同样可用。请参阅[工作区级别限制](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。
 
 ## 工作区
@@ -830,10 +825,9 @@ Claude Platform on AWS 使用位于 [platform.claude.com](https://platform.claud
 
 1. 承担具有 `aws-external-anthropic:AssumeConsole` 权限的 IAM 角色。请参阅 [Console 访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)。
 2. 在 [AWS Console](https://console.aws.amazon.com/) 中导航到 Claude Platform on AWS 页面。
-3. 点击 **Open Claude Console**。AWS Console 会签发 JWT 并将您重定向到 `platform.claude.com`。
-4. 首次登录时，系统会提示您输入电子邮件地址。请输入您的工作电子邮件。平台会即时为您预配 Claude Console 用户。
+3. 选择 **Admin** 或 **Developer**，然后点击 **Sign in**。AWS Console 会签发 JWT 并将您重定向到 `platform.claude.com`。首次登录时，平台会即时为您预配 Claude Console 用户。
 
-Claude Console 提供两种角色：**管理员**和**开发者**。Admin 角色可访问 Claude Platform on AWS 可用的所有 Claude Console 页面和设置。Developer 角色可读取用量、成本、速率限制和工作区信息。请联系您的 Anthropic 客户代表，为主体分配 Admin 或 Developer 角色。
+Claude Console 提供两种角色：**管理员**和**开发者**。Admin 角色可访问 Claude Platform on AWS 可用的所有 Claude Console 页面和设置。Developer 角色可读取用量、成本和速率限制信息。在**工作区**、**智能体**和**凭据保管库**等页面上，任一角色可以查看和管理的内容取决于主体的 IAM 策略。要限制主体可以选择的角色，请仅在对 `aws-external-anthropic:Capability`（`admin` 或 `developer`）设有条件的 IAM 语句中允许 `AssumeConsole`。任何其他允许该操作的语句（例如允许 `aws-external-anthropic:*` 的语句）都会同时允许这两种角色。
 
 ### 可用页面
 
@@ -857,6 +851,7 @@ Claude Console 提供两种角色：**管理员**和**开发者**。Admin 角色
 | **凭据保管库** | 是 | 是 | 查看和管理用于会话身份验证的凭据保管库。 |
 | **记忆存储** | 是 | 是 | 查看和管理持久化代理记忆。 |
 | **Webhook** | 是 | 是 | 查看和管理 webhook 端点。 |
+| **合规** | 是（Admin 角色） | 否（**Compliance API** 开关除外） | 开启 Compliance API。有关该开关所需的 IAM 操作，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。 |
 | **API 密钥** | 否 | 不适用 | 在 AWS Console 中管理 API 密钥（**Claude Platform on AWS → API keys**）。请参阅 [API 密钥身份验证](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)。 |
 | **成员** | 否 | 不适用 | 不适用。访问权限由 AWS IAM 管理。 |
 | **支出限额** | 是 | 否 | 查看支出限额。拥有 Admin 角色时，您还可以为您的组织及其工作区设置每月限额；请参阅[支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)。开票由 AWS Marketplace 管理。在**费用**页面查看成本明细。 |

@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -393,7 +393,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   	session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   		Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  			OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  			OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   				ID:      agent.ID,
   				Version: anthropic.Int(agent.Version),
   			},
@@ -923,7 +923,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
   session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
   	Agent: anthropic.BetaSessionNewParamsAgentUnion{
-  		OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+  		OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
   			ID:      agent.ID,
   			Version: anthropic.Int(agent.Version),
   		},
@@ -1375,3 +1375,16 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 * **工具参数 JSON 转义**无需您采取任何行动：运行时会在您收到 `agent.custom_tool_use` 事件之前解析这些参数。您看到的是结构化数据，而不是原始字符串。
 
 这些指南中的行为描述（模型有哪些不同的表现）仍然适用。迁移步骤（如何更改您的请求代码）则不适用。
+
+### 当模型退役时
+
+Claude Managed Agents 不会将您的智能体迁移到较新的模型。请在[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)中列出的退役日期之前进行以下更改。
+
+| 使用该模型的对象 | 模型退役后 | 您需要做什么 |
+| ----- | ----- | ----- |
+| 将其用作模型或[顾问模型](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#give-the-session-an-advisor)的智能体 | 使用该智能体版本创建会话会返回 400 错误。 | 更新智能体，并[重新发送](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)您想要保留的模型设置。如果您在创建会话时固定了版本，请固定到新版本。 |
+| 被另一个智能体列出的智能体 | 使用列出它的智能体创建会话会返回 400 错误。 | 更新被列出的智能体。然后，更新列出它的智能体，使[其列表引用新版本](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#list-the-subagents)。 |
+| 将其用作智能体模型的现有会话 | 每个新轮次都会失败，并产生类型为 `model_request_failed_error` 的 `session.error` 事件。 | 使用更新后的智能体创建新会话。现有会话[无法更改其模型](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#updating-the-agent-configuration)。 |
+| 定时部署 | 下一次定时运行会失败，并且该部署会停止启动会话。 | 将[部署迁移](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#failure-behavior)到新的智能体版本。 |
+
+在智能体上或在[会话覆盖](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#override-agent-configuration-for-a-session)中设置已退役模型的请求同样会返回 400 错误。使用受支持模型的覆盖会在该会话中替换智能体的已退役模型。

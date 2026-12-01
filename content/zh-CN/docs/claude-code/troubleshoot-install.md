@@ -357,19 +357,25 @@ winget uninstall Anthropic.ClaudeCode
 
 如果您设置了 `XDG_DATA_HOME`、`XDG_STATE_HOME` 或 `XDG_CACHE_HOME`，安装将使用这些位置来代替 `~/.local/share`、`~/.local/state` 和 `~/.cache`。如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars)，全局配置文件将位于该目录下，而不是您的主目录下。
 
-检查目录是否可写：
+在 Bash 或 Zsh 中，创建缺失的目录并检查每个目录是否可写：
 
 ```bash theme={null}
-test -w ~/.local/bin && echo "writable" || echo "not writable"
-test -w ~/.claude && echo "writable" || echo "not writable"
+for dir in ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude; do
+  mkdir -p "$dir" && test -w "$dir" && echo "writable: $dir" || echo "not writable: $dir"
+done
 ```
 
-如果任一目录不可写，请创建安装目录并将您的用户设置为所有者：
+如果某个目录不可写，或者安装错误指出的路径位于其中某个目录内，请获取所有这些目录的所有权。
+
+第一条 `chown` 用于 `~/.local/bin` 及其父目录，第二条用于安装目录及其内容：
 
 ```bash theme={null}
-sudo mkdir -p ~/.local/bin
-sudo chown -R $(whoami) ~/.local
+sudo mkdir -p ~/.claude/downloads ~/.local/bin ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
+sudo chown -h $(whoami) ~/.claude ~/.local ~/.local/bin ~/.local/share ~/.local/state ~/.cache
+sudo chown -R $(whoami) ~/.claude/downloads ~/.local/share/claude ~/.local/state/claude ~/.cache/claude
 ```
+
+然后再次运行[安装命令](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code)。
 
 ### 验证二进制文件是否有效
 

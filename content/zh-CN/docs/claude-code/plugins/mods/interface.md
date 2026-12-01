@@ -6,7 +6,7 @@
 
 > 从 Claude Code mod 中绘制窗格、输入框上方的条带、按钮和文本字段，处理按键和输入，并在重绘和会话之间保持状态。
 
-mod 可以在 Claude Code 中绘制自己的界面，并更改 Claude Code 已经绘制的界面部分。mod 可以绘制的每个位置称为[渲染站点](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)，例如窗格、输入框上方的条带或加载指示器。Claude Code 每次即将绘制渲染站点时都会触发 [`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) 事件，您为该事件编写的 hook 返回要在那里绘制的内容。
+mod 可以在 Claude Code 中绘制自己的界面，并更改 Claude Code 已经绘制的界面部分。mod 可以绘制的每个位置称为[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)，例如窗格、输入框上方的条带或加载指示器。Claude Code 每次即将绘制渲染位置时都会触发 [`ui.render`](#pick-where-to-draw) 事件，您为该事件编写的 hook 返回要在那里绘制的内容。
 
 此地图显示 mod 可以在终端会话中的绘制位置：
 
@@ -18,7 +18,7 @@ mod 可以在 Claude Code 中绘制自己的界面，并更改 Claude Code 已�
 
 > [!NOTE]
 >
-> 要查找某个属性或限制，请参阅[参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)。
+> 要查找某个 prop 或限制，请参阅[参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)。
 
 ## 构建带有选项卡的窗格
 
@@ -282,13 +282,13 @@ on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
 
 当 Claude 工作时，加载指示器像以前一样显示动画，而 `under the spinner` 出现在其下方。
 
-权限提示不是渲染位置，因此 mod 无法更改它显示的内容。问题对话框 `AskUserQuestion` 是渲染位置，因此当 Claude 提问时，mod 可以更改该对话框。为该对话框返回的树必须恰好包含一次该引用，并将您的元素放在它的上方。否则，Claude Code 会绘制它自己的对话框。
+要在问题对话框 `AskUserQuestion` 中添加内容，请返回一棵恰好包含一次该引用的树，并将您的元素放在它的上方。否则，Claude Code 会绘制它自己的对话框。
 
 ### 在正确的时间打开窗格
 
 窗格仅在您的 mod 打开它时出现。您如何以及何时打开它，决定了它是否获得键盘焦点、它请求多少空间，以及它在狭窄的终端中是否显示。
 
-要打开窗格，请使用您选择的 `id` 调用 [`$.ui.open`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-methods)。`id` 是窗格的名称：您的 `ui.render` hook 会检查它，关闭窗格时您也要再次传递它。如果另一个 mod 已打开使用该 `id` 的窗格，则该调用会被拒绝。
+要打开窗格，请使用您选择的 `id` 调用 `$.ui.open`。`id` 是窗格的名称：您的 `ui.render` hook 会检查它，关闭窗格时您也要再次传递它。如果另一个 mod 已打开使用该 `id` 的窗格，则该调用会被拒绝。
 
 ```javascript theme={null}
 await $.ui.open({ id: 'hello-tabs', title: 'Hello tabs', focus: true })
@@ -339,7 +339,7 @@ await $.ui.open(items.length > 0 ? { ...pane, focus: true } : pane)
 
 ### 在 VS Code 扩展中绘制
 
-在 VS Code 扩展中，当扩展版本为 2.1.299 或更高时，mod 绘制的内容会显示在聊天面板中。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如在 Amazon Bedrock 上运行的会话）需要 2.1.304 或更高版本。在面板的 `ui.render` hook 中，`e.surface` 为 `vscode`。要查看面板会绘制哪些位置和元素，以及会忽略哪些 prop，请参阅[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)表。
+在 VS Code 扩展中，当扩展版本为 2.1.299 或更高时，mod 绘制的内容会显示在聊天面板中。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如在 Amazon Bedrock 上运行的会话）需要 2.1.304 或更高版本。在面板的 `ui.render` hook 中，`e.surface` 为 `vscode`。要查看面板会绘制哪些内容，请参阅[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](#build-a-tree-from-elements)表，以及[它会忽略的 prop](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#vs-code-ignored-props)。
 
 要让 mod 既能在终端中运行，也能在面板中运行，请考虑以下差异：
 
@@ -358,7 +358,7 @@ await $.ui.open(items.length > 0 ? { ...pane, focus: true } : pane)
 
 **1. 放置行**
 
-使用一个 `id` 调用 [`$.ui.place`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#mods-api-methods)。`id` 是您为该行自拟的名称，例如 `build-status`。它可以包含 1 到 64 个字母、数字、`_` 或 `-`，并且您的 mod 在会话记录中的每一行都需要有自己的 `id`。
+使用一个 `id` 调用 `$.ui.place`。`id` 是您为该行自拟的名称，例如 `build-status`。它可以包含 1 到 64 个字母、数字、`_` 或 `-`，并且您的 mod 在会话记录中的每一行都需要有自己的 `id`。
 
 **2. 绘制行**
 
@@ -932,6 +932,10 @@ Desktop 应用会在以下时刻自行播放每个声音，mod 无法触发任�
 | `Client` | 由您的第二个文件绘制的区域，用于动画和指针输入。该文件没有 mod API。它通过发布数据到达您的 hook，该数据作为 `ui.message` 事件到达。如果它加载、绘制或运行失败，您的 hook 会收到 [`ui.fault`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) 事件。 | 终端、桌面 |
 | `Raster`, `Image` | [彩色单元格网格](#draw-a-grid-of-colored-cells)和图片 | 终端 |
 
+> [!NOTE]
+>
+> 间距步长名称以及 `Text` 的 prop `size`、`weight`、`mono` 和 `tabular` 需要 Claude Code v2.1.299 或更高版本。在更早的版本中，使用其中任何一个的树都不会绘制。
+
 如果您的模块是 `.tsx` 或 `.jsx` 文件，您可以将树写成 JSX。首先从 `$.ui.resolve(e)` 解构元素。
 
 如果您的绘制没有显示，请检查其树中是否有元素不接受的 prop，或是否在不应有子项的位置放置了子项。返回此类树的 hook 会[失败](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#handle-a-hook-that-fails)，并且会出现一行 [`hook skipped` 行](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot#a-pane-or-band-is-empty)，指出您的 mod 以及该树违反的规则。对于窗格中带有名为 `bogusProp` 的 prop 的 `Text`，该行内容为：
@@ -954,7 +958,7 @@ my-mod: ui.render hook skipped: returned the wrong shape (a tree Pane refuses: T
 
 在终端中，当 `Client` 运行的文件失败时，一行暗色文本（例如 `my-mod: Client client/spinner.js: boom`）会取代 `Client` 的位置，而您绘制的其余部分仍会显示。
 
-如果您的 mod 处理 [`ui.fault`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface)，Claude Code 随后会[再次绘制该站点](#when-claude-code-redraws-without-being-asked)。
+如果您的 mod 处理 `ui.fault`，Claude Code 随后会[再次绘制该站点](#when-claude-code-redraws-without-being-asked)。该事件需要 Claude Code v2.1.289 或更高版本。
 
 ### 绘制彩色单元格网格
 
@@ -1021,7 +1025,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 ### 键盘焦点和快捷键
 
-您的 mod 永远不会自己读取键盘。用户按下一个键，Claude Code 决定它属于您的哪个控件，然后该控件的回调运行。除了[条带上的数字快捷键或 `action` 绑定](https://code.claude.com/docs/zh-CN/plugins/mods/reference#elements)，这仅在您的窗格或条带拥有键盘焦点时发生。其余时间，按键进入输入框。
+用户按下一个键，Claude Code 决定它属于您的哪个控件，然后该控件的回调运行。除了[条带上的数字快捷键或 `action` 绑定](https://code.claude.com/docs/zh-CN/plugins/mods/reference#look-up)，这仅在您的窗格或条带拥有键盘焦点时发生。
 
 在 [VS Code 扩展](#draw-in-the-vs-code-extension)中，按钮没有快捷键：用户点击按钮或在按钮上按 Enter，并在字段中输入。
 
@@ -1065,7 +1069,7 @@ mod 无法将 Tab 或方向键绑定到其他任何功能，因此游戏使用 `
 | 带括号（默认） | `[ Add one ]`，不显示快捷键 | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
 | 使用 `plain: true` | `1: One` | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
 
-在终端中，请在带括号按钮的标签中写明按键，或使用 `plain: true`，以便用户知道要按什么。[元素参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)包含其他 `Button` 规则：`action`、条带上的数字快捷键，以及同一快捷键上的两个按钮。
+在终端中，请在带括号按钮的标签中写明按键，或使用 `plain: true`，以便用户知道要按什么。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)包含其他 `Button` 规则：`action`、条带上的数字快捷键，以及同一快捷键上的两个按钮。
 
 #### 用户折叠条带时
 
@@ -1080,7 +1084,7 @@ mod 无法将 Tab 或方向键绑定到其他任何功能，因此游戏使用 `
 ▸ plugin panel hidden · ctrl+x ctrl+a or click to show
 ```
 
-相同的按键，或在全屏渲染中点击该行，可以再次展开条带。在此之前，任何方式都无法按下其中的按钮：快捷键、在空输入框中键入的数字以及按钮 [`action`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#elements) 的快捷键均无效。如果用户折叠条带时条带拥有键盘焦点，焦点会返回到输入框，并且在条带折叠期间，Ctrl+X 然后按 Tab 会跳过条带。
+相同的按键，或在全屏渲染中点击该行，可以再次展开条带。在此之前，任何方式都无法按下其中的按钮。如果用户折叠条带时条带拥有键盘焦点，焦点会返回到输入框，并且在条带折叠期间，Ctrl+X 然后按 Tab 会跳过条带。
 
 条带会保持折叠状态直到用户展开它，即使在 `/clear` 之后也是如此，并会在下次启动 Claude Code 时重新展开。您的 mod 无法展开它。请不要让条带成为您的 mod 显示需要用户回应的内容的唯一位置。若要仅在条带折叠期间在其他位置显示这些内容，请在您的 `ui.render` hook 中读取 `e.props.isCollapsed`，该 hook 会继续运行。`isCollapsed` 需要 Claude Code v2.1.321 或更高版本。
 
@@ -1187,7 +1191,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 
 ### 当 Claude Code 在不被要求时重绘
 
-当站点的 prop 更改或终端的宽度更改时，Claude Code 会再次运行您的 `ui.render` hook。当站点中的某个 `Client` 失败且您的 mod 处理 [`ui.fault`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) 时，Claude Code 会在您的 `ui.fault` hook 返回后再运行一次该 hook，以便您的 `ui.render` hook 可以省略该 `Client`。它不会按计时器运行 hook，也无法判断您的模块中的变量何时更改。
+当站点的 prop 更改或终端的宽度更改时，Claude Code 会再次运行您的 `ui.render` hook。当站点中的某个 `Client` 失败且您的 mod 处理 [`ui.fault`](#when-a-client-fails) 时，Claude Code 会在您的 `ui.fault` hook 返回后再运行一次该 hook，以便您的 `ui.render` hook 可以省略该 `Client`。它不会按计时器运行 hook，也无法判断您的模块中的变量何时更改。
 
 ### 当您的数据更改时重绘
 
@@ -1248,7 +1252,7 @@ mod 将值保存在何处，决定了该值持续多长时间：直到模块重�
 
 | 在其中保存 | 它持续到 | 用于 |
 | :- | :- | :- |
-| 模块级变量 | 模块重新加载，这在开发期间每次保存文件时发生 | 您可以丢失的值，如 `hello-tabs` 中的 `tab` |
+| 模块级变量 | 模块重新加载，例如在开发期间编辑模块时 | 您可以丢失的值，如 `hello-tabs` mod 中的 `tab` 变量 |
 | `$.state` | 会话结束，或用户运行 `/clear`、`/resume` 或 `/branch` | 绘制依赖的值，应该在重新加载后存活 |
 | `$.store` | 您的 mod 删除它，或没有会话在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 内读取或写入存储。在 Anthropic 托管的云端会话中，[值可能会更早丢失](#store-in-cloud-sessions)。 | 设置、历史记录、用户期望下次找到的任何内容 |
 
@@ -1393,4 +1397,4 @@ onPress: async () => {
 * [对事件做出反应](https://code.claude.com/docs/zh-CN/plugins/mods/events.md)：从工具调用和轮次提供你的绘制
 * [使用 mod API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：从计时器和模型调用提供你的绘制
 * [测试绘制](https://code.claude.com/docs/zh-CN/plugins/mods/test.md#test-a-drawing)：从测试按下你的按钮，在多个表面上
-* [渲染站点](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)：每个站点的属性和每个元素的属性
+* [mod 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找 prop、每个站点由哪个应用绘制，以及各项限制

@@ -18,13 +18,13 @@ If you rely on a tool for work, it should open like the rest of your apps and re
 ## What installed apps can do
 Installed apps can send notifications or add items to your menu bar or system tray. You choose permissions for each app, and Team and Enterprise admins can turn app permissions and full access on or off for their organization.
 People at Anthropic have used these to make:
-  - [Linnet (opens in new tab)](https://claude.ai/artifact/HPtmhTpoSdHmRKNCJEUsoS), a full layered image editor
+  - [Wryneck (opens in new tab)](https://claude.ai/artifact/HPtmhTpoSdHmRKNCJEUsoS), a full layered image editor
   - [Phosphor (opens in new tab)](https://claude.ai/artifact/UtJhPrH24ejRTTWRtohwbx), a file manager that looks made for a movie set
   - [Sift (opens in new tab)](https://claude.ai/artifact/BDCr8b2L6rbJQXhsztAL2x), which sets up folder rules and uses Claude to keep your stuff organized
   - [Tern (opens in new tab)](https://claude.ai/artifact/7QjDeZEKPQUsDUCmFEjvyy), a terminal with Claude by your side to help and explain
   - [Vitals (opens in new tab)](https://claude.ai/artifact/NSkw2jaPZdkdqkrVfswSGc), a menu bar and tray app for peeking at your computer’s performance
 You can see more demo apps made by one of our engineers [here (opens in new tab)](https://claude.ai/artifact/9j53nCVcrSdZyCHtxUZkWJ).
-![Retro pixel-art desktop of demo apps made as artifacts, with the Library app menu open and four app windows](https://assets.claude.com/1d558aa9dd6599dfad2f4ae46a5f7bcff085d8bb.png)
+![Retro pixel-art desktop of demo apps made as artifacts, with the Library app menu open and four app windows](https://assets.claude.com/b79fdaacb4bebc3752c9cf51eecf1304984e7278.png)
 ## Permissions
 There are three levels of permissions:
   - **Default:** Installed apps can only do what they’d be able to do in a browser.
@@ -39,6 +39,15 @@ Update Claude for Mac or Windows, open an artifact you use every day, and choose
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleNov 30, 2026
+### Claude projects are now in beta on Team and Enterprise plans
+Start one conversation, and Claude runs the work in parallel threads.
+](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)[
+ArticleNov 30, 2026
+### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
+Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
+Claude Platform
+](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)[
 ArticleNov 24, 2026
 ### MCP servers can now ship skills, run tasks, and more with Claude
 Claude appsClaude Platform
@@ -46,13 +55,4 @@ Claude appsClaude Platform
 ArticleNov 23, 2026
 ### Zero data retention with Enterprise Frontier Safeguards is now in beta
 Claude Platform
-](https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards)[
-ArticleNov 23, 2026
-### Introducing Claude Ship
-Open a pull request and get back to building. Claude can now review pull requests, fix them, and approve the ones that a team's policy allows.
-Claude Ship
-](https://claude.com/resources/articles/introducing-claude-ship)[
-ArticleNov 17, 2026
-### Linked billing on the Claude Platform
-Claude Platform
-](https://claude.com/resources/articles/linked-billing-on-claude-platform)
+](https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards)

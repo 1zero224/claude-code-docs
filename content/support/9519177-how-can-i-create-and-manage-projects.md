@@ -2,13 +2,15 @@
 
 Projects are available to all users, including those with free Claude accounts. Free users can create a maximum of five projects.
 
+This article describes classic projects. On Team and Enterprise plans where an owner turned on the new version of projects (beta), you can create either kind. Learn more about **[the new version of projects](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e)**.
+
 ## How to create a project
 
 1. Hover over the left side of your account and click “Projects,” or navigate directly to this section: **[claude.ai/projects](https://claude.ai/projects)**.
 
 2. Click "+ New Project" in the upper right corner.
 
-3. Give your project a name and description (note that Claude will not have access to these details).
+3. Give your project a name and description (note that Claude will not have access to these details). If you see **Project coordinator**, turn it off to create a classic project.
 
 4. If you are on a Team or Enterprise plan, choose the visibility settings:
 
@@ -48,7 +50,7 @@ You'll find the project knowledge base on the right side of your project's main 
 
 ## Share projects
 
-If you're on a Team or Enterprise plan, you can share projects with other users in your organization, unless your admin has turned off project sharing. See **[If you can't share projects](https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing#h_d5a68ef397)** for what to expect.
+If you're on a Team or Enterprise plan, you can share projects with other users in your organization, unless your admin has turned off project sharing. See **[If you can't share projects](https://support.claude.com/en/articles/9519189-manage-project-visibility-and-sharing#h_d5a68ef397)** for what to expect. The new version of projects (beta) can't be shared.
 
 ### To share a project
 
@@ -106,15 +108,15 @@ Starring a project allows for quick access from your projects and chats list, vi
 
 You can move a standalone chat into a project by clicking on the dropdown arrow next to the chat name, then “Add to project”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190248/0f19c8de18b494a27be252fdfaff/d4e7a5c5-25f5-4623-862b-c593d2dc0b39?expires=1795963500&amp;signature=d893ae6e7e7efbceaa082988cc402d971bf0a18dabf2392a75bfc62e53c032ad&amp;req=dScvEsh3nYNbUfMW1HO4zQABaGRlTKMQBSXNVFXQ%2FVEsNruWI2YUyNN1Twmj%0AxgXr70SUiumwLXrP8Bk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190248/0f19c8de18b494a27be252fdfaff/d4e7a5c5-25f5-4623-862b-c593d2dc0b39?expires=1796191200&amp;signature=b32764a0194a450654ca77c63e96be03d0c5036f8a752f2ebcfbfadbe73d2055&amp;req=dScvEsh3nYNbUfMW3nq%2BgXuLDiqr7TQ4Xf0vfZakkxG4Ip3Wl2VUqv1VMbz7%0AoMaDUNACTLOtdkGuCsWoNmWAOb4%3D%0A)
 
 Browse or search for the correct project in the **Move chat** modal that appears, then click on it to move the chat.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1795963500&amp;signature=552a24f48d38ef9bc72043e186278ac5269d4f42598add020533081c55bc36f9&amp;req=dScvEsh3nYhaWPMW1HO4zSMECyW5zQoEgYbpTjViBxBT18OY7I9AKkbqe4ce%0Abz8B9OUUH2x5xmX3dD0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1796191200&amp;signature=fd28a8f1daabcbc8daa38d52b9f05585a6c6ddf5c5b52949242c08790ac867b4&amp;req=dScvEsh3nYhaWPMW3nq%2BgaHJV1YElYwV9CmLKq4iewrDNgjs%2BJy5STAERbvs%0AFBQ2V%2BHW6uTGWr%2FymsFW7ps8MDQ%3D%0A)
 
 You can also remove chats from projects, or move them between projects, using the same dropdown menu within the chat:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1795963500&amp;signature=6ab2eb9b023452d84c9370a8b4d665d00287c28b629dc2b12ff6cb10512f43c9&amp;req=dScvEsh2mIdXW%2FMW1HO4zb6DufIlCEYPS2r1%2FGRlqOQpYJInz4QsS13six0D%0ArV7uTto5Mt6PGusi87E%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1796191200&amp;signature=9879b899de2ab9fa554b2614bf9b794d43bb459844a3b377fdc40015cf0a6917&amp;req=dScvEsh2mIdXW%2FMW3nq%2BgcRackgj612mC4hgXkUx%2BGE7U1krfAB7Oudkf8dS%0ALN1Hj04gaSqDrn8EN9AG8BxT8%2B0%3D%0A)
 
 ---
 

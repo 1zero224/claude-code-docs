@@ -1,7 +1,7 @@
 ---
 title: 保护您的 Managed Agents 部署
 url: https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment
-description: 限制您的智能体可以访问和执行哪些操作的设置，按重要性从高到低排列。
+description: 限制您的智能体可以访问哪些资源、执行哪些操作以及保护您的 Claude API 凭据的设置，按重要性从高到低排列。
 featureMetadata:
   topic:
     title: Managed Agents
@@ -30,14 +30,14 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
-本指南列出了限制 Claude Managed Agents 上的智能体可以访问和执行哪些操作的设置，按重要性从高到低排列。每个部分都链接到完整介绍该设置的页面。
+本指南列出了限制 Claude Managed Agents 上的智能体可以访问哪些资源、执行哪些操作的设置，以及保护您的 Claude API 凭据的设置。最重要的设置排在前面。每个部分都链接到完整介绍该设置的页面。
 
 | 部分 | 设置或决策 | 推荐 |
 | ----- | ----- | ----- |
@@ -50,10 +50,13 @@ featureMetadata:
 | [为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set) | 智能体工具集上的 `default_config.enabled` (java, php: `defaultConfig.enabled`; csharp, go: `DefaultConfig.Enabled`) | `false`，然后启用智能体需要的工具 |
 | [让不受信任的输入远离强大的工具](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-untrusted-input-away-from-powerful-tools) | 智能体在读取不受信任的输入时持有哪些工具和凭据 | 任何读取不受信任输入的智能体都不应持有设置为 `always_allow` 且会写入文件、运行命令或更改记录的工具 |
 | [设置限制和停止方式](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#set-limits-and-a-way-to-stop) | 每个会话和部署上的 `budget` (csharp, go: `Budget`) | 根据您预期的单次运行成本设定上限 |
+| [限制您的 Claude API 密钥的可用位置](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-where-your-claude-api-keys-work) | 您组织的 IP 允许列表，用于限制您的请求可以来自哪里 | 可选，适用于您的请求来自您控制的固定公共 IP 地址的情况。请先添加每个网络，因为遗漏的网络将无法访问受覆盖的端点和 Claude Console |
 | [可选：让离线审查器阅读每份会话记录](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#optionally-have-an-offline-reviewer-read-every-transcript) | 由您运行的、读取每个会话事件的离线审查作业 | 可选。按计划审查每个已进入空闲或已终止的会话 |
 | [监控会话并查看保留策略](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#monitor-sessions-and-review-retention) | Webhook 和会话删除 | 在会话进入空闲、达到预算或终止时发出告警，并检查其进入空闲的原因。将您想保留的事件存储在您自己的日志中，并删除不再需要的会话 |
 
 [安全风险与沙箱边界](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-risks)解释了这些设置为何重要以及它们无法防范哪些情况。要审查和监控会话，请参阅[审查和监控智能体会话](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring)。
+
+如果您使用 Claude Models on Google Cloud (Anthropic managed)，请在依赖工作区来限制访问之前，先阅读[通过 Google Cloud IAM 进行访问](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#access-through-google-cloud-iam)。
 
 Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/claude-api-skill)提供了一个 `managed-agents-secure` 命令，可根据本指南检查智能体、其环境及其保管库：
 
@@ -867,6 +870,33 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 预算会限制支出，但不会限制智能体在达到上限之前执行的操作。要将不同信任级别的工作负载隔离开来，请使用不同的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)。将每个工作负载限制在一个工作区内：在可行的情况下，使用仅在该工作区中启用的[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)规则，否则使用限定于该工作区的 API 密钥。对多个工作区的访问权限会让工作负载能够在其中任何一个工作区中执行操作。
 
 请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)、[会话操作](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#archiving-a-session)和[计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#managing-deployment-lifecycle)。
+
+## 限制您的 Claude API 密钥的可用位置
+
+如果您的请求来自您控制的固定公共 IP 地址，组织管理员可以启用 “IP allowlisting”（[IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist)），该功能目前处于 beta 阶段。随后，[受覆盖的端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#where-the-allowlist-applies)（包括智能体、会话和保管库的端点）会拒绝来自未列出地址的 API 密钥和工作负载身份联合请求。这使得泄露的密钥被使用的难度大大增加。
+
+该允许列表覆盖您的整个组织和 Claude Console，因此管理员必须先[添加您组织使用的每个网络](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#avoid-locking-yourself-out)。以下这些很容易被遗漏：
+
+| 添加以下对象的地址 | 如果遗漏 |
+| ----- | ----- |
+| 发送工具结果或审批的服务器 | 等待它们的会话会保持暂停状态 |
+| [自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)的 worker 及其启动的沙箱 | 会话可能会[保持排队状态](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-operations#a-session-stays-queued)或停止推进 |
+| [停止智能体](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#set-limits-and-a-way-to-stop)的人员和脚本 | 他们无法中断会话，因此会话会继续运行 |
+
+请牢记以下几点：
+
+* **智能体：** 允许列表覆盖的是您的请求，而不是智能体本身。云环境中的会话没有可添加的地址，即使它是由计划部署启动的也是如此。您仍然需要[限制网络](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-the-network)。
+* **沙箱中的密钥：** 不要依赖允许列表来约束持有 Claude API 密钥或 Claude API 访问令牌的智能体。[让这两者都远离智能体](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-credentials-in-vaults)，即使它们存放在保管库中也是如此。
+* **平台：** IP 允许列表在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上不可用。
+
+请参阅 [IP 允许列表的限制](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#limitations)。
+
+## 通过 Google Cloud IAM 进行访问
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents) 上，由 Google Cloud IAM 控制访问。请牢记以下两点：
+
+* **隔离工作负载：** IAM 角色适用于 Google Cloud 项目中的每个工作区。请将不同信任级别的保管库和工作负载放在不同的 Google Cloud 项目中。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
+* **停止智能体：** 撤销 Google Cloud 访问权限不会停止正在运行的会话或计划部署。要停止它们，请按照[设置限制和停止方式](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#set-limits-and-a-way-to-stop)中的步骤操作。
 
 ## 后续步骤
 

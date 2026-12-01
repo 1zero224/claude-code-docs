@@ -4,10 +4,10 @@ url: https://platform.claude.com/docs/zh-CN/api/overview
 description: 了解 Claude API 可用的端点、身份验证标头、客户端 SDK、分页、速率限制以及云平台访问选项。
 ---
 
-Claude API 是位于 `https://api.anthropic.com` 的 RESTful API，提供对 Claude 模型和 Claude Managed Agents 的编程访问。
+Claude API 是位于 `https://api.anthropic.com` 的 RESTful API，可让您自己的代码使用 Claude 模型和 Claude Managed Agents。例如，您的代码可以向 Claude 发送消息，或在托管的云沙箱中运行智能体会话。
 
 <Note>
-  **初次使用 Claude？** 如需直接访问模型，请从[开始使用](https://platform.claude.com/docs/zh-CN/get-started)和[使用 Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)开始。如需托管智能体基础设施，请参阅 [Claude Managed Agents 快速入门](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart)。
+  **初次使用 Claude？** 如需直接访问模型，请从 [Claude 快速入门](https://platform.claude.com/docs/zh-CN/get-started)和[使用 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)开始。如需托管智能体基础设施，请参阅[开始使用 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart)。
 </Note>
 
 ## 前提条件
@@ -15,9 +15,9 @@ Claude API 是位于 `https://api.anthropic.com` 的 RESTful API，提供对 Cla
 要使用 Claude API，您需要：
 
 * 一个 [Claude Console 账户](https://platform.claude.com/)
-* 从 Console 获取的 [API 密钥](https://platform.claude.com/settings/keys)，或已配置的[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)规则
+* 一种身份验证方式（请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)）
 
-有关分步设置说明，请参阅[开始使用](https://platform.claude.com/docs/zh-CN/get-started)。
+有关分步设置说明，请参阅 [Claude 快速入门](https://platform.claude.com/docs/zh-CN/get-started)。要先在浏览器中试用 API，请使用 [Claude Console 中的 playground](https://platform.claude.com/playground)（`platform.claude.com/playground`）。
 
 ## 可用的 API
 
@@ -40,23 +40,29 @@ Claude API 包括以下 API：
 
 ## 身份验证
 
-有关每种身份验证方法及其使用时机的详细信息，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。对 Claude API 的请求包含以下标头：
+请根据您的代码运行位置选择身份验证方式：
+
+* **在您自己的计算机上：** 通过运行 `ant auth login` [使用 CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli)。对于直接 HTTP 请求，身份验证页面的该部分展示了如何获取访问令牌并发送它。
+* **在 CI 中或在具有身份提供商的服务器上：** 使用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)。对于直接 HTTP 请求，该页面的[构造 SDK 客户端](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#construct-the-sdk-client)部分展示了如何获取访问令牌并发送它。
+* **其他任何位置：** 有关其他方法，例如适用于 iOS 或 macOS 应用的 App Attest，或开发者 API 密钥，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。要创建密钥，请参阅[获取您的 Claude API 密钥](https://platform.claude.com/docs/zh-CN/get-api-key)。
+
+要通过 Admin API 或 Compliance API 管理组织，请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
+
+对于调用 Claude 的直接 HTTP 请求，请发送以下标头：
 
 | 标头 | 值 | 是否必需 |
 | ----- | ----- | ----- |
-| `Authorization` | `Bearer <token>`，其中 `<token>` 是您的 API 密钥，或通过[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)从 `POST /v1/oauth/token` 获取的短期访问令牌 | 是，除非已设置 `x-api-key` |
-| `x-api-key` | 您在 Console 中获取的 API 密钥。`Authorization` 的旧版备用方式，仍受支持 | 否 |
-| `anthropic-workspace-id` | 请求所运行的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)的 ID（例如 `wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ`）。请参阅[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)。 | 使用未限定于某个工作区的 API 密钥时必需。对于其他 API 密钥为可选。为单个工作区创建的密钥在省略该标头时会在该工作区中运行。不适用于工作负载身份联合令牌，这类令牌在令牌交换时选择工作区。 |
+| `Authorization` | `Bearer <token>`，其中 `<token>` 是访问令牌或开发者 API 密钥 | 是，除非已设置 `x-api-key` |
+| `x-api-key` | 开发者 API 密钥。`Authorization` 的旧版备用方式。访问令牌不放在此标头中。 | 否 |
+| `anthropic-workspace-id` | 请求所运行的工作区的 ID（例如 `wrkspc_01AbCdEfGhJkLmNpQrStUvWx`）。请参阅开发者 API 密钥页面上的[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)。 | 使用限定于组织的开发者 API 密钥时 |
 | `anthropic-version` | API 版本（例如 `2026-10-21`） | 是 |
 | `content-type` | `application/json` | 是 |
 
-如果您使用[客户端 SDK](https://platform.claude.com/docs/zh-CN/api/overview#client-sdks)，SDK 会自动发送身份验证、版本和 content-type 标头；当您的密钥需要时，您需要自己传递 `anthropic-workspace-id`。有关 API 版本控制的详细信息，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
+如果您使用[客户端 SDK](https://platform.claude.com/docs/zh-CN/api/overview#client-sdks)，SDK 会自动发送身份验证、版本和 content-type 标头。使用限定于组织的开发者 API 密钥时，请自行传递 `anthropic-workspace-id`。
 
-通过[云平台](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)访问 Claude 时，身份验证与云提供商的 IAM 系统集成。有关支持的凭据类型、所需标头和身份验证选项，请参阅特定平台的文档。
+有关 API 版本控制的详细信息，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
-### 获取 API 密钥
-
-API 通过网页版 [Console](https://platform.claude.com/) 提供。在 Console 中，您可以使用 [Playground](https://platform.claude.com/playground)（`platform.claude.com/playground`）在浏览器中试用 API，然后在 [API 密钥](https://platform.claude.com/settings/keys)页面（`platform.claude.com/settings/keys`）生成 API 密钥。要了解具体方法，请参阅[获取您的 Claude API 密钥](https://platform.claude.com/docs/zh-CN/get-api-key)。创建密钥时，您可以选择每个密钥的类型（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）及其[过期时间](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)。在 Console 中使用[工作区](https://platform.claude.com/settings/workspaces)来分隔环境，并按用例[控制支出](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
+在[云平台](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)上，请使用该平台自己的凭据。
 
 ## 客户端 SDK
 
@@ -99,7 +105,7 @@ Claude 可通过第一方 Claude API 和云平台使用。请根据您的基础�
 | Microsoft Foundry | Microsoft Azure（Anthropic 运营） | [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
 
 <Note>
-  Claude Managed Agents 可通过第一方 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 使用。有关跨平台的功能可用性，请参阅[功能概述](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
+  Claude Managed Agents 可通过第一方 Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 使用。有关跨平台的功能可用性，请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
 </Note>
 
 ## 请求和响应格式
@@ -128,10 +134,12 @@ Claude API 在其响应中包含以下标头：
 | 标头 | 描述 |
 | ----- | ----- |
 | `request-id` | 请求的全局唯一标识符，例如 `req_018EeWyXxfu5pfWkrYcMdjWG`。当您就特定请求联系支持时请包含它。请参阅[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。 |
-| `anthropic-organization-id` | 请求中使用的 API 密钥或访问令牌所属组织的 ID。 |
-| `anthropic-workspace-id` | API 密钥或访问令牌解析到的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)的 `wrkspc_` 前缀 ID，例如 `wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ`，包括当它是您组织的默认工作区时。当凭据未解析到工作区时（例如在 Admin API 请求上）或请求在身份验证完成前失败时，该标头不存在。请参阅[识别 API 响应背后的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)。 |
+| `anthropic-organization-id` | 请求所用凭据所属组织的 ID。 |
+| `anthropic-workspace-id` | 请求所用凭据解析到的工作区的 ID，例如 `wrkspc_01AbCdEfGhJkLmNpQrStUvWx`。 |
 
-有关速率限制标头，请参阅速率限制中的[响应标头](https://platform.claude.com/docs/zh-CN/api/rate-limits#response-headers)。有关使用每个 SDK 按名称读取响应标头的示例，请参阅[识别 API 响应背后的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)。
+即使该工作区是您组织的默认工作区，`anthropic-workspace-id` 标头也会存在。
+
+有关速率限制标头，请参阅速率限制中的[响应标头](https://platform.claude.com/docs/zh-CN/api/rate-limits#response-headers)。有关使用每个 SDK 按名称读取响应标头的示例，请参阅工作区页面上的[识别 API 响应背后的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)。
 
 <Note>
   Claude Platform on AWS 在标准 `request-id` 标头旁添加了 AWS 请求 ID（`x-amzn-requestid`）。有关双 ID 处理模式，请参阅[请求 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#request-ids)。
@@ -139,7 +147,7 @@ Claude API 在其响应中包含以下标头：
 
 ## 分页
 
-列表端点以页面形式返回结果。大多数较新的列表端点使用本节中描述的 `page` 和 `next_page` 游标方案。有些使用不同的方案；请参阅本节末尾的说明。使用 `limit` 查询参数控制页面大小，使用 `page` 查询参数获取相邻页面。每个响应都包含一个 `data` 数组以及用于在页面之间导航的游标字段。
+列表端点以页面形式返回结果。每个响应在一个 `data` 数组中包含一页结果。许多列表端点使用下表中描述的 `page` 和 `next_page` 游标。
 
 | 名称 | 位置 | 描述 |
 | ----- | ----- | ----- |
@@ -147,9 +155,9 @@ Claude API 在其响应中包含以下标头：
 | `page` | 查询参数 | 来自先前响应的不透明游标。在此处传递 `next_page` 或 `prev_page` 值以获取相邻页面。 |
 | `order` | 查询参数 | 在支持排序的列表端点上，结果的排序方向（`asc` 或 `desc`）。`page` 游标仅对创建它时所用的 `order` 有效。 |
 | `next_page` | 响应字段 | 下一页的游标，如果没有更多结果则为 `null`。 |
-| `prev_page` | 响应字段 | 在支持向后分页的端点上（当前为 `GET /v1/sessions`）上一页的游标，如果您在第一页则为 `null`。其他列表端点省略此字段。 |
+| `prev_page` | 响应字段 | 上一页的游标，在第一页时为 `null`。只有 `GET /v1/sessions` 返回此字段。 |
 
-要返回上一页，请将 `prev_page` 作为 `page` 参数传递。当您在第一页时，`prev_page` 为 `null`。并非所有列表端点都支持 `prev_page`。只有 `GET /v1/sessions` 返回 `prev_page`；在不支持向后分页的列表端点上，该字段在响应中不存在，而不是 `null`。有关请求演练，请参阅[列出会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#listing-sessions)。
+有关通过 `GET /v1/sessions` 向前和向后翻页的示例，请参阅[列出会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#listing-sessions)。
 
 SDK 提供了一个自动分页迭代器，会替您跟随 `next_page`。例如，`for session in client.beta.sessions.list()` (typescript: `for await (const session of client.beta.sessions.list())`; go: `client.Beta.Sessions.ListAutoPaging()`; java: `client.beta().sessions().list().autoPager()`; csharp: `(await client.Beta.Sessions.List()).Paginate()`; php: `$client->beta->sessions->list()->pagingEachItem()`; ruby: `client.beta.sessions.list.auto_paging_each`) 会遍历每个会话。SDK 自动分页只能向前；要返回上一页，请从响应中读取 `prev_page`，并自行将其作为 `page` 参数传回。有关详细信息，请参阅 [SDK、CLI 和库](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)。
 
@@ -166,7 +174,11 @@ SDK 提供了一个自动分页迭代器，会替您跟随 `next_page`。例如�
 * **支出限制：** API 使用的每月最高费用
 * **速率限制：** 每分钟最大请求数（RPM）和每分钟最大令牌数（TPM）
 
-您可以在 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)下查看您的速率限制。您的支出限制位于 [Claude Console 中的支出限额](https://platform.claude.com/settings/spend-limits)（`platform.claude.com/settings/spend-limits`）下。如需更高的速率限制或更高的每月支出上限，请在**速率限制**页面上使用**申请提升等级**。
+要查看或提高您的限制：
+
+* **查看速率限制：** 前往 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)。
+* **查看支出限制：** 前往 [Claude Console 中的支出限制](https://platform.claude.com/settings/spend-limits)。
+* **申请更高的限制：** 请参阅[申请更高的限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)。
 
 有关限制、层级以及用于速率限制的令牌桶算法的详细信息，请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
 

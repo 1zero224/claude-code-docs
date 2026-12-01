@@ -8,8 +8,6 @@ featureMetadata:
 
 “IP allowlisting”（IP 允许列表）通过仅允许[受覆盖请求](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#where-the-allowlist-applies)来自特定 IP 范围来保护您的组织。这意味着，如果 API 密钥泄露，攻击者将更难使用该密钥。这可以防止数据泄露，并降低因滥用而被收费的可能性。
 
-允许列表限制的是密钥可以在哪里使用，但不限制可以使用多长时间。您还应设置较短的[密钥过期时间](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)，或改用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)以停止使用静态密钥。这比单独使用允许列表更安全。
-
 <Note>
   IP 允许列表目前以 beta 形式提供，受您与 Anthropic 之间协议的约束，例如[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[服务特定条款](https://www.anthropic.com/legal/service-specific-terms)。在 beta 期间，设置和行为可能会发生变化。
 </Note>
@@ -28,7 +26,7 @@ featureMetadata:
 * **Claude Console：**&#x55;I 访问受到限制。
 * **以下 Claude API 端点：**&#x4F7F;用 API 密钥或工作负载身份联合令牌访问的 [Messages](https://platform.claude.com/docs/zh-CN/api/messages)、[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)、[Token Counting](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)、[Models](https://platform.claude.com/docs/zh-CN/api/models/list)、[Files](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 和 [Skills](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide)。
 * **以下 Claude Managed Agents 端点：**&#x4F7F;用 API 密钥或工作负载身份联合令牌访问的 [Agents](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)、[会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)、[环境](https://platform.claude.com/docs/zh-CN/managed-agents/environments)、[Vaults](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) 和 [Memory stores](https://platform.claude.com/docs/zh-CN/managed-agents/memory)。
-* **以下组织 API：**&#x4F7F;用[仅覆盖此组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#which-key-do-you-need)访问的 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
+* **以下组织 API：**&#x4F7F;用仅覆盖此组织的密钥访问的 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
 
 另请参阅[限制](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#limitations)。
 
@@ -46,7 +44,7 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
 
 这包括这些应用中的连接器和 artifacts，但用户在组织外部共享的 artifacts 除外。关于 Claude Science，请参阅 [Claude Science 管理控制中的身份和访问](https://claude.com/docs/claude-science/admin-controls#identity-and-access)。
 
-允许列表还覆盖使用[仅覆盖此组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#which-key-do-you-need)访问的 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
+允许列表还覆盖使用[仅覆盖此组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#which-organizations-a-key-reaches)访问的 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
 
 另请参阅[限制](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#limitations)。
 
@@ -62,6 +60,7 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
 
 * **Claude Platform：**&#x5141;许列表覆盖的是对 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 端点的请求，而不是智能体本身。它不适用于 Claude Managed Agents 运行时中的任何网络活动。允许列表不适用于 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/overview) 或 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)。
 * **Claude Enterprise：**&#x43;laude Design、Claude in Slack 和 Claude Academy 不在覆盖范围内。如果用户被阻止时 Claude 正在聊天中处理任务，该任务最多可以继续运行 24 小时。用户无法从列表之外打开或控制该聊天。
+* **密钥有效期：**&#x5141;许列表限制的是密钥可以在哪里使用，但不限制可以使用多长时间。在 Claude Platform 组织中，请将[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)时间设置得较短，或改用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)，它使用短期令牌而不是密钥。这比单独使用允许列表更安全。在 Claude Enterprise 组织中，Enterprise Admin API 密钥不会过期。
 
 ## 开启允许列表
 
@@ -70,9 +69,9 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
     前往您组织的设置页面：
 
     * **Claude Platform：**&#x43;laude Console 中的[安全](https://platform.claude.com/settings/identity)页面
-    * **Claude Enterprise：**[claude.ai > 组织设置 > 组织与访问权限](https://claude.ai/admin-settings/organization#ip-allowlist)
+    * **Claude Enterprise：**&#x63;laude.ai 中的[组织与访问权限设置](https://claude.ai/admin-settings/organization#ip-allowlist)页面（**组织设置** > **组织与访问权限**）
 
-    打开 **IP allowlist** 开关。在您保存之前，不会有任何更改。
+    打开 **IP 允许列表**开关。在您保存之前，不会有任何更改。
   </Step>
 
   <Step title="添加您的范围并保存">
@@ -87,7 +86,7 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
 ### 条目格式
 
 * **格式：**&#x60A8;可以将 IPv4 或 IPv6 地址加入允许列表。每个条目可以是单个地址（`203.0.113.5`）或 CIDR 范围（`203.0.113.0/24`、`2001:db8::/32`），IPv4 不得宽于 `/8`，IPv6 不得宽于 `/32`。列表最多可容纳 1,000 个条目。
-* **仅限公共地址：**&#x5217;出您的流量离开您网络时所用的地址，而不是 `10.0.0.0/8` 等私有范围。如果您添加了共享代理地址，请注意，持有泄露密钥或被盗登录凭据的攻击者可能会通过该代理使用它。
+* **仅限公共地址：**&#x5217;出您的流量离开您网络时所用的地址，而不是 `10.0.0.0/8` 等私有范围。如果您添加了共享代理地址，请注意，持有泄露密钥或被盗登录凭据的攻击者可能会通过该代理使用这些凭据。
 
 ## 避免把自己锁在外面
 

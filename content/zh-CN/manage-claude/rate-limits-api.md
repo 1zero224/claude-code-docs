@@ -5,8 +5,10 @@ description: 使用速率限制 API 以编程方式读取您组织的 API 速率
 ---
 
 <Tip>
-  **Admin API 不适用于 claude.ai Team 计划中的组织，也不适用于个人 Claude Console 账户。** 如果您的公司还拥有 Claude Console 组织，您可以通过该组织使用此 API；请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。个人 Console 账户必须先在 Claude Console 中的[组织](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
+  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
 </Tip>
+
+如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
 速率限制 API 提供对您的组织及其工作区所配置的 “rate limits”（速率限制）的编程访问。这与 [Claude Console 中的速率限制页面](https://platform.claude.com/usage/limits)上显示的信息相同。您还可以使用它来设置和清除工作区的速率限制。
 
@@ -18,8 +20,10 @@ description: 使用速率限制 API 以编程方式读取您组织的 API 速率
 * **通过代码管理工作区限制：** 从您的预配自动化中设置和清除每个工作区的限制，而不是在 Console 中编辑它们。
 
 <Check>
-  **需要 Admin API 凭证。** 这些端点属于 Admin API 的一部分。您可以使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)、具有 `org:admin` 作用域的 OAuth 令牌，或未限定于某个工作区的个人或服务账户密钥来访问它们；工作区 API 密钥无法使用。详情请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)。
+  **需要 Admin API 凭据。** 这些端点属于 Admin API 的一部分。
 </Check>
+
+请使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或具有 `org:admin` 作用域的 OAuth 令牌进行身份验证。您也可以使用限定于组织的个人或服务账户密钥。个人或服务账户密钥拥有其所属用户或服务账户的权限。限定于单个工作区的密钥（包括工作区密钥）无法使用。请参阅 Admin API 页面的[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。
 
 SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admin API 密钥。SDK 将这些端点公开为 `client.organization.rate_limits` (typescript: `client.organization.rateLimits`; csharp, go: `client.Organization.RateLimits`; java: `client.organization().rateLimits()`; php: `$client->organization->rateLimits`) 和 `client.organization.workspaces.rate_limits` (typescript: `client.organization.workspaces.rateLimits`; csharp, go: `client.Organization.Workspaces.RateLimits`; java: `client.organization().workspaces().rateLimits()`; php: `$client->organization->workspaces->rateLimits`)。每个列表示例中的注释说明了它是会获取更多页面还是仅读取第一页。
 
@@ -154,6 +158,8 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   end
   ```
 </CodeGroup>
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，您可以调用读取限制的端点。请使用该平台的基础 URL 和凭据，而不是 `https://api.anthropic.com` 和 Admin API 密钥。请参阅 Admin API 页面的[云平台](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms)部分。
 
 ## 组织速率限制
 

@@ -30,9 +30,11 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock:
+      availability: beta
+      note: 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。
     Claude Platform on AWS: beta
 ---
 
@@ -541,6 +543,9 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
 | 状态 | 云平台 |
 | ----- | ----- |
 | Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+
+1. 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。
 
 ### 所需的 beta 请求头
 

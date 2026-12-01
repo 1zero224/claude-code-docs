@@ -78,7 +78,7 @@ When we [launched the research preview](https://claude.com/resources/articles/co
 
 **Findings get verified by other agents before humans review them.** Several agents look for bugs at the same time. Then a separate group votes on each finding, and it only gets posted if enough of them agree it's real. Findings that are only about style, diagnostics, or cleanup get dropped. We A/B tested those filters on our own PRs before keeping them. What's left shows up as inline comments sorted by severity. Each is tagged Important, Nit, or Pre-existing, so a bug the PR didn't introduce doesn't look like the author's fault.
 
-**Every finding has to be answered.** You either fix it or resolve the thread with a reason. Often an agent picks up the fix overnight, so the author comes back to a PR that's already been through another round.
+**Every finding has to be answered.** You either fix it or resolve the thread with a reason. Often [an agent picks up the fix](https://claude.dev/blog/the-work-after-you-open-a-pr/) overnight, so the author comes back to a PR that's already been through another round.
 
 ### 3. Security review that can block
 

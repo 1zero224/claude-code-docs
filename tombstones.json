@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "URLs confirmed gone upstream. Kept so a page that died once does not report as a fresh failure on every later run, which would bury the failure that is actually new. An entry clears itself if the URL answers again -- but only while something still probes it. Entries whose local file was removed are no longer fetched, so they stay as a record of the restructure rather than a live check.",
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "urls": {
     "https://claude.com/docs/claude-science/annotations": {
       "since": "2026-09-01",
@@ -46,6 +46,10 @@
     "https://claude.com/docs/connectors/overview": {
       "since": "2026-09-25",
       "reason": "moved -> https://claude.com/docs/connectors/getting-started"
+    },
+    "https://claude.com/resources/articles/how-anthropics-marketing-operations-team-uses-claude-cowork-to-automate-reporting-and-campaign-builds": {
+      "since": "2026-12-01",
+      "reason": "HTTP 404"
     },
     "https://claude.com/resources/articles/product-management-on-the-ai-exponential": {
       "since": "2026-11-19",
@@ -1175,6 +1179,10 @@
       "since": "2026-09-23",
       "reason": "moved -> https://platform.claude.com/docs/en/models/opus-5/overview"
     },
+    "https://platform.claude.com/docs/en/models/sonnet-4-5/overview": {
+      "since": "2026-12-01",
+      "reason": "moved -> https://platform.claude.com/docs/en/about-claude/model-deprecations"
+    },
     "https://platform.claude.com/docs/en/models/sonnet-5/migration-guide": {
       "since": "2026-09-29",
       "reason": "moved -> https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide"
@@ -1463,6 +1471,10 @@
       "since": "2026-11-25",
       "reason": "moved -> https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing"
     },
+    "https://platform.claude.com/docs/zh-CN/models/sonnet-4-5/overview": {
+      "since": "2026-12-01",
+      "reason": "moved -> https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations"
+    },
     "https://support.claude.com/en/articles/10366473-where-can-i-find-full-receipts-and-invoices-for-my-claude-api-and-console-payments": {
       "since": "2026-08-25",
       "reason": "HTTP 404"
@@ -1654,10 +1666,6 @@
     "https://support.claude.com/zh-CN/articles/13799932-\u5728-enterprise-\u8ba1\u5212\u4e2d\u7ba1\u7406\u7fa4\u7ec4\u548c\u7fa4\u7ec4\u652f\u51fa\u9650\u989d": {
       "since": "2026-11-12",
       "reason": "moved -> https://support.claude.com/zh-CN/articles/13799932-\u5728\u4f01\u4e1a\u8ba1\u5212\u4e2d\u7ba1\u7406\u7fa4\u7ec4\u548c\u7fa4\u7ec4\u652f\u51fa\u9650\u989d"
-    },
-    "https://support.claude.com/zh-CN/articles/13837433-\u4e3a\u60a8\u7684\u7ec4\u7ec7\u7ba1\u7406\u63d2\u4ef6": {
-      "since": "2026-11-12",
-      "reason": "moved -> https://support.claude.com/zh-CN/articles/13837433-\u7ba1\u7406\u60a8\u7ec4\u7ec7\u7684\u63d2\u4ef6"
     },
     "https://support.claude.com/zh-CN/articles/14479288-claude-cowork-\u67b6\u6784\u6982\u89c8": {
       "since": "2026-11-19",

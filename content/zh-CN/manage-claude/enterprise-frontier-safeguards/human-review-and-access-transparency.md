@@ -10,7 +10,7 @@ description: 关闭 Anthropic Human Review，并检查 Anthropic 访问您数据
 
 Anthropic 的自动化安全监控会检查您的提示和响应，Anthropic 的一个小型专业团队可以审查其发现。这称为 Anthropic Human Review，对于使用 Anthropic 管理的存储的新工作区，它默认处于开启状态。
 
-在 Claude Platform 上，Enterprise Data Controls 允许您在 Anthropic 管理的存储上[关闭 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。[Enterprise Frontier Safeguards（EFS）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)允许您[使用自己的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage)并[自行审查](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。Claude Platform 上符合条件的企业组织可以通过在 Claude Console 的[计划](https://platform.claude.com/settings/programs)页面上接受条款来同时获得这两者。在接受之前，请阅读[获取访问权限会带来哪些变化](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)。
+在 Claude Platform 上，Enterprise Data Controls 允许您在 Anthropic 管理的存储上[关闭 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。[Enterprise Frontier Safeguards（EFS）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)允许您[使用自己的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage)并[自行审查](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。Claude Platform 上符合条件的企业组织可以通过在 Claude Console 的[计划](https://platform.claude.com/settings/programs)页面上接受条款来同时获得这两者。在接受之前，请阅读[获取访问权限会带来哪些变化](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#what-getting-access-changes)。
 
 每当 Anthropic 中有人查看您的数据时，[Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)都会为您提供一条记录。访问透明度并不涵盖您组织中的每一项数据。请参阅[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)。
 
@@ -41,7 +41,7 @@ Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Rev
 
 每当 Anthropic 中有人查看您的数据时，访问透明度都会为您提供一条记录。这些记录以 `anthropic_access` 事件的形式出现在您的 Compliance API 活动源中。关于记录内容的边界，请参阅[访问透明度涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)。
 
-对于使用 Enterprise Frontier Safeguards 或 Enterprise Data Controls 的 Claude Platform 客户，访问透明度会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时为您的整个组织开启。开启后，它会在 2 小时内开始记录。
+如果您在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上使用 Enterprise Frontier Safeguards 或 Enterprise Data Controls，访问透明度会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时为您的整个组织开启。开启后，它会在 2 小时内开始记录。
 
 您必须开启 Compliance API 才能读取这些事件。
 

@@ -395,7 +395,7 @@ Claude Code 在您发送某些命令时立即运行它们，而不是排队它�
 
 * [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)：一旦您确认[缓存警告](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)（如果 Claude Code 显示），Claude Code 会从该轮次中它发出的下一个请求开始使用新模型
 * `/effort`：您发送的下一条消息将以新级别运行。要[在 Claude 已在处理的轮次中启用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)，请在 Claude 运行工具调用时排队一条消息
-* [`/fast`](https://code.claude.com/docs/zh-CN/fast-mode#toggle-fast-mode)：Claude Code 保持轮次开始时活跃的快速模式设置，因此您的速度更改从您的下一轮次应用。如果您当前的模型不支持快速模式，打开它也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在该轮次中从其下一个请求使用新模型
+* [`/fast`](https://code.claude.com/docs/zh-CN/fast-mode#toggle-fast-mode)：Claude Code 保持轮次开始时活跃的快速模式设置，因此您的速度更改从您的下一轮次应用。如果打开快速模式也会[切换您的模型](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，Claude Code 会在该轮次中从其下一个请求开始使用新模型
 
 ### 在有排队消息时将会话转入后台
 
@@ -524,7 +524,7 @@ Claude Code 会将您最近的提示以及您标记为已知的主题保存在 `
 
 Claude Code 可以在您输入时在提示输入框中为拼写错误的单词加下划线。它仅检查输入框中的文本，从不检查 Claude 的回复或您的文件。它也不会在输入框处于[shell 模式](#shell-mode-with-prefix)、`Ctrl+R` 历史搜索或[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)时检查任何内容。
 
-拼写检查默认关闭，Claude Code 在[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下不检查任何内容。需要 Claude Code v2.1.235 或更高版本。
+拼写检查默认关闭，Claude Code 在[屏幕阅读器模式](https://code.claude.com/docs/zh-CN/accessibility.md)下不检查任何内容。
 
 ### 前置条件
 

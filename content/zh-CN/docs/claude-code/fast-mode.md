@@ -8,15 +8,15 @@
 
 > [!NOTE]
 >
-> Claude Fable 5.2 和 Claude Opus 5.5 的快速模式现已可用，Claude Opus 5 和 Claude Opus 4.8 的快速模式目前为[研究预览版](#research-preview)。
+> Claude Fable 5.2 和 Claude Opus 5.5 的快速模式现已可用，Claude Opus 5 的快速模式目前为[研究预览版](#research-preview)。
 
 快速模式是受支持模型的高速配置，使模型速度提高最多 2.5 倍，但每个 token 的成本更高。当您需要速度进行交互式工作（如快速迭代或实时调试）时，使用 `/fast` 将其打开，当成本比延迟更重要时，将其关闭。
 
-快速模式使用相同的模型，但采用不同的 API 配置，优先考虑速度而不是成本效率，因此质量和功能保持不变。在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5、Opus 5 和 Opus 4.8 上受支持，但在 Sonnet、Haiku 或其他模型上不受支持。有关 Google Cloud 的 Agent Platform 上的模型，请参阅[在 Agent Platform 上使用快速模式](#use-fast-mode-on-agent-platform)。
+快速模式使用相同的模型，但采用不同的 API 配置，优先考虑速度而不是成本效率，因此质量和功能保持不变。在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5 和 Opus 5 上受支持，但在 Sonnet、Haiku 或其他模型上不受支持。有关 Google Cloud 的 Agent Platform 上的模型，请参阅[在 Agent Platform 上使用快速模式](#use-fast-mode-on-agent-platform)。
 
 > [!WARNING]
 >
-> Opus 4.8 的快速模式已于 2026 年 10 月 30 日弃用，并将于 2026 年 11 月 30 日移除。如果在该日期之后您仍在使用 Opus 4.8 且开启了快速模式，API 将拒绝您的请求。请在该日期之前切换到 Opus 5.5，或在会话中关闭快速模式：
+> Opus 4.8 的快速模式已于 2026 年 10 月 30 日弃用，并于 2026 年 11 月 30 日移除。如果您仍在使用 Opus 4.8 且开启了快速模式，API 将拒绝您的请求。请切换到 Opus 5.5，或在会话中关闭快速模式：
 >
 > * **保留快速模式**：使用 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model) 切换到 [Opus 5.5](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases)，这需要 Claude Code v2.1.280 或更高版本。切换后快速模式保持开启。如果新会话仍以 Opus 4.8 启动，请参阅[新会话启动时使用的模型与您选择的不同](https://code.claude.com/docs/zh-CN/model-config.md#a-new-session-starts-on-a-different-model-than-you-picked)。
 > * **以标准速度继续使用 Opus 4.8**：运行 [`/fast off`](https://code.claude.com/docs/zh-CN/commands)
@@ -26,8 +26,8 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 需要了解的内容：
 
 * 使用 `/fast` 在 Claude Code CLI 中切换快速模式。[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)在选定的模型支持快速模式时提供**切换快速模式**命令。在 Anthropic API 上，Claude Code 将该切换保存到您的 [`fastMode` 设置](#toggle-fast-mode)。
-* Anthropic 的快速模式定价（每 MTok 输入/输出）在 Fable 5.2 上为 \$16/\$80，在 Opus 5.5 上为 \$8/\$40，在 Opus 5 和 Opus 4.8 上为 \$10/\$50。
-* 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户、Claude 控制台使用，并可[在满足条件时](#use-fast-mode-on-agent-platform)在 Google Cloud 的 Agent Platform 上使用。Team 和 Enterprise 组织需要所有者先启用它，Console 组织需要先配置访问权限才能在 Opus 5 或 Opus 4.8 上使用它。[要求](#requirements)对这两者进行了说明。
+* Anthropic 的快速模式定价（每 MTok 输入/输出）在 Fable 5.2 上为 \$16/\$80，在 Opus 5.5 上为 \$8/\$40，在 Opus 5 上为 \$10/\$50。
+* 可供订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户、Claude 控制台使用，并可[在满足条件时](#use-fast-mode-on-agent-platform)在 Google Cloud 的 Agent Platform 上使用。Team 和 Enterprise 组织需要所有者先启用它，Console 组织需要先配置访问权限才能在 Opus 5 上使用它。[要求](#requirements)对这两者进行了说明。
 * 对于订阅套餐（Pro/Max/Ultra/Team/Enterprise）上的 Claude Code 用户，快速模式仅通过使用额度提供，不包含在订阅速率限制中。
 
 ## 切换快速模式
@@ -37,19 +37,17 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 在 CLI 中，可以通过以下任一方式切换快速模式：
 
 * 运行 `/fast`，按 Space 切换开启或关闭，然后按 Enter 确认
-* 在支持快速模式的模型上，在[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)中设置 `"fastMode": true`。如果您在其他任何模型上设置此项，您将继续使用该模型，且快速模式保持关闭。在 Fable 5.2 上，仅设置此项不会生效，直到您在使用 Fable 5.2 时运行 `/fast`。
+* 在支持快速模式的模型上，在[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)中设置 `"fastMode": true`。如果您在除 [Opus 4.8](#switch-models-while-fast-mode-is-on) 之外的不受支持的模型上设置此项，您将继续使用该模型，且快速模式保持关闭。在 Fable 5.2 上，仅设置此项不会生效，直到您在使用 Fable 5.2 时运行 `/fast`。
 
 默认情况下，在 Anthropic API 上，在受支持的模型上于交互式会话中开启的快速模式会跨会话保留。在 Fable 5.2 上，仅当您[在使用 Fable 5.2 时开启](#switch-models-while-fast-mode-is-on)快速模式，它才会保留。您可以将快速模式配置为每个会话重置。有关详细信息，请参阅[要求按会话选择启用](#require-per-session-opt-in)。
 
 在[云端会话](#use-fast-mode-in-cloud-sessions)之外，在使用 `-p` 标志的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)下，`/fast` 仅在其 [`--settings`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 值中包含快速模式的会话中有效，例如 `claude -p --settings '{"fastMode": true}'`；此时切换仅适用于该会话，不会保存为您的默认设置。`-p` 形式需要 Claude Code v2.1.205 或更高版本。在非交互模式的其他情况下，该命令会报告快速模式不可用。
 
-您可以在 Claude 工作时运行 `/fast`，Claude Code 会切换快速模式，而无需等待当前轮次结束。Claude Code 会以原来的速度完成正在运行的轮次，因此速度变化从您的下一轮次开始生效。如果您当前的模型不支持快速模式，开启快速模式还会切换您的模型，Claude Code 会从该轮次中的下一个请求开始使用新模型。
-
 为获得最佳成本效益，请在会话开始时启用快速模式，而不是在对话中途切换。有关详细信息，请参阅[了解成本权衡](#understand-the-cost-tradeoff)。
 
 使用 `/fast` 启用快速模式时：
 
-* 在 Anthropic API 上，如果您当前的模型不支持快速模式，Claude Code 会切换到 Opus
+* 在 Anthropic API 上，如果您当前的模型不支持快速模式且不是 [Opus 4.8](#switch-models-while-fast-mode-is-on)，Claude Code 会切换到 Opus
 * 在 Fable 5.2 上使用快速模式需要 Claude Code v2.1.321 或更高版本
 * 您将看到一条确认消息："Fast mode ON"
 * 快速模式处于活动状态时，提示词旁边会出现一个小的 `↯` 图标
@@ -59,12 +57,17 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 当您再次使用 `/fast` 禁用快速模式时，您仍将使用当前模型。要切换到其他模型，请使用 `/model`。
 
+### 在 Claude 工作时切换快速模式
+
+您可以在 Claude 工作时运行 `/fast`，速度变化从您的下一轮次开始生效。如果开启快速模式还会切换您的模型，Claude Code 会从正在运行的轮次中的下一个请求开始使用新模型。
+
 ### 在快速模式开启时切换模型
 
 快速模式会跟随您的模型切换：
 
-* **切换离开**：当您切换到不支持快速模式的模型时，Claude Code 会关闭快速模式。这包括 Opus 4.7；在 v2.1.221 之前，切换到 Opus 4.7 后快速模式仍保持开启，API 会拒绝这些请求。
+* **切换离开**：当您切换到除 Opus 4.8 之外的不受支持的模型（例如 Opus 4.7）时，Claude Code 会关闭快速模式。在 v2.1.221 之前，切换到 Opus 4.7 后快速模式仍保持开启，API 会拒绝这些请求。
 * **切换回来**：当您保存的偏好为开启时，切换回受支持的 Opus 模型会再次开启快速模式。如果使用[按会话选择启用](#require-per-session-opt-in)，请改为运行 `/fast`。
+* **在 Anthropic API 上切换到 Opus 4.8**：快速模式开启时，请求会失败。快速模式会在切换后保持开启，或者在您保存的偏好为开启且未设置[按会话选择启用](#require-per-session-opt-in)时再次开启。要以标准速度使用 Opus 4.8，请运行 `/fast off`。
 * **切换到 Fable 5.2**：除非您在使用 Fable 5.2 时开启了快速模式，否则快速模式会关闭。要开启快速模式，请在 Fable 5.2 上运行 `/fast`。除非您设置了[按会话选择启用](#require-per-session-opt-in)，否则在 Anthropic API 上此选择会跨会话保留，直到您关闭快速模式或在其他模型上开启快速模式。
 
 每当模型切换开启或关闭快速模式时，Claude Code 都会显示 `Fast mode ON` 或 `Fast mode OFF` 确认消息，并且在快速模式开启时会出现 `↯` 图标。无论您是使用 `/model`、使用 [`/config model=<model>`](https://code.claude.com/docs/zh-CN/settings) 还是从通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的设备进行切换，都是如此。
@@ -86,7 +89,6 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 | Fable 5.2 | \$16 | \$80 |
 | Opus 5.5 | \$8 | \$40 |
 | Opus 5 | \$10 | \$50 |
-| Opus 4.8 | \$10 | \$50 |
 
 快速模式定价在整个 1M token 上下文窗口中是固定的。有关要比较的标准费率，请参阅 [Claude 定价参考](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
@@ -129,7 +131,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 快速模式需要以下所有条件：
 
-* **受支持的提供商**：快速模式可通过 Anthropic 控制台 API、使用使用额度的 Claude 订阅套餐获得，也可[在满足条件时](#use-fast-mode-on-agent-platform)在 Google Cloud 的 Agent Platform 上使用。它在 Amazon Bedrock、Microsoft Foundry 或 AWS 上的 Claude Platform 上不可用，在这些平台上 `/fast` 会显示"Fast mode is not available on this provider"。控制台组织还必须[配置快速模式访问权限](#enable-fast-mode-for-your-organization)，才能在 Opus 5 或 Opus 4.8 上使用快速模式。
+* **受支持的提供商**：快速模式可通过 Anthropic 控制台 API、使用使用额度的 Claude 订阅套餐获得，也可[在满足条件时](#use-fast-mode-on-agent-platform)在 Google Cloud 的 Agent Platform 上使用。它在 Amazon Bedrock、Microsoft Foundry 或 AWS 上的 Claude Platform 上不可用，在这些平台上 `/fast` 会显示"Fast mode is not available on this provider"。控制台组织还必须[配置快速模式访问权限](#enable-fast-mode-for-your-organization)，才能在 Opus 5 上使用快速模式。
 * **为订阅套餐启用使用额度**：在 Pro、Max、Ultra、Team 或 Enterprise 套餐上，您的账户必须[启用使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)，这允许在您的套餐包含的使用量之外进行计费。在启用之前，`/fast` 显示"Fast mode requires usage credits"。要启用它们，请按照适用于您套餐的步骤操作：
   * 在 Pro、Max 和 Ultra 上，在 claude.ai 上的[**Settings > Usage**](https://claude.ai/settings/usage)的**Usage credits**部分中启用它们，或运行 `/usage-credits` 来打开该页面。
   * 在 Team 和 Enterprise 上，具有计费访问权限的成员在[**Organization settings > Usage**](https://claude.ai/admin-settings/usage)处为组织启用它们，没有访问权限的成员运行 `/usage-credits` 向组织的管理员发送请求。
@@ -159,7 +161,7 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 * **控制台**（API 客户）：管理员在 [Claude Code 偏好设置](https://platform.claude.com/claude-code/preferences)中启用它
 * **Claude AI**（团队和企业）：所有者在[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)中启用它
 
-使用 Claude Opus 5 或 Claude Opus 4.8 的控制台组织还需要配置访问权限，如 [Claude API 上的快速模式](https://platform.claude.com/docs/en/build-with-claude/fast-mode)中所述。如果没有该访问权限，这些模型上的快速模式请求会触发[快速模式速率限制](#handle-rate-limits)，并回退到标准速度，直到配置了访问权限。
+使用 Claude Opus 5 的控制台组织还需要配置访问权限，如 [Claude API 上的快速模式](https://platform.claude.com/docs/en/build-with-claude/fast-mode)中所述。在您的组织获得该访问权限之前，Opus 5 上的快速模式请求会触发[快速模式速率限制](#handle-rate-limits)，并回退到标准速度。
 
 另一个完全禁用快速模式的选项是设置 `CLAUDE_CODE_DISABLE_FAST_MODE=1`。请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)。
 
@@ -253,7 +255,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 ## 研究预览
 
-Claude Opus 5 和 Claude Opus 4.8 的快速模式是一个研究预览功能。这意味着：
+Claude Opus 5 的快速模式是一个研究预览功能。这意味着：
 
 * 该功能可能会根据反馈而改变
 * 可用性和定价可能会改变

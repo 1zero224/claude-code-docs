@@ -491,4 +491,4 @@ export function register(on) {
 * [插件安全](https://code.claude.com/docs/zh-CN/plugins/security.md)：任何插件可以在用户机器上执行的操作，以及如何在安装前查看一个
 * [Mods 概述](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md)：什么是 mod 以及它与 hooks、skills 和 MCP 服务器的比较
 * [mods 运行的顺序](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#the-order-mods-run-in)：`prependPlugins` 和 `appendPlugins` 如何与用户的 mods 配合
-* [设置和环境变量](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#settings-and-environment-variables)：本页命名的每个设置在一个表中
+* [设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键的作用域、类型和默认值

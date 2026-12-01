@@ -23,7 +23,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
 ---
@@ -50,7 +49,7 @@ featureMetadata:
 
    * 更新您的基础 URL，使其指向 Claude API。
    * 将您的 API 密钥替换为 Claude Console 中的 [Claude API 密钥](https://platform.claude.com/settings/keys)。
-   * 如果您的密钥是未限定于某个工作区的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)，还需在每个请求中发送 `anthropic-workspace-id` 标头（例如，Python SDK 中的 `default_headers` 或 TypeScript 中的 `defaultHeaders`）；请参阅[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)。
+   * 如果您的密钥是限定于组织的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)，还需在每个请求中发送 `anthropic-workspace-id` 标头。例如，将其设置为客户端的默认标头。请参阅开发者 API 密钥页面上的[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)。
    * 更新您的模型名称以使用 [Claude 模型](https://platform.claude.com/docs/zh-CN/models/overview)。
 
 3. 查阅以下各节，了解支持哪些功能。
@@ -231,7 +230,7 @@ OpenAI SDK 的大多数输入都可以直接映射到 Claude API 参数，但一
 
 兼容层与原生 Claude API 在以下方面有所不同：
 
-* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
+* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
 * 将 `thinking` 设置为 `{"type": "adaptive"}` 会返回 400 错误。
 * 在原生 Claude API 中[拒绝 `enabled` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)上，兼容层会将 `enabled` 转换为自适应思考。在这些模型上，`budget_tokens` 是必需的，但不起作用。
 
@@ -488,7 +487,7 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
 
 兼容层保持与 OpenAI API 一致的错误格式。但是，详细的错误消息并不等同。请仅将错误消息用于日志记录和调试。
 
-### 请求头兼容性
+### 标头兼容性
 
 如果您的代码直接读取或设置标头，下表展示了 Claude API 如何处理 OpenAI 的标头。
 

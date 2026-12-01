@@ -23,7 +23,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Amazon Bedrock: beta
@@ -43,9 +42,7 @@ featureMetadata:
 * 管理对话状态
 * 提供类型安全和验证
 
-<Note>
-  工具运行器目前处于 beta 阶段，可在 [Python SDK](https://github.com/anthropics/anthropic-sdk-python/blob/main/tools.md)、[TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript/blob/main/helpers.md#tool-helpers)、[C# SDK](https://github.com/anthropics/anthropic-sdk-csharp/blob/main/examples/ToolRunnerExample/Program.cs)、[Go SDK](https://github.com/anthropics/anthropic-sdk-go/blob/main/tools.md)、[Java SDK](https://github.com/anthropics/anthropic-sdk-java/blob/main/anthropic-java-example/src/main/java/com/anthropic/example/BetaToolRunnerRunnableToolExample.java)、[PHP SDK](https://github.com/anthropics/anthropic-sdk-php/blob/main/examples/beta/beta_tool_runner.php) 和 [Ruby SDK](https://github.com/anthropics/anthropic-sdk-ruby/blob/main/helpers.md#3-auto-looping-tool-runner-beta) 中使用。
-</Note>
+工具运行器可在 [Python SDK](https://github.com/anthropics/anthropic-sdk-python/blob/main/tools.md)、[TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript/blob/main/helpers.md#tool-helpers)、[C# SDK](https://github.com/anthropics/anthropic-sdk-csharp/blob/main/examples/ToolRunnerExample/Program.cs)、[Go SDK](https://github.com/anthropics/anthropic-sdk-go/blob/main/tools.md)、[Java SDK](https://github.com/anthropics/anthropic-sdk-java/blob/main/anthropic-java-example/src/main/java/com/anthropic/example/BetaToolRunnerRunnableToolExample.java)、[PHP SDK](https://github.com/anthropics/anthropic-sdk-php/blob/main/examples/beta/beta_tool_runner.php) 和 [Ruby SDK](https://github.com/anthropics/anthropic-sdk-ruby/blob/main/helpers.md#3-auto-looping-tool-runner-beta) 中使用。
 
 ## 基本用法
 
@@ -844,7 +841,7 @@ sequenceDiagram
 
 您可以通过在循环体内部修改运行器的消息来接管。具体方法取决于 SDK。请参阅下面各语言的标签页。
 
-当您在某次迭代中接管时，运行器不会追加该轮次的助手消息或工具结果。您需要负责保持对话有效：自行追加助手消息和工具结果（如果您希望该轮次生效），有条件地修改状态以便在没有工具调用时循环仍能退出，并传入 `max_iterations` (csharp, php: `maxIterations`; java: `.maxIterations()`; go: `MaxIterations`) 以限制循环次数。SDK 在全部七种语言中都支持 `max_iterations` (csharp, php: `maxIterations`; java: `.maxIterations()`; go: `MaxIterations`)。
+当您在某次迭代中接管时，运行器不会追加该轮次的助手消息或工具结果。您需要负责保持对话有效。如果您希望该轮次生效，请自行追加助手消息和工具结果。仅有条件地修改状态，以便在没有工具调用时循环仍能退出。要限制循环次数，请传入 `max_iterations` (csharp, php: `maxIterations`; java: `.maxIterations()`; go: `MaxIterations`)。
 
 <Tabs exclude="shell">
   <Tab title="Python">
@@ -1124,9 +1121,14 @@ sequenceDiagram
   </Tab>
 </Tabs>
 
-### 自动上下文管理
+### 压缩长对话
 
-对于长时间运行的智能体任务，TypeScript 和 Ruby 工具运行器支持自动[压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#client-side-compaction-sdk)，当令牌使用量超过阈值时会生成摘要，使对话能够超出 “context window”（上下文窗口）限制继续进行。这两个 SDK 都已弃用此客户端选项，转而推荐[服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)，后者通过 `context_management` 请求参数适用于每个 SDK 的工具运行器。Python SDK（v1.0 及更高版本）以及 Go、Java、C# 和 PHP 工具运行器不包含客户端压缩。工具运行器提供了一个 `compact_before_next_turn()` (typescript, java, php: `compactBeforeNextTurn()`; csharp, go: `CompactBeforeNextTurn()`) 辅助方法用于按需压缩。请参阅[在循环中压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop)。在一个运行器上请使用它或 `context_management` 压缩编辑，不要同时使用两者。
+工具运行器支持两种 “compaction”（压缩）。[选择压缩方式](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction#choose-how-to-compact)对两者进行了比较。
+
+* [在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)：当对话达到您可以设置的令牌阈值时，API 会对其进行摘要。运行器会在后续请求中自动发回该摘要，使任务能够超出 “context window”（上下文窗口）继续进行。在运行器的 [`context_management`](https://platform.claude.com/docs/zh-CN/api/beta/messages/create#create.context_management) 请求参数的 `edits` 数组中添加一个类型为 [`compact_20260112`](https://platform.claude.com/docs/zh-CN/api/beta/messages#beta_compact_20260112_edit) 的条目。请使用 `compact-2026-01-12` beta 创建运行器，因为运行器不会自动添加它。
+* [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)：由您选择何时压缩。调用运行器的 `compact_before_next_turn()` (ruby: `compact_before_next_turn`; typescript, java, php: `compactBeforeNextTurn()`; csharp, go: `CompactBeforeNextTurn()`) 辅助方法，运行器会在其下一个轮次之前进行压缩。[在循环中压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop)展示了该调用，并列出了它所需的 beta 标头。
+
+当运行器的 `context_management` 包含 `compact_20260112` 条目时，该运行器无法按需压缩，因此请在一个运行器上只使用一种方式。
 
 ### 调试工具执行
 

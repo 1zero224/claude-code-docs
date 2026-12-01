@@ -30,6 +30,11 @@ We're also finding that while coding has been the proving ground for AI agents, 
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleNov 25, 2026
+### Migrating our Messages API to Rust
+How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
 ArticleNov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
@@ -42,8 +47,4 @@ ArticleNov 6, 2026
 ### The components of agent memory
 For Claude to learn from experience, it has to decide what's worth remembering before it knows what's next. Here's how "dreaming" helps it organize memory and correct mistakes.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/components-of-agent-memory)[
-ArticleOct 22, 2026
-### LLMs are making formal software verification feasible at a much larger scale
-We need ways to prove that code is free of bugs. Formal software verification could provide this guarantee.
-(opens in new tab)](https://www.anthropic.com/research/formal-verification)
+(opens in new tab)](https://www.anthropic.com/research/components-of-agent-memory)

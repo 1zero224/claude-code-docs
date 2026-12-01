@@ -34,7 +34,7 @@ To start using Claude in Xcode:
 
 3. Log in with your Claude account.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1727371585/b18ca03a6357c52d12d10386f28e/dab2dcb2-f670-4173-b77d-38767a34cec1?expires=1795963500&amp;signature=41cc8b2c8e0ad108bb9d903ca94a31d6a04fb2d099b4d8dedd319e20799e46e9&amp;req=dSclEcp5nIRXXPMW1HO4zUAXIskLVKvRFalhp3bugHJy27%2BbFJHSlvpTrgHX%0AZDptT1LgE349kas5fR8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1727371585/b18ca03a6357c52d12d10386f28e/dab2dcb2-f670-4173-b77d-38767a34cec1?expires=1796170500&amp;signature=8e3b57d767812812cdd4a94cdf3afa1579cd51e91b552378df04287185c63282&amp;req=dSclEcp5nIRXXPMW1HO4zUAXIsoDVajRFalhp3bugHKFc7QmYygJLCA4zPoL%0A2JXUBWJq1FMoRmjL7L0%3D%0A)
 
 ## Usage limits
 

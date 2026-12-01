@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -50,12 +49,14 @@ featureMetadata:
 * 在 `schedule` (csharp, go: `Schedule`) 中，您需要定义 cron `expression` (csharp, go: `Expression`) 和 `timezone` (csharp, go: `Timezone`)。支持的最大粒度为分钟级。
 
 <Note>
-  在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，每次运行都会以您 AWS 账户中的 IAM 角色身份创建其会话。在创建部署之前，请将智能体上的 `execution_identity` 设置为 `{"type": "aws_role", "role_arn": "arn:aws:iam::123456789012:role/example-role"}`。为没有此字段的智能体创建部署将返回 400 错误。
+  在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，每次运行都会以您 AWS 账户中的 IAM 角色身份创建其会话。创建智能体时，请将 `execution_identity` 设置为 `{"type": "aws_role", "role_arn": "arn:aws:iam::123456789012:role/example-role"}`。您只能在创建智能体时设置该角色，且无法在 Claude Console 中设置。如果某个智能体没有角色，请另外创建一个带有角色的智能体。为没有此字段的智能体创建部署将返回 400 错误。
 
   * **信任策略：** 允许 `aws-external-anthropic.amazonaws.com` 服务主体调用 `sts:AssumeRole` 和 `sts:SetSourceIdentity`。
   * **角色权限：** 允许 `aws-external-anthropic:CreateSession`、`sts:GetWebIdentityToken` 和 `sts:TagGetWebIdentityToken`。
   * **调用方权限：** 在智能体上设置该角色的 IAM 主体需要对该角色拥有 `iam:PassRole` 权限。该角色必须位于同一 AWS 账户中。没有任何[托管策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#managed-policies)授予 `iam:PassRole`。
 </Note>
+
+以下示例创建一个部署：
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -755,11 +756,23 @@ featureMetadata:
   ```
 </CodeGroup>
 
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents) 上，即使您撤销了部署创建者的 Google Cloud 访问权限，该部署仍会继续运行。要停止它，请暂停或归档该部署。
+
 ### 失败行为
 
 会话创建的速率限制响应会立即记录为 `session_rate_limited_error` 运行，且不会重试；计划会在下一个计划时间点再次尝试。会话内底层 API 调用的速率限制由会话本身处理。
 
-如果部署的智能体已被归档，该部署会在同一操作中被自动归档。如果智能体已被删除，下一次计划触发会检测到智能体缺失并自动归档该部署。在这两种情况下都不会记录部署运行。如果智能体引用的子智能体已被归档，下一次触发会记录一个带有 `error.type: "agent_archived_error"` 的失败运行，并且部署会被自动暂停，以便您更新智能体后恢复。其他不可恢复的会话创建错误（例如已归档的环境或保管库）的行为相同：触发会记录一个失败运行，并且部署会被自动暂停。部署的 `paused_reason.error.type` 与失败运行的 `error.type` 一致。
+如果部署的智能体已被归档，同一操作会将该部署归档。如果智能体已被删除，下一次计划触发会检测到智能体缺失并归档该部署。这两种情况都不会记录部署运行。如果智能体引用了已归档的子智能体，下一次触发会记录一个带有 `error.type: "agent_archived_error"` 的失败运行，并暂停该部署。其他不可恢复的会话创建错误（例如已归档的环境或保管库）的行为相同：触发会记录一个失败运行并暂停该部署。部署的 `paused_reason.error.type` 与失败运行的 `error.type` 一致。
+
+如果部署的智能体版本、其顾问或其列出的某个智能体使用了[已退役的模型](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)，下一次计划触发将会失败。它会记录一个带有 `error.type: "unknown_error"` 的运行，并暂停该部署。
+
+要将部署从已归档的子智能体或即将退役或已退役的模型上迁移出来，请按照以下步骤操作：
+
+1. 对于已归档的子智能体，请[更新智能体](https://platform.claude.com/docs/zh-CN/api/beta/agents/update)以移除或替换它。对于模型，请按照[模型退役时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)中的说明更改智能体。
+2. 将部署移至智能体的最新版本：[更新部署](https://platform.claude.com/docs/zh-CN/api/beta/deployments/update)，并在 `agent` (csharp, go: `Agent`) 中再次传入相同的智能体 ID。部署运行其智能体的某一个版本，即使智能体发生变化也会保留该版本。
+3. 如果部署已被暂停，请按照[管理部署生命周期](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#managing-deployment-lifecycle)中的说明取消暂停该部署。
+
+如果您使用 Claude Platform on AWS 且模型已退役，请完成步骤 1 和 2。在您完成之前，该部署会保持活动状态，且每次计划触发都会记录一个 `session_creation_rejected_error` 运行。
 
 ## 触发手动运行
 

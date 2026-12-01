@@ -133,8 +133,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.16.0")
         ```
       </Tab>
 
@@ -143,12 +143,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         ```
       </Tab>
@@ -412,13 +412,22 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 * [引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
 
+### Claude Managed Agents
+
+[Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 可在 Amazon Bedrock 上使用，由 AWS 运营并计费。您将请求发送到 Amazon Bedrock，并使用您的 AWS 凭证对请求进行签名。智能体的内置工具在您自己的 AWS 账户或您自己的机器上运行。
+
+如需设置您的 AWS 账户、创建智能体并运行会话，请参阅 [AWS 的 Amazon Bedrock 文档](https://docs.aws.amazon.com/bedrock/)。AWS 的文档还列出了 Amazon Bedrock 上的 API 与 Anthropic 托管的服务之间的差异。
+
+Amazon Bedrock 上的 Claude Managed Agents 可与其他 AWS 服务配合使用。当智能体的内置工具在您 AWS 账户中的 Amazon Bedrock AgentCore Runtime 上运行时，每个会话都会获得自己的容器。智能体通过 Amazon Bedrock AgentCore Gateway 访问 MCP 工具，该网关使用您定义的 IAM 角色控制访问。您可以使用 Amazon EventBridge 定时运行智能体。有关集成详细信息，请参阅 AWS 的文档。
+
+[区域](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#regions)下的表格涵盖 Messages API。同一部分还列出了 Claude Managed Agents 可用的 AWS 区域。
+
 ### 不支持的功能
 
 * 输入源（图像和文档的 URL 源、Files API）
 * 服务器端工具（代码执行、网络搜索、网页获取、advisor）
 * 智能体基础设施（Agent Skills、MCP 连接器、程序化工具调用）
 * API 端点（Message Batches、Models、Admin、Compliance、用量和成本）
-* Claude Managed Agents
 * 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
 
 ## 区域
@@ -459,6 +468,23 @@ Amazon Bedrock 中的 Claude 在以下 AWS 区域可用。Amazon Bedrock 提供�
 | `us-east-2` | 美国东部（俄亥俄州） | 全球、US、仅区域内 |
 | `us-west-1` | 美国西部（加利福尼亚州北部） | 全球、US |
 | `us-west-2` | 美国西部（俄勒冈州） | 全球、US、仅区域内 |
+
+Claude Managed Agents 在以下 AWS 区域可用：
+
+* `ap-northeast-1`
+* `ap-northeast-2`
+* `ap-south-1`
+* `ap-southeast-1`
+* `ap-southeast-2`
+* `ca-central-1`
+* `eu-central-1`
+* `eu-north-1`
+* `eu-west-1`
+* `eu-west-2`
+* `sa-east-1`
+* `us-east-1`
+* `us-east-2`
+* `us-west-2`
 
 ## 配额
 

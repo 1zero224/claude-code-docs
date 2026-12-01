@@ -50,7 +50,7 @@ featureMetadata:
   </Step>
 
   <Step title="构建重试请求">
-    从被拒绝的请求体开始。将 `model` 设置为回退模型，并将令牌作为顶层 `fallback_credit_token` 参数添加。根据下表选择请求体形态。
+    从被拒绝的请求体开始。将 `model` 设置为回退模型，并将令牌作为顶层 `fallback_credit_token` 参数添加。如果请求使用了 “fast mode”（快速模式），请删除 `speed`（请参阅[使用手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-a-manual-retry)）。根据下表选择请求体形态。
   </Step>
 
   <Step title="使用相同的标头发送重试">
@@ -62,8 +62,8 @@ featureMetadata:
 
 | `fallback_has_prefill_claim` | 重试请求体 |
 | ----- | ----- |
-| `true` | 未经修改的被拒绝请求体，再追加一条 assistant 消息，其 `content` 回传被拒绝响应的 `content`。重试模型会从被拒绝模型停止的位置继续生成响应，已完成的服务器工具调用不会再次运行。 |
-| `false` | 被拒绝的请求体，保持不变。 |
+| `true` | 您构建的请求体，再追加一条 assistant 消息，其 `content` 回传被拒绝响应的 `content`。重试模型会从被拒绝模型停止的位置继续生成响应，已完成的服务器工具调用不会再次运行。 |
+| `false` | 您构建的请求体。 |
 
 ## 示例
 
@@ -550,8 +550,8 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 大多数重试在第一次尝试时即可兑换。如果未能兑换，API 会返回一个 400 错误，告诉您接下来该尝试什么。
 
 <Steps>
-  <Step title="接续被拒绝：重新发送未更改的请求体">
-    如果追加了 assistant 消息的重试被 400 错误拒绝，请重新发送未更改的被拒绝请求体，仍然附带令牌。
+  <Step title="接续被拒绝：移除 assistant 消息">
+    如果追加了 assistant 消息的重试被 400 错误拒绝，请在不带该消息的情况下重新发送，仍然附带令牌。本页其余部分将其称为未更改的请求体。
   </Step>
 
   <Step title="令牌被拒绝：去掉令牌">
@@ -578,6 +578,7 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
   | ----- | ----- |
   | 必须完全匹配 | `system`、`messages`、`tools`、`tool_choice`、`thinking` 和 `cache_control`，以及在您使用时的 `output_config`、`mcp_servers`、`context_management` 和 `container` |
   | 可以在重试时更改 | `model`、`max_tokens`、`stop_sequences`、`stream`、`metadata` 和 `service_tier` |
+  | 可以删除，但不能添加 | `speed`：删除它以按标准速度运行。只有当重试模型支持快速模式时，才能保留 `"fast"`。[使用 SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-the-sdk-middleware)时，请改为在每个回退条目上将 `speed` 设置为 null。 |
 
   接续形态（`fallback_has_prefill_claim: true`）是 `messages` 匹配规则的唯一例外：它在 `messages` 末尾恰好添加一条 assistant 消息。
 
@@ -585,12 +586,13 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 </Accordion>
 
 <Accordion title="Beta 标头也必须匹配">
-  在重试时发送与被拒绝请求相同的 `anthropic-beta` 标头。某个 beta 标头出现在两个请求之一而未出现在另一个请求中，即使请求体完全相同，也可能导致匹配失败。由此产生的 400 错误携带与请求体差异相同的 `request body ... does not match` 消息，因此标头差异很容易被误读为请求体问题。特别是，不要根据请求所针对的模型来添加或删除 beta 标头。
+  在重试时发送与被拒绝请求相同的 `anthropic-beta` 标头。某个 beta 标头出现在两个请求之一而未出现在另一个请求中，即使请求体完全相同，也可能导致匹配失败。由此产生的 400 错误携带与请求体差异相同的 `request body ... does not match` 消息。因此，标头差异很容易被误读为请求体问题。除了下面列出的三类之外，不要根据请求所针对的模型来添加或删除 beta 标头。
 
-  为了重试的需要，有两类标头不受匹配约束：
+  有三类标头不受匹配约束：
 
   * **`server-side-fallback-*`：** 重试必须去掉 `fallbacks` 参数，随之去掉此标头不会导致不匹配。
   * **`fallback-credit-*`：** 在两个请求上都保留此标头。重试需要它来兑换令牌。
+  * **`fast-mode-2026-02-01`：** 在 Claude API 上，重试可以添加或去掉此标头。在 Claude Models on Google Cloud (Google managed) 上，重试必须省略它。
 
   <Note>
     对于默认包含 1M 令牌上下文窗口的模型，例如 Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Sonnet 5，`context-1m-2025-08-07` beta 标头不起作用。为了保持两个请求一致，请在两个请求上都省略该标头，而不是只在其中一个上发送。

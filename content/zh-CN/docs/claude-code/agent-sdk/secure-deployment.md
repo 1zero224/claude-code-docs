@@ -243,7 +243,7 @@ export HTTP_PROXY="http://localhost:8080"
 export HTTPS_PROXY="http://localhost:8080"
 ```
 
-Claude Code 和 Agent SDK 尊重这些标准环境变量，通过代理路由所有 HTTP 流量。对于 HTTPS，代理创建加密的 CONNECT 隧道：它无法在没有 TLS 拦截的情况下看到或修改请求内容。
+随后，Claude Code 和 Agent SDK 会通过代理路由 HTTP 流量。对于 HTTPS，代理会创建加密的 CONNECT 隧道：在没有 TLS 拦截的情况下，它无法查看或修改请求内容。
 
 ### 实现代理
 

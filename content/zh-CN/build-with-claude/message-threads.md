@@ -27,7 +27,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -443,7 +442,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   client := anthropic.NewClient()
   ctx := context.Background()
 
-  // 第 1 轮：发送完整对话并创建一个 thread（会话线程）
+  // 第 1 轮：发送完整对话并创建一个 thread（线程）
   threadCreate := anthropic.NewBetaThreadCreateParams()
   first, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
   	Model:        anthropic.ModelClaudeOpus5_5,
@@ -590,7 +589,7 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
 
 | 分组 | 字段 | 规则 |
 | ----- | ----- | ----- |
-| 仅创建 | `system`、`tools` | 仅在创建请求上发送它们，并在其上附带任何 `cache_control` 断点。在继续请求上发送其中任何一个（即使为 `null`）都会返回 400 错误。 |
+| 仅创建 | `system`、`tools` | 仅在创建请求上发送它们，连同它们所带的任何 `cache_control` 断点。在继续请求上发送其中任何一个（即使为 `null`）都会返回 400 错误。 |
 | 固定 | `model`、`tool_choice`、`thinking`、`mcp_servers`（每个服务器的授权令牌除外）、`context_management`、`output_config`、`container` 中的 `skills`、顶层 `cache_control`，以及 `anthropic-beta` 标头中 beta 的集合 | 在线程的每个请求上发送它们，且值与创建请求上的相同。不同的值会返回代码为 `thread_fingerprint_mismatch` 的 400 错误，错误消息会指出不同的字段。 |
 | 自由 | `max_tokens`、`stop_sequences`、`stream`、`metadata`、`service_tier`，以及本页未提及的其他字段 | 这些字段可以在各轮之间更改。 |
 
@@ -598,14 +597,14 @@ API 不会存储 MCP 服务器 URL、MCP 授权令牌或容器 `id`。请在每�
 
 SDK 线程辅助工具会为您在继续请求中省略 `system` 和 `tools`，并在每一轮再次发送固定字段。
 
-如果您使用[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，请在线程的每个请求上都发送 `fallbacks` 字段，或者都不发送。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
+如果您使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，请在线程的每个请求上都发送 `fallbacks` 字段，或者都不发送。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
 
 若要更改仅创建字段或固定字段，请开始一个新线程：在创建请求中使用新值发送完整对话。
 
 **如果您更改 `system` 或 `tools`：** 在以下模型上，请在您通过新的创建请求发送的对话中省略所有 `thinking` 和 `redacted_thinking` 块：Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。这样，模型在回答时将不会使用那些早先的推理。
 
 * **原因：** 更改 `system` 或 `tools` 会使对话中已有的 `thinking` 和 `redacted_thinking` 块失效。请参阅[什么算作更改](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-counts-as-an-edit)。
-* **如果您仍然发送这些块：** 创建请求可能会收到 400 错误（请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。请参阅[哪些模型会运行前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
+* **如果您仍然发送这些块：** 创建请求可能会收到 400 错误（请参阅[绑定到不同对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。请参阅[哪些模型会运行前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
 
 在继续请求上只发送新消息。API 不会将它们与已有的消息进行比对。您再次发送的消息可能会在对话中出现两次，或者请求可能返回错误。例如，以上一个响应开头的继续请求会返回错误。
 
@@ -645,8 +644,9 @@ SDK 线程辅助工具在流中断后不会重试继续请求。请参阅[SDK �
 * 上一个响应由回退模型编写。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
 * 上一个响应仍在生成中。
 * 请求来自不同的组织或工作区。
-* 请求来自与创建线程的用户或服务账户不同的用户或服务账户。使用[工作区密钥（旧版）](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)创建的线程会绑定到该密钥，因此请在整个线程中使用同一个密钥。
+* 请求来自与创建线程的用户或服务账户不同的用户或服务账户。使用[工作区密钥（旧版）](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)创建的线程会绑定到该密钥，因此请在整个线程中使用同一个密钥。
 * 新消息添加了存储的对话无法接受的内容。例如，在原本没有图像的对话中加入第一张图像可能会返回此错误。
+* 上一个响应包含 `compaction` 块，或者新消息中包含一个带有摘要的 `compaction` 块。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 
 若要恢复，请按照以下步骤操作：
 
@@ -668,9 +668,11 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 
 当响应包含 `stop_reason: "refusal"` 时，请不要继续该线程。API 可能已经保存了被拒绝的轮次，而继续请求无法将其移除。请使用一个省略或改写导致拒绝的轮次的创建请求来启动新的线程。请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。SDK 线程辅助工具会为您完成此操作：它不会保留被拒绝的轮次，并且其下一轮会启动新的线程。
 
+如果响应包含 `compaction` 块，则说明摘要被拒绝，且 API 未存储任何内容，因此本节不适用。请参阅[当线程未获得摘要时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary)。
+
 ### 在线程中使用回退
 
-[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)可在 Claude API 上与线程一起使用。请在创建线程时做出决定：在线程的每个请求上都发送 `fallbacks`，或者都不发送。`fallbacks` 的值可以在请求之间更改。添加或移除 `fallbacks` 的继续请求会返回代码为 `thread_fingerprint_mismatch` 的 400 错误。
+[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)可在 Claude API 上与线程一起使用。请在创建线程时做出决定：在线程的每个请求上都发送 `fallbacks`，或者都不发送。`fallbacks` 的值可以在请求之间更改。添加或移除 `fallbacks` 的继续请求会返回代码为 `thread_fingerprint_mismatch` 的 400 错误。
 
 一个线程只保留一个模型，因此 API 不会存储由回退模型编写的轮次。您会照常收到响应，但无法从其 `id` 继续。在每个响应之后，请按照以下步骤操作：
 
@@ -681,7 +683,7 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 3. 如果有，则说明该响应由回退模型生成。请在一个新的创建请求中发送完整对话，包括该响应和您的下一条消息。在该请求上保留 `server-side-fallback-2026-07-01` beta 标头。从以下两种请求中选择一种：
 
    * **再次发送相同的请求。** 保持 `model`、`fallbacks` 和您的其他参数不变。如果由您请求的模型作答，API 会存储新线程。如果由回退模型作答，响应中会再次包含 `fallback_message` 条目，且 API 不会存储它，因此请在下一轮重复此步骤。[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#sticky-routing)可能会将这些请求直接发送到回退模型，因此每一轮都可能需要发送完整的对话。SDK 线程辅助工具就是以这种方式工作的。
-   * **在回退模型上启动新的线程。** 将 `model` 设置为该 `fallback_message` 条目中的 `model`，省略 `fallbacks`，并使用该模型接受的参数。API 会立即存储此线程，并且它会一直使用回退模型。回退尝试可能使用了与您发送的设置不同的设置运行，因此 API 可能会拒绝从您的第一个请求中复制的值。
+   * **在回退模型上启动新的线程。** 将 `model` 设置为该 `fallback_message` 条目中的 `model`，省略 `fallbacks`，并使用该模型接受的参数。API 会立即存储此线程，并且该线程会一直使用回退模型。回退尝试可能使用了与您发送的设置不同的设置运行，因此 API 可能会拒绝从您的第一个请求中复制的值。
 
 4. 使用该请求的响应返回第 1 步。当响应中没有 `fallback_message` 条目时，从其 `id` 继续新的线程。
 
@@ -689,7 +691,12 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 
 ## 压缩对话
 
-线程是仅追加的，因此您无法用摘要替换其较早的轮次。若要压缩对话，请从摘要开始一个新线程。在您的代码中编写摘要，并在新的创建请求中将其作为普通消息发送，同时附带 `system` 和 `tools`。[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)无法与线程一起使用（请参阅[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。
+线程是仅追加的，因此您无法用摘要替换其较早的轮次。若要压缩对话，请从摘要开始一个新线程。您可以在代码中编写摘要，也可以在对话达到令牌阈值时由 API 编写摘要：
+
+* **自行编写摘要。** 在您的代码中编写摘要，并在新的创建请求中将其作为普通消息发送，同时附带 `system` 和 `tools`。此方法不需要额外的 beta 标头。它适用于所有支持线程的模型和平台。
+* **在达到令牌阈值时使用压缩。** 在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上，线程接受 `compact_20260112` 编辑的一种形式。有关步骤和限制，请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
+
+[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)无法与线程一起使用（请参阅[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。
 
 ## SDK 辅助工具的工作方式
 
@@ -707,6 +714,7 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 
 * **回退。** 当 API 持续由回退模型作答时，辅助工具会在每一轮中通过一个新的创建请求发送完整对话，因为 API 不会存储这些轮次中的任何一个。在收到来自您所请求模型的响应后，辅助工具会恢复使用继续请求。若要改为将对话转移到回退模型，请从 params 启动一个新的线程，使用该 `model` 且不带 `fallbacks`，如[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)中所述。
 * **中断的流。** 如果流在响应中途结束，辅助工具会保留已完成的块以及已到达的任何文本，下一轮会在新的创建请求中发送完整对话。辅助工具不会自行重试：如果您想改为重新发送被中断的轮次，请不带任何消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)。如果保留的部分以工具调用结尾，请在下一条消息中回应它们。如果您在流显示 `stop_reason: "refusal"` 后停止读取，辅助工具会将该轮次视为拒绝。
+* **在达到令牌阈值时压缩。** 在收到 `stop_reason: "compaction"` 的响应后，辅助工具的下一轮会收到 404 错误。然后，它会在新的创建请求中重放完整对话（包括该块），或者停止使用 `thread`（请参阅**其他错误**）。重放中该块之前还有消息，因此 API 可能不会存储它。如果没有存储，辅助工具会在每一轮都进行重放或停止使用 `thread`。若要仅发送摘要，请从 params 启动一个新线程，并将 `messages` 设置为仅包含该块的 `assistant` 消息。请先检查该块的 `content` 不为 `null`。如果 `stop_reason` 为 `"refusal"`，辅助工具会撤回您在该次调用中提供的消息，因此请在下一个请求中包含它们。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 * **其他错误。** `thread_fingerprint_mismatch` 和 `thread_unsupported_request` 错误会传递到您的代码。若要在出现 `thread_unsupported_request` 错误后不使用 `thread` 继续，请在创建辅助工具时将 `unsupported_request_behavior` (typescript, java, php: `unsupportedRequestBehavior`; go, csharp: `UnsupportedRequestBehavior`) 设置为 `continue_unthreaded` (ruby: `:continue_unthreaded`; java: `CONTINUE_UNTHREADED`; csharp: `ContinueUnthreaded`; go: `BetaMessageThreadUnsupportedRequestBehaviorContinueUnthreaded`)。使用该设置时，如果重放后的第一个继续请求再次返回 `thread_not_found`，辅助工具也会停止使用 `thread`。API 可能无法存储该对话。如果没有该设置，辅助工具会在每一轮都进行重放。自行创建线程的工具运行器默认使用该设置。
 
 SDK 的 beta 工具运行器默认也使用线程。您可以在创建运行器时关闭此默认设置。
@@ -739,7 +747,7 @@ SDK 的 beta 工具运行器默认也使用线程。您可以在创建运行器�
 
 在 C#、Go、Java 和 PHP 中，发生拒绝后，`thread.LastMessage` (go: `thread.LastMessage()`; java: `thread.lastMessage()`; php: `$thread->lastMessage()`) 仍会返回上一轮的响应，如果是第一轮则不返回任何内容。请从流的事件中读取拒绝信息。
 
-**更改字段。** 更新不会发送任何内容，并应用于之后的每一轮。一旦线程有了响应，辅助工具会拒绝更改 `system` 或 `tools` 的轮次，而 API 会拒绝对任何其他固定字段的更改（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。若要更改这些字段之一，请从 params 开始一个新线程，或者复制（fork）该线程并在副本的第一轮之前更新它。
+**更改字段。** 更新不会发送任何内容，并应用于之后的每一轮。一旦线程有了响应，辅助工具会拒绝更改 `system` 或 `tools` 的轮次，而 API 会拒绝对任何其他固定字段的更改（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。若要更改这些字段之一，请从 params 开始一个新线程，或者复制（fork）该线程并在副本的第一轮之前更新该副本。
 
 **复制。** 复制会拷贝对话、字段和请求选项，且不发送任何内容。其第一轮会在新的创建请求中发送完整对话，此后两个线程相互独立。复制始终从整个对话开始，而不是从较早的响应开始。
 
@@ -791,12 +799,13 @@ API 会在模型运行之前返回此表中的错误。请求不消耗令牌，�
 
 * [Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)。包含 `thread` 的请求项会在批处理结果中以 `invalid_request_error` 结束。
 * [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)。包含 `thread` 的令牌计数请求会返回 400 错误。请改为对完整对话（连同 `system` 和 `tools`）进行计数。
-* [压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)。[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)无法与线程一起使用。包含 `thread` 的请求如果设置了 `compaction` 参数，或者在带有 `compact-2026-09-04` beta 标头的情况下发送 `compaction` 块，则会返回 400 错误。请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)。
-* [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)，但带有 `keep: "all"` 的 `clear_thinking_20251015` 除外。
+* [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)。包含 `thread` 的请求如果设置了 `compaction` 参数，或者发送带有 `signature` 的 `compaction` 块，则会返回 400 错误。只有按需压缩会添加 `signature`。您仍然可以在线程上发送该功能的 `compact-2026-09-04` beta 标头。请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)。
+* [在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)，但一种形式除外：将 `pause_after_compaction` 设置为 `true`（默认值为 `false`）且不带 `instructions` 的 `compact_20260112` 编辑。该形式可在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上使用。任何其他形式都会返回 400 错误。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
+* [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)，但带有 `keep: "all"` 的 `clear_thinking_20251015` 除外。包含 `thread` 的请求如果使用 `clear_tool_uses_20250919`，或者使用带有其他 `keep` 值或不带 `keep` 的 `clear_thinking_20251015`，则会返回 400 错误。
 * 已启用 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织。
 * 已开启[推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks)的组织。
 
-API 会以 400 错误和代码 `thread_unsupported_request` 拒绝大多数线程不支持的请求。当 `error.details.unsupported` 存在时，它包含以下值之一：
+API 会以 400 错误和代码 `thread_unsupported_request` 拒绝线程不支持的大多数请求。当 `error.details.unsupported` 存在时，它包含以下值之一：
 
 | 值 | 含义 |
 | ----- | ----- |
@@ -806,7 +815,7 @@ API 会以 400 错误和代码 `thread_unsupported_request` 拒绝大多数线�
 | `hipaa` | 您的组织已启用 HIPAA 就绪。 |
 | `inference_hooks` | 您的组织已开启推理钩子。 |
 
-API 可能会向此列表添加值。如果您收到无法识别的值，请不使用 `thread` 发送完整对话。满足多个条件的请求收到的错误只会指出其中一个。
+API 可能会向此列表添加值。如果您收到无法识别的值，请在不使用 `thread` 的情况下发送完整对话。满足多个条件的请求收到的错误只会指出其中一个。
 
 ## 限制
 
@@ -823,7 +832,7 @@ API 可能会向此列表添加值。如果您收到无法识别的值，请不�
 
 线程保存 API 发送给模型的对话、创建请求中的 `system` 和 `tools`，以及固定字段的指纹（用于检查之后的请求）。它通过引用保存文件，因此在使用线程期间，请确保对话使用的每个文件都保持可用。
 
-有关所有功能的 ZDR 资格，请参阅 [API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
+有关所有功能的 ZDR 资格，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 
 ## 另请参阅
 

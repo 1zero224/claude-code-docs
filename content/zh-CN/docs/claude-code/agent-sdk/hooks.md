@@ -154,13 +154,13 @@ SDK 为代理执行的不同阶段提供 hooks。某些 hooks 在两个 SDK 中�
 | [`UserPromptExpansion`](https://code.claude.com/docs/zh-CN/hooks#userpromptexpansion) | 否 | 是 | 用户输入的命令或 MCP 提示在到达 Claude 之前扩展为提示。当 Claude 自己调用 skill 时不会触发 | 阻止命令直接调用或在输入 skill 时添加上下文 |
 | `MessageDisplay` | 否 | 是 | 包含文本的助手消息完成，每条消息一次，包含完整消息文本 | 重新格式化显示的文本而不更改会话记录 |
 | `Stop` | 是 | 是 | 代理执行停止 | 在退出前保存会话状态 |
-| `StopFailure` | 否 | 是 | 转换以 API 错误结束而不是正常停止 | 记录失败或发送警报 |
+| `StopFailure` | 否 | 是 | 轮次以 API 错误结束而不是正常停止 | 记录失败或发送警报 |
 | `SubagentStart` | 是 | 是 | 子代理初始化 | 跟踪并行任务生成 |
 | `SubagentStop` | 是 | 是 | 子代理完成 | 聚合来自并行任务的结果 |
 | `PreCompact` | 是 | 是 | 对话压缩请求 | 在总结前存档完整记录 |
 | `PostCompact` | 否 | 是 | 对话压缩完成 | 记录生成的摘要 |
 | [`PreModelSwitch`](https://code.claude.com/docs/zh-CN/hooks#premodelswitch) | 否 | 是 | 请求的模型切换，在发生之前（可以阻止） | 阻止切换到特定模型 |
-| [`PostModelSwitch`](https://code.claude.com/docs/zh-CN/hooks#postmodelswitch) | 否 | 是 | 会话的模型更改，包括自动回退 | 为新模型提供 Claude 特定的指导 |
+| [`PostModelSwitch`](https://code.claude.com/docs/zh-CN/hooks#postmodelswitch) | 否 | 是 | 会话的模型更改，包括自动回退 | 向 Claude 提供针对新模型的特定指导 |
 | `PermissionRequest` | 是 | 是 | 工具调用需要权限决定 | 自定义权限处理 |
 | `PermissionDenied` | 否 | 是 | 自动模式拒绝工具调用，包括没有分类器判决的拒绝 | 记录拒绝，或告诉模型它可能重试；Claude Code 对无判决拒绝忽略 `retry: true`。参见 [PermissionDenied](https://code.claude.com/docs/zh-CN/hooks.md#permissiondenied) |
 | `SessionStart` | 否 | 是 | 会话初始化 | 初始化日志记录和遥测 |
@@ -589,7 +589,7 @@ const options = {
 };
 ```
 
-要确认 hook 触发，请注册回调并要求代理将小任务委派给子代理，例如列出当前目录中的文件：当子代理完成时，回调会打印 `[SUBAGENT] Completed:` 行，其中包含子代理的 ID 和脚本路径。
+要确认 hook 触发，请注册回调并要求代理将小任务委派给子代理，例如列出当前目录中的文件：当子代理完成时，回调会打印 `[SUBAGENT] Completed:` 行，其中包含子代理的 ID 和会话记录路径。
 
 ### 从 hooks 发出 HTTP 请求
 

@@ -55,7 +55,7 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 * **使用入口**：终端中的交互式 `claude` 会话。Code Mode 不适用于 VS Code 面板、Desktop 应用或云端会话
 * **Agent teams**：要在开启 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 的情况下使用 Code Mode，需要 v2.1.326 或更高版本。在默认的[进程内显示模式](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)下，队友以 Code Mode 运行；在分屏窗格中，队友则在不启用 Code Mode 的情况下启动
 * **Mods**：要在使用 hook 工具调用的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 时使用 Code Mode，需要 v2.1.327 或更高版本。如果您使用的是 `stable` 频道，且更新未达到该版本，请[切换到 `latest`](https://code.claude.com/docs/zh-CN/setup#configure-release-channel)
-* **遥测设置**：要在[功能标志获取关闭](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)或 [OpenTelemetry](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 事件和指标开启的情况下使用 Code Mode，需要 v2.1.329 或更高版本。在任何版本上都请保持[追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)关闭
+* **遥测设置**：要在[功能标志获取关闭](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)或 [OpenTelemetry](https://code.claude.com/docs/zh-CN/monitoring-usage.md) 事件和指标开启的情况下使用 Code Mode，需要 v2.1.329 或更高版本。在开启[追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)的情况下，需要 v2.1.333 或更高版本
 * **安装**：Claude Code 的[原生构建版本](https://code.claude.com/docs/zh-CN/setup.md)
 * **Windows**：已安装 [Git for Windows](https://git-scm.com/downloads/win)
 
@@ -160,7 +160,13 @@ tools: Read, Bash, REPL
 }
 ```
 
-如果您的用户可以通过云提供商进行连接，请通过 [MDM 或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署此设置。在 shell 或用户设置中设置了 `CLAUDE_CODE_USE_BEDROCK` 等提供商变量的用户，可以在不接收[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)的情况下启动 Code Mode。
+> [!WARNING]
+>
+> 如果您已经通过 MDM 或托管设置文件部署了策略，请将此变量添加到其 `env` 块中，并添加到任何已在下发策略的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中。如果您将此变量放入新的[优先级更高的来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)（例如服务器托管设置），Claude Code [默认](https://code.claude.com/docs/zh-CN/managed-settings.md#compose-every-managed-source)会忽略您现有策略的权限规则及其大部分其他设置。
+>
+> 如果您的 MDM 策略或文件设置了[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)，还需将此变量添加到该辅助程序已输出的每个 [`managedSettings` 对象](https://code.claude.com/docs/zh-CN/settings-reference#write-the-helper-output)的 `env` 块中。
+
+如果您的用户可以通过云提供商进行连接，请通过 [MDM 或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署此变量。在 shell 或用户设置中设置了 `CLAUDE_CODE_USE_BEDROCK` 等提供商变量的用户，可以在不接收[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)的情况下启动 Code Mode。
 
 正处于 Code Mode 会话中的用户会继续留在该会话中，直到他们退出或重新启动 Claude Code。此后，用户将在不启用 Code Mode 的情况下启动，并且在 `0` 生效期间无法恢复其 Code Mode 会话。您无法通过托管设置为用户启用 Code Mode。
 
@@ -171,6 +177,13 @@ tools: Read, Bash, REPL
 * **查找来自代码的调用**：筛选以 `repl_` 或 `toolu_cc_` 开头的 `tool_use_id` 值。运行代码的 `REPL` 工具有其自身的事件，这些事件不带上述任一前缀
 * **读取分类器判定结果**：在自动模式下，由分类器[对代码的审查](#permission-checks)所涵盖的调用没有 `classifier_verdict`。请在具有该调用 `request_id` 的 `REPL` 工具 `tool_decision` 事件上查找判定结果。如果找到多个，这些事件不会显示是哪一段代码发起了该调用
 * **避免机密信息进入您的后端**：代码可以读取某个值（例如文件中的令牌），并将其传递给另一个调用。如果您的后端不应接收这些值，请不要设置 `OTEL_LOG_TOOL_DETAILS`
+
+#### 追踪来自代码的调用
+
+在 v2.1.333 或更高版本中，请在运行该代码的 `REPL` 调用的 `claude_code.tool.execution` span 下查找来自代码的调用。预期会看到与 Claude 直接发起的调用相同的 [span 类型](https://code.claude.com/docs/zh-CN/monitoring-usage.md#span-hierarchy)。在您的用户启用 Code Mode 之前，请决定您要导出哪些内容以及依据哪些内容进行审计：
+
+* **避免工具输出进入您的后端**：代码读取的内容可能远多于它向 Claude 展示的内容。如果您的后端不应接收来自代码的调用所返回的内容，请不要设置 `OTEL_LOG_TOOL_CONTENT`。在这种情况下，也请不要设置 `OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_RAW_API_BODIES`、`OTEL_LOG_ASSISTANT_RESPONSES` 和 `OTEL_LOG_USER_PROMPTS`，因为其中每一项都可能发送该输出的部分内容
+* **依据事件进行审计**：在代码发起大量调用后，如果 Claude Code 立即退出或您的收集器处理不及，您可能会丢失 span。请同时导出[事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#events)，并依据事件进行审计。为避免事件也丢失，请运行一个响应迅速且能接受大型请求的收集器
 
 ## 权限与长时间运行的代码
 
@@ -280,7 +293,7 @@ tools: Read, Bash, REPL
 
 * **修改文本**：对 `result`、`stdout`、`stderr` 和 `error` 进行脱敏。需处理 `result` 缺失或为 `null` 的情况，并且仅在代码失败或被停止时才会出现 `error`
 * **保持结构**：以字符串形式返回 `code`、`stdout` 和 `stderr`，并以字符串形式返回 `error` 或将其省略。如果破坏了此结构，Claude 会获得原始输出
-* **移除图片、PDF 和页面错误**：如果副本中有需要隐藏的 `images`、`documents` 或 `imagePagesFailed`，请将该字段设置为 `[]`。`imagePagesFailed` 字段列出了每个无法显示的 PDF 页面的文件路径和错误
+* **移除图片、PDF 和页面错误**：如需隐藏 `images`、`documents` 或 `imagePagesFailed`，请将该字段设置为 `[]`，并在每次 hook 运行时都返回该副本。`imagePagesFailed` 字段列出了每个无法显示的 PDF 页面的文件路径和错误
 * **移除长输出的路径**：在 v2.1.331 或更高版本中，请从副本中省略 `uncutOutputNote`。该字段会向 Claude 提供未截断文本的路径
 
 如需隐藏 `notes.txt` 结果中的部署令牌，请输出以下 JSON：
@@ -334,7 +347,7 @@ tools: Read, Bash, REPL
 | `it only works with Opus 5.5, Sonnet 5.5 and later models` | 传入您的账户可以使用的[受支持模型](#requirements)的完整名称，例如 `--model claude-opus-5-5`；在 Microsoft Foundry 上，则传入您对某个受支持模型的部署名称。避免使用 `sonnet` 等别名，这些别名[在某些提供商上会选择较旧的模型](https://code.claude.com/docs/zh-CN/model-config.md#model-aliases) |
 | `it doesn't work in background jobs` | 在前台启动，不使用 `--remote-control`。如果该原因显示在队友的分屏窗格中，请使用[进程内显示模式](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)，以在 Code Mode 中运行队友 |
 | `it needs settings that Claude Code downloads from Anthropic` | 将 [Claude Code 更新](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)以满足[遥测设置要求](#requirements)。如需继续使用当前版本，请取消设置[关闭功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的变量，例如 `DISABLE_TELEMETRY` |
-| `OpenTelemetry tracing is on` | 如果您不需要[追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)，请取消设置 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`、`ENABLE_ENHANCED_TELEMETRY_BETA` 和 `ENABLE_BETA_TRACING_DETAILED` |
+| `OpenTelemetry tracing is on` | 如需保持[追踪](https://code.claude.com/docs/zh-CN/monitoring-usage.md#traces-beta)启用，请将 [Claude Code 更新](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)以满足[遥测设置要求](#requirements)。如需继续使用当前版本，且您不需要追踪，请取消设置 `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA`、`ENABLE_ENHANCED_TELEMETRY_BETA` 和 `ENABLE_BETA_TRACING_DETAILED` |
 | `OpenTelemetry is on` | 如需保持事件和指标启用，请[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)并满足[遥测设置要求](#requirements)。如需继续使用当前版本，且您不需要 [OpenTelemetry 导出](https://code.claude.com/docs/zh-CN/monitoring-usage.md)，请取消设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `ENABLE_BETA_TRACING_DETAILED` |
 | `it doesn't yet work with the plugin` | 将 [Claude Code 更新](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)以满足 [mod 要求](#requirements)。如需继续使用当前版本，请运行 `/plugin`，并禁用原因中指出的每个插件。如果某个插件是由您的组织启用的，请让您的管理员将其关闭 |
 | `it doesn't yet work with an installed mod` | 将 [Claude Code 更新](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)以满足 [mod 要求](#requirements)。如需继续使用当前版本，请运行 `/plugin`，并禁用您安装的每个 mod |

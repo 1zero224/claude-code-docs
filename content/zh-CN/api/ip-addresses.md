@@ -4,13 +4,11 @@ url: https://platform.claude.com/docs/zh-CN/api/ip-addresses
 description: Anthropic 服务对入站和出站连接均使用固定 IP 地址。您可以使用这些地址配置防火墙规则，以安全访问 Claude API 和 Claude Console。这些地址不会在未通知的情况下更改。
 ---
 
-<Note>
-  **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 入站端点（`aws-external-anthropic.{region}.api.aws`）解析为 AWS IP 范围。有关入站允许列表配置，请参阅 [AWS IP 地址范围](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html)。
-</Note>
-
 ## 入站 IP 地址
 
-这些是 Anthropic 服务接收传入连接的 IP 地址。
+这些是 Anthropic 服务接收传入连接（例如您的 API 请求）的 IP 地址。如果您的防火墙限制出站流量，请允许流向这些地址的流量。
+
+如果您使用 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS，这些地址不适用于您的 API 请求。请参阅[云平台](https://platform.claude.com/docs/zh-CN/api/ip-addresses#cloud-platforms)部分。
 
 ### IPv4
 
@@ -43,3 +41,10 @@ Anthropic 已不再使用以下 IP 地址。如果您之前已将这些地址加
 34.162.142.92/32
 34.162.183.95/32
 ```
+
+## 云平台
+
+在以下平台上，您的 API 请求会发送到云提供商的端点，而不是 Anthropic 的入站 IP 地址：
+
+* **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 该端点（`aws-external-anthropic.{region}.api.aws`）解析到 [AWS IP 地址范围](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html)。
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)：** 请求会发送到 Google Cloud 位于 `claude.googleapis.com` 的网关，由该网关将其转发给 Anthropic。

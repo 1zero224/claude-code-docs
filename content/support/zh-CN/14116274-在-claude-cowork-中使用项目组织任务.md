@@ -2,13 +2,15 @@
 
 Claude Cowork 中的项目让你可以将相关任务分组到专用工作区中，每个工作区都有自己的文件、上下文、说明和记忆。项目在 Cowork 和 Claude 中的工作方式相同。你在 Cowork 中创建的新项目会保存到你的 Claude 账户，因此你可以从其他设备上访问它们。Claude Desktop 还会自动将你从计算机上的文件夹创建的项目移到你的 Claude 账户中，其文件夹和文件保留在你的计算机上。详细了解**[移到你的 Claude 账户的本地项目](#h_6a11f1ee1d)**。
 
+**注意：**本文介绍的是经典项目。详细了解**[项目的新版本](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e)**。
+
 ## 可用性
 
 Cowork 中的项目需要最新版本的 Claude Desktop。请在 **claude.com/download** 下载或更新。
 
-Claude Cowork 在桌面上适用于所有付费计划（Pro、Max、Ultra、Team 和 Enterprise）。在网页和移动设备上，它适用于 Pro、Max、Ultra 和 Team 计划（Team 计划处于测试阶段），以及当所有者启用时的 Enterprise 计划。
+Claude Cowork 在桌面版上适用于所有付费计划（Pro、Max、Ultra、Team 和 Enterprise）。在网页版和移动版上，它适用于 Pro、Max、Ultra 和 Team 计划（Team 计划处于测试阶段），以及当所有者启用时的 Enterprise 计划。
 
-新的 Claude 体验（结合了聊天和 Cowork）正在向 Pro、Max 和 Ultra 计划推出。在 Team 和 Enterprise 计划上，当**聊天和 Cowork 统一**已启用时可用。如果你的消息框不再显示“聊天”和“Cowork”选项，说明你已拥有新体验，本文中的某些步骤可能看起来不同。详细了解**[Claude Cowork 和聊天是一个 Claude](https://support.claude.com/en/articles/16761823)**。
+结合聊天和 Cowork 的新 Claude 体验正在向 Pro、Max 和 Ultra 计划推出。在 Team 和 Enterprise 计划上，当**聊天和 Cowork 统一**已启用时可用。如果你的消息框不再显示“聊天”和“Cowork”选项，说明你已拥有新体验，本文中的某些步骤可能看起来有所不同。详细了解**[Claude Cowork 和聊天合为一体](https://support.claude.com/en/articles/16761823)**。
 
 ---
 
@@ -16,23 +18,23 @@ Claude Cowork 在桌面上适用于所有付费计划（Pro、Max、Ultra、Team
 
 在左侧导航面板中找到**项目**，然后点击“+”按钮查看创建项目的三种不同方式：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183720240/6f6ef438913391703598d86d606c/CleanShot+2026-03-20+at+09_11_43.png?expires=1795963500&amp;signature=512ef077850740c5d97d4425bdfbce43fcf5dbd34b95508be26c2fc765d219e2&amp;req=diEvFc58nYNbWfMW1HO4zcOgigCz1ytwZwSvwegvtgyoHkmKouwLhzXPNMHa%0AsyyIa%2Bv24R2xg3VjcCI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183720240/6f6ef438913391703598d86d606c/CleanShot+2026-03-20+at+09_11_43.png?expires=1796191200&amp;signature=c71f6412cfd532a814b4fa9977724251f9c766233428aa2550846b819c1fc4e0&amp;req=diEvFc58nYNbWfMW3nq%2BgS9JzlhU7fWFQL%2FmZ15UIz328rxdG8ak72phttPa%0ArTFw3bOu%2BWFUJTTcqPPN6XSt4Mo%3D%0A)
 
 ### 从头开始
 
 选择“从头开始”允许你设置一个包含说明和文件的新文件夹：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177090014/07832b50003cf7fd3b4e9c7c448b/3385d9b8-c3e7-42b9-ae3f-4d213baa53a7?expires=1795963500&amp;signature=2a63744268826ee196138486e7cc45e237043b1545177ecc099cc3241697ed38&amp;req=diEgEcl3nYFeXfMW1HO4zZCoQohMSHaTvb0suCMAnj2uCrF15hh00VeWrs4o%0AgcMIMIzgSWWOOejxUTk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177090014/07832b50003cf7fd3b4e9c7c448b/3385d9b8-c3e7-42b9-ae3f-4d213baa53a7?expires=1796191200&amp;signature=9add06d81e90b97aa061720a08c38c20b69b8cc944064d8b182d2b2dd8fb6e2f&amp;req=diEgEcl3nYFeXfMW3nq%2BgQzh0zjogibBzHl%2FmMBCSA0n8JPQZY4HJ%2B0cqUz3%0AUbYO04qTHeVFXMfZNStWbjj8QOE%3D%0A)
 
 ### 从 Claude 项目导入
 
 选择“从项目导入”后，你会看到一个“在聊天中搜索项目…”字段：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183717962/acdc11bcc825ae76a13f508365bc/CleanShot+2026-03-20+at+09_12_08.png?expires=1795963500&amp;signature=83cbbc1ce105c4efaff3a9e55faefc36b4cc7604e7ea9ec5feb16edfa8673f1c&amp;req=diEvFc5%2FmohZW%2FMW1HO4zQQ7UWZUzJsajggUT7FIJz%2Fj95ASx1L0IVhdycV3%0ALukX40ZIKdE8SgfAl7s%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183717962/acdc11bcc825ae76a13f508365bc/CleanShot+2026-03-20+at+09_12_08.png?expires=1796191200&amp;signature=c24834dcc49cbca85184d72fa7110a2e95af550af93504721782a6f95adb3cb4&amp;req=diEvFc5%2FmohZW%2FMW3nq%2BgTD%2BXnQPQQJuesKJnMKe4XtRi6D9wHSRukKSS%2Brb%0AAdVI4I0rpeZCtlfcPyzhijXOHw8%3D%0A)
 
-点击该字段将显示一个下拉菜单，显示你最近的项目，但你也可以使用它搜索所有项目。选择聊天项目后（不支持批量上传），你可以为新的 Cowork 项目命名并选择在计算机上的保存位置：
+点击该字段会显示一个下拉菜单，显示你最近的项目，但你也可以使用它搜索所有项目。选择聊天项目后（不支持批量上传），你可以为新的 Cowork 项目命名并选择在计算机上的保存位置：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183727973/7a25430123d9e13e7c3cdd411f70/CleanShot+2026-03-20+at+09_13_41.png?expires=1795963500&amp;signature=e6b1133a5723b46e4d920d647e090d84de92c43f0b83f039706b755d01b116e6&amp;req=diEvFc58mohYWvMW1HO4zU%2FKAyZP%2BiDJI7f%2FdY0VL6imy8JLkfaBP9DAIWwb%0Aj0weZOB%2B6hCQPROwAEc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183727973/7a25430123d9e13e7c3cdd411f70/CleanShot+2026-03-20+at+09_13_41.png?expires=1796191200&amp;signature=e5f6c8579ddd10e6e00949772948f64f20445c0c56c85809f26b12c1ec5d1c2e&amp;req=diEvFc58mohYWvMW3nq%2Bga1gukvj%2FMEPpgGHI3TxybOKhA1mliD1rjL%2FuttR%0AxbdbN4yJ%2BJdBl4GlTl1LNRSa10A%3D%0A)
 
 点击“创建”将从现有 Claude 项目转移文件和说明，并创建新的 Cowork 项目。
 
@@ -40,11 +42,11 @@ Claude Cowork 在桌面上适用于所有付费计划（Pro、Max、Ultra、Team
 
 如果选择“使用现有文件夹”，系统会提示你选择一个文件作为新 Cowork 项目的上下文：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087935/2f0052dae601d0b7fecdc029e1c3/2e3ca9e7-23b1-436e-bbdb-edcd31c41f15?expires=1795963500&amp;signature=8832cddf7aa71d8c386d393e1b2e346461728904adaac8e5fcbe2f099bfa02d5&amp;req=diEgEcl2mohcXPMW1HO4zejrnjPfEyBauv8e2Xj2xOXoaVnoRwNlY7UQkfoj%0ANTZRjyoeBupfXxdYe3E%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087935/2f0052dae601d0b7fecdc029e1c3/2e3ca9e7-23b1-436e-bbdb-edcd31c41f15?expires=1796191200&amp;signature=af68d4142e0d415c839f05246a68b6180bd0fe4eeb71bb4cbec0606093dfe6a6&amp;req=diEgEcl2mohcXPMW3nq%2BgQekV9tTOMobEJoJNd33oKptxShmsRGnv1nHE3t2%0A%2B0adWmSRM9Z%2F9h7Wd5%2FglxRoh8Q%3D%0A)
 
 选择文件夹后，你可以为新的 Cowork 项目命名、选择在计算机上的保存位置、添加说明和附加任何其他文件。点击“创建”开始使用你的新项目：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087937/f59dbe3fc28448a9597ea097cb4d/96a59acb-4054-4b4b-a208-751f9711f535?expires=1795963500&amp;signature=de7efbd59ba8fea31418178b2ab9c4545d80788d1132dd441dd3f23f5f1851cb&amp;req=diEgEcl2mohcXvMW1HO4zUq4Vua9haE%2FMfnqHouW6MKCaFDoV4vVI37I7cdK%0At6uCYl%2BwJzyeRrL0528%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087937/f59dbe3fc28448a9597ea097cb4d/96a59acb-4054-4b4b-a208-751f9711f535?expires=1796191200&amp;signature=aad562c89d365c93ac24b863ce2d419dec19b1f9a55afc15b8c8671d0db0cefd&amp;req=diEgEcl2mohcXvMW3nq%2BgY9ePC74ro75r8OgV6Sj3BIiDyjH2Tp3rHh%2FzYfL%0AShLh8I2h2lZSKA7uSTIqScUbSUI%3D%0A)
 
 ---
 
@@ -52,13 +54,13 @@ Claude Cowork 在桌面上适用于所有付费计划（Pro、Max、Ultra、Team
 
 每个项目都有自己的：
 
-- **说明** — 添加语气、格式或规则以帮助指导 Claude 如何处理项目中的所有任务。
+- **说明**——添加语气、格式或规则以帮助指导 Claude 如何处理项目中的所有任务。
 
-- **计划任务** — 设置特定于项目的重复任务。
+- **定时任务**——设置特定于项目的重复任务。
 
-- **上下文** — 添加本地文件夹、链接聊天项目或粘贴 URL 供 Claude 参考。
+- **上下文**——添加本地文件夹、链接聊天项目或粘贴 URL 供 Claude 参考。
 
-- **记忆** — Claude 会记住你在项目中的工作上下文。
+- **记忆**——Claude 会记住你在项目中的工作上下文。
 
 ---
 
@@ -74,7 +76,7 @@ Cowork 项目已启用记忆功能。这意味着 Claude 可以记住你在项�
 
 ## 共享项目
 
-项目共享适用于 Team 和 Enterprise 计划。
+项目共享适用于 Team 和 Enterprise 计划。新版本（测试版）的项目无法共享。
 
 Cowork 项目的共享方式与 Claude 中的项目相同。你可以给组织中的人员“可查看”或“可编辑”访问权限，并可以稍后更改或移除该访问权限。详细了解**[共享项目](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects#h_551239a4d4)**。
 
@@ -88,7 +90,7 @@ Cowork 项目的共享方式与 Claude 中的项目相同。你可以给组织�
 
 - 项目的元数据从 UI 中移除，但不会在本地移除。
 
-- 存储在计算机上的任何相关文件或文件夹都不受影响。
+- 存储在计算机上的任何相关文件或文件夹都不会受到影响。
 
 ---
 
@@ -100,7 +102,7 @@ Claude Desktop 会自动将你从计算机上的文件夹创建的项目移到�
 
 - 项目的名称、描述和说明，包括任何 Google Drive 链接。如果项目链接到 Claude 中的项目，其描述和说明将进入该项目。
 
-- 项目记忆的副本（如果你的账户启用了记忆）。
+- 项目记忆的副本（如果为你的账户启用了记忆）。
 
 保留在你的计算机上的内容：
 
@@ -114,6 +116,6 @@ Claude Desktop 会自动将你从计算机上的文件夹创建的项目移到�
 
 ## 当前限制
 
-- 项目仅在 Cowork 中可用，在 Claude Code 中不可用。计划在未来更新中支持 Claude Code。
+- 经典项目在 Claude Code 中不可用。**[项目的新版本（测试版）](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e)**在启用的 Claude Code 中可用。
 
 - 在没有**聊天和 Cowork 统一**的 Team 和 Enterprise 计划上，你从计算机上的现有文件夹创建的项目保留在该计算机上，不会保存到你的 Claude 账户。

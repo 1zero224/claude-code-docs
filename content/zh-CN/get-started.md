@@ -1,8 +1,10 @@
 ---
 title: Claude 快速入门
 url: https://platform.claude.com/docs/zh-CN/get-started
-description: 向 Claude 发起您的第一次 API 调用，并构建一个简单的网页搜索助手。
+description: 从您的终端或您自己的代码中首次调用 Claude API。
 ---
+
+完成本快速入门后，您将向 Claude 发送一个问题并获得它的回答。您需要创建一个 Claude Console 账户，并使用 `ant` CLI 登录，或者创建一个 API 密钥。然后，您可以使用 cURL、`ant` CLI，或者用 Python、TypeScript、C#、Go、Java、PHP 或 Ruby 编写的简短程序发起一次请求。
 
 ## 开始之前
 
@@ -13,6 +15,8 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
 
   <Step title="选择身份验证方式">
     对于本地开发，建议使用 CLI 登录。
+
+    对于在 CI 中或在具有身份提供商的服务器上运行的代码，请改为设置 [Workload Identity Federation（工作负载身份联合）](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)。有关其他身份验证方式，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。
 
     Follow the steps for one of the following options.
   </Step>
@@ -33,7 +37,7 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.14.0
+        VERSION=2.15.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -60,14 +64,18 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
         ```
       </Tab>
     </Tabs>
+
+    在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
   </Step>
 
   <Step title="登录" stepNumber={4}>
-    ```bash
+    ```bash CLI
     ant auth login
     ```
 
-    登录完成后，SDK 和 CLI 将自动获取您的凭据。
+    您的浏览器随即打开。首次登录时，请先选择一个组织（如果您属于多个组织），然后选择一个工作区。
+
+    登录完成后，除非设置了 `ANTHROPIC_API_KEY`，否则 SDK 和 CLI 将自动使用您的凭据（请参阅[使用哪个凭据](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#which-credential-is-used)）。
   </Step>
 </Steps>
 
@@ -75,15 +83,17 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
 
 <Steps continued>
   <Step title="创建 API 密钥" stepNumber={3}>
-    在 Claude Console 中创建 [API 密钥](https://platform.claude.com/settings/keys)。
+    按照[获取您的 Claude API 密钥](https://platform.claude.com/docs/zh-CN/get-api-key#create-an-api-key)中的步骤创建 API 密钥。
   </Step>
 
   <Step title="设置环境变量" stepNumber={4}>
-    SDK 和 CLI 从 `ANTHROPIC_API_KEY` 读取您的密钥：
+    将密钥设置为当前 shell 会话的环境变量：
 
     ```bash
-    export ANTHROPIC_API_KEY="your-api-key-here"
+    export ANTHROPIC_API_KEY="sk-ant-..."
     ```
+
+    SDK 和 CLI 会自动读取 `ANTHROPIC_API_KEY`。要为每个新 shell 设置该变量，或在 Windows 上进行设置，请参阅 CLI 身份验证选项页面上的 [API 密钥](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#api-key)。
   </Step>
 </Steps>
 
@@ -180,7 +190,7 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
             对于 Linux 环境，请直接下载发布版二进制文件。
 
             ```bash
-            VERSION=2.14.0
+            VERSION=2.15.0
             OS=$(uname -s | tr '[:upper:]' '[:lower:]')
             case $(uname -m) in
               x86_64) ARCH=amd64 ;;
@@ -207,6 +217,8 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
             ```
           </Tab>
         </Tabs>
+
+        在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
 
         在终端中运行 `ant messages create`：
 
@@ -505,7 +517,7 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
             }
 
             dependencies {
-                implementation("com.anthropic:anthropic-java:3.14.0")
+                implementation("com.anthropic:anthropic-java:3.16.0")
             }
 
             application {
@@ -531,7 +543,7 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
                 <dependency>
                   <groupId>com.anthropic</groupId>
                   <artifactId>anthropic-java</artifactId>
-                  <version>3.14.0</version>
+                  <version>3.16.0</version>
                 </dependency>
               </dependencies>
             </project>
@@ -681,7 +693,7 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
         )
 
         message.content.each do |block|
-          puts block.text if block.type == :text
+          puts block.text if block.is_a?(Anthropic::Models::TextBlock)
         end
         ```
       </Step>
@@ -727,6 +739,6 @@ description: 向 Claude 发起您的第一次 API 调用，并构建一个简单
   </Card>
 
   <Card title="身份验证" icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
-    比较 API 密钥与工作负载身份联合（Workload Identity Federation），并设置密钥过期时间。
+    比较 CLI 登录、工作负载身份联合（Workload Identity Federation）、App Attest 和 API 密钥。
   </Card>
 </CardGroup>

@@ -368,6 +368,7 @@ type AnthropicBeta =
   | "experimental-claude-tag-2026-10-21"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "efs-2026-10-01"
+  | "google-managed-data-controls-2026-09-01"
   | "user-profiles-billing-2026-10-01"
   /** @deprecated This value is no longer needed. Remove it from your requests. */
   | "message-batches-2024-09-24"
@@ -500,16 +501,6 @@ type BetaManagedAgentsModel =
    * @deprecated Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
    */
   | "claude-opus-4-5-20251101"
-  /**
-   * High-performance model for agents and coding
-   * @deprecated Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-   */
-  | "claude-sonnet-4-5"
-  /**
-   * High-performance model for agents and coding
-   * @deprecated Will reach end-of-life on November 30, 2026. Please migrate to claude-sonnet-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-   */
-  | "claude-sonnet-4-5-20250929"
   | (string & {});
 
 /** An object that defines additional configuration control over model use */
@@ -823,7 +814,7 @@ interface BetaManagedAgentsWebFetchURLSourceToolReference {
 
 interface BetaMonetaryAmount {
   /** Amount in minor units of the currency, as an integer decimal string with no leading zeros: "2500" is $25.00 and "50" is fifty cents. A string rather than a number so no float rounding is ever applied. */
-  amount: string; // pattern: ^(0|[1-9]\d*)$
+  amount: string; // maxLength: 19, pattern: ^(0|[1-9]\d*)$
   /** Uppercase ISO-4217 currency code. `USD` is the only currency currently supported; the accepted set is closed and grows only when a new currency is priced. */
   currency: BetaCurrency;
 }
@@ -3007,7 +2998,7 @@ interface BetaManagedAgentsCredentialHostUnreachableErrorObject {
   vault_id: string;
 }
 
-/** The turn stopped because the agent loop reached its limit on tool-use rounds (one model response that calls tools, plus running those tools, is one round), not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. */
+/** The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. */
 interface BetaManagedAgentsToolUseLimitReachedErrorObject {
   type: "tool_use_limit_reached_error";
   /** Human-readable error description. */

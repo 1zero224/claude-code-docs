@@ -443,7 +443,7 @@ LSP 服务器为 Claude 提供诊断和代码导航。如果 [官方代码智能
 
 文件直接将每个服务器名称映射到其配置，映射周围没有包装对象。`command` 是二进制文件的名称，其参数在 `args` 中。`extensionToLanguage` 需要至少一个扩展名，每个都以 `.` 开头。
 
-`claude plugin validate` 不读取此文件。当任何条目无效时，整个文件在加载时被跳过，`Invalid LSP server config for ".lsp.json"` 出现在 `/plugin` **Errors** 标签中。
+无效的 `.lsp.json` 文件仍能通过 `claude plugin validate` 命令。要检查该文件，请加载插件并打开 `/plugin` **Errors** 标签页。如果任何条目无效，您会看到 `Invalid LSP server config for ".lsp.json"`，并且 Claude Code 会跳过该文件。
 
 你的插件配置连接但不安装服务器二进制文件，每个文件扩展名获得一个服务器：
 

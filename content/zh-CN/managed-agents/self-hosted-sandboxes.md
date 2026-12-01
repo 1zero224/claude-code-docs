@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -63,18 +62,12 @@ featureMetadata:
 
 ### 前提条件
 
+这些步骤使用 Claude API 和 `ant` 工作进程。要了解在云平台上有哪些变化，请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
+
 * **一个智能体：** 如果您还没有，请先完成[开始使用 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart)，并记下智能体 ID。
 * **一台 Linux 或 macOS 主机：** 主机需要在该确切路径下有 `/bin/bash`。worker 只需要出站 HTTPS。
 * **一个 Claude API 密钥：** 您在自己的机器上使用它来创建会话和读取队列统计信息。不要将它放在 worker 主机上，因为智能体的工具调用可能会读取到它。
 * **您自己机器上的 `ant` CLI 或 SDK：** 本快速入门中的统计和会话步骤在您自己的机器上运行，而不是在 worker 主机上。请按照[运行您的第一个会话](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#run-your-first-session)中在 worker 主机上安装 CLI 的相同方式安装 CLI，或者按照 [SDK、CLI 和库](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)中的说明安装 SDK。
-
-<Note>
-  在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，工作进程使用 AWS IAM（SigV4）或[在 AWS Console 中生成的 API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)进行身份验证，而不是使用环境密钥。请将 [`AnthropicSelfHostedEnvironmentAccess`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#managed-policies) 托管策略附加到运行工作进程的 IAM 主体上。在 Claude Console 中生成的环境密钥不适用于 Claude Platform on AWS 端点。
-
-  在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，`ant` CLI 以及 Python、TypeScript 和 Go SDK 中的预构建工作进程不可用。请参阅该页面的[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#features-not-supported)部分。请实现您自己的工作进程，直接调用[环境工作端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)。
-
-  该工作进程使用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证，而不是使用环境密钥。在 Claude Console 中生成的环境密钥不适用于 Claude Models on Google Cloud (Anthropic managed) 端点。请在项目上为您的工作进程所使用的 Google Cloud 身份授予 `roles/claude.user` 或 `roles/claude.admin` 角色。这两个角色都包含 [`environments.processWork`](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#environments)（工作进程需要该权限来轮询和管理工作项）。它们还包含工作进程运行会话所需的会话和技能权限。
-</Note>
 
 <Note>
   在 macOS 上，即使您使用 Homebrew 安装了较新版本的 Bash，worker 的 bash 工具仍会运行位于 `/bin/bash` 的系统 Bash 3.2。要在 macOS 上使用记忆存储，请先[准备 macOS 主机](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#prepare-a-macos-host)。
@@ -229,7 +222,7 @@ featureMetadata:
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.14.0
+        VERSION=2.15.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -256,6 +249,8 @@ featureMetadata:
         ```
       </Tab>
     </Tabs>
+
+    在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
 
     检查安装情况：
 
@@ -590,6 +585,30 @@ featureMetadata:
     该文件描述的是您自己主机的内核，因此智能体的工具调用是在那里运行的。要实时跟踪智能体的工作，请参阅[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。
   </Step>
 </Steps>
+
+## 云平台上的工作进程身份验证
+
+如果您通过以下某个云平台使用 Managed Agents，您的工作进程将使用该平台的凭据进行身份验证。在 Claude Console 中生成的环境密钥在这些平台上不起作用。您从自己的机器发出的调用也使用该平台的凭据，而不是 Claude API 密钥。要了解这些调用有何变化，请参阅[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)或[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)。
+
+### Claude Platform on AWS
+
+在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，工作进程使用 AWS IAM（SigV4）或[在 AWS Console 中生成的 API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)进行身份验证。
+
+请将 [`AnthropicSelfHostedEnvironmentAccess`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#managed-policies) 托管策略附加到运行工作进程的 IAM 主体。该主体还需要两个 AWS Security Token Service（AWS STS）操作：`sts:GetWebIdentityToken` 和 `sts:TagGetWebIdentityToken`。请在您自己的策略中授予这两项操作，如 [IAM 策略](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)中所示。
+
+### Claude Models on Google Cloud (Anthropic managed)
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，您需要编写自己的工作进程，而不是运行预构建的工作进程。您的工作进程直接调用 [环境工作端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)，并使用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证。
+
+在项目上为工作进程的 Google Cloud 身份授予 `roles/claude.user` 角色。该角色包含工作进程所需的所有权限。要了解每个调用所需的权限，请参阅[环境的 IAM 权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#environments)。请确保工具调用无法访问工作进程的凭据，具体请参阅[云平台上的 worker 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security#worker-credentials-on-cloud-platforms)。
+
+要使用您自己的工作进程按照[运行您的第一个会话](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#run-your-first-session)进行操作，请做以下更改：
+
+* 跳过"生成环境密钥"、"安装 ant CLI"和"启动 worker"，改为启动您自己的工作进程，并向其提供环境 ID。
+* 为您的工作进程指定一个其他工作进程均未使用的 ID。让它在每次[轮询工作](https://platform.claude.com/docs/zh-CN/api/beta/environments/work/poll)时都在 `Anthropic-Worker-ID` 标头中发送同一个 ID。"验证 worker 已连接"这一步仅统计发送此标头的工作进程。
+* 在最后一步中，请在您的工作进程的工作目录中查找该文件。
+
+如[前提条件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#prerequisites)所述，您仍需要在自己的机器上安装 `ant` CLI 或 SDK。
 
 ## 会话资源
 

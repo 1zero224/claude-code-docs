@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -659,7 +659,7 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
 
 ## 使用 `auto` 让服务器评估每次调用
 
-使用 `auto` 权限策略时，服务器会在每次调用运行之前对其进行评估。由于评估会考虑工具、调用的输入以及截至该时刻的会话内容，服务器可能会以不同方式处理对同一工具的两次调用。每次调用有以下三种结果之一：
+使用 `auto` 权限策略时，服务器会在每次调用运行之前对其进行评估。评估会考虑各种上下文，例如工具、调用的输入、智能体之前的调用以及您的意图（即您所请求的内容）。因此，服务器可能会以不同方式处理对同一工具的两次调用。每次调用有以下三种结果之一：
 
 * **调用运行。** 当服务器确定调用是安全的时，工具会像在 `always_allow` 下一样运行。
 * **调用被拒绝。** 当服务器将调用评估为高风险时，工具不会运行。智能体会收到一个错误工具结果，其内容为 `Permission to use {tool_name} has been denied.` 且 `is_error: true`。会话继续运行，您的客户端无法覆盖该拒绝。
@@ -985,7 +985,7 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
   ```
 </CodeGroup>
 
-您在 `user.message` 事件中发布的内容被视为您的意图，它可能会使服务器允许原本会拒绝的调用。服务器不会从工具结果、获取的网页、MCP 服务器的响应或[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#tool-permissions-and-custom-tools)之间的消息中读取意图。它会评估这些内容，但不会从中接受指令。无论由谁发起请求，服务器都会将某些调用评估为高风险。如果您在 `user.message` 事件中转发不受信任的最终用户输入，服务器也会将该输入视为您的意图，并可能因此允许某个调用。对于您不希望该最终用户在未经审查的情况下运行的工具，请配置 `always_ask`。
+您在 `user.message` 事件中发布的内容被视为您的意图，它可能会使服务器允许原本会拒绝的调用。服务器不会从工具结果、获取的网页、MCP 服务器的响应或[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#tool-permissions-and-custom-tools)之间的消息中读取意图。无论由谁发起请求，服务器都会将某些调用评估为高风险。如果您在 `user.message` 事件中转发不受信任的最终用户输入，服务器也会将该输入视为您的意图，并可能因此允许某个调用。对于您不希望该最终用户在未经审查的情况下运行的工具，请配置 `always_ask`。
 
 <Warning>
   `auto` 不是人工检查点。如果服务器确定某个调用是安全的，该调用会在任何人看到之前运行，并且其影响可能无法撤销。如果某个工具的调用必须在运行前由人员审查，请在该工具上配置 `always_ask`。

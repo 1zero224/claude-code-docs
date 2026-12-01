@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
@@ -1437,13 +1436,15 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 ## 定价与速率限制
 
-令牌计数**可免费使用**，但受基于您的[使用层级](https://platform.claude.com/docs/zh-CN/api/rate-limits#rate-limits)的每分钟请求数速率限制约束。如果您需要更高的限制，请在 Claude Console 的[速率限制](https://platform.claude.com/usage/limits)页面上使用**申请提升等级**。
+令牌计数**可免费使用**，但受基于您的[使用层级](https://platform.claude.com/docs/zh-CN/api/rate-limits#rate-limits)的每分钟请求数速率限制约束。
 
 | 使用层级 | 每分钟请求数（RPM） |
 | ----- | ----- |
 | Start | 5,000 |
 | Build | 10,000 |
 | Scale | 20,000 |
+
+如果您需要更高的限制，请参阅[申请更高的限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)。
 
 <Note>
   令牌计数和消息创建具有各自独立的速率限制。使用其中一项不会计入另一项的限制。

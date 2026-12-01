@@ -23,7 +23,7 @@ Plugin manifest 是 plugin 的 `.claude-plugin/` 目录中的 `plugin.json` 文�
 * 一个 `userConfig` 选项或一个 `channels` 条目：[用户配置](#user-configuration)和[频道](#channels)模式
 * `${CLAUDE_PLUGIN_ROOT}` 或 plugin 可以引用的另一个变量：[环境变量](#environment-variables)
 * 每个组件的文件位置：[标准布局](#standard-layout)
-* 来自 `claude plugin validate` 的消息：[故障排除页面](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)列出每条消息及其修复，并链接到本页的相关部分
+* 来自 `claude plugin validate` 命令的消息：[插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md)
 
 ## Manifest 文件
 
@@ -690,4 +690,4 @@ plugin 根目录处的 `CLAUDE.md` 不作为上下文加载，`claude plugin val
 * [向 plugin 添加组件](https://code.claude.com/docs/zh-CN/plugins/components.md)：每个组件在运行时的作用，带有验证的示例
 * [Marketplace 参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md)：marketplace 可以为您的 plugin 设置的条目字段
 * [Plugin 命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate)：`claude plugin validate` 标志和输出
-* [Plugin 故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#claude-plugin-validate-reports-errors)：每条验证消息及其修复
+* [插件故障排除](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md#claude-plugin-validate-reports-errors)：验证消息及其修复方法

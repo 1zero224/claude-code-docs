@@ -13,19 +13,17 @@ description: 清点和管理您的 Claude Enterprise 组织中的插件：上传
 * 下载插件文件以供审查
 * 在连接 Git 市场之前对其进行检查
 
-有关插件*使用情况*报告（成员使用哪些插件和技能，以及使用频率），请参阅 [Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api)。
+有关插件*使用情况*报告（成员使用哪些插件和技能，以及使用频率），请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api)。
 
 <Check>
-  **需要带作用域的 Admin API 密钥**
+  **需要 Enterprise Admin API 密钥**
 
-  这些端点需要具有 `read:plugins` “scope”（作用域）的 Admin API 密钥（用于 `GET` 端点，包括归档下载），或具有 `write:plugins` 作用域的 Admin API 密钥（用于 `POST` 和 `DELETE` 端点，但市场验证除外，两种作用域均可用于市场验证）；[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)部分提供了详细信息，包括另外两个同样适用的读取作用域。有关主要所有者在何处创建密钥，请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。请在每个请求的 `x-api-key` 标头中传递该密钥，同时附带 [`anthropic-version`](https://platform.claude.com/docs/zh-CN/api/versioning) 标头以及下方说明中所示的 beta 标头。
+  这些端点需要 Enterprise Admin API 密钥。`GET` 端点接受 `read:plugins` “scope”（作用域），`POST` 和 `DELETE` 端点接受 `write:plugins` 作用域。部分端点还接受其他作用域：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
 </Check>
 
-<Note>
-  插件 API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织，也不适用于已启用 HIPAA 就绪的组织。
+插件 API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织，也不适用于已启用 HIPAA 就绪的组织。
 
-  每个请求都必须包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01`（SDK 和 `ant` CLI 会为您发送它）。缺少该标头的请求会返回 `404`，就像该端点不存在一样。
-</Note>
+每个请求都必须包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01`（SDK 和 `ant` CLI 会为您发送它）。缺少该标头的请求会返回 `404`，就像该端点不存在一样。
 
 ## 端点
 
@@ -39,15 +37,15 @@ description: 清点和管理您的 Claude Enterprise 组织中的插件：上传
 | **共享：** 读取成员将自己的插件共享给了谁（只读） | `GET /v1/organizations/plugins/{plugin_id}/shares` |
 | **插件市场：** 查找市场的 ID、查询某个市场、为其插件设置默认安装设置、在连接市场之前检查其内容 | `GET /v1/organizations/plugin_marketplaces`<br />`GET /v1/organizations/plugin_marketplaces/{marketplace_id}`<br />`POST /v1/organizations/plugin_marketplaces/{marketplace_id}`<br />`POST /v1/organizations/plugin_marketplaces/validate_repository`<br />`POST /v1/organizations/plugin_marketplaces/validate_archive` |
 
-Anthropic 发布的插件不会被清点；其使用情况由 [Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 报告。市场的创建、与代码仓库的连接以及删除均在 claude.ai 中进行，而不是通过此 API。
+Anthropic 发布的插件不会被清点；其使用情况由[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 报告。市场的创建、与代码仓库的连接以及删除均在 claude.ai 中进行，而不是通过此 API。
 
 成员和管理员可以在 claude.ai 中添加插件，因此清单中可能会列出并非由您的任何流水线创建的插件。
 
 ## 前提条件
 
 * 您的组织必须使用 Claude Enterprise 计划。
-* 您的主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中创建具有 `read:plugins` 作用域、`write:plugins` 作用域或两者兼有的 Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
-* 每个请求都携带三个标头：`x-api-key`、`anthropic-version: 2026-10-21` 和 `anthropic-beta: ce-plugins-2026-09-01`。
+* 您的主要所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中创建 Enterprise Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。该密钥需要 `read:plugins` 作用域、`write:plugins` 作用域或两者兼有。另外两个作用域也允许读取：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
+* 每个 cURL 请求都携带 `x-api-key`、`anthropic-version: 2026-10-21` 和 `anthropic-beta: ce-plugins-2026-09-01` 标头。带有 JSON 请求体的请求还会携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
 在 Python、TypeScript、C#、Go、Java、PHP 和 Ruby 中，SDK 在 `client.beta.organization` (csharp, go: `client.Beta.Organization`; java: `client.beta().organization()`; php: `$client->beta->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization` 下提供；它们会为您发送 `anthropic-version` 和 `anthropic-beta` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
 
@@ -225,7 +223,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 读取同一父组织下的其他组织
 
-`read:plugins` 和 `write:plugins` 密钥只能读写创建它们的组织。有些公司有多个 Claude 组织链接在一个父组织下。[为所有链接的组织创建的](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization) `read:org_audit` 或 `read:compliance_org_data` 密钥还可以读取任何有权访问此 API 的链接组织。要读取某个组织，请在本页面上任何 `GET` 端点的 `organization_id` 查询参数中传递其 ID。该 ID 是 claude.ai 设置中显示的组织 UUID（也接受其带 `org_` 前缀的形式）。如果不带该参数，密钥将读取创建它的组织。没有自身组织的密钥必须始终传递 `organization_id`。`404` 表示指定的组织不在密钥的父组织下，或者该组织无法使用此 API；不是 UUID 或 `org_` ID 的值会返回 `400`。任何其他密钥如果指定了非其自身的组织，都会得到 `404`。写入操作不接受 `organization_id`。
+`read:plugins` 和 `write:plugins` 密钥只能读写创建它们的组织。有些公司有多个 Claude 组织链接在一个父组织下。为所有链接的组织创建的 `read:org_audit` 或 `read:compliance_org_data` 密钥还可以读取任何有权访问此 API 的链接组织。要创建此类密钥，请参阅 Admin API 密钥和令牌页面上的[密钥访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#key-access)。
+
+要读取某个链接组织，请在本页面上任何 `GET` 端点的 `organization_id` 查询参数中传递其 ID。该 ID 是 claude.ai 设置中显示的组织 UUID（也接受其带 `org_` 前缀的形式）。如果不带该参数，密钥将读取创建它的组织。没有自身组织的密钥必须始终传递 `organization_id`。写入操作不接受 `organization_id`。
+
+`404` 表示指定的组织不在密钥的父组织下，或者该组织无法使用此 API。无法读取链接组织的密钥如果指定了非其自身的组织，也会得到 `404`。不是 UUID 或 `org_` ID 的值会返回 `400`。
 
 ## 关键概念
 
@@ -302,13 +304,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 * **它会再次通过此 API 设置固定。** 在有人在 claude.ai 中选择某个版本，或者向该插件的发布生效之前，固定会一直保持为通过此 API 设置。此后，插件仍处于固定状态。但是，在您下次运行之前，在 claude.ai 中的保存可能会再次更改提供的版本。
 * **它会取消任何等待。** 原本在等待内容扫描的版本仍保持存储状态。只有在有人选择它时，它才会被提供。
 
-固定使发布流水线可以上传每个构建、对其进行测试，然后再升级它。要让您的流水线决定每个构建何时被提供，请固定插件。将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为您希望提供的版本，即使该版本已被提供也是如此。此后，升级您想要提供的每个构建。在内容扫描开启的情况下，当该版本的 `content_scan` 显示为 `processing` 时，固定插件的请求会返回 `409 scan_pending`。如果扫描显示为 `fail`、`unknown` 或 `errored`，则返回 `400 scan_failed`（`warn` 会被接受）。之后任何更改提供版本的请求都会经过相同的检查（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。
+固定使发布流水线可以上传每个构建、对其进行测试，然后再将其提升为所提供的版本。要让您的流水线决定每个构建何时被提供，请固定插件。将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为您希望提供的版本，即使该版本已被提供也是如此。此后，提升您想要提供的每个构建。在内容扫描开启的情况下，当该版本的 `content_scan` 显示为 `processing` 时，固定插件的请求会返回 `409 scan_pending`。如果扫描显示为 `fail`、`unknown` 或 `errored`，则返回 `400 scan_failed`（`warn` 会被接受）。之后任何更改提供版本的请求都会经过相同的检查（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。
 
 要回滚，请将 `served_version_id` 设置为较早的版本。前滚的方式相同。
 
 ### 安装设置
 
-**安装设置**决定谁可以使用组织拥有的插件。每个设置有四个值之一，承载在名为 `installation_preference` 的字段中（在插件和市场对象上，则是 `organization_installation_preference` 和 `default_installation_preference`）：
+**安装设置**决定谁可以使用组织拥有的插件。每个设置有四个值之一，承载在名为 `installation_preference` 的字段中（在插件和市场对象上，还包括 `organization_installation_preference` 和 `default_installation_preference`）：
 
 | 值 | 成员看到的情况 |
 | ----- | ----- |
@@ -3307,7 +3309,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 读取请求（本页上的每个 `GET` 端点）共享每个组织**每分钟 300 次请求**的限制。写入请求（创建插件或版本、更改提供的版本、删除、设置或移除安装设置，以及更新市场）共享每个组织**每分钟 60 次请求**的限制。市场验证（任一端点）计为一次读取，并且这两个端点的验证合计还额外限制为每个组织每分钟 10 次；这两项限制都会在读取请求体之前进行检查。这些限制按您组织的所有密钥合计计算，并且独立于您组织的其他 Admin API 限制。传递 `organization_id` 的读取请求计入创建该密钥的组织的限制；如果密钥没有自身组织，则计入父组织的限制。超出限制的请求会返回 **429 Too Many Requests**，并附带 `retry-after` 标头。响应包含适用限制的 `anthropic-ratelimit-requests-*` 标头（对于市场验证，为其每分钟 10 次的限制；对于 `429`，为拒绝该请求的那项限制）。
 
-当服务暂时没有容量处理另一个上传、提供版本更改或验证时，这些操作也可能返回带有 `retry-after` 的 `429`；当您的组织超出其内容扫描速率时，上传也会返回 `429`。请以相同方式处理所有这些情况：等待 `retry-after` 指定的时间，然后重试。除这些限制外，请逐个发送同一插件的安装设置写入请求：当多个请求同时到达时，其中一些可能会收到带有 `x-should-retry: true` 的 `503`，这些请求可以在一两秒后安全地再次发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。
+当服务暂时没有容量处理另一个上传、所提供版本的更改或验证时，这些操作也可能返回带有 `retry-after` 的 `429`；当您的组织超出其内容扫描速率时，上传也会返回 `429`。请以相同方式处理所有这些情况：等待 `retry-after` 指定的时间，然后重试。除这些限制外，请逐个发送同一插件的安装设置写入请求：当多个请求同时到达时，其中一些可能会收到带有 `x-should-retry: true` 的 `503`，这些请求可以在一两秒后安全地再次发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。
 
 ## 分页
 
@@ -3362,7 +3364,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 重试上传
 
-没有端点接受 `Idempotency-Key`。更改所提供的版本、设置安装设置以及设置市场默认值都可以安全地重复执行。重复删除或重复移除安装设置会返回 `404`。
+没有端点接受 `Idempotency-Key`。更改所提供的版本、设置安装设置以及设置市场默认值都可以安全地重复执行。重复执行删除操作，或重复移除安装设置，都会返回 `404`。
 
 返回错误的上传不会存储任何内容，但有一个例外：带有 `error_code: "registration_pending"` 的 `503`。在存储上传的文件后，服务器会向 claude.ai 注册新版本的技能，这一步使成员能够使用这些技能；`registration_pending` 表示文件已存储，但最后这一步未完成。再次上传相同的文件即可完成该步骤（并会再存储一个相同的版本）：
 
@@ -3408,7 +3410,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 ## 另请参阅
 
 <CardGroup cols={2}>
-  <Card title="创建 Admin API 密钥" href="https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys">
+  <Card title="Admin API 密钥和令牌" href="https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys">
     您的主要所有者在此创建具有作用域的密钥。
   </Card>
 

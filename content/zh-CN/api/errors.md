@@ -12,13 +12,21 @@ API 遵循可预测的 HTTP 错误代码格式：
 
 * 400 - `invalid_request_error`：您的请求格式或内容存在问题。API 也可能将此错误类型用于本节未列出的其他 4XX 状态码。当用量达到您为组织或工作区[设置的支出限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-your-own-spend-limit)时，API 也会返回 400。[Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)上的限制属于例外：它们可能改为返回 429。如果消息指出了您请求中的某个问题，请在[常见验证错误](https://platform.claude.com/docs/zh-CN/api/errors#common-validation-errors)中查找。
 
-* 401 - `authentication_error`：您的 [API 密钥](https://platform.claude.com/docs/zh-CN/get-api-key)存在问题（例如，格式错误、已被撤销或已过期；请参阅[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)）。在 Claude Platform on AWS 上，这也可能表示您的 AWS 凭证或 SigV4 签名存在问题。
+* 401 - `authentication_error`：您的凭据存在问题（例如，API 密钥格式错误、已被撤销或已过期；请参阅[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)）。在 Claude Platform on AWS 上，这也可能表示您的 AWS 凭据或 SigV4 签名存在问题。有关您可以发送的凭据，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。要创建密钥，请参阅[获取您的 Claude API 密钥](https://platform.claude.com/docs/zh-CN/get-api-key)。
 
-  如果 401 错误的消息以 `CORS requests are not allowed for this Organization` 开头，则问题并不在于您的 API 密钥。该请求包含了 `Origin` 标头（浏览器会添加此标头），而您的组织无法直接从浏览器调用 Claude API。该消息后续为 `because of custom retention settings` 或 `because of its settings`。前者仅在数据保留安排（例如 “zero data retention”（零数据保留），即 ZDR）下出现；后者是一般情况，其中包括 Compliance API。对浏览器请求做任何更改都无法解决此问题，因此请从您自己的后端发送请求；请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
+  在 Claude Models on Google Cloud (Anthropic managed) 上，401 可能表示您的 [Google Cloud 凭证](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)存在问题。
+
+  如果 401 错误的消息以 `CORS requests are not allowed for this Organization` 开头，则问题并不在于您的凭据。该请求包含了 `Origin` 标头（浏览器会添加此标头），而您的组织或工作区上的某项设置阻止了直接从浏览器发送的请求。该消息后续为 `because of custom retention settings` 或 `because of its settings`。第一种结尾仅在数据保留安排（例如 “zero data retention”（零数据保留），即 ZDR）下出现。第二种结尾适用于其他所有阻止浏览器请求的设置。对浏览器请求做任何更改都无法解决此问题，因此请从您自己的后端发送请求；请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
 
 * 402 - `billing_error`：您的账单或付款信息存在问题。请在 [Claude Console](https://platform.claude.com) 中检查您的付款详情；如果您使用的是 Claude Platform on AWS，请在 AWS Marketplace 中检查。
 
 * 403 - `permission_error`：您的 API 密钥没有使用指定资源的权限。请在 [Claude Console](https://platform.claude.com) 中检查您组织的访问权限和工作区设置。
+
+  在 Claude Models on Google Cloud (Anthropic managed) 上，Google Cloud 会在将每个请求转发给 Anthropic 之前对其进行检查。要修复 403，请执行以下操作：
+
+  * 检查您的项目是否已启用 `claude.googleapis.com`。
+  * 检查调用方的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)是否允许该请求。
+  * 如果 403 显示 `Permission 'UNKNOWN' denied`，请检查请求的路径。Google Cloud 不提供该路由，因此任何 IAM 角色都无法解决此问题。
 
 * 404 - `not_found_error`：未找到所请求的资源。请检查端点路径以及请求 URL 中的所有资源 ID。
 
@@ -779,7 +787,7 @@ tool_choice: type "tool" and "any" are not supported for this model.
 
 对于所请求模型不支持的任何 Anthropic 定义的工具类型，Claude API 都会返回相同的消息。Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使用。请在不带 beta 标头的情况下声明 `{"type": "computer_toolset_20260801"}`，并按照[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)中的说明更新您的智能体循环。要从 `computer_20250124` 迁移，请参阅 Claude Haiku 5.5 迁移指南中的[将计算机使用迁移到工具集](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#computer-use-toolset)。
 
-在 Amazon Bedrock 上，Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 也接受带有 `computer-use-2025-11-24` beta 标头的 `computer_20251124` 工具。使用 Amazon Bedrock 的 InvokeModel API 时，请在请求正文的 `anthropic_beta` 数组中发送 `computer-use-2025-11-24`，而不是在标头中发送。有关该 API，请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。有关每个早期版本应搭配使用的模型，请参阅[早期工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)。
+在 Amazon Bedrock 上，Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 也接受带有 `computer-use-2025-11-24` beta 标头的 `computer_20251124` 工具。使用 Amazon Bedrock 的 InvokeModel API 时，请在请求正文的 `anthropic_beta` 数组中发送 `computer-use-2025-11-24`，而不是在标头中发送。有关该 API，请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。有关每个早期版本应搭配使用的模型，请参阅[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)。
 
 ### 绑定到不同对话的思考块
 

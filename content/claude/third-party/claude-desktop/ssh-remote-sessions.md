@@ -21,6 +21,8 @@ An SSH remote session is a [Code](https://claude.com/docs/third-party/claude-des
 
 The engine keeps running on the host through a dropped SSH link, device sleep, or the user quitting Claude Desktop. It finishes the current turn, or stops at a permission prompt, then idles. While Claude Desktop is disconnected or closed, an idle engine can still start a turn by itself, for example when scheduled work comes due (a `/loop` task, say) or when a background command ends. An engine that starts while [`scheduledTasksEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#scheduledtasksenabled) is `false` starts without Claude Code's scheduling tools, so `/loop` can't schedule work there. An engine that already runs keeps those tools until Claude Desktop replaces it. Whatever else can start a turn still can, a background command's end included. While Claude Desktop is disconnected or closed, a credential that it passed is not refreshed, so a turn that outlives that credential, or starts after it expires, can fail with an authentication error (see [Keep a long turn running while Claude Desktop is disconnected](#keep-a-long-turn-running-while-claude-desktop-is-disconnected)). The engine also keeps running through a restart of the app for an update.
 
+On a Linux host with [a limit on time with no connection](#limit-how-long-engines-run-with-no-connection), a remote server from Claude Desktop 6.6395.0 or later ends the engine at the limit, and a turn that is still running is lost.
+
 When the user reopens the session after a quit, Claude Desktop rejoins the engine or replaces it, unless it refuses to start the session:
 
 * **Rejoins**: on a macOS or Linux device, Claude Desktop 2.42304.0 or later tries to rejoin an engine that 2.42304.0 or later started. On a Windows device, Claude Desktop 3.1623.0 or later tries to rejoin an engine that 3.1623.0 or later started. If it rejoins, a turn still running goes on. It can fail to rejoin, for example after some Claude Desktop updates or after a change to the managed configuration since the engine started.
@@ -48,7 +50,8 @@ An idle engine stays on the host, and keeps any credential that Claude Desktop p
 * The host restarts.
 * After an update that includes a new remote server, Claude Desktop replaces the host's remote server at a later connection. This ends the engines under the old server. Claude Desktop can put the replacement off while it believes that work is running on that host.
 * After an update that includes a newer Claude Code, the user sends a message in the session. Claude Desktop 4.29.0 or later can then replace the engine with the newer version, if the engine has reported that it has no background or scheduled work.
-* On a Linux or macOS host, 30 days pass without a connection from Claude Desktop to the remote server. The remote server then stops and ends its engines. Requires Claude Desktop 1.52386.0 or later.
+* On a Linux or macOS host, 30 days pass without a connection from Claude Desktop to the remote server. The remote server then stops and ends its engines. Requires Claude Desktop 1.52386.0 or later. On a Linux host, you can [set a shorter time](#limit-how-long-engines-run-with-no-connection). The shorter time requires Claude Desktop 6.6395.0 or later on each device that connects.
+* [Automatic deletion](https://claude.com/docs/third-party/claude-desktop/data-storage.md#automatic-deletion-of-idle-sessions) deletes the session while Claude Desktop is connected to the host. This needs Claude Desktop 18.19841.0 or later, a value for `codeSessionRetentionDays`, and `codeSessionRetentionIncludeSshAndWsl` set to `true`.
 * Someone ends the engine's process on the host. To list or end the engines and the remote server yourself on a Linux or macOS host, see [Files and processes on the remote machine](https://code.claude.com/docs/en/desktop#files-and-processes-on-the-remote-machine). There the engine is called Claude Code, and the remote server the helper.
 
 While Claude Desktop is disconnected, the remote server keeps the most recent output of each running engine in a 16 MiB buffer. It drops older output, and the engine keeps running.
@@ -185,7 +188,7 @@ Resuming a session brings its conversation from the host to the user's device:
 * **On the device**: other Claude Code sessions there can read the copy, in Claude Desktop or in a terminal, under whatever provider or sign-in they use. The conversation can leave Amazon Bedrock that way.
 * **From the first message**: the engine sends the earlier conversation to Amazon Bedrock, tool results included.
 
-The copying stops when the user deletes the session in Claude Desktop. That removes the copy from the device and leaves the host's file, with the turns that Claude Desktop added. Automatic deletion with [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentiondays) leaves the session and the copy in place (see [Automatic deletion of idle sessions](https://claude.com/docs/third-party/claude-desktop/data-storage.md#automatic-deletion-of-idle-sessions)).
+The copying stops when the user deletes the session in Claude Desktop. That removes the copy from the device and leaves the host's file, with the turns that Claude Desktop added. Automatic deletion with [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#codesessionretentiondays) leaves the session and the copy in place, unless you also set `codeSessionRetentionIncludeSshAndWsl` to `true` (see [Automatic deletion of idle sessions](https://claude.com/docs/third-party/claude-desktop/data-storage.md#automatic-deletion-of-idle-sessions)).
 
 `allowedWorkspaceFolders` applies to the folder that the user picks. A terminal session isn't bound by the list, so file contents from elsewhere on the host can be in a conversation that reaches the device.
 
@@ -385,7 +388,7 @@ Claude Desktop reads and applies the value by these rules:
 You can set the key in these places:
 
 * **Device management**: users can't edit a machine-scoped profile or policy. For when its value applies, see [Deploy remoteFileDownloads through device management](#deploy-remotefiledownloads-through-device-management).
-* **Enterprise Admin Console**: the console's value applies unless the device has a profile or policy that holds this key and, apart from it, nothing but the [app-behavior keys and the keys treated like them](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence). On a Windows device with no machine policy (`HKLM`), a per-user policy (`HKCU`) counts as such a policy. Whoever can write to `HKCU` can then set `all` over the console's `none` (see **A machine policy on Windows** under [Deploy remoteFileDownloads through device management](#deploy-remotefiledownloads-through-device-management)).
+* **Enterprise Admin Console**: the console's value applies unless the device has a profile or policy of only [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence) that holds this key. On a Windows device with no machine policy (`HKLM`), a per-user policy (`HKCU`) counts as such a policy. Whoever can write to `HKCU` can then set `all` over the console's `none` (see **A machine policy on Windows** under [Deploy remoteFileDownloads through device management](#deploy-remotefiledownloads-through-device-management)).
 * **Bootstrap response**: put the key inside the `codeSurface` object.
 * **In-app configuration window**: the key appears in the **Code surface** section while Code is enabled, in Claude Desktop 5.11492.0 or later. The user can change a value that is set there.
 
@@ -394,8 +397,8 @@ You can set the key in these places:
 Connection settings are the keys that say where Claude Desktop gets inference or its configuration, such as the inference provider keys or the bootstrap keys. Before you deploy [`remoteFileDownloads`](#file-downloads-from-the-remote-host) through [device management](https://claude.com/docs/third-party/claude-desktop/mdm.md), plan for these cases:
 
 * **Devices on a version before 5.1231.0**: update all devices to Claude Desktop 5.1231.0 or later first. On earlier versions, on Windows and Linux, a profile or policy that holds this key can turn off other settings, connection settings included. On macOS, Claude Desktop doesn't see the key. For each platform's case, see [Keys that an earlier version does not recognize](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize).
-* **A profile or policy that holds your connection settings**: set the key in that same profile or policy, and set the same value in the bootstrap response or the console too. Connection settings are outside the [app-behavior keys and the keys treated like them](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence). Where a profile or policy holds any key outside that group, a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md) or an [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md) that leaves `remoteFileDownloads` out overrides the profile's value. The key then counts as unset, which means `limited` on a device with a profile or policy.
-* **A profile or policy that holds this key and, apart from it, nothing but the app-behavior keys and the keys treated like them**: the user's or the console's configuration stays in place. The profile's value takes precedence over the value from the Enterprise Admin Console, a bootstrap server, or the [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md).
+* **A profile or policy that holds your connection settings**: set the key in that same profile or policy, and set the same value in the bootstrap response or the console too. Connection settings aren't [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence). Where a profile or policy holds any key that isn't an app-behavior key, a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md) or an [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md) that leaves `remoteFileDownloads` out overrides the profile's value. The key then counts as unset, which means `limited` on a device with a profile or policy.
+* **A profile or policy of only app-behavior keys that holds this key**: the user's or the console's configuration stays in place. The profile's value takes precedence over the value from the Enterprise Admin Console, a bootstrap server, or the [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md).
 * **A machine policy on Windows**: while machine policy (`HKLM`) holds this key, Claude Desktop applies nothing from a per-user policy (`HKCU`). Move what the per-user policy holds, connection settings included, into the machine policy.
 
 A profile or policy, even one that holds only this key, also changes how WSL sessions and shell commands in Code sessions work on the device (see [What a profile or policy changes on a device](https://claude.com/docs/third-party/claude-desktop/mdm.md#what-a-profile-or-policy-changes-on-a-device)).
@@ -443,7 +446,7 @@ Set up each host, for each user who connects to it:
 
 1. **Add the profile.** Create it on the host, in `~/.aws` or in the folder that `inferenceBedrockAwsDir` names: a `config` file, a `credentials` file, or both. Claude Desktop copies nothing there. Claude Code runs on the host as the user and must be able to read the files. Where security software on the host keeps it out of `~/.aws`, the engine can't sign in: agree an exception or another folder with your security team. Keep a single sign-on profile in `~/.aws`, on the host and on the device: AWS keeps its token cache in `~/.aws/sso/cache`, whichever folder holds the profile. Give the profile the name that you set in [`inferenceBedrockProfile`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencebedrockprofile). Set that key: with no name, and `~/.aws` as the folder, SSH sessions are refused unless a launcher starts Claude Code. With another folder and no name, the engine uses the profile `default`.
 2. **Limit its permissions.** Give the profile access to Amazon Bedrock only. The `aws` commands that Claude runs on the host use the same profile. The files on the host decide which AWS account receives the engine's requests and which `credential_process` program runs, outside the sandbox.
-3. **Keep the files separate.** Use regular files, not links, in a folder of their own directly under the home directory, such as `~/.aws`, that holds no project files. Only the user who signs in should be able to read or write the files and their folder. Claude's file-editing tools are blocked for everything under that folder. Where [Claude Code's sandbox](#sandbox-status-on-the-remote-host) runs, it also keeps sandboxed shell commands from writing to the `config` and `credentials` files. Don't rely on that in a session that can write to their folder, such as one opened in the home directory. Your policy includes the sandbox where you set `allowedWorkspaceFolders`. Without that key, the sandbox can be off (see [Applied as managed policy](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy)). The block is Claude Code's own check, not a file permission: Claude can read these files, and other programs that run as the user can change them. Keep sessions from starting in the home directory itself with [`allowedWorkspaceFolders`](#managed-configuration-on-the-remote-host), and prefer credentials that expire. If the profile names a `credential_process` program, keep that program where the user can't write.
+3. **Keep the files separate.** Use regular files, not links, in a folder of their own directly under the home directory, such as `~/.aws`, that holds no project files. Only the user who signs in should be able to read or write the files and their folder. Claude's file-editing tools are blocked for everything under that folder. Where [Claude Code's sandbox](#sandbox-status-on-the-remote-host) runs, it also keeps sandboxed shell commands from writing to the `config` and `credentials` files. Don't rely on that in a session that can write to their folder, such as one opened in the home directory. Your policy includes the sandbox where you set `allowedWorkspaceFolders`. Without that key, the sandbox can be off (see [Applied as managed policy](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy)). The block is Claude Code's own check, not a file permission: Claude can read these files, and other programs that run as the user can change them. Keep sessions from starting in the home directory itself with [`allowedWorkspaceFolders`](#managed-configuration-on-the-remote-host), and prefer credentials that expire. If the profile names a `credential_process` program, the safest place for the program is one that the user can't write to, because Claude Code runs the program outside the sandbox. At the least, keep the program where no other user can change it, and outside the folder the session was opened in, every folder in `allowedWorkspaceFolders`, and the [other places](https://code.claude.com/docs/en/sandboxing#filesystem-isolation) where the sandbox lets commands write.
 4. **Sign in, if the profile needs it.** The user signs in to AWS from a terminal on the host, which for single sign-on needs version 2 of the AWS CLI there. Claude Desktop can't sign in on the host or renew the sign-in there. When it expires, turns fail until the user signs in on the host again.
 
 The engine signs in only through the named profile. An instance role on the host isn't enough by itself: the profile must name its own source of credentials. The host must also reach the AWS hosts that the profile signs in through (see [Inference provider](https://claude.com/docs/third-party/claude-desktop/telemetry.md#inference-provider)). On a host that reaches AWS only through a proxy, a profile that assumes a role doesn't sign in, even where a terminal on that host does.
@@ -493,7 +496,7 @@ Most of the policy that Claude Desktop applies to a local Code session applies o
 * `disableEssentialTelemetry` and `disableNonessentialTelemetry`.
 * `otlpEndpoint`, `otlpProtocol`, `otlpHeaders`, `otlpResourceAttributes`, and `otlpContentCapture`. Remote sessions appear in your collector under the same `service.name` as local Code sessions. If the collector's address is `localhost` on the device, Claude Desktop doesn't send the collector settings to the host. An `otlpHeadersHelper` runs on the device at session start, and the remote session keeps those headers for its lifetime.
 * `disabledBuiltinTools`, `builtinToolPolicy`, `autoModeEnabled`, and `disableBypassPermissionsMode`.
-* [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders), evaluated against the host's filesystem. `~` is the SSH user's home on the host, `%VAR%` entries are ignored, and Claude Desktop refuses to start a session in a directory outside every entry, so with a fleet value such as `~/Documents/Claude`, remote sessions start only under that path in the SSH user's home. List the folders that users work in on the host rather than `~` or a folder that contains it, such as `/home`. The SSH user's home holds SSH keys and shell startup files, which Claude can read in a listed folder, and setting `mode` to `ro` on `~` doesn't keep Claude from changing them. For an entry with `mode` set to `ro`, see [Read-only folders on the remote host](#read-only-folders-on-the-remote-host).
+* [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders), evaluated against the host's filesystem. `~` is the SSH user's home on the host, `%VAR%` entries are ignored, and Claude Desktop refuses to start a session in a directory outside every entry, so with a fleet value such as `~/Documents/Claude`, remote sessions start only under that path in the SSH user's home. For a folder that users reach through a symbolic link, see [Symbolic links in allowed workspace folders on the remote host](#symbolic-links-in-allowed-workspace-folders-on-the-remote-host). List the folders that users work in on the host rather than the SSH user's home or a folder that contains it, such as `/home`. The SSH user's home holds SSH keys and shell startup files, which Claude can read in a listed folder, and setting `mode` to `ro` on `~` doesn't keep Claude from changing them. For an entry with `mode` set to `ro`, see [Read-only folders on the remote host](#read-only-folders-on-the-remote-host).
 * [`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories), evaluated on the host, so the working directories and the home directory it hides from shell commands are the SSH user's there. Hiding files from shell commands needs the host's sandbox dependencies (next item). On a host without those dependencies, or a Windows host, the key still confines Claude's file tools. For shell commands, the key can only ask the user to approve those that Claude Code recognizes as reading outside the working directories, or whose command lines it can't analyze. Files a user attaches to a remote session stay readable, except on a Windows host, where the session's plugin files and attachments stay outside the file tools' reach under this key.
 * `coworkEgressAllowedHosts`, as Claude Code managed settings. The network and filesystem sandbox it produces with `allowedWorkspaceFolders` depends on the host having Claude Code's sandbox dependencies installed (see [Claude Code sandboxing](https://code.claude.com/docs/en/sandboxing)). Without them, commands run unsandboxed, unless you [refuse such sessions](#refuse-sessions-on-a-host-without-a-working-sandbox). See [Sandbox status on the remote host](#sandbox-status-on-the-remote-host) for the message the session shows.
 * `managedMcpServers`, as the Claude Code managed setting that keeps the session from loading MCP servers that users define in Claude Code's own configuration on the host. The managed servers themselves are reached from the device (see [Where MCP servers run in a remote session](#where-mcp-servers-run-in-a-remote-session)).
@@ -535,7 +538,7 @@ Don't count on the deployment, the plugin, or a launcher to keep hooks off a hos
 
 For a host where no hook from any part of a copied plugin may run, use one of the host's settings. Under `allowManagedHooksOnly` or `disableAllHooks`, the plugins themselves still load on the host, with their MCP servers and skills. To keep those off too, use `disableSideloadFlags`.
 
-A change on a device applies to sessions that start after it: a remote session that is already running keeps the hooks that were copied for it. `disableSideloadFlags` on a host also applies only to sessions that start after it. To stop the hooks of a session that is already running, [end its engine on the host](#how-a-remote-session-works).
+A change to one of these settings on a device applies to sessions that start after it: a remote session that is already running keeps the hooks that were copied for it. `disableSideloadFlags` on a host also applies only to sessions that start after it. To stop the hooks of a session that is already running, [end its engine on the host](#how-a-remote-session-works).
 
 In a device's or a host's first Claude Code managed settings, also set `parentSettingsBehavior` to `"merge"`, or they replace the [policy that Claude Desktop supplies](#managed-configuration-on-the-remote-host) (for a device, see [Interaction with Claude Code managed settings on the device](#interaction-with-claude-code-managed-settings-on-the-device)). Where managed settings exist already, add the key to them and leave `parentSettingsBehavior` as it is.
 
@@ -545,10 +548,20 @@ A plugin's hooks aren't guaranteed to run on a host: some sessions start without
 * **Policy on files and network**: `allowedWorkspaceFolders`, `blockReadsOutsideWorkingDirectories`, `coworkEgressAllowedHosts`, and permission rules don't apply to a command that a hook runs.
 * **Marketplace lists on a host**: `strictKnownMarketplaces` and `blockedMarketplaces` in the host's managed settings don't stop a copied plugin's hooks. To stop them, set `disableSideloadFlags` there.
 * **A [launcher](https://claude.com/docs/third-party/claude-desktop/code.md#start-code-sessions-through-a-corporate-launcher) that the host's managed settings name**: hooks are copied to such a host too
-* **The host's environment**: hooks run with the host's environment, not the device's. A variable that only the device sets, and that Claude Desktop doesn't send, is empty on the host, so a hook that deletes or writes under it can hit other files.
+* **The host's environment**: hooks run with the host's environment, not the device's. A variable that only the device sets, and that Claude Desktop doesn't send, is empty on the host, so a hook that deletes or writes under the path in that variable can delete or write other files.
 * **A hook that can't start on the host**: the tool call goes ahead. For a `PreToolUse` hook, the session shows `A hook of the "<plugin>" plugin gave no usable answer, so it didn't check this action.` the first time only; later calls go ahead with no message. To stop the call instead, see [Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails).
-* **Files in the `hooks` directory**: files that a hook wrote there on the device, such as logs or state, are copied with it, and whoever administers the host can read them. The copy stays on the host for at least 30 days after its last use, or for good if no session starts there again, and of the settings above, count on the device's alone to stop the copying. Have hooks write outside the plugin's directory, for example in [`${CLAUDE_PLUGIN_DATA}`](https://code.claude.com/docs/en/plugins/components#path-variables-and-persistent-data).
-* **A plugin that is turned off or removed on the device**: new sessions start without it. Remote sessions that are already running keep its hooks until you end their engines, as above.
+* **Files in the `hooks` directory**: files that a hook wrote there on the device, such as logs or state, are copied with it, and whoever administers the host can read them. The copy stays on the host for at least 30 days after its last use, or permanently if no session starts there again. Of the settings in this section's table, count on the device's settings alone to stop the copying. Have hooks write outside the plugin's directory, for example in [`${CLAUDE_PLUGIN_DATA}`](https://code.claude.com/docs/en/plugins/components#path-variables-and-persistent-data).
+* **A plugin that is turned off or removed on the device**: new sessions start without it. Remote sessions that are already running can keep its hooks. To be sure that the hooks have stopped, [end the sessions' engines on the host](#how-a-remote-session-works).
+
+### Symbolic links in allowed workspace folders on the remote host
+
+If users reach a folder on the host through a symbolic link, check where the link leads before you list either one in [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders). A link that you didn't create can lead to a folder that you don't want to allow. Claude Desktop leaves out some listed links, such as a link inside another listed folder, and refuses to start a session in a folder that only such a link allows.
+
+Choose what to list by the folder that the link leads to:
+
+* **An SSH user's home, or a folder that contains one, such as `/home`**: don't list the link or the folder that the link leads to. List the folders that users work in inside their homes, such as `~/projects`. Write each path from `~`, not from the link.
+* **A hidden folder in an SSH user's home, such as `~/.ssh`, or a folder inside that hidden folder**: don't list the link or the folder that the link leads to. Have users work in a folder that isn't hidden and isn't their home, such as `~/projects`, and list that folder.
+* **Any other folder that you want users to work in**: list that folder instead of the link.
 
 ### Read-only folders on the remote host
 
@@ -557,8 +570,9 @@ On a Linux or macOS host, Claude Desktop applies `mode` set to `ro` on an [`allo
 A remote session doesn't enforce `mode` in these cases:
 
 * **Windows hosts.**
-* **Hosts with their own Claude Code managed settings**: Claude Code ignores the rules, and the sandbox settings that Claude Desktop supplies with them, unless the host's managed settings set `parentSettingsBehavior` to `"merge"`. Under `"merge"` the host's own values still win where the two differ, so `sandbox.enabled` set to `false` there leaves shell commands unsandboxed (see [Interaction with Claude Code's own managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings)).
 * **An entry that is or contains the SSH user's `~/.claude` folder, such as `~`**: Claude Code keeps its own files there. List narrower folders.
+
+On a Linux or macOS host with its own Claude Code managed settings, Claude Code ignores the rules, and the sandbox settings that Claude Desktop supplies with them, unless the host's managed settings set `parentSettingsBehavior` to `"merge"`. Under `"merge"` the host's own values still win where the two differ, so `sandbox.enabled` set to `false` there leaves shell commands unsandboxed (see [Interaction with Claude Code's own managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings)). Where Claude Code ignores the rules, Claude Desktop 18.19841.0 or later applies `mode` to Claude's file tools only, because Claude Desktop checks each call to those tools itself.
 
 Where the rules apply, they cover the following:
 
@@ -582,10 +596,12 @@ Find the message, or the `reason` your collector received, for the cause and the
 
 | Message in the session | `reason` your collector receives | Cause | Fix |
 | - | - | - | - |
-| Shell commands on `<host>` are running outside your organization's sandbox, which couldn't start | `cannot_start` | The sandbox is turned on but isn't running, for example because a Linux host lacks the sandbox dependencies | Install the [dependencies](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2) on the host, then start a new session |
+| Shell commands on `<host>` are running outside your organization's sandbox, which couldn't start | `cannot_start` | The sandbox is turned on but isn't running, for example because a Linux host lacks the sandbox dependencies | [Check the host first](https://claude.com/docs/third-party/claude-desktop/code.md#user-namespaces), then install the [dependencies](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2) on the host, then start a new session |
 | Your organization's sandbox isn't running on `<host>`. Claude Code has no sandbox for that operating system | `unsupported` | The host runs an operating system that Claude Code reports no sandbox for, such as Windows | Use a macOS or Linux host |
-| Your organization's sandbox policy isn't fully applied on `<host>`, so shell commands there may run outside it | `overridden` | Claude Code managed settings on the host replace your policy, even when they say nothing about the sandbox, or they turn the sandbox off or loosen it | Set `parentSettingsBehavior` to `"merge"` in the host's managed settings, and remove `sandbox` values there that conflict with your policy |
+| Your organization's sandbox policy isn't fully applied on `<host>`, so shell commands there may go beyond its limits | `overridden` | Claude Code managed settings on the host replace your policy, even when they say nothing about the sandbox, or they turn the sandbox off or loosen it | Set `parentSettingsBehavior` to `"merge"` in the host's managed settings, and remove `sandbox` values there that conflict with your policy |
 | No message | `unknown` | Claude Code gives no answer that Claude Desktop can read | In a session on that host, ask Claude to run the two commands under [Confirm commands run inside the sandbox](https://code.claude.com/docs/en/sandboxing#confirm-commands-run-inside-the-sandbox) |
+
+Before Claude Desktop 6.28899.2, the `overridden` message says `so shell commands there may run outside it`.
 
 > [!NOTE]
 >
@@ -688,8 +704,10 @@ Keys that produce such rules include:
 The check fails if Claude Code lists none of those rules as managed policy, or itself reports that it left out the sent policy. The session continues and shows this message, unless it already shows the `overridden` message under [Sandbox status on the remote host](#sandbox-status-on-the-remote-host):
 
 ```text theme={null}
-Your organization's policy isn't fully applied on <host>. Ask your admin to check parentSettingsBehavior in that host's Claude Code managed settings.
+Your organization's policy isn't fully applied on <host>. Ask your admin or whoever manages that machine to check its Claude Code managed settings. Setting "parentSettingsBehavior": "merge" there usually fixes this, unless it's already set.
 ```
+
+Before Claude Desktop 6.28899.2, the message ends with `Ask your admin to check parentSettingsBehavior in that host's Claude Code managed settings`.
 
 > [!NOTE]
 >
@@ -703,7 +721,7 @@ With [`otlpEndpoint`](https://claude.com/docs/third-party/claude-desktop/configu
 
 * **`reason`**: `rules` when Claude Code lists none of the sent rules as managed policy, or `claude_code` when Claude Code itself reports that it left out the sent policy
 * **`session_id`**: Claude Desktop's ID for the session
-* **`backend_kind`**: `ssh`
+* **`backend_kind`**: `ssh`, or `wsl` for [a Code session in WSL](https://claude.com/docs/third-party/claude-desktop/code.md#policy-status-on-the-device)
 
 The event doesn't name the host. To find the host, identify the user from the event's [user attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution) attributes, and ask that user.
 
@@ -714,6 +732,90 @@ The absence of the message and the event doesn't show that a host applies your p
 * **A policy without a deny or ask rule**: Claude Desktop shows no message and sends no event, unless Claude Code itself reports that it left the policy out.
 * **A Claude Code version on the host that doesn't report its permission rules**: Claude Desktop shows no message and sends no event.
 * **A restart of Claude Desktop**: a session that showed the message doesn't show it again until Claude Code has answered again.
+
+## Limit how long engines run with no connection
+
+On a Linux or macOS host, a remote server and its engines stop after 30 days with no connection from Claude Desktop. On a Linux host, you can set a shorter limit as root, as a number of minutes in a file. The limit applies to every SSH user of the host. Requires Claude Desktop 6.6395.0 or later on each device that connects, because a remote server from an earlier version ignores the file.
+
+At the limit, the remote server stops and ends its engines and nearly all of what they started, such as a `tmux` server or a `nohup` job from a shell command. The limit doesn't end Claude Desktop's terminal tabs or what the user started from a login outside Claude Desktop. A remote server that is killed outright, for example when the host runs out of memory, applies no limit from then on. An idle engine under it exits within seconds, and an engine in the middle of a turn runs until that turn ends.
+
+A program that runs under the SSH user's account can outlast the limit, so the limit isn't a security boundary. To bound how long the credential on the host is useful, choose [a credential that expires](#inference-credentials-on-the-remote-host).
+
+### Set the time limit on the host
+
+> [!WARNING]
+>
+> When you write `/etc/claude-desktop-ssh/settings.json` or lower the number in it, each remote server that has already had no connection for longer than the number stops within two minutes and ends its engines. A turn that is running there is lost. Tell your users first, and try the limit on a host where no one else has work running.
+
+If another account owns `/etc/claude-desktop-ssh` or has been able to write to it, [replace the folder whole](#claude-code-fails-to-start-because-of-the-settings-file-on-the-host) instead of running the commands below. Their first line mends the folder's owner and mode and leaves what the folder holds.
+
+To set a limit of 60 minutes, run these commands as root in a terminal on the host:
+
+```bash theme={null}
+install -d -m 0755 -o root -g root /etc/claude-desktop-ssh &&
+rm -f /etc/claude-desktop-ssh/settings.json.new &&
+printf '%s\n' '{"unattendedLimitMinutes": 60}' > /etc/claude-desktop-ssh/settings.json.new &&
+chown root:root /etc/claude-desktop-ssh/settings.json.new &&
+chmod 0644 /etc/claude-desktop-ssh/settings.json.new &&
+mv -fT /etc/claude-desktop-ssh/settings.json.new /etc/claude-desktop-ssh/settings.json
+```
+
+The rename at the end keeps a remote server from reading a half-written file. If you adapt these commands, keep the `rm -f` line and the `-T` option. If another account has been able to write to the folder, they stop a symbolic link left there from sending root's write to another file or folder.
+
+Running remote servers apply the number within a minute.
+
+If the file doesn't meet these conditions, remote servers on the host start no new engines until root fixes it, and users see a [card about the settings file](#claude-code-fails-to-start-because-of-the-settings-file-on-the-host):
+
+* **Value**: a whole number of minutes, with no quotes. 1 to 14 count as 15, and more than 43200 (30 days) counts as 43200. `0`, a negative number, a fraction, and an empty file are errors.
+* **Owner and mode**: root owns the file and every folder above it, and other accounts can read them but can't write to them, as with mode `0644` on the file and `0755` on the folders.
+* **File system**: the file and the folders above it are on the machine's own disk or in the container's image, not on a network share.
+
+While the file can't be used, a remote server that had already read a number from it keeps applying that number. One that had read none applies only the 30 days.
+
+Where SSH logins start in a container, write the file in that container's own `/etc`. A remote server in the container reads the container's own `/etc`, so a file on the host doesn't set a limit there.
+
+To confirm the limit, connect once from Claude Desktop and wait a minute. Then run this command as the SSH user in a terminal on the host:
+
+```bash theme={null}
+for log in ~/.claude/remote/run/*/remote-server.log; do echo "$log"; grep '\[Server\].*claude-desktop-ssh/settings.json' "$log" | tail -n 1; done
+```
+
+Under the log of each device that has connected, the command prints the last line that the device's remote server wrote about the file:
+
+* **`sets an unattended limit of 60 minutes`**: the limit is in force for that device.
+* **`nobody has used this helper`**: the limit ended that remote server. The next remote server that starts for the device moves this log to `remote-server.log.old`, so after a reconnection look for the line there.
+* **`can't be used`**: see [Claude Code fails to start because of the settings file on the host](#claude-code-fails-to-start-because-of-the-settings-file-on-the-host).
+* **`No unattended limit is set`**: the remote server found no file, or no `unattendedLimitMinutes` key in it. It ignores a key that it doesn't know, so check the spelling. A log shows the remote server's last run, so a line from before you wrote the file says nothing about the file.
+* **No line under a log**: that remote server comes from a Claude Desktop version earlier than 6.6395.0 and ignores the file. One that was running before the device updated keeps running until Claude Desktop replaces it at a later connection, or until you end it (see [Files and processes on the remote machine](https://code.claude.com/docs/en/desktop#files-and-processes-on-the-remote-machine)).
+
+To turn the limit off, run `rm -f /etc/claude-desktop-ssh/settings.json` as root in a terminal on the host. Running remote servers go back to 30 days within a minute.
+
+### When the count toward the time limit starts
+
+The minutes count from when the host notices that no Claude Desktop is connected to the remote server:
+
+* **After the user quits Claude Desktop**: the count starts at once.
+* **After a closed lid or a lost network**: the count starts late, by about 5 to 16 minutes in Anthropic's tests with the SSH server's default settings.
+* **While Claude Desktop stays connected**: the count doesn't run, even with no one at the device. Each reconnection, such as when the device wakes or the app launches, starts the count over.
+
+### What users see on a host with a time limit
+
+Claude Desktop tells users about the limit in the session:
+
+* **At the start of a session**: one line, for example "This host stops Claude Code after 1 hour when no one is connected."
+* **After the limit ends a running task**: a card titled `Claude Code on <host> stopped before finishing`, with the same line. The turn that was running is lost, with its shell commands and background tasks, and the conversation is kept. To continue, the user selects **Try again** or sends a message.
+
+### Work that starts on the host with no one at the device
+
+While Claude Desktop is running and connected, it can start new work on the host with no one at the device, for example:
+
+* **Automatic messages**: a message that no person sent, such as one from another session, can start an engine on the host again.
+* **Waiting messages**: a message that the user typed and that was still waiting to be sent goes out at the next launch or reconnection.
+* **Interrupted tasks**: Claude Desktop can start a task again at its own launch and tell it to continue. It does so after it ended in some way other than the user quitting it or an orderly shutdown, such as a crash, a power cut, or its own restart for an update, which doesn't count as a quit here. That holds for a task that stopped on the host while the app wasn't running or during that launch. The task keeps the session's permission mode, so in Auto mode or bypass permissions mode Claude Code can run commands without asking the user. A task that Claude Desktop knows the limit ended waits for the user instead.
+
+The limit ends that work too, once no one has been connected for that long again.
+
+An engine can also start a turn by itself while no Claude Desktop is connected, for example when a `/loop` task comes due (see [How a remote session works](#how-a-remote-session-works)). Such a turn doesn't hold the count off or start it over, so if it still runs at the limit, it ends with the engine.
 
 ## Host requirements
 
@@ -727,7 +829,8 @@ The host needs the following.
 * The server doesn't need to allow TCP, Unix socket, agent, or X11 forwarding. A `ProxyJump` host must allow TCP forwarding to the SSH port of the session's host.
 * A POSIX shell, or PowerShell on Windows.
 * `git` on the path, for git features.
-* A home directory that the SSH user can write to and run programs from, with about 1 GB of disk space for the three Claude Code versions the app keeps and a fourth while an update installs. A home directory mounted `noexec` doesn't work.
+* On a Linux host, `bubblewrap` and `socat`, if your policy has a [sandbox](#sandbox-status-on-the-remote-host) or the host's managed settings [turn one on](#sandbox-from-the-host%E2%80%99s-managed-settings). Some Linux images include neither. If either is missing, Claude Code's sandbox can't start, and shell commands run outside it unless a setting [requires the sandbox](#a-required-sandbox-isn%E2%80%99t-available). To install them, see [Set up Linux and WSL2](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2). On a host that doesn't allow user namespaces, or where your users' logins are mapped to a confined SELinux user, installing both can make every sandboxed shell command fail, so [check the host first](https://claude.com/docs/third-party/claude-desktop/code.md#user-namespaces).
+* A home directory that the SSH user can write to and run programs from, with about 1 GB of disk space for the three Claude Code versions the app keeps and a fourth while an update installs. A home directory mounted `noexec` doesn't work. Where [`sshHostProgramsPreinstalled`](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts) is on, the home directory must still be writable, but Claude Desktop puts neither the remote server nor Claude Code there.
 
 The device needs the OpenSSH client (`ssh` and `ssh-keygen`). Claude Desktop runs the first `ssh` on the user's `PATH`. On macOS and Linux, while `sshClientPath` is unset, Claude Desktop can also run `/usr/bin/ssh`. On Windows, the first `ssh` is the first `ssh.exe`, and a `.bat`, `.cmd`, or `.ps1` wrapper named `ssh` isn't run. For the `ssh` that carries the connection on a Windows device, see [Prepare Windows devices for the OpenSSH client](#prepare-windows-devices-for-the-openssh-client).
 
@@ -873,7 +976,7 @@ With the device's OpenSSH client on a Windows device:
 * **Repeated sign-ins**: each time Claude Desktop connects or reconnects to a host, it signs in at least twice, to run commands and to transfer files, and once more for each terminal that opens. A Windows host needs at least one more sign-in each time. On a Windows device, each sign-in is a separate `ssh` process. They stay open together, so a per-user login limit on the host has to leave room for them. Each process connects to the host by name, so a name that stands for several machines, such as a load balancer or round-robin DNS, must send all connections from one device to the same machine. Claude Desktop repeats a typed password or key passphrase itself for the other sign-ins of that connection. A host that asks for a one-time code, a push approval, or a security key touch asks again at each sign-in.
 * **Key files that other accounts can read**: `ssh` ignores a private key file that any account but the user, SYSTEM, or Administrators can read. After a sign-in fails because of such a file, Claude Desktop tightens the file's access list where it can, and connects again. `ssh.log` records the list before and after.
 * **Host keys that aren't on record**: where the app can show a prompt, it asks the user whether to trust the key, and records a trusted key in the user's `known_hosts` file. To distribute host keys instead, see [SSH configuration on the device](#ssh-configuration-on-the-device).
-* **Saved passwords**: when the session's host asks for the account password, the sign-in dialog has a **Remember password for `<host>`** checkbox. To turn saved passwords off, set [`disableSshSavedPasswords`](https://code.claude.com/docs/en/desktop#managed-settings) to `true` in Claude Code's managed settings on the device, by the steps for `disableDesktopLocalSessions` in those settings under [Interaction with Claude Code managed settings on the device](#interaction-with-claude-code-managed-settings-on-the-device). The dialog then has no checkbox, and the app stops using passwords that it saved earlier. It doesn't delete them, and the user's settings no longer offer to forget one. Removing the connection in the app still deletes its saved password. Deliver the setting before devices start to use the OpenSSH client. Neither the Enterprise Admin Console nor a bootstrap server can deliver it.
+* **Saved passwords**: when the session's host asks for the account password, the sign-in dialog has a **Remember password for `<host>`** checkbox. To turn saved passwords off, set [`disableSshSavedPasswords`](https://code.claude.com/docs/en/desktop#managed-settings) to `true` in Claude Code's managed settings on the device, by the steps for `disableDesktopLocalSessions` in those settings under [Interaction with Claude Code managed settings on the device](#interaction-with-claude-code-managed-settings-on-the-device). Deliver the setting before devices start to use the OpenSSH client. Neither the Enterprise Admin Console nor a bootstrap server can deliver it. With the setting on, the sign-in dialog has no checkbox, and the app doesn't use saved passwords when it connects to a host. The setting doesn't delete those passwords. To delete a saved password, have the user hover over the connection in the [environment picker](https://code.claude.com/docs/en/desktop#start-a-session), click its gear icon, click **Edit connection…** if it appears, and click **Forget** next to **Password saved**. Removing the connection in the app also deletes its saved password, unless another connection in the app has the same **SSH host** and **SSH port**. Before Claude Desktop 18.19841.0, the app hid **Password saved** and **Forget** while `disableSshSavedPasswords` was `true` or while the built-in client served the host. On those versions, have the user remove the connection instead, or update Claude Desktop if the connection comes from `sshConfigs`.
 
 Check what the device's OpenSSH client needs on Windows:
 
@@ -892,7 +995,7 @@ If you set `sshTransport`:
 * **Keys that a bootstrap response leaves out**: where a response leaves out `sshTransport` or `sshClientPath` and the registry sets it, Claude Desktop 4.29.0 or later writes a line to `ssh.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) each time it connects to an SSH host. The line contains `the device profile sets` and names the key.
 * **Devices on the Enterprise Admin Console**: the console's configuration replaces the registry's `sshTransport` and `sshClientPath`, even where the console leaves them unset. Set them in the console too. A client that isn't Microsoft's, or a value that starts with `%LOCALAPPDATA%\`, doesn't connect when it comes from the console. The console's `sshClientPath` reaches its macOS and Linux devices too, and SSH connections fail there under a Windows path. See [Devices that move to an admin console organization](#devices-that-move-to-an-admin-console-organization).
 * **When a change takes effect**: at each host's next connection. An open app applies a change in the registry at its next configuration check. From a bootstrap server or the Enterprise Admin Console, an open app applies a new value only if it is `builtin`, once two configuration checks in a row return it. Other values apply, at the latest, once the app has been reopened and has downloaded the configuration. A host that is connected keeps its client until the connection drops, which can take days. To move it at once on a Windows device, have the user quit and reopen Claude Desktop. After a change to the managed configuration the reopened app can fail to rejoin the engine, and a turn that still runs on the host is then cut short, as [How a remote session works](#how-a-remote-session-works) describes. With a bootstrap server, a host that connects before the reopened app has downloaded the configuration uses the registry's value. Where the registry sets none, and with the console, see **Configuration that hasn't loaded** above.
-* **What `builtin` leaves on the device**: going back undoes nothing that was written while the OpenSSH client was in use. Saved passwords and new entries in the user's `known_hosts` file stay. The access list of a private key file that the app tightened stays too, and `ssh.log` recorded that list as it was before. The user's settings don't offer to forget a saved password under `builtin`, but removing the connection deletes it.
+* **What `builtin` leaves on the device**: going back undoes nothing that was written while the OpenSSH client was in use. Saved passwords and new entries in the user's `known_hosts` file stay. The access list of a private key file that the app tightened stays too, and `ssh.log` recorded that list as it was before. To delete a saved password, follow **Saved passwords** under [Prepare Windows devices for the OpenSSH client](#prepare-windows-devices-for-the-openssh-client).
 
 ### SSH configuration on the device
 
@@ -989,11 +1092,136 @@ With a per-user client, plan for the SSH files, prompts, and sign-ins that [Use 
 * **Moved or mounted profiles**: Claude Desktop looks in `AppData\Local` under the user's profile folder, even where the `LOCALAPPDATA` variable points elsewhere. It refuses a profile folder that is a UNC path, such as `\\server\profiles\user`. Where Windows mounts the profile from a profile container, test one device before you deliver the value to the others.
 * **A changed or removed value**: a running Claude Desktop can keep using the client after you change or remove the value. Have users quit and reopen Claude Desktop.
 
+## Preinstall the remote server and Claude Code on SSH hosts
+
+By default, Claude Desktop puts the [remote server](#how-a-remote-session-works) and Claude Code in each SSH user's home directory on the host and runs them from there. With `sshHostProgramsPreinstalled` (beta) set to `true`, Claude Desktop runs both programs from `/usr/libexec/claude-desktop-ssh`, a folder on the host that root owns and you fill, and uploads neither program. The key requires Claude Desktop 6.6395.0 or later. On a Mac, use 6.6395.1 or later.
+
+Turn the key on where hosts don't run programs from home directories, for example under a `noexec` mount or an application allowlist, or where your policy has root install the programs that run on a host.
+
+Plan for these effects before you turn the key on:
+
+* **Hosts that Claude Desktop refuses**: Claude Desktop refuses hosts that aren't Linux, and Linux hosts that lack the versions of the remote server and Claude Code that Claude Desktop needs. It doesn't upload the programs instead. A remote server that already runs on such a host keeps running, with the work under it, and a device with the key on can't connect to it. You can end it on the host.
+* **Exact versions**: each Claude Desktop release needs one version of the remote server and one version of Claude Code. A device that updates before you install those versions can't connect to your hosts, or reach work that already runs on them, so [hold updates until the hosts are ready](#install-new-versions-before-devices-update). Claude Desktop starts Claude Code with its background updates turned off.
+* **Running work**: the first time a device with the key on connects to a host that has both versions, Claude Desktop ends the remote server that it started from the home directory, and the work that runs under that remote server. A turn in progress is cut off, and users can resume the conversation afterward. A running Claude Desktop can apply the key without a restart. Deliver the change when no work runs on the hosts, overnight runs included, and tell users first. Turning the key off interrupts that work too.
+* **What stays in the home directory**: the home directory must still be writable. The remote server keeps its [socket, token, and log](#host-requirements) there, and Claude Desktop still puts synced plugins, their programs included, and uploaded files there. A `noexec` mount or an allowlist can stop the plugins' programs from running. The key doesn't restrict other code that runs under the SSH user's account, so it isn't a security boundary against that account.
+* **Earlier copies in home directories**: Claude Desktop doesn't remove the copies of both programs that it put in `~/.claude/remote/srv/` and `~/.claude/remote/ccd-cli/` before the key came on. If your policy wants them gone, have each SSH user remove their own copies. Don't delete them as root. Wait until every device whose users connect to the host has the key on and none of their work still runs from the copies.
+
+### Install the remote server and Claude Code on a host
+
+1. **Find the two versions.** Under each release, the [Claude Desktop release notes](https://claude.com/docs/cowork/changelog.md) give the `Bundled Claude Code version` and the `SSH helper version`, which is the remote server's version.
+
+2. **Download both programs.** Run these commands in a terminal, in an empty folder, on a Linux machine that has `curl`, `gpg`, `zstd`, and `jq` and can reach `downloads.claude.ai`. The hosts don't need to reach that address. Replace the two placeholders with the versions for the Claude Desktop release that your devices will run. To choose the builds, run `uname -m` and `ldd --version` on a host.
+
+   ```bash theme={null}
+   HELPER="<SSH helper version>"
+   HELPER_BUILD=linux-amd64   # linux-arm64 where uname -m prints aarch64; glibc and musl hosts take the same build
+   CODE="<Claude Code version>"
+   CODE_BUILD=linux-x64       # linux-arm64 on aarch64; linux-x64-musl or linux-arm64-musl where ldd --version names musl
+   curl -fsSL -o helper-manifest.json "https://downloads.claude.ai/claude-ssh-releases/$HELPER/manifest.json"
+   curl -fsSL -o claude-ssh.zst "https://downloads.claude.ai/claude-ssh-releases/$HELPER/$HELPER_BUILD/claude-ssh.zst"
+   zstd -d claude-ssh.zst -o server
+   curl -fsSLO "https://downloads.claude.ai/claude-code-releases/$CODE/manifest.json"
+   curl -fsSLO "https://downloads.claude.ai/claude-code-releases/$CODE/manifest.json.sig"
+   curl -fsSL -o claude "https://downloads.claude.ai/claude-code-releases/$CODE/$CODE_BUILD/claude"
+   ```
+
+3. **Check the downloads.** Check Anthropic's signature on Claude Code's `manifest.json` as [Verify the manifest signature](https://code.claude.com/docs/en/setup#verify-the-manifest-signature) describes. Then compare all three files with the manifests, in the same folder:
+
+   ```bash theme={null}
+   jq -r --arg b "$HELPER_BUILD" '.platforms[$b] | "\(.checksum)  claude-ssh.zst\n\(.binarySha256)  server"' helper-manifest.json | sha256sum -c
+   jq -r --arg b "$CODE_BUILD" '.platforms[$b] | "\(.checksum)  claude"' manifest.json | sha256sum -c
+   sha256sum server claude
+   ```
+
+   The commands print `claude-ssh.zst: OK`, `server: OK`, and `claude: OK`, then the checksums of `server` and `claude`. Keep those two checksums for the check on each host. The remote server's manifest isn't signed, so its checksums show only that your copies match what `downloads.claude.ai` served.
+
+4. **Install the files.** Copy `server` and `claude` to a folder on the host that only root can write. In that folder, with `HELPER` and `CODE` set to the same two versions, run these commands as root in a terminal on the host. A command stops with an error if you haven't set its variable:
+
+   ```bash theme={null}
+   P=/usr/libexec/claude-desktop-ssh
+   install -d -m 0755 -o root -g root "$P" "$P/srv" "$P/srv/${HELPER:?}" "$P/ccd-cli"
+   install -m 0755 -o root -g root server "$P/srv/${HELPER:?}/server"
+   install -m 0755 -o root -g root claude "$P/ccd-cli/${CODE:?}"
+   ```
+
+   Where an application allowlist runs on the host, add both installed files to it.
+
+5. **Check the result.** Sign in to the host as one of your SSH users, start `sh`, set `HELPER` and `CODE` again, and run these commands:
+
+   ```bash theme={null}
+   P=/usr/libexec/claude-desktop-ssh
+   stat -c '%U:%G %a %n' / /usr /usr/libexec "$P" "$P/srv" "$P/srv/${HELPER:?}" "$P/srv/${HELPER:?}/server" "$P/ccd-cli" "$P/ccd-cli/${CODE:?}"
+   sha256sum "$P/srv/${HELPER:?}/server" "$P/ccd-cli/${CODE:?}"
+   ```
+
+   Every `stat` line starts with `root:root` and shows mode `755` or `555`. A stricter mode on `/`, `/usr`, or `/usr/libexec` is fine as long as SSH users can enter the folder. The two checksums equal the ones that you kept. If a line differs, run neither file. [Correct the file or folder](#correct-a-wrong-file-or-folder) first, and then start this step again.
+
+   Once every line is as described, run both programs in the same terminal:
+
+   ```bash theme={null}
+   "${P:?}/srv/${HELPER:?}/server" --version
+   "${P:?}/ccd-cli/${CODE:?}" --version
+   ```
+
+   The two commands print the same versions as the folder and file names, in the form `claude-ssh <version> (built <time>)` and `<version> (Claude Code)`.
+
+The folder must meet the following conditions. Otherwise, users can get the card [Ask your admin to check Claude's installation](#ask-your-admin-to-check-claude%E2%80%99s-installation). Claude Desktop doesn't find every fault, so check the folder yourself.
+
+* **Owner and mode**: root owns both files and every parent folder, and no group or other account can write to any of them. SSH users can enter the folders, and can read and run both files.
+* **Kind of file**: both are regular files with no setuid bit, setgid bit, or file capabilities. Neither the folder nor anything inside it is a symbolic link.
+* **Name**: the remote server sits in a folder named for its version, and the Claude Code file is named for its version. Versions for several releases can sit side by side.
+* **File system**: the folder is on the machine's own disk or in the container's image, not on a network share. Where SSH logins start in a container, install the files in that container's image, and test one such host with a pilot device first.
+
+Keep both files exactly as you downloaded them, and turn off any packaging step that strips or rewrites programs.
+
+Keep `/bin/sh` on every host, keep `stat` and `readlink` in `/usr/bin` or `/bin`, and let SSH users run all three. If `stat` in `/usr/bin` or `/bin` rejects the `-c` option, replace it, for example with the one in GNU coreutils.
+
+#### Correct a wrong file or folder
+
+To correct a wrong owner or mode, or a file whose checksum differs, work as root in a terminal on the host:
+
+* **A file**: delete the file and install it again as **Install the files** describes. After `chown` or `chmod` alone, another account that opened the file for writing while the owner or mode was wrong can still change the file's contents.
+* **`/usr/libexec/claude-desktop-ssh` or a folder inside it**: note the versions that the folder holds, delete the folder, and install each of those versions again.
+* **A folder above `/usr/libexec/claude-desktop-ssh`**: if root doesn't own the folder, or another account can write to it, treat the host as compromised.
+
+After you replace a file or folder, repeat **Check the result**. Then list what still runs from the folder, with the command under [Install new versions before devices update](#install-new-versions-before-devices-update). A line that ends in `(deleted)` names a program that started from a file that you replaced. As root in a terminal on the host, end each program whose line ends in `(deleted)`, for example with `kill`, which also ends the work that runs under that program. Leave the other programs running.
+
+### Turn on sshHostProgramsPreinstalled
+
+Start with one pilot device whose user connects to hosts that you have prepared for that device's version of Claude Desktop. Set `sshHostProgramsPreinstalled` to `true` in the device's [managed location](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration). Claude Desktop takes this key from device management and ignores it in the local configuration, a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md)'s response, and the Enterprise Admin Console.
+
+* **Versions on the device**: deliver the key to devices on Claude Desktop 6.6395.0 or later (on a Mac, 6.6395.1 or later), and [hold their updates](#install-new-versions-before-devices-update) first. A version that doesn't recognize the key [can turn off other settings](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize).
+* **Where to put the key**: put it in the machine-level profile or policy, together with your other Claude Desktop keys. On Windows, a value in machine policy (`HKLM`) makes Claude Desktop [ignore user policy](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) (`HKCU`) entirely, so move keys that you keep in user policy to machine policy first. On a Mac, put every key in one machine profile, as the same section describes. A profile or policy that sets only this key leaves the device's local configuration in force, and still [changes other behaviors on the device](https://claude.com/docs/third-party/claude-desktop/mdm.md#what-a-profile-or-policy-changes-on-a-device).
+* **Hosts with a corporate launcher**: where the host's Claude Code managed settings name a [launcher](https://claude.com/docs/third-party/claude-desktop/code.md#start-code-sessions-through-a-corporate-launcher) in `processWrapper`, Claude Desktop gives that launcher the path of Claude Code in the folder, so the host needs both programs. Set `claudeCodeProcessWrapperEnabled` to `true` in the same profile or policy as this key, and also where a bootstrap server or the Enterprise Admin Console serves your configuration. Otherwise, new sessions can [start without the launcher](https://claude.com/docs/third-party/claude-desktop/code.md#devices-that-skip-the-corporate-launcher).
+* **Linux devices with an exported file**: the in-app configuration window has no field for this key. Where `/etc/claude-desktop/managed-settings.json` is that window's [JSON export](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#the-linux-configuration-file), which has a `$schemaVersion` key, add each key yourself at its nested place, inside the object of that name if the file already has one: `codeSurface.sshHostProgramsPreinstalled`, `autoUpdate.disabled` for `disableAutoUpdates`, and, for hosts with a launcher, `workspace.claudeCodeProcessWrapperEnabled`. A key at the top level of an export makes Claude Desktop ignore every setting in the export's nested form, the connection included.
+* **The value on Windows**: write a `REG_DWORD` of `1`. Claude Desktop [doesn't see some other value types](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration), and then leaves the key off without a warning.
+* **A policy that Claude Desktop can't read**: where Claude Desktop can't read the device's policy, it can upload both programs to home directories as it does without the key. Look for `two programs preinstalled on SSH hosts` in `ssh.log` on each device, not only on the pilot device.
+
+To apply the key at once, have the pilot user quit and reopen Claude Desktop. After the user connects to a host, search `ssh.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) on the device for `two programs preinstalled on SSH hosts`. Claude Desktop writes that line when it connects with the key on.
+
+To go back, set the key to `false` and have users quit and reopen Claude Desktop. Claude Desktop then puts both programs in home directories again, so it can't use hosts that don't run programs from there. If you held updates only for this key, release them.
+
+### Install new versions before devices update
+
+A release's notes come out together with the release, so you can't install its programs ahead of time. Hold updates on your devices instead:
+
+1. **Hold updates.** Set [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) to `true` and distribute new releases of Claude Desktop yourself, as [Updates](https://claude.com/docs/third-party/claude-desktop/installation.md#updates) describes. Claude Desktop then fetches no updates, security fixes included, until you distribute them.
+   * **Other app-behavior keys**: `disableAutoUpdates` is an [app-behavior key](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence), so put every other app-behavior key that your devices use, such as a proxy key or `claudeCodeProcessWrapperEnabled`, in the same profile or policy.
+   * **A bootstrap server or the Enterprise Admin Console**: where one also serves your configuration, set `disableAutoUpdates` there too.
+   * **An update that is already downloaded**: an update that a device downloaded before the hold can still install when Claude Desktop next restarts. Have each user restart Claude Desktop once after the hold arrives, and prepare the hosts for the version that it then runs.
+   * **Updates from outside Claude Desktop**: on Linux devices, apt installs new versions whatever the value of `disableAutoUpdates`, so also [keep those devices on the versions you distribute](https://claude.com/docs/third-party/claude-desktop/telemetry.md#auto-updates). The Microsoft Store package updates through the Store, so hold its updates there.
+2. **Read the new release's notes** for its two versions. A release can keep one or both versions of the release before it.
+3. **Install the new versions on every host**, beside the old ones, and check them as [Install the remote server and Claude Code on a host](#install-the-remote-server-and-claude-code-on-a-host) describes.
+4. **Test with pilot devices.** Update one pilot device of each operating system that your users run, and have each pilot user start a session on one host of each kind that you maintain, for example each Linux distribution or container image. If a pilot user gets an error card, follow the card's entry under [Troubleshoot](#troubleshoot) before you go on.
+5. **Update the other devices.**
+
+Keep the old versions on a host until every device has updated and nothing runs from the old files. To list what still runs from the folder, run `ls -l /proc/[0-9]*/exe 2>/dev/null | grep /usr/libexec/claude-desktop-ssh/` as root in a terminal on the host. Each line that it prints names a file that is still running.
+
 ## Troubleshoot
 
 ### Your organization doesn't allow this SSH connection
 
-The `sshHostAllowlist` in effect on this device is unset, empty, or has no entry that matches the host or a jump host on the way to it. The card's details say which. The name that must match is the `HostName` that the device's `~/.ssh/config` resolves the entered host to, so an entry that lists only an alias doesn't allow the host. To find which configuration source supplies the key on a device, see [Interaction with Claude Code managed settings on the device](#interaction-with-claude-code-managed-settings-on-the-device). For a device that moved to an admin console organization, see [Devices that move to an admin console organization](#devices-that-move-to-an-admin-console-organization). The connection test, and the "Couldn't connect to" card on the New session page, report the same denial as "Your organization's settings do not allow this connection." Before Claude Desktop 2.31226.0, the card's title was "SSH isn't allowed by your organization".
+The `sshHostAllowlist` in effect on this device is unset, empty, or has no entry that matches the host or a jump host on the way to it. The card's details say which. The name that must match is the `HostName` that the device's `~/.ssh/config` resolves the entered host to, so an entry that lists only an alias doesn't allow the host. To find which configuration source supplies the key on a device, see [Interaction with Claude Code managed settings on the device](#interaction-with-claude-code-managed-settings-on-the-device). For a device that moved to an admin console organization, see [Devices that move to an admin console organization](#devices-that-move-to-an-admin-console-organization). The connection test, and the "Couldn't connect to" card on the New session page, report the same denial as "Your organization's settings don't allow this connection", or "do not allow" in earlier releases. Before Claude Desktop 2.31226.0, the card's title was "SSH isn't allowed by your organization".
 
 For a jump host, read the warning under [Jump hosts and the allowlist](#jump-hosts-and-the-allowlist), then add the first name in the details to the allowlist. That name is the jump host's `HostName`, and the second name is the host that the user entered.
 
@@ -1024,6 +1252,28 @@ The card's title is `Claude Code on <host> couldn't sign in to AWS`. The host ha
 A launcher started this session, or the session that it was made from, and now the host names no launcher or `claudeCodeProcessWrapperEnabled` is off. Claude Desktop shows this card only if a new session can use [the host's own AWS profile](#amazon-bedrock-with-a-named-profile). The user can select **New session**, and the new session signs in with the host's own AWS profile, if the host has one. To continue the old session, name the launcher on the host again and turn `claudeCodeProcessWrapperEnabled` on.
 
 This card requires Claude Desktop 7.37095.0 or later.
+
+### Ask your admin to set up Claude
+
+The card's title is `Ask your admin to set up Claude on <host>`. The device has [`sshHostProgramsPreinstalled`](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts) on, and Claude Desktop, signed in as the SSH user, finds no file at a path that its version needs. The card says that the host lacks Claude Code, the SSH helper, or both, or that the host `doesn’t have the version of Claude this app needs`. The SSH helper is the card's name for the remote server.
+
+Have the user select **View details** on the card, select **Copy details**, and send you the copied text, which gives the version of each program that the host lacks. If the copied text names no version, ask the user for `ssh.log` from the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) on the device, which names each missing file.
+
+[Install the missing versions on the host](#install-the-remote-server-and-claude-code-on-a-host), and check that the SSH user can enter every parent folder.
+
+### Ask your admin to check Claude's installation
+
+The card's title is `Ask your admin to check Claude’s installation on <host>`, and the card says `Claude is installed on this host but didn’t pass its startup check.` The device has [`sshHostProgramsPreinstalled`](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts) on and the files are on the host. Causes include the following:
+
+* **The conditions for the folder**: a file or a parent folder doesn't meet the conditions that [Install the remote server and Claude Code on a host](#install-the-remote-server-and-claude-code-on-a-host) describes.
+* **A program that the host doesn't run**: the SSH user can't run the file, the build is for another processor or C library, or an application allowlist on the host doesn't trust the new file yet.
+* **A Claude Code file named for another version**: Claude Code reports a version that differs from its file's name.
+
+As the SSH user, run the commands under **Check the result** in [Install the remote server and Claude Code on a host](#install-the-remote-server-and-claude-code-on-a-host). `ssh.log` in the [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) on the device gives the path and the reason.
+
+### Connect to a Linux host that your organization has set up
+
+The card's title is `Connect to a Linux host that your organization has set up`, and the card says `Your organization allows SSH sessions only on Linux hosts it has set up for Claude.` The device has [`sshHostProgramsPreinstalled`](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts) on, and the host isn't Linux, or the SSH user's login shell on a Linux host is PowerShell. Have the user connect to a Linux host that you prepared, or give the account another login shell.
 
 ### SSH host key verification failed
 
@@ -1095,7 +1345,7 @@ This card requires Claude Desktop 2.37337.0 or later.
 
 Claude Code on the host requires a sandbox that isn't available there, so it exits as it starts. The requirement comes from [`sshHostSandboxUnavailable`](#refuse-sessions-on-a-host-without-a-working-sandbox) set to `refuse` in your configuration, or from `sandbox.failIfUnavailable` in Claude Code settings on the host, in server-managed settings or a gateway's `code` settings, or in what a policy helper returns.
 
-The card's details give Claude Code's reason, such as `dependencies are missing`. They can end with Claude Code's own hint, `Set sandbox.failIfUnavailable=false to allow unsandboxed execution`. Don't follow that hint: it switches the requirement off. Where the reason names missing dependencies on a Linux host, install the [sandbox dependencies](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2) with the distribution's package manager, then have the user send a message in the session. Claude Code reports no sandbox on a Windows host, so use a macOS or Linux host.
+The card's details give Claude Code's reason, such as `dependencies are missing`. They can end with Claude Code's own hint, `Set sandbox.failIfUnavailable=false to allow unsandboxed execution`. Don't follow that hint: it switches the requirement off. Where the reason names missing dependencies on a Linux host, [check the host first](https://claude.com/docs/third-party/claude-desktop/code.md#user-namespaces), then install the [sandbox dependencies](https://code.claude.com/docs/en/sandboxing#set-up-linux-and-wsl2) with the distribution's package manager, then have the user send a message in the session. Claude Code reports no sandbox on a Windows host, so use a macOS or Linux host.
 
 ### Setup on the host fails after SSH connects
 
@@ -1128,6 +1378,50 @@ Before Claude Desktop 4.29.0, the `[EXEC_NO_INPUT]` card is titled `<host> doesn
 `[DOWNLOAD_BUSY]` requires Claude Desktop 4.4212.0 or later, and its card is titled `Try again in a few minutes`. Before Claude Desktop 4.4212.0, the card for `[SETUP_DIR_NOEXEC]` and `[SERVER_NOT_RUNNABLE]` is titled `Claude's server didn't run on <host>`.
 
 `[DOWNLOAD_GOT_WEB_PAGE]` requires Claude Desktop 4.16336.0 or later, and its card is titled `Sign in to your network, or ask IT to allow the download`. From the same version, the `[DOWNLOAD_FAILED]` card is titled `Check your internet connection, or ask IT to allow the download`.
+
+### Claude Code fails to start because of the settings file on the host
+
+The remote server can't use `/etc/claude-desktop-ssh/settings.json` on the host, or a folder above it, so it starts no new engines until root fixes the file. The card is titled `Couldn't start Claude Code on <host>` and reads "Send the details to your IT team so they can fix the settings file on `<host>`." Terminal tabs still work, and engines that are already running keep running. Requires Claude Desktop 6.6395.0 or later.
+
+Under **View details**, the card names the file and says what is wrong. Compare that with the conditions under [Set the time limit on the host](#set-the-time-limit-on-the-host). If only the file's contents are wrong, such as the number, write the file again with the commands there and your own number. Where the details name a file system, no change of owner or mode cures it. If they say that `/` or `/etc` is on that file system or shows uid 65534, or name a 9p share, the repair below doesn't cure it either, so stop here. Follow the details, or remove the file as under [Set the time limit on the host](#set-the-time-limit-on-the-host).
+
+If the details speak of an owner, a mode, a symbolic link, or a file system, say that the file isn't a regular file, or name a file or folder outside `/etc/claude-desktop-ssh` other than `/` and `/etc`, another account may have been able to change what the folder holds. Replace the folder whole, as root in a terminal on the host.
+
+If the details speak of the owner or mode of `/` or `/etc`, first fix that folder's owner and mode. Change the folder alone, without `-R`. Leave every other folder that the details name as it is.
+
+The warning under [Set the time limit on the host](#set-the-time-limit-on-the-host) applies to this write too. Make a new folder beside the old one, with your own number in place of 60:
+
+```bash theme={null}
+case $(stat -f -c %t /etc) in ef53 | 58465342 | 9123683e | 2fc12fc1) ;; *) echo "these lines are not for this kind of /etc"; false ;; esac &&
+mkdir -m 0755 /etc/claude-desktop-ssh.new &&
+printf '%s\n' '{"unattendedLimitMinutes": 60}' > /etc/claude-desktop-ssh.new/settings.json &&
+chmod 0644 /etc/claude-desktop-ssh.new/settings.json
+```
+
+If `mkdir` says that `/etc/claude-desktop-ssh.new` exists, an earlier repair left it: rename it and run these commands again. If they print `these lines are not for this kind of /etc`, stop there: on an overlay or a share, as in most running containers, `mv` can copy and delete the folder instead of renaming it. Rebuild the image, or remake that layer, so that root makes the folder and its files as at the first setup.
+
+For no limit, also run `rm -f /etc/claude-desktop-ssh.new/settings.json`. With no file, only the 30 days apply. What you don't put in the new folder is gone from the path after the swap. If your administrators keep other files in the old folder, put them into `/etc/claude-desktop-ssh.new` now, from your own copies and not from the old folder.
+
+Then swap the folders. The old one is kept as `/etc/claude-desktop-ssh.old`:
+
+```bash theme={null}
+test -d /etc/claude-desktop-ssh.new &&
+mv -fT /etc/claude-desktop-ssh /etc/claude-desktop-ssh.old &&
+mv -fT /etc/claude-desktop-ssh.new /etc/claude-desktop-ssh && echo swapped
+```
+
+If these commands print neither `swapped` nor an error, the new folder wasn't there: go back to the first commands and follow every step from there again, your other files too. If `mv` can't overwrite `/etc/claude-desktop-ssh.old`, an earlier repair left it: rename it and run the three lines again. If `mv` says `Device or resource busy`, something is mounted on the folder: unmount it, take it out of `/etc/fstab`, and run the three lines again. If `mv` says that there is no `/etc/claude-desktop-ssh`, run the last line.
+
+Restart any container or sandbox into which the folder is mounted: it holds the old one until then. To remove the old folder, as root:
+
+1. If `ls -ld /etc/claude-desktop-ssh.old` shows a link, `rm /etc/claude-desktop-ssh.old`, with no slash at the end, is all.
+2. Otherwise shut it: `[ ! -L /etc/claude-desktop-ssh.old ] && chown root:root /etc/claude-desktop-ssh.old && chmod 0700 /etc/claude-desktop-ssh.old`.
+3. Unmount whatever `grep ' /etc/claude-desktop-ssh\.old' /proc/self/mountinfo` lists, or the removal empties it.
+4. Once you no longer need it, and after the host's next restart, run `rm -rf -- /etc/claude-desktop-ssh.old`.
+
+> [!WARNING]
+>
+> Don't run `chown` or `chmod` on the existing file, even where the details suggest it, because an account that has it open can still write to it.
 
 ### Git commands fail with Read-only file system
 

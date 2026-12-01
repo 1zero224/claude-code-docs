@@ -48,11 +48,11 @@ These capabilities make it easy to produce professional documents by simply chat
 
 To give Claude access to external data sources, toggle **Allow network egress** on:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2054774005/25bcfffba6c249cd128d6c3f6d52/CleanShot+2026-02-11+at+16_34_47%402x.png?expires=1795963500&amp;signature=63812ec025035c2f19af28a93bd0b1311a016209226d83bfd6c76e5a05ae5998&amp;req=diAiEs55mYFfXPMW1HO4zYFJyghMCprLPQVowIiib2nJ2euXv2Cq3jGWfeEe%0AKBUqacVuZxn%2BxnUIfMU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2054774005/25bcfffba6c249cd128d6c3f6d52/CleanShot+2026-02-11+at+16_34_47%402x.png?expires=1796320800&amp;signature=4a7452cd9aa8f56d58c1fc6e72b683487608ad6855f46b111e5243cc0bd358e9&amp;req=diAiEs55mYFfXPMW3nq%2BgWwhvHahSfMQ6%2BB%2BPMWT8Dh7Q6zc0u0NX7ogLtv%2F%0ALpM2UqE9zETOKdFW7GMDqy4prrg%3D%0A)
 
 ### Enabling on Claude Mobile
 
-To enable or disable this feature on Claude for iOS or Android, tap your initials or name in the left sidebar to open Settings. Select "Capabilities" and toggle **Code execution and file creation** on or off.
+To enable or disable this feature on Claude for iOS or Android on Free, Pro, Max, and Ultra plans, open the side menu and tap the gear (or your initials or photo) to open Settings. Select "Capabilities" and toggle **Code execution and file creation** on or off.
 
 ---
 
@@ -66,11 +66,11 @@ Team and Enterprise organization owners can control network access settings in *
 
 - **Allow network egress to package managers and specific domains:** Claude can access package managers plus additional domains you specify. Add domains individually to whitelist specific resources your organization needs:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945362/ad72504d5429960f369b8b91b43c/86f06c0e-6eaa-4574-a4cb-2c38b273613a?expires=1795963500&amp;signature=6d4fc537422a0055077cf5f4ea1e9f36a33a0e5dfada11168cc0deb803a94555&amp;req=dScvH8B6mIJZW%2FMW1HO4zXJcB2hKkypOpMW6Iph6YZduxDAsrgT%2FmCDIToTo%0AsSxvmFMxElM9Xe7LPOQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945362/ad72504d5429960f369b8b91b43c/86f06c0e-6eaa-4574-a4cb-2c38b273613a?expires=1796320800&amp;signature=6d7d5e5a783c8cdaa505db7c740d256ed1a12045f43b4983e21cf86287b4343f&amp;req=dScvH8B6mIJZW%2FMW3nq%2BgdQoTgnuUtZaCJbNBj0zeZSBVesUI4tCE6zLPpGL%0AoK%2BWyy9wRGEbXYLU%2BbW59eV8zJY%3D%0A)
 
 **All domains:** Claude has full internet access except for domains on Anthropic's legal blocklist. While this provides maximum flexibility for file creation and analysis tasks, it’s also the riskiest option. Please review the **[security considerations below](#h_0ee9d698a1)** before enabling “All domains”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945361/e3188cb8edb9ca7c303615da6378/f1c99a7d-5956-48d5-9ec7-b7ae6c8c3d28?expires=1795963500&amp;signature=22cd05e3192aa6c5245043aea58933c539ba5e675f2531554359188ad01d2b2b&amp;req=dScvH8B6mIJZWPMW1HO4zdnseRGb6DynqgKIA6CM1toyTgSxu5LDfQS8uU6f%0AzbGnCzI016YMwFoOO0c%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1789945361/e3188cb8edb9ca7c303615da6378/f1c99a7d-5956-48d5-9ec7-b7ae6c8c3d28?expires=1796320800&amp;signature=d69acbfab7e51789c98e4d7f4fdfba3c9bab02a54b5fe5ed2ecf17e8d6826112&amp;req=dScvH8B6mIJZWPMW3nq%2BgcDM0aePmZhPle%2Bqj03ykB7Q64bkWAZIbvTtcOtL%0A%2BZdUcgWiPyoWSxnUJddpNJb2fBk%3D%0A)
 
 ---
 

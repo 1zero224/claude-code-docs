@@ -24,7 +24,7 @@ marketplace 源是一个单独的对象，说明 Claude Code 从哪里获取 mar
 * **marketplace 文件**：[顶级字段](#top-level-fields) 和 [插件条目](#plugin-entries)
 * **条目的 `source`**：[插件源](#plugin-sources)
 * **设置中的 `source` 对象**：[Marketplace 源](#marketplace-sources)
-* **来自 [`claude plugin validate <path>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 的输出**：[验证消息](#validation-messages)，它将每条消息映射到它命名的字段
+* **来自 [`claude plugin validate <path>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 的输出**：[验证消息](#validation-messages)
 
 ## Marketplace 文件
 
@@ -67,7 +67,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `description` | string | 向用户显示的 marketplace 描述。`claude plugin validate` 在缺少时警告 |
 | `version` | string | Marketplace 清单版本 |
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
-| `metadata.pluginRoot` | string | 裸插件源名称解析的目录。请参阅 [相对路径插件源](#relative-path-plugin-source)。需要 Claude Code v2.1.239 或更高版本 |
+| `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
 | `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载。请参阅 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 | `allowCrossMarketplaceDependenciesOn` | array of strings | 其插件可作为此 marketplace 插件的依赖项安装的 marketplace 名称。安装插件时，仅适用该插件自己的 marketplace 中的列表，用于其整个依赖链。请参阅 [插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md) |
 | `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
@@ -204,7 +204,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 #### Bare names under pluginRoot
 
-裸名是一个没有 `/` 的单个目录名，如 `"formatter"`。要写裸名而不是 `./` 路径，设置 [`metadata.pluginRoot`](#top-level-fields) 为它们解析的目录。使用 `"pluginRoot": "./plugins"`，`"source": "formatter"` 解析为 `./plugins/formatter`。需要 Claude Code v2.1.239 或更高版本。
+裸名是一个没有 `/` 的单个目录名，如 `"formatter"`。要写裸名而不是 `./` 路径，设置 [`metadata.pluginRoot`](#top-level-fields) 为它们解析的目录。使用 `"pluginRoot": "./plugins"`，`"source": "formatter"` 解析为 `./plugins/formatter`。
 
 `metadata.pluginRoot` 有这些限制：
 

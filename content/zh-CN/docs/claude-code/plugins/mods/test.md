@@ -6,7 +6,7 @@
 
 > 为 Claude Code mod 编写自动化测试，该测试可以触发事件、存根 Claude Code 的答案、按下按钮，无需会话、登录或网络。
 
-您可以为 mod 编写自动化测试，并使用 [`claude plugin test`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#commands) 从您的 shell 运行它们。测试会触发您的 hook 处理的事件并检查 hook 做了什么，这样您可以在问题到达会话之前捕获它。第一个示例测试来自 [创建 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 的 mod。
+您可以为 mod 编写自动化测试，并使用 [`claude plugin test`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-test) 从您的 shell 运行它们。测试会触发您的 hook 处理的事件并检查 hook 做了什么，这样您可以在问题到达会话之前捕获它。第一个示例测试来自 [创建 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 的 mod。
 
 ## 编写测试
 
@@ -50,7 +50,7 @@ tests/first-mod.test.ts:
 Ran 1 test across 1 file. [0.19s]
 ```
 
-每个 `$.tool.call` 都通过了 mod 的 [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools) hook，该 hook 将其计数加一并将调用传递给 stub。没有 `ls` 运行，也没有文件被读取。然后 `$.command.run` 进入 mod 的 [`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#commands-and-configuration) hook，`answer` 是该 hook 返回的对象。
+每个 `$.tool.call` 都通过了 mod 的 [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call) hook，该 hook 将其计数加一并将调用传递给 stub。没有 `ls` 运行，也没有文件被读取。然后 `$.command.run` 进入 mod 的 [`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command) hook，`answer` 是该 hook 返回的对象。
 
 当测试失败时，命令以状态 1 退出，因此它在 CI 中有效。如果您自己的 mods 无法在运行它的 shell 中加载，它会打印一行以 `claude plugin test: hooks modules are turned off` 开头的行，说明原因，并以状态 1 退出。
 
@@ -117,7 +117,7 @@ mods API 调用的 stub 返回一个带有 `value` 字段的对象，该字段�
 
 * **在测试对 `$` 的第一次调用之前注册每个 stub。** 在那之后调用 `on` 会抛出一个错误，例如 `on("ui.render") after the test first called $`。
 
-* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) 不会自己运行。** 每个测试都以您的模块新加载开始，其 hooks 都没有被调用，因此模块级变量保持其初始值。如果 hook 依赖于 `session.start` 设置的内容，请先触发它：
+* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command-or-a-tool) 不会自己运行。** 每个测试都以您的模块新加载开始，其 hook 都没有被调用，因此模块级变量保持其初始值。如果 hook 依赖于 `session.start` 设置的内容，请先触发它：
 
   ```typescript theme={null}
   // Answer the event after your hook passes it on with next(e)
@@ -130,7 +130,7 @@ mods API 调用的 stub 返回一个带有 `value` 字段的对象，该字段�
 
   第二个 stub 回答 `session.start` hook（例如 [tutorial](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself) 中的那个）进行的 `$.command.register` 调用。没有它，该调用会以 `no implementation for command.register` 拒绝，工具包会跳过您的 hook，因此 hook 中调用后的任何内容都不会运行。测试在那一点不会失败。仅当稍后的检查失败时，跳过的 hook 才会在 `the engine reported:` 下列出。
 
-* **注册一个 `ui.render` stub 来选择 `next(e)` 返回的内容。** 当您的 [`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) hook 返回 `next(e)` 时（例如为了在 Claude 空闲时不绘制任何内容），即使没有 stub，[mount](#test-a-drawing) 也会成功。要让 `next(e)` 返回您选定的元素，请注册一个以纯数据形式返回该元素的 stub：
+* **注册一个 `ui.render` stub 来选择 `next(e)` 返回的内容。** 当您的 [`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw) hook 返回 `next(e)` 时（例如为了在 Claude 空闲时不绘制任何内容），即使没有 stub，[mount](#test-a-drawing) 也会成功。要让 `next(e)` 返回您选定的元素，请注册一个以纯数据形式返回该元素的 stub：
 
   ```typescript theme={null}
   // Stands for what Claude Code would draw at the site
@@ -319,7 +319,7 @@ test('the second tab counts presses and saves the count', async ($, on) => {
 | `drawn()` | 返回上次绘制时的整棵树 |
 | `unmount()` | 移除绘图 |
 
-每个方法在您的处理程序完成后解析，因此您可以在下一行检查结果。将 `props` 设置为 Claude Code 为该站点传递的内容。[render sites table](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites) 列出每个站点的 props，[您的构建的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build) 有它们的类型。
+每个方法在您的处理程序完成后解析，因此您可以在下一行检查结果。将 `props` 设置为 Claude Code 为该位置传递的内容。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了每个位置的 prop。
 
 要捕获对您在 `surface` 中指定的应用无效的[元素树](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)，请使用 `find` 检查您的 hook 添加的某个元素。测试不检查应用如何绘制树，因此也请在真实会话中查看新布局。
 
@@ -412,4 +412,4 @@ test('admits a mod that starts no process', { plugins: [reader] }, async ($, on)
 ## 后续步骤
 
 * [Troubleshoot a mod](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：找出为什么 mod 在会话中不做任何事情
-* [Mods reference](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：每个事件的输入和结果，用于编写 stubs
+* [适用于您版本的类型定义](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)：每个事件的输入和结果，用于编写 stubs

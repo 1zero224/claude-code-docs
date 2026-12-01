@@ -133,8 +133,8 @@ The [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.16.0")
         ```
       </Tab>
 
@@ -143,12 +143,12 @@ The [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         ```
       </Tab>
@@ -412,13 +412,22 @@ For the full feature list with Amazon Bedrock availability, see [Features overvi
 * [Citations](https://platform.claude.com/docs/en/build-with-claude/citations)
 * [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 
+### Claude Managed Agents
+
+[Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) is available on Amazon Bedrock, where AWS operates and bills it. You send requests to Amazon Bedrock and sign them with your AWS credentials. The agent’s built-in tools run in your own AWS account or on your own machine.
+
+To set up your AWS account, create an agent, and run a session, see [AWS’s documentation for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/). AWS’s documentation also lists where the API on Amazon Bedrock differs from the Anthropic-hosted service.
+
+Claude Managed Agents on Amazon Bedrock works with other AWS services. When the agent’s built-in tools run on Amazon Bedrock AgentCore Runtime in your AWS account, each session gets its own container. Agents reach MCP tools through Amazon Bedrock AgentCore Gateway, which controls access with the IAM roles you define. You can use Amazon EventBridge to run agents on a schedule. For integration details, see AWS’s documentation.
+
+The table under [Regions](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#regions) covers the Messages API. The same section lists the AWS regions where Claude Managed Agents is available.
+
 ### Features not supported
 
 * Input sources (URL sources for images and documents, Files API)
 * Server-side tools (code execution, web search, web fetch, advisor)
 * Agent infrastructure (Agent Skills, MCP connector, programmatic tool calling)
 * API endpoints (Message Batches, Models, Admin, Compliance, Usage and Cost)
-* Claude Managed Agents
 * Server-side fallback (the [`fallbacks` parameter](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback); use the [client-side fallback pattern](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#client-side-fallback) instead)
 
 ## Regions
@@ -459,6 +468,23 @@ The global endpoint is available for Claude Fable 5.1, Claude Fable 5, Claude Op
 | `us-east-2` | US East (Ohio) | Global, US, In-region only |
 | `us-west-1` | US West (N. California) | Global, US |
 | `us-west-2` | US West (Oregon) | Global, US, In-region only |
+
+Claude Managed Agents is available in these AWS regions:
+
+* `ap-northeast-1`
+* `ap-northeast-2`
+* `ap-south-1`
+* `ap-southeast-1`
+* `ap-southeast-2`
+* `ca-central-1`
+* `eu-central-1`
+* `eu-north-1`
+* `eu-west-1`
+* `eu-west-2`
+* `sa-east-1`
+* `us-east-1`
+* `us-east-2`
+* `us-west-2`
 
 ## Quotas
 

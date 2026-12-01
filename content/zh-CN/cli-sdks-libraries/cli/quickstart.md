@@ -32,7 +32,7 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.14.0
+    VERSION=2.15.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -60,6 +60,8 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
   </Tab>
 </Tabs>
 
+在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
+
 检查安装情况：
 
 ```bash
@@ -74,9 +76,7 @@ ant --version
 ant auth login
 ```
 
-<Note>
-  有关其他身份验证方式（API 密钥环境变量、无头主机、多个工作区、命名配置文件以及工作负载身份联合），请参阅 [CLI 身份验证选项](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)。
-</Note>
+要在没有浏览器的主机上登录，或以其他方式进行身份验证，请参阅 [CLI 身份验证选项](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)。可用选项包括工作负载身份联合、API 密钥，以及用于 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 的 Google Cloud 凭据。
 
 ## 发送您的第一个请求
 

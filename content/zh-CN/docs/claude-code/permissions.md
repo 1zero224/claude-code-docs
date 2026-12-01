@@ -286,7 +286,7 @@ Claude Code 将一组内置 Bash 命令识别为只读，并在每种模式下�
 
 像 `ls > out.txt` 这样的重定向会在目标上添加检查。请参阅[重定向](#redirections)。
 
-在 Manual 模式下，来自此集合的命令在这些情况下仍然提示：
+在 Manual 模式下，此集合中的命令在以下情况下仍会提示：
 
 * **具有写入能力标志的命令的未引用 glob**：具有写入能力或执行能力标志的命令，如 `find`、`sort`、`sed` 和 `git`，在存在未引用的 glob 时提示，因为 glob 可能扩展为像 `-delete` 这样的标志。像 `ls *.ts` 和 `head src/*.py` 这样的命令尽管带有未引用的 glob，仍无需提示即可运行。
 * **`docker` 指向另一个守护程序**：当命令携带选择不同守护程序的标志时，`docker` 的只读形式提示，如 `-H`、`--context` 或 Podman 的 `--url` 和 `--connection`。

@@ -14,7 +14,12 @@ description: 检索、筛选和分页浏览您组织的 Compliance API 活动源
   带有此权限范围的 Compliance Access Key（`sk-ant-api01-...`）和 Admin API 密钥（`sk-ant-admin01-...`）均可调用活动源。有关每种密钥类型在何种条件下带有此权限范围，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
 </Check>
 
-Activity Feed（活动源）记录您组织内的身份验证、聊天、文件、项目、管理和平台活动，并按时间倒序返回这些活动。活动在发生后 1 分钟内即可查询，并保留 6 年。Security posture 活动可能需要超过 1 分钟才能变为可查询状态；请参阅[将 Security posture 事件发送到您的 SIEM](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/send-events#run-it-on-a-schedule)。记录不具有追溯性：它从您的组织首次启用 Compliance API 时开始，启用之前的活动不会被回填。Access Transparency（访问透明度）事件是一个例外。如果您的组织已注册[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，即使 Compliance API 处于关闭状态，这些事件也会被记录。因此，活动源中可能包含一些在首次启用 Compliance API 之前发生的事件。
+Activity Feed（活动源）记录您组织内的身份验证、聊天、文件、项目、管理和平台活动，并按时间倒序返回这些活动。
+
+* **可用性：** 活动在发生后 1 分钟内即可查询，但有两个例外。部分 `ccr_session_deleted` 活动需要更长时间；请参阅[了解 Activity 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#understand-the-activity-object)。Security posture 活动也可能需要更长时间；请参阅[将 Security posture 事件发送到您的 SIEM](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/send-events#run-it-on-a-schedule)。
+* **保留期：** 活动保留 6 年。
+* **不回填：** 记录从您的组织首次启用 Compliance API 时开始。更早的活动不会被回填。
+* **Access Transparency：** 如果您的组织已注册[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，即使 Compliance API 处于关闭状态，这些事件也会被记录，因此活动源中可能包含一些在首次启用 Compliance API 之前发生的事件。
 
 ```bash cURL
 curl --fail-with-body -sS \
@@ -48,6 +53,8 @@ curl --fail-with-body -sS \
   "last_id": "activity_01DeFgHjKmNpQrStUvWxYzAb"
 }
 ```
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，请使用该平台的基础 URL 和凭据，而不是密钥。请参阅 [Compliance API 的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)。
 
 ## 筛选活动
 
@@ -160,11 +167,15 @@ persist(cursor)
 | `system_actor` | 由 Anthropic 系统执行的自动后台处理，不涉及用户或客户凭据。 | `service`（可为 null；在已知时为执行该操作的自动化进程的名称） |
 | `scim_directory_sync_actor` | 身份提供商（例如 Okta、Microsoft Entra ID 或 JumpCloud）通过 SCIM 目录同步推送了更改。 | `workos_event_id`、`directory_id`、`idp_connection_type`（可为 null；例如 `OktaSCIMV2`、`AzureSCIMV2`） |
 
-`user_actor` 活动并不总是意味着该用户执行了操作。Anthropic 代表用户运行的进程目前可能会以受影响用户的 `user_actor` 身份出现，而不是 `system_actor`，并且这种归属方式可能会发生变化。例如，来自迁移的记忆活动（如 `platform_memory_store_created`、`platform_memory_created` 和 `platform_memory_deleted`）就是以这种方式归属的。记忆活动 `platform_memory_store_created`、`platform_memory_created`、`platform_memory_updated` 和 `platform_memory_deleted` 目前无论由谁执行，其 `ip_address` 都显示为 `0.0.0.0`。因此，仅凭此值无法识别 Anthropic 代表用户运行的进程。
+`user_actor` 活动并不总是意味着该用户执行了操作。Anthropic 代表用户运行的进程（例如记忆迁移）目前可能会以该用户的 `user_actor` 身份出现，而不是 `system_actor`。`ip_address` 为 `0.0.0.0` 并不能区分这些情况：`platform_memory_store_created`、`platform_memory_created`、`platform_memory_updated` 和 `platform_memory_deleted` 目前无论由谁执行，都会显示该值。
 
 `claude_*_viewed` 活动表示某个 Claude 应用加载了内容，而不是某个人查看了该内容。诸如 `claude_chat_viewed`、`claude_file_viewed` 和 `claude_project_viewed` 之类的类型，会在 Claude 应用每次从 Anthropic 的服务器加载聊天、文件或项目时被记录。重复加载不会去重。网页版、桌面版和移动版应用会在不同时刻加载内容，有时在后台加载，并且可能在不加载的情况下显示缓存副本。因此，这些活动的计数因平台而异，并且与发送的消息数或查看的屏幕数并不对应。
 
 缺少 `*_deleted` 活动并不意味着内容仍然存在。当您组织的保留策略删除聊天、项目或已发布的 artifact 时，活动源不会记录 `claude_chat_deleted`、`claude_project_deleted` 或 `claude_published_artifact_deleted` 活动。管理员对该策略的更改会作为 `claude_organization_settings_updated` 中的 `data_retention_periods` 更新进行记录。
+
+`ccr_session_deleted` 活动记录云端会话的删除。在 Compliance API 或您的保留策略删除该会话的聊天后，该活动可能需要数小时或数天才会到达。其 `created_at` 是删除发生的时间，因此要收集它，请重新查询较早的时间窗口，并按 `id` 去重。
+
+诸如 `claude_organization_settings_updated` 之类的活动记录的是某人保存到设置的更改。当 Anthropic 更改某项设置的默认值时，活动源不会记录任何活动。要获取设置的当前值，请调用[获取有效组织设置](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#get-effective-organization-settings)。
 
 与文件、项目文档或工件相关的活动不包含其名称或标题。自 2026 年 9 月 24 日起，这些活动上的 `filename` 和 `title` 字段始终为 `null`、空字符串或被省略，包括在该日期之前记录的活动。要查找名称或标题，请使用带有 `read:compliance_user_data` 权限范围的 Compliance Access Key，将活动的 `claude_file_*`、`claude_proj_doc_*` 或 `claude_artifact_version_*` ID 传递给[检索文件和 artifacts](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts)中对应的元数据端点。在文件、文档或工件被删除后，或者当活动没有此类 ID 时，您将无法查找名称或标题。
 

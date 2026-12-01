@@ -772,7 +772,15 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 `if` 字段使用 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md) 按工具名称和参数一起过滤 hook。
 
-例如，这个配置仅在 Claude 使用 `git` 命令而不是所有 Bash 命令时运行 hook：
+在以下工具名称后添加括号括起的模式，例如 `Bash(git *)`：
+
+* **`Bash`、`PowerShell`、[`Monitor`](https://code.claude.com/docs/zh-CN/hooks#match-monitor-commands)**：匹配命令
+* **`Read`、`Edit`、`Write`、`NotebookEdit`**：匹配文件路径。要同时覆盖 `Edit` 和 `Write`，请使用两个处理程序：`"Edit(*.ts)"` 和 `"Write(*.ts)"`
+* **`Grep`、`Glob`**：匹配调用的 `pattern` 参数
+
+对于其他工具，请单独使用工具的完整名称，并在脚本中检查输入。
+
+以下配置在 Claude 使用 `git` 命令时运行 hook：
 
 ```json theme={null}
 {
@@ -805,7 +813,7 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 当 Claude Code 无法将 Bash 输入拆分为子命令时，无论模式如何，它都会运行您的 hook。[Bash 匹配表](https://code.claude.com/docs/zh-CN/hooks.md#bash-if-matching) 涵盖 Claude Code 可以和不能按子命令缩小范围的命令形状。因为过滤器是尽力而为的，请使用 [权限系统](https://code.claude.com/docs/zh-CN/permissions.md) 而不是 hook 来强制执行硬性允许或拒绝。
 
-`if` 字段接受与权限规则相同的模式：`"Bash(git *)"`、`"Edit(*.ts)"` 等。要匹配多个工具名称，使用单独的处理程序，每个都有自己的 `if` 值，或在 `matcher` 级别匹配，其中支持管道交替。
+要匹配多个工具名称，请使用单独的处理程序，每个都有自己的 `if` 值，或在支持管道交替的 `matcher` 级别进行匹配。
 
 > [!NOTE]
 >
@@ -837,7 +845,7 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 模型的唯一工作是返回其决策作为 JSON：
 
-* `"ok": true`：操作继续
+* `"ok": true`：该操作通过此 hook
 * `"ok": false`：发生的情况取决于事件：
   * `Stop` 和 `SubagentStop`：`reason` 被反馈给 Claude，以便它继续工作，除非响应也设置 `"impossible": true` 来标记该条件为永远无法满足的条件，在这种情况下 Claude Code 允许停止并且该轮次结束
   * `PreToolUse`：工具调用被拒绝；默认情况下该轮次结束，拒绝 `reason` 在聊天中显示为警告行。在 hook 上设置 `continueOnBlock: true` 以改为将 `reason` 作为工具错误返回给 Claude，以便它可以调整并继续

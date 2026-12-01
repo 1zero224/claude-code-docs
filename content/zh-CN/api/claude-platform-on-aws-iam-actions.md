@@ -298,7 +298,7 @@ ARN 中的区域始终会被填充，并与工作区所绑定的区域一致。�
 | ----- | ----- |
 | `AssumeConsole` | （无） |
 
-`AssumeConsole` 授权主体通过 AWS Console 联合登录流程为其 Claude Platform on AWS 组织打开 Claude Console。它不映射到任何路由，也不绑定到工作区 ARN，因此授予它的语句需要使用 `Resource: "*"`。请将其授予应当能够在 AWS Console 中 Claude Platform on AWS 服务页面上点击 **Open Claude Console** 的主体。有关登录流程以及每个 Claude Console 角色（Admin 或 Developer）可以执行的操作，请参阅[使用 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console)。
+`AssumeConsole` 授权主体通过 AWS Console 联合登录流程为其 Claude Platform on AWS 组织打开 Claude Console。它不映射到任何路由，也不绑定到工作区 ARN，因此授予它的语句需要使用 `Resource: "*"`。请将其授予应当能够从 AWS Console 中的 Claude Platform on AWS 服务页面登录 Claude Console 的主体。有关登录流程以及每个 Claude Console 角色（Admin 或 Developer）可以执行的操作，请参阅[使用 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console)。
 
 Claude Console 会话覆盖整个组织，而不是单个工作区，并且某些 Claude Console 页面会绕过 IAM 操作检查。在这些页面上，无论其 IAM 策略允许什么，拥有任一 Claude Console 角色的主体都可以查看整个组织的用量、成本和速率限制。拥有 Admin 角色时，它还可以在 **Logs** 页面上查看请求元数据。Admin 会话还可以更改 IAM 之外的设置，例如组织和每个工作区的支出限额。请仅将 `AssumeConsole` 授予可以查看整个组织并对其执行操作的主体。[Claude Platform on AWS 上可用的 Claude Console 页面](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#available-pages)列出了哪些页面会检查 IAM 操作、哪些页面会绕过检查。
 

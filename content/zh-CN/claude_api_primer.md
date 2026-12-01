@@ -1,12 +1,12 @@
 ---
 title: Claude API 使用入门
 url: https://platform.claude.com/docs/zh-CN/claude_api_primer
-description: 本指南旨在为 Claude 提供使用 Claude API 的基础知识。它对模型 ID/基本 Messages API、工具使用、流式传输和思考进行了解释并给出示例，不涉及其他内容。
+description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和其他智能体编写。
 ---
 
-# Claude API 使用入门
+本页为 Claude 或任何其他针对 Claude API 编写代码的智能体，在一处汇集了基础知识。内容包括模型 ID、包含文本和图像的 Messages API 请求、"thinking"（思考）、"tool use"（工具使用）及其错误、JSON 输出，以及 “streaming”（流式传输）。本页中的说明面向发送请求的一方，"Claude"指回答请求的模型。
 
-> 本指南旨在为 Claude 提供使用 Claude API 的基础知识。它对模型 ID/基本 Messages API、"tool use"（工具使用）、"streaming"（流式传输）和 “thinking”（思考）进行了解释并给出示例，不涉及其他内容。
+其余内容请参阅 [Messages API 参考](https://platform.claude.com/docs/zh-CN/api/messages/create)以及各部分所链接的指南。
 
 ## 模型
 
@@ -67,9 +67,9 @@ Previous Haiku model: Claude Haiku 4.5: claude-haiku-4-5-20251001
 
 ### 多轮对话
 
-Messages API 是 “stateless”（无状态）的，这意味着您始终需要将完整的对话历史发送给 API。您可以使用这种模式随时间逐步构建对话。较早的对话轮次不一定真的来自 Claude。您可以使用合成的 `assistant` 消息。
+默认情况下，Messages API 是 “stateless”（无状态）的，因此您需要在每个请求中发送完整的对话历史。要继续对话，请将响应的 `content` 作为 `assistant` 消息添加到 `messages` 中。请保持其不变。它可能包含 `thinking` 和 `tool_use` 块，而在工具使用期间，这些块必须按原样传回。然后，添加下一条 `user` 消息。
 
-借助处于 beta 阶段的 [message threads](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)（消息线程），API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+较早的 `assistant` 消息不一定来自 Claude。您可以自己编写这些消息，如下例所示。在请求中，`content` 可以是字符串或块数组。响应包含块数组。最后一条消息是特例。请参阅[预填充 Claude 的响应](https://platform.claude.com/docs/zh-CN/claude_api_primer#putting-words-in-claudes-mouth)。
 
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
@@ -102,6 +102,8 @@ Messages API 是 “stateless”（无状态）的，这意味着您始终需要
   ```
 </CodeGroup>
 
+借助处于 beta 阶段的 [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+
 ### 预填充 Claude 的响应
 
 预填充是您在 `assistant` 消息中编写并放在 `messages` 最后位置的文本。`messages` 中其他位置的 `assistant` 消息不是预填充。Claude 会接续预填充的文本，响应中仅包含接续的内容。
@@ -113,7 +115,7 @@ API 是否接受预填充取决于模型：
 * **Claude 4.5 及更早版本的模型：** API 接受预填充，除非该模型在您使用的平台上已退役。对已退役模型的所有请求都会失败。要查看模型的状态，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
 * **所有其他模型：** API 会返回 400 错误（请参阅 Claude API 错误页面的[不支持预填充](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)部分）。请改用[预填充的替代方法](https://platform.claude.com/docs/zh-CN/claude_api_primer#alternatives-to-a-prefill)之一。
 
-Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上弃用。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上退役。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
@@ -186,20 +188,21 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以 `user` 消息结束 `messages` 来代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会约束响应遵循该 schema。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会约束响应遵循该 schema。在 schema 中使用 `enum` 时，它还会将某个值约束为固定选项，但大小写除外（请参阅该页面的[无效输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#invalid-outputs)部分）。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述格式。
 * **无开场白：** 在系统提示中要求直接给出答案。
+* **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
 
 与预填充不同，系统提示中的指令无法保证响应的开头方式，因此请在您的代码中检查响应的文本。
-
-关于用什么替代其他常见的预填充，请参阅"提示最佳实践"页面的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
 
 要将该多项选择示例迁移到不接受预填充的模型，请按照以下步骤操作：
 
 1. 更改模型并移除 `assistant` 消息。
 2. 在系统提示中要求仅给出答案的字母。
-3. 将 `max_tokens` 设置得足够高，以容纳整个响应。在[默认开启思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，思考令牌也计入 `max_tokens`。
+3. 将 `max_tokens` 设置得足够大，以容纳整个响应。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/claude_api_primer#thinking)上，思考令牌也计入 `max_tokens`。
 4. 从响应的 `text` 块中读取该字母。该块可能位于 `thinking` 块之后。不要将该字母与预填充拼接。
+
+关于这些步骤在代码中对应的请求，请参阅[使用 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#alternatives-to-a-prefill)。
 
 ### 视觉
 
@@ -300,14 +303,16 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 ## 思考
 
-思考有时可以帮助 Claude 完成非常困难的任务。当前的机制是 [adaptive thinking（自适应思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {"type": "adaptive"}`）：Claude 自行决定何时思考以及思考多少，您可以通过 [`effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 参数而非令牌预算来引导思考深度。Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 支持自适应思考。在 Claude 5 及更高版本的模型以及 Claude Mythos Preview 上，省略 `thinking` 参数时思考默认开启。
+思考可以帮助 Claude 完成非常困难的任务。使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {"type": "adaptive"}`）时，Claude 会自行决定何时思考以及思考多少。
 
-以下模型支持思考：
+使用自适应思考时，您可以通过 [`effort` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)而非令牌预算来引导思考深度。请在 `output_config` 中设置它，例如 `output_config: {"effort": "medium"}`。按思考量从少到多，级别依次为 `low`、`medium`、`high`、`xhigh` 和 `max`。[effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)表格说明了哪些模型支持 `xhigh` 和 `max`。
+
+以下模型支持思考。在列表中，"始终开启"表示您无法关闭思考。"默认开启"表示省略 `thinking` 参数时会运行思考。要关闭思考，请发送 `thinking: {"type": "disabled"}`。在 Claude Haiku 5.5 和 Claude Opus 5 上，这仅在 `high` 或更低的 effort 下才有效。Claude Sonnet 5.5 有所不同，列表之后的文字对此进行了说明。如果两个标签都没有，则在您设置 `thinking` 之前思考处于关闭状态。"旧版手动思考"是指[思考的工作原理](https://platform.claude.com/docs/zh-CN/claude_api_primer#how-thinking-works)部分中描述的手动扩展思考。关于每个模型对每个 `thinking` 值的处理方式，请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
 
 * Claude Fable 5.2（`claude-fable-5-2`，仅支持自适应思考，始终开启）
 * Claude Mythos 5.2（`claude-mythos-5-2`，仅支持自适应思考，始终开启）
 * Claude Opus 5.5（`claude-opus-5-5`，仅支持自适应思考，始终开启）
-* Claude Sonnet 5.5（`claude-sonnet-5-5`，仅支持自适应思考，默认开启；`thinking: {"type": "disabled"}` 会返回 400 错误，因此请发送 `thinking: {"type": "between_tools"}` 来关闭前置思考）
+* Claude Sonnet 5.5（`claude-sonnet-5-5`，支持自适应思考或 `between_tools`，默认开启）
 * Claude Haiku 5.5（`claude-haiku-5-5`，仅支持自适应思考，默认开启）
 * Claude Fable 5.1（`claude-fable-5-1`，仅支持自适应思考，始终开启）
 * Claude Mythos 5.1（`claude-mythos-5-1`，仅支持自适应思考，始终开启）
@@ -320,8 +325,12 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 * Claude Opus 4.6（`claude-opus-4-6`，支持自适应思考或旧版手动思考）
 * Claude Sonnet 4.6（`claude-sonnet-4-6`，支持自适应思考或旧版手动思考）
 * Claude Opus 4.5（`claude-opus-4-5-20251101`，[在 Anthropic 运营的平台上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)，仅支持旧版手动思考）
-* Claude Sonnet 4.5（`claude-sonnet-4-5-20250929`，[在 Anthropic 运营的平台上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)，仅支持旧版手动思考）
+* Claude Sonnet 4.5（已退役，但 [Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) 除外，仅支持旧版手动思考）
 * Claude Haiku 4.5（`claude-haiku-4-5-20251001`，仅支持旧版手动思考）
+
+Claude Mythos Preview 也支持思考。请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
+
+Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。其最低设置为 `thinking: {"type": "between_tools"}`，该设置会关闭前置思考，即出现在响应之前的 `thinking` 块。该设置不接受任何其他字段，并且在 `xhigh` 或 `max` effort 下会返回 400 错误。
 
 <Note>
   在 Claude 4.7 及更高版本的模型上，不支持手动 “extended thinking”（扩展思考）（带有 `budget_tokens` 值的 `type: enabled`），使用时会返回 400 错误。请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`type: adaptive`）。
@@ -329,7 +338,14 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 ### 思考的工作原理
 
-开启思考后，Claude 会创建 `thinking` 内容块，并在其中输出其内部推理。API 响应包含 `thinking` 内容块，随后是 `text` 内容块。
+开启思考后，API 响应可以在其 `text` 内容块之前包含 `thinking` 内容块。使用自适应思考时，Claude 可能会针对不需要思考的请求跳过思考，此时响应中不包含 `thinking` 块。因此，请按 `type` 而非位置来选择块。
+
+`thinking` 参数的 `display` 字段用于设置每个 `thinking` 块返回的内容。您可以将其与 `type: "adaptive"` 或 `type: "enabled"` 一起设置：
+
+* `"summarized"`：该块的 `thinking` 字段包含思考的摘要。这是 Claude 4.6 及更早版本模型上的默认值。
+* `"omitted"`：该块的 `thinking` 字段为空。这是 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上的默认值。即使该字段为空，也请将该块传回。
+
+以下示例设置了 `display: "summarized"`。
 
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
@@ -372,11 +388,14 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   ```
 </CodeGroup>
 
-手动扩展思考（`thinking: {"type": "enabled", "budget_tokens": N}`）是旧版机制。它仅适用于支持思考的 Claude 4 至 4.6 模型；Claude 4.7 及更高版本的模型会以 400 错误拒绝 `type: enabled`，并改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。使用手动扩展思考时，`budget_tokens` 设置 Claude 在其内部推理过程中允许使用的最大令牌数；该限制适用于完整的思考令牌，而非摘要后的输出。除非您使用的是[交错思考](https://platform.claude.com/docs/zh-CN/claude_api_primer#interleaved-thinking)，否则 `budget_tokens` 必须小于 `max_tokens`，以便 Claude 在思考完成后有空间编写其响应。
+手动扩展思考（`thinking: {"type": "enabled", "budget_tokens": N}`）是旧版机制。`budget_tokens` 设置的是 Claude 用于思考的令牌数目标，而非严格上限：
+
+* 该预算适用于完整的思考，而非响应返回的摘要。
+* `budget_tokens` 必须小于 `max_tokens`，以便为响应留出空间，除非您使用[交错思考](https://platform.claude.com/docs/zh-CN/claude_api_primer#interleaved-thinking)。
 
 ## 结合工具使用的思考
 
-思考可以与工具使用一起使用，使 Claude 能够对工具选择和结果处理进行推理。
+您可以将思考与工具使用一起使用，这使 Claude 能够对工具选择和结果处理进行推理。
 
 重要限制：
 
@@ -451,13 +470,11 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 ### 交错思考
 
-“Interleaved thinking”（交错思考）使 Claude 能够在工具调用之间进行思考，在确定下一步之前对工具结果进行推理。
+“Interleaved thinking”（交错思考）使 Claude 能够在工具调用之间进行思考，并在下一步之前对每个工具结果进行推理。
 
-<Info>
-  在支持[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`）的模型上，交错思考会自动启用，无需 beta 标头。Sonnet 4.6 既支持配合手动扩展思考使用的 `interleaved-thinking-2025-05-14` beta 标头，也支持自适应思考。
-</Info>
+使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)时，交错思考会自动进行。在 Claude Opus 4.6 上，只有自适应思考会交错进行。
 
-在使用手动扩展思考的较旧模型（Claude 4、4.5 和 Sonnet 4.6 模型）上，通过在 API 请求中添加 beta 标头 `interleaved-thinking-2025-05-14` 来启用交错思考：
+使用手动扩展思考时，请在请求中添加 `interleaved-thinking-2025-05-14` [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)。这适用于 Claude Sonnet 4.6、Claude Opus 4.5、Claude Sonnet 4.5 和 Claude Haiku 4.5。在 Claude Sonnet 4.6 上，该标头已弃用。以下示例发送了该标头：
 
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
@@ -551,7 +568,7 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   ```
 </CodeGroup>
 
-在使用交错思考时，并且仅在使用交错思考时（而非常规的手动扩展思考），`budget_tokens` 可以超过 `max_tokens` 参数，因为在这种情况下 `budget_tokens` 表示一个助手轮次内所有思考块的总预算。
+使用交错思考时，`budget_tokens` 可以超过 `max_tokens`，因为该预算涵盖一个助手轮次（整个工具使用循环）内的所有思考块。
 
 ## 工具使用
 
@@ -589,14 +606,12 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 ### 工具定义的最佳实践
 
-**提供极其详细的描述。** 这是影响工具性能的最重要因素，其重要性远超其他因素。您的描述应解释有关该工具的每一个细节，包括：
+**提供极其详细的描述。** 这是影响工具性能的最重要因素。您的描述应解释有关该工具的每一个细节，包括：
 
 * 工具的功能
 * 何时应该使用它（以及何时不应该使用）
 * 每个参数的含义以及它如何影响工具的行为
 * 任何重要的注意事项或限制
-
-**对于复杂工具，考虑使用 `input_examples`。** 对于具有嵌套对象、可选参数或对格式敏感的输入的工具，您可以使用 `input_examples` 字段（beta）提供具体示例。这会向 Claude 展示预期的输入模式。详情请参阅[提供工具使用示例](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples)。
 
 良好工具描述的示例：
 
@@ -616,6 +631,8 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
   }
 }
 ```
+
+**对于复杂工具，请考虑使用 `input_examples`。** 对于包含嵌套对象、可选参数或对格式敏感的输入的工具，请在工具定义中添加 `input_examples` 字段。它接受一个示例输入对象数组，其中每个对象都必须符合该工具的 `input_schema`。请参阅"定义工具"页面的[提供工具使用示例](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples)部分。
 
 ## 控制 Claude 的输出
 
@@ -638,11 +655,35 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 
 ### JSON 输出
 
-工具不一定需要是客户端函数。每当您希望模型返回遵循所提供 schema 的 JSON 输出时，都可以使用工具。
+要获得遵循 JSON schema 的响应，请使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。在 `output_config.format` 中发送 schema：
+
+```json
+{
+  "output_config": {
+    "format": {
+      "type": "json_schema",
+      "schema": {
+        "type": "object",
+        "properties": { "city": { "type": "string" } },
+        "required": ["city"],
+        "additionalProperties": false
+      }
+    }
+  }
+}
+```
+
+JSON 会在响应的 `text` 块中返回。
 
 ### 并行工具使用
 
-默认情况下，Claude 可能会使用多个工具来回答用户查询。您可以通过设置 `disable_parallel_tool_use=true` 来禁用此行为。
+默认情况下，Claude 可能会在一个响应中调用多个工具，此时该响应包含多个 `tool_use` 块。要关闭并行工具使用，请在 `tool_choice` 中设置 `disable_parallel_tool_use: true`。使用 `auto` 类型时，Claude 在每个响应中最多调用一个工具：
+
+```json
+{
+  "tool_choice": { "type": "auto", "disable_parallel_tool_use": true }
+}
+```
 
 ## 处理工具使用和工具结果内容块
 
@@ -650,9 +691,9 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 
 响应的 `stop_reason` 为 `tool_use`，并包含一个或多个 `tool_use` 内容块，其中包括：
 
-* `id`：此特定工具使用块的唯一标识符。
-* `name`：正在使用的工具的名称。
-* `input`：包含传递给工具的输入的对象。
+* `id`：此特定工具使用块的唯一标识符
+* `name`：正在使用的工具的名称
+* `input`：包含传递给工具的输入的对象
 
 ```json
 {
@@ -671,8 +712,15 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 当您收到工具使用响应时，您应该：
 
 1. 从 `tool_use` 块中提取 `name`、`id` 和 `input`。
+
 2. 在您的代码库中运行与该工具名称对应的实际工具。
-3. 通过发送包含 `tool_result` 的新消息来继续对话：
+
+3. 在新请求中继续对话。向 `messages` 添加两条消息：
+
+   1. 一条 `assistant` 消息，其中包含未经修改的响应 `content`。
+   2. 一条 `user` 消息，其中为每个 `tool_use` 块包含一个 `tool_result`。
+
+`user` 消息如下所示：
 
 ```json
 {
@@ -715,9 +763,11 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 }
 ```
 
-### 无效的工具名称
+### 无效的工具调用
 
-如果 Claude 尝试的工具使用无效（例如，缺少必需参数），请在工具定义中使用更详细的 `description` 值后重试请求。
+如果您的代码发现某个工具调用无效（例如，缺少必需参数），请返回一个说明该错误的 `tool_result`，并带有 `"is_error": true`。Claude 随后可以修正后再次尝试该调用。
+
+无效调用通常意味着 Claude 没有足够的信息来使用该工具。在开发期间，请为工具定义提供更详细的 `description` 值。要使每次调用都与工具的 `input_schema` 匹配，请在工具定义上设置 `"strict": true`。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
 
 ## 流式传输消息
 
@@ -776,12 +826,12 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 对于 `tool_use` 内容块，增量是*部分 JSON 字符串*：
 
 ```json
-{"type": "content_block_delta","index": 1,"delta": {"type": "input_json_delta","partial_json": "{\"location\": \"San Fra"}}}
+{"type": "content_block_delta","index": 1,"delta": {"type": "input_json_delta","partial_json": "{\"location\": \"San Fra"}}
 ```
 
 #### 思考增量
 
-在流式传输中使用思考时：
+使用 `display: "summarized"` 时，思考文本会在 `thinking_delta` 事件中流式传输，如下例所示。使用 `display: "omitted"` 时，每个 `thinking` 块会流式传输一个 `thinking_delta`，其 `thinking` 字符串为空。
 
 ```json
 {
@@ -794,7 +844,9 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 }
 ```
 
-### 基本流式传输请求示例
+### 示例事件流
+
+以下事件流式传输一个简短的文本响应：
 
 ```sse
 event: message_start

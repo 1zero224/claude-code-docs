@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -40,9 +39,7 @@ featureMetadata:
 
 环境密钥授权发布自定义工具结果，因此您的 Claude API 密钥无需放在 worker 主机上。
 
-<Note>
-  要提供自定义工具，您需要使用 SDK worker。`ant` CLI worker 无法注册自定义工具实现。在每个会话一个沙箱（sandbox-per-session）的模式中，请[在沙箱内运行 SDK worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#run-the-sdk-worker-inside-the-sandbox)。
-</Note>
+要从预构建的 worker 提供自定义工具，您需要使用 SDK worker。`ant` CLI worker 无法注册自定义工具实现。在每个会话一个沙箱（sandbox-per-session）的模式中，请[在沙箱内运行 SDK worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#run-the-sdk-worker-inside-the-sandbox)。
 
 ## 提供自定义工具
 
@@ -224,6 +221,8 @@ featureMetadata:
 </Steps>
 
 worker 只响应向其注册的工具。如果您在智能体上声明了某个工具，但没有任何 worker 或客户端提供它，会话将以 `requires_action` 停止原因暂停，并一直保持暂停，直到有程序发布结果。有关事件流程，请参阅[答复使会话暂停的工具调用](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#answer-tool-calls-that-pause-the-session)。
+
+在 Claude Models on Google Cloud (Anthropic managed) 上，您需要[编写自己的 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)，该 worker 使用 Google Cloud 凭据而非环境密钥。让它将每个自定义工具的结果作为 `user.custom_tool_result` 事件发送，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所述。
 
 ## 将 MCP 服务器封装为自定义工具
 

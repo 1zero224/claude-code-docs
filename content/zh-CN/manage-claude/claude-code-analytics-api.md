@@ -5,8 +5,10 @@ description: 通过 Claude Code 分析 Admin API，以编程方式访问您组�
 ---
 
 <Tip>
-  **Admin API 不适用于 claude.ai Team 计划中的组织，也不适用于个人 Claude Console 账户。** 如果您的公司还拥有 Claude Console 组织，您可以通过该组织使用此 API；请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。个人 Console 账户必须先在 Claude Console 中的[组织](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
+  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
 </Tip>
+
+如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
 Claude Code 分析 Admin API 提供对 Claude Code 用户每日聚合使用指标的编程访问，使组织能够分析开发者生产力并构建自定义仪表板。与 Claude Console 中基础的[分析仪表板](https://platform.claude.com/claude-code)相比，此 API 提供了更多细节，同时又没有 OpenTelemetry 集成的复杂性。
 
@@ -19,8 +21,10 @@ Claude Code 分析 Admin API 提供对 Claude Code 用户每日聚合使用指�
 * **使用论证：** 提供指标，以便在内部论证并扩大 Claude Code 的采用
 
 <Check>
-  **需要 Admin API 凭证。** 这些端点属于 Admin API 的一部分。您可以使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)、具有 `org:admin` 作用域的 OAuth 令牌，或未限定于某个工作区的个人或服务账户密钥来访问它们；工作区 API 密钥无法使用。详情请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)。
+  **需要 Admin API 凭据。** 这些端点属于 Admin API 的一部分。
 </Check>
+
+请使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或具有 `org:admin` 作用域的 OAuth 令牌进行身份验证。您也可以使用限定于组织的个人或服务账户密钥。个人或服务账户密钥拥有其所属用户或服务账户的权限。限定于单个工作区的密钥（包括工作区密钥）无法使用。请参阅 Admin API 页面的[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。
 
 <Note>
   Claude Code 分析 API 可在 Claude API 上使用。如果您使用的是 Claude Platform on AWS，请改为在 Claude Console 的**用量**页面上查看 Claude Code 使用情况。
@@ -270,7 +274,7 @@ Claude Code 分析数据通常在用户活动完成后 1 小时内出现。为�
 
 ### 使用此 API 需要多少费用？
 
-对于所有有权访问 Admin API 的组织，Claude Code 分析 API 均可免费使用。
+调用 Claude Code 分析 API 是免费的。
 
 ### 如何计算工具接受率？
 

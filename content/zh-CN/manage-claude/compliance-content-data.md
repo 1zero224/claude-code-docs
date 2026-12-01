@@ -24,7 +24,7 @@ description: 通过 Compliance API 访问 claude.ai 组织的聊天内容、文�
 
 使用[列出聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/list)分页浏览聊天元数据，然后使用[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)获取单个聊天的完整消息内容。
 
-统一 Claude 体验中的聊天与其他聊天一样由这些端点返回：在云端会话中继续进行的聊天会作为一个聊天返回。Claude 在其中完成的工作会出现在每条消息的 `content` 中，表现为 `tool_use` 块（工具的 `name` 和 `input`）和 `tool_result` 块（其输出，通过 `tool_use_id` 匹配）。对这些聊天的覆盖目前处于 beta 阶段。
+统一 Claude 体验中的聊天与其他聊天一样由这些端点返回：在云端会话中继续进行的聊天会作为一个聊天返回。Claude 在其中完成的工作会出现在每条消息的 `content` 中，表现为 `tool_use` 块（工具的 `name` 和 `input`）和 `tool_result` 块（其输出，通过 `tool_use_id` 匹配）。有关例外情况，请参阅[聊天消息不返回的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。
 
 聊天列表端点默认采用整个组织范围：省略 `user_ids[]` 即可包含您父组织下的所有聊天。添加 `order_by=updated_at` 可按最后更新时间排序。这种组合是导出聊天并保持导出内容最新的推荐方式，因为只需一个分页循环即可获取所有用户的新聊天、有新消息的聊天以及在 claude.ai 中被删除的聊天，而无需先枚举用户。以下请求列出自指定日期以来更新过的聊天。
 
@@ -74,8 +74,8 @@ curl --fail-with-body -sS -G \
 ```bash cURL
 curl --fail-with-body -sS -G \
   "https://api.anthropic.com/v1/compliance/apps/chats" \
-  --header "x-api-key: $ANTHROPIC_COMPLIANCE_ACCESS_KEY" \
-  --header "anthropic-version: 2026-10-21" \
+  -H "x-api-key: $ANTHROPIC_COMPLIANCE_ACCESS_KEY" \
+  -H "anthropic-version: 2026-10-21" \
   --data-urlencode "user_ids[]=user_01WxYzAbCdEfGhJkMnPqRsTu" \
   --data-urlencode "created_at.gte=2025-06-01T00:00:00Z" \
   --data-urlencode "limit=100"
@@ -175,6 +175,14 @@ curl --fail-with-body -sS \
 
 Claude 在聊天中创建的 artifact 也可能是代码 artifact（ID 前缀为 `cart_`）。代码 artifacts 不在 `artifacts` 中。[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 会返回它们，但不会标明每个代码 artifact 来自哪个聊天。
 
+### 聊天消息不返回的内容
+
+当聊天在云端会话中继续进行时，[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)不会返回会话中发生的所有内容：
+
+* **Claude 未提供给用户的文件：** 某些文件会留在会话中，例如脚本写入的中间文件。它们不在 `files` 或 `generated_files` 中，也没有任何端点可以下载它们。
+* **子智能体工具调用：** 当 Claude 将工作委派给 “subagent”（子智能体）时，聊天会包含该委派、其结果，以及子智能体创建或发送的文件和 artifacts。子智能体的其他工具调用（包括连接器和网络调用）位于[远程会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-remote-session-transcript)中，在那里它们不会被标记为属于子智能体。由子智能体运行的技能或其他子智能体内部的调用并不总是会被返回。
+* **网络连接：** 没有任何端点会列出会话尝试建立的网络连接。网络活动只能通过端点返回的工具调用和结果看到。
+
 ## 检索文件和 artifacts
 
 文件和 artifacts 通过 ID 下载。它们不会被单独列出，但[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 返回的 artifacts（例如 Claude Docs 文档，请参阅本节末尾）除外。所有其他 ID 均来自[检索聊天和消息](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-chats-and-messages)中的聊天消息端点（每条消息上的 `files`、`generated_files` 和 `artifacts` 数组），对于项目级上传，则来自[项目附件端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)。
@@ -183,8 +191,8 @@ Claude 在聊天中创建的 artifact 也可能是代码 artifact（ID 前缀为
 
 | 您拥有 | 您想要 | 使用此端点 |
 | ----- | ----- | ----- |
-| `claude_file_*` ID | 文件的内容 | [下载文件内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/download) |
-| `claude_file_*` ID | 仅文件的元数据 | [获取文件元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/retrieve) |
+| `claude_file_*` 或 `claude_proj_file_*` ID | 文件的内容 | [下载文件内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/download) |
+| `claude_file_*` 或 `claude_proj_file_*` ID | 仅文件的元数据 | [获取文件元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/retrieve) |
 | `claude_gen_file_*` ID | 工具生成文件的二进制内容 | [下载 Claude 生成的文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/generated_files/download) |
 | `claude_gen_file_*` ID | 仅工具生成文件的元数据 | [获取生成文件的元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/generated_files/retrieve) |
 | `claude_artifact_version_*` ID | 一个 artifact 版本的文本 | [下载 artifact 内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/artifacts/download) |
@@ -228,13 +236,18 @@ Claude Docs 文档通过[列出代码 artifacts](https://platform.claude.com/doc
 * [列出项目附件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/attachments/list)
 * [获取项目文档内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/documents/retrieve)
 
-项目结果按创建日期升序排序。附件结果按 `created_at` 升序排序，相同值时按 `id` 排序。项目列表和附件列表响应使用不透明的 `next_page` 页面令牌进行分页，而不是聊天和活动源所使用的 `first_id`/`last_id` 游标。请在下一次请求中将该令牌作为 `page` 查询参数传回。
+相同的端点还会返回新版项目体验中的项目，Claude 会在其中以[远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)形式运行工作。有关它们的区别，请参阅[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)。
+
+项目结果按创建日期升序排序。附件结果按 `created_at` 升序排序，相同值时按 `id` 排序。项目列表和附件列表响应使用不透明的 `next_page` 页面令牌进行分页，而不是聊天和活动源所使用的 `first_id`/`last_id` 游标。请在下一次请求中将该令牌作为 `page` 查询参数传回。即使 `has_more` 为 `true`，这两种列表的某一页包含的条目也可能少于 `limit`，甚至没有条目。请持续分页，直到 `has_more` 为 `false`。对于新版项目体验中的项目，附件结果按文件路径而非 `created_at` 排序。
 
 ### 项目文件与项目文档
 
-项目附件有两种不同的形态，通过每个条目上的 `type` 判别字段来识别：
+项目附件有两种形态之一。每个条目上的 `type` 字段会指明是哪一种。
 
-`type` 为 `project_file` 的条目是文件上传（PDF、图像、电子表格），其 ID 以 `claude_file_` 开头；使用[下载文件内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/download)下载它们。`type` 为 `project_doc` 的条目是纯文本文档（始终为 `text/plain`），其 ID 以 `claude_proj_doc_` 开头，包括 Word 文件等在添加到项目时由 claude.ai 转换为文本的文档；使用[获取项目文档内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/documents/retrieve)获取它们。
+| `type` | 包含的内容 | ID 前缀 | 内容端点 |
+| ----- | ----- | ----- | ----- |
+| `project_file` | 文件上传，例如 PDF、图像或电子表格 | `claude_file_`，在新版项目体验中则为 `claude_proj_file_` | [下载文件内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/download) |
+| `project_doc` | 纯文本文档（始终为 `text/plain`）。这包括 Word 文件等在添加到项目时由 claude.ai 转换为文本的文档。 | `claude_proj_doc_` | [获取项目文档内容](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/documents/retrieve) |
 
 遍历附件列表的使用方必须根据 `type` 进行分支，并为每个条目调用对应的内容端点。以下请求列出一页附件；通过将 `next_page` 作为 `page` 参数传回进行分页，直到 `has_more` 为 `false`。
 
@@ -270,13 +283,27 @@ curl --fail-with-body -sS -G \
 }
 ```
 
+### 新版项目体验
+
+在新版项目体验中，项目是一个持续进行的对话，Claude 在其中协调相关工作，并为每项任务启动一个线程。请参阅[让 Claude 通过 Projects 协调持续进行的工作](https://code.claude.com/docs/zh-CN/claude-projects)。经典项目用于捆绑聊天。
+
+项目端点在同一个列表中以相同的字段返回这两种项目。`is_coordinated` 指明项目属于哪一种：新版项目体验中的项目为 `true`，经典项目为 `false`。
+
+新版项目体验中的项目与经典项目的区别如下：
+
+* **ID：** 其 ID 以 `chan_` 而非 `claude_proj_` 开头。请将项目 ID 视为不透明字符串，并通过读取 `is_coordinated`（而非前缀）来区分这两种项目。本页面上所有按 ID 读取项目的端点都接受这两种形式。
+* **对话：** 它包含远程会话而非聊天。其 `chats_count` 统计这些会话，最多 5,000 个。若要检索它们，请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。
+* **文件：** 每次保存文件都会为其分配一个新 ID，之前的 ID 随后会返回 404。该 404 并不意味着文件已不存在。若要获取当前 ID，请再次调用[列出项目附件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/attachments/list)。
+* **已删除的项目：** 当用户删除新版项目体验中的项目时，API 将不再返回该项目及其文件，并且其会话也会随之一并删除。请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)。用户删除的经典项目仍会被列出，并设置 `deleted_at`。
+* **删除请求：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)和[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)无法删除新版项目体验中的项目或其文件。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。
+
 ## 删除内容
 
 <Warning>
   每次成功的删除都是永久且立即生效的。没有恢复窗口。删除并不总是会移除所有相关内容。请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
 </Warning>
 
-Compliance API 为聊天、文件、项目文档和整个项目公开了硬删除端点。硬删除的聊天无法恢复，并且此后不再出现在列表响应中。
+Compliance API 为聊天、文件、项目文档和整个项目公开了硬删除端点。硬删除的聊天无法恢复，并且此后不再出现在列表响应中。这些端点无法删除[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目或其文件。
 
 * [删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)：同时删除该聊天的消息以及附加到这些消息的所有文件。
 * [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)：可处理聊天文件和项目文件。
@@ -318,8 +345,10 @@ curl --fail-with-body -sS -X DELETE \
 * **Claude 提供给用户的文件：** 在统一 Claude 体验中，Claude 提供给用户的几乎所有文件都会随聊天一并删除，除非您组织中的其他聊天或项目使用了这些文件。Claude 在 2026 年 10 月 8 日之前提供的文件可能会保留，无论聊天以何种方式被删除。
 * **代码 artifacts：** 删除聊天不会删除 Claude 在其中创建的代码 artifacts。请使用[删除代码 artifact](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/delete) 删除它们。
 * **云端的文件副本：** [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除聊天的云端会话中该文件的副本。删除聊天会删除为该聊天启动的会话，但不会删除由这些会话启动的会话。
+* **用于代码执行的文件副本：** 对于上传到已开启代码执行的聊天中的文件，[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除该聊天为运行代码而保留的副本。若要删除该副本，请删除使用该文件的每个聊天。
+* **计划任务：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)不会删除项目中的 Cowork 计划任务，并且没有任何 Compliance API 端点可以删除它们。拥有任务的用户可以在 claude.ai 中删除它。
 
-若要删除 Claude 提供给用户的文件：
+聊天被删除后，没有任何端点会按聊天列出剩余的文件。若要删除 Claude 提供给用户的文件：
 
 1. 在删除聊天之前，调用[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)，并收集 `generated_files` 中以及助手消息的 `files` 中的每个 `claude_file_` ID。聊天被删除后，该端点不会再返回这些 ID，而且它可能不会列出所有保留的文件。
 2. 在删除聊天之前或之后，将每个 ID 传给[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)。即使有其他聊天或项目使用该文件，它也会删除该文件。对于已被删除的文件，它会返回 404。

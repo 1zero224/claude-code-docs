@@ -272,7 +272,7 @@ what's in my working directory?
 
 消息到达您的 Claude Code 会话。终端将其显示为入站 channel 行，如 `← fakechat · web: what's in my working directory?`，而模型将其接收为 `<channel source="plugin:fakechat:fakechat">` 事件，使用插件的作用域服务器名称。Claude 读取它，完成工作，并调用 fakechat 的 `reply` 工具。如果 Claude Code 要求第一次回复的权限，请批准。答案显示在聊天 UI 中。
 
-如果 Claude 在您离开终端时遇到权限提示，会话会暂停，直到您响应。声明[权限中继功能](https://code.claude.com/docs/zh-CN/channels-reference.md#relay-permission-prompts)的 Channel 服务器可以将这些提示转发给您，以便您可以远程批准或拒绝。对于无人值守使用，[`--dangerously-skip-permissions`](https://code.claude.com/docs/zh-CN/permission-modes#skip-all-checks-with-bypasspermissions-mode) 绕过大多数提示，但仅在您信任的环境中使用。即使这样，[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)仍然适用。
+如果 Claude 在您离开终端时遇到权限提示，会话会暂停，直到您响应。声明[权限中继功能](https://code.claude.com/docs/zh-CN/channels-reference.md#relay-permission-prompts)的频道服务器可以将这些提示转发给您，以便您可以远程批准或拒绝。对于无人值守使用，[`--dangerously-skip-permissions`](https://code.claude.com/docs/zh-CN/permission-modes#skip-all-checks-with-bypasspermissions-mode) 绕过大多数提示，但仅在您信任的环境中使用。[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)仍然适用。
 
 当您使用 `-p` 以非交互模式运行 channels 时，需要终端输入的工具（如多选问题和 Plan Mode 批准）被禁用，以便会话永远不会因等待输入而停滞。
 
@@ -338,7 +338,7 @@ iMessage 的工作方式不同：给自己发短信会自动绕过门禁，您�
 
 ## 研究预览
 
-Channels 是一个研究预览功能。可用性正在逐步推出，`--channels` 标志语法和协议契约可能会根据反馈而改变。
+频道是一个研究预览功能。`--channels` 标志语法和协议契约可能会根据反馈而改变。
 
 在预览期间，`--channels` 和 `--dangerously-load-development-channels` 都不会出现在 `claude --help` 中。这些标志即使未列出也能正常工作。
 

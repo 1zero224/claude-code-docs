@@ -27,7 +27,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: research-preview
 ---
@@ -167,7 +166,16 @@ Anthropic 与 Cloudflare 的协议限制了 Cloudflare 对这些遥测数据的�
 
 ### Messages API
 
-在 `mcp_servers` 数组中传入上游 MCP 服务器的 URL，方式与任何其他远程 MCP 服务器相同。请求体和 `anthropic-beta` 标头遵循标准的 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)格式；只有 `url` 是隧道特有的。以下示例使用 MCP 连接器的 `mcp-client` beta 标头，它与 [Tunnels API](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference) 使用的 `mcp-tunnels` beta 是分开的。请在创建隧道的工作区中发出请求：使用该工作区的 API 密钥，或者如果您的密钥不限定于某个工作区，则将 [`anthropic-workspace-id` 标头](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)设置为该工作区。
+在 `mcp_servers` 数组中传入上游 MCP 服务器的 URL，方式与任何其他远程 MCP 服务器相同。请求体和 `anthropic-beta` 标头遵循标准的 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)格式；只有 `url` 是隧道特有的。以下示例使用 MCP 连接器的 `mcp-client-2025-11-20` beta。[Tunnels API](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference#tunnels-api) 使用一个单独的 beta，即 `mcp-tunnels-2026-06-22`。
+
+请在创建隧道的工作区中发出请求。该请求接受以下任一凭据：
+
+* 该工作区的 CLI 登录令牌（请参阅身份验证页面上的[使用 CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli)）
+* 该工作区的 Workload Identity Federation 令牌，具有 `workspace:inference` 或 `workspace:developer` 作用域
+* 限定于该工作区的开发者 API 密钥
+* 限定于组织的开发者 API 密钥，并将 [`anthropic-workspace-id` 标头](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)设置为该工作区
+
+`workspace:manage_tunnels` 作用域不授予对 Messages API 的访问权限。
 
 URL 的主机为 `<subdomain>.<your-tunnel-domain>`。路径取决于您的上游 MCP 服务器，而不是隧道：FastMCP 的 `streamable-http` 传输在 `/mcp` 提供服务，其他服务器可能使用 `/` 或自定义路径（请查看服务器的文档）。代理会原样转发路径。
 

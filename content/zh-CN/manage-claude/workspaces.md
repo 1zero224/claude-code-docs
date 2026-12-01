@@ -8,7 +8,7 @@ description: 使用工作区组织 API 密钥、管理团队访问权限并控�
 
 ## 工作区的工作原理
 
-每个组织都有一个**默认工作区（Default Workspace）**，它无法被重命名、归档或删除。当您创建额外的工作区时，可以为每个工作区分配成员、服务账户、API 密钥和资源限制。
+每个组织都有一个**默认工作区**（default workspace），它无法被重命名、归档或删除。它没有自己的成员列表，因为对它的访问权限取决于每个成员的组织角色。当您创建额外的工作区时，可以为每个工作区分配成员、服务账户、开发者 API 密钥和资源限制。
 
 主要特征：
 
@@ -18,12 +18,12 @@ description: 使用工作区组织 API 密钥、管理团队访问权限并控�
 
 * **默认工作区**与其他工作区一样拥有 `wrkspc_` ID：
 
-  * API 响应会在 [`anthropic-workspace-id` 响应头](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)中携带该 ID，并且[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)接受该 ID。
+  * API 响应会在 [`anthropic-workspace-id` 响应头](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)中携带该 ID。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)和[更新工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/update)接受该 ID，但更新工作区会拒绝为默认工作区设置新名称。
   * 只有当您传递 `include_default=true` 时，[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)才会包含默认工作区。
   * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 会在该 ID 下报告其用量和成本。旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api) 的报告中其 `workspace_id` 显示为 `null`。
-  * 对于绑定到默认工作区的 API 密钥，该密钥的 `scope` 字段包含该 ID。
+  * 对于限定到默认工作区的开发者 API 密钥，该密钥的 `scope` 字段包含该 ID。
 
-* **API 密钥**可以限定到单个工作区。在这种情况下，它们只能访问该工作区内的资源。其他 API 密钥不限定到工作区。使用这类密钥时，请在每个请求中发送[工作区 ID 请求头](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)来选择工作区。该密钥的用户或服务账户必须有权访问该工作区。有关密钥类型，请参阅 [API 密钥和资源限定](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)。
+* **开发者 API 密钥**限定到单个工作区或整个组织。限定到工作区的密钥只能访问该工作区内的资源。使用限定到组织的密钥时，请在每个 Claude API 请求中发送[工作区 ID 请求头](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)来选择工作区。有关密钥类型，请参阅开发者 API 密钥页面上的[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
 ### Claude Code 工作区
 
@@ -68,6 +68,21 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
   工作区计费角色无法手动分配。它是从拥有组织计费角色继承而来的。
 </Note>
 
+### 在云平台上的访问
+
+在以下平台上，由您的云提供商的"identity and access management"（身份和访问管理），即 IAM，控制谁可以在工作区中调用 API。您不会分配成员或[工作区角色](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#workspace-roles-and-permissions)，即使在 Claude Console 中也是如此。
+
+* **Claude Platform on AWS：** 请求在 `anthropic-workspace-id` 请求头中指定其工作区。指定工作区 [Amazon Resource Name (ARN)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#workspace-scoping) 的 IAM 策略会授予或拒绝对该工作区的访问。
+
+  * 如果您为每个客户使用一个工作区，这些策略可以将每个 IAM 主体限制为仅访问一个客户的工作区。
+  * Claude Console 会话覆盖整个组织，并且某些 Console 页面会[绕过 IAM 检查](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)。
+
+* **Claude Models on Google Cloud (Anthropic managed)：** 请求在[基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 中指定其工作区。您在 Google Cloud 项目上授予 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)，因此一个角色适用于该项目中的每个工作区。
+
+  * 该项目中的工作区会将资源分隔开，但不会限制谁可以读取、使用或管理这些资源。
+  * 当人员或服务不得访问某些资源时，请将这些资源放在单独的项目中。每个项目都有自己的 Anthropic 组织，因此请在每个项目中从第 2 步（启用服务）开始重复[账户设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)。
+  * 如果您为每个客户使用一个工作区，则隔离取决于您的应用程序是否发送正确的工作区 ID。
+
 ## 管理工作区
 
 <Note>
@@ -111,7 +126,7 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 3. 更新名称或颜色并保存您的更改。
 
 <Note>
-  默认工作区无法被重命名或删除。
+  默认工作区无法被重命名、归档或删除。
 </Note>
 
 #### 向工作区添加成员
@@ -137,23 +152,27 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 
 #### 归档工作区
 
-要归档工作区，请打开其**更多操作**菜单（三个点）并选择**归档工作区**。归档操作：
-
-* 保留历史数据以供报告使用
-* 停用工作区并归档为其创建的每个 API 密钥
-* 无法撤销
-
 <Warning>
-  归档工作区会在几秒钟内归档为该工作区创建的每个 API 密钥（它们仍会在 Admin API 中以已归档状态列出），并且未限定到工作区的密钥也无法再在其中操作。此操作无法撤销。如果您归档 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)，您组织的成员将无法再通过 Console 计费登录 Claude Code。
+  归档工作区无法撤销。它会在几秒钟内归档为该工作区创建的每个开发者 API 密钥。限定到组织的密钥也无法再在该工作区中操作。
 </Warning>
+
+如果您归档 Claude Code 工作区，您组织的成员将无法再通过 Console 计费登录 Claude Code。请参阅本页的 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)部分。
+
+要归档工作区，请打开其**更多操作**菜单（三个点）并选择**归档工作区**。归档会停用该工作区，并保留其历史数据以供报告使用。
+
+Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
 
 ### 使用 Admin API
 
 使用 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 以编程方式管理工作区。
 
-<Note>
-  Admin API 端点接受 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)、`org:admin` OAuth 令牌，或未限定到特定工作区的个人或服务账户密钥。限定到单个工作区的密钥（包括[工作区密钥](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)）在那里不起作用。请参阅 [Admin API 身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)。
-</Note>
+<Check>
+  **需要 Admin API 凭据。** 这些端点属于 Admin API 的一部分。
+</Check>
+
+请使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或具有 `org:admin` 作用域的 OAuth 令牌进行身份验证。您也可以使用限定于组织的个人或服务账户密钥。个人或服务账户密钥拥有其所属用户或服务账户的权限。限定于单个工作区的密钥（包括工作区密钥）无法使用。请参阅 Admin API 页面的[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。
+
+在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，请改用该平台的基础 URL 和凭据。请参阅 Admin API 页面的[云平台](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms)部分。
 
 以下示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。SDK 在 `client.organization.workspaces` (csharp, go: `client.Organization.Workspaces`; java: `client.organization().workspaces()`; php: `$client->organization->workspaces`) 下公开这些端点。
 
@@ -841,16 +860,17 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 
 ## API 密钥和资源限定
 
-除组织级别的请求（例如 Admin API 请求）外，每个请求都在恰好一个工作区中运行。它只能访问该工作区内的资源。具体是哪个工作区取决于[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)：
+除组织级别的请求（例如 Admin API 请求）外，每个请求都在恰好一个工作区中运行。它只能访问该工作区内的资源。密钥的请求在哪个工作区中运行取决于密钥的类型和范围：请参阅开发者 API 密钥页面上的[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
-* **工作区密钥**（没有所有者的旧式密钥）属于创建它的工作区，并始终在那里运行。
-* **个人密钥**或**服务账户密钥**以其用户或服务账户的身份执行操作。单工作区密钥始终在创建时选定的工作区中运行。未限定到工作区的密钥在每个请求的 `anthropic-workspace-id` 请求头所指定的工作区中运行。账户必须有权访问该工作区才能使用它。
+在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，这些密钥类型不适用。由请求指定工作区，如[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)中所述。
 
 限定到工作区的资源包括：
 
 * 通过 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 创建的**文件**
 * 通过 [Batch API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 创建的**消息批次**
 * 通过 [Skills API](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide) 创建的**技能**
+
+在 Claude API 和[某些云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#cache-storage-and-sharing)上，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)也按工作区隔离。
 
 某些资源的管理方式不同：
 
@@ -860,17 +880,16 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
   * 10 个活动隧道的上限适用于整个组织。
   * 在 Claude Console 中，管理隧道需要组织管理员角色。组织开发者可以在那里查看隧道但无法更改它们。
 
-* **工作区**本身和**组织成员**在组织级别通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 进行管理，使用 Admin API 密钥、`org:admin` OAuth 令牌，或未限定到特定工作区的个人或服务账户密钥。
+* **工作区**本身和**组织成员**在组织级别通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 进行管理。有关它接受的凭据，请参阅[使用 Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#using-the-admin-api)。
 
-要查找组织的工作区 ID，请调用[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)端点（传递 `include_default=true` 以包含默认工作区），或在 Claude Console 的[工作区](https://platform.claude.com/settings/workspaces)页面上查找。
+要查找工作区的 ID，可以使用以下任一方式：
 
-<Note>
-  在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)也按工作区隔离。在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，提示缓存按组织隔离。
-</Note>
+* Claude Console 中 [工作区](https://platform.claude.com/settings/workspaces) 页面上的 **ID** 列。该页面也会列出默认工作区。
+* Admin API 中的 [列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)。仅当您传入 `include_default=true` 时，它才会包含默认工作区。
 
 ## 识别 API 响应背后的工作区
 
-Claude API 响应在 `request-id` 和 `anthropic-organization-id` [响应头](https://platform.claude.com/docs/zh-CN/api/overview#response-headers)旁边包含一个 `anthropic-workspace-id` 头。其值是请求的 API 密钥或访问令牌解析到的工作区的 `wrkspc_` 前缀 ID，包括当该工作区是默认工作区时。例如，成功的响应包含如下头：
+Claude API 响应在 `request-id` 和 `anthropic-organization-id` [响应标头](https://platform.claude.com/docs/zh-CN/api/overview#response-headers)旁边包含一个 `anthropic-workspace-id` 头。其值是请求的 API 密钥或访问令牌解析到的工作区的 `wrkspc_` 前缀 ID，包括当该工作区是默认工作区时。例如，成功的响应包含如下头：
 
 ```http
 HTTP/1.1 200 OK
@@ -881,7 +900,7 @@ anthropic-workspace-id: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 
 当凭据未解析到工作区时（例如在 Admin API 请求上），或当请求在身份验证完成之前失败时（例如 401 错误），该头不存在。
 
-以下示例发送一个 Messages API 请求并从响应头中读取工作区 ID。请将 `ANTHROPIC_API_KEY` 设置为限定到单个工作区的密钥（请参阅 [API 密钥和资源限定](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)），而不是 Admin API 密钥：
+以下示例发送一个 Messages API 请求并从响应头中读取工作区 ID。请将 `ANTHROPIC_API_KEY` 设置为限定到单个工作区的密钥（请参阅[开发者 API 密钥范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)），而不是 Admin API 密钥：
 
 <CodeGroup>
   ```bash cURL
@@ -1034,8 +1053,8 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 
 * 确认该请求计入了哪个工作区的使用情况、成本和[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)
 * 将其与[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)行中的 `workspace_id` 字段进行比对（对于默认工作区，这些行包含相同的 ID）
-* 将其与 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 中 API 密钥的 `scope` 字段进行比对，该字段包含密钥所绑定工作区的真实 ID，包括默认工作区
-* 使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)将其传递给[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)，以检查它是否为您的默认工作区的 ID：默认工作区会返回 `"name": "Default"`，尽管除非您传入 `include_default=true`，否则[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)会省略它
+* 将其与 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 中开发者 API 密钥的 `scope` 字段进行比对，该字段包含密钥所限定工作区的 ID，包括默认工作区
+* 使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)将其传递给[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)，以检查它是否为您的默认工作区：默认工作区会返回 `"name": "Default"`
 * 查找请求的资源，例如会话、文件、消息批次和技能：在 Claude Console 的[工作区](https://platform.claude.com/settings/workspaces)页面上查找该工作区的名称，然后在[文件](https://platform.claude.com/files)等页面的工作区选择器中选择它
 
 ## 工作区限制
@@ -1239,6 +1258,8 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 * 拥有自己 API 密钥的**数据科学团队**
 * 对客户工具具有有限访问权限的**支持团队**
 
+这些示例依赖于[工作区角色](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#workspace-roles-and-permissions)和 API 密钥，而它们在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上的工作方式有所不同。在规划您的工作区之前，请阅读[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
+
 ### 基于项目的组织
 
 为特定项目或产品创建工作区，以分别跟踪使用情况和成本。
@@ -1271,7 +1292,7 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 
 <AccordionGroup>
   <Accordion title="什么是默认工作区？">
-    每个组织都有一个"默认工作区"，它不能被重命名、归档或删除。与所有工作区一样，它拥有一个 `wrkspc_` ID。API 会在 [`anthropic-workspace-id` 响应头](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)中返回该 ID，您可以将其传递给[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)和[更新工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/update)。更新工作区会拒绝为其设置新名称。默认工作区没有自己的成员列表，因为对它的访问权限取决于每个成员的组织角色。只有在您传入 `include_default=true` 时，它才会出现在[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)的结果中。[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)以其真实 ID 报告其使用量和成本。旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)报告中的 `workspace_id` 显示为 `null`。对于属于它的 API 密钥，该密钥的 `scope` 字段包含该工作区的真实 ID。
+    每个组织都有一个默认工作区，它不能被重命名、归档或删除。有关它与其他工作区的区别，请参阅[工作区的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)。
   </Accordion>
 
   <Accordion title="什么是 Claude Code 工作区？">
@@ -1299,7 +1320,7 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
   </Accordion>
 
   <Accordion title="当用户从工作区中移除时，API 密钥会发生什么？">
-    行为取决于[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)。
+    行为取决于[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
     个人或服务账户密钥在其用户或服务账户从工作区中移除后不久就会停止在该工作区中工作。即使创建服务账户密钥的用户被移除，该密钥仍会继续工作。工作区密钥（没有所有者的旧式密钥）继续工作。在 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)中，每个密钥都绑定到创建它的成员，并在该成员被移除时停止工作。
 

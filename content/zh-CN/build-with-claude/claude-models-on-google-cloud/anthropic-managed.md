@@ -24,7 +24,7 @@ Google Cloud 负责处理 Claude Models on Google Cloud (Anthropic managed) 的�
     2. 点击 **Subscribe** 并完成购买流程。
     3. 返回商品页面并点击 **Manage on Console**。这会在 Google Cloud 控制台中打开 Claude 页面。
 
-    以后要返回 Claude 页面，请在 Google Cloud 控制台中选择您的项目。然后前往 **Agent Platform > Models > Claude Platform** 并选择 **Anthropic managed**。
+    以后要返回，请打开 [Google Cloud 控制台中的 Claude 页面](https://console.cloud.google.com/agent-platform/claude-platform)。选择您的项目，然后选择 **Anthropic managed**。
   </Step>
 
   <Step title="启用服务">
@@ -177,8 +177,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.16.0")
         ```
       </Tab>
 
@@ -187,12 +187,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         ```
       </Tab>
@@ -406,7 +406,7 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
 ### API 模型 ID
 
-Claude Models on Google Cloud (Anthropic managed) 使用与 Claude API 相同的模型 ID。可用模型包括以下这些：
+Claude Models on Google Cloud (Anthropic managed) 使用与 Claude API 相同的模型 ID。它提供以下模型：
 
 | Model | Model ID |
 | :---- | :---- |
@@ -425,13 +425,12 @@ Claude Models on Google Cloud (Anthropic managed) 使用与 Claude API 相同的
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` |
 | Claude Sonnet 5 | `claude-sonnet-5` |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6` |
-| Claude Sonnet 4.5 ([deprecated](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | `claude-sonnet-4-5-20250929` |
 | Claude Haiku 5.5 | `claude-haiku-5-5` |
 | Claude Haiku 4.5 | `claude-haiku-4-5-20251001` |
 
 Claude Models on Google Cloud (Anthropic managed) 遵循 Claude API 的生命周期时间表。关于具体日期，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。要比较模型，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
 
-在 Claude Models on Google Cloud (Anthropic managed) 中，请求您的 Anthropic 组织无法使用的模型会返回错误。错误消息为 `Model {model} is not available for this organization's inference configuration.`
+请求您的 Anthropic 组织无权访问的模型会返回 [404 `not_found_error`](https://platform.claude.com/docs/zh-CN/api/errors#http-errors)。
 
 ## 项目、位置和工作区解析
 
@@ -533,7 +532,8 @@ Go 和 Java 与其他 SDK 有所不同：
 
 * **[Messages API 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#messages-api-features)：** 模型能力、工具、上下文管理、文件和技能
 * **[Claude Managed Agents 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents)：** 智能体、会话、沙箱和计划部署
-* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、用量和成本报告、Compliance API 设置、加密密钥以及 Zero Data Retention
+* **[Claude Code](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-code)：** 设置和功能可用性
+* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、用量和成本报告、速率限制、Compliance API 设置和 Activity Feed、加密密钥以及零数据保留
 
 关于不受支持的功能，请参阅[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#features-not-supported)部分。如果这些部分都没有列出您需要的功能，请向您的 Anthropic 客户代表询问该功能是否可用。
 
@@ -648,19 +648,25 @@ Go 和 Java 与其他 SDK 有所不同：
 
 当您移除用户或轮换服务账号时，请检查该身份创建的会话和部署。
 
+### Claude Code
+
+您可以将 Claude Code 与您的 Google Cloud 项目一起使用。关于设置步骤和功能可用性，请参阅[将 Claude Code 与 Claude Models on Google Cloud (Anthropic managed) 一起使用](https://code.claude.com/docs/en/claude-models-on-google-cloud-anthropic-managed)。
+
 ### 管理和合规
 
 以下内容也可在 Claude Models on Google Cloud (Anthropic managed) 上使用：
 
-* [工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#workspaces)
+* [工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#workspaces)，可在 Claude Console 中以及通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms) 使用
 * [用于终端客户归属的用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（beta）
 * [用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)（旧版），仅限用量端点
+* [速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)，用于读取限制
 * Claude Console 中的 [Compliance API 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#compliance-api)
+* 通过 API 使用的 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)）
 * “Customer-managed encryption keys”（[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)），即 CMEK，使用 Google Cloud KMS 密钥
-* [Zero Data Retention（零数据保留）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)，即 ZDR，可应要求提供
+* [zero data retention（零数据保留）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)，即 ZDR，可应要求提供
 
-用量和成本端点使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有 `roles/claude.admin` 允许进行这些调用。
+工作区、用量、成本和速率限制端点以及 Activity Feed 使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有 `roles/claude.admin` 允许进行用量和成本调用。
 
 #### Compliance API
 
@@ -705,6 +711,8 @@ Claude Models on Google Cloud (Anthropic managed) 上的"context window"（上�
 Anthropic 管理 Claude Models on Google Cloud (Anthropic managed) 的"rate limit"（速率限制）。关于速率限制的衡量和报告方式，请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
 
 要查看您组织的速率限制，请[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 并前往 [Claude Console 中的速率限制页面](https://platform.claude.com/usage/limits)（`platform.claude.com/usage/limits`）。对于 Claude Models on Google Cloud (Anthropic managed) 上的每个组织，无论其[用量层级](https://platform.claude.com/docs/zh-CN/api/rate-limits#about-rate-limits)如何，该页面上的徽章都显示**自定义层级**。
+
+要通过代码读取您的限制，请使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)。
 
 要申请更高的限制，请使用 Claude Console 中的表单：
 
@@ -752,7 +760,9 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
 
 ### 监控和日志记录
 
-[Cloud Audit Logs](https://cloud.google.com/logging/docs/audit) 会记录您项目中 Claude Models on Google Cloud (Anthropic managed) 的 API 活动。这些条目显示在 `claude.googleapis.com` 服务下。每个 API 路由属于以下两种日志类型之一：
+[Cloud Audit Logs](https://cloud.google.com/logging/docs/audit) 会记录您项目中 Claude Models on Google Cloud (Anthropic managed) 的 API 活动。这些条目显示在 `claude.googleapis.com` 服务下。它们仅涵盖经过该服务的请求。它们会显示何时有人打开 Claude Console（在管理员活动日志中），但可能会遗漏此后发生的操作。要记录在 Claude Console 中所做的更改，请[开启 Compliance API](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#compliance-api) 并读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。
+
+每个 API 路由属于以下两种日志类型之一：
 
 * **数据访问日志：** 涵盖大多数路由，包括消息、批处理、文件、技能、模型以及 Claude Managed Agents 资源（例如凭据保管库）。这些日志默认处于关闭状态。
 * **管理员活动日志：** 涵盖加密密钥路由以及 IAM 权限页面未列出的部分其他[组织级路由](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)。管理员活动日志始终处于开启状态。

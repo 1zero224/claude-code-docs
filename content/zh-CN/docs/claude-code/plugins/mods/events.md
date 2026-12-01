@@ -8,7 +8,7 @@
 
 hook 是一个事件处理程序：Claude Code 在命名事件发生时运行的函数。Claude Code 在即将采取行动的每个点触发事件，例如当它运行工具、提交提示、向模型发送请求或启动或结束会话时。你的 hook 在 Claude Code 采取行动之前运行，因此它可以观察事件、重写事件或代替 Claude Code 回答事件。你使用 [`on(eventName, handler)`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 注册 hook。
 
-在开始之前，请构建你的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。对于每个事件及其确切字段，请参阅[参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#events)或阅读[你的构建的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)。
+在开始之前，请先构建您的[第一个 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md)。有关每个事件及其确切字段，请参阅[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)。
 
 ## hook 如何处理事件
 
@@ -70,7 +70,7 @@ on('tool.call', { tool: 'Bash' }, async () => {
 })
 ```
 
-当 Claude 尝试 Bash 命令时，命令不会运行，Claude 将 `deny` 文本读作工具的结果。每个事件都有自己的结果形状，[事件参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#events)列出了这些。
+当 Claude 尝试 Bash 命令时，命令不会运行，Claude 将 `deny` 文本读作工具的结果。每个事件都有自己的结果形状，[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了这些。
 
 ### 过滤 hook 处理的事件
 
@@ -105,7 +105,7 @@ on('tool.call', { tool: /^mcp__github__/ }, hook)
 
 ## 对 Claude 正在执行的操作设置 hook
 
-处理这些事件，可以在工具调用、提示词、轮次或设置读取发生时查看或更改它们。有关每个事件以及 hook 可以返回的内容，请参阅[事件参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#events)。
+处理这些事件，可以在工具调用、提示词、轮次或设置读取发生时查看或更改它们。有关每个事件以及 hook 可以返回的内容，请参阅[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)。
 
 ### 拦截或更改工具调用
 
@@ -197,7 +197,7 @@ Claude Code 会跳过超时的 hook，因此被暂缓的命令将会运行。若
 
 #### 在询问用户之前批准或拒绝工具调用
 
-要决定某个工具调用是否可以运行，请处理 [`tool.check`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools)，这是 Claude Code 做出该决定的事件。
+要决定某个工具调用是否可以运行，请处理 `tool.check`，这是 Claude Code 做出该决定的事件。
 
 对于固定的命令或路径，请使用诸如 `Bash(npm test)` 之类的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，无需编写代码。当决定取决于当下的实际情况（例如当前的 Git 分支或另一个 hook 记录的值）时，请处理 `tool.check`。
 
@@ -304,7 +304,9 @@ on('prompt.submit', async ($, e, next) => {
 
 #### 更改系统提示词、上下文或 skill 文本
 
-[其他事件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#prompts-and-what-claude-reads)涵盖了 Claude 读取的其余内容：`prompt.section` 用于系统提示词的每个部分，`prompt.context` 用于随第一条消息发送的上下文，`skill.prompt` 用于 skill 的文本。要在对话开始后更改某个部分，请参阅[发送更改后的系统提示词部分或工具描述](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#break-prompt-cache)。在 `skill.prompt` hook 中，您还可以读取[该 skill 来自哪个插件或文件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#skill-prompt-fields)。
+[其他事件](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#prompts-and-what-claude-reads)涵盖了 Claude 读取的其余内容：`prompt.section` 用于系统提示词的每个部分，`prompt.context` 用于随第一条消息发送的上下文，`skill.prompt` 用于 skill 的文本。要在对话开始后更改某个部分，请参阅[发送更改后的系统提示词部分或工具描述](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#break-prompt-cache)。
+
+在 `skill.prompt` hook 中，您还可以在 `e.pluginName` 和 `e.path` 中读取该 skill 来自哪个插件或文件。这些字段需要 Claude Code v2.1.299 或更高版本。
 
 ### 跟踪轮次
 
@@ -482,7 +484,7 @@ on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
 
 处理程序自身有更短的[时间限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)。如果处理程序本身抛出或超时，Claude Code 会像该 hook 没有处理程序一样跳过它。如果 `guard` 尚未调用 `next`，命令随后会像没有该 mod 时一样继续执行。
 
-同样的处理程序形式也适用于 `prompt.submit` 或 `config.set` 上的守卫。当 `next.called` 为 false 时，返回[事件参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#events)为该事件列出的拒绝：`prompt.submit` 使用 `{ drop: 'the reason' }`，`config.set` 使用 `{ deny: 'the reason' }`。
+同样的处理程序形式也适用于 `prompt.submit` 或 `config.set` 上的守卫。当 `next.called` 为 false 时，返回该事件的拒绝：`prompt.submit` 使用 `{ drop: 'the reason' }`，`config.set` 使用 `{ deny: 'the reason' }`。
 
 在 `tool.check` 和 `plugin.register` 中，在 `next` 解析后返回的拒绝仍然有效，因此无需检查 `next.called`，直接返回即可：
 
@@ -496,4 +498,4 @@ on('tool.call', { tool: 'Bash' }, guard).catch(async ($, e, next) => {
 * [使用 mods API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：添加命令和工具、调用模型并在计时器上运行工作
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：在窗格中或提示上方显示你的 hooks 收集的内容
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：从测试中触发这些事件中的任何一个
-* [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：每个事件、每个 mods API 方法和限制
+* [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找事件，以及各项限制

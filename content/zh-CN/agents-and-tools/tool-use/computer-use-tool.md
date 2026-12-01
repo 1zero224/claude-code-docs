@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
@@ -333,7 +332,7 @@ Anthropic 已训练模型抵御这些提示注入，并增加了一层额外的�
 
   <Step title="按顺序运行调用并返回结果">
     * 按顺序遍历响应中的每个 `tool_use` 块。对于每个块，根据成员 `name` 和 `toolset_name` 进行分派，并使用该块的 `input` 在您的容器或虚拟机上执行该操作。
-    * 使用一条新的 `user` 消息继续对话，该消息为每个 `tool_use` 块包含一个 `tool_result` 块，通过 `tool_use_id` 进行匹配，并且每个块都回显 `"toolset_name": "computer"`。对于 `screenshot` 和 `zoom` 返回图像；对于其他操作，返回 `OK` 之类的简短文本即可。
+    * 使用一条新的 `user` 消息继续对话，该消息为每个 `tool_use` 块包含一个 `tool_result` 块，通过 `tool_use_id` 进行匹配。在每个块的结果中回显该块的 `toolset_name`。对于 `screenshot` 和 `zoom` 返回图像。对于其他操作，返回文本即可。
     * 如果某个操作失败，请为该块返回 `is_error: true`，并按照[批量操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)中的说明回复批次中的其余部分。
   </Step>
 
@@ -490,15 +489,15 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               tools=TOOLS,
           )
 
-          # Add Claude's response to the conversation history
+          # 将 Claude 的响应添加到对话历史中
           messages.append({"role": "assistant", "content": response.content})
 
-          # Run the actions Claude requested, in order, and collect the results
+          # 按顺序执行 Claude 请求的操作，并收集结果
           tool_results = process_tool_calls(response)
           if not tool_results:
               return messages  # No more tool use; task complete
 
-          # Send every result back to Claude in a single user message
+          # 将所有结果通过单条 user 消息发送回 Claude
           messages.append({"role": "user", "content": tool_results})
 
       return messages
@@ -510,8 +509,8 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
     messages: Anthropic.MessageParam[],
     maxIterations = 10
   ): Promise<Anthropic.MessageParam[]> {
-    // Run the computer-use agent loop until Claude stops requesting tools
-    // or the iteration limit is reached.
+    // 运行计算机使用智能体循环，直到 Claude 停止请求工具
+    // 或达到迭代次数上限。
     for (let iteration = 0; iteration < maxIterations; iteration++) {
       const response = await client.messages.create({
         model,
@@ -520,16 +519,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         tools
       });
 
-      // Add Claude's response to the conversation history
+      // 将 Claude 的响应添加到对话历史中
       messages.push({ role: "assistant", content: response.content });
 
-      // Run any tools Claude requested and collect results
+      // 运行 Claude 请求的所有工具并收集结果
       const toolResults = processToolCalls(response);
       if (toolResults.length === 0) {
         return messages; // No more tool use; task complete
       }
 
-      // Send tool results back to Claude for the next iteration
+      // 将工具结果发送回 Claude 以进行下一次迭代
       messages.push({ role: "user", content: toolResults });
     }
 
@@ -544,8 +543,8 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       int maxIterations = 10
   )
   {
-      // Run the computer-use agent loop until Claude stops requesting tools
-      // or the iteration limit is reached.
+      // 运行计算机使用智能体循环，直到 Claude 停止请求工具
+      // 或达到迭代次数上限。
       for (var iteration = 0; iteration < maxIterations; iteration++)
       {
           var response = await client.Messages.Create(
@@ -558,7 +557,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               }
           );
 
-          // Add Claude's response to the conversation history
+          // 将 Claude 的响应添加到对话历史中
           messages.Add(
               new AssistantMessageParam
               {
@@ -568,14 +567,14 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               }
           );
 
-          // Run any tools Claude requested and collect results
+          // 运行 Claude 请求的所有工具并收集结果
           var toolResults = ProcessToolCalls(response);
           if (toolResults.Count == 0)
           {
               return messages; // No more tool use; task complete
           }
 
-          // Send tool results back to Claude for the next iteration
+          // 将工具结果发送回 Claude 以进行下一次迭代
           messages.Add(new UserMessageParam { Content = toolResults });
       }
 
@@ -584,8 +583,8 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   ```
 
   ```go Go
-  // samplingLoop runs the computer-use agent loop until Claude stops
-  // requesting tools or the iteration limit is reached.
+  // samplingLoop 运行计算机使用智能体循环，直到 Claude 停止
+  // 请求工具或达到迭代次数上限。
   func samplingLoop(ctx context.Context, model anthropic.Model, messages []anthropic.MessageParam, maxIterations int) ([]anthropic.MessageParam, error) {
   	for range maxIterations {
   		response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
@@ -598,16 +597,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   			return nil, err
   		}
 
-  		// Add Claude's response to the conversation history
+  		// 将 Claude 的响应添加到对话历史中
   		messages = append(messages, response.ToParam())
 
-  		// Run the actions Claude requested, in order, and collect the results
+  		// 按顺序执行 Claude 请求的操作，并收集结果
   		toolResults := processToolCalls(response)
   		if len(toolResults) == 0 {
   			return messages, nil // No more tool use; task complete
   		}
 
-  		// Send every result back to Claude in a single user message
+  		// 将所有结果通过单条 user 消息发送回 Claude
   		messages = append(messages, anthropic.NewUserMessage(toolResults...))
   	}
   	return messages, nil
@@ -628,16 +627,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               .addTool(COMPUTER_TOOLSET)
               .build());
 
-          // Add Claude's response to the conversation history
+          // 将 Claude 的响应添加到对话历史中
           messages.add(response.toParam());
 
-          // Run any tools Claude requested and collect results
+          // 运行 Claude 请求的所有工具并收集结果
           List<ContentBlockParam> toolResults = processToolCalls(response);
           if (toolResults.isEmpty()) {
               return messages; // No more tool use; task complete
           }
 
-          // Send tool results back to Claude for the next iteration
+          // 将工具结果发送回 Claude 以进行下一次迭代
           messages.add(MessageParam.ofUserOfContentBlockParams(toolResults));
       }
       return messages;
@@ -661,16 +660,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               tools: $tools,
           );
 
-          // Add Claude's response to the conversation history
+          // 将 Claude 的响应添加到对话历史中
           $messages[] = MessageParam::with(role: Role::ASSISTANT, content: $response->content);
 
-          // Run any tools Claude requested and collect results
+          // 运行 Claude 请求的所有工具并收集结果
           $toolResults = processToolCalls($response);
           if ($toolResults === []) {
               return $messages; // No more tool use; task complete
           }
 
-          // Send tool results back to Claude for the next iteration
+          // 将工具结果发送回 Claude 以进行下一次迭代
           $messages[] = MessageParam::with(role: Role::USER, content: $toolResults);
       }
 
@@ -679,8 +678,8 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   ```
 
   ```ruby Ruby
-  # Run the computer-use agent loop until Claude stops requesting tools
-  # or the iteration limit is reached.
+  # 运行计算机使用智能体循环，直到 Claude 停止请求工具
+  # 或达到迭代次数上限。
   def sampling_loop(model, messages, max_iterations: 10)
     max_iterations.times do
       response = CLIENT.messages.create(
@@ -690,14 +689,14 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         tools: TOOLS
       )
 
-      # Add Claude's response to the conversation history
+      # 将 Claude 的响应添加到对话历史中
       messages << { role: "assistant", content: response.content }
 
-      # Run the actions Claude requested, in order, and collect the results
+      # 按顺序执行 Claude 请求的操作，并收集结果
       tool_results = process_tool_calls(response)
       return messages if tool_results.empty? # No more tool use; task complete
 
-      # Send every result back to Claude in a single user message
+      # 将所有结果通过单条 user 消息发送回 Claude
       messages << { role: "user", content: tool_results }
     end
 
@@ -913,12 +912,12 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
     <CodeGroup exclude="shell">
       ```python Python
-      # Placeholder image data; a real executor captures the screen and returns the PNG bytes
+      # 占位图像数据；真实的执行器会捕获屏幕并返回 PNG 字节
       PLACEHOLDER_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
 
       def capture_screenshot() -> list[ImageBlockParam]:
-          # screenshot answers with an image block rather than text: return the result content list
+          # screenshot 以图像块而非文本作为响应：返回结果内容列表
           return [
               {
                   "type": "image",
@@ -947,21 +946,21 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               case "screenshot":
                   return capture_screenshot()
               case "left_click":
-                  # coordinate is optional; without it, click where the cursor already is
+                  # coordinate 是可选的；若未提供，则在光标当前位置点击
                   return click(tool_input.get("coordinate"))
               case "type":
                   return type_text(tool_input["text"])
-          # Handle other actions as needed
+          # 按需处理其他操作
           raise ValueError(f"Unknown or unimplemented member: {name}")
       ```
 
       ```typescript TypeScript
-      // Placeholder image data; a real executor captures the screen as PNG bytes
+      // 占位图像数据；真实的执行器会将屏幕截取为 PNG 字节
       const PLACEHOLDER_PNG =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
       function captureScreenshot(): Anthropic.ImageBlockParam[] {
-        // screenshot answers with an image block rather than text
+        // screenshot 以图像块而非文本作为响应
         return [
           {
             type: "image",
@@ -995,7 +994,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
           case "screenshot":
             return captureScreenshot();
           case "left_click":
-            // coordinate is optional on the toolset; without one, click at the cursor
+            // coordinate 在该工具集中是可选的；若未提供，则在光标处点击
             if ("coordinate" in params && Array.isArray(params.coordinate)) {
               const [x, y] = params.coordinate;
               return clickAt(x, y);
@@ -1007,16 +1006,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
             }
             break;
         }
-        // Handle other actions as needed
+        // 按需处理其他操作
         throw new Error(`Unknown or unimplemented member: ${action}`);
       }
       ```
 
       ```csharp C#
-      // Placeholder image data; a real executor captures the screen and returns the PNG bytes
+      // 占位图像数据；真实的执行器会捕获屏幕并返回 PNG 字节
       const string PlaceholderPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 
-      // screenshot answers with an image block rather than text: return the result content list
+      // screenshot 以图像块而非文本作为响应：返回结果内容列表
       List<Block> CaptureScreenshot() =>
           [
               new ImageBlockParam(
@@ -1037,24 +1036,24 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
           action switch
           {
               "screenshot" => CaptureScreenshot(),
-              // coordinate is optional on click members; without it, click where the cursor is
+              // coordinate 在 click 成员上是可选的；若未提供，则在光标所在位置点击
               "left_click" when input.TryGetValue("coordinate", out var xy) => ClickAt(
                   xy[0].GetInt32(),
                   xy[1].GetInt32()
               ),
               "left_click" => ClickAtCursor(),
               "type" => TypeText(input["text"].GetString()!),
-              // Handle other actions as needed
+              // 按需处理其他操作
               _ => throw new NotSupportedException($"Unknown or unimplemented member: {action}"),
           };
       ```
 
       ```go Go
-      // placeholderPNG stands in for a real capture: an executor returns the
-      // screen as base64-encoded PNG data.
+      // placeholderPNG 用于代替真实截图：执行器会将
+      // 屏幕以 base64 编码的 PNG 数据形式返回。
       const placeholderPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
-      // captureScreenshot returns an image block rather than text.
+      // captureScreenshot 返回图像块而非文本。
       func captureScreenshot() []anthropic.ToolResultBlockParamContentUnion {
       	return []anthropic.ToolResultBlockParamContentUnion{{
       		OfImage: &anthropic.ImageBlockParam{
@@ -1068,7 +1067,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       	}}
       }
 
-      // textContent wraps text as tool_result content.
+      // textContent 将文本包装为 tool_result 内容。
       func textContent(text string) []anthropic.ToolResultBlockParamContentUnion {
       	return []anthropic.ToolResultBlockParamContentUnion{
       		{OfText: &anthropic.TextBlockParam{Text: text}},
@@ -1092,7 +1091,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       	case "screenshot":
       		return captureScreenshot(), nil
       	case "left_click":
-      		// coordinate is optional; without it, click where the cursor already is
+      		// coordinate 为可选项；若未提供，则在光标当前位置点击
       		coord, ok := params["coordinate"].([]any)
       		if !ok {
       			return textContent(clickAtCursor()), nil
@@ -1108,11 +1107,11 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       		if text, ok := params["text"].(string); ok {
       			return textContent(typeText(text)), nil
       		}
-      	// Handle other actions as needed
+      	// 按需处理其他操作
       	default:
       		return nil, fmt.Errorf("unknown or unimplemented member: %s", action)
       	}
-      	// Reached when a member's input is missing a field or a field has the wrong type
+      	// 当成员的输入缺少字段或字段类型错误时会执行到此处
       	return nil, fmt.Errorf("invalid input for %s", action)
       }
       ```
@@ -1161,7 +1160,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
                   yield clickAt(x, y);
               }
               case "type" -> typeText(input.get("text").asStringOrThrow());
-              // Handle other actions as needed
+              // 按需处理其他操作
               default -> throw new UnsupportedOperationException("Unknown or unimplemented member: " + action);
           };
           return ToolResultBlockParam.Content.ofString(output);
@@ -1169,12 +1168,12 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       ```
 
       ```php PHP
-      // Stand-in for real PNG bytes; a real executor captures the screen
+      // 真实 PNG 字节的占位符；真实的执行器会捕获屏幕
       const PLACEHOLDER_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
       function captureScreenshot(): array
       {
-          // screenshot answers with an image block rather than text, so return the result content list
+          // screenshot 以图像块而非文本作为响应，因此返回结果内容列表
           $image = [
               'type' => 'image',
               'source' => ['type' => 'base64', 'media_type' => 'image/png', 'data' => PLACEHOLDER_PNG],
@@ -1185,7 +1184,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
       function clickAt(?array $coordinate): string
       {
-          // left_click may omit coordinate, in which case the click lands where the cursor already is
+          // left_click 可省略 coordinate，此时点击落在光标当前所在位置
           if ($coordinate === null) {
               return 'clicked at current cursor';
           }
@@ -1205,17 +1204,17 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
               'screenshot' => captureScreenshot(),
               'left_click' => clickAt($input['coordinate'] ?? null),
               'type' => typeText($input['text']),
-              // Handle other actions as needed
+              // 按需处理其他操作
               default => throw new \RuntimeException("Unknown or unimplemented member: {$name}"),
           };
       }
       ```
 
       ```ruby Ruby
-      # Stand-in image data; a real executor captures the screen as a PNG.
+      # 占位图像数据；真实的执行器会将屏幕截取为 PNG。
       PLACEHOLDER_PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
 
-      # screenshot answers with an image block rather than text
+      # screenshot 以图像块而非文本作为响应
       def capture_screenshot
         [
           {
@@ -1241,11 +1240,11 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         when "screenshot"
           capture_screenshot
         when "left_click"
-          # coordinate is optional; without it, click where the cursor already is
+          # coordinate 为可选项；若未提供，则在光标当前位置点击
           click(input[:coordinate])
         when "type"
           type_text(input[:text])
-        # Handle other actions as needed
+        # 按需处理其他操作
         else
           raise ArgumentError, "Unknown or unimplemented member: #{name}"
         end
@@ -1271,7 +1270,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
           tool_results: list[ToolResultBlockParam] = []
           failed = False
           for block in response.content:
-              # Only the computer toolset is declared; route other tools here if you add them
+              # 仅声明了计算机工具集；如果您添加了其他工具，请在此处进行路由
               if block.type != "tool_use" or block.toolset_name != "computer":
                   continue
               result: ToolResultBlockParam = {
@@ -1284,7 +1283,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
                   result["is_error"] = True
               else:
                   try:
-                      # A string, or a list of content blocks such as the screenshot image
+                      # 字符串，或内容块列表（例如截图图像）
                       result["content"] = handle_computer_action(block.name, block.input)
                   except Exception as err:
                       result["content"] = f"Error: {err}"
@@ -1319,17 +1318,17 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
             continue;
           }
           if (block.toolset_name !== "computer") {
-            // This example declares only the computer toolset; route other tools
-            // here if you add them.
+            // 此示例仅声明了计算机工具集；如果您添加了其他工具，
+            // 请在此处进行路由。
             continue;
           }
           if (failed) {
-            // A batch stops at its first failure; answer later actions without running them
+            // 批次在第一次失败时停止；响应后续操作而不执行
             toolResults.push(computerResult(block.id, HALT_TEXT, true));
             continue;
           }
           try {
-            // A string, or the image block list that screenshot returns
+            // 一个字符串，或 screenshot 返回的图像块列表
             const result = handleComputerAction(block.name, block.input);
             toolResults.push(computerResult(block.id, result));
           } catch (error) {
@@ -1358,14 +1357,14 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
               if (toolUse.ToolsetName != "computer")
               {
-                  // This example declares only the computer toolset; route other tools
-                  // here if you add them.
+                  // 此示例仅声明了计算机工具集；如果您添加了其他工具，
+                  // 请在此处进行路由。
                   continue;
               }
 
               if (failed)
               {
-                  // A batch stops at its first failure; answer later actions without running them
+                  // 批次在第一次失败时停止；响应后续操作而不执行
                   toolResults.Add(
                       new ToolResultBlockParam(toolUse.ID)
                       {
@@ -1379,7 +1378,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
               try
               {
-                  // A string, or the image block list that screenshot returns
+                  // 一个字符串，或 screenshot 返回的图像块列表
                   var result = HandleComputerAction(toolUse.Name, toolUse.Input);
                   toolResults.Add(
                       new ToolResultBlockParam(toolUse.ID) { Content = result, ToolsetName = "computer" }
@@ -1405,8 +1404,8 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       ```go Go
       const notExecuted = "Not executed: an earlier computer action in this turn failed."
 
-      // computerToolResult builds the result for one computer action. Unlike an
-      // ordinary tool result, it must echo the toolset name.
+      // computerToolResult 为单个计算机操作构建结果。与
+      // 普通工具结果不同，它必须回显工具集名称。
       func computerToolResult(toolUseID string, content []anthropic.ToolResultBlockParamContentUnion, isError bool) anthropic.ContentBlockParamUnion {
       	result := anthropic.ToolResultBlockParam{
       		ToolUseID:   toolUseID,
@@ -1419,16 +1418,16 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       	return anthropic.ContentBlockParamUnion{OfToolResult: &result}
       }
 
-      // processToolCalls runs the computer actions in Claude's response in order and
-      // builds one tool_result for each tool_use block. After the first failure it skips
-      // the rest: Claude planned them assuming the earlier actions succeeded.
+      // processToolCalls 按顺序执行 Claude 响应中的计算机操作，并
+      // 为每个 tool_use 块构建一个 tool_result。第一次失败后跳过
+      // 其余操作：Claude 规划它们时假定之前的操作已成功。
       func processToolCalls(response *anthropic.Message) []anthropic.ContentBlockParamUnion {
       	var toolResults []anthropic.ContentBlockParamUnion
       	failed := false
       	for _, block := range response.Content {
       		switch variant := block.AsAny().(type) {
       		case anthropic.ToolUseBlock:
-      			// This example declares only the computer toolset; route other tools here if you add them.
+      			// 此示例仅声明了计算机工具集；如果您添加了其他工具，请在此处进行路由。
       			if variant.ToolsetName != "computer" {
       				continue
       			}
@@ -1440,7 +1439,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       			var content []anthropic.ToolResultBlockParamContentUnion
       			err := json.Unmarshal(variant.Input, &input)
       			if err == nil {
-      				// Text, or the image block that screenshot returns
+      				// 文本，或 screenshot 返回的图像块
       				content, err = handleComputerAction(variant.Name, input)
       			}
       			if err != nil {
@@ -1474,7 +1473,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
           List<ContentBlockParam> toolResults = new ArrayList<>();
           boolean failed = false;
           for (ContentBlock block : response.content()) {
-              // This example declares only the computer toolset; route other tools here if you add them.
+              // 此示例仅声明了计算机工具集；如果您添加了其他工具，请在此处进行路由。
               if (!block.isToolUse() || !block.asToolUse().toolsetName().equals(Optional.of("computer"))) {
                   continue;
               }
@@ -1489,7 +1488,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
                   try {
                       Map<String, JsonValue> input =
                           (Map<String, JsonValue>) toolUse._input().asObject().get();
-                      // A string, or the image block that screenshot returns
+                      // 一个字符串，或 screenshot 返回的图像块
                       ToolResultBlockParam.Content output = handleComputerAction(toolUse.name(), input);
                       result = computerResult(toolUse)
                           .content(output)
@@ -1516,18 +1515,18 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
           $toolResults = [];
           $failed = false;
           foreach ($response->content as $block) {
-              // This example declares only the computer toolset; route other tools here if you add them.
+              // 此示例仅声明了计算机工具集；如果您添加了其他工具，请在此处进行路由。
               if (!($block instanceof \Anthropic\Messages\ToolUseBlock) || $block->toolsetName !== 'computer') {
                   continue;
               }
               $result = ['type' => 'tool_result', 'tool_use_id' => $block->id, 'toolset_name' => 'computer'];
               if ($failed) {
-                  // A batch stops at its first failure; the remaining actions are answered without running
+                  // 批次在第一次失败时停止；响应其余操作而不执行
                   $toolResults[] = [...$result, 'content' => HALT_TEXT, 'is_error' => true];
                   continue;
               }
               try {
-                  // A string, or the image block list that screenshot returns
+                  // 一个字符串，或 screenshot 返回的图像块列表
                   $toolResults[] = [...$result, 'content' => handleComputerAction($block->name, $block->input)];
               } catch (\Throwable $e) {
                   $failed = true;
@@ -1542,15 +1541,15 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       ```ruby Ruby
       NOT_EXECUTED = "Not executed: an earlier computer action in this turn failed."
 
-      # Run the computer actions in Claude's response in order and build one
-      # tool_result for each tool_use block. After the first failure, skip the rest:
-      # Claude planned them assuming the earlier actions succeeded.
+      # 按顺序执行 Claude 响应中的计算机操作，并为每个
+      # tool_use 块构建一个 tool_result。第一次失败后，跳过其余操作：
+      # Claude 在规划这些操作时假定之前的操作均已成功。
       def process_tool_calls(response)
         tool_results = []
         failed = false
         response.content.each do |block|
-          # This example declares only the computer toolset; route other tools here
-          # if you add them.
+          # 此示例仅声明了计算机工具集；如果您添加了其他工具，
+          # 请在此处进行路由。
           next unless block.is_a?(Anthropic::Models::ToolUseBlock) && block.toolset_name == "computer"
 
           result = { type: "tool_result", tool_use_id: block.id, toolset_name: "computer" }
@@ -1558,7 +1557,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
             result.update(content: NOT_EXECUTED, is_error: true)
           else
             begin
-              # A String, or the image content blocks that screenshot returns
+              # 一个 String，或 screenshot 返回的图像内容块
               result[:content] = handle_computer_action(block.name, block.input)
             rescue => e
               result.update(content: "Error: #{e.message}", is_error: true)
@@ -1603,7 +1602,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 ### 调整截图尺寸以符合图像限制
 
-您返回给计算机使用工具集的截图和缩放图像必须已经符合模型的[图像尺寸限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)：该工具集不接受显示尺寸参数，API 也不会为您缩小图像，因此超出尺寸的 `tool_result` 图像会因验证错误而被拒绝。由于 Claude 返回的坐标位于其接收到的图像的像素空间中，请保留您所使用的缩放因子，以便将这些坐标映射回您的屏幕。
+您返回给计算机使用工具集的截图和缩放图像必须已经符合模型的[图像尺寸限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)。该工具集不接受显示尺寸参数，API 也不会为您缩小图像：它会以验证错误拒绝超出尺寸的 `tool_result` 图像。Claude 返回的坐标位于其接收到的完整显示屏截图的像素空间中。请保留您所使用的缩放因子，以便将这些坐标映射回您的屏幕。
 
 <Note>
   限制因模型而异。Claude Opus 4.7 及更高版本的模型（包括所有支持 `computer_toolset_20260801` 的模型）接受长边最多 2,576 像素、总计最多 4,784 个视觉令牌（`⌈width / 28⌉ × ⌈height / 28⌉`，约 3.75 百万像素）。较早的模型接受长边最多 1,568 像素、总计约 1.15 百万像素。各模型所属的层级请参阅[分辨率和令牌成本](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)。以下示例使用较早模型的 1,568 px / 1.15 MP 限制。对于高分辨率层级的模型，请按视觉令牌限制而非像素总数来调整尺寸，例如使用[上传前调整图像尺寸](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#resize-your-image-before-uploading)中的尺寸调整辅助函数。
@@ -2135,6 +2134,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 7. **在 `key` 上支持 `repeat`。** `key` 成员接受一个可选的 `repeat` 计数，范围为 1 到 100。忽略无法识别字段的处理程序只会按一次键，因此请让您的 `key` 处理程序遵循 `repeat`。
 8. **自行调整截图尺寸。** 工具集会拒绝超出模型图像限制的截图或缩放图像，而不是将其缩小。请在返回图像之前调整其尺寸，并按照[调整截图尺寸以符合图像限制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#handle-coordinate-scaling-for-higher-resolutions)中的说明继续缩放坐标。
 9. **删除不支持的选项。** 将任何 `defer_loading` 从条目移到 `configs` 中，并在每个已启用的成员上使用相同的值。工具集条目不支持的其他选项列于[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)下。
+10. **替换细粒度工具流式传输标头。** 在使用工具集的同时发送 `fine-grained-tool-streaming-2025-05-14` beta 标头的请求会返回 400 错误。请将该标头替换为在每个需要细粒度流式传输的用户定义工具上设置 `eager_input_streaming: true`。如果没有该字段，细粒度流式传输会被关闭，且不会报错。请参阅[细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming)。
 
 这是更改前的 `tools` 条目，随 `anthropic-beta: computer-use-2025-11-24` 标头一起发送：
 
@@ -2191,7 +2191,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上退役。
 
-Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上弃用。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上退役。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 在 Amazon Bedrock 上，Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 也接受搭配 `computer-use-2025-11-24` beta 标头的 `computer_20251124` 工具。使用 Amazon Bedrock 的 InvokeModel API 时，请在请求正文的 `anthropic_beta` 数组中发送 `computer-use-2025-11-24`，而不是在标头中发送。有关该 API，请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。
 
@@ -2218,9 +2218,9 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
 ## 定价
 
-计算机使用遵循标准的[工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用计算机使用工具时：
+计算机使用遵循[工具使用概述中的标准工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用计算机使用工具时：
 
-**工具集定义开销：** 声明带有默认成员的 `computer_toolset_20260801` 会为请求增加约 4,500 个输入令牌（在 Claude Sonnet 5 上约为 4,590 个，在其他受支持的模型上约为 4,520 个），其中涵盖成员工具定义和工具使用系统提示。使用 `configs` 禁用 `zoom` 可减少其中约 410 个令牌。请求的确切令牌数会在响应的 `usage` 中报告，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
+**工具集定义开销：** 声明带有默认成员的 `computer_toolset_20260801` 会为请求增加约 4,500 个输入令牌：在 Claude Sonnet 5 上约为 4,590 个，在其他受支持的模型上约为 4,520 个。这些令牌涵盖成员工具定义和工具使用系统提示。使用 `configs` 禁用 `zoom` 可减少其中约 410 个令牌。响应的 `usage` 会报告请求的确切令牌数，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
 
 **早期工具版本：** 以下数据适用于 `computer_20251124` 和 `computer_20250124` 工具版本，不适用于 `computer_toolset_20260801`：
 
@@ -2229,7 +2229,7 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
 **额外令牌消耗：**
 
-* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[视觉定价](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
+* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[分辨率和令牌费用](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
 * 返回给 Claude 的工具执行结果
 
 <Note>
@@ -2281,7 +2281,7 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 | 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
 | 可用 | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
 | 可用 | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | 所有支持的平台 | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview), [Claude Sonnet 4.5](https://platform.claude.com/docs/zh-CN/models/sonnet-4-5/overview) |
+| Beta | 所有支持的平台 | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -2296,7 +2296,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 请求头 | 模型 |
 | ----- | ----- |
 | `computer-use-2025-11-24` | [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-| `computer-use-2025-01-24` | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Sonnet 4.5](https://platform.claude.com/docs/zh-CN/models/sonnet-4-5/overview) |
+| `computer-use-2025-01-24` | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
 
 ### 数据处理
 

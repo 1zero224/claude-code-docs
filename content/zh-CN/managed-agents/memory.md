@@ -4,7 +4,6 @@ url: https://platform.claude.com/docs/zh-CN/managed-agents/memory
 description: 使用记忆存储为您的智能体提供可跨会话持久保存的记忆。
 featureMetadata:
   status: beta
-  betaHeader: agent-memory-2026-07-22
   zdr:
     eligibility: not-eligible
     note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
@@ -27,11 +26,13 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API:
       availability: beta
       note: 在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
+    Amazon Bedrock:
+      availability: beta
+      note: 在 Amazon Bedrock 上，记忆存储请求使用 `managed-agents-2026-04-01` beta 标头，而不是 `agent-memory-2026-07-22`。智能体通过由服务运行的记忆工具访问存储，而不是通过挂载在沙箱中的目录。如需进行设置，请按照 AWS 的文档操作。
     Claude Platform on AWS:
       availability: beta
       note: 在 Claude Platform on AWS 上，自托管环境中的会话无法附加记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
@@ -43,7 +44,7 @@ featureMetadata:
 默认情况下，每个 Managed Agents 会话都以全新的上下文开始。当会话结束时，智能体积累的任何状态都会消失。"Memory store"（记忆存储）让智能体能够跨会话携带信息：用户偏好、项目约定、先前的错误以及领域上下文。
 
 <Note>
-  不要在记忆存储请求中将 `agent-memory-2026-07-22` 与 `managed-agents-2026-04-01` 组合使用：同时发送两者会返回 `400` 错误。如果您的代码显式设置了 beta 请求头，请在记忆存储调用中将 `managed-agents-2026-04-01` 替换为 `agent-memory-2026-07-22`，而不是添加第二个 beta。会话端点（包括将记忆存储附加到会话）仍然使用 `managed-agents-2026-04-01`。
+  不要在记忆存储请求中将 `agent-memory-2026-07-22` 与 `managed-agents-2026-04-01` 组合使用：同时发送两者会返回 `400` 错误。如果您的代码显式设置了 beta 请求头，请在记忆存储调用中将 `managed-agents-2026-04-01` 替换为 `agent-memory-2026-07-22`，而不是添加第二个 beta。会话端点（包括将记忆存储附加到会话）使用 `managed-agents-2026-04-01`。在 Amazon Bedrock 上，记忆存储请求同样使用 `managed-agents-2026-04-01`。请勿在该平台上发送 `agent-memory-2026-07-22`。
 
   `GET /v1/memory_stores/{memory_store_id}/memories` 在任一请求头下的行为相同：结果以稳定的、由服务器定义的顺序返回，并且 `path_prefix` 和 `depth` 的应用方式相同。
 </Note>
@@ -1384,10 +1385,12 @@ featureMetadata:
 | Beta<sup>1</sup> | Claude API |
 | Beta<sup>2</sup> | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
 | Beta<sup>3</sup> | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| Beta<sup>4</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
 
 1. 在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
 2. 在 Claude Platform on AWS 上，自托管环境中的会话无法附加记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
 3. 在 Claude Models on Google Cloud (Anthropic managed) 上，自托管环境中的会话不支持记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
+4. 在 Amazon Bedrock 上，记忆存储请求使用 `managed-agents-2026-04-01` beta 标头，而不是 `agent-memory-2026-07-22`。智能体通过由服务运行的记忆工具访问存储，而不是通过挂载在沙箱中的目录。如需进行设置，请按照 AWS 的文档操作。
 
 ### 所需的 beta 请求头
 
@@ -1395,7 +1398,10 @@ featureMetadata:
 
 Beta 请求头让您可以在实验性功能和新模型能力成为标准 API 的一部分之前访问它们。
 
-* `agent-memory-2026-07-22`
+| 请求头 | 云平台 |
+| ----- | ----- |
+| `agent-memory-2026-07-22` | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| `managed-agents-2026-04-01` | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
 
 ### 数据处理
 

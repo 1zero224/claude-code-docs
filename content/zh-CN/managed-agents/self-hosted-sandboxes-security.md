@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -49,7 +48,7 @@ featureMetadata:
 
 * **服务密钥的存储和轮换。** 环境服务密钥（`ANTHROPIC_ENVIRONMENT_KEY`）授权轮询您环境的工作队列并将结果提交回会话。请将其存储在密钥管理器中，而不是环境文件或沙箱镜像中。如果您怀疑密钥已泄露，请立即轮换。
 
-* **不受信任工作负载的隔离。** 环境服务密钥的作用范围限定于单个环境的工作队列。如果您在沙箱内运行不受信任的代码，请考虑为每个信任边界配置单独的工作区和环境。这样，每个密钥只能访问一个信任边界（例如一个用户）的会话，而不是共享环境中的所有会话。
+* **不受信任工作负载的隔离。** 环境服务密钥的作用范围限定于单个环境的工作队列。如果您在沙箱内运行不受信任的代码，请考虑为每个信任边界配置单独的工作区和环境。这样，每个密钥只能访问一个信任边界（例如一个用户）的会话，而不是共享环境中的所有会话。在云平台上，请参阅[云平台上的 worker 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security#worker-credentials-on-cloud-platforms)。
 
 * **每会话凭据。** 您的 worker 认领的每个工作项都可以携带一个每会话的 `secret` (csharp, go: `Secret`)，worker 会用它代替环境服务密钥。访问[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)需要使用 `secret` (csharp, go: `Secret`)：记忆存储端点会拒绝环境服务密钥（请参阅[转发工作项的机密](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#forward-the-work-items-secret)）。请仅将 `secret` (csharp, go: `Secret`) 传入为该会话提供服务的沙箱，不要将其放入镜像和共享卷中，并且切勿将其写入日志。
 
@@ -72,3 +71,12 @@ featureMetadata:
 * **验证您的 worker 构建。** Anthropic 不会检查您的沙箱镜像或运行时。您镜像中的供应链攻陷无法从 Anthropic 一侧检测到。
 * **隔离您沙箱内的工具。** Anthropic 的安全边界止于沙箱。在该边界内如何将各个工具执行相互隔离完全由您负责。
 * **在您的环境中强制执行数据保留。** 一旦会话内容到达您的 worker，它就超出了 Anthropic 的数据生命周期控制范围。
+
+## 云平台上的 worker 凭据
+
+如果您通过云平台使用 Managed Agents，您的 worker 将使用该平台的凭据进行身份验证，而不是使用环境服务密钥。请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
+
+在 Claude Models on Google Cloud (Anthropic managed) 上，请采取以下预防措施：
+
+* **将不受信任的工作负载彼此分开：** worker 的 IAM 角色适用于该 Google Cloud 项目中的每个工作区。该项目中的单独工作区并不会限制 worker 可以访问的范围。请为每个不受信任的工作负载使用单独的项目。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
+* **保护 worker 的凭据：** 请在无法访问 worker 的 Google Cloud 凭据或云元数据服务器的位置运行工具调用。

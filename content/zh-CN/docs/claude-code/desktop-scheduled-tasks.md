@@ -86,13 +86,15 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 在指令输入框的工具栏中，选择[权限模式](#permissions-for-scheduled-tasks)和模型。
 
 * **权限模式**：如果保持不变，运行时将使用您的 Claude Code 设置。
-* **模型**：如果模型菜单显示 **Default · Set by admin**，且您没有选择其他模型，运行时将使用您的组织在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置的模型。在应用打开时启动的[补运行](#missed-runs)可能会改为使用[您账户的运行时默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)。
+* **模型**：当 **Only on this computer** 已启用，且您的账户可以使用您的组织在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置的模型时，菜单按钮会显示 **Default** 和该模型的名称。例如，如果您的组织设置的是 Sonnet 4.6，您会看到 **Default · Sonnet 4.6**。如果 Desktop 无法显示模型名称，按钮会改为显示 **Default · Set by admin**。
+
+  如果您随后保留 **Default**，Desktop 将使用您组织的模型启动运行。在应用打开时启动的[补运行](#missed-runs)可能会改为使用[您账户的运行时默认模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)。
 
 **9. 创建任务**
 
 单击 **Create**。如果您尚未信任该文件夹，Desktop 会在此时要求您信任它。随后将打开该任务的详情页面。
 
-要查看 **Default · Set by admin** 代表哪个模型，请在详情页面上单击 **Run now** 以立即运行该任务。然后[打开该次运行的会话](#find-a-runs-session)，输入框下方的行会显示该模型的名称。
+如果模型菜单显示的是 **Default · Set by admin**，而您想知道该模型的名称，请在详情页面上单击 **Run now** 以立即运行该任务。然后[打开该次运行的会话](#find-a-runs-session)，输入框下方的行会显示该模型的名称。
 
 在详情页面上，单击铅笔图标以打开 [**Edit** 表单](#manage-scheduled-tasks)。在该表单中，您可以更改 Desktop 根据您的指令填写的 **Description**、选择 **Worktree**，或将计划切换为 **Manual** 或 **Custom**。
 

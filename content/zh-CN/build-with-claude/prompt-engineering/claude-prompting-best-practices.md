@@ -7,11 +7,11 @@ description: 面向 Claude 最新模型的提示工程技术综合指南，涵�
 本文是使用当前 Claude 模型进行 “prompt engineering”（提示工程）的参考资料，适用模型包括 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 和 Claude Haiku 4.5。本页分为三个部分：
 
 * 首先是 **[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)**：说明某个模型在哪些方面表现不同，以及您需要在提示中做出哪些调整。
-* 其后是 **适用于所有当前模型的技术**：通用原则、输出与格式、工具使用、思考以及智能体系统。
+* 其后是 **通用技术**：通用原则、输出与格式、工具使用、思考、智能体系统以及特定能力技巧。
 * 最后是 **迁移注意事项**，适用于从早期模型迁移过来的提示。
 
 <Tip>
-  有关模型能力的概述，请参阅[模型概述](https://platform.claude.com/docs/zh-CN/models/overview)。有关 Claude Fable 5.2 的能力和 API 变更，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关迁移指导，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。有关 Claude Opus 5.5，请参阅 [Claude Opus 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5)。有关 Claude Sonnet 5.5，请参阅 [Claude Sonnet 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)。有关 Claude Haiku 5.5，请参阅 [Claude Haiku 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/whats-new-haiku-5-5)。
+  有关模型能力的概述，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。有关 Claude Fable 5.2 的能力和 API 变更，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关迁移指导，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。有关 Claude Opus 5.5，请参阅 [Claude Opus 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5)。有关 Claude Sonnet 5.5，请参阅 [Claude Sonnet 5.5 的新变化](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)。有关 Claude Haiku 5.5，请参阅 [Claude Haiku 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/whats-new-haiku-5-5)。
 </Tip>
 
 ## 特定模型指南
@@ -21,18 +21,18 @@ description: 面向 Claude 最新模型的提示工程技术综合指南，涵�
 | 模型 | 指南 | 差异之处 |
 | ----- | ----- | ----- |
 | Claude Fable 5.2 和 Claude Mythos 5.2 | [为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2) | 与早期模型的差异：effort 校准、完成长任务、审批、代码所有权、面向用户的进度更新、子智能体委派、逐渐累积的谨慎、为早期模型设计的提示和 harness、最终报告以及安全防护拒绝。 |
-| Claude Fable 5.1 和 Claude Mythos 5.1 | [为 Claude Fable 5.1 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1) | 与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。 |
+| Claude Fable 5.1 和 Claude Mythos 5.1 | [Claude Fable 5.1 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1) | 与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。 |
 | Claude Fable 5 和 Claude Mythos 5 | [为 Claude Fable 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5) | 与 Claude Opus 4.8 的差异：effort 级别、指令遵循、长时间运行中的进度声明、记忆系统，以及 `reasoning_extraction` 拒绝类别。 |
 | Claude Sonnet 5.5 | [为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) | 与 Claude Sonnet 5 的差异：effort 校准、主动性与范围、在没有前置思考的情况下运行、推理任务中的 JSON 输出、面向用户的进度更新、聊天中的工具使用、轮次中途的用户消息、编码任务中的验证、工具调用处理、复杂视觉输入以及安全防护拒绝。 |
 | Claude Sonnet 5 | [为 Claude Sonnet 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5) | 与 Claude Sonnet 4.6 的差异：响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循，以及设计和前端默认行为。 |
 | Claude Opus 5.5 | [为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) | 与 Claude Opus 5 的差异：effort 校准、为禁用思考而编写的提示、面向用户的进度更新、安全防护拒绝，以及用于复杂视觉输入的工具。 |
-| Claude Opus 5 | [为 Claude Opus 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5) | 与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。 |
-| Claude Opus 4.8 | [为 Claude Opus 4.8 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8) | 响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。 |
+| Claude Opus 5 | [Claude Opus 5 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5) | 与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。 |
+| Claude Opus 4.8 | [Claude Opus 4.8 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8) | 响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。 |
 | Claude Haiku 5.5 | [为 Claude Haiku 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) | 与 Claude Haiku 4.5 的差异：effort 级别、搜索、使用您自己的工具时的 JSON 输出、长智能体提示中的过早停止、编码任务中的验证、轮次中途的用户消息、聊天机器人中的系统提示遵循以及安全防护拒绝。 |
 
 ## 通用原则
 
-本节及后续各节中的技术适用于当前的 Claude 模型，包括 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5。如果某项技术指明了特定模型，请将其视为在该模型上测得的结果，并在应用于其他模型之前，先用您自己的评估重新验证。
+本节及后续各节中的技术适用于当前的 Claude 模型，但指明了特定模型的技术除外。请将指明了特定模型的技术视为在该模型上测得的结果。在将其应用于其他模型之前，请先用[您自己的评估](https://platform.claude.com/docs/zh-CN/test-and-evaluate/develop-tests)进行测试。
 
 ### 清晰直接
 
@@ -45,7 +45,7 @@ Claude 对清晰、明确的指令响应良好。明确说明您想要的输出�
 * 明确说明您想要的输出格式和约束条件。
 * 当步骤的顺序或完整性很重要时，使用编号列表或项目符号将指令写成按顺序排列的步骤。
 
-<Accordion title="示例：创建分析仪表盘" defaultOpen>
+<Accordion title="示例：创建分析仪表板" defaultOpen>
   **效果较差：**
 
   ```text wrap
@@ -332,7 +332,11 @@ otherwise. The exact model string for Claude Opus 5.5 is claude-opus-5-5.
 After completing a task that involves tool use, provide a quick summary of the work you've done.
 ```
 
-Claude Opus 5 在冗长程度方面是个例外：它默认面向用户的响应比之前的模型更长，而且提高或降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 并不能可靠地改变可见的响应长度。请改为在提示中明确要求简洁。示例指令请参阅[为 Claude Opus 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#response-length-and-verbosity)。Claude Fable 5.1 在智能体工作中则有相反的倾向：它在工具调用之间写的面向用户的更新更少。请明确要求提供进度文本，并删除任何要求其保持简短的指令。请参阅[要求提供面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#ask-for-user-facing-progress-updates)。有关 Claude Fable 5.2，请参阅[在长轮次中让用户了解进展](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#keep-users-informed-during-long-turns)。
+部分模型与这些默认行为不同。请在[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)一节中查看您所用模型的指南。例如：
+
+* **Claude Opus 5：** 它默认面向用户的响应可能较长，而且降低 [effort 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)并不能可靠地缩短响应。请在提示中明确要求简洁。示例指令请参阅 Claude Opus 5 指南中的[响应长度与冗长度](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#response-length-and-verbosity)一节。
+* **Claude Fable 5.1：** 在长时间的工具调用轮次中，它往往很少写进度更新。请删除任何抑制更新的指令，然后明确要求提供更新。请参阅 Claude Fable 5.1 指南中的[要求提供面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#ask-for-user-facing-progress-updates)一节。
+* **Claude Fable 5.2：** 在长时间连续的工具调用中，它有时只写很少的进度更新。它还可能在进行第一次工具调用时不说明它将要做什么。请要求它提供开场说明并定期更新。请参阅 Claude Fable 5.2 指南中的[在长轮次中让用户了解进展](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#keep-users-informed-during-long-turns)一节。
 
 ### 控制响应格式
 
@@ -402,7 +406,7 @@ visual hierarchy, and engaging animations where appropriate.
 
 ### 从预填充响应迁移
 
-从 Claude 4.6 模型和 [Claude Mythos Preview](https://anthropic.com/glasswing) 开始，不再支持在最后一个 assistant 轮次上使用预填充响应（即提供部分 assistant 消息供 Claude 续写）。向这些模型发送带有预填充 assistant 消息的请求将返回 400 错误。模型智能和指令遵循能力已经进步到大多数预填充用例不再需要它的程度。早期模型继续支持预填充，在对话其他位置添加 assistant 消息不受影响。
+从 Claude 4.6 模型和 [Claude Mythos Preview](https://anthropic.com/glasswing) 开始，不再支持在最后一个助手轮次上使用预填充响应（即提供部分 assistant 消息供 Claude 续写）。向这些模型发送带有预填充 assistant 消息的请求将返回 400 错误。模型智能和指令遵循能力已经进步到大多数预填充用例不再需要它的程度。早期模型继续支持预填充，在对话其他位置添加 assistant 消息不受影响。
 
 以下是常见的预填充场景以及如何从中迁移：
 
@@ -440,7 +444,7 @@ visual hierarchy, and engaging animations where appropriate.
 
 ### 工具用法
 
-Claude 的最新模型经过精确指令遵循的训练，明确指示其使用特定工具会有所助益。如果您说"你能建议一些修改吗"，Claude 有时会提供建议而不是直接实施，即使进行修改可能正是您的本意。要了解如何定义工具以及排查工具触发问题，请参阅 [Claude 的 tool use（工具使用）](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
+Claude 的最新模型经过精确指令遵循的训练，明确指示其使用特定工具会有所助益。如果您说"你能建议一些修改吗"，Claude 有时会提供建议而不是直接实施，即使进行修改可能正是您的本意。要了解如何定义工具以及排查工具触发问题，请参阅 [使用 Claude 进行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
 
 要让 Claude 采取行动，请更加明确：
 
@@ -516,7 +520,7 @@ calls.
 Execute operations sequentially with brief pauses between each step to ensure stability.
 ```
 
-在 Claude Fable 5.1 的长智能体循环中，请在每轮工具结果之后，将并行调用指令作为轮次范围的系统消息发送。请参阅[在智能体循环中批量处理独立的工具调用](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#batch-independent-tool-calls-in-agent-loops)。
+在 Claude Fable 5.1 的长智能体循环中，请在每轮工具结果之后，将并行调用指令作为轮次范围的系统消息发送。请参阅[在智能体循环中批量发出独立的工具调用](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#batch-independent-tool-calls-in-agent-loops)。
 
 ## 思考与推理
 
@@ -537,7 +541,7 @@ contradicts your reasoning. If you're weighing two approaches, pick one and see 
 through. You can always course-correct later if the chosen approach fails.
 ```
 
-如果您需要对思考成本设置硬性上限，带 `budget_tokens` 上限的 extended thinking（扩展思考）在 Opus 4.6 和 Sonnet 4.6 上仍然可用，但已被弃用。在 Claude 4.7 及更高版本的模型上，设置 `budget_tokens` 会返回 400 错误。建议优先降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置，或配合[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)使用 `max_tokens` 作为硬性限制。
+`effort` 参数引导思考深度，但并不保证令牌数量。如需对思考成本设置硬性上限，请设置 `max_tokens`，它限制请求的总输出，即思考与响应文本的总和。请将其设置得足够高，为两者都留出空间。达到上限时，响应会停止，并返回 `stop_reason: "max_tokens"`。请参阅"引导思考"页面中的[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)一节。
 
 ### 利用思考与交错思考能力
 
@@ -565,7 +569,25 @@ doubt, respond directly.
 
 在 Claude Fable 5.2 上，请改为降低 effort 级别。在 Anthropic 的测试中，要求直接回答而不加斟酌的指令并不能阻止模型在 `medium` 及更高 effort 下进行思考。请参阅[校准 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort)。
 
-如果您正在从带有 `budget_tokens` 的[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)迁移，请替换您的思考配置，并将预算控制转移到 `effort`。以下示例展示了迁移前后的同一请求（有关可用级别和各模型的可用性，请参阅 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)）：
+`budget_tokens` 字段与值为 `enabled` 的 `thinking.type` 搭配使用。请求能否保留该字段取决于模型：
+
+* **Claude 4.7 及更高版本的模型：** API 会对 `budget_tokens` 返回 400 错误。
+* **Claude Opus 4.6 和 Claude Sonnet 4.6：** `budget_tokens` 已被弃用但仍被接受。
+* **Claude 4.5 及更早版本的模型：** `budget_tokens` 是开启思考的唯一方式。在您迁移到支持自适应思考的模型之前，请保留它。
+
+有关各个模型的情况，请参阅"思考"页面中的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)一节。
+
+要将请求从带有 `budget_tokens` 的[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)迁移到自适应思考，请按以下步骤操作：
+
+1. 将 `thinking` 设置为 `{type: "adaptive"}`，且不带 `budget_tokens`。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，您也可以改为省略该字段。
+2. 设置 `output_config.effort` 来控制思考深度。请从 Effort 页面中的[推荐的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)一节中选择一个起始级别。
+3. 检查 `max_tokens` 是否为思考和响应文本都留出了空间。
+
+不要将您的 `budget_tokens` 值换算为 effort 级别，而应在您自己的评估中比较各个级别。
+
+如果响应以值为 `max_tokens` 的 `stop_reason` 结束，请提高 `max_tokens` 或降低 effort 级别。
+
+以下请求使用手动预算，这正是需要迁移的形式。它运行在 Claude Opus 4.6 上。
 
 <CodeGroup>
   ```bash cURL
@@ -578,21 +600,6 @@ doubt, respond directly.
       "model": "claude-opus-4-6",
       "max_tokens": 16000,
       "thinking": {"type": "enabled", "budget_tokens": 10000},
-      "messages": [
-        {"role": "user", "content": "..."}
-      ]
-    }'
-
-  # 之后：使用 effort 的自适应思考
-  curl https://api.anthropic.com/v1/messages \
-    -H "content-type: application/json" \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -d '{
-      "model": "claude-opus-5-5",
-      "max_tokens": 16000,
-      "thinking": {"type": "adaptive"},
-      "output_config": {"effort": "high"},
       "messages": [
         {"role": "user", "content": "..."}
       ]
@@ -611,7 +618,130 @@ doubt, respond directly.
     - role: user
       content: "..."
   YAML
+  ```
 
+  ```python Python
+  client = anthropic.Anthropic()
+
+  # 之前：使用手动预算的扩展思考
+  client.messages.create(
+      model="claude-opus-4-6",
+      max_tokens=16000,
+      thinking={"type": "enabled", "budget_tokens": 10000},
+      messages=[{"role": "user", "content": "..."}],
+  )
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  // 之前：使用手动预算的扩展思考
+  await client.messages.create({
+    model: "claude-opus-4-6",
+    max_tokens: 16000,
+    thinking: { type: "enabled", budget_tokens: 10000 },
+    messages: [{ role: "user", content: "..." }]
+  });
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  // 之前：使用手动预算的扩展思考
+  await client.Messages.Create(new MessageCreateParams
+  {
+      Model = Model.ClaudeOpus4_6,
+      MaxTokens = 16000,
+      Thinking = new ThinkingConfigEnabled(budgetTokens: 10000),
+      Messages = [new UserMessageParam { Content = "..." }]
+  });
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  // 之前：使用手动预算的扩展思考
+  _, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus4_6,
+  	MaxTokens: 16000,
+  	Thinking: anthropic.ThinkingConfigParamUnion{
+  		OfEnabled: &anthropic.ThinkingConfigEnabledParam{BudgetTokens: 10000},
+  	},
+  	Messages: []anthropic.MessageParam{
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("...")),
+  	},
+  })
+  if err != nil {
+  	log.Fatal(err)
+  }
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  // 之前：使用手动预算的扩展思考
+  client.messages().create(MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_4_6)
+      .maxTokens(16000L)
+      .thinking(ThinkingConfigEnabled.builder()
+          .budgetTokens(10000L)
+          .build())
+      .addUserMessage("...")
+      .build());
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  // 之前：使用手动预算的扩展思考
+  $client->messages->create(
+      model: Model::CLAUDE_OPUS_4_6,
+      maxTokens: 16000,
+      thinking: ['type' => 'enabled', 'budgetTokens' => 10000],
+      messages: [['role' => 'user', 'content' => '...']],
+  );
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  # 之前：使用手动预算的扩展思考
+  client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_4_6,
+    max_tokens: 16000,
+    thinking: { type: "enabled", budget_tokens: 10000 },
+    messages: [{ role: "user", content: "..." }]
+  )
+  ```
+</CodeGroup>
+
+以下请求使用自适应思考。它与第一个请求在三个字段上有所不同：
+
+* **`model`：** 上述步骤不会更改模型，但该请求改用最新的 Opus 模型。如需继续使用同样支持自适应思考的 Claude Opus 4.6，请保留您的 `model` 值。
+* **`thinking`：** 类型为 `adaptive`，且该字段不带 `budget_tokens`。
+* **`output_config.effort`：** 级别 `high` 只是示例，并非预算的换算结果。
+
+两个请求都将 `max_tokens` 设置为 `16000`。
+
+<CodeGroup>
+  ```bash cURL
+  # 之后：使用 effort 的自适应思考
+  curl https://api.anthropic.com/v1/messages \
+    -H "content-type: application/json" \
+    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -d '{
+      "model": "claude-opus-5-5",
+      "max_tokens": 16000,
+      "thinking": {"type": "adaptive"},
+      "output_config": {"effort": "high"},
+      "messages": [
+        {"role": "user", "content": "..."}
+      ]
+    }'
+  ```
+
+  ```bash CLI
   # 之后：使用 effort 的自适应思考
   ant messages create <<'YAML'
   model: claude-opus-5-5
@@ -627,13 +757,7 @@ doubt, respond directly.
   ```
 
   ```python Python
-  # 之前：使用手动预算的扩展思考
-  client.messages.create(
-      model="claude-opus-4-6",
-      max_tokens=16000,
-      thinking={"type": "enabled", "budget_tokens": 10000},
-      messages=[{"role": "user", "content": "..."}],
-  )
+  client = anthropic.Anthropic()
 
   # 之后：使用 effort 的自适应思考
   client.messages.create(
@@ -646,13 +770,7 @@ doubt, respond directly.
   ```
 
   ```typescript TypeScript
-  // 之前：使用手动预算的扩展思考
-  await client.messages.create({
-    model: "claude-opus-4-6",
-    max_tokens: 16000,
-    thinking: { type: "enabled", budget_tokens: 10000 },
-    messages: [{ role: "user", content: "..." }]
-  });
+  const client = new Anthropic();
 
   // 之后：使用 effort 的自适应思考
   await client.messages.create({
@@ -665,14 +783,7 @@ doubt, respond directly.
   ```
 
   ```csharp C#
-  // 之前：使用手动预算的扩展思考
-  await client.Messages.Create(new MessageCreateParams
-  {
-      Model = Model.ClaudeOpus4_6,
-      MaxTokens = 16000,
-      Thinking = new ThinkingConfigEnabled(budgetTokens: 10000),
-      Messages = [new UserMessageParam { Content = "..." }]
-  });
+  AnthropicClient client = new();
 
   // 之后：使用 effort 的自适应思考
   await client.Messages.Create(new MessageCreateParams
@@ -686,20 +797,10 @@ doubt, respond directly.
   ```
 
   ```go Go
-  // 之前：使用手动预算的扩展思考
-  client.Messages.New(ctx, anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeOpus4_6,
-  	MaxTokens: 16000,
-  	Thinking: anthropic.ThinkingConfigParamUnion{
-  		OfEnabled: &anthropic.ThinkingConfigEnabledParam{BudgetTokens: 10000},
-  	},
-  	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("...")),
-  	},
-  })
+  client := anthropic.NewClient()
 
   // 之后：使用 effort 的自适应思考
-  client.Messages.New(ctx, anthropic.MessageNewParams{
+  _, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
   	MaxTokens: 16000,
   	Thinking: anthropic.ThinkingConfigParamUnion{
@@ -712,18 +813,13 @@ doubt, respond directly.
   		anthropic.NewUserMessage(anthropic.NewTextBlock("...")),
   	},
   })
+  if err != nil {
+  	log.Fatal(err)
+  }
   ```
 
   ```java Java
-  // 之前：使用手动预算的扩展思考
-  client.messages().create(MessageCreateParams.builder()
-      .model(Model.CLAUDE_OPUS_4_6)
-      .maxTokens(16000L)
-      .thinking(ThinkingConfigEnabled.builder()
-          .budgetTokens(10000L)
-          .build())
-      .addUserMessage("...")
-      .build());
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
   // 之后：使用 effort 的自适应思考
   client.messages().create(MessageCreateParams.builder()
@@ -738,13 +834,7 @@ doubt, respond directly.
   ```
 
   ```php PHP
-  // 之前：使用手动预算的扩展思考
-  $client->messages->create(
-      model: Model::CLAUDE_OPUS_4_6,
-      maxTokens: 16000,
-      thinking: ['type' => 'enabled', 'budgetTokens' => 10000],
-      messages: [['role' => 'user', 'content' => '...']],
-  );
+  $client = new Client();
 
   // 之后：使用 effort 的自适应思考
   $client->messages->create(
@@ -757,13 +847,7 @@ doubt, respond directly.
   ```
 
   ```ruby Ruby
-  # 之前：使用手动预算的扩展思考
-  client.messages.create(
-    model: Anthropic::Model::CLAUDE_OPUS_4_6,
-    max_tokens: 16000,
-    thinking: { type: "enabled", budget_tokens: 10000 },
-    messages: [{ role: "user", content: "..." }]
-  )
+  client = Anthropic::Client.new
 
   # 之后：使用 effort 的自适应思考
   client.messages.create(
@@ -801,7 +885,7 @@ Claude 的最新模型能够以强大的状态跟踪能力处理长周期推理�
 
 只有 Claude Sonnet 4.5 和 Claude Haiku 4.5 具备[上下文感知](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-awareness)功能。这些模型会在整个对话过程中跟踪其剩余的上下文窗口（即其"令牌预算"），并根据剩余空间来管理任务。
 
-Claude Sonnet 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。有关其退役日期和推荐的替代模型，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#2026-09-30-claude-sonnet-4-5-model)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+Claude Sonnet 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上退役。有关其退役日期和推荐的替代模型，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#2026-09-30-claude-sonnet-4-5-model)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 **管理上下文限制：**
 
@@ -945,7 +1029,7 @@ Claude 的最新模型原生支持编排子智能体。这些模型能够识别�
 
 1. **确保子智能体工具定义良好：**&#x63D0;供子智能体工具并在工具定义中加以描述。
 2. **让 Claude 自然地进行编排：** Claude 会在没有明确指令的情况下恰当地进行委派。
-3. **注意过度使用：** Claude Opus 4.6 有很强的使用子智能体的倾向，可能会在更简单、直接的方法就足够的情况下创建子智能体。例如，在直接调用 grep 更快且足够的情况下，模型可能会创建子智能体来探索代码。Claude Opus 5 也比之前的模型更倾向于委派给子智能体；有关指导和抑制性示例提示，请参阅[控制子智能体的创建](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning)。
+3. **注意过度使用：** Claude Opus 4.6 有很强的使用子智能体的倾向，可能会在更简单、直接的方法就足够的情况下创建子智能体。例如，在直接调用 grep 更快且足够的情况下，模型可能会创建子智能体来探索代码。Claude Opus 5 也比之前的模型更倾向于委派给子智能体；有关指导和抑制性示例提示，请参阅[控制子智能体生成](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning)。
 
 如果您发现子智能体使用过度，请添加关于何时需要、何时不需要子智能体的明确指导：
 
@@ -1153,13 +1237,13 @@ Claude shares what the label states for the child's age or weight: the dose, plu
 
 3. **明确请求特定功能：** 当您需要动画和交互元素时，请明确提出要求。
 
-4. **更新思考配置：** Claude 4.6 及更高版本的模型使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`），而不是使用 `budget_tokens` 的手动思考。在 Claude 4.7 及更高版本的模型上，设置 `budget_tokens` 会返回 400 错误。请使用 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)来控制思考深度。
+4. **更新思考配置：** 在 Claude 4.6 及更高版本的模型上，请使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`）和 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)来代替使用 `budget_tokens` 的手动思考。在 Claude Opus 4.6 和 Claude Sonnet 4.6 上，`budget_tokens` 已被弃用但仍被接受。Claude 4.7 及更高版本的模型会对其返回 400 错误。
 
-5. **迁移离开预填充响应：** 从 Claude 4.6 模型和 Claude Mythos Preview 开始，不再支持在最后一个助手轮次中使用预填充响应。有关替代方案的详细指导，请参阅[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)。
+5. **从预填充响应迁移：** 从 Claude 4.6 模型和 Claude Mythos Preview 开始，不再支持在最后一个助手轮次中使用预填充响应。有关替代方案的详细指导，请参阅[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)。
 
 6. **调整防偷懒提示：** 如果您的提示之前鼓励模型更加彻底或更积极地使用工具，请减少此类指导。Claude 4.6 模型更加主动，可能会对之前模型所需的指令过度响应。
 
-7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，在请求之间编辑较早的消息、重建 `system` 或 `tools`，或就地总结较早的轮次，都会[使历史记录中已有的每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。请将这些更改移至对话中途的系统消息和服务器端上下文管理。请参阅[保持对话历史记录仅追加](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#keep-the-conversation-history-append-only)。
+7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，在请求之间编辑较早的消息、重建 `system` 或 `tools`，或就地总结较早的轮次，都会[使历史记录中已有的每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。请将这些更改移至对话中途的系统消息和服务器端上下文管理。请参阅[保持对话历史仅追加](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#keep-the-conversation-history-append-only)。
 
 有关详细的迁移步骤，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
@@ -1174,7 +1258,7 @@ Claude shares what the label states for the child's age or weight: the dose, plu
     Claude Fable 5.2 的行为差异和提示模式，涵盖 effort、完成长任务、审批、代码所有权、进度更新、子智能体、逐渐累积的谨慎、为早期模型设计的提示和 harness、最终报告和安全防护拒绝。
   </Card>
 
-  <Card title="为 Claude Fable 5.1 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1">
+  <Card title="Claude Fable 5.1 提示指南" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1">
     Claude Fable 5.1 的行为差异和提示模式，涵盖 effort、任务完成、进度更新、思考块、工具调用批处理和写作风格。
   </Card>
 
@@ -1194,7 +1278,7 @@ Claude shares what the label states for the child's age or weight: the dose, plu
     Claude Opus 5.5 的行为差异和提示模式，涵盖 effort 校准、始终开启的思考、进度更新、安全防护拒绝和视觉输入。
   </Card>
 
-  <Card title="为 Claude Opus 5 编写提示" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5">
+  <Card title="Claude Opus 5 提示指南" icon="terminal" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5">
     Claude Opus 5 的行为差异和提示模式，涵盖响应详细程度、智能体叙述、任务范围界定、子智能体委派和自我纠正。
   </Card>
 

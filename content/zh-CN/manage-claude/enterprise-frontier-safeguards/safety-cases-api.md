@@ -15,19 +15,19 @@ Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可
 要获取 Safety Cases API 的访问权限：
 
 1. **开启 Compliance API。** 您的组织必须已开启它。如果未开启，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 将其开启。
-2. **创建 Admin API 密钥。** 以组织管理员身份在 Claude Console 中创建一个 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)。无需选择任何权限范围。只有在该 API 对您的组织可用期间创建的 Admin API 密钥才能访问 Safety Cases API。您之前创建的 Admin API 密钥永远不会获得此访问权限。如果您关闭 Compliance API，Safety Cases API 会以 400 错误拒绝您的密钥的请求。
+2. **创建 Console Admin API 密钥。** 以组织管理员身份在 Claude Console 中[创建该密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)。无需选择任何权限范围。只有在该 API 对您的组织可用期间创建的密钥才能访问 Safety Cases API。您之前创建的 Console Admin API 密钥永远不会获得此访问权限。如果您关闭 Compliance API，Safety Cases API 会以 400 错误拒绝您的密钥的请求。
 
 要测试该密钥，请使用它[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)：
 
 | 响应 | 含义及操作 |
 | ----- | ----- |
 | 200（即使列表为空） | 您的密钥可以列出 Safety Case。您只会收到未启用 Anthropic Human Review 的工作区的 Safety Case。 |
-| 401、403 或 404 | 您的密钥无法列出 Safety Case。请检查您是否发送了完整的密钥，然后创建另一个 Admin API 密钥并重试。 |
+| 401、403 或 404 | 您的密钥无法列出 Safety Case。请检查您是否发送了完整的密钥，然后创建另一个 Console Admin API 密钥并重试。 |
 | 新密钥返回 403 或 404 | 该 API 对您的组织不可用。 |
 
-请删除您不需要的所有 Admin API 密钥。
+请删除您不需要的所有 Console Admin API 密钥。
 
-该密钥只能访问其所属组织的 Safety Case 和消息，即使在父组织下也是如此。它是一个完整的 Admin API 密钥。在该 API 对您的组织可用期间，您创建的每个 Admin API 密钥都会获得此访问权限。因此，请限制可以创建和持有此类密钥的人员。测试组织的密钥不会获得此访问权限。
+该密钥只能访问其所属组织的 Safety Case 和消息，即使在父组织下也是如此。它是一个完整的 Console Admin API 密钥。在该 API 对您的组织可用期间，您创建的每个 Console Admin API 密钥都会获得此访问权限。因此，请限制可以创建和持有此类密钥的人员。测试组织的密钥不会获得此访问权限。
 
 该密钥会获得以下全部三个权限范围：
 
@@ -39,7 +39,7 @@ Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可
 
 其他密钥也可以读取这些数据：
 
-* **Safety Case 和 Safety Notice：** 在该 API 可用的情况下，具有 [`read:org_audit`](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key) 的密钥只能读取其自身组织的 Safety Case 和 Safety Notice。仅当该组织有父组织时，它们才能这样做。
+* **Safety Case 和 Safety Notice：** 在该 API 可用的情况下，具有 [`read:org_audit`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#across-several-apis) 的密钥只能读取其自身组织的 Safety Case 和 Safety Notice。仅当该组织有父组织时，它们才能这样做。
 * **被标记的消息：** 在某些组织中，具有 `read:org_audit` 的密钥还可以读取被标记的消息，具有 `read:compliance_user_data` 的密钥也可以。其中一些密钥可以访问其父组织下每个组织的被标记消息。
 
 请在每个请求中发送 [`anthropic-version`](https://platform.claude.com/docs/zh-CN/api/versioning) 标头。未包含该标头的请求可能会返回 400 错误。出现 429 或 503 错误后，请稍后重试该请求。
@@ -50,16 +50,162 @@ Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可
 
 首次运行时，请省略 `updated_at[gte]`。然后，存储您已读取的最大 `updated_at`，并在下次运行时将其作为 `updated_at[gte]` 发送：
 
-```bash cURL
-curl --fail-with-body -sS -G \
-  "https://api.anthropic.com/v1/compliance/review/cases" \
-  --data-urlencode "updated_at[gte]=2026-11-23T18:15:34Z" \
-  -d "order_by=updated_at" \
-  -d "order=asc" \
-  -d "limit=100" \
-  -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
-  -H "anthropic-version: 2026-10-21"
-```
+<CodeGroup>
+  ```bash cURL
+  curl --fail-with-body -sS -G \
+    "https://api.anthropic.com/v1/compliance/review/cases" \
+    --data-urlencode "updated_at[gte]=2026-11-23T18:15:34Z" \
+    -d "order_by=updated_at" \
+    -d "order=asc" \
+    -d "limit=100" \
+    -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
+    -H "anthropic-version: 2026-10-21"
+  ```
+
+  ```bash CLI
+  # 会根据需要获取更多页面，因此 `--limit` 设置的是每页大小，而非总数。
+  ANTHROPIC_API_KEY="$ANTHROPIC_ADMIN_KEY" ant beta:compliance:review:cases list \
+    --updated-at-gte 2026-11-23T18:15:34Z \
+    --order-by updated_at \
+    --order asc \
+    --limit 100
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])
+
+  cases = client.beta.compliance.review.cases.list(
+      updated_at_gte="2026-11-23T18:15:34Z",
+      order_by="updated_at",
+      order="asc",
+      limit=100,
+  )
+
+  # 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  for case in cases:
+      print(case.id, case.status.type, case.updated_at)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_ADMIN_KEY });
+
+  const cases = await client.beta.compliance.review.cases.list({
+    "updated_at[gte]": "2026-11-23T18:15:34Z",
+    order_by: "updated_at",
+    order: "asc",
+    limit: 100
+  });
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  for await (const reviewCase of cases) {
+    console.log(reviewCase.id, reviewCase.status.type, reviewCase.updated_at);
+  }
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta.Compliance.Review;
+  using Anthropic.Models.Beta.Compliance.Review.Cases;
+
+  AnthropicClient client = new() { ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_ADMIN_KEY") };
+
+  var page = await client.Beta.Compliance.Review.Cases.List(
+      new()
+      {
+          UpdatedAtGte = DateTimeOffset.Parse("2026-11-23T18:15:34Z"),
+          OrderBy = BetaComplianceReviewCaseOrderBy.UpdatedAt,
+          Order = BetaComplianceReviewOrder.Asc,
+          Limit = 100,
+      }
+  );
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  await foreach (var reviewCase in page.Paginate())
+  {
+      Console.WriteLine($"{reviewCase.ID} {reviewCase.Status.Type.Raw()} {reviewCase.UpdatedAt}");
+  }
+  ```
+
+  ```go Go
+  client := anthropic.NewClient(option.WithAPIKey(os.Getenv("ANTHROPIC_ADMIN_KEY")))
+
+  cases := client.Beta.Compliance.Review.Cases.ListAutoPaging(
+  	context.Background(),
+  	anthropic.BetaComplianceReviewCaseListParams{
+  		UpdatedAtGte: anthropic.Time(time.Date(2026, time.November, 23, 18, 15, 34, 0, time.UTC)),
+  		OrderBy:      anthropic.BetaComplianceReviewCaseOrderByUpdatedAt,
+  		Order:        anthropic.BetaComplianceReviewOrderAsc,
+  		Limit:        anthropic.Int(100),
+  	},
+  )
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  for cases.Next() {
+  	reviewCase := cases.Current()
+  	fmt.Println(reviewCase.ID, reviewCase.Status.Type, reviewCase.UpdatedAt)
+  }
+  if err := cases.Err(); err != nil {
+  	log.Fatal(err)
+  }
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.compliance.review.BetaComplianceReviewOrder;
+  import com.anthropic.models.beta.compliance.review.cases.BetaComplianceReviewCaseOrderBy;
+  import com.anthropic.models.beta.compliance.review.cases.CaseListParams;
+  import java.time.OffsetDateTime;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.builder()
+          .apiKey(System.getenv("ANTHROPIC_ADMIN_KEY"))
+          .build();
+
+      var params = CaseListParams.builder()
+          .updatedAtGte(OffsetDateTime.parse("2026-11-23T18:15:34Z"))
+          .orderBy(BetaComplianceReviewCaseOrderBy.UPDATED_AT)
+          .order(BetaComplianceReviewOrder.ASC)
+          .limit(100)
+          .build();
+      var cases = client.beta().compliance().review().cases().list(params);
+
+      // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+      for (var reviewCase : cases.autoPager()) {
+          IO.println(reviewCase.id() + " " + reviewCase.status().type() + " " + reviewCase.updatedAt());
+      }
+  }
+  ```
+
+  ```php PHP
+  $client = new Client(apiKey: getenv('ANTHROPIC_ADMIN_KEY') ?: null);
+
+  $cases = $client->beta->compliance->review->cases->list(
+      updatedAtGte: new \DateTimeImmutable('2026-11-23T18:15:34Z'),
+      orderBy: 'updated_at',
+      order: 'asc',
+      limit: 100,
+  );
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  foreach ($cases->pagingEachItem() as $case) {
+      echo $case->id, ' ', $case->status->type, ' ', $case->updatedAt->format(\DateTimeInterface::ATOM), PHP_EOL;
+  }
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new(api_key: ENV.fetch("ANTHROPIC_ADMIN_KEY"))
+
+  cases = client.beta.compliance.review.cases.list(
+    updated_at_gte: Time.utc(2026, 11, 23, 18, 15, 34),
+    order_by: :updated_at,
+    order: :asc,
+    limit: 100
+  )
+
+  # 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  cases.auto_paging_each do |review_case|
+    puts "#{review_case.id} #{review_case.status.type} #{review_case.updated_at}"
+  end
+  ```
+</CodeGroup>
 
 ```json Response
 {
@@ -103,7 +249,7 @@ curl --fail-with-body -sS -G \
 | `window_ended` | Anthropic 在 `created_at` 之后的 7 个日历日内未收到有效响应。 |
 | `ended_by_anthropic` | Anthropic 在此之前结束了该 Safety Case。 |
 
-Anthropic 可能会新增字段、`policy_categories` 值、`enforcement_action` 类型和关闭原因，因此请接受您不认识的值。
+Anthropic 可能会新增字段、`policy_categories` 值、`enforcement_action` 类型和关闭原因，因此请接受您不认识的字段和值。
 
 ### 轮询 Safety Notice
 
@@ -147,7 +293,7 @@ Safety Notice 列表如下所示：
 
 ### 字段与文件的区别
 
-Anthropic 还可以将 Safety Case 写入您自己云账户中的存储桶，即 [Safety Case 文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files)。这些文件是读取和响应 Safety Case 的另一种方式。文件使用 API 的字段名称，但存在以下区别：
+Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files)的形式写入您自己云账户中的存储桶。这些文件是读取和响应 Safety Case 的另一种方式。文件使用 API 的字段名称，但存在以下区别：
 
 | 在 API 中 | 在 [Safety Case 文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#safety-case-file)中 |
 | ----- | ----- |
@@ -162,68 +308,143 @@ Anthropic 还可以将 Safety Case 写入您自己云账户中的存储桶，即
 
 获取 `transcripts` 中的每个 `item_id`。您能否读取使用用户配置文件发送的消息取决于密钥：
 
-* **来自 Claude Console 的 Admin API 密钥**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 Case 存储桶。
-* **其他密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。使用此类密钥时，请在 `anthropic-user-profile-id` 标头中发送该用户配置文件的 ID。对于任何其他消息，请省略该标头。错误或缺失的 ID 会返回 404 错误，对于您未使用用户配置文件发送的消息，发送 ID 同样会返回 404 错误。
+* **Console Admin API 密钥**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 Case 存储桶。
+* **其他密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。使用此类密钥时，请在 `anthropic-user-profile-id` 标头中发送该用户配置文件的 ID。对于任何其他消息，请省略该标头。缺失的 ID 或其他用户配置文件的 ID 会返回 404 错误，对于您未使用用户配置文件发送的消息，发送 ID 同样会返回 404 错误。
 
-```bash cURL
-curl --fail-with-body -sS \
-  "https://api.anthropic.com/v1/compliance/safeguards/items/msg_01XFDUDYJgAACzvnptvVoYEL" \
-  -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
-  -H "anthropic-version: 2026-10-21"
-```
+<CodeGroup>
+  ```bash cURL
+  curl --fail-with-body -sS \
+    "https://api.anthropic.com/v1/compliance/review/items/msg_01XFDUDYJgAACzvnptvVoYEL" \
+    -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
+    -H "anthropic-version: 2026-10-21"
+  ```
+
+  ```bash CLI
+  ANTHROPIC_API_KEY="$ANTHROPIC_ADMIN_KEY" ant beta:compliance:review:items retrieve \
+    --item-id msg_01XFDUDYJgAACzvnptvVoYEL
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])
+
+  item = client.beta.compliance.review.items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL")
+
+  print(item.to_json())
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_ADMIN_KEY });
+
+  const item = await client.beta.compliance.review.items.retrieve(
+    "msg_01XFDUDYJgAACzvnptvVoYEL"
+  );
+
+  console.log(JSON.stringify(item, null, 2));
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new() { ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_ADMIN_KEY") };
+
+  var item = await client.Beta.Compliance.Review.Items.Retrieve("msg_01XFDUDYJgAACzvnptvVoYEL");
+
+  Console.WriteLine(item);
+  ```
+
+  ```go Go
+  client := anthropic.NewClient(option.WithAPIKey(os.Getenv("ANTHROPIC_ADMIN_KEY")))
+
+  item, err := client.Beta.Compliance.Review.Items.Get(
+  	context.Background(),
+  	"msg_01XFDUDYJgAACzvnptvVoYEL",
+  	anthropic.BetaComplianceReviewItemGetParams{},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Println(item.RawJSON())
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.builder()
+      .apiKey(System.getenv("ANTHROPIC_ADMIN_KEY"))
+      .build();
+
+  var item = client.beta().compliance().review().items().retrieve("msg_01XFDUDYJgAACzvnptvVoYEL");
+
+  IO.println(item);
+  ```
+
+  ```php PHP
+  $client = new Client(apiKey: getenv('ANTHROPIC_ADMIN_KEY') ?: null);
+
+  $item = $client->beta->compliance->review->items->retrieve('msg_01XFDUDYJgAACzvnptvVoYEL');
+
+  echo json_encode($item, JSON_PRETTY_PRINT), PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new(api_key: ENV.fetch("ANTHROPIC_ADMIN_KEY"))
+
+  item = client.beta.compliance.review.items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL")
+
+  puts item.to_json
+  ```
+</CodeGroup>
 
 响应包含该消息以及 Anthropic 记录的发送者：
 
 ```json Response
 {
-  "type": "compliance_safeguards_review_item",
+  "type": "compliance_review_item",
   "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
-  "organization_uuid": "abcdef01-2345-6789-abcd-ef0123456789",
-  "sampled_at": "2026-11-23T17:58:12.482913Z",
+  "organization_id": "abcdef01-2345-6789-abcd-ef0123456789",
+  "created_at": "2026-11-23T17:58:12.482913Z",
   "content_expires_at": "2026-12-21T17:58:12.482913Z",
-  "product_surface": "api",
-  "model": "claude-opus-5-5",
   "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
-  "api_key_id": null,
-  "user": { "id": "user_01JkWm4Rt7YpXc2NvBq9sZdH", "email_address": "user@example.com" },
+  "actor": {
+    "type": "user_actor",
+    "user_id": "user_01JkWm4Rt7YpXc2NvBq9sZdH",
+    "email_address": "user@example.com"
+  },
   "user_profile_id": null,
-  "refs": {
-    "batch_id": null,
-    "local_session_id": null,
-    "claude_chat_id": null,
-    "claude_chat_message_id": null,
-    "remote_session_id": null,
-    "remote_session_event_id": null,
-    "agent_session_id": null
-  },
-  "content": {
-    "request": {
-      "model": "claude-opus-5-5",
-      "max_tokens": 1024,
-      "messages": [{ "role": "user", "content": "Hello, Claude" }]
+  "read_reason": { "type": "safeguards_review" },
+  "details": {
+    "type": "message",
+    "model": "claude-opus-5-5",
+    "content": {
+      "type": "create_message",
+      "request": {
+        "model": "claude-opus-5-5",
+        "max_tokens": 1024,
+        "messages": [{ "role": "user", "content": "Hello, Claude" }]
+      },
+      "response": {
+        "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
+        "type": "message",
+        "role": "assistant",
+        "content": [{ "type": "text", "text": "Hello! How can I help you today?" }]
+      }
     },
-    "response": {
-      "id": "msg_01XFDUDYJgAACzvnptvVoYEL",
-      "type": "message",
-      "role": "assistant",
-      "content": [{ "type": "text", "text": "Hello! How can I help you today?" }]
-    }
-  },
-  "content_unavailable_reason": null
+    "content_unavailable_reason": null
+  }
 }
 ```
 
-`content` 包含存储的请求和响应。它不是完全一致的副本：Anthropic 会将部分 URL 截断为其主机名、遮盖 MCP 服务器令牌、移除思考块，并可能将图像或文档替换为调整大小后的图像或占位符。
+`details.content` 包含存储的请求和响应。它不是完全一致的副本：Anthropic 会将部分 URL 截断为其主机名、遮盖 MCP 服务器令牌、移除思考块，并可能将图像或文档替换为调整大小后的图像或占位符。如果未存储任何响应，`details.content.response` 为 `null`。
 
-Anthropic 为每条消息记录一个发送者：
+Anthropic 在 `actor` 中为每条消息记录一个发送者：
 
-| 发送者 | `user` | `api_key_id` |
-| ----- | ----- | ----- |
-| [个人密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)或用户登录 | 该账户的 ID 和电子邮件地址 | `null` |
-| 工作区密钥 | `null` | 该密钥的 ID |
-| 服务账户，或未记录任何发送者 | `null` | `null` |
+| 发送者 | `actor` |
+| ----- | ----- |
+| [个人密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)或用户登录 | `user_actor`，包含该账户的 `user_id` 和 `email_address` |
+| 工作区密钥 | `api_actor`，包含该密钥的 `api_key_id` |
+| 服务账户 | `service_account_actor`，包含其 `service_account_id` |
+| 未记录任何发送者 | `null` |
 
-`user` 标识该账户，而不是编写提示的人员。要找到该人员，请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。在没有父组织的组织中，`email_address` 始终为 `null`，在其他组织中可能为 `null`。
+`user_actor` 标识该账户，而不是编写提示的人员。要找到该人员，请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。在没有父组织的组织中，`email_address` 始终为 `null`，在其他组织中可能为 `null`。
+
+Anthropic 可能会新增其他 `actor`、`read_reason` 和 `content_unavailable_reason` 类型，因此请接受您不认识的类型。
 
 Safety Case 可能会列出您无法读取的消息。下表显示了请求可能返回的结果：
 
@@ -231,10 +452,11 @@ Safety Case 可能会列出您无法读取的消息。下表显示了请求可�
 | ----- | ----- | ----- |
 | 404 错误 | 例如，消息已过期或不再被标记。 | 404 错误可能是暂时的，因此在将消息视为无法读取之前，请稍后重试。 |
 | 每条消息都返回 404 错误 | 如果 Anthropic 尚未为您的组织开启消息读取功能，或者您的组织不再拥有 Anthropic 对关闭 Anthropic Human Review 的批准，就会出现这种情况。 | 请参阅[寻求帮助](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)。404 错误可能是暂时的，因此在将消息视为无法读取之前，请稍后重试。 |
-| 503 错误 | 该错误可能是暂时的。 | 在将消息视为无法读取之前，请稍后重试。 |
-| 返回消息，但 `content` 设置为 `null` | Anthropic 没有文本副本。`content_unavailable_reason` 为 `not_captured` 或 `use_ref`，并且 Anthropic 可能会新增其他值。 | 使用 `use_ref` 时，`refs` 可能包含一个指明该对话的 ID。请使用有权访问该 ID 的密钥，通过该 ID 对应的 Compliance API 端点读取该对话。 |
+| 503 错误 | 该错误可能是暂时的。 | 在将消息视为无法读取之前，请稍后重试。如果该错误持续存在且该工作区使用客户管理密钥，请检查该密钥。 |
+| 400 错误，其 `error.details.error_code` 设置为 `cmek_key_disabled`、`storage_bucket_unreadable` 或 `customer_storage_refusal_unattributed` | 您的客户管理密钥拒绝了读取，或您的存储桶拒绝了读取，或者 Anthropic 无法判断是哪一个。 | 请参阅 [`cmek_key_disabled`](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-troubleshooting#cmek-key-disabled) 或[如果您的存储桶停止工作](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#if-your-bucket-stops-working)，然后重试。如果您这边没有任何变化，请参阅[寻求帮助](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)。 |
+| 返回消息，但 `details.content` 设置为 `null` | Anthropic 无法返回文本。如果未存储任何副本，`details.content_unavailable_reason.type` 为 `not_captured`；如果 Anthropic 无法返回存储的副本，则为 `stored_copy_unavailable`。`details.model` 也可能为 `null`。 | 请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。 |
 
-请在 Safety Case 送达后立即读取并保存每条消息，且不晚于 `content_expires_at`。该时间最多为 `sampled_at` 之后的 28 天，并且处于开启状态的 Safety Case 不会延长该时间。消息可能在该时间之前就无法读取。
+请在 Safety Case 送达后立即读取并保存每条消息，且不晚于 `content_expires_at`。该时间最多为 `created_at` 之后的 28 天，并且处于开启状态的 Safety Case 不会延长该时间。消息可能在该时间之前就无法读取。
 
 ## 响应 Safety Case
 
@@ -246,17 +468,131 @@ Safety Case 可能会列出您无法读取的消息。下表显示了请求可�
 
 请在 Safety Case 的 `created_at` 之后的 7 个日历日内发送一个请求：
 
-```bash cURL
-curl --fail-with-body -sS \
-  "https://api.anthropic.com/v1/compliance/review/cases/rvc_01Hq3Zt8KpWv5NcR2yLbXs7D/respond" \
-  -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
-  -H "anthropic-version: 2026-10-21" \
-  -H "content-type: application/json" \
-  -d '{
-    "determination": "violation",
-    "policy_categories": ["cyber"]
-  }'
-```
+<CodeGroup>
+  ```bash cURL
+  curl --fail-with-body -sS \
+    "https://api.anthropic.com/v1/compliance/review/cases/rvc_01Hq3Zt8KpWv5NcR2yLbXs7D/respond" \
+    -H "x-api-key: $ANTHROPIC_ADMIN_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "content-type: application/json" \
+    -d '{
+      "determination": "violation",
+      "policy_categories": ["cyber"]
+    }'
+  ```
+
+  ```bash CLI
+  ANTHROPIC_API_KEY="$ANTHROPIC_ADMIN_KEY" ant beta:compliance:review:cases respond \
+    --case-id rvc_01Hq3Zt8KpWv5NcR2yLbXs7D \
+    --determination violation \
+    --policy-category cyber
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_ADMIN_KEY"])
+
+  case = client.beta.compliance.review.cases.respond(
+      "rvc_01Hq3Zt8KpWv5NcR2yLbXs7D",
+      determination="violation",
+      policy_categories=["cyber"],
+  )
+
+  print(case.status.type)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_ADMIN_KEY });
+
+  const reviewCase = await client.beta.compliance.review.cases.respond(
+    "rvc_01Hq3Zt8KpWv5NcR2yLbXs7D",
+    { determination: "violation", policy_categories: ["cyber"] }
+  );
+
+  console.log(reviewCase.status.type);
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta.Compliance.Review.Cases;
+
+  AnthropicClient client = new() { ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_ADMIN_KEY") };
+
+  var reviewCase = await client.Beta.Compliance.Review.Cases.Respond(
+      "rvc_01Hq3Zt8KpWv5NcR2yLbXs7D",
+      new()
+      {
+          Determination = BetaComplianceReviewDetermination.Violation,
+          PolicyCategories = [BetaComplianceReviewViolatedPolicyCategory.Cyber],
+      }
+  );
+
+  Console.WriteLine(reviewCase.Status.Type.Raw());
+  ```
+
+  ```go Go
+  client := anthropic.NewClient(option.WithAPIKey(os.Getenv("ANTHROPIC_ADMIN_KEY")))
+
+  reviewCase, err := client.Beta.Compliance.Review.Cases.Respond(
+  	context.Background(),
+  	"rvc_01Hq3Zt8KpWv5NcR2yLbXs7D",
+  	anthropic.BetaComplianceReviewCaseRespondParams{
+  		Determination: anthropic.BetaComplianceReviewDeterminationViolation,
+  		PolicyCategories: []anthropic.BetaComplianceReviewViolatedPolicyCategory{
+  			anthropic.BetaComplianceReviewViolatedPolicyCategoryCyber,
+  		},
+  	},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Println(reviewCase.Status.Type)
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.compliance.review.cases.BetaComplianceReviewDetermination;
+  import com.anthropic.models.beta.compliance.review.cases.BetaComplianceReviewViolatedPolicyCategory;
+  import com.anthropic.models.beta.compliance.review.cases.CaseRespondParams;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.builder()
+          .apiKey(System.getenv("ANTHROPIC_ADMIN_KEY"))
+          .build();
+
+      var params = CaseRespondParams.builder()
+          .caseId("rvc_01Hq3Zt8KpWv5NcR2yLbXs7D")
+          .determination(BetaComplianceReviewDetermination.VIOLATION)
+          .addPolicyCategory(BetaComplianceReviewViolatedPolicyCategory.CYBER)
+          .build();
+      var reviewCase = client.beta().compliance().review().cases().respond(params);
+
+      IO.println(reviewCase.status().type());
+  }
+  ```
+
+  ```php PHP
+  $client = new Client(apiKey: getenv('ANTHROPIC_ADMIN_KEY') ?: null);
+
+  $case = $client->beta->compliance->review->cases->respond(
+      'rvc_01Hq3Zt8KpWv5NcR2yLbXs7D',
+      determination: 'violation',
+      policyCategories: ['cyber'],
+  );
+
+  echo $case->status->type, PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new(api_key: ENV.fetch("ANTHROPIC_ADMIN_KEY"))
+
+  review_case = client.beta.compliance.review.cases.respond(
+    "rvc_01Hq3Zt8KpWv5NcR2yLbXs7D",
+    determination: :violation,
+    policy_categories: [:cyber]
+  )
+
+  puts review_case.status.type
+  ```
+</CodeGroup>
 
 `determination` 为必填项，使用 `violation` 时 `policy_categories` 也为必填项，`verdicts` 为可选项：
 

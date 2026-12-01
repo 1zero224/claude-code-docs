@@ -126,9 +126,9 @@ Claude 将每个拒绝视为命名 worktree 并说明如何继续的工具错误
 
 ## 使用 worktrees 隔离子代理
 
-子代理可以在自己的 worktrees 中运行，以便并行编辑不会冲突。要求 Claude "为您的代理使用 worktrees"，或通过向 frontmatter 添加 `isolation: worktree` 在[自定义子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)上永久设置它。
+子代理可以在自己的 worktrees 中运行，以便并行编辑不会冲突。要求 Claude"为您的 Agent 使用 worktrees"，或在[自定义子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)的 frontmatter 中添加 `isolation: worktree`。
 
-`.claude/agents/` 中的这个子代理总是在自己的 worktree 中运行：
+`.claude/agents/` 中的这个子代理设置了该字段：
 
 ```markdown theme={null}
 ---

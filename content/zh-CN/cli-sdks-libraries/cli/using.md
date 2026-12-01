@@ -36,9 +36,10 @@ ant beta:sessions:events list --session-id session_01...
 | `--transform` | 使用 GJSON 路径过滤或重塑响应。请参阅[使用 GJSON 转换输出](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#transform-output-with-gjson)。 |
 | `-r`, `--raw-output` | 打印字符串结果时不带外围引号，类似 `jq -r` |
 | `--base-url` | 覆盖 API 基础 URL |
-| `--workspace-id` | 可选。作为 `anthropic-workspace-id` 标头发送的工作区 ID（`wrkspc_...`），适用于未限定到某个工作区的 API 密钥（等同于设置 `ANTHROPIC_WORKSPACE_ID`）。请参阅[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)。[Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 命令有其自己的 `--workspace-id`，用于指定它们所管理的工作区。 |
+| `--workspace-id` | 作为 `anthropic-workspace-id` 标头发送的工作区 ID（`wrkspc_...`），适用于[限定到组织的 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)。等同于设置 `ANTHROPIC_WORKSPACE_ID`。[Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 命令有其自己的 `--workspace-id`，用于指定它们所管理的工作区。 |
 | `--debug` | 将完整的 HTTP 请求和响应打印到 stderr |
 | `--format-error`, `--transform-error` | 与 `--format` 和 `--transform` 相同，但应用于[错误响应](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/scripting#inspect-errors) |
+| `--google-cloud-*` | 用于 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 的设置。请使用它们代替 `--workspace-id` 和 `--base-url`。这些标志包括 `--google-cloud-project`、`--google-cloud-workspace-id`、`--google-cloud-location` 和 `--google-cloud-base-url`。有关默认值和环境变量，请参阅该页面的[项目、位置和工作区解析](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#project-location-and-workspace-resolution)部分。 |
 
 ## 输出格式
 
@@ -140,6 +141,12 @@ tools:
 YAML
 ```
 
+CLI 会展开 stdin 文档中的[文件引用](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#file-references)（例如 `@./notes.txt`）：它会读取文档中指定的文件，并在请求中发送其内容。
+
+<Warning>
+  stdin 文档可以指定您有权读取的任何文件。仅当您对文档来源的信任程度与对您自己的命令行相同时，才使用此类文档。
+</Warning>
+
 ### 文件引用
 
 接受文件路径的标志（例如上传命令中的 `--file`）可直接接受路径：
@@ -171,6 +178,23 @@ ant messages create \
 
 CLI 会检测文件类型，并自动将二进制文件编码为 base64。要强制使用特定编码，纯文本请使用 `@file://`，base64 请使用 `@data://`。如需字面意义上的开头 `@`，请用反斜杠转义（`\@username`）。
 
+## 自定义标头
+
+要向 CLI 的 API 请求添加您自己的 HTTP 标头，请设置 `ANTHROPIC_CUSTOM_HEADERS` 环境变量。例如，位于 CLI 和 API 之间的代理或网关可能需要某个标头。将每个标头写成 `Name: value` 的形式，每行一个标头。要使用此变量，请运行[最新版本的 `ant`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation)。
+
+```bash
+ANTHROPIC_CUSTOM_HEADERS="X-Team: docs
+X-Environment: staging" ant models list
+```
+
+要查看某个命令发送的标头，请使用 [`--debug` 标志](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#debugging)运行该命令。
+
+CLI 在 [`Authorization` 标头](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sdk-authorization-bearer)中发送您的 API 密钥。如果代理或网关要求在 `X-Api-Key` 中提供密钥，请将 `X-Api-Key: <key>` 这一行添加到 `ANTHROPIC_CUSTOM_HEADERS` 中。然后，取消设置 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN`，以免 CLI 同时发送 `Authorization`。
+
+如果您导出 `ANTHROPIC_CUSTOM_HEADERS`，同一终端中读取该变量的其他程序也会发送这些标头。这些程序包括 Claude Code 和使用 SDK 的程序。
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，CLI 会忽略 `ANTHROPIC_CUSTOM_HEADERS`，因此无法使用自定义标头。
+
 ## 调试
 
 在任意命令中添加 `--debug`，即可将确切的 HTTP 请求和响应（标头和正文）打印到 stderr。API 密钥会被隐去。
@@ -180,7 +204,7 @@ ant --debug beta:agents list
 ```
 
 ```text Output wrap
-GET /v1/agents?beta=true HTTP/1.1
+GET /v1/agents HTTP/1.1
 Host: api.anthropic.com
 Anthropic-Beta: managed-agents-2026-04-01
 Anthropic-Version: 2026-10-21

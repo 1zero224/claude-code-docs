@@ -27,7 +27,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -1306,8 +1305,8 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.14.0")
-        implementation("com.anthropic:anthropic-java-mcp:3.14.0")
+        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java-mcp:3.16.0")
         ```
       </Tab>
 
@@ -1316,12 +1315,12 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-mcp</artifactId>
-            <version>3.14.0</version>
+            <version>3.16.0</version>
         </dependency>
         ```
       </Tab>
@@ -2154,7 +2153,7 @@ MCP 连接器在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | 所有支持的平台 |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### 所需的 beta 请求头
 

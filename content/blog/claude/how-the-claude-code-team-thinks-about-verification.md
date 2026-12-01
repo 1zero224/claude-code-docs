@@ -83,7 +83,7 @@ When you give Claude a way to smoke test its changes end to end, you get much be
 
 ### Failing tests require human attention
 
-Nobody can read every change, so we use failures as one way to decide what needs a person. Claude runs the checks and tries to fix anything that fails. If a check is still failing after three rounds, Claude stops and brings in a human.
+Nobody can read every change, so we use failures as one way to decide what needs a person. Claude runs the checks and [tries to fix anything that fails](https://claude.dev/blog/the-work-after-you-open-a-pr/). If a check is still failing after three rounds, Claude stops and brings in a human.
 
 ### Code owners write their own checks
 

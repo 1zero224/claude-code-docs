@@ -196,12 +196,12 @@ Read the comments on https://claude.ai/code/artifact/5fbea6f3-... and make the c
 
 如果 Claude 在一小时内处理了某个 Artifact 上的 60 条已发送评论或线程激活，它也会停止自动回复该 Artifact。您会看到一次 `Comments are waiting on Artifact: <name>`，当该小时内的评论过期后，Claude 会重新开始。
 
-运行 `/tasks` 查看您的会话正在监视的 Artifact。`/tasks` 会将 Claude Code 自行启动的监视归入 **System tasks** 行下。在该行上按 `Enter` 即可列出它们。您要求 Claude 启动的监视显示在 **Monitors** 下。
+运行 `/tasks` 查看您的会话正在监视的 Artifact。`/tasks` 会将 Claude Code 自行启动的监视归入 **System tasks** 行下。在该行上按 `Enter` 即可列出它们。
 
 您可以通过以下任何方式停止 Claude 自动回复：
 
 * **在空闲且为空的输入框处按一次 Ctrl+C**：Claude 暂停回复您的会话正在监视的每个 Artifact。在您发送下一条消息后，回复会重新开始。
-* **在 `/tasks` 中停止任务**：Claude 停止回复该工件，直到您要求它在那里恢复回复。重新发布工件不会再次启动回复，当您稍后恢复会话时，停止仍然适用。
+* **在 `/tasks` 中停止任务**：Claude 停止回复该 Artifact。重新发布 Artifact 不会再次启动回复，当您稍后恢复会话时，停止仍然适用。您可以要求 Claude 恢复对该 Artifact 的回复，但 Claude 并非总能做到。
 * **在 3 秒内按两次 `Ctrl+X Ctrl+K`**：[停止每个运行的后台子代理](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)的和弦也会停止 Claude 为会话的其余部分回复每个工件。要求 Claude 恢复回复不会撤销此停止。
 
 如果您看到 `Stopped watching Artifact: <name>` 后跟 `(idle)`、`(connection lost)` 或 `(made room for a newer watch)`，请要求 Claude 重新发布该 Artifact 以重新启动监视。由 Claude Code 自行启动的监视可能会在数小时无活动后结束。
@@ -244,8 +244,6 @@ Artifact 可以在每次有人查看它时调用 [MCP 连接器](https://code.cl
 * **查看者拒绝了权限请求**：拒绝在该页面加载的其余部分持续。重新加载页面会再次显示权限请求。
 * **为组织关闭了连接器调用**：所有者控制管理设置中的[**启用 artifact 连接器**切换](#control-connector-calls-from-artifacts)。
 * **页面调用连接器不公开的工具名称**：受影响的部分对所有人（包括您）保持为空。当页面命名网关风格连接器后面的单个工具，而该连接器仅公开其自己的几个工具时，可能会发生这种情况。要求 Claude 修复页面调用的工具名称并再次发布它。
-
-  当 Claude 发布页面且该连接器的工具在您的会话中可用时，Claude Code 会检查页面声明的工具名称与它们的对比，警告 Claude 不匹配的名称，并在没有任何名称匹配时拒绝发布。在 v2.1.265 之前，它会在不检查它们的情况下发布页面。
 
 ## 提供文件下载
 
@@ -307,7 +305,9 @@ Turn this migration plan into a checklist artifact. Check items off as you compl
 
 ## 改进视觉设计
 
-Claude 在构建工件时应用内置设计技能，因此页面获得精心设计的调色板、排版和布局，无需额外提示。该技能还会在选择自己的设计之前查找项目中是否存在现有设计系统。设计令牌是设计系统重复使用的命名颜色、排版和间距值。为了保持工件与产品品牌的一致性，请将它们记录在 Claude 可以找到的地方，例如项目的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 或存储库中的主题文件：
+Claude 在构建 Artifact 时，会先查找您项目中是否存在现有设计系统，然后再选择自己的调色板、排版和布局。设计令牌是设计系统重复使用的命名颜色、排版和间距值。
+
+为了保持 Artifact 与产品品牌的一致性，请将设计令牌记录在 Claude 可以找到的地方，例如项目的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 或仓库中的主题文件：
 
 ```markdown theme={null}
 ## Design system

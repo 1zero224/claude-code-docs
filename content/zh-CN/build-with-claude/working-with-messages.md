@@ -1,7 +1,7 @@
 ---
 title: 使用 Messages API
 url: https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages
-description: 有效使用 Messages API 的实用模式和示例
+description: Messages API 的请求模式：基本请求、多轮对话、对话中途的系统消息、预填充及其替代方案，以及图像。
 featureMetadata:
   status: stable
   zdr:
@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
@@ -37,6 +36,8 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
+本页介绍[基本请求](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#basic-request-and-response)、[多轮对话](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#multiple-conversational-turns)、[对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#system-role-in-messages)、[预填充响应](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#putting-words-in-claudes-mouth)、[预填充的替代方案](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#alternatives-to-a-prefill)以及[请求中的图像](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#vision)。
+
 Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用于不同的使用场景：
 
 |  | Messages API | Claude Managed Agents |
@@ -44,7 +45,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 | **它是什么** | 直接的模型提示访问 | 预构建、可配置的智能体框架，运行在托管基础设施中 |
 | **最适合** | 自定义智能体循环和细粒度控制 | 长时间运行的任务和异步工作 |
 
-本指南介绍使用 Messages API 的常见模式，包括基本请求、多轮对话、预填充技术和视觉功能。有关完整的 API 规范，请参阅 [Messages API 参考](https://platform.claude.com/docs/zh-CN/api/messages/create)。如需了解托管的智能体框架，请参阅 [Claude Managed Agents 概述](https://platform.claude.com/docs/zh-CN/managed-agents/overview)。
+有关完整的 API 规范，请参阅 [Messages API 参考](https://platform.claude.com/docs/zh-CN/api/messages/create)。如需了解托管的智能体框架，请参阅 [Claude Managed Agents 概述](https://platform.claude.com/docs/zh-CN/managed-agents/overview)。
 
 ## 基本请求和响应
 
@@ -121,7 +122,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   if err != nil {
   	log.Fatal(err)
   }
-  fmt.Println(response)
+  fmt.Println(response.RawJSON())
   ```
 
   ```java Java
@@ -187,9 +188,9 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
 ## 多轮对话
 
-Messages API 是无状态的，这意味着您始终需要将完整的对话历史发送给 API。您可以使用这种模式随时间逐步构建对话。较早的对话轮次不一定实际来自 Claude。您可以使用合成的 `assistant` 消息。
+默认情况下，Messages API 是无状态的，因此您需要在每个请求中发送完整的对话历史。要继续对话，请将响应的 `content` 作为 `assistant` 消息添加到 `messages` 中。请保持其不变：它可能包含 `thinking` 和 `tool_use` 块，而在工具使用期间，这些块必须按原样传回。然后，添加下一条 `user` 消息。
 
-借助目前处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+较早的 `assistant` 消息不一定来自 Claude。您可以自己编写它们，如以下示例所示。在请求中，`content` 可以是字符串或块数组。响应中包含一个块数组。最后一条消息是一种特殊情况：请参阅[预填充 Claude 的响应](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#putting-words-in-claudes-mouth)。
 
 <CodeGroup>
   ```bash cURL
@@ -205,7 +206,6 @@ Messages API 是无状态的，这意味着您始终需要将完整的对话历�
         {"role": "user", "content": "Hello, Claude"},
         {"role": "assistant", "content": "Hello!"},
         {"role": "user", "content": "Can you describe LLMs to me?"}
-
       ]
     }'
   ```
@@ -281,7 +281,7 @@ Messages API 是无状态的，这意味着您始终需要将完整的对话历�
   if err != nil {
   	log.Fatal(err)
   }
-  fmt.Println(response)
+  fmt.Println(response.RawJSON())
   ```
 
   ```java Java
@@ -352,6 +352,8 @@ Messages API 是无状态的，这意味着您始终需要将完整的对话历�
 }
 ```
 
+借助目前处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+
 ### 消息中的 system 角色
 
 如需在对话中途添加新的系统指令，请在用户轮次之后紧接着包含一条 `"role": "system"` 的消息。该消息不能作为 `messages` 中的第一个条目。此功能适用于 Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Haiku 5.5。请参阅完整的[放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)。
@@ -371,7 +373,7 @@ API 是否接受预填充取决于模型，而不取决于 API 版本：
 * **Claude 4.5 及更早版本的模型：** 除非该模型在您使用的平台上已退役，否则 API 接受预填充。对已退役模型的所有请求都会失败。要查看模型的状态，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
 * **所有其他模型：** API 会返回 400 错误（请参阅 Claude API 错误页面的[不支持预填充](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)部分）。请改用[预填充的替代方案](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages#alternatives-to-a-prefill)之一。
 
-Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上弃用。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上退役。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
@@ -454,7 +456,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   ```go Go
   client := anthropic.NewClient()
 
-  response, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+  message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
   	Model:     anthropic.ModelClaudeOpus4_5_20251101,
   	MaxTokens: 1,
   	Messages: []anthropic.MessageParam{
@@ -465,7 +467,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   if err != nil {
   	log.Fatal(err)
   }
-  fmt.Println(response)
+  fmt.Println(message.RawJSON())
   ```
 
   ```java Java
@@ -478,8 +480,8 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
       .addAssistantMessage("The answer is (")
       .build();
 
-  Message response = client.messages().create(params);
-  System.out.println(response);
+  Message message = client.messages().create(params);
+  IO.println(message);
   ```
 
   ```php PHP
@@ -554,24 +556,254 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以一条 `user` 消息结束 `messages`，以代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会约束响应遵循该 schema。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会约束响应遵循该 schema。如果 schema 中包含 `enum`，它还会将某个值约束为固定选项，但不约束其大小写（请参阅该页面的[无效输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#invalid-outputs)部分）。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述该格式。
 * **无开场白：** 在系统提示中要求直接回答。
+* **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面中的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
 
 与预填充不同，系统提示指令并不能保证响应的开头方式，因此请在您的代码中检查响应的文本。
 
-有关用什么来代替其他常见的预填充，请参阅"提示最佳实践"页面的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
+以下示例针对预填充示例中的多项选择题，在系统提示中设置输出格式。它没有 `assistant` 消息，其系统提示要求只给出答案的字母。
 
-要将此多项选择示例迁移到不接受预填充的模型，请按照以下步骤操作：
+即使请求中没有 `thinking` 字段，此示例所用的模型也会开启思考。由于思考令牌计入 `max_tokens`，此示例将 `max_tokens` 设置为 `1024`，而不是 `1`。
 
-1. 更改模型并移除 `assistant` 消息。
-2. 在系统提示中要求只返回答案的字母。
-3. 将 `max_tokens` 设置得足够高，以容纳整个响应。在[默认开启思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，思考令牌也会计入 `max_tokens`。
-4. 从响应的 `text` 块中读取该字母。该块可能位于 `thinking` 块之后。不要将该字母与预填充拼接。
+<CodeGroup>
+  ```bash cURL
+  #!/bin/sh
+  curl https://api.anthropic.com/v1/messages \
+    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "content-type: application/json" \
+    -d '{
+      "model": "claude-opus-5-5",
+      "max_tokens": 1024,
+      "system": "Answer with only the letter of the correct option.",
+      "messages": [
+        {"role": "user", "content": "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}
+      ]
+    }'
+  ```
+
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-5-5 \
+    --max-tokens 1024 \
+    --system "Answer with only the letter of the correct option." \
+    --message '{role: user, content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}'
+  ```
+
+  ```python Python
+  message = anthropic.Anthropic().messages.create(
+      model="claude-opus-5-5",
+      max_tokens=1024,
+      system="Answer with only the letter of the correct option.",
+      messages=[
+          {
+              "role": "user",
+              "content": "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae",
+          }
+      ],
+  )
+  answer = next(
+      (block.text.strip() for block in message.content if block.type == "text"), None
+  )
+  if answer not in ("A", "B", "C"):
+      raise ValueError(f"Unexpected answer: {answer}")
+  print(answer)
+  ```
+
+  ```typescript TypeScript
+  const anthropic = new Anthropic();
+
+  const message = await anthropic.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    system: "Answer with only the letter of the correct option.",
+    messages: [
+      {
+        role: "user",
+        content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"
+      }
+    ]
+  });
+  const answer = message.content.find((block) => block.type === "text")?.text.trim();
+  if (answer === undefined || !["A", "B", "C"].includes(answer)) {
+    throw new Error(`Unexpected answer: ${answer}`);
+  }
+  console.log(answer);
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  var parameters = new MessageCreateParams
+  {
+      Model = Model.ClaudeOpus5_5,
+      MaxTokens = 1024,
+      System = "Answer with only the letter of the correct option.",
+      Messages = [
+          new UserMessageParam { Content = "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae" }
+      ]
+  };
+
+  var message = await client.Messages.Create(parameters);
+  string? answer = null;
+  foreach (var block in message.Content)
+  {
+      if (block.TryPickText(out var textBlock))
+      {
+          answer = textBlock.Text.Trim();
+          break;
+      }
+  }
+  if (answer is not ("A" or "B" or "C"))
+  {
+      throw new InvalidOperationException($"Unexpected answer: {answer}");
+  }
+  Console.WriteLine(answer);
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus5_5,
+  	MaxTokens: 1024,
+  	System: []anthropic.TextBlockParam{
+  		{Text: "Answer with only the letter of the correct option."},
+  	},
+  	Messages: []anthropic.MessageParam{
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae")),
+  	},
+  })
+  if err != nil {
+  	log.Fatal(err)
+  }
+  var answer string
+  for _, block := range message.Content {
+  	if textBlock, ok := block.AsAny().(anthropic.TextBlock); ok {
+  		answer = strings.TrimSpace(textBlock.Text)
+  		break
+  	}
+  }
+  if !slices.Contains([]string{"A", "B", "C"}, answer) {
+  	log.Fatalf("unexpected answer: %q", answer)
+  }
+  fmt.Println(answer)
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  MessageCreateParams params = MessageCreateParams.builder()
+      .model(Model.CLAUDE_OPUS_5_5)
+      .maxTokens(1024L)
+      .system("Answer with only the letter of the correct option.")
+      .addUserMessage("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae")
+      .build();
+
+  Message message = client.messages().create(params);
+  String answer = message.content().stream()
+      .flatMap(block -> block.text().stream())
+      .map(textBlock -> textBlock.text().strip())
+      .findFirst()
+      .orElse("");
+  if (!List.of("A", "B", "C").contains(answer)) {
+      throw new IllegalStateException("Unexpected answer: " + answer);
+  }
+  IO.println(answer);
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $message = $client->messages->create(
+      maxTokens: 1024,
+      messages: [
+          ['role' => 'user', 'content' => 'What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae'],
+      ],
+      model: Model::CLAUDE_OPUS_5_5,
+      system: 'Answer with only the letter of the correct option.',
+  );
+  $answer = null;
+  foreach ($message->content as $block) {
+      if ($block instanceof \Anthropic\Messages\TextBlock) {
+          $answer = trim($block->text);
+          break;
+      }
+  }
+  if (!in_array($answer, ['A', 'B', 'C'], true)) {
+      throw new \UnexpectedValueException("Unexpected answer: {$answer}");
+  }
+  echo $answer, PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  message = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    max_tokens: 1024,
+    system: "Answer with only the letter of the correct option.",
+    messages: [
+      {
+        role: "user",
+        content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"
+      }
+    ]
+  )
+  text_block = message.content.find { |block| block.is_a?(Anthropic::Models::TextBlock) }
+  answer = text_block&.text&.strip
+  raise "Unexpected answer: #{answer.inspect}" unless %w[A B C].include?(answer)
+  puts answer
+  ```
+</CodeGroup>
+
+API 返回以下响应。使用 SDK 时，该示例只打印答案 `C`。
+
+```json Output
+{
+  "id": "msg_01HCDu5LRGeP2o7s2xGmxyx8",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "",
+      "signature": "EosnCkYICxIMMb3LzNrMu..."
+    },
+    {
+      "type": "text",
+      "text": "C"
+    }
+  ],
+  "model": "claude-opus-5-5",
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 60,
+    "output_tokens": 32
+  }
+}
+```
+
+在此响应中，`thinking` 块位于 `text` 块之前，这种情况可能[在开启思考时](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)发生。除非请求要求提供摘要，否则该块的 `thinking` 字段为空（请参阅"思考"页面中的[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)部分）。
+
+思考令牌按输出令牌计费，因此对于单个字母的答案，`output_tokens` 为 `32`。要使用更少的令牌，请设置较低的 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。
+
+要读取答案，请按 `type` 而不是按位置查找 `text` 块。然后，去除文本首尾的空白字符，并检查它是否为 `A`、`B` 或 `C`。使用 SDK 时，该示例会同时执行这两项操作。
+
+检查失败时的处理方式取决于响应的 `stop_reason`：
+
+* **`max_tokens`：** 响应中可能没有 `text` 块。请提高 `max_tokens` 并重新发送请求。
+* **`refusal`：** Claude 拒绝作出响应。要在其他模型上重试，请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
+* **任何其他值：** 请重新发送请求或报告失败。
 
 ## 视觉
 
 Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url` 或 `file` 源类型提供图像。`file` 源类型引用通过 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 上传的图像。支持的媒体类型为 `image/jpeg`、`image/png`、`image/gif` 和 `image/webp`。有关更多详细信息，请参阅[视觉](https://platform.claude.com/docs/zh-CN/build-with-claude/vision)指南。
+
+以下示例使用同一张图像发出两个独立的请求，第一个使用 `base64`，第二个使用 `url`。在您自己的代码中，只需发送其中一个。
 
 <CodeGroup>
   ```bash cURL
@@ -876,7 +1108,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   if err != nil {
   	log.Fatal(err)
   }
-  fmt.Println(message)
+  fmt.Println(message.RawJSON())
 
   // 选项 2：通过 URL 引用的图像
   messageFromURL, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
@@ -894,7 +1126,7 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
   if err != nil {
   	log.Fatal(err)
   }
-  fmt.Println(messageFromURL)
+  fmt.Println(messageFromURL.RawJSON())
   ```
 
   ```java Java
@@ -1101,11 +1333,11 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 ## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="停止原因和回退" icon="list" href="https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons">
+  <Card title="停止原因与回退" icon="list" href="https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons">
     处理每个 `stop_reason` 值，并决定响应结束时该如何处理。
   </Card>
 
-  <Card title="Claude 的工具使用" icon="wrench" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview">
+  <Card title="使用 Claude 进行工具使用" icon="wrench" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview">
     为 Claude 提供工具，以便在 Messages API 中调用外部服务和 API。
   </Card>
 

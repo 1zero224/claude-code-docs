@@ -47,6 +47,12 @@ claude
 
 ## 管理员配置
 
+> [!NOTE]
+>
+> 如果您在 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 的 **Telemetry & updates** 下设置了 **OTLP endpoint**，则导出到该位置的终端会话不会遵循您的端点、协议或 gRPC 证书变量。要将其数据发送到其他位置，请在控制台中更改该字段。如果您设置了 `OTEL_EXPORTER_OTLP_ENDPOINT`，即使是在托管设置中设置，这些会话仍会导出到控制台的收集器。
+>
+> 在 Claude Code v2.1.331 或更高版本上运行 `/status` 以检查会话。只有从控制台获取收集器的终端会话才会显示 **Telemetry** 行，该行列出该收集器的主机。如果该行以 `not sent to` 开头，则表示该会话未在导出。请参阅 [哪些计算机遵循控制台](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#which-settings-take-priority)、[它还会替换哪些内容](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-beside-the-console) 以及 [应设置哪些证书变量](#mtls-authentication)。
+
 管理员可以通过 [托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 为所有用户配置 OpenTelemetry 设置。有关设置如何应用的更多信息，请参阅 [设置优先级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。
 
 示例托管设置配置：
@@ -71,6 +77,8 @@ Claude Code 忽略存储库的 `.claude/settings.json` 和 `.claude/settings.loc
 Claude Code 不会将 `OTEL_*` 环境变量传递给它生成的子进程，包括 Bash 工具、hooks、MCP 服务器和语言服务器。通过 Bash 工具运行的已进行 OpenTelemetry 检测的应用程序不会继承 Claude Code 的导出器端点或标头，因此如果该应用程序需要导出自己的遥测，请直接在命令中设置这些变量。
 
 ### 托管设置如何锁定 OTLP 目标
+
+对于导出到 [Enterprise Admin Console 收集器](#administrator-configuration) 的会话，请跳过本节。
 
 当您在托管设置中设置 `OTEL_EXPORTER_OTLP_*` 变量时，Claude Code 会在启动时删除冲突的开发者设置变量，并在调试日志中记录一条警告。它删除的内容取决于您设置的变量：
 
@@ -126,7 +134,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 | `OTEL_LOG_TOOL_DETAILS` | 在工具事件和跟踪跨度属性中启用工具参数和输入参数的日志记录：Bash 命令、MCP 服务器和工具名称、技能名称、用户编写的工作流名称和工具输入。还在 `user_prompt` 事件上启用自定义、插件和 MCP 命令名称，以及在[成本和令牌计数器](#cost-counter)上启用真实代理、技能、插件和 MCP 服务器和工具名称（默认值：禁用）。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，即使关闭标志，`mcp_server_name`/`mcp_tool_name` 也会在 `tool_decision`/`tool_result` 上发出。该异常需要 Claude Code v2.1.214 或更高版本 | `1` 启用 |
 | `OTEL_LOG_TOOL_CONTENT` | 在 [`tool.output` 跨度事件](#tool-output-span-event)中启用工具内容的日志记录（默认值：禁用）。跨度属性在[其自己的门](#new-context-gates)下携带工具内容。需要[跟踪](#traces-beta)。内容在内容限制处截断（默认值 60 KB） | `1` 启用 |
 | `OTEL_LOG_MANAGED_SETTINGS` | 将脱敏后的托管设置和脱敏前设置的 SHA-256 摘要添加到[托管设置解析](#managed-settings-resolved-event)事件（默认值：禁用）。项目或本地设置中的值不会将其打开。需要 Claude Code v2.1.274 或更高版本 | `1` 启用 |
-| `OTEL_LOG_RAW_API_BODIES` | 将完整的 Anthropic Messages API 请求和响应 JSON 作为 `api_request_body` / `api_response_body` 日志事件发出（默认值：禁用）。正文可能包括整个对话历史记录。启用此选项意味着同意 `OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS` 和 `OTEL_LOG_TOOL_CONTENT` 会揭示的所有内容 | `1` 表示在内容限制处截断的内联正文（默认值 60 KB），或 `file:<dir>` 表示磁盘上的未截断正文，事件中有 `body_ref` 指针 |
+| `OTEL_LOG_RAW_API_BODIES` | 将完整的 Anthropic Messages API 请求和响应 JSON 作为 `api_request_body` / `api_response_body` 日志事件发出（默认值：禁用）。正文可能包括整个对话历史记录。启用此选项意味着同意 `OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS` 和 `OTEL_LOG_TOOL_CONTENT` 会揭示的所有内容。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code) 中，您的后端可以通过后两者接收正文中缺少的输出 | `1` 表示在内容限制处截断的内联正文（默认值 60 KB），或 `file:<dir>` 表示磁盘上的未截断正文，事件中有 `body_ref` 指针 |
 | `CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH` | 内容限制：内容承载属性（如模型响应、工具内容、系统提示词和原始 API 正文）的最大长度，包括截断标记，以 UTF-16 代码单位为单位（默认值：61440，即 60 KB）。默认值针对将属性值上限设为 64 KB 的后端进行了调整；仅当您的后端接受更大的值时才提高它，或降低它以减少遥测量。当设置了 OpenTelemetry SDK 属性限制 `OTEL_ATTRIBUTE_VALUE_LENGTH_LIMIT` 或其日志记录和跨度变体之一且其值更低时，Claude Code 在该较小的值处截断，以便 `[TRUNCATED ...]` 标记保持在 SDK 限制内 | `262144` |
 | `OTEL_RESOURCE_INCLUDE_HOST` | 将机器的名称和 ID 添加到指标、事件和跟踪的资源属性中（默认值：禁用）。请参阅[识别会话运行所在的机器](#identify-the-machine-a-session-ran-on)。需要 Claude Code v2.1.326 或更高版本 | `1` 启用 |
 | `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` | 指标时间性偏好（默认值：`delta`）。如果您的后端期望累积时间性，请设置为 `cumulative` | `delta`、`cumulative` |
@@ -144,6 +152,8 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 | `grpc` | `OTEL_EXPORTER_OTLP_CLIENT_KEY` 和 `OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE`，或按信号的变体，例如 `OTEL_EXPORTER_OTLP_METRICS_CLIENT_KEY` 以对每个信号使用不同的证书 | `OTEL_EXPORTER_OTLP_CERTIFICATE` |
 
 对于 `grpc`，OpenTelemetry SDK 直接读取标准 OTLP 变量，因此设置按信号指标变量的现有配置继续有效。在具有托管设置的机器上，Claude Code [可能在启动时删除开发人员设置的按信号凭证和端点](#how-managed-settings-lock-the-otlp-destination)。
+
+对于导出到 [Enterprise Admin Console 收集器](#administrator-configuration)的会话，无论您在控制台中选择了哪种协议，都请使用 `http/protobuf`、`http/json` 行中的变量。对于该收集器，Claude Code 会忽略 `grpc` 行中的变量，包括 `OTEL_EXPORTER_OTLP_CERTIFICATE`。如果收集器使用私有 CA，请[设置 `NODE_EXTRA_CA_CERTS`](https://code.claude.com/docs/zh-CN/network-config#custom-ca-certificates) 以信任它。
 
 ### 指标基数控制
 
@@ -228,6 +238,8 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 每个用户提示启动一个 `claude_code.interaction` 根跨度。API 调用、工具调用和钩子执行被记录为其子级。工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在父级的 `claude_code.tool` 跨度下。
 
+在 Code Mode 中，[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code)嵌套在 `REPL` 工具的 `claude_code.tool.execution` 跨度下。
+
 ```text theme={null}
 claude_code.interaction
 ├── claude_code.llm_request
@@ -307,7 +319,7 @@ claude_code.interaction
 | `parent_agent_id` | 生成此代理的代理的标识符。对于主会话和直接从其生成的代理不存在 | |
 | `workflow.run_id` | 生成此代理的工作流工具运行的运行标识符，前缀为 `wf_`。对于不是由工作流生成的代理不存在 | |
 | `workflow.name` | 生成此代理的工作流的名称。用户编写的名称被替换为 `custom`，除非设置了门 | `OTEL_LOG_TOOL_DETAILS` |
-| `tool_use_id` | 此调用的模型 `tool_use` 块 id。与[tool\_result](#tool-result-event)和[tool\_decision](#tool-decision-event)事件上的 `tool_use_id` 以及钩子有效负载中的匹配，因此您可以将跨度加入这些记录 | |
+| `tool_use_id` | 此调用的模型 `tool_use` 块 id，或 Claude Code 为 Code Mode 中的[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#monitor-code-mode-with-opentelemetry)生成的 ID。与 [tool\_result](#tool-result-event) 和 [tool\_decision](#tool-decision-event) 事件上的 `tool_use_id` 以及 hook 负载中的匹配，因此您可以将跨度加入这些记录 | |
 | `gen_ai.tool.call.id` | 与 `tool_use_id` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `file_path` | Read、Edit 和 Write 工具的目标文件路径 | `OTEL_LOG_TOOL_DETAILS` |
 | `full_command` | Bash 工具的命令字符串 | `OTEL_LOG_TOOL_DETAILS` |
@@ -398,7 +410,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 | `system_prompt_preview` | `claude_code.llm_request` | 随请求发送的完整系统提示词的前 500 个字符 | `OTEL_LOG_USER_PROMPTS` |
 | `user_system_prompt` | `claude_code.llm_request` | 仅包含您通过 `systemPrompt` SDK 选项或 `--system-prompt` 和 `--append-system-prompt` 标志提供的系统提示词文本。每个会话发出一次，而不是每个请求发出一次 | `OTEL_LOG_USER_PROMPTS` |
 | `response.model_output` | `claude_code.llm_request` | 模型对该请求的响应文本 | `OTEL_LOG_USER_PROMPTS` |
-| `new_context` | `claude_code.tool` | 工具调用的结果，无论是哪个工具 | `OTEL_LOG_TOOL_CONTENT` |
+| `new_context` | `claude_code.tool` | 工具调用的结果。对于 `REPL` 和 `Poll`（即运行 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code) 代码并返回其输出的工具）不存在 | `OTEL_LOG_TOOL_CONTENT` |
 | `tool_input` | `claude_code.tool` | 工具调用的序列化输入 | `OTEL_LOG_TOOL_DETAILS` |
 
 在详细测试版跟踪下且设置了 `OTEL_LOG_USER_PROMPTS=1` 时，Claude Code 还会发出一个 `claude_code.system_prompt` 事件，该事件携带完整的系统提示词，并在内容限制处截断。会话每次首次发送某个不同的系统提示词时都会发出该事件，压缩之后也会再次发出。
@@ -1790,6 +1802,8 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 
 ### 将事件发送到 SIEM
 
+对于导出到 [Enterprise Admin Console 的收集器](#administrator-configuration) 的会话，请跳过这些步骤，改为从该收集器将事件转发到您的 SIEM。
+
 将 `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` 指向您的 SIEM 的 OTLP 接收器，或指向转发到您的 SIEM 的本机摄取 API 的 OpenTelemetry Collector。以下托管设置示例仅导出事件，启用了完整的工具详情用于 MCP 和 Bash 审计：
 
 ```json theme={null}
@@ -1890,6 +1904,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
   * 使用 `=file:<dir>` 时，Claude Code 将未截断的主体写入该目录下的 `.request.json` 和 `.response.json` 文件，事件携带 `body_ref` 路径而不是内联主体。使用日志收集器或 sidecar 传输该目录，而不是通过遥测流传输。
 
     对于每个成功的响应，Claude Code 还会在该目录中的 `index.jsonl` 中追加一行，将响应文件链接到生成它的请求文件以及它成为的记录消息。每行不包含任何消息内容，[API 响应主体事件](#api-response-body-event)部分列出了其字段。索引文件需要 Claude Code v2.1.274 或更高版本
+* 在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code) 中，请将 `OTEL_LOG_TOOL_CONTENT` 和 `OTEL_LOG_TOOL_DETAILS` 与原始主体分开审查。设置其中任一变量后，您的后端可能会收到代码读取但未返回给 Claude 的输出，而主体中可能缺少这些输出
 * 默认情况下不包含机器的名称和 ID。要将它们作为 `host.name` 和 `host.id` 包含在内，请设置 [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on)。主机名通常包含人名，而 `host.id` 是该机器的持久标识符。如果您在托管设置中设置此变量，请告知使用这些机器的人员，因为 Claude Code 不会向他们显示任何通知。
 
 ## 在 Amazon Bedrock 上监控 Claude Code

@@ -22,7 +22,11 @@ An always-on agent is not actually “always on.” This is just a description o
 In reality, the agent spends most of its time asleep, waking up periodically to do work. Each stretch of work is called a **run**: the agent receives an event, completes its task, and then saves information about what happened. A run works inside a **session**, which is the transcript of messages and tool calls. Once the run is finished, the agent goes back to sleep, and the cycle repeats indefinitely.
 ![Animated diagram of an always-on agent’s timeline: long stretches asleep with no tokens spent, broken by brief runs. Each run has four steps: an event arrives, a session starts, the agent loop runs, and the run writes back to stored state that carries over between runs.](https://assets.claude.com/5dc803bf06d6e92e4aecae762da096626e2fa9ec.gif)
 ## The core primitives
-The surrounding architecture of an always-on agent has five core primitives: an event inbox, timers, memory, permissions, and an outbox. Let’s take a look at each.
+The surrounding architecture of an always-on agent has five core primitives: an event inbox, timers, memory, permissions, and an outbox.
+Ways to build
+You can custom build these using the Messages API or Agent SDK, or use Claude Managed Agents (beta) to run the loop and access hosted components for scheduling, memory, and permissions.
+The first option provides you the most flexibility, but also the most ownership, over the agent infrastructure. The second option can accelerate your build, but you may still need to build some pieces yourself. The article below assumes a custom build. We walk through the Claude Managed Agents approach at the end.
+Let’s take a look at each component.
 ### Event inbox
 Most AI agents only run when the user sends a message. In contrast, always-on agents can be triggered by many types of events, including webhooks, scheduled tasks, and background jobs.
 One tempting approach is to have each event source call the agent directly, but that has a few failure modes. For example, two events arriving at the same time can start competing runs, and a crash can lose an event entirely.
@@ -40,7 +44,7 @@ From there, the worker passes the events to the agent loop, waits for the run to
   - **An inbox should only have one active worker at a time**. This prevents two runs from duplicating work or overwriting each other. When a new event shows up mid-run, you can either push it to the next run, fold it into the current run, or interrupt and restart.
   - **The worker should batch pending events together.** For example, if the user sends several messages in a row, the worker can merge them into a single run, so the agent only needs to reply once.
 ### Timers
-Together with the event inbox, timers let always-on agents be proactive. Timers generally fall into one of two categories: follow-ups or schedules. A follow-up is a deadline that the agent sets for itself, such as checking in on a reply. A schedule, on the other hand, is a recurring task that happens on a known cadence, such as a daily newsletter.
+Together with the event inbox, timers let always-on agents be proactive. Timers generally fall into one of two categories: **follow-ups** or **schedules**. A follow-up is a deadline that the agent sets for itself, such as checking in on a reply. A schedule, on the other hand, is a recurring task that happens on a known cadence, such as a daily newsletter.
 Timers live in their own durable store, usually another database table, separate from the inbox. The inbox should only hold events that are ready to be worked on. A follow-up and a schedule can share a similar schema, but a schedule needs to track its recurrence as well.
 ![Diagram of timers. A run sets a timer in a database table, either a follow-up set by the agent or a schedule set by the user. A scheduler finds what’s due and adds an event to the event inbox, which starts the next run.](https://assets.claude.com/c16694e6d979a2ace84d03da0544297b7245c0a8.png)
 A timer doesn’t initiate a run on its own. Instead, a scheduler, usually a background service, polls the store at a fixed interval and fires anything that’s due. On each pass, the scheduler:
@@ -84,15 +88,34 @@ Most always-on agents can get by with a “send” tool that delivers the messag
 The outbox is a separate table of outgoing messages, analogous to the event inbox. There’s also a dispatcher, usually a background service, that’s analogous to the worker. The dispatcher reads the pending messages, decides what to deliver, and sends those to the user. A request from a deferred tool call can either go through the outbox or be shown directly in the interface.
 Beyond delivery, it’s important to tune how many messages the agent sends. An agent that sends too many becomes noisy, while an agent that doesn’t send enough misses things that the user needs to know. We recommend [building evals](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) to find the right balance. In practice, it’s better for the agent to start quiet and then earn more of the user’s attention over time.
 ## How everything fits together
-Here is how the five primitives fit together:
+Here is how the five primitives fit together for a custom build:
 ![Animated diagram of how the five primitives fit together. Timers and the event inbox start a run, the run works with memory and permissions inside a session, and the outbox delivers messages to the user, whose answer comes back as an event.](https://assets.claude.com/9f8df7b2dcc9d4637d27f37dae6e40a2a5851c8a.gif)
 Every run starts with an event from the inbox, whether it’s a user message, a webhook, or a timer. When the worker picks up an event, it kicks off a run and wakes the agent in a new or existing session. The agent reads its memory to get a baseline, works within its permissions to take actions, and then updates its memory with anything it has learned. Once the run is finished, the agent pushes a row to the outbox, and the dispatcher delivers the message to the user.
 Together, these form a cycle. A run can set a timer that wakes the agent again later, and when the user replies to a message, their answer comes back as an event in the inbox. Each run is brief, but the cycle keeps going indefinitely, and that’s what makes the agent feel like it’s always on.
+Managed option
+### Always-on agents with Claude Managed Agents
+Claude Managed Agents helps resolve some of the most challenging aspects of always-on agents such as memory, reliability, and security.
+**Memory**
+If you are building with Claude Managed Agents, the memory store infrastructure is built and hosted by Anthropic (or on your own environment if you self-host). You create the store, seed the instructional files, and attach it to your agent’s sessions.
+Claude Managed Agents can keep memory in sync across every run and version all changes. You can also choose [whether a store is read-only](https://platform.claude.com/docs/en/managed-agents/memory#attach-a-memory-store-to-a-session), which is important when the agent handles external content. [Dreaming](https://platform.claude.com/docs/en/managed-agents/dreams) is also supported in research preview.
+**Stateful**
+Claude Managed Agents [decouples the brain from the hands](https://www.anthropic.com/research/managed-agents), meaning the harness, the sandbox, and the session log are separate. If a sandbox fails, the harness can provision another. If the harness fails, a new one can resume from the last event in the log.
+**Security**
+The permissions and security infrastructure is where building with Claude Managed Agents saves the most time and complexity. The credential store is handled by the [vault](https://platform.claude.com/docs/en/managed-agents/vaults) while [permission policies](https://platform.claude.com/docs/en/managed-agents/permission-policies) can check for dangerous actions and allow you to defer tool calls.
+**Timers and client host**
+You can use [scheduled deployments](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments) for a **schedule timer**, which starts a session directly without going through the inbox. You still build follow-up timers, the inbox, and, if you need one, the outbox, as described above.
+To get started, see [how to build a scheduled agent with Claude Managed Agents](https://claude.dev/blog/building-effective-agent-automations/).
+![Animated diagram of an always-on agent built with Claude Managed Agents. Schedules, memory, permissions, and the session and run are built in; follow-up timers, the event inbox, and the outbox are parts you build. A scheduled deployment starts a session directly, without going through the inbox.](https://assets.claude.com/80bc5b4a24843e8211d5f22ca4c86bebc3219797.gif)
 ## Acknowledgements
 *Written by William Hu. Special thanks to Rodrigo Olivares and Michael Segner for their contributions.*
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleNov 25, 2026
+### Migrating our Messages API to Rust
+How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
 ArticleNov 23, 2026
 ### The enterprise guide to securing coding agents
 How security and technical leaders can understand and bound risk as they scale Claude Code
@@ -107,9 +130,4 @@ ArticleNov 16, 2026
 ### How the Claude Code team thinks about verification
 How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
 Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)[
-ArticleNov 13, 2026
-### The Claude Tag guide for startups
-How leading startups use Claude Tag to ship faster and scale operations
-Claude Tag
-](https://claude.com/resources/articles/claude-tag-guide-for-startups)
+(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)

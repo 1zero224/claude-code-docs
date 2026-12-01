@@ -29,9 +29,9 @@ featureMetadata:
 
   * 一个 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
   * 一个具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。
-  * 一个未限定于某个工作区的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)。
+  * 一个限定于组织范围的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
-使用 Admin API 密钥，您可以发出[管理端点](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#manage-endpoints)中的所有请求。使用 `org:admin` 令牌，您可以发出相同的请求。如果该令牌绑定到您组织的[默认工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)以外的工作区，您将无法发出其中任何请求。使用个人或服务账户密钥时，您可以发出的请求取决于该账户的[组织角色](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#organization-roles-and-permissions)：
+使用 Admin API 密钥，您可以发出[管理端点](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#manage-endpoints)中的所有请求。限定于您组织[默认工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)以外某个工作区的 `org:admin` 令牌无法发出其中任何请求。使用任何其他 `org:admin` 令牌、个人密钥或服务账户密钥时，您可以发出的请求取决于该账户的[组织角色](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#organization-roles-and-permissions)：
 
 * 列出或获取 webhook 端点：`developer` 或 `admin`
 * 创建、更新或删除 webhook 端点，或替换签名密钥：`admin`
@@ -61,7 +61,7 @@ featureMetadata:
 
 在任何 `anthropic-beta` 标头包含 `user-profiles-2026-09-04` 或更早的用户配置文件 beta 的请求中，响应会省略 `enforcement_status` 和 `enforcement_actions` 字段。在此类请求中，`enforcement_status[]` 列表筛选器会返回 `400`。要获取这些字段，请从您的请求中移除该 beta。
 
-如果某项执法措施是在 Anthropic 为您的组织开启事件投递之前，或在您注册端点之前开启的，您不会收到针对它的 `user_profile.enforcement_action_opened` 事件。该措施仍会显示在配置文件上。要查找这些措施，请使用 `enforcement_status[]=restricted` 和 `enforcement_status[]=banned` [列出您的配置文件](https://platform.claude.com/docs/zh-CN/api/user_profiles/list)。在列表结束之前，响应返回的配置文件数量可能少于 `limit`，甚至为零，因此请持续请求分页，直到 `next_page` 为 `null`。
+如果某项执行措施是在 Anthropic 为您的组织开启事件投递之前，或在您注册端点之前开启的，您不会收到针对它的 `user_profile.enforcement_action_opened` 事件。该措施仍会显示在配置文件上。要查找这些措施，请使用 `enforcement_status[]=restricted` 和 `enforcement_status[]=banned` [列出您的配置文件](https://platform.claude.com/docs/zh-CN/api/user_profiles/list)。在列表结束之前，响应返回的配置文件数量可能少于 `limit`，甚至为零，因此请持续请求分页，直到 `next_page` 为 `null`。
 
 ### 事件包含的内容
 
@@ -159,7 +159,7 @@ Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检�
 | 在最后一次拒绝后的大约一天内没有请求使用该密钥 | `external_key.recovered`，因为 Anthropic 会停止等待成功 |
 | 您的 KMS 发生中断或超时 | 两个事件，因为中断不属于拒绝 |
 | 多个组织的密钥大约在同一时间开始失败 | 两个事件以及电子邮件，因为原因可能在于 Anthropic 或云提供商 |
-| [您默认工作区的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#if-your-default-workspace-uses-an-encryption-key)失败，且它加密了您端点的某个值 | 在该密钥恢复正常工作之前的所有事件，包括其自身的 `external_key.failed` |
+| [您默认工作区的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#if-your-default-workspace-uses-an-encryption-key)失败，且它加密了您端点的名称、描述或签名密钥 | 在该密钥恢复正常工作之前的所有事件，包括其自身的 `external_key.failed` |
 
 由于您可能会错过任一事件，您可能会连续收到两次 `external_key.failed`，或者收到 `external_key.recovered`，而在此之前没有 `external_key.failed`。
 
@@ -235,11 +235,11 @@ Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检�
 | 情况 | 您可能错过的内容 | `status.healthy` |
 | ----- | ----- | ----- |
 | 写入在两次检查之间失败并恢复正常 | 两个事件 | 不变 |
-| 仅用于对话记录和 Safety Cases 的 IAM 角色失败 | 两个事件 | 可能不变 |
+| 只有用于对话记录和 Safety Cases 的 IAM 角色失败 | 两个事件 | 可能不变 |
 | 检查未得出结果 | 两个事件，直到某次检查得出结果 | 不变 |
 | 存储桶在您将这些事件添加到端点之前就已失败 | `external_storage.failed` | `false` |
 | 多个组织（包括您的组织）的存储桶在同一天开始失败 | 两个事件以及电子邮件 | 通常为 `false` |
-| [您默认工作区的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#if-your-default-workspace-uses-an-encryption-key)失败，且它加密了您端点的某个值 | 在该密钥恢复正常工作之前的所有事件 | 最新 |
+| [您默认工作区的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#if-your-default-workspace-uses-an-encryption-key)失败，且它加密了您端点的名称、描述或签名密钥 | 在该密钥恢复正常工作之前的所有事件 | 最新 |
 
 其中两种情况需要您自行检查：
 
@@ -595,11 +595,11 @@ Anthropic 将您组织的端点存储在您的[默认工作区](https://platform
 | 值 | 对其进行加密的请求 |
 | ----- | ----- |
 | `name` 和 `description` | 创建端点，或对其发送任何更新 |
-| 签名密钥 | 创建端点，或替换密钥 |
+| 签名密钥 | 创建端点，或替换签名密钥 |
 
 Anthropic 不会使用您的密钥加密其他字段，例如 `url`。
 
-对于在[您的密钥生效](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)之前创建的端点，每个值都会继续由 Anthropic 的密钥保护，直到上述某个请求对其进行加密。没有任何字段会显示哪个密钥保护着某个值。要将端点的值转由您的密钥保护，请更新该端点并替换其密钥。
+对于在[您的密钥生效](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)之前创建的端点，每个值都会继续由 Anthropic 的密钥保护，直到上述某个请求对其进行加密。没有任何字段会显示哪个密钥保护着某个值。要将端点的值转由您的密钥保护，请更新该端点并替换其签名密钥。
 
 一旦您的密钥加密了端点的任何值，该端点就依赖于该密钥。当 Anthropic 无法使用该密钥时，需要该密钥的投递和请求都会失败。请求通常会返回 `500` 错误：
 
@@ -608,7 +608,7 @@ Anthropic 不会使用您的密钥加密其他字段，例如 `url`。
 | 所有事件类型的投递 | 依赖于该密钥的端点 |
 | 获取和删除请求 | 依赖于该密钥的端点 |
 | 列出请求 | 全部端点（如果有任何端点依赖于该密钥） |
-| 创建、更新和替换密钥请求 | 通常为全部端点 |
+| 创建、更新和替换签名密钥请求 | 通常为全部端点 |
 
 Anthropic 会丢弃它无法投递的事件，并且之后也不会再发送。这些端点保持启用状态，一旦 Anthropic 能够使用该密钥，投递就会恢复。然后，请[补齐遗漏的事件](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#catch-up-on-missed-events)。
 
@@ -636,4 +636,4 @@ Anthropic 会丢弃它无法投递的事件，并且之后也不会再发送。�
 在以下情况下，请求会返回 `409`：
 
 * 它会使两个已启用的组织 webhook 端点共用同一个 URL。
-* 另一个请求同时更改了您组织的端点。请重试该请求。
+* 另一个请求同时更改了您组织的端点。请重试您的请求。

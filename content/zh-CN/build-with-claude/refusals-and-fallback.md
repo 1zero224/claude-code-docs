@@ -654,9 +654,11 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
 * 条目按顺序尝试。每个条目都必须与其他条目以及所请求的模型不同。
 * 每个条目必须是所请求模型允许的目标之一。设置 beta 请求头后，该列表会作为 `allowed_fallback_models` 发布在 [Models API 中该模型的条目](https://platform.claude.com/docs/zh-CN/api/beta/models/list)上。
 * 每个条目指定一个 `model`，并且可以仅针对该次尝试覆盖 `max_tokens`、`thinking`、`output_config` 和 `speed`。
-* 该请求必须作为直接请求对所指定的每个模型都有效。如果某个回退模型不支持请求所使用的功能，API 会预先拒绝该请求。在 `2026-07-01` 标头下，`thinking: {"type": "between_tools"}` 是例外：当 Claude Sonnet 5.5 请求回退到 Claude Sonnet 5 时，回退尝试会以 `thinking: {"type": "disabled"}` 和 `display: "omitted"` 运行。在 `2026-06-01` 下，请在 Claude Sonnet 5 条目上设置 `thinking`，否则请求会被预先拒绝。
+* 该请求必须作为直接请求对所指定的每个模型都有效，否则 API 会预先拒绝该请求。在 `server-side-fallback-2026-07-01` 标头下，请求的 `speed`、`output_config.effort`、`output_config.task_budget` 和 `thinking` 类型是例外。如果某个回退模型不支持其中某个值，则其尝试会使用该模型的默认值。
+* 当带有 [`thinking: {"type": "between_tools"}`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off) 的 Claude Sonnet 5.5 请求在该标头下回退到 Claude Sonnet 5 时，该尝试会改为以 `thinking: {"type": "disabled"}` 和 `display: "omitted"` 运行。
+* 在 `server-side-fallback-2026-06-01` 标头下，不支持请求的 `speed: "fast"` 的回退模型会以标准速度运行。对于不受支持的 `thinking` 或 `output_config` 值，请在该模型的条目上设置整个字段。
 * 与默认模式一样，只有安全分类器的拒绝才会触发回退。所请求模型上的速率限制、过载或服务器错误会原样返回给您。
-* 如果回退模型受到速率限制或过载，则不会进行回退尝试，而是返回之前的拒绝。此时，该拒绝的 `stop_details.recommended_model` 会指明一个可直接重试的模型。请根据您预期的拒绝量来规划回退模型的速率限制，否则在高负载下回退会退化为拒绝。
+* 如果回退模型受到速率限制或过载，API 会返回之前的拒绝，并且不再尝试后续条目。在达到 “fast mode”（快速模式）限制时，该尝试可以改为[以标准速度运行](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-server-side-fallback)。该拒绝的 `stop_details.recommended_model` 会指明一个可直接重试的模型。请根据您预期的拒绝量来规划回退模型的速率限制。
 
 两种模式下响应的结构相同：处理该轮次的模型出现在顶层 `model` 字段中，`fallback` 内容块标记交接点，`usage.iterations` 记录每次尝试。
 
@@ -1131,6 +1133,8 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   ```
 </CodeGroup>
 
+对于快速模式请求，请在每个回退条目上将 `speed` 设置为 `null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; ruby: `nil`)，如[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)所示。
+
 ### 行为方式
 
 * 重试会按顺序遍历您的回退列表。如果某个回退模型本身也拒绝，请求会被传递给下一个条目。
@@ -1156,7 +1160,9 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
     发送同一请求，并将 `model` 设置为回退模型，例如 Claude Opus 4.8。如果被拒绝的请求发送了 `thinking: {"type": "between_tools"}`，请先修改 `thinking`：只有 Claude Sonnet 5.5 接受该值，因此请省略 `thinking` 或设置回退模型接受的值。在 `2026-07-01` 标头下，[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)在回退到 Claude Sonnet 5 时会为您进行此修改。被 Claude Fable 5.2、Claude Fable 5.1 或 Claude Fable 5 拒绝的请求通常可以由另一个模型处理。如何处理对话历史取决于您是否兑换[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)：
 
     * **不兑换额度：** 您可以保留之前的 `thinking` 和 `redacted_thinking` 块，也可以将其移除以节省输入令牌。无论哪种方式，回退模型通常都无法使用它们。除 Claude Mythos 5.2 之外，没有其他模型能读取 Claude Fable 5.2 的块。Claude Fable 5.1 和 Claude Mythos 5.1 [能读取 Claude Fable 5.1 的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)，Claude API 和 Claude Models on Google Cloud (Google managed) 上的 Claude Fable 5.2 和 Claude Mythos 5.2 也能读取。其他模型均无法读取这些块。只有这四个模型以及 Claude Fable 5 和 Claude Mythos 5 能读取 Claude Fable 5 的块。对于回退模型无法读取的任何此类块，API 都会将其丢弃。对于回退模型无法读取的任何 Claude Opus 5.5 或 Claude Sonnet 5.5 块，API 也会将其丢弃（请参阅[在对话中途切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。Claude Haiku 5.5 拒绝后的重试始终属于这种情况。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Haiku 5.5 的块，因此在这些平台上回退到这些模型之一时，请保留这些块。对于无法读取这些块的回退模型，API 会丢弃它们且不对其计费。
-    * **兑换额度：** 请原样发送请求体，因为兑换要求完全匹配。在兑换时，服务器会处理之前模型的思考块，因此请勿移除它们（请参阅[必须与被拒绝请求匹配的字段](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#reference)）。
+    * **兑换额度：** 只修改[必须与被拒绝请求匹配的字段](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#reference)所允许修改的内容，因为兑换时会比较这两个请求。删除 `speed` 仍会保留额度。在兑换时，服务器会处理之前模型的思考块，因此请勿移除它们。
+
+    如果 `speed` 为 `"fast"`，请将其删除，如[使用手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-a-manual-retry)中所述。
   </Step>
 
   <Step title="继续使用回退模型">
@@ -1165,6 +1171,158 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 </Steps>
 
 手动重试会完整写入回退模型的提示缓存，这比读取现有缓存的费用更高。[回退额度](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会退还该费用；请在您自行构建的每次重试中兑换它。Claude Haiku 5.5 的拒绝不附带回退额度，因此在其之后进行的重试需要支付写入回退模型提示缓存的全部费用。
+
+## 快速模式请求的回退
+
+回退以何种速度运行，以及您为 [`speed`](https://platform.claude.com/docs/zh-CN/api/beta/messages/create#create.speed) 设置什么值，取决于您的回退方式。
+
+### 使用服务器端回退
+
+当快速模式请求回退时，如果您[在某次尝试所用的模型上拥有快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)，该尝试会以快速速度运行并按快速速度计费。否则，或者如果已达到该模型的快速模式速率限制，则会以标准速度进行尝试。
+
+该尝试对应的 `fallbacks` 条目上的 `speed` 会覆盖此行为，因此您可以预先知道其速度：
+
+* 如果请求发送了 `server-side-fallback-2026-07-01` 标头，`null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; php: `BetaFallbackParam::with(model: $model)->withSpeed(null)`; ruby: `nil`) 会以标准速度运行该尝试。
+* `"fast"` 仅以快速速度运行该尝试。如果该模型没有快速模式，API 会预先拒绝整个请求。如果您在该模型上的快速模式限制为 0，或者您已达到该限制，您会收到上一次尝试的拒绝。
+
+使用 `fallbacks: "default"` 时，任何条目都无法设置 `speed`，因此请自行指定模型来控制速度。
+
+### 使用 SDK 中间件
+
+对于回退列表中的每个条目，请将 `speed` 设置为 `null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; ruby: `nil`)，而不是 `"standard"`。省略 `speed` 的条目会以 `"fast"` 重试，这可能会因 400 错误而失败。
+
+使用此客户端时，Claude Opus 5.5 上被拒绝的快速模式请求会以标准速度转到 Claude Opus 4.8：
+
+<CodeGroup exclude="shell">
+  <CodeGroupItem language="cURL">
+    拒绝回退中间件是 Anthropic SDK 的一部分，因此 cURL 请求无法使用它。请使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)或[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+  </CodeGroupItem>
+
+  <CodeGroupItem language="CLI">
+    `ant` CLI 不包含拒绝回退中间件。请使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)或[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+  </CodeGroupItem>
+
+  ```python Python
+  from anthropic import Anthropic, BetaFallbackState, BetaRefusalFallbackMiddleware
+
+  client = Anthropic(
+      middleware=[
+          # None 会从重试中移除 speed，重试随后以标准速度运行。
+          BetaRefusalFallbackMiddleware([{"model": "claude-opus-4-8", "speed": None}]),
+      ],
+  )
+  ```
+
+  ```typescript TypeScript
+  import { BetaFallbackState, betaRefusalFallbackMiddleware } from "@anthropic-ai/sdk";
+
+  const client = new Anthropic({
+    // null 会从重试中移除 speed，重试随后以标准速度运行。
+    middleware: [betaRefusalFallbackMiddleware([{ model: "claude-opus-4-8", speed: null }])]
+  });
+  ```
+
+  ```csharp C#
+  using Anthropic.Helpers;
+  using Anthropic.Models.Beta.Messages;
+  using Messages = Anthropic.Models.Messages;
+
+  AnthropicClient client = new()
+  {
+      Handlers =
+      [
+          new BetaRefusalFallbackHandler
+          {
+              // 若 Speed 为 null，则从重试中移除 speed，重试随后以标准速度运行。
+              Fallbacks = [new(Messages::Model.ClaudeOpus4_8) { Speed = null }],
+          },
+      ],
+  };
+  ```
+
+  ```go Go
+  import (
+  	// ...
+  	"github.com/anthropics/anthropic-sdk-go/v2/lib/betafallback"
+  	"github.com/anthropics/anthropic-sdk-go/v2/option"
+  )
+
+  func main() {
+  	client := anthropic.NewClient(
+  		option.WithMiddleware(betafallback.BetaRefusalFallbackMiddleware(
+  			[]anthropic.BetaFallbackParam{{
+  				Model: anthropic.ModelClaudeOpus4_8,
+  				// Speed 字段不能为 nil，因此在此处设置。nil 会从重试中移除 speed，
+  				// 重试随后以标准速度运行。
+  				ExtraFields: map[string]any{"speed": nil},
+  			}},
+  		)),
+  	)
+  	// ...
+  }
+  ```
+
+  ```java Java
+  import com.anthropic.helpers.BetaRefusalFallbackInterceptor;
+  import com.anthropic.models.beta.messages.BetaFallbackParam;
+  // ...
+  import com.anthropic.models.messages.Model;
+  import java.util.Optional;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.builder()
+          .fromEnv()
+          .addInterceptor(BetaRefusalFallbackInterceptor.builder()
+              .addFallback(BetaFallbackParam.builder()
+                  .model(Model.CLAUDE_OPUS_4_8)
+                  // speed 为空时会将其从重试中移除，重试随后以标准速度运行。
+                  .speed(Optional.empty())
+                  .build())
+              .build())
+          .build();
+      // ...
+  }
+  ```
+
+  ```php PHP
+  use Anthropic\Lib\Middleware\RefusalFallbackMiddleware;
+  use Anthropic\Messages\Model;
+
+  $client = new Client(
+      requestOptions: [
+          'middleware' => [
+              // null 会以标准速度执行重试。
+              // BetaFallbackParam::with(speed: null) 会丢失 null，因此重试仍保持 fast 速度。
+              new RefusalFallbackMiddleware(fallbacks: [['model' => Model::CLAUDE_OPUS_4_8, 'speed' => null]]),
+          ],
+      ],
+  );
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new(
+    middleware: [
+      # nil 会从重试中移除 speed，重试随后以标准速度运行。
+      Anthropic::BetaRefusalFallbackMiddleware.new([{model: Anthropic::Model::CLAUDE_OPUS_4_8, speed: nil}])
+    ]
+  )
+  ```
+</CodeGroup>
+
+### 使用手动重试
+
+删除 `speed` 即可以标准速度重试。仅当您可以使用回退模型的快速模式时才保留它，并附带其所需的任何 beta 标头。
+
+### Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry
+
+对于 SDK 中间件和手动重试：
+
+* 在 Claude Models on Google Cloud (Google managed) 上，带有 `fast-mode-2026-02-01` beta 标头的标准速度请求会返回 400 错误。也不要在原始请求上发送该标头：快速模式在那里不需要它，而中间件的重试会再次发送它。
+* 在 Microsoft Foundry 上，[快速模式有自己的模型 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#basic-usage)。对于每个回退，请指定一个非拒绝模型的模型部署，且不带 `-fast`。
+
+### 运行的是哪种速度
+
+读取 `usage.speed`。在流式传输中，它保留来自第一个事件的值。没有任何字段显示稍后接管的回退模型的速度。
 
 ## Message Batches 中的拒绝
 

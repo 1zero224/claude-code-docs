@@ -31,7 +31,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 | Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok<sup>2</sup> | $10 / MTok |
 | Claude Sonnet 5 | $2 / MTok<sup>3</sup> | $2.50 / MTok | $4 / MTok | $0.20 / MTok | $10 / MTok<sup>3</sup> |
 | Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
-| Claude Sonnet 4.5 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
+| Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
 | Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
 | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |
 | Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok |
@@ -185,7 +185,7 @@ Claude 4.6 之前的模型不支持 `inference_geo` 参数，始终使用标准�
 
 ### 快速模式定价
 
-[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)以溢价定价提供最高 2.5 倍的每秒输出令牌数。它适用于 Claude Fable 5.2、Claude Opus 5.5、Claude Opus 5 和 Claude Opus 4.8。Claude Opus 5 的快速模式处于研究预览阶段，Claude Opus 4.8 的快速模式已弃用。
+[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)以溢价定价提供最高 2.5 倍的每秒输出令牌数。它适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。Claude Opus 5 的快速模式处于研究预览阶段。
 
 快速模式定价适用于整个上下文窗口，包括超过 200k 输入令牌的请求。
 
@@ -197,14 +197,14 @@ Claude Fable 5.2 的快速模式还可在 [Claude Models on Google Cloud (Google
 
 Claude Fable 5.2 的快速模式还可在 Microsoft Foundry 中的 Claude 上托管在 Anthropic 的部署中使用。请参阅 [Claude in Microsoft Foundry 定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#claude-in-microsoft-foundry-pricing)。
 
-快速模式还可用于 Claude API 上的 Claude Mythos 5.2。[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了 Claude Mythos 5.2 支持快速模式的所有平台。
+[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了 Claude Mythos 5.2 支持快速模式的所有平台。
 
 | 模型 | 输入 | 输出 |
 | ----- | ----- | ----- |
 | Claude Fable 5.2 | 16 美元 / MTok | 80 美元 / MTok |
 | Claude Mythos 5.2 | 16 美元 / MTok | 80 美元 / MTok |
 | Claude Opus 5.5 | 8 美元 / MTok | 40 美元 / MTok |
-| Claude Opus 5 / Claude Opus 4.8 | 10 美元 / MTok | 50 美元 / MTok |
+| Claude Opus 5 | 10 美元 / MTok | 50 美元 / MTok |
 
 快速模式定价会与其他定价调整因素叠加：
 
@@ -238,7 +238,7 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Claude Sonnet 5.5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
-| Claude Sonnet 4.5 | $1.50 / MTok | $7.50 / MTok |
+| Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
 | Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
 | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.05 / MTok | $0.25 / MTok |
 | Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.25 / MTok | $1.25 / MTok |
@@ -287,7 +287,7 @@ Claude Haiku 5.5 按提示长度定价：提示超过 100,000 个令牌的请求
 | Claude Sonnet 5.5 | 286 tokens |  |
 | Claude Sonnet 5 | 354 tokens | 474 tokens |
 | Claude Sonnet 4.6 | 497 tokens | 589 tokens |
-| Claude Sonnet 4.5 | 496 tokens | 588 tokens |
+| Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 496 tokens | 588 tokens |
 | Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
 | Claude Haiku 5.5 | 286 tokens | 406 tokens |
 | Claude Haiku 4.5 | 496 tokens | 588 tokens |
@@ -411,9 +411,9 @@ Web fetch 工具在 Claude API 上**无需额外费用**即可使用。您只需
 
 #### 计算机使用工具
 
-计算机使用遵循标准的[工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用计算机使用工具时：
+计算机使用遵循[工具使用概述中的标准工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用计算机使用工具时：
 
-**工具集定义开销：** 声明带有默认成员的 `computer_toolset_20260801` 会为请求增加约 4,500 个输入令牌（在 Claude Sonnet 5 上约为 4,590 个，在其他受支持的模型上约为 4,520 个），其中涵盖成员工具定义和工具使用系统提示。使用 `configs` 禁用 `zoom` 可减少其中约 410 个令牌。请求的确切令牌数会在响应的 `usage` 中报告，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
+**工具集定义开销：** 声明带有默认成员的 `computer_toolset_20260801` 会为请求增加约 4,500 个输入令牌：在 Claude Sonnet 5 上约为 4,590 个，在其他受支持的模型上约为 4,520 个。这些令牌涵盖成员工具定义和工具使用系统提示。使用 `configs` 禁用 `zoom` 可减少其中约 410 个令牌。响应的 `usage` 会报告请求的确切令牌数，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
 
 **早期工具版本：** 以下数据适用于 `computer_20251124` 和 `computer_20250124` 工具版本，不适用于 `computer_toolset_20260801`：
 
@@ -422,7 +422,7 @@ Web fetch 工具在 Claude API 上**无需额外费用**即可使用。您只需
 
 **额外令牌消耗：**
 
-* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[视觉定价](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
+* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[分辨率和令牌费用](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
 * 返回给 Claude 的工具执行结果
 
 <Note>
@@ -431,13 +431,13 @@ Web fetch 工具在 Claude API 上**无需额外费用**即可使用。您只需
 
 #### 浏览器使用工具
 
-浏览器使用遵循标准的[工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用浏览器使用工具时：
+浏览器使用遵循[工具使用概述中的标准工具使用定价](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#pricing)。使用浏览器使用工具时：
 
-**工具集定义开销：** 声明带有默认成员的 `browser_toolset_20260801` 会为请求增加约 6,600 个输入令牌（在 Claude Sonnet 5 上约为 6,670 个，在其他受支持的模型上约为 6,610 个），其中涵盖成员工具定义和工具使用系统提示。启用全部四个可选成员会增加约 880 个令牌，而使用 `configs` 禁用成员则会减少令牌数。请求的确切令牌数会在响应的 `usage` 中报告，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
+**工具集定义开销：** 声明带有默认成员的 `browser_toolset_20260801` 会为请求增加约 6,600 个输入令牌：在 Claude Sonnet 5 上约为 6,670 个，在其他受支持的模型上约为 6,610 个。这些令牌涵盖成员工具定义和工具使用系统提示。启用全部四个可选成员会增加约 880 个令牌，而使用 `configs` 禁用成员则会减少令牌数。响应的 `usage` 会报告请求的确切令牌数，您也可以使用[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)提前进行估算。
 
 **额外的令牌消耗：**
 
-* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[视觉定价](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
+* 工具结果中返回的屏幕截图和缩放图像，按图像输入计费（请参阅[分辨率和令牌费用](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#evaluate-image-size)）
 * 返回给 Claude 的文本工具结果，例如无障碍树、页面文本以及控制台或网络条目
 
 <Note>
@@ -451,6 +451,8 @@ Web fetch 工具在 Claude API 上**无需额外费用**即可使用。您只需
 在 Claude Platform on AWS 上，会话令牌和运行时间费用按标准费率转换为 Claude Consumption Units（请参阅 [Claude Platform on AWS 定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#claude-platform-on-aws-pricing)）。[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#billing) 同样以 Claude Consumption Units 计费用量。
 
 有关[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted) 的定价，请联系您的 Anthropic 客户团队。
+
+在 Amazon Bedrock 上，由 AWS 对 Claude Managed Agents 用量计费，本节中的费率不适用。请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
 
 ### 令牌
 
@@ -467,7 +469,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 | 调整因素 | 不适用的原因 |
 | ----- | ----- |
 | [Batch API 折扣](https://platform.claude.com/docs/zh-CN/about-claude/pricing#batch-processing) | 会话是有状态且交互式的。没有批处理模式。 |
-| [云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing) | 在由合作伙伴运营的云平台上不可用。 |
+| [云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing) | 在由合作伙伴运营的云平台上不可用，Amazon Bedrock 除外。在该平台上，由 AWS 对会话计费，本页面上的 Claude Managed Agents 费率不适用。 |
 
 ### 会话运行时间
 
@@ -563,7 +565,11 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 ### 是否有免费层级或试用？
 
-新用户会获得免费额度用于测试 API。有关企业评估的延长试用信息，请[发送电子邮件给销售团队](mailto:sales@anthropic.com)。
+Claude API 没有免费层级或自助试用，新账户也不包含免费额度。要开始使用，请执行以下操作之一：
+
+* 在 Claude Console 中的[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）购买额度。最低购买金额为 5 美元。
+* 如果您订阅了 Claude Max、Ultra 或 Team 计划，请领取其中包含的每月 API 额度。请参阅 [Max、Ultra 和 Team 计划的 API 额度](https://platform.claude.com/docs/zh-CN/about-claude/api-credits-for-subscribers)。
+* 如果您正在评估将 Claude API 用于企业用途，请[联系销售团队](https://claude.com/contact-sales)了解试用事宜。
 
 ### 折扣如何叠加？
 

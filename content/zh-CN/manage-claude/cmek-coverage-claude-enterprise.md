@@ -10,11 +10,12 @@ description: 查看您的密钥加密哪些 Claude Enterprise 数据、哪些功
 
 * 聊天内容，包括技能和插件。
 * 聊天附件和项目附件。
-* Artifacts，包括对话和**Artifacts**标签页中的 Claude Design、Claude Slides 和 Claude Docs。
+* 对话和**Artifacts**标签页中的 Artifact 内容。这包括 Claude Design、Claude Slides、Claude Docs 和 Claude Data。还包括四种处于 beta 阶段的类型：设计系统、Claude Motion、Claude Sheets 和 Claude Whiteboards。有关独立的 Claude Design 应用，请参阅[使用 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-anthropics-key)。
 * CLI 上的 Claude Code，包括消息内容。
 * Claude Desktop 中的 Cowork。
 * 统一 Claude 体验中的聊天，仅限网页端。**Computer access** 处于关闭状态。
 * Office agents，包括 Claude for Outlook。
+* 统一 Claude 体验中的计划任务：每个任务的名称和指令，以及其每次运行的内容。
 * Claude in Chrome。
 * Claude Science（处于 beta 阶段）。
 * [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#customer-managed-encryption-keys)（beta）插件版本：每个版本的描述、发行说明、组件和文件。该页面列出了在您的密钥无法使用时仍可正常工作的请求。
@@ -40,7 +41,6 @@ Beta 和研究预览功能可能不在客户管理的加密密钥（CMEK）的�
 | Claude in Slack（beta） | 关闭。即使管理员开启该产品，Claude 也会拒绝请求。 |
 | 分析：智能报告和贡献指标 | 关闭。无论管理员设置如何，某些分析功能都会被禁用：Claude 智能报告（位于 claude.ai/analytics/insights 下）以及来自 GitHub 的 Claude Code 贡献指标（beta，位于 claude.ai/analytics/claude-code 下）。 |
 | Claude Security（beta） | 关闭。这是 beta 功能，无论管理员设置如何都会关闭。 |
-| 云端定时任务（研究预览） | 关闭。管理员可以为统一 Claude 体验开启这些任务。 |
 | 独立的 Claude Design 应用（正在弃用） | 不受支持。请参阅[使用 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-anthropics-key)。 |
 
 ## 使用 Anthropic 的密钥加密
@@ -50,7 +50,7 @@ Beta 和研究预览功能可能不在客户管理的加密密钥（CMEK）的�
 | 数据 | 详情 |
 | ----- | ----- |
 | 密钥设置之前的现有数据 | 在[您的密钥生效](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)之前写入的数据。 |
-| 独立的 Claude Design 应用（正在弃用） | 位于 claude.ai/design 的独立 Claude Design 应用不支持 CMEK，其数据可能不使用您的密钥加密。该独立应用即将关闭。对话和**Artifacts**标签页中的 Claude Design 使用您的密钥加密，如[使用您的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-your-key)中所列。 |
+| 独立的 Claude Design 应用（正在弃用） | 位于 claude.ai/design 的独立 Claude Design 应用不支持 CMEK，其数据可能不使用您的密钥加密。该独立应用即将关闭。对话和**Artifacts**标签页中的 Claude Design 内容使用您的密钥加密，如[使用您的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-your-key)中所列。 |
 | 个人偏好和 Cowork 全局指令 | [个人偏好 - Claude 指令部分](https://claude.ai/new#settings/account)以及 Cowork 全局指令。这些在账户级别设置，并在用户所属的所有组织之间共享。 |
 | 您组织中用户的账户数据 | 包括姓名、电子邮件地址和头像。 |
 | 保存的记录 | Anthropic 可以[在三种有限的情况下](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)保存特定记录。 |

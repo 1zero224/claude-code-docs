@@ -76,9 +76,9 @@ SDK 按以下顺序解析凭据。第一个产生凭据的来源胜出。
 
 SDK 按以下顺序定位配置目录：
 
-1. `$ANTHROPIC_CONFIG_DIR`
-2. Linux 和 macOS 上为 `~/.config/anthropic`
-3. Windows 上为 `%APPDATA%\Anthropic`
+1. `$ANTHROPIC_CONFIG_DIR`。
+2. Linux 和 macOS 上为 `~/.config/anthropic`。
+3. Windows 上为 `%APPDATA%\Anthropic`。
 
 ### 活动配置文件
 

@@ -143,7 +143,7 @@ set -as terminal-features 'xterm*:extkeys'
 
 要使用 Shift+Enter，请保留最后两行，然后从 tmux 分离、重新连接，并重启 Claude Code。要将通知从可见窗格发送到 Ghostty、Kitty 或 iTerm2，请保留 `allow-passthrough` 行并重启 Claude Code。使用此示例时，位于您未查看的窗口中的窗格不会发送任何通知。在 v2.1.326 之前的版本中，或在不支持 `allow-passthrough` 的 3.3 之前版本的 tmux 中，请将 [`preferredNotifChannel`](https://code.claude.com/docs/zh-CN/settings-reference#preferrednotifchannel) 设置为 `"iterm2"`、`"kitty"` 或 `"ghostty"`。
 
-[mod 的 `Image`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#elements) 需要 `allow-passthrough` 和 `focus-events` 行，以及其他[在 tmux 中绘制的要求](https://code.claude.com/docs/zh-CN/plugins/mods/gallery.md#draw-an-image-inside-tmux)。添加这些行后，还需要从 tmux 分离、重新连接，然后重启 Claude Code。
+[mod 的 `Image`](https://code.claude.com/docs/zh-CN/plugins/mods/gallery#image-and-client) 需要 `allow-passthrough` 和 `focus-events` 行，以及其他[在 tmux 中绘制的要求](https://code.claude.com/docs/zh-CN/plugins/mods/gallery.md#draw-an-image-inside-tmux)。添加这些行后，还需要从 tmux 分离、重新连接，然后重启 Claude Code。
 
 ## 修复 Windows 上 Backspace 删除整个单词的问题
 

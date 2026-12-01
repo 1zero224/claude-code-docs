@@ -292,7 +292,7 @@ Claude Code 会打印 `Checking for updates for plugin "formatter@my-marketplace
 
 #### 按裸名称更新
 
-您可以传入裸插件名称，命令会将其与您已安装的插件进行匹配。当来自不同市场的已安装插件同名时，命令会拒绝更新，并列出应改为运行的限定形式 `plugin-name@marketplace-name` 命令。按裸名称更新需要 Claude Code v2.1.246 或更高版本。
+您可以传入裸插件名称，命令会将其与您已安装的插件进行匹配。当来自不同市场的已安装插件同名时，命令会拒绝更新，并列出应改为运行的限定形式 `plugin-name@marketplace-name` 命令。
 
 #### 重试未完成的依赖安装
 

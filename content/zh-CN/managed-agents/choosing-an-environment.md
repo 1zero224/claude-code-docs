@@ -30,9 +30,9 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
+    Amazon Bedrock: beta
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -90,13 +90,24 @@ featureMetadata:
 * 保管库中的[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)。
 * 云沙箱的[预装运行时和软件包](https://platform.claude.com/docs/zh-CN/managed-agents/cloud-sandboxes-reference)。自托管沙箱中包含的是您的 worker 所提供的内容。
 
-## Claude Platform on AWS 上的差异
+## Amazon Bedrock 上的差异
 
-如果您通过 Claude Platform on AWS 使用 Claude Managed Agents，服务仍由 Anthropic 运营。在该平台上，自托管沙箱中记忆存储不可用，worker 不使用环境密钥，并且 MCP 隧道不可用。请参阅 [Claude Platform on AWS 上的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#claude-managed-agents) 和[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#features-not-supported)。
+如果您通过 Amazon Bedrock 使用 Claude Managed Agents，服务由 AWS 运营。智能体的内置工具在您自己的 AWS 账户或您自己的机器上运行。要进行相关设置，请按照 AWS 的文档操作。请参阅 Amazon Bedrock 中的 Claude 指南中的 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents)。
 
-## Claude Models on Google Cloud (Anthropic managed) 上的差异
+## 云平台上的差异
 
-如果您通过 Claude Models on Google Cloud (Anthropic managed) 使用 Claude Managed Agents，服务仍由 Anthropic 运营。在该平台上，自托管沙箱中记忆存储不可用，并且 MCP 隧道不可用。worker 使用 Google Cloud 凭据而非环境密钥进行身份验证。您需要自行编写 worker，因为 `ant` CLI 以及 Python、TypeScript 和 Go SDK 中的预构建 worker 在该平台上无法使用。请参阅 Claude Models on Google Cloud (Anthropic managed) 指南中的[功能支持](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#feature-support)。
+当您通过以下云平台使用 Claude Managed Agents 时，服务由 Anthropic 运营。每个平台的指南都介绍了该平台上的差异：
+
+* [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#feature-support)
+* [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#feature-support)
+
+在这两个平台上，以下差异会影响您的选择：
+
+* 在自托管沙箱中，worker 使用平台的凭据而非环境密钥。请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
+* 只有云环境中的会话才能使用记忆存储。
+* 无论您选择哪个选项，MCP 隧道都仅在 Claude API 上可用。
+
+在 Claude Models on Google Cloud (Anthropic managed) 上，您还需要自行编写 worker，而不是运行[预构建的 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers)。
 
 ## 从云环境切换到自托管沙箱
 
@@ -106,6 +117,4 @@ featureMetadata:
 * **新增的内容：** 一个 `self_hosted` 环境、一个您在 Claude Console 中生成的环境密钥，以及一个由您运行的 worker。[自托管沙箱快速入门](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#quickstart)涵盖了这三项内容。
 * **停止工作的内容：** [使用自托管沙箱时您需要承担和放弃的内容](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#what-you-take-on-and-give-up-with-a-self-hosted-sandbox)中列出的功能。
 
-在 Claude Platform on AWS 上，记忆存储不会延续到自托管沙箱，并且 worker 不使用环境密钥。请参阅 [Claude Platform on AWS 上的差异](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#differences-on-claude-platform-on-aws)。
-
-在 Claude Models on Google Cloud (Anthropic managed) 上，自托管沙箱中记忆存储不可用，您需要自行编写 worker，并且该 worker 不使用环境密钥。请参阅 [Claude Models on Google Cloud (Anthropic managed) 上的差异](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#differences-on-claude-models-on-google-cloud-anthropic-managed)。
+如果您通过云平台使用 Managed Agents，记忆存储不会沿用，并且 worker 不使用环境密钥。请参阅[云平台上的差异](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#differences-on-cloud-platforms)。

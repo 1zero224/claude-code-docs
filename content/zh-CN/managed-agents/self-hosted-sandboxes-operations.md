@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -40,6 +39,8 @@ featureMetadata:
 ---
 
 本页中的队列统计和停止调用从您的监控或运维工具中运行，并使用您的组织 API 密钥进行身份验证。worker 辅助工具会处理认领和保活循环，因此您无需直接调用这些端点。
+
+有关在云平台上取代组织 API 密钥和环境密钥的凭据，请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
 
 <Warning>
   队列统计和停止端点既接受您的组织 API 密钥，也接受环境密钥。请在 worker 主机之外使用您的组织 API 密钥调用它们。在 worker 主机上设置 `ANTHROPIC_API_KEY` 会将组织范围的凭据暴露给智能体的工具调用。
@@ -348,7 +349,10 @@ featureMetadata:
 
 ### worker 无法连接
 
-如果 `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) 一直为 0，说明 worker 未能访问到队列。请确认 worker 主机上已设置 `ANTHROPIC_ENVIRONMENT_KEY` 和 `ANTHROPIC_ENVIRONMENT_ID`。
+如果 `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) 一直为 0，请检查适用于您的 worker 的每种情况：
+
+* **使用环境密钥的 worker：** 请确认 worker 主机上已设置 `ANTHROPIC_ENVIRONMENT_KEY` 和 `ANTHROPIC_ENVIRONMENT_ID`。
+* **您自己编写的 worker：** 请确认它在[轮询工作](https://platform.claude.com/docs/zh-CN/api/beta/environments/work/poll)时会发送 `Anthropic-Worker-ID` 标头。该计数仅包含发送此标头的 worker。
 
 ### 会话一直处于排队状态
 

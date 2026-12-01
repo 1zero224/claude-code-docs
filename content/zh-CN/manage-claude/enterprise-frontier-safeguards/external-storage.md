@@ -71,14 +71,14 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
     本页面上的每个请求都会发送 `anthropic-version: 2026-10-21` 和 `anthropic-beta: efs-2026-10-01`。每个请求都要发送以下凭证之一：
 
     * **具有 `org:admin` 范围的 OAuth bearer 令牌：** 本页面上的每个请求都接受此令牌，放在 `authorization: Bearer` 标头中。要获取一个，请参阅 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。示例从 `$ANTHROPIC_AUTH_TOKEN` 中读取它。该令牌的有效期很短：如果请求返回 401 错误，请获取一个新令牌。
-    * **个人密钥或服务账户密钥：** 本页面上的每个请求都接受在 `x-api-key` 中发送的此类密钥。请使用未限定于某个工作区的密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。Admin API 会拒绝限定于某个工作区的密钥，即使是针对该工作区的请求也是如此。
+    * **个人密钥或服务账户密钥：** 本页面上的每个请求都接受在 `x-api-key` 中发送的此类密钥。请使用未限定于某个工作区的密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。Admin API 会拒绝限定于某个工作区的密钥，即使是针对该工作区的请求也是如此。
     * **Admin API 密钥：** 它无法附加或分离存储：这些请求会返回权限错误。External Storage 请求接受在 `x-api-key` 中发送的此类密钥。要获取一个，请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
 
     对于令牌或者个人密钥或服务账户密钥，其账户必须具有管理员角色。要使用密钥，请将每个示例中的 `authorization` 标头替换为 `x-api-key: $ANTHROPIC_API_KEY`。
   </Tab>
 
   <Tab title="CLI">
-    本页面上的每个请求都使用同一个凭证。请使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。请使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为令牌，或将 `ANTHROPIC_API_KEY` 设置为密钥。只设置其中一个：如果两者都已设置，`ant` CLI 会发送密钥。令牌的有效期很短：如果请求返回 401 错误，请获取新令牌。请勿设置 `ANTHROPIC_WORKSPACE_ID`：如果设置了它，密钥在这些请求上会收到 400 错误。
 
@@ -88,7 +88,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="Python">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -98,7 +98,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="TypeScript">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -108,7 +108,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="C#">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -118,7 +118,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="Go">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -128,7 +128,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="Java">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -138,7 +138,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="PHP">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -148,7 +148,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   </Tab>
 
   <Tab title="Ruby">
-    本页面上的每个请求都使用同一个凭证。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
 
     将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
 
@@ -958,7 +958,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 更改不会立即生效。在等待期间，即使设置成功，以下情况也属正常：
 
-* **等待。** 当新工作区或使用 Anthropic 管理的存储的工作区开始使用您的存储桶时，更改通常在 10 分钟内生效，但也可能需要更长时间。
+* **等待。** 当新工作区或使用 Anthropic 管理的存储的工作区开始使用您的存储桶时，更改通常在 10 分钟内生效，但也可能需要更长时间。<Where cloud="claude" label="Claude Platform">如果对新工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>
 * **没有新对象。** 在更改生效之前，来自该工作区请求的密封的安全数据可能会进入 Anthropic 管理的存储，`slab/` 或 `safeguards-data/slab/` 下可能不会出现新对象。
 * **显示 Active 状态但没有对象。** 在更改生效之前，您的存储桶可能已在 **Storage destinations** 中显示为 **Active**，因此 **Active** 并不意味着对象正在到达。
 * **Anthropic Human Review。** 如果更改同时关闭了 Anthropic Human Review，这最多可能需要 2 小时。在此之前，Anthropic 的审查团队可能仍会审查该工作区的数据。
@@ -1056,7 +1056,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
        * **存储桶名称：** 请告知您的 Anthropic 客户团队。
 
-    3. 如果前两项检查未发现任何问题，请检查是否有 [AWS 组织策略阻止了 Anthropic](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#if-an-aws-organization-policy-blocks-anthropic)。单个拒绝 Anthropic 的策略就可能导致所有检查失败。如果原因在于策略，设置文件无需更改。
+    3. 如果前两项检查未发现任何问题，请检查是否有 [AWS 组织策略阻止了 Anthropic](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#if-an-aws-organization-policy-blocks-anthropic)。单个拒绝 Anthropic 的策略就可能是每一项失败检查的原因。如果原因在于策略，设置文件无需更改。
 
     修复后，点击 **Test again**。如果您已关闭对话框，请在 **Storage destinations** 中点击 **Finish setup**，然后点击 **Test setup**。如果测试仍然失败，请告知您的 Anthropic 客户团队。
   </Accordion>
@@ -1108,7 +1108,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 要更改 Safety Case 文件和您团队的回复的过期时间，请设置 `ReviewExpiryDays`（在 Terraform 中为 `review_expiry_days`），这是您可以自行设置的唯一一个值。它是这些文件在多少天后过期，最多为 9,999。默认值为 2,555，约 7 年。以下规则适用，因此请在更改之前阅读它们：
 
-* 如果 28 天更早，摘要会在 28 天后过期。
+* 如果 28 天比上述期限更短，摘要会在 28 天后过期。
 * 即使文件的审查尚未完成，文件也会过期，因此在设置较小的数字之前，请咨询您的 Anthropic 客户团队。
 * 新的数字也适用于存储桶中已有的文件，因此较小的数字可能会使较旧的文件过期并移除早期版本。
 * 过期、被替换或被删除的文件会作为早期版本再保留同样的天数，对于摘要则最多保留 3 天。要立即移除文件，请删除其所有版本。
@@ -1182,7 +1182,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 ## 1. 检查您 Google Cloud 组织的政策
 
-在此步骤中，您需要确保您 Google Cloud 组织的政策允许设置文件创建其资源，并授予 Anthropic 对您存储桶的访问权限。
+在此步骤中，您需要确保您 Google Cloud 组织的政策允许设置文件创建其资源并向 Anthropic 授予对您存储桶的访问权限。
 
 ### 允许这些账号
 
@@ -1279,7 +1279,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 * 更改或移除文件中的规则、角色、授权或标签。
 * 开启软删除、保留政策、对象保留、默认保全或 Requester Pays。
 * 更改存储桶的默认密钥。
-* 停用或销毁密钥或其版本，或移除密钥对 Cloud Storage 的授权。否则对象将无法读取。
+* 停用或销毁密钥或其版本，或移除该密钥授予 Cloud Storage 的权限。这样做会导致对象无法读取。
 * 更改、移动、删除或添加以您的 Anthropic 组织 ID 命名的文件夹中的对象。例外情况是您团队的[响应文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#response-file)，它们位于该文件夹中的 `review-responses/` 下。
 * 从文件中移除 `prevent_destroy`。
 * 对授权运行 `terraform taint` 或 `terraform apply -replace=...`。
@@ -1344,7 +1344,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 
 在该工作区承载需要存储在您存储桶中的流量之前，请确认新对象已到达。然后再等待 10 分钟，因为 Anthropic 的服务器不会同时获取该更改。在此之前，请只发送测试请求，因为该工作区的密封的安全数据可能会进入 Anthropic 管理的存储。如果另一个工作区已在向此存储桶发送数据，新对象并不能表明此更改已生效，因此请在发送真实流量之前咨询您的 Anthropic 客户团队。
 
-向该工作区发送不含敏感数据的测试请求。<Where cloud="claude" label="Claude Platform">请使用该工作区的凭据。</Where>然后，使用 apply 命令中的 `bucket_name` 和 `organization_id` 列出 `slab/`：
+向该工作区发送不含敏感数据的测试请求。<Where cloud="claude" label="Claude Platform">请使用该工作区的凭据。如果对新工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>然后，使用 apply 命令中的 `bucket_name` 和 `organization_id` 列出 `slab/`：
 
 ```bash
 gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c35/safeguards-data/slab/

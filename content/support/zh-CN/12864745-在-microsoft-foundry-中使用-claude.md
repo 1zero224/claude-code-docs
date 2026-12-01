@@ -10,6 +10,6 @@ Claude 在 Microsoft Foundry 中已正式推出，Azure 客户可以在其中构
 
 - **使用您偏好的语言进行构建：**通过 Python、TypeScript、C#、Go、Java、PHP 和 Ruby SDK 使用 Claude，支持 Microsoft Entra 身份验证。
 
-如果您在通过 Microsoft Foundry 使用 Claude 时需要支持，请查看 **[Azure AI 服务支持和帮助选项](https://learn.microsoft.com/en-us/azure/ai-foundry/foundry-agent/ask-foundry-agent)**。有关具体详情（包括支持渠道、SLA、升级协议等），请参阅您的 Foundry 协议。
+如果您在通过 Microsoft Foundry 使用 Claude 时需要支持，请查看 **[Azure AI 服务支持和帮助选项](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-support-options)**。有关具体详情（包括支持渠道、SLA、升级协议等），请参阅您的 Foundry 协议。
 
 有关更多信息，请参阅 **[我们的 Claude 文档](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)**。

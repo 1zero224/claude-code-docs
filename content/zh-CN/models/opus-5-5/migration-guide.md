@@ -5,7 +5,7 @@ description: 通过本迁移指南从早期 Opus 模型或 Claude Sonnet 5 切�
 ---
 
 <Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，则除了更新模型名称之外无需进行任何更改。
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
 </Note>
 
 让 Claude Code 为您迁移代码
@@ -282,7 +282,7 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
 * 显式设置 `effort`：默认值为 `medium`，而 Claude Opus 5 的默认值为 `high`。
 * 将 `tool_choice` 类型 `any` 和 `tool` 替换为 `auto` 加上严格工具使用或结构化输出。
 * 如果您使用较早的计算机使用工具版本，请改为声明 `computer_toolset_20260801`，移除该版本的 beta 标头，并针对该工具集更新您的代理循环。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。请参阅[计算机使用的破坏性变更](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#computer-use-toolset)。
-* 如果路由器或回退机制可能将对话从 Claude Opus 5.5 转移出去，请预期新模型在运行时不会带有 Claude Opus 5.5 的思考块。Claude Fable 5.1 和 Claude Mythos 5.1 在 Claude API 上会保留这些思考块。Claude Fable 5.2 和 Claude Mythos 5.2 在 Claude API 和 Claude Models on Google Cloud (Google managed) 上会保留这些思考块。Claude Opus 5.5 本身可以读取来自 Claude Opus 5 以及来自[较早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的思考。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，它还可以读取来自 Claude Sonnet 5.5 和 Claude Haiku 5.5 的思考。它不能读取来自 Claude Fable 或 Claude Mythos 模型的思考。
+* 如果路由器或回退机制会切换模型，请查看[哪些模型切换会保留思考块](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#thinking-blocks-are-tied-to-the-model-that-produced-them)。在其他切换中，API 会丢弃这些思考块且不返回错误。
 * 按 `type` 读取内容块，并在工具使用循环中原样传回 `thinking` 块。
 * 如果您的界面会渲染工具调用之间的文本，请设置 `display: "updates"`（beta）或 `"summarized"`，并渲染非空的 `thinking` 块。
 * 如果您的代码会在对话中途编辑较早的轮次、`system` 提示或 `tools`，请遵循[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)。
@@ -323,7 +323,7 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
 * 重新调整 `max_tokens` 以适应更新后的分词方式，包括压缩触发条件。
 * 重新测试所有客户端令牌计数估算。
 * 如果您的应用程序发送图像，请针对[高分辨率图像支持](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#high-resolution-image-support-on-claude-opus-4-7)重新制定预算（每张全分辨率图像最多约多 3 倍的图像令牌）。如果您不需要额外的保真度，请在发送前降低采样率。
-* 如果您使用模型输出的指点或边界框坐标，请移除所有缩放因子转换；在 Claude Opus 4.7 及更高版本的模型上，坐标与实际图像像素为 1:1 对应。
+* 如果您的代码会重新缩放点或边界框坐标，请[使用 Claude Opus 5.5 的长边和视觉令牌限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。
 * 审查从 Claude Opus 4.7 开始的[行为变化](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#behavior-changes)。
 * 如果您的产品从事合法的安全工作，请申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude-opus-and-sonnet)，以获得对网络安全内容更宽松的限制。
 
@@ -333,7 +333,7 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
 * 验证工具调用 JSON 解析使用标准 JSON 解析器。
 * 从 `client.beta.messages.create()` (csharp: `client.Beta.Messages.Create()`; go: `client.Beta.Messages.New()`; java: `client.beta().messages().create()`; php: `$client->beta->messages->create()`; cli: `ant beta:messages create`) 迁移到 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`)：自适应思考和 effort 不需要 beta 命名空间。
 * 移除 `effort-2025-11-24` beta 标头（effort 参数不需要它）。
-* 移除 `fine-grained-tool-streaming-2025-05-14` beta 标头。
+* 将 `fine-grained-tool-streaming-2025-05-14` beta 标头替换为在每个需要细粒度流式传输的用户定义工具上设置 `eager_input_streaming: true`。
 * 移除 `interleaved-thinking-2025-05-14` beta 标头（自适应思考会自动启用交错思考）。
 * 将 `output_format` 迁移到 `output_config.format`（如适用）。
 
@@ -897,7 +897,7 @@ model = "claude-opus-5-5"  # After
 
 Claude Opus 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使用。在 Amazon Bedrock 上，Claude Opus 5.5 还接受带有 `computer-use-2025-11-24` beta 标头的 `computer_20251124` 工具。对于任何不接受的计算机使用工具版本（例如 Claude API 上的 `computer_20251124`），Claude Opus 5.5 会返回 400 错误。它在任何平台上都不接受 `computer_20250124`。在 Claude API 上，错误消息以 `'claude-opus-5-5' does not support tool types: computer_20251124.` 开头，随后列出该模型接受的工具类型。
 
-使用该工具集的集成无需更改。要将 `computer_20251124` 集成迁移到该工具集，请移除 beta 标头，并发送不带 `name` 或显示尺寸的 `computer_toolset_20260801` 条目。在您的代理循环中，处理一个轮次中的每个成员 `tool_use` 块，并在每个结果中回传 `toolset_name`。从每个块的 `name` 读取操作，而不是从 `input.action` 读取。[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)列出了代理循环的相关变更。
+使用该工具集的集成无需更改。要将 `computer_20251124` 集成迁移到该工具集，请移除 beta 标头，并发送不带 `name` 或显示尺寸的 `computer_toolset_20260801` 条目。在您的代理循环中，处理一个轮次中的每个成员 `tool_use` 块，并在对应的结果中回传其 `toolset_name`。从每个块的 `name` 读取操作，而不是从 `input.action` 读取。[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)列出了所有变更。
 
 之前。Claude Opus 5 接受此请求，而 Claude Opus 5.5 在 Claude API 上会以 400 错误拒绝它：
 
@@ -1158,7 +1158,9 @@ Claude Opus 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使�
 
 ### 工具调用之间的文本以思考块返回
 
-在 Claude Opus 5 上，模型在工具调用之间编写的文本以 `text` 块的形式返回。在 Claude Opus 5.5 上，与 Claude Fable 5.1 一样，这些叙述以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回，每次工具调用之前最多一个。在 `thinking.display` 的默认值 `"omitted"` 下，它们的 `thinking` 字段为空。不会有请求失败，但将这些文本作为进度更新流式传输给用户的应用程序在工具调用之间会变得沉默。要恢复这些更新，请从 `thinking` 块中读取它们，并设置一个会返回其文本的 `display` 值：`"updates"`（beta，需 `thinking-display-updates-2026-08-18` 标头）返回进度更新而推理保持隐藏，`"summarized"` 则将两者混合一起返回。然后，将每个非空 `thinking` 块渲染在紧随其后的 `tool_use` 块之前，并将这些块与助手轮次的其余部分一起原样传回。请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates)。
+在 Claude Opus 5 上，模型在工具调用之间编写的文本以 `text` 块的形式返回。在 Claude Opus 5.5 上，这些叙述以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回，每次工具调用之前最多一个。在 `thinking.display` 的默认值 `"omitted"` 下，它们的 `thinking` 字段为空。不会有请求失败，但将这些文本作为进度更新流式传输给用户的应用程序将不再显示这些文本。
+
+要恢复这些更新，请设置一个 `display` 值，并从 `thinking` 块中读取这些更新的摘要。值 `"updates"` 返回这些摘要而推理保持隐藏，`"summarized"` 则将两者混合一起返回。`"updates"` 值处于 beta 阶段，需要 `thinking-display-updates-2026-08-18` beta 标头。然后，将每个非空 `thinking` 块渲染在紧随其后的 `tool_use` 块之前，并将这些块与助手轮次的其余部分一起原样传回。请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates)。
 
 ### 安全分类器和回退
 
@@ -1258,16 +1260,11 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
      ```
 
      ```bash CLI
-     ant messages create <<'YAML'
-     model: claude-opus-4-6
-     max_tokens: 16000
-     thinking:
-       type: enabled
-       budget_tokens: 10000
-     messages:
-       - role: user
-         content: "..."
-     YAML
+     ant messages create \
+       --model claude-opus-4-6 \
+       --max-tokens 16000 \
+       --thinking '{type: enabled, budget_tokens: 10000}' \
+       --message '{role: user, content: "..."}'
      ```
 
      ```python Python
@@ -1389,17 +1386,12 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
      ```
 
      ```bash CLI
-     ant messages create <<'YAML'
-     model: claude-opus-5-5
-     max_tokens: 16000
-     thinking:
-       type: adaptive
-     output_config:
-       effort: high
-     messages:
-       - role: user
-         content: "..."
-     YAML
+     ant messages create \
+       --model claude-opus-5-5 \
+       --max-tokens 16000 \
+       --thinking '{type: adaptive}' \
+       --output-config '{effort: high}' \
+       --message '{role: user, content: "..."}'
      ```
 
      ```python Python
@@ -1534,8 +1526,8 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
 
    高分辨率支持是自动启用的。请提前规划两点：
 
-   * 全分辨率图像可能比之前的模型多使用约 3 倍的图像令牌（每张图像最多 4,784 个令牌，而之前的上限约为 1,600 个令牌）。请为图像密集型工作负载重新规划 `max_tokens` 和成本预期；如果您不需要额外的保真度，也可以在发送前进行降采样。
-   * 在 Claude Opus 4.7 上，模型返回的指向坐标和边界框坐标与实际图像像素为 1:1 对应，因此无需进行缩放系数换算。
+   * 全分辨率图像可能比之前的模型多使用约 3 倍的图像令牌（每张图像最多 4,784 个令牌，而之前的上限约为 1,600 个令牌）。请为图像密集型工作负载重新审视成本估算；如果您不需要额外的保真度，也可以在发送前进行降采样。
+   * 只有当 Claude 不对图像进行缩小时，坐标才会直接对应到您的图像上。如果您的代码会重新缩放点或边界框坐标，请[使用 Claude Opus 5.5 的长边和视觉令牌限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。使用其他限制可能导致坐标出错，且不会有任何错误提示。
 
    详情请参阅 [Claude Opus 4.7 上的高分辨率图像支持](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#high-resolution-image-support-on-claude-opus-4-7)。
 
@@ -1563,7 +1555,7 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
 
 2. **移除 effort beta 标头：** effort 参数不需要 beta 标头。请从您的请求中移除 `effort-2025-11-24` beta。
 
-3. **移除细粒度工具流式传输 beta 标头：** 细粒度工具流式传输不需要 beta 标头。请从您的请求中移除 `fine-grained-tool-streaming-2025-05-14` beta。
+3. **替换细粒度工具流式传输 beta 标头：** 在每个需要细粒度流式传输的用户定义工具上设置 `eager_input_streaming: true`，并从您的请求中移除 `fine-grained-tool-streaming-2025-05-14` beta。
 
 4. **移除交错思考 beta 标头：** 使用自适应思考时，在每个支持自适应思考的模型上，交错思考都会自动启用。请从您的请求中移除 `interleaved-thinking-2025-05-14` beta。
 

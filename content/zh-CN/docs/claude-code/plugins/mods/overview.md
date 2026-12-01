@@ -80,8 +80,6 @@ Mod 不在沙箱中运行。如果您启用[沙箱隔离](https://code.claude.co
 
 Mod 可以批准[许多工具调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)，而这些调用原本会被您的 `deny` 或 `ask` 规则或您的 `PreToolUse` hook 拦截，除非[内置守卫](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default)阻止这样做。加载守卫后，默认情况下用户的 mod 无法这样做。在本地终端会话中，如果 `/plugin` 的 **Installed** 选项卡上显示 `cc-plugin-sec-default`，则表示守卫已加载。
 
-Mod 可以重新设置 Claude Code 界面的大部分样式，但不能重新设置权限提示。它无法改变权限提示向您显示的内容。
-
 ### 在安装 mod 之前列出它做什么
 
 在安装 mod 之前，您可以在不运行它的情况下列出它处理哪些事件以及它要求 Claude Code 做什么，例如读取文件或发出网络请求。首先获取插件的文件，例如通过克隆其仓库。然后，在您的 shell 中，对插件的目录运行 `claude plugin validate`：
@@ -163,8 +161,8 @@ export function register(on) {
 
 该文件注册了两个 hook，两者都使用顶部的 `calls` 变量：
 
-* **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools) hook** 在 Claude 每次即将使用工具时运行。它将 `calls` 加一，要求 Claude Code 再次绘制界面，并让工具照常运行。
-* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) hook** 在 Claude Code 每次绘制微调器时运行。它保留 Claude Code 自己的微调器，并在其文字后添加计数。
+* **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call) hook** 在 Claude 每次即将使用工具时运行。它将 `calls` 加一，要求 Claude Code 再次绘制界面，并让工具照常运行。
+* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw) hook** 在 Claude Code 每次绘制微调器时运行。它保留 Claude Code 自己的微调器，并在其文字后添加计数。
 
 这段录屏展示了 mod 的工作过程。请观察输入框上方的微调器行：当 Claude 列出目录并读取两个文件时，它显示 `Thinking · tool calls: 1…`，然后是 `2…`，然后是 `3…`。
 
@@ -189,10 +187,10 @@ Claude Code 在对事件采取行动之前运行您的 hook，因此由 hook 决
 | 您运行 Claude Code 的地方 | Hook 是否运行 | Mod 绘制的内容是否出现 |
 | :- | :- | :- |
 | 终端中的 `claude`，包括编辑器的集成终端和 JetBrains 插件 | 是 | 是 |
-| 桌面应用的代码选项卡，WSL 或 SSH 会话除外 | 是 | 是，[元素表](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)标记为仅限终端的元素除外 |
+| 桌面应用的代码选项卡，WSL 或 SSH 会话除外 | 是 | 是，[元素表](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)标记为仅限终端的元素除外 |
 | 桌面应用中的 [WSL 会话](https://code.claude.com/docs/zh-CN/desktop-wsl.md) | 否，因为插件在 WSL 会话中不可用 | 否 |
 | 桌面应用中的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)，适用于仅安装在您计算机上的 mod | 否，因为桌面应用不会将其 hook 复制到远程机器 | 否 |
-| VS Code 扩展的聊天面板 | 是 | 是，需使用扩展版本 2.1.299 或更高版本。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如 Amazon Bedrock 上的会话）需要 2.1.304 或更高版本。[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)表标出了该面板绘制的内容。 |
+| VS Code 扩展的聊天面板 | 是 | 是，需使用扩展版本 2.1.299 或更高版本。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如 Amazon Bedrock 上的会话）需要 2.1.304 或更高版本。[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表标出了该面板绘制的内容。 |
 | `claude -p` 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) | 是 | 否 |
 | 从 claude.ai 或移动应用使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 是，在您机器上的会话中 | 在您机器上的终端中 |
 | [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) | 是，适用于[可进入云端会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)的插件 | 并非在每个会话中都出现 |
@@ -263,4 +261,4 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：在没有会话的情况下运行的自动化测试
 * [对 mod 进行故障排除](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：mod 什么都不做的原因和调试日志
 * [为您的组织管理 mods](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md)：默认值、托管设置、查看 mod 和策略 mods
-* [Mods 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：事件、方法、元素和限制
+* [mod 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找事件和方法，以及限制

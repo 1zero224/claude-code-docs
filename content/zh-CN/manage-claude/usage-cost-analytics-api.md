@@ -5,8 +5,10 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 ---
 
 <Tip>
-  **Admin API 不适用于 claude.ai Team 计划中的组织，也不适用于个人 Claude Console 账户。** 如果您的公司还拥有 Claude Console 组织，您可以通过该组织使用此 API；请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。个人 Console 账户必须先在 Claude Console 中的[组织](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
+  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
 </Tip>
+
+如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
 用量和成本分析 API 报告您组织的历史令牌用量和成本，并按您选择的维度进行细分，例如模型、工作区、API 密钥，或每个请求背后的用户或服务账户。对于 Claude Console 组织，这些数据与 Claude Console 的[用量](https://platform.claude.com/usage)和[费用](https://platform.claude.com/cost)页面所显示的内容类似。
 
@@ -24,25 +26,13 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 * **构建时间序列：** 将结果拆分为每日、每小时或每分钟的时间桶，用于仪表板和财务报告。
 * **一次集成：** 相同的端点、参数和响应字段同时适用于 Claude Console 和 Claude Enterprise 组织。
 
-<Check>
-  **身份验证**
+您发送的凭据取决于您的组织类型。Claude Console 组织使用 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)或其他 [Admin API 凭据](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)，例如具有 `org:admin` 范围的 OAuth 令牌。要获取此类令牌，请参阅 Admin API 页面的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)部分。
 
-  Claude Console 组织使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)或其他 [Admin API 凭据](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)，例如具有 `org:admin` 范围的 OAuth 令牌。请在 `authorization: Bearer` 标头（而不是 `x-api-key` 标头）中发送 OAuth 令牌；请参阅[获取 OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。
+Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要所有者在 claude.ai 中启用 Analytics API，然后在那里创建该密钥。请参阅 Analytics API 页面的[获取 Claude Enterprise Analytics API 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api)部分。
 
-  Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥，该密钥由主要所有者在组织启用 Analytics API 后于 claude.ai 中创建；请参阅[获取 Claude Enterprise Analytics API 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api)。
+在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，请求改用该平台自身的凭据。请参阅[在云平台上](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#on-a-cloud-platform)。
 
-  本页中的示例会从 `ANTHROPIC_API_KEY` 环境变量读取密钥，因此请在运行示例之前将该变量设置为您的密钥。
-
-  如果您使用 Admin API 密钥调用这些端点，请为收集这些数据的服务单独分配一个密钥，将其存储在密钥管理器中，并定期轮换；在创建密钥时设置[密钥过期时间](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)可以强制执行轮换。在可能的情况下，请改用具有 [`org:admin` 范围](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#oauth-scopes)的 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）规则，这样服务会获得短期令牌，也就不存在可能泄露的长期密钥。
-</Check>
-
-<Note>
-  **Claude Platform on AWS：** 两个端点均可用。请求使用 Claude Platform on AWS 的基础 URL 和身份验证来代替 Admin API 密钥（请参阅[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)），并由 AWS IAM 通过 [`ListAccountUsage` 和 `ListAccountCost` 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#usage-and-cost)进行授权。每个请求仅涵盖您所调用端点所在 AWS 区域中的工作区，因此请调用每个区域的端点以涵盖整个组织。`user_profile_id`、`claude_tag_category`、`claude_tag_user_id` 以及 Claude Managed Agents 维度（`agent_id`、`environment_id`、`deployment_id` 和 `session_id`）在每一行中均为 `null`。
-</Note>
-
-<Note>
-  **Claude Models on Google Cloud (Anthropic managed)：** 两个端点均可用。请通过[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 使用 Google Cloud 凭据（而非 Admin API 密钥）调用这些端点。`/usage` 端点需要 `usageAnalytics.list` [IAM 权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions)，`/cost` 端点需要 `costAnalytics.list`。
-</Note>
+本页中的示例会从 `ANTHROPIC_API_KEY` 环境变量读取密钥，因此请在运行示例之前将该变量设置为您的密钥。使用 OAuth 令牌时，请改为设置 `ANTHROPIC_AUTH_TOKEN` 并取消设置 `ANTHROPIC_API_KEY`，因为当两者都设置时，SDK 和 `ant` CLI 会使用密钥。直接发出的 HTTP 请求会在 `authorization: Bearer` 标头（而不是 `x-api-key` 标头）中发送令牌。
 
 ## 快速入门
 
@@ -253,6 +243,8 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 }
 ```
 
+如果您使用 Admin API 密钥调用这些端点，请为收集这些数据的服务单独分配一个密钥。将该密钥存储在密钥管理器中，并定期轮换。对于 Console Admin API 密钥，在创建密钥时设置[密钥过期时间](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)可以强制执行轮换。对于 Console 组织，您可以改用具有 [`org:admin` 范围](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#oauth-scopes)的 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）规则。这样服务会获得短期令牌，也就不存在可能泄露的长期密钥。
+
 <Tip>
   **为集成设置 User-Agent 标头**
 
@@ -278,11 +270,11 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 
 `actor` 维度表示请求归属于谁：用户、服务账户、联合云身份（对于通过其云平台访问 Claude 的组织，即 AWS 或 Google Cloud 主体），或者当请求背后没有上述任何身份时，即 API 密钥本身。当您按 `actor` 分组时，每行的 `actor` 是一个对象，其 `type` 表明它属于哪种类型。无法归属于任何身份的用量具有 `actor: null`。
 
-[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)以其关联的用户或服务账户身份运行，因此它们的请求会将该身份显示为 `actor`，并将密钥显示在 `api_key_id` 中。旧版工作区密钥未关联任何身份，因此该密钥同时显示为 `actor` 和 `api_key_id`。
+[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)以其关联的用户或服务账户身份运行。它们的请求会将该身份显示为 `actor`，并将密钥的 ID 显示在 `api_key_id` 中。工作区密钥（旧版）未关联任何身份，因此 `actor` 是该密钥本身，`api_key_id` 包含其 ID。
 
 不使用 API 密钥发出的请求（例如来自 Claude Console 或使用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)令牌的请求）具有 `api_key_id: null`。使用工作负载身份联合令牌时，`actor` 是该令牌以其身份运行的服务账户。
 
-无论成员以何种方式使用其 Claude Console 账户登录 Claude Code，`actor` 都是该成员。如果 Claude Code 在登录时创建了 API 密钥，则 `api_key_id` 是该密钥，它位于 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)中。[不使用 API 密钥登录](https://code.claude.com/docs/en/authentication#sign-in-without-an-api-key)后，`api_key_id` 为 `null`。
+无论成员以何种方式使用其 Claude Console 账户登录 Claude Code，`actor` 都是该成员。如果 Claude Code 在登录时创建了 API 密钥，则 `api_key_id` 包含该密钥的 ID。该密钥位于 [Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)中。[不使用 API 密钥登录](https://code.claude.com/docs/en/authentication#sign-in-without-an-api-key)后，`api_key_id` 为 `null`。
 
 部分 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 会话的令牌用量归属于一个由 Anthropic 管理的服务账户（`svac_...`）。对于此类用量，`api_key_id` 为 `null`。该账户不会与您创建的服务账户一起列出。请参阅[查找整个组织的会话用量](https://platform.claude.com/docs/zh-CN/managed-agents/session-observability#find-session-usage-across-your-organization)。
 
@@ -797,6 +789,17 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 
 每个响应都包含一个 `data_refreshed_at` 时间戳，该时间之后的用量数据缺失或不完整。当请求范围的任何部分都尚无可用数据时，`data_refreshed_at` 为 `null`，`data` 为空。数据通常在底层用量发生后 4 小时内刷新，最长可能需要 24 小时。随着延迟事件的到达和对账的运行，数值可能会被修订，直到日历月结束后约 7 天为止。例如，10 月 1 日的数值可能会变化到 11 月 7 日左右。为了在重复调用中获得稳定的结果，请将 `ending_at` 设置为不晚于您已看到的某个 `data_refreshed_at`；如需最终总计，请仅查询至少 7 天前已结束的月份。分页查询的每一页都读取相同的数据快照，因此 `data_refreshed_at` 在各页之间完全相同。
 
+## 在云平台上
+
+**Claude Platform on AWS：** 两个端点均可用。请求使用 Claude Platform on AWS 的基础 URL 及其身份验证，而不是 Admin API 密钥（请参阅[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)）。AWS IAM 通过 [`ListAccountUsage` 和 `ListAccountCost` 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#usage-and-cost)对请求进行授权。每个请求仅涵盖您所调用端点所在 AWS 区域中的工作区，因此请调用每个区域的端点以涵盖整个组织。
+
+在 Claude Platform on AWS 上，以下维度在每一行中均为 `null`：
+
+* `user_profile_id`、`claude_tag_category` 和 `claude_tag_user_id`
+* Claude Managed Agents 维度：`agent_id`、`environment_id`、`deployment_id` 和 `session_id`
+
+**Claude Models on Google Cloud (Anthropic managed)：** 两个端点均可用。请通过[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 使用 Google Cloud 凭据（而非 Admin API 密钥）调用这些端点。`/usage` 端点需要 `usageAnalytics.list` [IAM 权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#usage-reports)，`/cost` 端点需要 `costAnalytics.list`。
+
 ## 从用量和成本 API 迁移
 
 本节适用于调用旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)（`/v1/organizations/usage_report/messages` 和 `/v1/organizations/cost_report`）的组织。您的凭据和 `anthropic-version` 标头保持不变。`starting_at` 和 `ending_at` 名称、数组参数上的 `[]` 后缀、分页字段名称以及令牌和成本字段名称也同样保持不变。用量端点的时间桶宽度（`1m`、`1h`、`1d`）同样保持不变。下表列出了变化内容：
@@ -804,7 +807,7 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 | 用量和成本 API | 用量和成本分析 API |
 | ----- | ----- |
 | 无 beta 标头 | 每个请求都需要 `anthropic-beta: analytics-usage-cost-2026-08-24` |
-| 数据通常在 5 分钟内出现 | 数据通常在 4 小时内刷新，最长可能需要 24 小时（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)） |
+| 用量数据通常在约 30 分钟内出现。成本数据按天提供。 | 数据通常在 4 小时内刷新，最长可能需要 24 小时（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)） |
 | `data` 是时间桶列表，最早的在前，包括空时间桶，每个时间桶都有一个 `results` 列表，其条目将维度和指标并列存放 | `data` 是按 `order_by` 排序的行列表，每行都有自己的 `starting_at` 和 `ending_at`，维度位于 `group` 中，指标位于 `usage` 或 `cost` 中。没有用量或成本的组合不会有对应的行。 |
 | `bucket_width`，默认为 `1d` | `time_bucket_width`，无默认值。传递 `time_bucket_width=1d` 以保留每日行；省略它则获取整个范围的总计。成本端点还接受所有筛选器以及 `1m` 和 `1h` 时间桶。 |
 | `limit` 计算每页的时间桶数 | `limit` 计算每页的行数（1 到 1,000，默认为 20），因此页数取决于有多少组合有数据 |
@@ -818,10 +821,10 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 | 成本的 `service_tier` 为 `standard` 或 `batch`；`amount` 形如 `"123.45"` | 实际层级；`amount` 保留六位小数，形如 `"123.450000"`，另加 `list_amount`。 |
 | 代码执行不在用量报告中；没有请求计数 | 代码执行以 `model: null` 的用量行出现；两个端点都新增 `requests`，用量行新增 `total_tokens` |
 
-对于 Claude Enterprise 组织，有两点不同：
+Claude Enterprise 组织无法使用 `/v1/organizations/usage_report/messages` 和 `/v1/organizations/cost_report`。要迁移使用 [Analytics API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api)调用这些端点的集成，请按照本节操作，但有以下不同之处：
 
 * **工作区和 API 密钥：** 用量和成本分析 API 对 `workspace_id` 和 `api_key_id` 返回 `null`（请参阅[结果的结构](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#how-results-are-shaped)），因此表中关于默认工作区的行不适用。
-* **用量总计：** 用量和成本分析 API 会统计旧版用量报告遗漏的用量，因此其用量总计可能更高。请参阅 [Claude Enterprise 组织](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api#claude-enterprise-organizations)。
+* **用量总计：** `/v1/organizations/usage_report/messages` 不包含部分 Claude 产品的用量，例如 Cowork、Claude 中的文字聊天以及终端中的 Claude Code。用量和成本分析 API 会统计这些用量，因此其总计可能更高。
 
 要重现旧版每日报告，请使用相同的 `group_by[]` 请求 `time_bucket_width=1d`，使用 `limit=1000` 逐页获取，然后按 `starting_at` 对行进行分组，并用零填充缺失的日期。添加 `order_by=time&order=asc` 可按顺序获取各天数据。以下是按模型统计 1 周每日用量的旧写法：
 

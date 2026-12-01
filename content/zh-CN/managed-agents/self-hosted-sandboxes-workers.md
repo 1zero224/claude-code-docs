@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -65,6 +64,8 @@ CLI 和 SDK worker 支持不同的组合：
 有关每个 CLI 标志和 SDK 选项，请参阅[自托管 worker 参考](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference)。
 
 如需更多控制，请直接调用[环境工作端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)并实现您自己的 worker。这样，您的 worker 需要完成 SDK worker 所做的工作。除其他事项外，它需要确认每个工作项、发送心跳，并下载智能体的技能。它只运行会话的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)所允许的工具调用。它将每个结果作为 `user.tool_result` 或 `user.custom_tool_result` 事件返回。最后，它停止该工作项。您可以参考 [Python SDK](https://github.com/anthropics/anthropic-sdk-python/tree/main/src/anthropic/lib/environments)、[TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript/tree/main/src/lib/environments) 或 [Go SDK](https://github.com/anthropics/anthropic-sdk-go/tree/main/lib/environments) 中的 worker 源代码。
+
+如果您使用 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)，请实现您自己的 worker，而不是使用 CLI 或 SDK worker。有关凭据，请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
 
 ## 运行常驻 worker
 

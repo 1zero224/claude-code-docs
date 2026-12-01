@@ -40,6 +40,7 @@ description: 了解压缩的作用、按需压缩与在令牌阈值处压缩的�
 * 未返回摘要时：请参阅"按需压缩"页面上的[处理缺失的摘要或错误](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#when-no-summary-comes-back)。
 * 它如何与 API 的其他部分配合：请参阅"按需压缩"页面上的[限制以及与其他功能的交互](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#how-it-fits-with-the-rest-of-the-api)。
 * 了解用量：对于按需压缩，请参阅[统计压缩用量](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#understanding-usage)；对于阈值压缩，请参阅[了解用量](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#understanding-usage)。
+* 消息线程：请参阅“在令牌阈值处进行压缩”页面上的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。按需压缩不适用于线程。
 * 兼容性：每种压缩都有自己的 beta 标头，因此每个页面都有各自的章节：[按需压缩的 API 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#availability-feature-support)和[阈值压缩的 API 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#availability-feature-support)。
 
 阈值压缩有其专门的页面：[在令牌阈值处压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)。

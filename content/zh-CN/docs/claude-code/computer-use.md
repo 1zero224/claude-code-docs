@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use 是 macOS 上的研究预览版，需要 Pro、Max 或 Ultra 计划。它在 Team 或 Enterprise 计划上不可用。它需要交互式会话，因此在使用 `-p` 标志的非交互模式下不可用。
+> Computer use 是 macOS 上的研究预览版，适用于 Pro、Max 和 Ultra 计划。它正在逐步向符合条件的 Team 和 Enterprise 组织推出，在这些组织中，您需要 Claude Code v2.1.332 或更高版本，并且必须由 Owner 启用它。它需要交互式会话。
 
 Computer use 让 Claude 能够打开应用、控制您的屏幕，并以您的方式在您的机器上工作。从 CLI 中，Claude 可以编译 Swift 应用、启动它、点击每个按钮，并截图结果，所有这些都在编写代码的同一对话中进行。
 
@@ -86,7 +86,7 @@ Claude 第一次尝试使用您的计算机时，您会看到一个提示来授�
 | 可以打开、更改或删除任何文件，以及运行应用和脚本 | Finder |
 | 可以更改系统设置 | System Settings |
 
-这些应用并不会被阻止。该警告让您能够判断任务是否需要这种级别的访问权限。批准 Finder 后，Claude 即可点击桌面、Dock 或 Finder 窗口。
+批准 Finder 后，Claude 即可点击桌面、Dock 或 Finder 窗口。
 
 Claude 的控制级别也因应用类别而异：浏览器和交易平台仅可查看，终端和 IDE 仅可点击，其他大多数应用则获得完全访问权限。有关每个级别允许 Claude 执行的操作，请参阅 [Desktop 中的应用权限](https://code.claude.com/docs/zh-CN/desktop.md#app-permissions)。
 
@@ -175,7 +175,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 | :- | :- | :- |
 | 平台 | macOS 和 Windows | 仅 macOS |
 | 启用 | [设置](https://code.claude.com/docs/zh-CN/desktop.md#enable-computer-use) 中的切换 | 在 `/mcp` 中启用 `computer-use` |
-| 拒绝应用列表 | 在设置中可配置 | 尚不可用 |
+| 个人拒绝应用列表 | 在设置中可配置 | 不可用 |
 | 自动取消隐藏切换 | 可选 | 始终开启 |
 | Dispatch 集成 | Dispatch 生成的会话可以使用 computer use | 不适用 |
 
@@ -194,7 +194,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 服务器仅在符合条件的设置上出现。检查：
 
 * 您在 macOS 上。Computer use 在 CLI 中在 Linux 或 Windows 上不可用。在 Windows 上，改用 [Desktop 中的 computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)。
-* 您使用的是 Pro、Max 或 Ultra 套餐。运行 `/status` 来确认您的订阅。
+* 您的套餐[包含 computer use](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。运行 `/status` 来确认您的订阅。在 Team 或 Enterprise 套餐上，您需要 v2.1.332 或更高版本。如果服务器仍然缺失，请询问 Owner 是否已为您的组织和角色开启 computer use。
 * 您通过 claude.ai 进行身份验证。Computer use 不适用于第三方提供商，如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您仅通过第三方提供商访问 Claude，您需要单独的 claude.ai 账户来使用此功能。
 * 您在交互式会话中。Computer use 在使用 `-p` 标志的非交互式模式下不可用。
 

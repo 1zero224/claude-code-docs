@@ -328,7 +328,7 @@ claude --permission-mode plan
 
 自动模式让 Claude 无需经过常规权限提示即可执行操作。一个独立的分类器模型会在操作运行前对其进行审查，并阻止它[判定为有风险](#what-the-classifier-blocks-by-default)的操作。它会查找超出您请求范围、针对无法识别的基础设施，或受 Claude 读取的恶意内容驱动的操作。
 
-在 Claude Code v2.1.283 或更高版本中，对于所有计划和提供商，自动模式都是交互式终端和 VS Code 会话的[内置初始权限模式](#which-mode-a-session-starts-in)。在更早的版本中，它仅在 Pro、Max、Ultra 和 Team 计划中是内置初始权限模式。
+在 Claude Code v2.1.283 或更高版本中，对于所有计划和提供商，自动模式都是交互式终端和 VS Code 会话的[内置初始权限模式](#which-mode-a-session-starts-in)。
 
 默认情况下，分类器不会审查已识别的针对关键路径的 `rm` 和 `rmdir` 删除操作，例如 `rm -rf /` 或 `rm -rf ~`。[关键路径](#critical-paths)介绍了它们在各权限模式下的处理方式。
 
@@ -573,6 +573,15 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 反复阻止通常意味着分类器缺少有关您基础设施的上下文。请使用 `/feedback` 报告误报，或请管理员[配置受信任的基础设施](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。
 
+#### 连续三次阻止后的倒计时
+
+如果您在连续三次阻止后看到 `Claude Code will automatically block this request`，您有两分钟的时间作答。
+
+* **让提示保持等待**：按向上或向下方向键
+* **如果时间耗尽**：Claude Code 会阻止该操作，Claude 会继续工作。要让 Claude 重试，请在 `/permissions` 的 **Recently blocked** 选项卡上[批准该操作](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 之外，这一连串阻止中的下一个提示会一直等待，直到您作答
+
+在带有倒计时的终端会话中，即使 Claude 在两次阻止之间读取了文件或运行了您的允许规则所涵盖的命令，这些阻止仍计为连续。
+
 ### 自动模式如何评估操作
 
 以下各节介绍 Claude Code 评估操作的顺序、分类器如何审查子代理的工作，以及分类器调用在成本和延迟方面带来的额外开销。
@@ -643,9 +652,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > Claude Code 的分类器请求可以在您通过 `/model` 选择的模型以外的模型上运行。请参阅[它们在哪个模型上运行](#default-classifier-model)。
 >
-> 在 Enterprise 计划中，分类器调用会计入您的 token 用量。在使用 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的账户上，它们同样会计入。每次检查都会发送部分会话记录以及待执行的操作，从而在执行前增加一次往返。
->
-> 当服务器在会话的模型请求中审查操作时，不存在需要计算的单独分类器调用。请参阅[服务器端分类器审查](#server-side-classifier-review)。
+> 在 Enterprise 计划中，[Claude Code 自身的分类器请求](#server-side-classifier-review)会计入您的 token 用量。在使用 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的账户上，它们同样会计入。每个请求都会发送部分会话记录以及待执行的操作，从而在执行前增加一次往返。
 >
 > 沙箱化的网络访问不会为每个连接增加分类器请求。分类器会在一次审查中将[命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断，Claude Code 会根据获批的列表检查每个连接，而无需再次调用分类器。
 

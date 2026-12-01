@@ -101,7 +101,7 @@ Claude 打印 `Goal cleared:` 后跟条件以确认，或如果没有活跃的�
 
 当你恢复会话时，Claude Code 会恢复在会话结束时仍然活跃的目标。Claude Code 在每个恢复路由上恢复它：`--continue`、`--resume` 带有会话 ID、名称或[记录文件路径](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)，以及[会话选择器](https://code.claude.com/docs/zh-CN/sessions.md#use-the-session-picker)。在 v2.1.239 之前，Claude Code 在除了 `claude --resume` 选择器之外的每个路由上恢复目标。
 
-Claude Code 保留条件但重置回合计数、计时器和令牌支出基线。它不会恢复已经实现或清除的目标。
+目标的轮次计数和计时器会重置。
 
 ### 非交互式运行
 

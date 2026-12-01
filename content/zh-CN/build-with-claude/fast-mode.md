@@ -12,18 +12,15 @@ featureMetadata:
     - claude-mythos-5-2
     - claude-opus-5-5
     - claude-opus-5
-    - claude-opus-4-8
   supportedPlatforms:
-    Claude API:
-      availability: stable
-      note: '移除日期：2026 年 11 月 30 日。移除后，向 `claude-opus-4-8` 发送的带有 `speed: "fast"` 的请求将返回错误。如需继续使用快速模式，请迁移到 Claude Opus 5.5。请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)。'
+    Claude API: stable
     Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
     Microsoft Foundry:
       availability: stable
       note: 在 Microsoft Foundry 上，快速模式有自己的模型 ID，以 `-fast` 结尾。请将请求发送到快速模式模型的部署，并省略 `speed`。
   details:
-    - 快速模式在 Claude Opus 5 上处于研究预览阶段，在 Claude Opus 4.8 上已弃用，且在这两个模型上均需要使用 `fast-mode-2026-02-01` beta 标头。
+    - 快速模式的状态取决于模型。部分模型在 Messages API 请求中还需要 `fast-mode-2026-02-01` beta 标头。请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
 ---
 
 **API 支持**：用法因产品而异。
@@ -31,7 +28,7 @@ featureMetadata:
 * **Messages API**：在请求中设置 `speed: "fast"`。
 * **Managed Agents**：在智能体的模型对象上设置 `speed`，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
 
-“Fast mode”（快速模式）以溢价定价提供最高 2.5 倍的每秒输出令牌数。在请求中设置 `speed: "fast"` 即可选择启用。快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段，在 Claude Opus 4.8 上已弃用。
+“Fast mode”（快速模式）以溢价定价提供最高 2.5 倍的每秒输出令牌数。在请求中设置 `speed: "fast"` 即可选择启用。快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段。
 
 ## 快速模式的工作原理
 
@@ -232,9 +229,11 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/usage/limits)页面。
 
+快速模式还有自己的 “ramp limits”（[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)）。在快速模式用量急剧增加后，即使您尚未超出快速模式速率限制，请求也可能返回 `429` 错误。
+
 ## 检查所使用的速度
 
-响应的 `usage` 对象包含一个 `speed` 字段，用于指示所使用的速度，值为 `"fast"` 或 `"standard"`。在[不支持快速模式的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)上请求 `speed: "fast"` 会返回错误，超出快速模式的速率限制或容量时同样会返回错误（`429` 或 `529`）。当带有 `speed: "fast"` 的请求成功时，`usage.speed` 为 `"fast"`。Claude Opus 4.6 是一个例外：带有 `speed: "fast"` 和 `fast-mode-2026-02-01` beta 标头的请求不会返回错误，而是会成功，但以标准速度运行。在这种情况下，`usage.speed` 显示为 `"standard"`。在 Claude Models on Google Cloud (Anthropic managed) 上，即使带有该标头，带有 `speed: "fast"` 的 Claude Opus 4.6 请求也会返回 `400` 错误。
+响应的 `usage` 对象包含一个 `speed` 字段，用于显示请求是以 `"fast"` 还是 `"standard"` 速度运行的：
 
 <CodeGroup>
   ```bash cURL
@@ -373,13 +372,20 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 }
 ```
 
+带有 `speed: "fast"` 的请求可能出现以下结果：
+
+* **受支持的模型：** 当请求以快速速度运行时，`usage.speed` 为 `"fast"`。
+* **不受支持的模型：** 向[不支持快速模式的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)发送的请求会返回错误。
+* **超出限制或容量：** 超出快速模式的速率限制、爬坡限制或容量的请求会返回 `429` 或 `529` 错误。
+* **带有 beta 标头的 Claude Opus 4.6：** Claude Opus 4.6 不支持快速模式。带有 `fast-mode-2026-02-01` beta 标头的请求不会返回错误，而是会成功，但以标准速度运行，并且 `usage.speed` 显示为 `"standard"`。在 Claude Models on Google Cloud (Anthropic managed) 上，即使带有该标头，该请求也会返回 `400` 错误。
+
 要跟踪整个组织的快速模式使用情况和成本，请参阅[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)。
 
 ## 重试和回退
 
 ### 自动重试
 
-默认情况下，SDK 会自动重试快速模式的 `429` 错误最多 2 次（可通过 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 进行配置），每次重试前都会等待 `retry-after` 标头中指定的延迟时间。由于快速模式采用持续的令牌补充机制，`retry-after` 延迟通常很短，一旦有可用容量，请求即可成功。
+默认情况下，SDK 会自动重试快速模式的 `429` 错误最多 2 次（可通过 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 进行配置）。每次重试前，它都会等待 `retry-after` 标头中指定的延迟时间。由于快速模式速率限制采用持续的令牌补充机制，其 `retry-after` 延迟通常很短，一旦有可用容量，请求即可成功。
 
 ### 回退到标准速度
 
@@ -388,6 +394,8 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 <Note>
   从快速速度回退到标准速度会导致[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)未命中。不同速度的请求不共享缓存前缀。
 </Note>
+
+如果 Claude 拒绝了快速模式请求，[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)介绍了如何以标准速度回退。
 
 由于将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 设置为 `0` 也会禁用其他瞬态错误（过载、内部服务器错误）的重试，因此以下示例会在遇到这些错误后重新发送请求。
 
@@ -562,7 +570,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
   import com.anthropic.errors.InternalServerException;
   import com.anthropic.errors.RateLimitException;
   // ...
-  // 禁用 SDK 自动重试，由后续的回退逻辑处理
+  // 禁用 SDK 自动重试，交由后续的回退逻辑处理
   AnthropicClient client =
       AnthropicOkHttpClient.builder()
           .fromEnv()
@@ -691,7 +699,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | Claude Fable 5.2 | $16 USD / MTok | $80 USD / MTok |
 | Claude Mythos 5.2 | $16 USD / MTok | $80 USD / MTok |
 | Claude Opus 5.5 | $8 USD / MTok | $40 USD / MTok |
-| Claude Opus 5 / Claude Opus 4.8 | $10 USD / MTok | $50 USD / MTok |
+| Claude Opus 5 | $10 USD / MTok | $50 USD / MTok |
 
 快速模式定价可与其他定价调整因素叠加：
 
@@ -702,11 +710,11 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 ## 可用性
 
-快速模式在部分模型上可用或处于研究预览阶段或已弃用，并具备零数据保留和HIPAA 就绪资格。
+快速模式在部分模型上可用或处于研究预览阶段，并具备零数据保留和HIPAA 就绪资格。
 
 ### API 支持
 
-快速模式仅在以下模型上可用。如果您之前在较早的模型上使用快速模式，请[迁移到支持快速模式的模型](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。
+快速模式仅在以下模型上可用。如果您的模型不支持快速模式，您可以迁移到支持快速模式的模型，例如 Claude Opus 5.5。请参阅 [Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。
 
 要在 Claude Opus 5 上使用快速模式，请联系您的客户经理或[加入候补名单](https://claude.com/fast-mode)。
 
@@ -722,10 +730,8 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
 | 可用<sup>1</sup> | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
 | 研究预览 | Claude API | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
-| 已弃用<sup>2</sup> | Claude API | [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
 
 1. 在 Microsoft Foundry 上，快速模式有自己的模型 ID，以 `-fast` 结尾。请将请求发送到快速模式模型的部署，并省略 `speed`。
-2. 移除日期：2026 年 11 月 30 日。移除后，向 `claude-opus-4-8` 发送的带有 `speed: "fast"` 的请求将返回错误。如需继续使用快速模式，请迁移到 Claude Opus 5.5。请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)。
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -736,9 +742,6 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | ----- | ----- | ----- |
 | 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
 | 研究预览 | Claude API | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
-| 已弃用<sup>1</sup> | Claude API | [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-
-1. 移除日期：2026 年 11 月 30 日。移除后，向 `claude-opus-4-8` 发送的带有 `speed: "fast"` 的请求将返回错误。如需继续使用快速模式，请迁移到 Claude Opus 5.5。请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)。
 
 ### 所需的 beta 请求头
 
@@ -746,9 +749,9 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 Beta 请求头让您可以在实验性功能和新模型能力成为标准 API 的一部分之前访问它们。
 
-| 请求头 | 模型 |
-| ----- | ----- |
-| `fast-mode-2026-02-01` | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
+| 请求头 | API | 模型 |
+| ----- | ----- | ----- |
+| `fast-mode-2026-02-01` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
 
 ### 数据处理
 

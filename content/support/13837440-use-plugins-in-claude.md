@@ -58,7 +58,7 @@ In Cowork, open the "Cowork" tab first, then open **Customize**.
 
 You can also upload a custom plugin file if you built one yourself. On Team and Enterprise plans, a colleague can share a plugin with you directly instead of sending you the file. See **[Use a plugin shared with you](https://support.claude.com/en/articles/13837440-use-plugins-in-claude#h_ef985546b4)** below. Plugins you add in Claude on the web or in Claude Desktop are saved to your account, not to your computer, so they follow you to chat, Cowork, and Claude Code.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2100409211/fc01614dde1a616fa31ffaa9cb04/47bacf5b-a810-45b5-a468-9769f1a58ef8?expires=1795963500&amp;signature=97861eb786c2641c12da9bbf91d05b02562b0406fdc9977db625d24d4ce206f3&amp;req=diEnFs1%2BlINeWPMW1HO4zZF3IxDUNfZQxakFVfq5WwztivYheUUtrynQXSjJ%0AgRPdCMfRm49ZSMQywio%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2100409211/fc01614dde1a616fa31ffaa9cb04/47bacf5b-a810-45b5-a468-9769f1a58ef8?expires=1796170500&amp;signature=f994d9e6326226112ac64311f50978b0dad13e4b1e83a9e28833b126946cb00a&amp;req=diEnFs1%2BlINeWPMW1HO4zZF3IxPcNPVQxakFVfq5WwzVLhhdw4vL%2B4g35%2B5Y%0AymrHx%2Flj5PNJCivJOMk%3D%0A)
 
 If you're on the Enterprise plan and your organization has skill scanning turned on, plugins are checked for malicious content when they're installed or updated. A plugin with malicious content is blocked, and one that may carry risk shows a caution banner. Learn more about **[skill and plugin scanning](https://support.claude.com/en/articles/15927065)**.
 
@@ -68,7 +68,7 @@ If you're on the Enterprise plan and your organization has skill scanning turned
 
 Each plugin you add brings skills and commands you can use while working with Claude. Type "/" or click the "+" button to see the available skills from your plugins, in chat and in Cowork. In Cowork, you can also run a plugin's command by typing `/plugin-name:command`. Click any skill to see its details.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2157396844/4a790e10f5b88df770783df1d7e9/image.png?expires=1795963500&amp;signature=672a9d2a513fc556fad83b6a454052452982ad26bac7039e696e267daff296c2&amp;req=diEiEcp3m4lbXfMW1HO4zf4NBfP1hUORmKUxugP2BQs5qzgtsrWR7qNS%2B%2FvM%0ANsAUJKPRONSHT4S33h8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2157396844/4a790e10f5b88df770783df1d7e9/image.png?expires=1796170500&amp;signature=c340da9a17735f7816af08c97e3c8587901043c3bd60dec7f6cee4412440441a&amp;req=diEiEcp3m4lbXfMW1HO4zf4NBfD9hECRmKUxugP2BQu6SSvRpM57NZT5n6cm%0At%2B3No9Eb9cRXEE%2BlhaU%3D%0A)
 
 ---
 

@@ -423,7 +423,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | 字段 | 必需 | 描述 |
 | :- | :- | :- |
 | `type` | 是 | `"command"`、`"http"`、`"mcp_tool"`、`"prompt"` 或 `"agent"` |
-| `if` | 否 | 用于过滤此 hook 何时运行的 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，如 `"Bash(git *)"` 或 `"Edit(*.ts)"`。hook 命令仅在工具调用匹配模式时运行。请参阅 [Bash 匹配表](#bash-if-matching) 了解 Bash 模式如何针对子命令、`$()` 和反引号进行评估。仅在 `PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied` 和 `PreSkillShellCommand` 上评估。在其他事件上，设置了 `if` 的 hook 不会运行 |
+| `if` | 否 | 用于过滤此 hook 何时运行的 [权限规则语法](https://code.claude.com/docs/zh-CN/permissions.md#permission-rule-syntax)，如 `"Bash(git *)"` 或 `"Edit(*.ts)"`。请参阅 [哪些工具接受模式](https://code.claude.com/docs/zh-CN/hooks-guide.md#filter-by-tool-name-and-arguments-with-the-if-field)。请参阅 [Bash 匹配表](#bash-if-matching) 了解 Bash 模式如何针对子命令、`$()` 和反引号进行评估。仅在 `PreToolUse`、`PostToolUse`、`PostToolUseFailure`、`PermissionRequest`、`PermissionDenied` 和 `PreSkillShellCommand` 上评估。在其他事件上，设置了 `if` 的 hook 不会运行 |
 | `timeout` | 否 | 取消前的秒数。Claude Code 不在您使用 [`async: true`](#run-hooks-in-the-background) 运行的命令 hook 上强制执行。默认值：`command`、`http` 和 `mcp_tool` 为 600；`prompt` 为 30；`agent` 为 60。Claude Code 在 [`UserPromptSubmit`](#userpromptsubmit)、[`PreModelSwitch`](#premodelswitch) 和 [`PostModelSwitch`](#postmodelswitch) 上将 `command`、`http` 和 `mcp_tool` 默认值降低到 30，在 [`MessageDisplay`](#messagedisplay) 上降低到 10。[`SessionEnd`](#sessionend) hooks 共享 1.5 秒的预算；如果您的设置设置了更长的每个 hook `timeout`，Claude Code 会提高预算以匹配，最多 60 秒 |
 | `statusMessage` | 否 | hook 运行时显示的自定义微调消息 |
 | `once` | 否 | 如果为 `true`，Claude Code 在第一次成功运行后删除 hook。失败、以退出代码 2 阻止或超时的运行会将 hook 保留在原位，因此它在下一个匹配事件上再次运行。仅在 [技能 frontmatter](#hooks-in-skills-and-agents) 中声明的 hooks 上受尊重；在设置文件和代理 frontmatter 中被忽略 |
@@ -4171,7 +4171,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 | 字段 | 描述 |
 | :- | :- |
-| `ok` | `true` 允许。对于 `false`，请参阅下面的每个事件行为 |
+| `ok` | 为 `true` 时，操作通过此 hook，权限提示仍然适用。对于 `false`，请参阅下面的每个事件行为 |
 | `reason` | 当 `ok` 为 `false` 时必需 |
 | `impossible` | 可选。当模型判断条件永远无法满足时，模型使用 `ok: false` 返回它。在 `Stop` 和 `SubagentStop` 上，Claude Code 随后让转轮结束而不是反馈原因。代理 hooks 和其他事件忽略它 |
 
@@ -4226,7 +4226,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 1. Claude Code 生成一个 subagent，带有您的提示和 hook 的 JSON 输入
 2. Subagent 可以使用 Read、Grep 和 Glob 等工具进行调查
 3. 在最多 50 轮后，subagent 返回结构化的 `{ "ok": true/false }` 决定
-4. Claude Code 允许该操作（如果 `ok` 是 `true`）。如果 `ok` 是 `false`，Claude Code 处理阻止的方式与提示 hook 在该事件上具有 `continueOnBlock: true` 的方式相同，如[响应架构](#response-schema)下所列
+4. 如果 `ok` 为 `false`，Claude Code 处理阻止的方式与该事件上具有 `continueOnBlock: true` 的提示词 hook 相同，如[响应 schema](#response-schema) 下所列
 
 代理 hooks 在验证需要检查实际文件或测试输出时很有用，而不仅仅是单独评估 hook 输入数据。
 
@@ -4234,7 +4234,7 @@ LLM 必须使用包含以下内容的 JSON 响应：
 
 将 `type` 设置为 `"agent"` 并提供 `prompt` 字符串，使用 `$ARGUMENTS` 作为 hook 输入 JSON 的占位符。配置字段与[提示 hooks](#prompt-hook-configuration)相同，除了代理 hooks 具有更长的默认超时时间 60 秒，并且没有 `continueOnBlock` 字段。
 
-响应架构是 `{ "ok": true }` 允许或 `{ "ok": false, "reason": "..." }` 阻止。在 `ok: false` 时，Claude Code 处理代理 hook 的方式与处理同一事件上具有 `continueOnBlock: true` 的[提示 hook](#response-schema) 的方式相同；代理 hooks 没有 `continueOnBlock` 字段，并且不支持提示 hook 的 `impossible` 字段。
+响应 schema 为 `{ "ok": true }` 表示该操作通过此 hook，或 `{ "ok": false, "reason": "..." }` 表示阻止该操作。在 `ok: false` 时，Claude Code 处理 Agent hook 的方式与处理同一事件上[具有 `continueOnBlock: true` 的提示词 hook](#response-schema) 的方式相同。
 
 此 `Stop` hook 验证所有单元测试通过，然后允许 Claude 完成：
 

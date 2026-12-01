@@ -35,18 +35,22 @@ curl --fail-with-body -sS \
     {
       "uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
       "name": "Acme Engineering",
-      "created_at": "2025-06-01T10:00:00Z"
+      "created_at": "2025-06-01T10:00:00Z",
+      "organization_type": "claude_enterprise"
     },
     {
       "uuid": "5a1b2c3d-4e5f-6789-abcd-ef0123456789",
-      "name": "Acme Legal",
-      "created_at": "2025-07-15T14:30:00Z"
+      "name": "Acme API",
+      "created_at": "2025-07-15T14:30:00Z",
+      "organization_type": "claude_platform"
     }
   ],
   "has_more": false,
   "next_page": null
 }
 ```
+
+`organization_type` 字段给出组织的类型：`claude_enterprise` 表示 Enterprise 计划下的 claude.ai 组织，`claude_team` 表示 Team 计划下的 claude.ai 组织，`claude_platform` 表示 Claude Console 组织。对于任何其他类型的组织（例如其他计划下的 claude.ai 组织），该字段为 `null`。Anthropic 可能会添加新的值，因此请将您无法识别的值视同 `null` 处理。
 
 `uuid` 字段是下游查找的规范标识符。下表将其与 Compliance API 中的其他组织标识符进行对应：
 
@@ -233,7 +237,7 @@ curl --fail-with-body -sS -G \
 * 未知的组织
 * 不是有效 UUID 的组织 ID
 * 不在您父组织树中的组织
-* 尚未获得此端点访问权限的父组织
+* 没有此端点访问权限的父组织
 
 因此，404 不会透露某个组织是否存在。设置端点是按父组织单独启用的，与 Compliance API 的其余部分分开；如果每个请求都返回 404，请联系您的 Anthropic 代表。
 

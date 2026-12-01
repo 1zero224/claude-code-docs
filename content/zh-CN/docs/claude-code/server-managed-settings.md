@@ -145,9 +145,15 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 点击页面顶部横幅中的 **Switch to group-based configurations** 并确认。成员会在大约一小时内接收其配置，但[仅在下次启动时生效的键](#fetch-and-caching-behavior)除外。要切换回去，请从同一横幅切换到组织范围模式：组织范围的配置将再次生效（如果您有的话），并且您的组配置会被保留。
 
-组的模型限制仅在本地会话中有效。云端和远程 Cowork 会话使用通用配置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 列表。如果您没有设置通用配置，该列表来自您的组织范围配置，即使在您切换到基于组的模式之后也是如此。如果您在通用配置中省略该键，则成员在这些会话中不受此列表限制。
+组的模型限制在本地 Claude Code 会话中有效。云端会话受通用配置中的 [`availableModels`](https://code.claude.com/docs/zh-CN/model-config#restrict-model-selection) 列表约束。如果没有通用配置，该列表来自您的组织范围配置，即使在您切换到基于组的模式之后也是如此。如果您在通用配置中省略 `availableModels`，则成员在云端会话中不受该列表限制。
+
+在 Enterprise 计划中，无论您使用哪种模式，claude.ai 都[不会将服务器管理的设置中的 `availableModels` 列表应用于 Cowork](https://code.claude.com/docs/zh-CN/model-config#when-the-allowlist-limits-cowork)。
 
 如果您使用组的配置来设置 API 请求的去向，这仅适用于 Claude Code，而不适用于调用该 API 的其他工具。
+
+#### 通过脚本将设置复制到组配置中
+
+要通过脚本将某项设置复制到每个组配置和通用配置中，请使用目前处于 beta 阶段的 [Claude Code Managed Settings API](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings)。只有 Primary Owner 才能创建它所需的 [Admin API 密钥](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。请在单独的请求中发送每个配置的完整设置（包括复制的设置），因为该 API 会替换已存储的设置。
 
 ### 访问控制
 

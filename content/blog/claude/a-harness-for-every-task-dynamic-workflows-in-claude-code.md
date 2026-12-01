@@ -168,7 +168,7 @@ Every team has a support queue, bug reports, or some other backlog that cannot b
 
 A triage workflow classifies each item, dedupes against what's already tracked, and takes action. This could mean attempting the fix or escalating to a human user.
 
-A useful pattern for triage workflows is quarantine. This involves barring the agents that read untrusted public content from taking high-privilege actions, which are instead done by the agents in charge of acting on the information.
+A useful pattern for triage workflows is quarantine. This involves barring the agents that read untrusted public content from taking [high-privilege actions](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents), which are instead done by the agents in charge of acting on the information.
 
 Pair triage workflows with /loop to have Claude do this continuously.
 

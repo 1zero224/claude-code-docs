@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Amazon Bedrock: beta
@@ -71,7 +70,7 @@ featureMetadata:
 
 | 属性 | 类型 | 描述 |
 | ----- | ----- | ----- |
-| `gen_ai.provider.name` | `string` | 为请求提供服务的平台：Amazon Bedrock（包括 Mantle）上为 `aws.bedrock`，Google Cloud’s Agent Platform 上为 `gcp.vertex_ai`，其他所有情况下为 `anthropic`。出现在每个 span 上。 |
+| `gen_ai.provider.name` | `string` | 为请求提供服务的平台：Amazon Bedrock（包括 [Amazon Bedrock (`bedrock-mantle`)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)）上为 `aws.bedrock`，Claude Models on Google Cloud (Google managed) 上为 `gcp.vertex_ai`，其他所有情况下为 `anthropic`。出现在每个 span 上。 |
 | `anthropic.organization.id` | `string` | 组织的 ID。 |
 | `anthropic.workspace.id` | `string` | 工作运行所在工作区的 ID。 |
 | `user.id` | `string` | 您的最终用户的 ID，如果您在 W3C [`baggage`](https://www.w3.org/TR/baggage/) 标头中设置了它（例如 `baggage: user.id=4f2a`）。它出现在请求的 API span 以及其下的每个 API span 上，例如该请求启动的会话轮次。<br />请使用不透明的 ID，例如您数据库中该用户的键。<br />**请勿在此值中放入电子邮件地址。** 为保护用户隐私，API 会丢弃任何包含电子邮件地址的 `user.id`。 |
@@ -451,7 +450,7 @@ API 会为每个发往 [Sessions API](https://platform.claude.com/docs/zh-CN/man
 * **父级：** 环境工作器或工作轮询器获取工作项时应用程序中的当前 span；如果没有当前 span，则为无。在 `ant beta:worker poll` 中，该 span 是根 span。
 * **子级：** 环境工作器在处理该工作项期间发送的请求的 span，以及它为该工作项运行的每个工具的[工具 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use)。
 
-环境工作器和工作轮询器是在自托管沙箱中认领工作项的 [SDK 辅助工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#sdk-helpers)。它们为每个工作项发出一个 `anthropic.environment.work` span，从轮询返回该工作项开始，直到其处理结束。
+环境工作器和工作轮询器是在自托管沙箱中认领工作项的 [SDK 辅助工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#sdk-helpers)。它们为每个工作项发出一个 `anthropic.environment.work` span，从轮询返回该工作项开始，直到其处理结束。
 
 | 属性 | 类型 | 描述 |
 | ----- | ----- | ----- |

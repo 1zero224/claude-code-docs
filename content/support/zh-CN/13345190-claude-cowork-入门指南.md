@@ -198,7 +198,7 @@ Claude 会暂停，直到您选择“仅允许一次”或拒绝。您的选择�
 
 3. 在文本框中输入您的说明，然后点击“保存”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1795963500&amp;signature=3469459fc7d751daa6db61b457103df31d8be57559ab893508f830865ce5323e&amp;req=diUlE8B8m4lYXfMW1HO4zcDl693lMFK18iWjaktE943N8vgP6MindSxDnAmA%0AgNOz1bKW%2BReQogmn4gE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1796170500&amp;signature=8663b0383704297a2f87d36b50cfb137c81e78b14a74da49c998599eeefbc5ae&amp;req=diUlE8B8m4lYXfMW1HO4zcDl697tMVG18iWjaktE941LP%2FAkPcKcKfhXu58T%0A%2F%2FUHO%2FZEgI8rMGD96s0%3D%0A)
 
 ### 文件夹说明
 

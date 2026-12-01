@@ -40,7 +40,7 @@ Anthropic 建议尽可能使用最新的 API 版本。
     * [RBAC 组成员](https://platform.claude.com/docs/zh-CN/api/beta/organization/rbac_groups/members/list)以及移除成员时的响应不再返回 `group_id`。请改用 `rbac_group_id`。
     * [RBAC 角色](https://platform.claude.com/docs/zh-CN/api/beta/organization/rbac_roles/list)不再返回 `name`。请改用 `display_name`。
     * [组织](https://platform.claude.com/docs/zh-CN/api/organization/rate_limits/list)和[工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/rate_limits/list)的速率限制条目，以及[设置工作区速率限制](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/rate_limits/update)的响应，不再返回 `group_type`。请改用 `group.type`。
-    * [API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)不再返回 `workspace_id`。请改用 `scope.workspace_id`。它包含密钥所属工作区的 ID，包括默认工作区（Default Workspace）。适用于所有工作区的密钥没有 `scope.workspace_id`。
+    * [API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)不再返回 `workspace_id`。请改用 `scope.workspace_id`。它包含密钥所属工作区的 ID，包括默认工作区。作用域为组织的密钥没有 `scope.workspace_id`。
 
   * Claude Enterprise Analytics API：
 

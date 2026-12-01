@@ -139,7 +139,7 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
     | Claude Opus 4.x<sup>2</sup> | 1,000 | 2,000,000 | 400,000 |
     | Claude Sonnet 5.5 | 4,000 | 2,000,000 | 400,000 |
     | Claude Sonnet 5 | 1,000 | 2,000,000 | 400,000 |
-    | Claude Sonnet 4.x<sup>3</sup> | 1,000 | 2,000,000 | 400,000 |
+    | Claude Sonnet 4.6 | 1,000 | 2,000,000 | 400,000 |
     | Claude Haiku 5.5 | 4,000 | 2,000,000 | 400,000 |
     | Claude Haiku 4.5 | 1,000 | 2,000,000 | 400,000 |
   </Tab>
@@ -154,7 +154,7 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
     | Claude Opus 4.x<sup>2</sup> | 5,000 | 5,000,000 | 1,000,000 |
     | Claude Sonnet 5.5 | 10,000 | 5,000,000 | 1,000,000 |
     | Claude Sonnet 5 | 5,000 | 5,000,000 | 1,000,000 |
-    | Claude Sonnet 4.x<sup>3</sup> | 5,000 | 5,000,000 | 1,000,000 |
+    | Claude Sonnet 4.6 | 5,000 | 5,000,000 | 1,000,000 |
     | Claude Haiku 5.5 | 10,000 | 5,000,000 | 1,000,000 |
     | Claude Haiku 4.5 | 5,000 | 5,000,000 | 1,000,000 |
   </Tab>
@@ -169,7 +169,7 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
     | Claude Opus 4.x<sup>2</sup> | 10,000 | 10,000,000 | 2,000,000 |
     | Claude Sonnet 5.5 | 13,000 | 10,000,000 | 2,000,000 |
     | Claude Sonnet 5 | 10,000 | 10,000,000 | 2,000,000 |
-    | Claude Sonnet 4.x<sup>3</sup> | 10,000 | 10,000,000 | 2,000,000 |
+    | Claude Sonnet 4.6 | 10,000 | 10,000,000 | 2,000,000 |
     | Claude Haiku 5.5 | 13,000 | 10,000,000 | 2,000,000 |
     | Claude Haiku 4.5 | 10,000 | 10,000,000 | 2,000,000 |
   </Tab>
@@ -183,8 +183,6 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
 
 *<sup>2 Opus 速率限制是一个总限制，适用于 Claude Opus 4.8、Opus 4.7、Opus 4.6 和 Opus 4.5 的合并流量。Claude Opus 4.5 在 Claude API 上已弃用。有关其他平台，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。Claude Opus 5.5 和 Claude Opus 5 各自有单独的速率限制，不属于此合并额度。</sup>*
 
-*<sup>3 Sonnet 4.x 速率限制是一个总限制，适用于 Sonnet 4.6 和 Sonnet 4.5 的合并流量。Claude Sonnet 4.5 在 Claude API 上已弃用。有关其他平台，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。Claude Sonnet 5.5 和 Claude Sonnet 5 各自有单独的速率限制，不属于此合并额度。</sup>*
-
 ### 爬坡限制
 
 “Ramp limit”（爬坡限制）限定了您的组织在某个模型上的令牌使用量的增长速度。在使用量急剧增加后，即使您仍处于 ITPM 和 OTPM 速率限制之内，请求也可能返回 429 错误。几秒钟内的请求突发也可能被视为急剧增加。
@@ -193,7 +191,7 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
 
 * 爬坡限制可能适用于任何模型。
 * 输入令牌和输出令牌分别计算。
-* [快速模式](https://platform.claude.com/docs/zh-CN/api/rate-limits#fast-mode-rate-limits)的使用有其自己的爬坡限制，与同一模型的标准使用相互独立。
+* [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)的使用有其自己的爬坡限制，与同一模型标准速度使用的爬坡限制相互独立。
 * 与[缓存感知的 ITPM](https://platform.claude.com/docs/zh-CN/api/rate-limits#cache-aware-itpm) 一样，从缓存读取的令牌不计入爬坡限制。未缓存的输入令牌和写入缓存的令牌则计入。
 * 步长和起始量因模型而异，并且可能会发生变化。错误消息通常会说明您当前的爬坡限制、步长以及您的速率限制。
 * 错误类型为 `rate_limit_error`，与速率限制相同。在 Messages API 上，`error.details.error_code` 为 `ramp_limit_exceeded`。可以用它将此响应与速率限制区分开来。
@@ -248,7 +246,7 @@ Message Batches API 有自己的一组速率限制，在所有模型之间共享
 
 ### 快速模式速率限制
 
-通过 `speed: "fast"` 使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)时，将适用独立于标准速率限制的专用速率限制。这些限制适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Opus 5 和 Claude Opus 4.8。快速模式在 Claude Opus 5 上处于研究预览阶段，在 Claude Opus 4.8 上已弃用。
+通过 `speed: "fast"` 使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)时，将适用专用速率限制。这些限制独立于标准速率限制。它们适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。快速模式在 Claude Opus 5 上处于研究预览阶段。
 
 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模式速率限制。该默认限制适用于 Start、Build 和 Scale 层级。您无需为这些模型申请快速模式访问权限。处于评估层级的组织在升级到 Start、Build 或 Scale 层级后，即可在这些模型上使用快速模式。
 

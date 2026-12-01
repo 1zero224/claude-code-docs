@@ -5,18 +5,25 @@ description: 通过 Compliance API 列出您的用户在 Claude 应用和智能�
 ---
 
 <Note>
-  本页上的端点仅适用于 Claude Enterprise 组织。本地和远程会话端点对 Cowork、Claude Code 和 Claude for Microsoft 365 会话的支持已稳定。对 Claude Science、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome 以及 Claude Tag 中会话的支持处于 beta 阶段。这些端点使用与[聊天、文件和项目端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data)相同的 Compliance Access Key 和 `read:compliance_user_data` 范围；无需新的密钥、范围、设置或客户端更新。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
+  本页上的端点仅适用于 Claude Enterprise 组织，且对部分产品的覆盖处于 beta 阶段。请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 </Note>
 
 <Check>
-  **所需范围：** Compliance Access Key 上的 `read:compliance_user_data`。
+  **所需范围：** Compliance Access Key 上的 `read:compliance_user_data`。[聊天、文件和项目端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data)使用相同的密钥和范围，因此您无需新的密钥、范围、设置或客户端更新。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
 
   **前提条件：** 在整个组织范围内列出会话无需任何前提条件。要将远程会话列表（云端会话）筛选到特定用户，您需要从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取用户 ID；本地会话列表没有用户筛选器。
 </Check>
 
-本页面上的端点向合规审查人员公开您的 Claude Enterprise 组织中的会话"transcript"（对话记录）。这些对话记录涵盖您的用户在 Claude 应用和智能体（Cowork、Claude Code、Claude Science、Claude for Microsoft 365、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome 以及 Claude Tag）中运行的会话。每个会话是与 Claude 的一次对话；其对话记录是该对话中用户提示、助手响应以及工具调用和结果的序列。这些端点支持"electronic discovery"（电子取证），即 eDiscovery 导出，以及"data loss prevention"（数据防泄漏），即 DLP 策略执行。
+本页面上的端点向合规审查人员公开您的 Claude Enterprise 组织中的会话"transcript"（对话记录）。这些对话记录涵盖您的用户在 Claude 应用和智能体（Cowork、Claude Code、Claude Science、Claude for Microsoft 365、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验）中运行的会话。每个会话是与 Claude 的一次对话；其对话记录是该对话中用户提示、助手响应以及工具调用和结果的序列。这些端点支持"electronic discovery"（电子取证），即 eDiscovery 导出，以及"data loss prevention"（数据防泄漏），即 DLP 策略执行。
 
-Compliance API 根据会话的运行位置将其分为两个端点系列：用于用户机器上会话的本地会话端点，以及用于在 Anthropic 托管环境中于云端运行（对于 Claude Tag，也可以在自托管的运行器池上运行）的会话的远程会话端点。两个系列都是只读的，且都不对 Admin API 密钥（`sk-ant-admin01-...`）开放：使用 Admin API 密钥进行身份验证的调用会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
+## 端点系列和覆盖范围
+
+Compliance API 将会话分为两个端点系列：
+
+* **本地会话端点**返回在用户机器上运行的会话。
+* **远程会话端点**返回在 Anthropic 托管环境中于云端运行的会话。它们还返回在自托管的运行器池上运行的 Claude Tag 会话，以及新版项目体验中的会话（无论其在何处运行）。
+
+两个系列都是只读的。两者都不对 Admin API 密钥（`sk-ant-admin01-...`）开放：使用 Admin API 密钥进行身份验证的调用会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
 下表将每个产品及其运行位置映射到返回其会话的端点系列，以及在响应中标识这些会话的 `product_surface` 值。
 
@@ -30,13 +37,16 @@ Compliance API 根据会话的运行位置将其分为两个端点系列：用�
 | Claude in Chrome（浏览器扩展的内置聊天），在用户机器上运行 | 本地会话端点 | `claude_in_chrome` |
 | 在 Anthropic 托管环境中于云端运行的 Cowork 会话，包括在 claude.ai 网页版或移动端启动的会话以及 Cowork 计划任务的云端运行 | 远程会话端点（`/v1/compliance/apps/sessions/remote`） | `cowork_remote` |
 | 在 Slack 中启动的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话，在 Anthropic 托管环境中于云端运行，或在自托管的运行器池上运行 | 远程会话端点 | `claude_tag` |
+| [新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话（项目的对话及其线程） | 远程会话端点 | `claude_projects` |
+
+对 Cowork 会话（本地和远程）、Claude Code 会话和 Claude for Microsoft 365 会话的覆盖已稳定。对表中所有其他产品的覆盖处于 beta 阶段。
 
 单独的 `office_agents` 并不能说明会话来自哪个应用，它可能来自 Claude for Microsoft 365 或 Google 加载项。请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)下的 `product_surface` 说明。
 
 本地会话的捕获取决于您的组织是否启用了 Compliance API，并在用户使用其 Claude Enterprise 账户登录时生效。会话端点不返回以下内容：
 
-* 使用 Claude Console API 密钥进行身份验证的 Claude Code 会话，或通过第三方云平台（例如 Amazon Bedrock、Google Cloud 或 Microsoft Foundry）运行的 Claude Code 会话。
-* [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)（包括 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)），这些会话在云基础设施上运行，而不是在用户机器上运行。尽管两者都在云端运行，但这些云端会话并不是远程会话；远程会话端点仅返回 Cowork 和 Claude Tag 会话。
+* 使用 Claude Console 开发者 API 密钥进行身份验证的 Claude Code 会话，或通过第三方云平台（例如 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 或 Microsoft Foundry）运行的 Claude Code 会话。
+* [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)（包括 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)），这些会话在云基础设施上运行，而不是在用户机器上运行。尽管两者都在云端运行，但这些云端会话并不是远程会话，除非它们属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目。远程会话端点仅返回来自 Cowork、Claude Tag 以及新版项目体验的会话。
 * 在启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中，来自 Cowork 和 Claude Code 以外产品的本地会话。在这些组织中，本地会话端点仅返回 Cowork 和 Claude Code 会话，且捕获的会话内容存储 30 天。
 * 适用["zero data retention"（零数据保留），即 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope) 的本地会话。这些会话会从列表结果中排除，检索端点和消息端点会对其返回 404。
 
@@ -48,7 +58,7 @@ Anthropic 建议使用 Compliance API 检索会话内容。下表将[本地会�
 | 设置 | 使用您现有的 Compliance Access Key 即可 | 使用您现有的 Compliance Access Key 即可 | 管理员配置 OTLP 端点和内容捕获设置 |
 | 基础设施 | 由 Anthropic 托管 | 由 Anthropic 托管 | 由您运行收集器和存储 |
 | ID 前缀 | `clls_` | `cse_` | 不适用 |
-| `product_surface` 值 | `cowork`、`claude_code`、`claude_science`、`claude_in_chrome`，以及以 `office_agents` 开头的值 | `cowork_remote`、`claude_tag` | 不适用 |
+| `product_surface` 值 | `cowork`、`claude_code`、`claude_science`、`claude_in_chrome`，以及以 `office_agents` 开头的值 | `cowork_remote`、`claude_tag`、`claude_projects` | 不适用 |
 | 保留期 | 默认 6 年，或在设置了有限的自定义对话保留期时采用您组织的该保留期；在启用了 HIPAA 就绪的组织中为 30 天；由 Anthropic 保存 | 无默认期限；请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)；由 Anthropic 保存 | 您的基础设施，您的策略 |
 | 用户提示和助手响应 | 是 | 是 | 是，取决于内容捕获设置 |
 | 工具输入 | 默认每个输入截断为 10,000 字节；可按请求提高至约 1 MiB | 默认每个输入截断为 10,000 字节；可按请求提高至约 1 MiB | 截断的摘要 |
@@ -121,7 +131,7 @@ curl --fail-with-body -sS -G \
 
 结果按 `created_at` 以时间倒序排列（最新的在前），相同值时按固定的服务器端顺序排列，每个响应最多返回 `limit` 条结果（默认 100，最大 500）。该端点仅支持使用 `page` 和 `next_page` 令牌向前分页（请参阅[对结果进行分页](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#paginate-results)）：在下一个请求中将响应的 `next_page` 值作为 `page` 查询参数传回，并在 `next_page` 为 `null` 时停止。响应中没有 `has_more` 字段。请在开始遍历列表后的 24 小时内完成遍历；较旧的列表游标仍会被接受，但会根据当前的保留期边界重新评估，因此最早保留活动即将超出保留期的会话可能会被跳过。
 
-在每个会话对象中，`user.id` 始终有值，且在账户删除后仍会保留；当用户的账户已被删除或用户不再是您的密钥可读取的组织的成员时，`user.email_address` 为 `null`。当会话未关联到工作区时，`workspace_id` 为 `null`。一个本地会话对应一个客户端会话 ID：在客户端中打开新对话或清除其上下文会开始一条新的会话记录。对于 Claude Science，列表中还可能包含该应用自身后台工作的单独会话（例如为对话命名；在较新的应用版本中还包括其审阅者和委派轨道），而在较旧的应用版本中，部分此类后台工作会作为额外消息出现在对话本身的记录中。跨越某些应用更新而延续的 Claude Science 对话会显示为两个会话。这些行为均属预期。请将 `id` 值视为不透明字符串；其格式可能会在不另行通知的情况下更改。
+在每个会话对象中，`user.id` 始终有值，且在账户删除后仍会保留。当用户的账户已被删除或用户不再是您的密钥可读取的组织的成员时，`user.email_address` 为 `null`。当会话未关联到工作区时，`workspace_id` 为 `null`。一个本地会话对应一个客户端会话 ID：在客户端中打开新对话或清除其上下文会开始一条新的会话记录。对于 Claude Science，列表中还可能包含该应用自身后台工作的单独会话，例如为对话命名。在较新的应用版本中，此类工作包括审阅者和委派轨道。在较旧的应用版本中，部分此类工作会作为额外消息出现在对话本身的记录中。跨越某些应用更新而延续的 Claude Science 对话会显示为两个会话。这些行为均属预期。请将 `id` 值视为不透明字符串；其格式可能会在不另行通知的情况下更改。
 
 对于 Claude for Microsoft 365 以及适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项，在加载项中删除对话仅发生在客户端，因此不会反映在 API 中：本地会话没有 `deleted_at` 字段，会话会一直保留在列表中，直到因保留期到期而被移除。
 
@@ -166,7 +176,7 @@ curl --fail-with-body -sS -G \
 * 图像、PDF 以及其他二进制或结构化块不会被返回。每个此类块都显示为一个内容为 `[<block type> content not shown]` 的 `text` 块（例如 `[image content not shown]`），并且 `truncated` 设置为 `true`。工具结果中的非文本项，例如[网页搜索](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)结果或[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)的输出，会被替换为一个 `[N non-text item(s) not shown]` 条目，并且该工具结果块的 `truncated` 为 `true`。对应的工具调用（其 `input` 中包含搜索查询或代码）仍会被返回。
 * `text` 块上的引用元数据（例如基于网络搜索结果的回答上的来源引用）会被省略。文本本身会被返回，并且该块的 `truncated` 设置为 `true`。
 
-诸如 `CLAUDE.md` 之类的项目指令文件显示为普通的用户角色内容。当客户端将技能内容作为消息内容发送时，技能内容会出现在对话记录中，并且不会与其他用户文本区分开。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关将本地会话与远程会话和 OpenTelemetry 日志记录进行比较的表格，请参阅本页面的简介部分。
+诸如 `CLAUDE.md` 之类的项目指令文件显示为普通的用户角色内容。当客户端将技能内容作为消息内容发送时，技能内容会出现在对话记录中，并且不会与其他用户文本区分开。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关将本地会话与远程会话和 OpenTelemetry 日志记录进行比较的表格，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 
 ```bash cURL
 curl --fail-with-body -sS \
@@ -371,21 +381,63 @@ curl --fail-with-body -sS -G \
 
 Cowork 计划任务在云端的每次运行都发生在一个与该任务所有者相同的会话中。当用户在 Cowork 中创建该任务时，这些会话由用户拥有：`user` 标识该用户，`agent_id` 和 `started_by_user` 为 `null`。指定该用户的 `user_ids[]` 筛选器会匹配这些会话。一次运行可以启动新会话，也可以继续现有会话。当一次运行继续现有会话时，该会话的 `created_at` 是会话开始的时间，而不是该次运行发生的时间。没有任何会话字段将会话标记为计划运行，也没有任何会话字段包含任务的名称或计划。
 
-`claude_project_id` 是会话所属的 claude.ai [项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`），当会话不属于任何项目时为 `null`。
+`claude_project_id` 是会话所属的 claude.ai [项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`；在新版项目体验中，前缀为 `chan_`），当会话不属于任何项目时为 `null`。
 
 `status` 为 `pending`、`active`、`paused`、`archived` 或 `failed` 之一。会话在预配期间处于 `pending` 状态；`pending` 会话尚无对话记录，在预配完成之前，消息端点会对其返回 404。已删除的会话永远不会被返回。
 
-`product_surface`（字符串或 `null`）标识创建该会话的产品。该端点目前返回的会话带有以下两个 `product_surface` 值之一。`cowork_remote` 表示云端的 Cowork 会话，包括在 claude.ai 网页版或移动端启动的会话以及 Cowork 计划任务的云端运行。`claude_tag` 表示在 Slack 中启动的 Claude Tag 会话。
+`product_surface`（字符串或 `null`）标识创建该会话的产品。`claude_projects` 表示新版项目体验中的会话。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。`cowork_remote` 表示云端的 Cowork 会话，包括在 claude.ai 网页版或移动端启动的会话以及 Cowork 计划任务的云端运行。`claude_tag` 表示在 Slack 中启动的 Claude Tag 会话。
 
-若要检索统一 Claude 体验中的聊天（包括在云端运行的部分），请使用聊天端点（[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)），而不是远程会话端点。远程会话列表还会以 `cowork_remote` 的形式返回此类聊天在其中继续进行的会话，因此同时导出聊天和远程会话时，该部分工作会出现两次。
+若要检索统一 Claude 体验中的聊天（包括在云端运行的部分），请使用聊天端点（[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)）。远程会话列表还会以 `cowork_remote` 的形式返回此类聊天在其中继续进行的会话，因此同时导出聊天和远程会话时，该部分工作的大部分内容会出现两次。两者都可能包含对方所没有的内容，因此请同时保留这两种记录。例如，远程会话中的用户消息不包含附加的文件或粘贴的长文本，并且通常不会表明它们存在。聊天会在 `files` 中列出它们。有关聊天不包含的内容，请参阅[聊天消息不返回的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。
 
 <Note>
   **构建向前兼容的处理程序。** 对于无法识别的 `status` 和 `product_surface` 值，请直接透传，并忽略处理程序未预期的字段，以便在新的状态和产品界面发布后，您的集成仍能正常工作。
 </Note>
 
+### 列出项目的会话
+
+在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中，项目的对话及其每个线程作为一个或多个远程会话运行。在每个此类会话上，`product_surface` 为 `claude_projects`，`claude_project_id` 为该项目的 ID。`user` 标识项目的所有者，`agent_id` 为 `null`。在用户机器上运行的线程也可能作为本地会话返回，并且没有任何字段将两者关联起来。
+
+远程会话列表会返回这些会话。如果不使用项目筛选器，它会省略在 Compliance API 为您的组织涵盖这些项目之前启动的会话，因此请使用该筛选器列出这些会话。无论是否使用该筛选器，该列表都不会返回在 2026 年 11 月 12 日之前启动的会话。
+
+要仅列出特定项目的会话，请传入 1–10 个 `project_ids[]` 值。该筛选器仅接受新版项目体验中项目的 ID（`is_coordinated` 为 `true`），您可以从[列出项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/list)获取这些 ID。请求必须恰好涵盖一个组织：如果您的密钥可以读取多个组织，请将项目的 `organization_uuid` 作为唯一的 `organization_ids[]` 值传入。您不能将该筛选器与 `user_ids[]` 组合使用。该筛选器接受合计最多包含 5,000 个会话的项目。违反上述任一规则的请求会返回 400。请参阅[无效的项目筛选器](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#invalid-project-filter)。以下请求列出一个项目的会话。
+
+```bash cURL
+curl --fail-with-body -sS -G \
+  "https://api.anthropic.com/v1/compliance/apps/sessions/remote" \
+  -H "x-api-key: $ANTHROPIC_COMPLIANCE_ACCESS_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  --data-urlencode "organization_ids[]=91012d09-e48b-438e-a489-1bebfd8fa6f9" \
+  --data-urlencode "project_ids[]=chan_01Hq7ZkXw3Tn5vB8mRc2LdPy"
+```
+
+```json Response
+{
+  "data": [
+    {
+      "id": "cse_01RmTvWxYzAbCdEfGhJkMnP8",
+      "organization_uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
+      "user": {
+        "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
+        "email_address": "user@example.com"
+      },
+      "agent_id": null,
+      "started_by_user": null,
+      "status": "active",
+      "created_at": "2026-12-01T16:20:11Z",
+      "updated_at": "2026-12-01T16:42:57Z",
+      "product_surface": "claude_projects",
+      "claude_project_id": "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy"
+    }
+  ],
+  "next_page": null
+}
+```
+
+该筛选器会返回在项目对话或线程中进行的计划任务运行。它不会返回拥有自己会话的运行。除用户机器上的线程外，它也不会返回由项目的某个会话为用户启动的会话。项目的 `chats_count` 也不会统计这些会话。
+
 ### 检索远程会话对话记录
 
-消息端点返回会话的对话记录：用户提示、助手响应，以及工具调用和结果。不包含思考块和图像。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关远程会话与本地会话以及 Cowork 的 OpenTelemetry 日志记录的对比表，请参阅本页的简介部分。
+消息端点返回会话的对话记录：用户提示、助手响应，以及工具调用和结果。不包含思考块和图像。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关远程会话与本地会话以及 Cowork 的 OpenTelemetry 日志记录的对比表，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 
 ```bash cURL
 curl --fail-with-body -sS \
@@ -461,9 +513,24 @@ curl --fail-with-body -sS \
 
 远程会话对话记录（例如云端的 Cowork）没有默认保留期。Claude 从聊天中启动的云端会话会随聊天一起删除，包括当您组织的自定义对话保留期删除该聊天时。
 
+删除计划任务也会删除其各次运行所启动的会话。请参阅[计划任务的限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#limits-for-scheduled-tasks)。
+
+当用户在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中删除项目时，该项目的对话及其线程的会话会随之一起删除。
+
 Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)、在 Slack 中删除频道、断开 Slack 工作区或 Enterprise Grid 的连接，以及从工作区卸载 Slack 应用时，这些对话记录会被删除。从 Enterprise Grid 中移除组织范围的安装不会删除它们。在移除频道或断开工作区连接之前，请导出您必须保留的任何 Claude Tag 对话记录。
 
 会话一旦被删除，远程会话端点将不再返回该会话，且其对话记录无法通过 Compliance API 恢复。要了解会话保留与 Anthropic 其他保留安排的关系，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
+
+## 计划任务的限制
+
+远程会话列表会返回 Cowork 计划任务的云端运行，包括用户在统一 Claude 体验中创建的任务。以下限制适用：
+
+* **Claude Code 任务：** 该列表不会返回 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的运行，除非该运行发生在新版项目体验中项目的对话或线程中。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建此类任务。
+* **管理任务：** 没有任何 Compliance API 端点可以列出、检索或删除计划任务。
+* **任务的更改：** [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会记录用户何时创建、编辑或删除任务。
+* **已删除的任务：** 当用户删除任务时，该任务各次运行所启动的会话会被删除，且无法通过 Compliance API 恢复。活动源不会记录这些删除操作。
+
+用户可以随时删除任务，因此请定期导出您必须保留的对话记录。
 
 ## 后续步骤
 

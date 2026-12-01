@@ -26,7 +26,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: stable
     Claude Platform on AWS: stable
@@ -36,17 +35,13 @@ featureMetadata:
       note: 仅限托管在 Anthropic 上的部署；Foundry 不支持技能版本下载端点（`GET /v1/skills/{skill_id}/versions/{version}/content`）。
 ---
 
-Agent Skills 通过有组织的指令、脚本和资源文件夹来扩展 Claude 的能力。本指南向您展示如何在 Claude API 中使用预构建 Skills 和自定义 Skills。
+Agent Skills 通过有组织的指令、脚本和资源文件夹来扩展 Claude 的能力。本指南向您展示如何通过 API 使用预构建 Skills 和自定义 Skills，以及如何创建和管理自定义 Skills。
 
 <Note>
   有关完整的 API 参考（包括请求/响应模式和所有参数），请参阅：
 
   * [Skill 管理 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/list) - Skills 的 CRUD 操作
   * [Skill 版本 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/versions/list) - 版本管理
-</Note>
-
-<Note>
-  要了解"zero data retention"（零数据保留），即 ZDR 如何适用于此功能，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 </Note>
 
 ## 快速链接
@@ -89,8 +84,8 @@ Skills 通过 [code execution tool（代码执行工具）](https://platform.cla
 
 要使用 Skills，您需要：
 
-1. 来自 [Claude Console](https://platform.claude.com/settings/keys) 的 **Claude API 密钥**
-2. 在请求中启用 **[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)**
+1. Claude API 的**凭据**（请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)），或[提供 Skills 的云平台](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview#feature-availability)的**凭据**。
+2. 在请求的 `tools` 数组中包含 **[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)**。
 
 Skills 需要代码执行工具，因此请使用其 [API 支持部分](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#availability-feature-support)中列出的模型。
 
@@ -1985,6 +1980,13 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
 </Warning>
 
 如果您要在 Skills API 之上构建多租户平台，请为每个租户创建单独的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)。工作区是自定义 Skills 的隔离边界，因此为每个租户创建一个工作区，可以使该租户的 Skills 与其他所有租户实现硬隔离。默认情况下，每个组织最多可以拥有 1,000 个工作区（请参阅[工作区的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)）。如果您需要更多工作区来进行租户隔离，请联系您的客户团队。
+
+在以下平台上，由您的云提供商的 IAM 控制对工作区的访问：
+
+* **Claude Platform on AWS：** IAM 策略可以指定某个工作区，以授予或拒绝对其的访问。
+* **Claude Models on Google Cloud (Anthropic managed)：** IAM 角色适用于 Google Cloud 项目中的每个工作区。同一项目中的工作区并不会限制谁可以读取、使用或管理其资源。
+
+在这些平台上依赖工作区来隔离租户之前，请先阅读[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
 
 ### 创建 Skill
 
@@ -4575,6 +4577,11 @@ Agent Skills 不在 ZDR 安排的覆盖范围内。Skill 定义和执行数据�
 ## 审计日志
 
 如果您的组织启用了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)，其[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录使用 Claude API 密钥或从 Claude Console 进行的 Skills 和 Skill 版本的创建与删除操作。在 Compliance API 关闭期间发生的操作不会被记录，且之后无法恢复，因此在依赖此审计跟踪之前，请先[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
+
+在以下平台上，请开启云提供商的日志以审计 Skills API 请求：
+
+* **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#monitoring-and-logging)：** AWS CloudTrail 数据事件。
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#monitoring-and-logging)：** Cloud Audit Logs 中的数据访问日志。这些日志可能会遗漏 Claude Console 中的操作。对于这些操作，请启用 Compliance API 并使用其活动源。
 
 ## 后续步骤
 

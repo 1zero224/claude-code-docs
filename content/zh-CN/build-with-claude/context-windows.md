@@ -131,7 +131,7 @@ description: 了解上下文窗口的工作原理、扩展思考和工具使用�
 
 其他模型都不会收到这些标签。要为模型提供明确的预算，请在[支持任务预算的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-support)上使用[任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets)。任务预算目前处于 beta 阶段。
 
-Claude Sonnet 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。有关其退役日期和推荐的替代模型，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#2026-09-30-claude-sonnet-4-5-model)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+Claude Sonnet 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上退役。有关其退役日期和推荐的替代模型，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#2026-09-30-claude-sonnet-4-5-model)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 ### 工作原理
 

@@ -54,7 +54,7 @@ Patching addresses known vulnerabilities in software you depend on. But your own
 ### **5. Design for breach**
 Attackers will try to get a foothold somewhere. You need to limit what they can reach from there.
 Mitigations whose value comes from friction—making an attack *tedious*—rather than a hard barrier (extra pivot hops, rate limits, non-standard ports, SMS-based MFA) are much less effective against an adversary that can grind through those tedious steps. Our recommendations below favor controls that hold even when the attacker has unlimited patience: hardware-bound credentials, expiring tokens, and network paths that do not exist rather than paths that are merely inconvenient.
-  - *Adopt zero trust architecture.* Authenticate and authorize every request between services as if it came from the internet. CISA's [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) and the NCSC's [zero trust principles](https://www.ncsc.gov.uk/collection/zero-trust-architecture) both provide staged adoption paths.
+  - *[Adopt zero trust architecture](https://claude.com/resources/articles/zero-trust-for-ai-agents).* Authenticate and authorize every request between services as if it came from the internet. CISA's [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) and the NCSC's [zero trust principles](https://www.ncsc.gov.uk/collection/zero-trust-architecture) both provide staged adoption paths.
   - *Tie access to verified hardware rather than credentials.* Production systems and sensitive internal tools should only be reachable from managed employee devices with attested hardware identity, paired with phishing-resistant 2FA (FIDO2 or passkeys). Stolen credentials alone should never be sufficient to gain access. Even calls between production services should be rooted in hardware identity.
   - *Isolate services by identity.* A compromised build server should not be able to query production databases. A compromised laptop should not be able to reach build infrastructure. Enforce this at the receiving end: every workload should carry its own cryptographic identity, and each service should accept connections only from the specific callers of its policy names. Network segmentation can still reduce blast radius and noise, but it is a backstop.
   - *Replace long-lived secrets with short-lived tokens. *Static API keys, embedded credentials, and shared service-account passwords are among the first things an attacker with model-assisted code analysis will find. Use short-lived, narrowly-scoped tokens issued by an identity provider.
@@ -81,7 +81,7 @@ Exploits can appear within hours of a patch. Response processes that take days a
 Here are some ways AI can assist with response times:
   - *First-pass triage at 100% coverage. *A well-scoped triage agent can investigate every alert (where humans might look only at those above a given severity threshold), and produce a structured disposition a human can accept, reject, or escalate. The mechanism that makes this work is giving your model a minimal tool set (query, think, report), letting it choose its own investigation strategy, and measuring the output against operational metrics.
   - *Incident scribe and parallel investigator.* During an active incident, a model can take contemporaneous notes, timestamp artifacts as they are collected, pursue independent investigation tracks the responder has not gotten to yet, and draft the postmortem from the transcript once the incident closes. This is the least glamorous application of frontier models to security work—but it’s probably the highest-impact one.
-  - *Proactive hunting against your own environment.* The same kind of agent that can find vulnerabilities in source code can hunt for misconfigurations and indicators of compromise across your telemetry. You can run it on the same cadence as your external attack-surface scan.
+  - *Proactive hunting against your own environment.* The same kind of agent that can [find vulnerabilities in source code](https://claude.com/resources/articles/using-llms-to-secure-source-code) can hunt for misconfigurations and indicators of compromise across your telemetry. You can run it on the same cadence as your external attack-surface scan.
 ## **Advice for submitting vulnerability reports to others**
 If you are scanning code—your own dependencies, open-source projects, or vendor products—and reporting findings upstream, the quality of those reports determines whether anyone acts on them. Open-source maintainers are already receiving large volumes of low-quality automated reports, and many have started ignoring anything that looks AI-generated. Adding to that volume without adding signal makes the problem worse for everyone, including you.
 A report should be sent only when a human has verified it and is willing to put their name on it. Concretely:
@@ -105,6 +105,11 @@ This article was written by members of Anthropic’s Security Engineering and Re
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleNov 25, 2026
+### Migrating our Messages API to Rust
+How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
 ArticleNov 23, 2026
 ### KPMG's Todd Lohr on AI when your data is also your clients' data
 Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
@@ -119,9 +124,4 @@ ArticleNov 17, 2026
 ### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
 How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
 Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)[
-ArticleNov 16, 2026
-### How the Claude Code team thinks about verification
-How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
-Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)
+(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)

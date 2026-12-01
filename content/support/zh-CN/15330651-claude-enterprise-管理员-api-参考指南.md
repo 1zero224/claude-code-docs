@@ -2,9 +2,9 @@
 
 本指南涵盖使用 Claude Enterprise 管理员 API 为您的 Claude Enterprise 组织设置的**支出限额**和**支出限额增加请求**。支出限额让您可以限制每个成员在循环周期内的使用额度支出，查看每个成员的限额来源，以及审查或处理成员的更高限额请求。
 
-有关按用户和按时间段的使用情况和成本报告，请参阅**[分析 API 参考指南](https://platform.claude.com/docs/en/api/admin/analytics)**。要使用管理员 API 设置项目标签（测试版），请参阅**[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**。
+有关按用户和时间分段的使用情况和成本报告，请参阅**[分析 API 参考指南](https://platform.claude.com/docs/en/api/admin/analytics)**。要使用管理员 API 设置项目标签（测试版），请参阅**[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**。
 
-Claude Enterprise 管理员 API 目前处于公开测试版，可供启用了使用额度的 Enterprise 计划组织使用。
+Claude Enterprise 管理员 API 目前处于公开测试版，可供启用了使用额度的企业计划组织使用。
 
 ## 概述
 
@@ -12,10 +12,10 @@ Claude Enterprise 管理员 API 目前处于公开测试版，可供启用了使
 
 | **资源**       | **端点**                                                                                                                                                                                                                                                         | **用途**                            |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **支出限额**     | `GET /v1/organizations/spend_limits/effective`<br>`GET /v1/organizations/spend_limits/{spend_limit_id}`<br>`POST /v1/organizations/spend_limits`<br>`DELETE /v1/organizations/spend_limits/{spend_limit_id}`                                                   | 读取每个成员的有效限额和周期至今的支出；设置或清除按用户的覆盖。  |
+| **支出限额**     | `GET /v1/organizations/spend_limits/effective`<br>`GET /v1/organizations/spend_limits/{spend_limit_id}`<br>`POST /v1/organizations/spend_limits`<br>`DELETE /v1/organizations/spend_limits/{spend_limit_id}`                                                   | 读取每个成员的有效限额和周期至今的支出；设置或清除按用户覆盖。   |
 | **支出限额增加请求** | `GET /v1/organizations/spend_limit_increase_requests`<br>`GET /v1/organizations/spend_limit_increase_requests/{id}`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/approve`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/deny` | 列出成员的更高限额请求及做出决定所需的上下文；批准或拒绝每个请求。 |
 
-使用**支出限额**端点来回答“每个成员适用什么限额、它来自哪里以及他们离限额有多近？”并设置按用户的覆盖。使用**支出限额增加请求**端点来处理成员提交的请求队列。
+使用**支出限额**端点来回答“哪个限额适用于每个成员，它来自哪里，他们离限额有多近？”并设置按用户覆盖。使用**支出限额增加请求**端点来处理成员提交的请求队列。
 
 ## 前置条件和身份验证
 
@@ -23,7 +23,7 @@ Claude Enterprise 管理员 API 目前处于公开测试版，可供启用了使
 
 - 必须为您的组织启用使用额度。您的主要所有者可以在 Claude 中的**计费设置**下启用此功能。
 
-- 主要所有者需要创建具有以下一个或两个范围的管理员 API 密钥：
+- 主要所有者需要创建具有以下一个或两个作用域的管理员 API 密钥：
 
   - **`read:spend_limits`**（所有 `GET` 端点必需）
 
@@ -35,11 +35,11 @@ Claude Enterprise 管理员 API 目前处于公开测试版，可供启用了使
 
 ## 为您的 Claude Enterprise 组织创建管理员 API 密钥
 
-1. **以主要所有者身份登录**——只有您的 Claude Enterprise 父组织的主要所有者才能创建这些密钥。
+1. **以主要所有者身份登录**——只有您组织自己的主要所有者才能创建这些密钥，即使您的组织链接到父组织也是如此。
 
-2. **打开 API 设置**——转到**[组织设置 > API](https://claude.ai/admin-settings/api-access)**并找到**密钥**部分。
+2. **打开 API 设置**——转到**[组织设置 > API](https://claude.ai/admin-settings/api-access)** 并找到**密钥**部分。
 
-3. **点击并创建密钥**——为密钥命名并从**[范围表](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key)**中选择所需的范围。您可以在单个密钥上组合来自不同 API 的范围（例如 `read:analytics` 和 `read:spend_limits`）。
+3. **点击并创建密钥**——命名密钥并从**[作用域表](https://platform.claude.com/docs/en/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key)**中选择所需的作用域。您可以在单个密钥上组合来自不同 API 的作用域（例如，`read:analytics` 和 `read:spend_limits`）。
 
 4. **复制并存储密钥**——复制显示的密钥（以 `sk-ant-api01-` 开头）并将其存储在您的密钥管理器中。完整密钥仅显示一次。
 
@@ -57,7 +57,7 @@ https://api.anthropic.com
 
 `GET /v1/organizations/spend_limits/effective` 和 `GET /v1/organizations/spend_limit_increase_requests` 使用**不透明游标**进行分页。第一个请求返回最多 `limit` 行加上 `next_page` 游标。在下一个请求中将该游标原样传递为 `page` 参数，并重复直到 `next_page` 为 `null`。
 
-**重要提示：**不要在序列中途更改查询参数。游标绑定到发出它们的过滤器。如果您更改 `user_ids[]`、`status[]` 或 `actor_ids[]` 并传递旧游标，您将收到 400 错误，显示“游标与当前查询参数不匹配”。请改为从第一页开始新序列。
+**重要提示：**不要在序列中途更改查询参数。游标绑定到发出它们的筛选器。如果您更改 `user_ids[]`、`status[]` 或 `actor_ids[]` 并传递旧游标，您将收到 400 错误，显示“游标与当前查询参数不匹配”。请改为从第一页开始新序列。
 
 将游标字符串视为不透明：不要自己解析、修改或构造它。
 
@@ -96,7 +96,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
 每个成员的使用额支出受到**有效支出限额**的限制，该限额从一个范围级别的层级中解析。当成员没有按用户覆盖时，他们继承为其座位层级、其组（如果您的组织使用基于组的限额）或组织范围默认值配置的限额。
 
-读取 `GET /v1/organizations/spend_limits/effective` 返回每个当前成员及其已解析的有效限额、该限额的解析来源（`source`）和其期间至今的支出。通过 `POST /v1/organizations/spend_limits` 设置按用户覆盖会将成员固定到特定限额，无论他们本应继承什么。删除覆盖会将其返回到继承的限额。
+读取 `GET /v1/organizations/spend_limits/effective` 返回每个当前成员及其解析的有效限额、该限额的解析来源（`source`）和其期间至今的支出。通过 `POST /v1/organizations/spend_limits` 设置按用户覆盖会将成员固定到特定限额，无论他们本应继承什么。删除覆盖会将其返回到继承的限额。
 
 ### 范围
 
@@ -104,22 +104,22 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
 | **类型**         | **字段**          | **含义**                                                                                  |
 | -------------- | --------------- | --------------------------------------------------------------------------------------- |
-| `user`         | `user_id`       | 特定成员。`user_id` 与 Admin API 用户端点返回的 ID 匹配。                                               |
+| `user`         | `user_id`       | 特定成员。`user_id` 与管理员 API 用户端点返回的 ID 匹配。                                                  |
 | `seat_tier`    | `seat_tier`     | 座位层级默认值。`seat_tier` 值是完全限定的标识符，例如 `enterprise_standard` 或 `enterprise_tier_1`；可能会添加其他值。 |
 | `rbac_group`   | `rbac_group_id` | 组默认值，当您的组织按组管理限额时。                                                                      |
 | `organization` | —               | 组织范围的默认值。                                                                               |
 
-`scope.type` 是一个开放字符串。客户端应将未知值视为不透明值并回退，而不是失败。未来可能会添加其他范围类型。
+`scope.type` 是一个开放字符串。客户端应将未知值视为不透明值并进行回退，而不是失败。未来可能会添加其他范围类型。
 
 ### 期间
 
 `period` 是强制执行限额和支出重置的循环窗口。目前唯一的值是 `"monthly"`。
 
-`period` 是一个开放字符串。客户端应将未知值视为不透明值并回退，而不是失败。未来可能会添加其他期间值。
+`period` 是一个开放字符串。客户端应将未知值视为不透明值并进行回退，而不是失败。未来可能会添加其他期间值。
 
 ### 金额和货币
 
-所有货币值都是**组织计费货币的最小单位**（美元为美分）中的字符串。例如，`"50000"` 表示 500.00 USD。解析为十进制并除以 100 以显示美元。对于大值，避免使用二进制浮点。
+所有货币值都是组织计费货币的**最小单位的字符串**（美元为美分）。例如，`"50000"` 代表 500.00 美元。解析为十进制并除以 100 以显示美元。对于大值，避免使用二进制浮点数。
 
 `amount` 是**可为空的**：`null` 表示**无限制**（无限额）。`"0"` 表示该成员**禁用**了使用额。
 
@@ -137,7 +137,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
 `approved` 和 `denied` 都是终止状态。一个成员最多同时有一个 `pending` 请求。
 
-通过 `POST …/approve` 批准会写入与 `POST /v1/organizations/spend_limits` 相同的按用户支出限额行。直接设置支出限额不会转换待处理请求。使用批准端点来解决请求。
+通过 `POST …/approve` 批准会写入与 `POST /v1/organizations/spend_limits` 相同的按用户支出限额行。直接设置支出限额*不会*转换待处理请求。使用批准端点来解决请求。
 
 默认情况下，Anthropic 会在成员的请求被批准或拒绝时向其发送电子邮件。在批准或拒绝时传递 `suppress_notification: true` 以禁止该电子邮件（例如，当您自己的系统通知成员时）。
 
@@ -232,7 +232,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 | `created_at`    | 字符串 (RFC 3339)        | 成员提交请求的时间。                                                                                                                                                                                                                                                                                                                  |
 | `status`        | 字符串                   | `pending`、`approved` 或 `denied`。                                                                                                                                                                                                                                                                                            |
 | `resolved_at`   | 字符串 (RFC 3339) 或 null | 请求被批准或拒绝的时间。待处理时为 `null`。                                                                                                                                                                                                                                                                                                   |
-| `resolved_by`   | Actor 或 null          | 批准或拒绝请求的人：`user_actor`（管理员在 claude.ai 中操作）或 `scoped_api_key_actor`（通过此 API 解析）。当请求由管理员在 claude.ai 中的操作自动解决时（例如，提高座位层级限制、为组织启用使用额度计费或提高成员的限制），`resolved_by` 是操作管理员的 `user_actor`。待处理时为 `null`、解决管理员的账户已被删除时为 `null`，或请求由 Anthropic 支持解决时为 `null`。`scoped_api_key_actor` 可能引用已被删除或撤销的密钥。将 `scoped_api_key_id` 视为历史参考，并容忍查询失败。 |
+| `resolved_by`   | Actor 或 null          | 批准或拒绝请求的人：`user_actor`（管理员在 claude.ai 中操作）或 `scoped_api_key_actor`（通过此 API 解析）。当请求由管理员在 claude.ai 中的操作自动解决时（例如，提高座位层级限制、为组织启用使用额度计费或提高成员的限制），`resolved_by` 是操作管理员的 `user_actor`。待处理时为 `null`，解决管理员的账户已被删除时为 `null`，或请求由 Anthropic 支持解决时为 `null`。`scoped_api_key_actor` 可能引用已被删除或撤销的密钥。将 `scoped_api_key_id` 视为历史参考，并容忍查询失败。 |
 | `actor`         | Actor (`user_actor`)  | 提交请求的成员。                                                                                                                                                                                                                                                                                                                    |
 | `spend_summary` | SpendSummary 或 null   | 请求者的实时决策上下文：其有效限制和期间至今的支出。当 `status` 为待处理时存在（如果无法计算摘要，可能为 `null`）；解决后始终为 `null`。                                                                                                                                                                                                                                            |
 
@@ -250,7 +250,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
 ## 支出限额
 
-### 1. 列出有效支出限额
+### 1.⁠ 列出有效的支出限额
 
 ```
 GET /v1/organizations/spend_limits/effective
@@ -258,7 +258,7 @@ GET /v1/organizations/spend_limits/effective
 
 返回组织的**每个当前成员**及其已解决的有效限额和期间至今的支出。没有按用户覆盖的成员显示 `source.type` 为 `seat_tier`、`rbac_group` 或 `organization`。不列出前成员。
 
-需要范围：`read:spend_limits.`
+需要作用域：`read:spend_limits.`
 
 #### 查询参数
 
@@ -273,7 +273,7 @@ GET /v1/organizations/spend_limits/effective
 | **字段**      | **类型**          | **描述**                       |
 | ----------- | --------------- | ---------------------------- |
 | `data`      | SpendSummary 数组 | 每个成员一个条目，按成员加入组织的时间排序（最新优先）。 |
-| `next_page` | 字符串或空           | 下一页的不透明游标；没有更多页面时为 `null`。   |
+| `next_page` | 字符串或空           | 下一页的不透明游标；当没有更多页面时为 `null`。  |
 
 #### 示例请求
 
@@ -316,7 +316,7 @@ curl "https://api.anthropic.com/v1/organizations/spend_limits/effective?limit=20
 
 ---
 
-### 2. 获取支出限额
+### 2.⁠ 获取支出限额
 
 ```
 GET /v1/organizations/spend_limits/{spend_limit_id}
@@ -353,7 +353,7 @@ curl "https://api.anthropic.com/v1/organizations/spend_limits/spl_01AbCdEfGhIjKl
 
 ---
 
-### 3. 设置支出限额
+### 3.⁠ 设置支出限额
 
 ```
 POST /v1/organizations/spend_limits
@@ -361,7 +361,7 @@ POST /v1/organizations/spend_limits
 
 设置**按用户**支出限额覆盖。更新插入：为已有限额的用户设置限额会就地覆盖。
 
-仅接受 `scope.type: "user"`。座位层级、群组和组织级别的默认值在 claude.ai 设置中配置。
+仅接受 `scope.type: "user"`。席位层级、群组和组织级别的默认值在 claude.ai 设置中配置。
 
 直接设置支出限额*不会*转换成员的待处理增加请求。使用批准端点来解决请求。
 
@@ -417,7 +417,7 @@ curl -X POST "https://api.anthropic.com/v1/organizations/spend_limits" \
 
 ---
 
-### 4. 移除支出限额
+### 4.⁠ 移除支出限额
 
 ```
 DELETE /v1/organizations/spend_limits/{spend_limit_id}
@@ -431,7 +431,7 @@ DELETE /v1/organizations/spend_limits/{spend_limit_id}
 
 | **字段**           | **类型** | **描述**                   |
 | ---------------- | ------ | ------------------------ |
-| `spend_limit_id` | 字符串    | 前缀为 `spl_`。必须是每用户覆盖的 ID。 |
+| `spend_limit_id` | string | 前缀为 `spl_`。必须是每用户覆盖的 ID。 |
 
 #### 响应
 
@@ -451,15 +451,15 @@ curl -X DELETE "https://api.anthropic.com/v1/organizations/spend_limits/spl_01Rs
 | **条件**                        | **状态** | **消息**              |
 | ----------------------------- | ------ | ------------------- |
 | 在此组织中找不到 `spend_limit_id`     | 404    |                     |
-| `spend_limit_id` 是座位层级、群组或组织行 | 400    | `只能通过此端点删除每用户支出限制。` |
-| 组织不在企业计划上                     | 400    | `此端点不支持此组织类型`       |
+| `spend_limit_id` 是席位层级、群组或组织行 | 400    | `只能通过此端点删除每用户支出限制。` |
+| 组织不在企业计划中                     | 400    | `此端点不支持此组织类型`       |
 | 未启用使用额度计费                     | 400    | `此组织未启用超额计费`        |
 
 ---
 
 ## 支出限制增加请求
 
-### 5. 列出增加请求
+### 5.⁠ 列出增加请求
 
 ```
 GET /v1/organizations/spend_limit_increase_requests
@@ -474,7 +474,7 @@ GET /v1/organizations/spend_limit_increase_requests
 | **字段**        | **类型**                                | **必需** | **默认值** | **描述**                   |
 | ------------- | ------------------------------------- | ------ | ------- | ------------------------ |
 | `status[]`    | `pending`、`approved`、`denied` 中的一个或多个 | 否      | 全部      | 按状态筛选。重复该参数以获取多个值。       |
-| `actor_ids[]` | 字符串                                   | 否      | 全部      | 按请求者筛选。接受 `user_...` ID。 |
+| `actor_ids[]` | string                                | 否      | 全部      | 按请求者筛选。接受 `user_...` ID。 |
 | `limit`       | 整数 1–1000                             | 否      | 20      | 每页行数。                    |
 | `page`        | 不透明游标字符串                              | 否      | —       | 来自上一个响应的 `next_page` 值。  |
 
@@ -539,7 +539,7 @@ curl "https://api.anthropic.com/v1/organizations/spend_limit_increase_requests?s
 
 ---
 
-### 6. 获取增加请求
+### 6.⁠ 获取增加请求
 
 ```
 GET /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}
@@ -573,11 +573,11 @@ curl "https://api.anthropic.com/v1/organizations/spend_limit_increase_requests/s
 | 在此组织中找不到请求   | 404    |               |
 | 请求者不再是此组织的成员 | 404    |               |
 | 组织未采用企业计划    | 400    | `此端点不支持此组织类型` |
-| 未启用使用额度计费    | 400    | `此组织未启用超额计费`  |
+| 使用额度计费未启用    | 400    | `此组织未启用超额计费`  |
 
 ---
 
-### 7. 批准增加请求
+### 7.⁠ 批准增加请求
 
 ```
 POST /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/approve
@@ -597,13 +597,13 @@ POST /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_reque
 
 | **字段**                  | **类型** | **必需** | **默认值**     | **描述**                                     |
 | ----------------------- | ------ | ------ | ----------- | ------------------------------------------ |
-| `amount`                | 字符串    | 是      | —           | `period` 的新每用户限额，以最小单位表示，为非负整数十进制字符串。      |
-| `period`                | 字符串    | 否      | `"monthly"` | 请参阅“期间”部分。                                 |
+| `amount`                | 字符串    | 是      | —           | `period` 的新的每用户限额，以最小单位表示，为非负整数十进制字符串。     |
+| `period`                | 字符串    | 否      | `"monthly"` | 请参阅 “Period” 部分。                           |
 | `suppress_notification` | 布尔值    | 否      | `false`     | 如果为 `true`，Anthropic 不会向成员发送电子邮件通知其请求已被批准。 |
 
 #### 响应
 
-状态为 `approved` 的 SpendLimitIncreaseRequest，包含额外的 `spend_limit` 字段，其中包含已写入的 SpendLimit。
+状态为 `approved` 的 SpendLimitIncreaseRequest，包含一个额外的 `spend_limit` 字段，其中包含已写入的 SpendLimit。
 
 #### 示例请求
 
@@ -661,13 +661,13 @@ curl -X POST "https://api.anthropic.com/v1/organizations/spend_limit_increase_re
 
 ---
 
-### 8. 拒绝增加请求
+### 8.⁠ 拒绝增加请求
 
 ```
 POST /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_request_id}/deny
 ```
 
-拒绝待处理请求。在`拒绝`时幂等：拒绝已拒绝的请求返回 200 和现有资源。拒绝已批准的请求会被拒绝，以便自动化可以区分重试和冲突决定。
+拒绝待处理请求。在`拒绝`时幂等：拒绝已拒绝的请求返回 200 和现有资源。拒绝已批准的请求被拒绝，以便自动化可以区分重试和冲突决定。
 
 需要范围：`write:spend_limits`。
 
@@ -685,7 +685,7 @@ POST /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_reque
 
 #### 响应
 
-状态为拒绝的 SpendLimitIncreaseRequest。
+状态为已拒绝的 SpendLimitIncreaseRequest。
 
 #### 示例请求
 

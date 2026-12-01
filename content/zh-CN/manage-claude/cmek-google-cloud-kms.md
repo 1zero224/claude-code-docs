@@ -1,7 +1,7 @@
 ---
 title: 使用 Google Cloud KMS 设置 CMEK
 url: https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms
-description: 创建 Google Cloud KMS 密钥，授予 Anthropic 对该密钥的访问权限，并在 Claude Platform 或 Claude Enterprise 中使用该密钥。
+description: 创建 Google Cloud KMS 密钥，授予 Anthropic 对该密钥的访问权限，并在 Claude Platform、Claude Enterprise 或 Claude Models on Google Cloud (Anthropic managed) 中使用该密钥。
 ---
 
 让 Claude Code 为您设置此功能
@@ -26,6 +26,8 @@ description: 创建 Google Cloud KMS 密钥，授予 Anthropic 对该密钥的�
 * 您可以创建密钥环和密钥，并在其上设置 IAM 策略（`roles/cloudkms.admin` 或同等角色）。
 * 已开启 Cloud KMS [数据访问审计日志](https://docs.cloud.google.com/logging/docs/audit/configure-data-access)（Data Read 和 Data Write），以便 Cloud Logging 记录 Anthropic 对您的密钥的使用。这些日志默认处于关闭状态。
 * 如果您的 Google Cloud 组织强制执行网域限制共享（`constraints/iam.allowedPolicyMemberDomains`），它会阻止向 Anthropic 的服务账号授予权限。请添加项目级例外，或允许 Anthropic 的 Cloud Identity 客户 ID。请联系 Anthropic 获取该 ID。
+
+在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，适用 Claude Platform 的各项要求，未注明产品的各项要求也同样适用。您需要使用 `roles/claude.admin` IAM 角色代替组织管理员。您需要[从 Google Cloud 打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
 
 ## 在 Google Cloud 中：创建密钥
 
@@ -192,6 +194,8 @@ gcloud kms keys update <your-key-name> \
 
 要在 Claude Platform 上通过脚本完成这部分操作，请改为[使用 Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-admin-api)。
 
+在 Claude Models on Google Cloud (Anthropic managed) 上，请按照 **Claude Platform** 选项卡中的步骤操作。
+
 <Tabs>
   <Tab title="Claude Platform">
     <Steps>
@@ -200,7 +204,7 @@ gcloud kms keys update <your-key-name> \
       </Step>
 
       <Step title="添加密钥">
-        在**加密密钥**下，点击**添加密钥**。输入**显示名称**，选择 **Google Cloud KMS**，然后点击**继续**。
+        在**加密密钥**下，点击**添加密钥**并输入**显示名称**。如果对话框要求选择提供商，请选择 **Google Cloud KMS**，然后点击**继续**。
       </Step>
 
       <Step title="输入密钥资源名称">

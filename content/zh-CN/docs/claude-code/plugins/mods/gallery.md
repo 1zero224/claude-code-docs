@@ -8,7 +8,7 @@
 
 mod 通过元素来绘制界面：文本、框、按钮、输入框，以及几个可为您格式化内容的元素。本页的示例展示了绘制各元素的代码，其中大多数还附有结果在终端窗格中的截图，方便您根据外观来挑选元素。
 
-要了解绘制的工作原理，请从[在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)开始。有关主要 props 以及哪些应用会绘制各个元素，请参阅[元素参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)列出了所有 props。
+要了解绘制的工作原理，请从[在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)开始。有关哪些应用会绘制各个元素，请参阅[用元素构建树](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了所有 prop。
 
 ## 试用示例
 
@@ -86,7 +86,7 @@ claude --plugin-dir ./gallery
 
 **3. 替换为示例**
 
-从本页复制一个示例。在 `register.js` 中，将其粘贴以替换 `Text({ children: ['Plain text'] })`，使其位于 `return` 之后，然后保存文件。每次保存时 Claude Code 都会重新加载该模块，因此再次运行 `/gallery` 即可查看新示例。
+从本页复制一个示例。在 `register.js` 中，将其粘贴以替换 `Text({ children: ['Plain text'] })`，使其位于 `return` 关键字之后，然后保存文件。再次运行 `/gallery` 即可查看新示例。
 
 ## 选择元素
 
@@ -363,7 +363,7 @@ Svg({
 
 ### `Image` 和 `Client`
 
-`Image` 和 `Client` 在此没有示例。`Image` 在终端中绘制 PNG 或原始像素。`Client` 是由您的另一个文件负责绘制的区域，用于动画和指针输入。[元素参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)列出了它们的 prop。
+`Image` 和 `Client` 在此没有示例。`Image` 在终端中绘制 PNG 或原始像素。`Client` 是由您的另一个文件负责绘制的区域，用于动画和指针输入。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)列出了它们的 prop。
 
 在以下终端中，`Image` 会绘制为图片：
 
@@ -416,4 +416,4 @@ tmux set -g focus-events on
 
 * [在界面中绘制](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md)：逐步构建一个带标签页的窗格
 * [测试绘制结果](https://code.claude.com/docs/zh-CN/plugins/mods/test.md#test-a-drawing)：在测试中按下您的按钮
-* [元素参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)：每个元素的主要 props 以及绘制它的应用
+* [元素参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)：边框样式以及 VS Code 扩展会忽略的 prop

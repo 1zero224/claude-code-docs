@@ -37,7 +37,7 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 选择以下答案之一：
 
-* **Turn them on**：会话的 mods 文件夹中的 mod 会在轮次结束时加载，并在每个更改它们的轮次结束时重新加载。您的答案在整个会话中有效，包括在您恢复会话之后。
+* **Turn them on**：会话的 mods 文件夹中的 mod 会在轮次结束时加载，并在每个更改它们代码的轮次结束时重新加载。您的答案在整个会话中有效，包括在您恢复会话之后。
 * **Not now**：暂时不加载任何内容。文件保留在 Claude 编写的位置，mod 会在该会话下次启动时加载。要让 mod 永远不加载，请删除其目录。
 
 **3. 检查 mod 是否已加载**
@@ -46,7 +46,7 @@ Mod 是一个 Claude Code [插件](https://code.claude.com/docs/zh-CN/plugins/ov
 
 **4. 尝试 mod**
 
-使用您请求的功能。对于示例提示词，当前分支名称会显示在输入框上方。如果 mod 没有按您的预期工作，请告诉 Claude 需要更改什么。mod 会在每个更改其文件的轮次结束时重新加载，因此 Claude 完成后您就可以立即尝试该更改。
+使用您请求的功能。对于示例提示词，当前分支名称会显示在输入框上方。要调整 mod，请告诉 Claude 需要更改什么。mod 会在每个更改其代码的轮次结束时重新加载，因此 Claude 完成后您就可以立即尝试该更改。
 
 如果会话记录中以该 mod 名称开头的某一行显示[更改未加载](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#this-mods-change-didnt-load)，请在向 Claude 请求修复时将该行粘贴到您的下一条消息中。除非您粘贴，否则 Claude 看不到该行。
 
@@ -138,7 +138,7 @@ Mod 是一个插件，mod 需要一个[清单](https://code.claude.com/docs/zh-C
 
 **4. 编写代码**
 
-这个文件是 mod 的代码，称为 hooks 模块。当 mod 加载时，Claude Code 调用文件导出的 `register` 函数，并传递一个名为 [`on`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 的函数。每次调用 `on` 都会为它命名的事件注册一个事件处理程序，称为 hook。
+此文件是 mod 的代码，称为 hook 模块。mod 加载时，Claude Code 会调用该文件导出的 `register` 函数，并向其传递一个名为 [`on`](https://code.claude.com/docs/zh-CN/plugins/mods/events#how-a-hook-handles-an-event) 的函数。每次调用 `on` 都会为其指定的事件注册一个事件处理程序，称为 hook。
 
 将其保存为 `first-mod/hooks/register.js`：
 
@@ -184,10 +184,10 @@ export function register(on) {
 
 该文件在 `calls` 中保持计数，并注册四个 hook：
 
-* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session)** 在会话启动时运行，在你的第一个提示之前，以及每次 mod 重新加载时。它将 `/tally` 命令添加到 Claude Code。
-* **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools)** 每次 Claude 即将使用工具时运行。它将 1 添加到 `calls` 并要求 Claude Code 再次绘制界面。
-* **[`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#commands-and-configuration)** 当你键入 `/tally` 时运行。它返回要打印的文本。
-* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface)** 每次 Claude Code 绘制微调器时运行。它在微调器的单词后添加计数。
+* **[`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command-or-a-tool)** 在会话启动时（在您的第一个提示词之前）运行，并在每次 mod 重新加载时再次运行。它将 `/tally` 命令添加到 Claude Code。
+* **[`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call)** 在 Claude 每次即将使用工具时运行。它将 `calls` 加一，并请求 Claude Code 重新绘制界面。
+* **[`command.run`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command)** 在您键入 `/tally` 时运行。它返回要打印的文本。
+* **[`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw)** 在 Claude Code 每次绘制微调器时运行。它在微调器的文字后面添加计数。
 
 [示例 mod 如何工作](#how-the-example-mod-works)解释了每个 hook 采用的三个参数以及每个参数返回的内容。
 
@@ -233,8 +233,8 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 
 你传递给 `on` 的每个函数都是一个 hook，它是一个事件处理程序。Claude Code 将相同的三个参数传递给每个 hook：
 
-* **Mods API**，名为 `$`：mod 可以调用的每个方法来到达自身之外，在[命名空间](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#mods-api-methods)中，例如 `$.ui` 和 `$.command`
-* **事件**，名为 `e`：[事件的输入](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#events)作为纯数据，例如工具调用的名称和参数
+* **mods API**，名为 `$`：mod 为访问自身之外的内容而可以调用的所有方法，分布在 `$.ui` 和 `$.command` 等[命名空间](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)中
+* **事件**，名为 `e`：以纯数据形式提供的[事件输入](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#how-a-hook-handles-an-event)，例如工具调用的名称和参数
 * **下一个处理程序**，名为 [`next`](https://code.claude.com/docs/zh-CN/plugins/mods/events#how-a-hook-handles-an-event)：一个函数，将事件传递给其他 mod，然后传递给 Claude Code 自己的行为，并返回结果
 
 `first-mod` 中的 hook 以下列方式处理各自的事件：
@@ -243,7 +243,7 @@ first-mod: Claude has made 0 tool calls since this mod loaded
 * **回答**：`command.run` hook 返回自己的结果，从不调用 `next`。`on` 的第二个参数 `{ command: 'tally' }` 是一个过滤器，称为[匹配器](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles)，所以 hook 仅对 `/tally` 运行。
 * **重写**：`ui.render` hook 使用 `e` 的副本调用 `next`，其 `suffix` 保持计数，所以 Claude Code 绘制其通常的微调器，你的文本在单词后面
 
-Claude Code 监视使用 `--plugin-dir` 加载的目录，并在其中的文件更改时热重新加载 hooks 模块。每次重新加载都会再次运行 `register`，所以 `calls` 回到 `0`，`/tally` 开始重新计数。要在重新加载中保持值，请参阅[保持状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。
+当您在交互式 `--plugin-dir` 会话期间更改 hook 模块的代码时，Claude Code 会热重新加载该模块。每次重新加载都会再次运行 `register`，因此 `calls` 重置为 `0`，`/tally` 重新开始计数。要在重新加载之间保留值，请参阅[保持状态](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#keep-state)。
 
 ## 继续处理 mod
 
@@ -259,7 +259,7 @@ claude --plugin-dir ./first-mod
 
 然后请求更改，例如 `add a /tally-reset command to this mod that sets the tally back to zero`。Claude 编辑 hooks 模块，运行 `claude plugin validate`，并修复它报告的内容。你使用 `--plugin-dir` 加载的目录是一个[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)，所以在 `default` 和 `acceptEdits` 模式中，你被要求批准 Claude 对 mod 的每个编辑。受保护的路径表给出其他权限模式的结果。
 
-Claude 在其转折期间保存的文件在转折结束时重新加载，所以你可以在 Claude 完成后立即尝试 `/tally-reset`。
+mod 会在 Claude 的轮次结束时重新加载，因此 Claude 完成后您即可立即尝试 `/tally-reset`。
 
 ### 获取你的版本的类型定义
 
@@ -269,15 +269,13 @@ Claude 在其转折期间保存的文件在转折结束时重新加载，所以�
 | :- | :- |
 | `claude-code/index.d.ts` | 每个事件及其输入和结果，每个 mods API 命名空间和方法，以及每个表面可以绘制的元素 |
 | `claude-code-tools/index.d.ts` | 内置工具的输入和结果，以便检查 `e.tool === 'Bash'` 缩小 `e` |
-| `claude-code-mcp/index.d.ts` | 上次在 mod 中保存文件时连接的 MCP 工具的输入 |
+| `claude-code-mcp/index.d.ts` | 会话中 MCP 工具的输入，在连接了服务器的情况下 mod 热重载时更新 |
 | 以插件命名的目录中的 `index.d.ts` | 该插件添加到 mods API 的内容。你的 `plugin.json` 在 `dependencies` 下列出的每个插件都有一个目录。 |
 | `tsconfig.json` | 适合 hooks 模块的编译器选项 |
 
 如果你的 mod 没有自己的 `tsconfig.json`，Claude Code 会在 mod 的根目录添加一个，扩展生成的那个，所以你的编辑器和 `tsc -p ./first-mod` 类型检查 mod 而无需更多设置。
 
-事件和方法可以在版本之间更改，所以当它们不同意时，相信这些文件而不是任何页面，包括这个。
-
-`claude-code/index.d.ts` 是你的构建的最完整的参考，每个 mods API 方法都有注释和示例。要查找某些内容，请在文件中搜索其名称，例如 `'tool.call'`。
+事件和方法可能会在不同版本之间发生变化，因此请将这些文件作为您所用版本的参考。要查找某个事件或方法，请[在 `claude-code/index.d.ts` 中搜索](https://code.claude.com/docs/zh-CN/plugins/mods/reference#look-up)其名称，例如 `'tool.call'`。
 
 ### 检查 Claude Code 从你的 mod 中读取的内容
 

@@ -845,6 +845,7 @@ SDK [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-u
 ## 限制以及与其他功能的交互
 
 * **阈值压缩和上下文编辑。** 您不能在同一个请求中发送 `compaction` 和 `context_management`。阈值压缩（`compact_20260112`）不能在携带已签名块的请求上运行。
+* **消息线程。** 按需压缩不适用于消息线程（请参阅[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上，线程接受一种形式的阈值压缩（请参阅“在令牌阈值处进行压缩”页面上的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)）。
 * **提示缓存。** 块上的 `cache_control` 会在摘要之后放置一个断点。
 * **对话中途的系统消息和工具变更。** 被总结范围内的 `role: "system"` 消息也会被总结，因此一旦该块取代它们，其文本指令就不再生效。它们设置的[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 级别也不会被保留：在之后的某条消息设置级别之前，轮次将以请求顶层的 `output_config.effort` 运行，如果您未设置，则使用模型的默认值。如果某条指令或 effort 级别仍然重要，请在一条 `role: "system"` 消息中再次声明。在您下一个新的 `user` 轮次之后立即发送该消息，并从此将其保留在您的历史记录中。关于[工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)，以及当您在块之后保留轮次时该消息应放在何处，请参阅[更改系统提示或工具](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#change-the-system-prompt-or-tools)。
 * **任务预算。** 不要在带有 `compaction` 的请求中或携带块的请求上发送[任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets)的 `remaining` 值（`output_config.task_budget.remaining`）。这样做会返回 400 错误。

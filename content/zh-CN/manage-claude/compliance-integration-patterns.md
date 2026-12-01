@@ -20,6 +20,8 @@ description: 在轮询与游标驱动的活动源消费方式之间进行选择�
 * [检索和删除聊天、文件和项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data)，其中定义了聊天、文件和项目端点，以及[规划内容保留](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-integration-patterns#plan-content-retention)中引用的 `deleted_at` 语义。
 * [检索会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions)，其中定义了本地和远程会话端点。
 
+有关 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上的基础 URL 和凭据，请参阅 [Compliance API 的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)。
+
 ## 选择源消费模式
 
 活动源支持两种消费模式：以 `created_at.gte` 和 `created_at.lt` 为边界的周期性窗口轮询（window polling），以及游标驱动的增量读取（cursor-driven incremental reads）——从一次响应中持久化一个游标，并在下一次请求中传递它。两者返回相同的 `Activity` 对象；区别在于您的客户端在调用之间持久化的状态。
@@ -150,7 +152,7 @@ persist(cursor)
 
 * 来自 Claude Console 的提示文本或模型响应，或来自使用 API 密钥进行身份验证的 Claude API 工作负载的提示文本或模型响应。例外情况是 Safety Cases API 返回的[被标记消息](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。
 * 本地会话中从未发送给 Anthropic 的设备端活动，例如 Claude 未读取的本地文件。
-* 使用 Claude Console API 密钥进行身份验证、通过任何[云平台](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)运行，或在 [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)中运行的 Claude Code 使用情况。Claude Code 云端会话在云基础设施而非用户计算机上运行。
+* 使用 Claude Console 开发者 API 密钥进行身份验证、通过任何[云平台](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)运行，或在 [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)中运行的 Claude Code 使用情况。Claude Code 云端会话在云基础设施而非用户计算机上运行。仅当 Claude Code 云端会话属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目时，远程会话端点才会返回该会话。
 * 启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中除 Cowork 和 Claude Code 以外的产品的本地会话，以及适用[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)的本地会话。
 * 会话记录中的思考块，以及图像或其他二进制内容（记录仅包含用户提示、助手响应和工具活动；本地会话记录会在省略二进制内容的位置显示一个占位 `text` 块）。
 * claude.ai 以提取文本形式存储的聊天附件的原始文件，例如某些 Word、PowerPoint 和 PDF 上传文件（文件内容端点返回提取的文本；请参阅[检索文件和 artifact](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts)）。

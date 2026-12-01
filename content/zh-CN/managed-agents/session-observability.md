@@ -30,7 +30,6 @@ featureMetadata:
     - claude-opus-4-6
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
-    - claude-sonnet-4-5-20250929
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
@@ -54,7 +53,7 @@ featureMetadata:
 | **事件** | 当前线程上的每个原始事件，按服务器发送的顺序排列。选择一个事件可查看其 JSON。在页面打开期间流式传输的消息还有一个**差异**视图，用于显示其[事件增量](https://platform.claude.com/docs/zh-CN/managed-agents/event-deltas)。 |
 | **工具** | 会话中智能体所配置的工具，以及调用次数、失败次数和中位持续时间。选择一个工具可查看其调用，并跳转到对话记录中的某次调用。 |
 | **资源** | 挂载在其容器路径上的[文件](https://platform.claude.com/docs/zh-CN/managed-agents/files)、[代码仓库](https://platform.claude.com/docs/zh-CN/managed-agents/github)和[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)，包括每个存储中的记忆以及本会话对它们所做的更改。还会列出智能体写入 `/mnt/session/outputs` 的文件，以及附加到会话智能体的[技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills)。 |
-| **讨论串** | 每个线程及其状态、上下文大小和成本。选择一个线程可查看其详细信息，例如智能体、模型、上下文用量和成本。 |
+| **线程** | 每个线程及其状态、上下文大小和成本。选择一个线程可查看其详细信息，例如智能体、模型、上下文用量和成本。 |
 
 在会话 URL 后追加 `?event={event_id}` 可在特定事件处打开该会话。
 
@@ -126,10 +125,10 @@ featureMetadata:
 
 要按智能体或按会话查看会话用量，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，并按 `agent_id` 或 `session_id` 进行分组。会话用量还会出现在旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api) 的[用量报告](https://platform.claude.com/docs/zh-CN/api/beta/organization/usage_report/retrieve_messages)中。要查看它记录在哪个账户下，请按以下字段之一对该报告进行分组：
 
-* **`account_id`：** 启动会话的成员。这涵盖在 Console 中启动的会话，或使用限定于单个工作区的[个人密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)启动的会话。
-* **`service_account_id`：** 一个由 Anthropic 管理的服务账户（`svac_...`）。这涵盖使用工作区密钥启动的会话或由[部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments)启动的会话。对于此类用量，`api_key_id` 和 `account_id` 为 `null`。
+* **`account_id`：** 启动会话的成员的 ID。这涵盖在 Console 中启动的会话，或使用限定于单个工作区的[个人密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)启动的会话。
+* **`service_account_id`：** 一个由 Anthropic 管理的服务账户（`svac_...`）的 ID。这涵盖使用工作区密钥启动的会话或由[部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments)启动的会话。对于此类用量，`api_key_id` 和 `account_id` 为 `null`。
 
-Anthropic 会在每个运行会话的工作区中创建一个此类服务账户。它不会与您创建的服务账户一起列出，Admin API 的服务账户端点也不会返回它。在**用量**页面上，**账户**筛选器按其 ID 列出它。当您将**分组方式**设置为 **API 密钥**时，其用量标记为**托管智能体**。
+Anthropic 会在每个运行会话的工作区中创建一个此类服务账户。它不会与您创建的服务账户一起列出，Admin API 的服务账户端点也不会返回它。在**用量**页面上，**账户**筛选器按其 ID 列出它。当您将**分组方式**设置为 **API 密钥**时，其用量标记为 **Managed Agents**。
 
 要查看是谁启动了会话，请查看[会话](https://platform.claude.com/sessions)页面上的**创建者**列。
 

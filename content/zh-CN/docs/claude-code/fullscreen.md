@@ -43,7 +43,7 @@ Claude Code 将这些内容保留到重新启动的会话中：
 CLAUDE_CODE_NO_FLICKER=1 claude
 ```
 
-有关 [`tui`](https://code.claude.com/docs/zh-CN/settings-reference#tui) 设置和变量在两者都设置时如何组合的信息，请参阅该设置的条目。在[失败的全屏启动](#fullscreen-renderer-didnt-finish-starting)之后，Claude Code 仍然遵守该变量但不遵守该设置。`/tui` 命令从重新启动的进程中清除 `CLAUDE_CODE_NO_FLICKER`，以便它写入的设置生效。
+有关 [`tui`](https://code.claude.com/docs/zh-CN/settings-reference#tui) 设置和变量在两者都设置时如何组合的信息，请参阅该设置的条目。在[失败的全屏启动](#fullscreen-renderer-didnt-finish-starting)之后，Claude Code 仍然遵守该变量但不遵守该设置。如果您在 shell 中设置了该变量，您仍然可以运行 `/tui default` 切换到经典渲染器。
 
 ### 默认全屏
 

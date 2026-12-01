@@ -9,10 +9,12 @@ Spend Limits API（支出限额 API）让您可以为每位 Claude Enterprise �
 如需按用户和按时间分桶的用量与成本*报告*，请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 或 [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)。
 
 <Check>
-  **需要具有相应作用域的 Admin API 密钥**
+  **需要 Enterprise Admin API 密钥**
 
-  这些端点需要具有 `read:spend_limits` 权限范围（用于 `GET` 端点）或 `write:spend_limits` 权限范围（用于 `POST` 和 `DELETE` 端点）的 Admin API 密钥。请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)，了解您的主要所有者在何处创建密钥以及应选择哪些权限范围。请在每个请求的 `x-api-key` 标头中传递该密钥，并同时传递 [`anthropic-version`](https://platform.claude.com/docs/zh-CN/api/versioning) 标头。
+  这些端点需要 Enterprise Admin API 密钥。`GET` 端点需要 `read:spend_limits` 作用域，`POST` 和 `DELETE` 端点需要 `write:spend_limits` 作用域。
 </Check>
+
+您的主要所有者在 claude.ai 中创建密钥并选择其作用域。请参阅 Admin API 密钥和令牌页面上的[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。在 cURL 请求中，请在 `x-api-key` 标头中传递该密钥，并同时传递 `anthropic-version` 标头（[API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)）。
 
 <Note>
   支出限额 API 仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织。
@@ -1185,9 +1187,13 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
 ## 示例工作流
 
-其中一些工作流将支出限额 API 与[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 的成本端点结合使用。该成本端点专为跨日期范围的组织级支出报告而设计。`GET /spend_limits/effective` 返回当前适用于每位成员的上限。先用成本端点进行一次扫描以发现需要关注哪些成员，然后用 `/effective` 读取他们当前的上限。
+其中一些工作流将支出限额 API 与[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 的成本端点结合使用。该成本端点报告您组织在某个日期范围内的支出，并可按成员分组。先从成本端点入手，找出需要关注的成员。然后使用 `GET /v1/organizations/spend_limits/effective` 读取这些成员各自适用的支出限额。
 
-支出限额端点需要 `spend_limits` 作用域，而成本端点需要 `read:analytics`。示例使用一个具有其所调用的每个 API 所需作用域的 Admin API 密钥。主要所有者[在创建密钥时选择这些作用域](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key)。两者中的所有货币值都是以最小单位（美分）表示的十进制字符串。两个 API 都使用不透明游标进行分页。请设置明确的 `limit` 并通过 `next_page` 翻页，直到其为 `null`，以覆盖整个组织。
+成本端点还需要 `read:analytics`。示例使用一个具有其所调用的每个 API 所需作用域的 Admin API 密钥。主要所有者[在创建密钥时选择这些作用域](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#choose-scopes-for-a-claude-enterprise-key)。
+
+两个 API 中的所有货币值都是以最小单位（例如美分）表示的十进制字符串。请参阅[金额与货币](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api#amounts-and-currency)。
+
+两个 API 都使用不透明游标进行分页。请设置明确的 `limit` 并翻阅每一页，以覆盖整个组织。有关支出限额端点，请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api#pagination)。
 
 ### 自动化提高请求审核流程
 
@@ -1604,7 +1610,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
      ```
    </CodeGroup>
 
-   每行包含 `group.actor.user_id`、`group.actor.email_address` 和 `cost.amount`（成员的支出，以美分计）。通过 `next_page` 翻页以覆盖整个组织。
+   每行包含 `group.actor.user_id`、`group.actor.email_address` 和 `cost.amount`（成员的支出，以该行 `cost.currency` 的最小单位表示，例如美分）。
 
 2. 对于支出最高的成员（或所有超过某个美元阈值的成员），分批获取有效上限：
 
@@ -1950,7 +1956,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
      ```
    </CodeGroup>
 
-   设置 `time_bucket_width` 后，每个成员在有用量的每一天各占一行。请通过 `next_page` 翻页以收集每个成员的完整序列。
+   设置 `time_bucket_width` 后，每个成员在有用量的每一天各占一行。请翻阅每一页以收集每个成员的完整序列。
 
 2. 按 `group.actor.user_id` 对行进行分组。对于每个成员，分别汇总最近 7 天和之前 7 天的数据。标记最近一周超出前一周达到您所选倍数（例如三倍）的成员。最近几天的成本仍可能发生变化。为了获得可重复的比较结果，请将 `ending_at` 设置为不晚于您已看到的某个 `data_refreshed_at`（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
 

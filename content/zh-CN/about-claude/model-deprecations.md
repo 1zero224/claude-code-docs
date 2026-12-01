@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations
 description: 查看哪些 Claude 模型处于活跃、已弃用或已退役状态，并查找模型和 API 参数的退役日期及推荐替代方案。
 ---
 
-随着更安全、更强大的模型发布，Anthropic 会定期退役旧模型。依赖 Anthropic 模型的应用程序可能需要偶尔更新才能继续正常运行。受影响的客户始终会通过电子邮件和文档收到通知。
+随着更安全、更强大的模型发布，Anthropic 会定期退役旧模型。依赖 Claude 模型的应用程序可能需要偶尔更新才能继续正常运行。
 
 本页列出了所有 API 弃用项以及推荐的替代方案。
 
@@ -33,7 +33,7 @@ Anthropic 使用以下术语来描述模型生命周期：
 
 ## 通知
 
-Anthropic 会通知对即将退役的模型有活跃部署的客户，对于公开发布的模型，会在模型退役前至少提前 60 天发出通知。
+在模型退役之前，Anthropic 会在本页上公布退役信息。Anthropic 还会通过电子邮件通知在 Claude API 上对该模型有活跃部署的客户。如果您使用云平台，即使是 Anthropic 运营的云平台，也请查看[哪些退役日期适用于您](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)，而不要依赖电子邮件。对于公开发布的模型，Anthropic 会在退役前至少提前 60 天发出通知。
 
 ## 审核模型使用情况
 
@@ -86,7 +86,7 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 | claude-sonnet-5-5 | Active | N/A | Not sooner than September 28, 2027 |
 | claude-sonnet-5 | Active | N/A | Not sooner than June 30, 2027 |
 | claude-sonnet-4-6 | Active | N/A | Not sooner than February 17, 2027 |
-| claude-sonnet-4-5-20250929 | Deprecated | September 30, 2026 | November 30, 2026 |
+| claude-sonnet-4-5-20250929 | Retired | September 30, 2026 | November 30, 2026 |
 | claude-sonnet-4-20250514 | Retired | April 14, 2026 | June 15, 2026 |
 | claude-3-7-sonnet-20250219 | Retired | October 28, 2025 | February 19, 2026 |
 | claude-haiku-5-5 | Active | N/A | Not sooner than October 7, 2027 |
@@ -113,6 +113,10 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 如果您使用 Claude API 以外的平台，请参阅[概述](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)了解适用的日期。有关需要更改的内容，请参阅[迁移到替代方案](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#migrating-to-replacements)。
 
 ### 2026-09-30：Claude Sonnet 4.5 模型
+
+<Note>
+  该模型已于 2026 年 11 月 30 日在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上退役。它在 [Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)上仍作为已弃用模型提供。
+</Note>
 
 2026 年 9 月 30 日，Anthropic 通知使用 Claude Sonnet 4.5 的开发者，该模型即将在 Claude API 上退役。
 

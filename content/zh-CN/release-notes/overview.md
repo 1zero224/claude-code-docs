@@ -12,6 +12,19 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 1 日
+
+* 我们已在 Amazon Bedrock 上推出 beta 版 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)。该服务由 AWS 运营并对您的用量计费，访问权限由 AWS IAM 控制。请参阅 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents)。
+
+### 2026 年 11 月 30 日
+
+* [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 现在会在 `GET /v1/organizations/analytics/projects` 报告新版项目体验的每日用量。新版项目体验目前面向 Claude Enterprise 组织处于 beta 阶段。经典项目使用情况端点仅报告经典项目。请参阅[指标的定义方式](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#how-metrics-are-defined)。
+* 我们已在 Claude API 上将 Claude Sonnet 4.5 模型（`claude-sonnet-4-5-20250929` 和 `claude-sonnet-4-5`）退役。现在，在 Claude API 上对该模型发出的所有请求都将返回错误。我们建议升级到 Claude Sonnet 5.5。请参阅[从 Claude Sonnet 4.5 或更早版本迁移](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45)。要查看其他平台上适用的日期，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 现已涵盖新版项目体验，该体验目前面向 Claude Enterprise 组织处于 beta 阶段。项目端点返回这些项目时会将 `is_coordinated` 设置为 `true`，且其 ID 以 `chan_` 开头；远程会话端点则会返回这些项目的会话。远程会话列表新增了 `project_ids[]` 筛选器，可返回您指定的项目的会话，且仅接受新版项目体验中项目的 ID。请参阅[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)。
+* 我们已移除 Claude Opus 4.8 的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。对 `claude-opus-4-8` 发出的带有 `speed: "fast"` 的请求现在会返回错误。Claude Opus 4.8 本身仍然可用。如需继续使用该模型，请从发往该模型的请求中移除 `speed`。如需继续使用快速模式，请迁移到 Claude Opus 5.5 并保留 `speed: "fast"`。请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)和[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
+* 在 Claude Managed Agents 中，请更新每个在 Claude Opus 4.8 上设置了 `speed: "fast"` 的智能体（请参阅[更新语义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)）。如需继续使用该模型，请发送一个省略 `speed` 并重复您希望保留的设置的 `model` 对象。此次更新会创建一个新的智能体版本。如需使用该版本，请进行与[当模型退役时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)一节中相同的更改。
+* 如果您的快速模式请求可能回退到 Claude Opus 4.8，请检查该模型的回退条目。[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)说明了在使用服务端回退和 SDK 中间件时应如何设置 `speed`。
+
 ### 2026 年 11 月 23 日
 
 * A fix is live for an undercount of web searches in the [List User Activity](https://platform.claude.com/docs/en/api/beta/organization/analytics/users/list) endpoint of the [Claude Enterprise Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api). The top-level `web_search_count` did not count every search tool that Claude uses in chats, so it left out some searches. It now includes them, so it can be higher. Most of the added searches come from [Chat and Cowork unified](https://platform.claude.com/docs/en/manage-claude/analytics-api#how-metrics-are-defined).
@@ -61,6 +74,10 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 * 在受支持的平台上，Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 4.5 和 Claude Haiku 4.5 生成的文本带有 Anthropic 的文本水印。[Claude 如何标记 AI 生成的内容](https://support.claude.com/en/articles/16266773-how-claude-marks-ai-generated-content)列出了这些平台。如果向这些模型之一发出的请求将 `temperature`、`top_p` 或 `top_k` 设置为非默认值，则生成的文本可能不带有水印。请参阅[文本水印](https://platform.claude.com/docs/zh-CN/build-with-claude/text-watermark)。
 * 我们为[组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#encryption-key-events) 新增了两种事件类型，这些 webhook 处于 beta 阶段。当您的密钥管理服务持续拒绝客户管理的加密密钥时，我们会发送 `external_key.failed`；当该密钥再次正常工作时，我们会发送 `external_key.recovered`。
+
+### 2026 年 11 月 13 日
+
+* The Compliance API [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) no longer records activities that belong to a member’s account for every member. It records them only when the member’s email address is on a domain that your parent organization has verified. These activities include sign-outs, account deletions, and sign-ins by email link or social login. Activities recorded before this change stay in the feed, and SSO sign-ins are recorded as before. To record these activities for members on other domains, verify those domains. See [Activities that belong to an account](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account) for the full list and for how verifying a domain can affect SSO.
 
 ### 2026 年 11 月 12 日
 
@@ -112,7 +129,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 10 月 23 日
 
-* [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) 现已面向 Claude Enterprise 组织推出 beta 版，需使用 `experimental-claude-tag-2026-10-21` beta 标头。其 `/v1/organizations/claude_tag/` 端点可读取和更改 Slack 频道以及 Slack 工作区中的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 设置，显示某个频道中适用哪些设置以及每项设置的来源，并可附加访问包。请使用由您的主要所有者在 claude.ai 中创建、具有 `read:claude_tag` 或 `write:claude_tag` 范围的 Admin API 密钥来调用它。Claude Platform（Claude Console）组织无法使用此 API。
+* [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) 现已面向 Claude Enterprise 组织推出 beta 版，需使用 `experimental-claude-tag-2026-10-21` beta 标头。其 `/v1/organizations/claude_tag/` 端点可读取和更改 Slack 频道以及 Slack 工作区中的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 设置，显示某个频道中适用哪些设置以及每项设置的来源，并可附加访问包。请使用由您的主要所有者在 claude.ai 中创建、具有 `read:claude_tag` 或 `write:claude_tag` 作用域的 Admin API 密钥来调用它。Claude Platform（Claude Console）组织无法使用此 API。
 
 ### 2026 年 10 月 22 日
 
@@ -131,7 +148,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * [推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks)已面向 Claude Enterprise 组织结束 beta 阶段。
 * 我们推出了[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)，让您可以告诉 Anthropic 每个 API 请求是为您的哪个终端客户发出的。这样，如果您运营平台或网关，或转售 API 访问权限，安全执行措施就可以仅作用于单个终端客户，而不是您的整个组织。SDK 和 `ant` CLI 支持新的 [`/v1/user_profiles` 端点](https://platform.claude.com/docs/zh-CN/api/user_profiles)。
 * 我们在 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 中添加了[组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks)，现为 beta 版，需使用 `webhooks-2026-10-07` beta 标头。其 [`/v1/organizations/webhooks` 端点](https://platform.claude.com/docs/zh-CN/api/beta/organization/webhooks)可为两种事件类型注册 webhook 端点：一种在 Anthropic 限制或封禁您组织的某个用户配置文件时触发，另一种在该限制或封禁结束时触发。如需申请访问权限，请联系您的 Anthropic 客户团队。
-* 组织管理员现在可以在 Claude Console 的 [**功能**](https://platform.claude.com/settings/capabilities) 页面上为其组织关闭 “web fetch”（网页抓取）。关闭网页抓取后，包含网页抓取工具的 Messages API 请求会失败并返回 400 错误。在 Claude Managed Agents 会话中，`web_fetch` 调用则会向智能体返回错误结果。开启网页抓取时，管理员还可以在同一页面上为网页抓取设置允许或阻止的域名。请参阅[如何使用网页获取](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#how-to-use-web-fetch)和[域名过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#domain-filtering)。
+* 组织管理员现在可以在 Claude Console 的 [**功能**](https://platform.claude.com/settings/capabilities) 页面上为其组织关闭 “web fetch”（网页获取）。关闭网页获取后，包含网页获取工具的 Messages API 请求会失败并返回 400 错误。在 Claude Managed Agents 会话中，`web_fetch` 调用则会向智能体返回错误结果。开启网页获取时，管理员还可以在同一页面上为网页获取设置允许或阻止的域名。请参阅[如何使用网页获取](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#how-to-use-web-fetch)和[域名过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#domain-filtering)。
 * 在 Claude Managed Agents 中，[`web_fetch` 工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#available-tools)现在遵循您的组织在 Claude Console 的 [**功能**](https://platform.claude.com/settings/capabilities) 页面上设置的网页抓取域名限制。URL（包括通过重定向到达的 URL）必须同时通过组织的列表以及智能体 `web_fetch` 工具上的 `allowed_domains` 或 `blocked_domains` 列表。请参阅[限制网页搜索和网页抓取的域名](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions)。
 * 在 Claude Managed Agents 中，会话遵循您的组织在 Claude Console 的 [**功能**](https://platform.claude.com/settings/capabilities) 页面上的网页搜索设置：自 10 月 6 日起遵循**允许网页搜索**设置，自 10 月 14 日起遵循其网页搜索域名限制。智能体只会收到组织的域名限制和智能体 [`web_search` 工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#available-tools)上的 `allowed_domains` 或 `blocked_domains` 列表都允许的搜索结果。请参阅[限制网页搜索和网页抓取的域名](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions)。
 
@@ -188,7 +205,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 9 月 28 日
 
 * 我们推出了 **Claude Sonnet 5.5**（`claude-sonnet-5-5`）。它可在 Claude API、[Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上使用。有关其上下文窗口、输出限制和价格，请参阅 [Claude Sonnet 5.5 模型页面](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)。
-* 为 Claude Sonnet 5 编写的代码在 Claude Sonnet 5.5 上可能会在五个方面出错。要关闭预先思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。强制 “tool use”（工具使用）（`tool_choice` 类型 `any` 和 `tool`）会返回 400 错误。思考块与模型和对话绑定。在 Claude API 和 Google Cloud 上，不再接受早期的 `computer_20251124` 计算机使用工具。Advisor 工具拒绝将 Claude Opus 4.8、Claude Opus 4.7 和 Claude Sonnet 5 作为顾问。有关每项变更，请参阅 [Claude Sonnet 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)；有关变更前后的请求对比，请参阅 [Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide)。有关特定于模型的提示模式，请参阅[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)。
+* 为 Claude Sonnet 5 编写的代码在 Claude Sonnet 5.5 上可能会在五个方面出错。要关闭预先思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。强制 “tool use”（工具使用）（`tool_choice` 类型 `any` 和 `tool`）会返回 400 错误。思考块与模型和对话绑定。在 Claude API 和 Google Cloud 上，不再接受早期的 `computer_20251124` 计算机使用工具。Advisor 工具拒绝将 Claude Opus 4.8、Claude Opus 4.7 和 Claude Sonnet 5 作为顾问。有关每项变更，请参阅 [Claude Sonnet 5.5 的新变化](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)；有关变更前后的请求对比，请参阅 [Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide)。有关特定于模型的提示模式，请参阅[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)。
 * Claude Sonnet 5.5 生成的思考块仅在生成它们的账户或与其关联的账户中有效。当其他账户发送这些块之一时，API 会在模型看到之前丢弃该块，并且请求会成功。来自较早模型的块不受影响。请参阅[思考块仅限于生成它们的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
 
 ### 2026 年 9 月 24 日
@@ -220,7 +237,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 9 月 10 日
 
-* Claude Managed Agents 权限策略现在包含 `auto`：服务器会评估每个智能体或 MCP 工具调用，并运行它、拒绝它或暂停以等待您的批准。`agent.tool_use` 和 `agent.mcp_tool_use` 事件会在 `evaluated_permission` 旁边的 `evaluation` 字段中报告每个调用的评估方式。请参阅[使用 `auto` 让服务器评估每个调用](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)。
+* Claude Managed Agents 权限策略现在包含 `auto`：服务器会评估每个智能体或 MCP 工具调用，并运行它、拒绝它或暂停以等待您的批准。`agent.tool_use` 和 `agent.mcp_tool_use` 事件会在 `evaluated_permission` 旁边的 `evaluation` 字段中报告每个调用的评估方式。请参阅[使用 `auto` 让服务器评估每次调用](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)。
 * `ant` CLI 1.32.0 版本新增了 `ant beta:sessions connect`，可将您的终端连接到 Claude Managed Agents 会话。您可以实时跟踪会话、发送消息，以及允许或拒绝正在等待批准的工具调用。传入 `--web` 可在本地提供 Claude Console 的会话查看器，并改为在其中打开会话。请参阅[从终端连接到 Managed Agents 会话](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/sessions-connect)。
 
 ### 2026 年 9 月 9 日
@@ -230,7 +247,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 9 月 3 日
 
 * `ant` CLI 1.30.0 版本新增了 `ant apply`，可根据您仓库中的文件创建和更新智能体、环境、技能、记忆存储和部署。在文件中描述每个资源，运行 `ant apply`，然后批准它打印的计划。提交它写入的 `claude-lock.json` 锁文件，以便之后在您的机器上或 CI 中运行时更新相同的资源，而不是创建新资源。请参阅[使用 ant apply 以代码形式管理资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/apply)。
-* [按消息更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#change-effort-mid-conversation-beta) 的功能（beta）现在也可在 [Google Cloud](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 上用于 Claude Fable 5.1、Claude Mythos 5.1 和 Claude Opus 5，使用相同的 `mid-conversation-output-config-2026-07-01` beta 标头。
+* [按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#change-effort-mid-conversation-beta) 的功能（beta）现在也可在 [Google Cloud](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 上用于 Claude Fable 5.1、Claude Mythos 5.1 和 Claude Opus 5，使用相同的 `mid-conversation-output-config-2026-07-01` beta 标头。
 
 ### 2026 年 9 月 1 日
 
@@ -238,21 +255,21 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * Claude Fable 5.1 和 Claude Mythos 5.1 上的提示缓存读取费用为每百万令牌 $0.25 美元：为基础输入价格的 0.025 倍，而其他模型为 0.1 倍。缓存写入价格保持不变。请参阅[提示缓存定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)。
 * 在 Claude Fable 5.1 和 Claude Mythos 5.1 上，不支持 `tool_choice` 类型 `any` 和 `tool`，使用时会返回 400 错误。`auto` 和 `none` 保持不变。要保证工具输入符合 schema，请使用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或["structured outputs"（结构化输出）](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 * Claude Fable 5.1 和 Claude Mythos 5.1 生成的思考块仅对生成它们的模型或更新的模型保留：较早的模型无法读取它们，并且 API 会丢弃重放给较早模型的此类块。Claude Fable 5.1 接受来自 Claude Opus 5、Claude Fable 5、Claude Mythos 5 及更早 Claude 模型的思考块。在 Claude Fable 5.1 上，API 还会[检查块之前的内容是否未发生变化](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)：对于在 2026 年 8 月 31 日或之后创建的新账户，在 `system` 提示、`tools` 或较早的消息发生变化后重放此类块会返回 400 错误。使用 `thinking-binding-controls-2026-08-01` beta 标头时，被丢弃的块会在 `input_transformations` 响应字段中报告，并且可以通过 `thinking.block_binding.prefix_mismatch_behavior` 选择拒绝还是丢弃历史记录已更改的块。请参阅[保留的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-thinking)。
-* 按消息更改 effort 的功能在 Claude API 上针对 Claude Fable 5.1、Claude Mythos 5.1 和 Claude Opus 5 处于 beta 阶段。在 `messages` 中添加一条带有 `output_config.effort` 的 `role: "system"` 消息，即可更改后续轮次的 effort，同时保留提示缓存。请在请求中包含 `mid-conversation-output-config-2026-07-01` beta 标头。请参阅[按消息更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#change-effort-mid-conversation-beta)。
-* [轮次范围的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)处于 beta 阶段（`mid-conversation-system-clear-at-2026-08-21` 标头）。在对话中途的 `role: "system"` 消息上设置 `clear_at: "next_user_message"`，它将仅在当前轮次中呈现，之后保留在历史记录中且不消耗令牌。每轮提醒不会累积，也不会使提示缓存或后续思考块失效。
+* 按消息更改 effort 的功能在 Claude API 上针对 Claude Fable 5.1、Claude Mythos 5.1 和 Claude Opus 5 处于 beta 阶段。在 `messages` 中添加一条带有 `output_config.effort` 的 `role: "system"` 消息，即可更改后续轮次的 effort，同时保留提示缓存。请在请求中包含 `mid-conversation-output-config-2026-07-01` beta 标头。请参阅[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#change-effort-mid-conversation-beta)。
+* [轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)处于 beta 阶段（`mid-conversation-system-clear-at-2026-08-21` 标头）。在对话中途的 `role: "system"` 消息上设置 `clear_at: "next_user_message"`，它将仅在当前轮次中呈现，之后保留在历史记录中且不消耗令牌。每轮提醒不会累积，也不会使提示缓存或后续思考块失效。
 * `thinking.display` 接受第三个值 `"updates"`，该功能处于 beta 阶段（`thinking-display-updates-2026-08-18` 标头）。推理内容返回时 `thinking` 字段为空，与 `"omitted"` 相同，而 Claude Fable 5.1、Claude Mythos 5.1 和 Claude Fable 5 在工具调用之间编写的简短进度更新会以文本形式返回，每次工具调用之前最多一个 `thinking` 块。请参阅[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
 * Claude Fable 5.1 和 Claude Mythos 5.1 生成的文本带有 Anthropic 的文本水印；当您在 Claude API 上通过 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 检索 Claude 通过[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)生成的受支持图像、视频和音频文件时，这些文件带有 C2PA 内容凭证（Content Credentials）。标记无需对您的请求或响应处理进行任何更改。
-* 与 Claude Fable 5 一样，这两款模型都需要 30 天数据保留，并且除非获得 Anthropic 明确授权，否则无法在"zero data retention"（零数据保留）下使用。请参阅[特定于模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+* 与 Claude Fable 5 一样，这两款模型都需要 30 天数据保留，并且除非获得 Anthropic 明确授权，否则无法在"zero data retention"（零数据保留）下使用。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 * [Admin API 的 Claude Enterprise 端点](https://platform.claude.com/docs/zh-CN/api/beta/organization)（[用户管理](https://platform.claude.com/docs/zh-CN/manage-claude/user-management)和[支出限制](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)）、[Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 以及 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的指南现在会显示 `anthropic-version` 标头；与 Claude API 的其余部分一样，请在向这些端点发出的每个请求中发送该标头。请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
 ### 2026 年 8 月 27 日
 
 * 在 Python SDK 1.2.0、TypeScript SDK 0.122.0、Go SDK 1.68.0、Java SDK 2.59.0、Ruby SDK 1.67.0 和 C# SDK 12.44.0 中，`client.beta.files` 和 `client.beta.skills` 不再发送 `files-api-2025-04-14` 和 `skills-2025-10-02` beta 标头，并返回与 `client.files` 和 `client.skills` 相同的结构。随着此变更，`client.beta.skills.delete()` 会删除 Skill 及其所有版本，并且 beta Messages 类型 `BetaSkill`（容器 Skill 引用）已重命名为 `BetaContainerSkill`。仍发送 beta 标头的请求将继续收到 beta 结构。请参阅[从 `files-api-2025-04-14` 迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/files#migrate-from-files-api-2025-04-14)和[从 `skills-2025-10-02` 迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#migrate-from-skills-2025-10-02)。
-* 您现在可以在 Claude Console 中创建**个人密钥**和**服务账户密钥**。它们以您本人或[服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#service-accounts)的身份运行，具有相同的权限，并在关联账户从组织中移除时停止工作。这让组织管理员能够更轻松地跟踪每个账户的使用情况，并确保密钥的使用是合法的。这些 API 密钥可以限定到特定工作区，也可以[在管理端点以及该账户有权访问的任何工作区中使用](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)。工作区 API 密钥作为旧版选项继续受支持。有关更多信息，请参阅[身份验证中的 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#api-keys)。
+* 您现在可以在 Claude Console 中创建**个人密钥**和**服务账户密钥**。它们以您本人或[服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#service-accounts)的身份运行，具有该账户的权限。当您离开组织或该服务账户被归档时，它们将停止工作。这些密钥让组织管理员能够更轻松地跟踪每个账户的使用情况，并确保密钥的使用是合法的。您可以将这类密钥限定到单个工作区或整个组织。限定到组织的密钥[可在管理端点中使用，也可在其账户是成员且可以使用 API 的任何工作区中使用](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)。工作区 API 密钥作为旧版选项继续受支持。请参阅开发者 API 密钥页面上的[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)。
 
 ### 2026 年 8 月 26 日
 
-* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的会话端点已针对 Cowork 和 Claude Code 会话结束 beta。请参阅[检索会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions)。
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的会话端点已针对 Cowork 和 Claude Code 会话结束 beta。请参阅[检索会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions)。
 * [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的本地会话端点现在还会返回 Claude Science 会话（`product_surface` 值为 `claude_science`）以及 Excel、PowerPoint、Word 和 Outlook 中的 Claude for Microsoft 365 会话（以 `office_agents` 开头的 `product_surface` 值）的记录，该功能面向 Claude Enterprise 组织提供 beta 版，使用您现有的 Compliance Access Key 和 `read:compliance_user_data` 范围即可。请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)。
 * [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 现在可在 `ant` CLI 以及 Python、TypeScript、C#、Go、Java、PHP 和 Ruby SDK 中通过 `client.beta.organization` 使用。它们涵盖组织信息、成员、邀请、工作区和工作区成员、API 密钥、速率限制、服务账户、工作负载身份联合颁发者和规则，以及客户管理的加密密钥。使用量和成本报告以及 Claude Enterprise 用户管理和分析端点仍仅支持 curl。CLI 和 SDK 从 `ANTHROPIC_API_KEY` 读取 Admin API 密钥，或从 `ANTHROPIC_AUTH_TOKEN` 读取 `org:admin` OAuth 令牌。
 
@@ -300,7 +317,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 8 月 3 日
 
-* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 现在会返回在 claude.ai 网页版或移动端上启动的 Cowork 会话的对话记录，该功能面向 Claude Enterprise 组织处于 beta 阶段。`GET /v1/compliance/apps/sessions/remote` 列出会话，`GET /v1/compliance/apps/sessions/remote/{session_id}/messages` 返回单个会话的对话记录，使用您现有的具有 `read:compliance_user_data` 范围的 Compliance Access Key。请参阅[云端会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)。
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 现在会返回在 claude.ai 网页版或移动端上启动的 Cowork 会话的对话记录，该功能面向 Claude Enterprise 组织处于 beta 阶段。`GET /v1/compliance/apps/sessions/remote` 列出会话，`GET /v1/compliance/apps/sessions/remote/{session_id}/messages` 返回单个会话的对话记录，使用您现有的具有 `read:compliance_user_data` 作用域的 Compliance Access Key。请参阅[云端会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)。
 
 ### 2026 年 8 月 1 日
 
@@ -309,7 +326,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 7 月 24 日
 
 * 我们推出了 **Claude Opus 5**（`claude-opus-5`），相比 Claude Opus 4.8 实现了跨越式提升。Claude Opus 5 支持 [1M 令牌的 context window（上下文窗口）](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)（既是默认值也是最大值）和 128k 最大输出令牌，并默认开启 [thinking（思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。其价格为每 MTok $5 / $25 美元，与 Claude Opus 4.8 定价相同。它可在 Claude API、[Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上使用。有关完整规格，请参阅 [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) 和[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
-* 在 Claude Opus 5 上，仅当 effort 为 `high` 或更低时才允许禁用思考：在 effort 为 `xhigh` 或 `max` 时使用 `thinking: {"type": "disabled"}` 会返回 400 错误。这是相对于 Claude Opus 4.8 的 breaking change（破坏性变更）。请参阅[结合思考使用 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-with-thinking)。
+* 在 Claude Opus 5 上，仅当 effort 为 `high` 或更低时才允许禁用思考：在 effort 为 `xhigh` 或 `max` 时使用 `thinking: {"type": "disabled"}` 会返回 400 错误。这是相对于 Claude Opus 4.8 的 breaking change（破坏性变更）。请参阅 [effort 与思考](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-with-thinking)。
 * [Effort（努力程度）](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)是引导 Claude Opus 5 的主要控制手段：该模型支持完整的级别阶梯（`low`、`medium`、`high`、`xhigh`、`max`），其中 `max` 用于对能力要求极高的工作。
 * “Mid-conversation tool changes”（对话中途工具变更）现已在 Claude Fable 5、Claude Mythos 5、Claude Opus 4.8 和 Claude Opus 5 上进入 beta 阶段：您可以在对话轮次之间添加或移除工具，同时保留提示缓存。请在请求中包含 `mid-conversation-tool-changes-2026-07-01` beta header（beta 标头）。
 * `fallbacks` 参数现在支持 `"default"` 模式，该模式会按拒绝类别应用 Anthropic 推荐的回退模型。"Server-side fallback"（服务器端回退）目前处于 beta 阶段，`"default"` 模式需要 `server-side-fallback-2026-07-01` beta 标头。请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
@@ -339,11 +356,11 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 7 月 10 日
 
 * [梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)（研究预览版）现在支持 Claude Fable 5 和 Claude Sonnet 5。请参阅[支持的模型](https://platform.claude.com/docs/zh-CN/managed-agents/dreams#feature-availability)。
-* 我们扩充了[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)文档中关于 `cmek_preserve` 事件的内容，新增了一个筛选示例、一个示例事件负载以及两个保留原因代码（`policy_violation_investigation`、`csae_report`）。该文档现在还阐明：无论保留操作是由人工审核员还是自动化安全流水线发起的，都会写入保留事件。请参阅 [CMEK 内容保留](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#cmek-content-preservation)。
+* 我们扩充了[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)文档中关于 `cmek_preserve` 事件的内容，新增了一个筛选示例、一个示例事件负载以及两个保全原因代码（`policy_violation_investigation`、`csae_report`）。该文档现在还阐明：无论保全操作是由人工审核员还是自动化安全流水线发起的，都会写入保全事件。请参阅 [CMEK 内容保全](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#cmek-content-preservation)。
 
 ### 2026 年 7 月 8 日
 
-* 现在，您在 [Claude Console](https://platform.claude.com/settings/keys) 中创建 API 密钥或 Admin API 密钥时可以设置过期时间。您可以选择预设值、自定义时长或**从不**。对于有效期至少为 7 天的密钥，Anthropic 会在过期前向创建者发送电子邮件。现有密钥不受影响。Admin API 会在 [`expires_at`](https://platform.claude.com/docs/zh-CN/api/beta/organization/api_keys/list) 字段中报告每个密钥的过期时间。请参阅[身份验证中的密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-expiration)。
+* 现在，您在创建 API 密钥或 Admin API 密钥时可以设置过期时间。您可以在 Claude Console 的 [API 密钥](https://platform.claude.com/settings/keys)和[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上创建它们。您可以选择预设值、自定义时长或**从不**。对于有效期至少为 7 天的密钥，Anthropic 会在过期前向创建者发送电子邮件。现有密钥不受影响。Admin API 会在[列出 API 密钥](https://platform.claude.com/docs/zh-CN/api/beta/organization/api_keys/list)的 `expires_at` 字段中报告每个密钥的过期时间。请参阅开发者 API 密钥指南中的[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)。
 
 ### 2026 年 7 月 2 日
 
@@ -404,7 +421,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * 在 Claude Fable 5 上，拒绝响应中的 [`stop_details.category`](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response) 字段现在包含 `"reasoning_extraction"`。当请求因违反 Anthropic 服务条款中关于逆向工程或复制模型输出的限制而被阻止时，会返回该值。现有的 `"cyber"` 和 `"bio"` 类别保持不变。无需 beta 标头。
 * 在 Claude Fable 5 和 Claude Mythos 5 上，[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)是唯一的思考模式：不支持 `thinking: {"type": "disabled"}`，也不支持手动扩展思考预算和助手预填充（两者都会返回 400 错误）。
 * 在 Claude Fable 5 和 Claude Mythos 5 上，`thinking.display` 默认为 `"omitted"`，与 Claude Opus 4.8、Claude Opus 4.7 和 Claude Mythos Preview 相同；设置 `display: "summarized"` 即可接收可读的思考摘要。原始思维链永远不会返回；在同一模型上进行多轮对话时，请原样传回思考块。请参阅 [Claude Fable 5 和 Claude Mythos 5 上的思考输出](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-output-on-claude-fable-5-and-claude-mythos-5)。
-* Claude Fable 5 要求 30 天数据保留，不支持零数据保留。请参阅[特定于模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+* Claude Fable 5 要求 30 天数据保留，不支持零数据保留。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 * Claude Managed Agents 现在支持[计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments)，让您无需自行管理调度器即可按 cron 计划运行会话。
 * Claude Managed Agents 保管库现在支持[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)。对于通过环境变量进行身份验证的 CLI、SDK 和其他服务，您可以借此将密钥安全地注入智能体的沙箱。
 * [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（`GET /v1/compliance/activities`）现已在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上可用。有关授权它的 `ListComplianceActivities` 操作，请参阅 [Claude Platform on AWS 的合规 IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)。
@@ -474,7 +491,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 5 月 6 日
 
 * [多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)和[结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)现已在标准 `managed-agents-2026-04-01` beta 标头下进入 beta 阶段。
-* Claude Managed Agents 保管库的凭据后台刷新功能现在支持 `mcp_oauth` 凭据。请参阅[使用保管库进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)。
+* Claude Managed Agents 保管库的凭据后台刷新功能现在支持 `mcp_oauth` 凭据。请参阅[使用 vault 进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)。
 * Claude Managed Agents 现已支持 webhooks。Webhook 事件类型包括会话和保管库的生命周期事件。请参阅[订阅 webhooks](https://platform.claude.com/docs/zh-CN/managed-agents/webhooks)。
 * Claude Managed Agents 现在支持更多筛选和排序选项：会话可以按状态筛选，事件可以按类型筛选。事件现在还可以按创建时间筛选。
 * Claude Managed Agents 的[梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)现已以研究预览版形式提供。Dream 会读取现有的记忆存储以及过去的会话记录，并生成一个重新组织后的输出记忆存储：合并重复项、替换过时条目，并提炼出新的见解。Dream 端点需要使用 `dreaming-2026-04-21` beta 标头才能访问。如需试用，请[申请访问权限](https://claude.com/form/claude-managed-agents)。
@@ -855,7 +872,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2024 年 12 月 4 日
 
 * 我们在 [Developer Console](https://console.anthropic.com) 的[用量](https://console.anthropic.com/settings/usage)和[费用](https://console.anthropic.com/settings/cost)页面上添加了按 API 密钥分组的功能。
-* 我们在 [Developer Console](https://console.anthropic.com) 的 [API 密钥](https://console.anthropic.com/settings/keys)页面上新增了**上次使用**和**费用**两列，并支持按任意列排序。
+* 我们在 [Developer Console](https://platform.claude.com/) 的 [API 密钥](https://platform.claude.com/settings/keys)页面上新增了**上次使用时间**和**费用**两列，并支持按任意列排序。
 
 ### 2024 年 11 月 21 日
 

@@ -10,7 +10,7 @@ description: 按 HTTP 状态码列出的 Compliance API 错误响应，以及每
 
 本页按 HTTP 状态码列出常见的 Compliance API 错误响应，以及每种错误的原因和修复方法。
 
-Compliance API 以标准的 [Anthropic 错误格式](https://platform.claude.com/docs/zh-CN/api/errors)返回错误：一个非 2xx 状态码、一个 `request-id` 响应头，以及一个 JSON 正文，其中包含带有 `type` 和 `message` 的 `error` 对象。当您向支持团队上报问题时，请附上 `request-id` 响应头的值。
+Compliance API 以 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)中所述的标准格式返回错误：一个非 2xx 状态码、一个 `request-id` 响应头，以及一个 JSON 正文，其中包含带有 `type` 和 `message` 的 `error` 对象。当您向支持团队上报问题时，请附上 `request-id` 响应头的值。
 
 ```json
 {
@@ -21,7 +21,7 @@ Compliance API 以标准的 [Anthropic 错误格式](https://platform.claude.com
 }
 ```
 
-在本页中，本地会话（local sessions）运行在用户的机器上，远程会话（remote sessions）运行在云端；请参阅[检索会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions)。
+在本页中，本地会话（local sessions）运行在用户的机器上，远程会话（remote sessions）运行在云端；请参阅[检索会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions)。
 
 请根据 HTTP 状态码和 `error.type` 进行匹配，而不是根据消息字符串。消息足够稳定，可以复制到运维手册中，但可能会随时间被改写；状态码和类型值是 API 契约的一部分。少数共享相同状态码和类型的响应，在响应携带错误代码时通过 `error.details.error_code` 中的错误代码加以区分，否则通过其消息区分；每种情况都会在适用之处特别说明。
 
@@ -31,12 +31,12 @@ Compliance API 以标准的 [Anthropic 错误格式](https://platform.claude.com
 | ----- | ----- | ----- |
 | [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request) | 否 | 修正请求，或者如果消息表明 Compliance API 未启用，则启用它，然后重新发送。如果 `error.details.error_code` 为 `transcript_page_read_limit_exceeded`（消息表明会话记录的某一页太大而无法读取），请不要重新发送相同的请求；[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)说明了应改为如何处理。 |
 | [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized) | 否 | 密钥无法识别、已被停用或已过期；重新启用或替换密钥，然后重新发送。 |
-| [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden) | 否 | 添加缺失的权限范围或使用正确的密钥类型，然后重新发送。 |
+| [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden) | 否 | 创建一个带有所缺作用域的密钥或使用正确的密钥类型，然后重新发送。 |
 | [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found) | 通常否 | 如果消息中指明了某个资源，则表示该资源已被删除或从未存在；请将其从您的队列中移除。仅为 `Not found` 的消息表示请求未通过身份验证（或路径不存在），而不是资源已不存在；请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。在 Security posture 端点上，仅为 `Not found` 的消息并不表示请求未通过身份验证；[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。会话端点还有另外两种情况：在本地会话端点上，消息 `Local sessions are not available.`（每次调用都会返回，包括列表调用）表示这些端点当前对您的父组织不可用，而不是会话已不存在；请保留您队列中的 ID，并参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。仍处于 `pending` 状态的远程会话在启动之前，其消息端点会返回 404；请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。 |
 | [409 Conflict](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#409-conflict) | 否 | 请求与资源的当前状态冲突；解决冲突（例如解除子资源的关联），然后重试。 |
 | [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests) | 是，在 `retry-after` 之后 | 等待 `retry-after` 中指定的秒数，然后重试；不要推进您的游标。 |
 | [500 Internal Server Error](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 取决于 `x-should-retry` | 重试前请检查 `x-should-retry` 响应头。 |
-| [502, 503, 504, 529](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 是，使用退避 | 暂时性错误；使用指数退避进行重试。例外：某些本地会话 503 错误并非暂时性的。请参阅[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。Security posture 的 503 错误也可能针对某一个组织反复出现。请参阅[Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。 |
+| [502, 503, 504, 529](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 是，使用退避 | 暂时性错误；使用指数退避进行重试。例外：某些本地会话 503 错误并非暂时性的。请参阅[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。`error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503 错误也不是暂时性的。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。Security posture 的 503 错误也可能针对某一个组织反复出现。请参阅[Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。 |
 
 ## 400 Bad Request
 
@@ -64,7 +64,7 @@ Unknown query parameter: 'created_at[gte]'. Did you mean 'created_at.gte'?
 
 **原因：** 请求中包含了端点未定义的查询参数；Compliance API 会拒绝无法识别的参数，而不是忽略它们。消息会指出该参数的名称；对于相近的错误写法（例如用方括号表示法代替点号，或缺少 `[]` 后缀），消息还会建议正确的参数名称。
 
-**修复：** 使用端点对应的 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)页面中列出的参数名称。范围过滤器使用点号表示法（例如 `created_at.gte`），数组过滤器需要 `[]` 后缀（例如 `activity_types[]`），分页参数则根据端点不同为 `after_id`、`before_id` 或 `page`。[Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) 是例外：其范围过滤器使用方括号（例如 `updated_at[gte]`）。
+**修复：** 使用端点对应的 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)页面中列出的参数名称。范围筛选器使用点号表示法（例如 `created_at.gte`），数组筛选器需要 `[]` 后缀（例如 `activity_types[]`），分页参数则根据端点不同为 `after_id`、`before_id` 或 `page`。[Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) 是例外：其范围筛选器使用方括号（例如 `updated_at[gte]`）。
 
 ### 无效的参数值
 
@@ -130,7 +130,35 @@ messages 端点上的游标还会在遍历（walk，即对各页的一次完整�
 The page cursor has expired. Restart the walk without a page parameter; results will reflect the current retention boundary.
 ```
 
-对于第一个正文，请将上一响应中未经修改的 `next_page` 值重新发送到签发它的端点和会话。对于过期的游标，请在不带 `page` 参数的情况下重新开始；新的遍历反映其开始时生效的保留边界，因此在此期间已超出保留期的消息将不再返回（请参阅[检索本地会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)）。
+对于第一个正文，请将上一响应中未经修改的 `next_page` 值重新发送到签发它的端点和会话。对于过期的游标，请在不带 `page` 参数的情况下重新开始；新的遍历反映其开始时生效的保留边界，因此在此期间已超出保留期的消息将不再返回（请参阅[检索本地会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)）。
+
+### 无效的项目筛选器
+
+**类型：** `invalid_request_error`
+
+```text wrap
+project_ids[] holds a value that is not a valid project id.
+```
+
+```text wrap
+project_ids[] does not take this kind of project yet. Each session names its project in claude_project_id.
+```
+
+```text wrap
+project_ids[] cannot be combined with user_ids[].
+```
+
+```text wrap
+project_ids[] requires exactly one organization_ids[] value.
+```
+
+```text wrap
+The projects in project_ids[] have too many sessions to list by project. Send fewer projects, or list without project_ids[]: each session names its project in claude_project_id.
+```
+
+**原因：** 调用 `GET /v1/compliance/apps/sessions/remote` 时使用了其无法应用的 `project_ids[]` 筛选器。第二个正文表示某个值是经典项目的 ID。该筛选器仅接受新版项目体验中项目的 ID。最后一个正文表示所指定的项目合计包含超过 5,000 个会话。当请求只指定一个项目时，该正文的第二句以 `List without project_ids[]` 开头。
+
+**修复：** 遵循[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)中的规则。对于第二个正文，请不带该筛选器进行列出，并根据每个会话的 `claude_project_id` 进行匹配。对于最后一个正文，请执行相同操作或发送更少的项目。如该章节所述，不带筛选器的列表会遗漏一些较旧的会话。
 
 ### 无效的文件 ID
 
@@ -144,7 +172,7 @@ Invalid claude_gen_file_id format: 'claude_file_01Qm7RzKdTgWnYbVx3HcLpE5'
 Invalid claude_file_id format: 'claude_gen_file_01TbR8wAcCeFhJkLnPqStUvX'
 ```
 
-**原因：** 路径中的 ID 不是该端点所接受的格式。生成文件端点（`/v1/compliance/apps/chats/generated-files/*`）仅接受 `claude_gen_file_...` ID，对于任何其他值都会返回第一个正文。文件端点（`/v1/compliance/apps/chats/files/*`）仅接受 `claude_file_...` ID，并返回第二个正文。聊天消息上的 `generated_files` 数组可能同时包含这两种 ID。
+**原因：** 路径中的 ID 不是该端点所接受的格式。生成文件端点（`/v1/compliance/apps/chats/generated-files/*`）仅接受 `claude_gen_file_...` ID，对于任何其他值都会返回第一个正文。文件端点（`/v1/compliance/apps/chats/files/*`）仅接受 `claude_file_...` ID 以及新版项目体验中文件的 `claude_proj_file_...` ID，并对于任何其他值都返回第二个正文。聊天消息上的 `generated_files` 数组可能同时包含 `claude_gen_file_...` 和 `claude_file_...` ID。
 
 **修复：** 根据 ID 的前缀来选择端点，而不是根据 ID 所来自的数组；请参阅[检索文件和 artifacts](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts)。如果前缀已与端点匹配，则说明该 ID 被截断或修改；请从返回该 ID 的响应中重新复制。
 
@@ -170,7 +198,7 @@ This page of the session's transcript is too large to read, and retrying will no
 
 ## 401 Unauthorized
 
-请求携带的 Compliance Access Key（`sk-ant-api01-...`）或 Admin API 密钥（`sk-ant-admin01-...`）未能通过身份验证。如果请求未携带密钥，或携带的是其他类型的密钥，则除组织设置和 Security posture 端点外，所有端点都会改为返回 [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)；而权限范围不正确的有效密钥会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
+请求携带的 Compliance Access Key（`sk-ant-api01-...`）或 Admin API 密钥（`sk-ant-admin01-...`）未能通过身份验证。如果请求未携带密钥，或携带的是其他类型的密钥，则除组织设置和 Security posture 端点外，所有端点都会改为返回 404（[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)）。权限范围不正确的有效密钥会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
 ### API 密钥无效、已停用或已过期
 
@@ -188,15 +216,29 @@ API key has been deactivated.
 API key has expired.
 ```
 
-**原因：** `API key is invalid.` 表示发送的值与任何可用的密钥都不匹配，例如因为该值在存储时被截断或修改。`API key has been deactivated.` 表示该密钥已被禁用或删除。`API key has expired.` 表示 Admin API 密钥已超过其过期日期；Compliance Access Key 在创建时不设置过期日期。
+**原因：** `API key is invalid.` 表示发送的值与任何可用的密钥都不匹配，例如因为该值在存储时被截断或修改。`API key has been deactivated.` 表示该密钥已被禁用或删除。`API key has expired.` 表示 Console Admin API 密钥已超过其过期日期；Compliance Access Key 在创建时不设置过期日期。
 
-**修复：** 对于 `API key is invalid.`，请将客户端发送的值与创建密钥时您存储的密钥值进行比较；完整的密钥值只显示一次，因此如果您存储的副本有误，请创建新密钥。对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它：Compliance Access Key 在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用，Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）中启用；已删除的密钥无法恢复。对于已删除或已过期的密钥，请创建新密钥并更新您的集成以使用它，如[管理和轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#manage-and-rotate-keys)中所述。
+**修复：** 按如下方式处理每条消息：
+
+* 对于 `API key is invalid.`，请将客户端发送的值与创建密钥时您存储的密钥值进行比较。完整的密钥值只显示一次，因此如果您存储的副本有误，请创建新密钥。
+* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）中重新启用。已删除的密钥无法恢复，因此请创建新密钥。
+* 对于 `API key has expired.`，请创建新密钥。
+
+要将您的集成切换到新密钥，请参阅[管理和轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#manage-and-rotate-keys)。
 
 ## 403 Forbidden
 
-`x-api-key` 中的密钥有效，但不具备端点所接受的权限范围（scope）。原样消息会列出该密钥具备的权限范围（`Got:`）以及端点接受的权限范围（读取端点上为 `Needed one of:`，表示具备所列任意一个权限范围即可；删除端点上为 `Needed:`），因此您无需重新查看 Claude Console 或 claude.ai 即可确认密钥具备哪些权限范围。在读取端点上，接受列表中还包括 `read:org_audit`，这是一个只读审计权限范围，涵盖所有 Compliance API 读取端点；请参阅[为 Claude Enterprise 密钥选择权限范围](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#choose-scopes-for-a-claude-enterprise-key)。Compliance Access Key 的权限范围在创建后不可更改，因此每个权限范围不足的修复方法都会指导您创建新密钥，而不是编辑现有密钥。
+`x-api-key` 中的密钥有效，但不具备端点所接受的 “scope”（作用域）。原样消息会显示该密钥具备的作用域以及端点接受的作用域，因此您无需打开 Claude Console 或 claude.ai 即可检查它们：
 
-独立的 Claude Console 组织（没有父组织的组织）无法创建 Compliance Access Key，因此需要此类密钥的修复方法不适用于它；它能查询活动源。在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。任何其他 Admin API 密钥都会从该 API 收到 403 错误。如果该 API 对您的组织可用，请另外创建一个 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
+* **`Got:`** 该密钥具备这些作用域。
+* **`Needed one of:`** 读取端点接受这些作用域中的任意一个。
+* **`Needed:`** 删除端点需要此作用域。
+
+在读取端点上，`Needed one of:` 列表还包括 `read:org_audit`。这一只读审计作用域涵盖所有 Compliance API 读取端点（请参阅 [Enterprise Admin API 密钥作用域](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#across-several-apis)）。
+
+Compliance Access Key 的作用域在创建后不可更改。要添加作用域，请创建新密钥。
+
+独立的 Claude Console 组织是指没有父组织的组织。它无法创建 Compliance Access Key，因此需要此类密钥的修复方法不适用于它。借助在 Compliance API 启用期间创建的 Console Admin API 密钥，它可以查询活动源。在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Console Admin API 密钥也可以访问该 API。任何其他 Console Admin API 密钥都会从该 API 收到 403 错误。如果该 API 对您的组织可用，请另外创建一个 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
 
 ### 作用域不足：活动源
 
@@ -209,9 +251,9 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 **原因：** 使用了不带 `read:compliance_activities` 的密钥调用 `GET /v1/compliance/activities`。导致此错误的常见途径有两种：
 
 * Compliance Access Key（`sk-ant-api01-...`）在创建时未包含 `read:compliance_activities` 作用域。
-* Claude Console Admin API 密钥（`sk-ant-admin01-...`）是在组织未启用 Compliance API 时创建的。在 Compliance API 未启用时创建的密钥不具备该作用域；请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+* Console Admin API 密钥（`sk-ant-admin01-...`）是在组织未启用 Compliance API 时创建的。在 Compliance API 未启用时创建的密钥不具备该作用域；请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
 
-**修复：** Compliance Access Key 的作用域在创建后不可更改。创建一个包含 `read:compliance_activities` 的新密钥，或使用 Claude Console Admin API 密钥。有关 Admin API 密钥在何种条件下具备此作用域，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
+**修复：** Compliance Access Key 的作用域在创建后不可更改。创建一个包含 `read:compliance_activities` 的新密钥，或使用 Console Admin API 密钥。有关 Admin API 密钥在何种条件下具备此作用域，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
 
 ### 作用域不足：组织数据
 
@@ -224,9 +266,9 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 **原因：** 使用了不带 `read:compliance_org_data` 的密钥调用组织、角色、群组或有效设置端点，或 Security posture 端点。导致此错误的常见途径有两种：
 
 * Compliance Access Key（`sk-ant-api01-...`）在创建时未包含 `read:compliance_org_data` 作用域。
-* 使用了 Claude Console Admin API 密钥（`sk-ant-admin01-...`）。Admin API 密钥无法读取组织元数据。
+* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上创建的密钥无法具备 `read:compliance_org_data`，因此无法读取组织元数据。
 
-**修复：** [创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `read:compliance_org_data`。Admin API 密钥无法读取组织元数据；必须使用 Compliance Access Key。
+**修复：** [创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `read:compliance_org_data`。
 
 ### 已停用的作用域：组织设置
 
@@ -236,7 +278,7 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 Missing required scopes. Got: ['read:compliance_org_settings'] Needed one of: ['read:compliance_org_data', 'read:org_audit']
 ```
 
-**原因：** `read:compliance_org_settings` 作用域已于 2026 年 6 月 30 日停用。`GET /v1/compliance/organizations/{organization_id}/settings` 现在需要 `read:compliance_org_data`，与其他组织端点相同的作用域，而已停用的作用域不再授权任何操作。仅具备 `read:compliance_org_settings` 的 Compliance Access Key 在每次调用设置端点时都会返回此错误，即使该密钥在停用之前可以正常工作。创建密钥时无法再选择或授予已停用的作用域。
+**原因：** `read:compliance_org_settings` 作用域已停用，不会授权任何请求。`GET /v1/compliance/organizations/{organization_id}/settings` 需要 `read:compliance_org_data`，与其他组织端点相同的作用域。仅具备 `read:compliance_org_settings` 的 Compliance Access Key 在每次调用设置端点时都会返回此错误。创建密钥时，您无法选择或授予已停用的作用域。
 
 **修复：** Compliance Access Key 的作用域在创建后不可更改。[创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `read:compliance_org_data`，更新您的集成以使用它，然后删除旧密钥。已具备 `read:compliance_org_data` 的密钥不受此次停用的影响。
 
@@ -248,10 +290,10 @@ Missing required scopes. Got: ['read:compliance_org_settings'] Needed one of: ['
 Missing required scopes. Got: ['read:compliance_activities'] Needed one of: ['read:compliance_user_data', 'read:org_audit']
 ```
 
-**原因：** 使用了不带 `read:compliance_user_data` 的密钥调用聊天、消息、文件、项目、会话、组织用户或群组成员端点。导致此错误的常见途径有两种：
+**原因：** 使用了不带 `read:compliance_user_data` 的密钥调用聊天、消息、文件、Artifacts、项目、会话、组织用户、用户偏好设置或群组成员端点。导致此错误的常见途径有两种：
 
 * Compliance Access Key（`sk-ant-api01-...`）在创建时未包含 `read:compliance_user_data` 作用域。
-* 使用了 Claude Console Admin API 密钥（`sk-ant-admin01-...`）。Admin API 密钥仅具备 `read:compliance_activities`，且无法被授予 `read:compliance_user_data`，因此它们无法调用聊天、文件、项目、项目附件、会话、用户或群组成员端点。例外是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的作用域：在该 API 对您的组织可用期间创建的 Admin API 密钥也具备这些作用域。
+* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上创建的密钥无法具备 `read:compliance_user_data`。
 
 **修复：** 使用在 claude.ai 中创建并选中 `read:compliance_user_data` 的 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。如果该请求确实应仅限于活动源，请改为将 Admin API 密钥指向 `GET /v1/compliance/activities`。
 
@@ -263,13 +305,13 @@ Missing required scopes. Got: ['read:compliance_activities'] Needed one of: ['re
 Missing required scopes. Got: ['read:compliance_user_data'] Needed: ['delete:compliance_user_data']
 ```
 
-**原因：** 使用了不带 `delete:compliance_user_data` 的 Compliance Access Key 调用聊天、文件或项目上的 `DELETE` 端点。
+**原因：** 使用了不带 `delete:compliance_user_data` 的 Compliance Access Key 调用聊天、文件、项目或代码 Artifacts 上的 `DELETE` 端点。
 
 **修复：** [创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `delete:compliance_user_data`。删除作用域与 `read:compliance_user_data` 是分开的，以便只读审计密钥无法删除内容。
 
 ## 404 Not Found
 
-如果 404 的消息中指明了某个资源或资源类型，则表示路径中的 ID 不存在或已被删除。Compliance API 的删除操作是即时且永久的，因此对先前已知的 ID 返回 404 通常意味着内容已不存在：已通过 Compliance API 删除调用被硬删除、已被保留策略移除，或者（对于文件和工件）已随其所属聊天被用户在 claude.ai 中删除。消息仅为 `Not found` 的 404 则不同：它表示请求未通过身份验证（或路径不存在），任何端点（包括列表端点）都可能返回此响应；请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。在 Security posture 端点上，仅为 `Not found` 的消息并不表示请求未通过身份验证；[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。会话端点还有另外两种情况。在本地会话端点上，当这些端点对您的父组织不可用时，每次调用（包括列表调用）都会返回另一条 404 消息 `Local sessions are not available.`；该响应与会话 ID 无关，并且可能是暂时的。请参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。在远程会话端点上，仍在预配中的会话（`status` 为 `pending`）尚无会话记录，因此在会话启动之前，其消息端点会返回 404。请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。各修复方法中引用的活动类型字符串（例如 `claude_chat_created`）是可以传递给活动源 `activity_types[]` 过滤器的值；有关所有受支持的值，请参阅[查询合规活动](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
+如果 404 的消息中指明了某个资源或资源类型，则表示路径中的 ID 不存在或已被删除。Compliance API 的删除操作是即时且永久的，因此对先前已知的 ID 返回 404 通常意味着内容已不存在：已通过 Compliance API 删除调用被硬删除、已被保留策略移除，或者（对于文件和 Artifacts）已随其所属聊天被用户在 claude.ai 中删除。消息仅为 `Not found` 的 404 则不同：它表示请求未通过身份验证（或路径不存在），任何端点（包括列表端点）都可能返回此响应；请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。在 Security posture 端点上，仅为 `Not found` 的消息并不表示请求未通过身份验证；[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。会话端点还有另外两种情况。在本地会话端点上，当这些端点对您的父组织不可用时，每次调用（包括列表调用）都会返回另一条 404 消息 `Local sessions are not available.`；该响应与会话 ID 无关，并且可能是暂时的。请参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。在远程会话端点上，仍在预配中的会话（`status` 为 `pending`）尚无会话记录，因此在会话启动之前，其消息端点会返回 404。请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。各修复方法中引用的活动类型字符串（例如 `claude_chat_created`）是可以传递给活动源 `activity_types[]` 筛选器的值；有关所有受支持的值，请参阅[查询合规活动](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
 
 ### 请求未通过身份验证
 
@@ -281,7 +323,12 @@ Not found
 
 **原因：** 请求未携带 Compliance API 接受的凭据：未发送 API 密钥，或者密钥既不是 Compliance Access Key（`sk-ant-api01-...`）也不是 Admin API 密钥（`sk-ant-admin01-...`），例如 Claude API 密钥（`sk-ant-api03-...`）。其状态、类型和消息与路径不存在时相同，且与端点或任何资源 ID 无关，因此诸如 `GET /v1/compliance/activities` 之类的列表端点也会返回此正文。唯一的例外（Security posture 除外）是 `GET /v1/compliance/organizations/{organization_id}/settings`，它对此类请求返回 401 `authentication_error`。Security posture 端点 `GET /v1/compliance/organizations/{organization_id}/security_posture` 以相同方式响应此类请求。在所有端点上，未能通过身份验证的 Compliance Access Key 或 Admin API 密钥都会改为返回 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized)。
 
-**修复：** 在 `x-api-key` 请求头中发送密钥，并检查其前缀：Compliance API 仅接受 `sk-ant-api01-...` 和 `sk-ant-admin01-...` 密钥；请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。如果请求头和密钥都正确，但某个路径仍返回 `Not found` 而其他路径正常，请对照 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)检查该路径。对于 Security posture，请改为参阅 [Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
+**修复：** 请按照与您的情况对应的步骤操作：
+
+* **缺少密钥或密钥错误：** 在 `x-api-key` 请求头中发送密钥，并检查其是否以 `sk-ant-api01-` 或 `sk-ant-admin01-` 开头。有关密钥类型，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
+* **某个路径返回 `Not found` 而其他路径正常：** 如果请求头和密钥都正确，请对照 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)检查该路径。
+* **Security posture 端点：** 请改为参阅 [Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
+* **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 请使用该平台的凭据而不是密钥。请参阅 [Compliance API 的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)。
 
 ### 未找到聊天
 
@@ -303,11 +350,11 @@ Chat conversation not found: 'claude_chat_01H5CWunD7RpVJ5bHa8RCkja'
 File not found: 0d3b8f72-6c1e-4a59-b2de-7f4c9a1e5b60
 ```
 
-**原因：** 该文件 ID 在您的密钥可读取的组织中不存在，或者该文件已被删除。在 claude.ai 中删除聊天也会删除附加到该聊天的文件，尽管聊天本身仍会出现在列表中。消息通过文件的底层 UUID 来标识文件，而不是请求中发送的 `claude_file_...` ID。元数据、内容和删除端点都会返回此正文；它同时适用于聊天附件文件（`claude_file_...`）和项目文件。
+**原因：** 该文件 ID 在您的密钥可读取的组织中不存在，或者该文件已被删除。在 claude.ai 中删除聊天通常也会删除附加到该聊天的文件，尽管聊天本身仍会出现在列表中。有关例外情况，请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。消息通过文件的底层 UUID 来标识文件，而不是请求中发送的 `claude_file_...` ID。元数据、内容和删除端点都会返回此正文；它同时适用于聊天附件文件（`claude_file_...`）和项目文件。
 
 **修复：** 与最近的 `claude_file_uploaded` 或 `claude_file_deleted` 活动进行核对。随聊天一起删除的文件没有 `claude_file_deleted` 活动，因此还需检查该聊天的 `claude_chat_deleted` 活动。当您组织的保留策略删除某个聊天时，活动源不会记录 `claude_chat_deleted` 活动。如果文件已被删除，则其二进制内容已不复存在；活动记录会在 6 年的保留期内保留在活动源中。
 
-### 未找到生成的文件或工件
+### 未找到生成的文件或 Artifact
 
 **类型：** `not_found_error`
 
@@ -323,7 +370,7 @@ Generated file content not found: 'claude_gen_file_01TbR8wAcCeFhJkLnPqStUvX'
 Artifact version not found: 'claude_artifact_version_01KmNpQrSt3UvWxYz5AbCdEfG'
 ```
 
-**原因：** 路径中的 ID 与任何可通过 Compliance API 读取的工具生成文件或工件版本都不匹配。生成文件的元数据端点返回第一个正文，内容端点返回第二个正文，两个工件端点都返回第三个正文。生成的文件和工件会随其所在的聊天一起被删除，包括用户在 claude.ai 中删除该聊天的情况。
+**原因：** 路径中的 ID 与任何可通过 Compliance API 读取的工具生成文件或 Artifact 版本都不匹配。生成文件的元数据端点返回第一个正文，内容端点返回第二个正文，两个 Artifact 端点都返回第三个正文。生成的文件和 Artifact 会随其所在的聊天一起被删除，包括用户在 claude.ai 中删除该聊天的情况。
 
 **修复：** 使用[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)查找该 ID 所来自的聊天。如果该聊天的 `deleted_at` 已填充，或者某个 `claude_chat_deleted` 活动指明了该聊天，则说明内容已不复存在；请将该 ID 从您的队列中移除。否则，请根据该聊天消息上的 `generated_files` 和 `artifacts` 数组确认该 ID。当您组织的保留策略删除某个聊天时，活动源不会记录 `claude_chat_deleted` 活动。
 
@@ -357,7 +404,7 @@ No project document found with the provided id, or it has already been deleted.
 
 **原因：** 该项目文档 ID 不存在或已被删除。文档内容和元数据端点返回第一个正文；`DELETE /v1/compliance/apps/projects/documents/{document_id}` 返回第二个正文。此错误适用于文本项目文档（`claude_proj_doc_...`），不适用于项目文件。
 
-**修复：** 使用 `GET /v1/compliance/apps/projects/{project_id}/attachments` 列出当前附件。如果文档缺失，则说明它已被删除；如果您只需要元数据，可以通过 `claude_project_document_uploaded` 活动记录检索。活动记录会显示谁上传了该文档、何时上传以及上传到哪个项目，但不包含其名称。
+**修复：** 使用 `GET /v1/compliance/apps/projects/{project_id}/attachments` 列出当前附件。如果文档缺失，则说明它已被删除；如果您只需要元数据，可以通过 `claude_project_document_uploaded` 活动记录检索。活动记录会显示谁上传了该文档、何时上传以及上传到哪个项目，但不包含该文档的名称。
 
 ### 未找到本地会话
 
@@ -374,7 +421,7 @@ Local session not found.
 * 该会话启用了[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)。
 * 该会话的所有活动都已超过运行它的组织所适用的保留期限。
 
-`Local session not found.` 响应没有暂时性的形式，因为本地会话没有预配（`pending`）状态；请对比[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)，其中 `pending` 会话在启动之前会返回 404。格式不正确的 `clls_` 标识符会改为返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。
+`Local session not found.` 响应没有暂时性的形式，因为本地会话没有预配（`pending`）状态；请对比[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)，其中 `pending` 会话在启动之前会返回 404。如果会话 ID 不是格式正确的 `clls_` 标识符，则会改为返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。
 
 当本地会话端点本身对您的父组织不可用时，这些端点（包括列表端点）会返回一条不同的 404 消息 `Local sessions are not available.`。该响应不依赖于会话 ID；客户侧的任何密钥、作用域或设置都无法改变它，并且它可能是暂时的。两种响应都带有 `not_found_error` 类型；区分它们的是消息文本。
 
@@ -394,7 +441,7 @@ Remote session not found.
 * 该会话属于您的密钥无法读取的组织。
 * 会话的 `status` 仍为 `pending`：待处理的会话还没有记录，因此在会话启动之前，消息端点会返回 404。
 
-格式不正确的 `cse_` 标识符会改为返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。
+如果会话 ID 不是格式正确的 `cse_` 标识符，则会改为返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。
 
 **修复：** 对照 `GET /v1/compliance/apps/sessions/remote` 确认会话 ID 及其 `status`；请参阅[云端会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)。如果会话为 `pending`，请在其离开该状态后重试。如果该会话不再出现在列表中，则它已被删除，其记录无法检索。
 
@@ -424,11 +471,11 @@ organization `91012d09-e48b-438e-a489-1bebfd8fa6f9` not found in this organizati
 
 * `organization_id` 不是您的父组织所关联的组织之一。
 * `organization_id` 不是有效的 UUID。
-* 您的父组织尚未启用设置端点。
+* 您的父组织未启用设置端点。
 
 该端点在这三种情况下有意返回相同的正文，因此 404 不会透露组织是否存在。
 
-**修复：** 对照[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)验证 ID。如果已知有效的组织 ID 仍返回 404，则设置端点尚未为您的父组织启用；请联系您的 Anthropic 代表。
+**修复：** 对照[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)验证 ID。如果已知有效的组织 ID 仍返回 404，则设置端点未为您的父组织启用；请联系您的 Anthropic 代表。
 
 ## 409 Conflict
 
@@ -444,7 +491,7 @@ The "claude_proj_01KGp4eZNug9ri4kE35RSppq" project cannot be deleted as it has c
 
 **原因：** 对仍有聊天附加的项目调用了 `DELETE /v1/compliance/apps/projects/{project_id}`。
 
-**修复：** 使用 `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` 列出项目的聊天（`project_ids[]` 过滤器需要至少一个 `user_ids[]` 值；请通过[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)枚举 ID），使用 `DELETE /v1/compliance/apps/chats/{claude_chat_id}` 逐一删除，然后重试项目删除。
+**修复：** 使用 `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` 列出项目的聊天（`project_ids[]` 筛选器需要至少一个 `user_ids[]` 值；请通过[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)枚举 ID），使用 `DELETE /v1/compliance/apps/chats/{claude_chat_id}` 逐一删除，然后重试项目删除。
 
 ## 429 Too Many Requests
 
@@ -506,7 +553,7 @@ Too many large session transcripts are being read at once. This is not a limit o
 
 当故障是确定性的时，来自 Compliance API 的 500 会带有 `x-should-retry: false` 响应头。Anthropic SDK 会自动遵循此响应头。如果您使用的是对每个 5xx 都进行重试的通用 HTTP 重试库，请在 `x-should-retry` 为 `false` 时禁止重试；重试此错误在每次尝试时都会以相同方式失败。
 
-不带 `x-should-retry: false` 标头的 500 是暂时性的：请使用指数退避进行重试（从 1 秒开始，逐次加倍，最长 60 秒）。这同样适用于 502、503、504 和 529 响应。例外情况是接下来介绍的一小部分本地会话 503，它们取决于组织的设置或加密密钥，而非负载。有关平台范围的重试语义，请参阅 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)。
+不带 `x-should-retry: false` 标头的 500 是暂时性的：请使用指数退避进行重试（从 1 秒开始，逐次加倍，最长 60 秒）。这同样适用于 502、503、504 和 529 响应。例外情况是接下来介绍的一小部分本地会话 503，它们取决于组织的设置或加密密钥，而非负载。`error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503 也不是暂时性的。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。有关平台范围的重试语义，请参阅 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)。
 
 ### 本地会话暂时不可用
 
@@ -539,6 +586,20 @@ The local-sessions index cannot currently evaluate retention overrides for this 
 如果上述任何情况在多次运行中反复出现，请联系您的 Anthropic 代表，并提供 `request-id` 响应头。对于客户管理密钥的情况，仅当该密钥可用时错误仍然持续，才需要这样做。
 
 对于服务范围的事件，请查看 [status.anthropic.com](https://status.anthropic.com)。
+
+### 删除未执行
+
+**类型：** `overloaded_error`
+
+**错误代码：** `deletion_not_run`，在 `error.details.error_code` 中返回
+
+```text wrap
+The delete was not run, and nothing was deleted.
+```
+
+**原因：** 对[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目调用了 `DELETE /v1/compliance/apps/projects/{project_id}`，或对其某个文件调用了 `DELETE /v1/compliance/apps/chats/files/{claude_file_id}`。这些端点无法删除它们。
+
+**修复：** 不要重试。响应带有 `x-should-retry: false`，重试会返回相同的响应。如果您需要删除这些内容，请联系您的 Anthropic 代表。
 
 ## 后续步骤
 

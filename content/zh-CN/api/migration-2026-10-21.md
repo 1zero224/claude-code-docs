@@ -161,9 +161,12 @@ Claude Enterprise Analytics API：
 
 如果您的代码读取 API 密钥上的 `workspace_id`，则会受到影响。
 
-在 `2023-06-01` 中，API 密钥的 `workspace_id` 是该密钥所绑定工作区的 ID；对于绑定到默认工作区的密钥以及未绑定到单个工作区的密钥（全工作区密钥），该值为 `null`。
+在 `2023-06-01` 中，API 密钥的 `workspace_id` 是该密钥所绑定工作区的 ID。对于绑定到默认工作区的密钥以及绑定到组织的密钥，该值为 `null`。
 
-在 `2026-10-21` 中，`workspace_id` 已被移除。请改为读取 `scope`：对于绑定到某个工作区（包括默认工作区）的密钥，`scope.workspace_id` 是该工作区的真实 ID；全工作区密钥的 `scope` 为 `{"type": "organization"}`，不含 `workspace_id`。
+在 `2026-10-21` 中，`workspace_id` 已被移除。请改为读取 `scope`：
+
+* 对于绑定到某个工作区（包括默认工作区）的密钥，`scope.workspace_id` 是该工作区的真实 ID。
+* 绑定到组织的密钥的 `scope` 为 `{"type": "organization"}`，不含 `workspace_id`。
 
 如果您的代码将 `null` 的 `workspace_id` 视为默认工作区，请改为将 `scope.workspace_id` 与您的默认工作区的 ID 进行比较。要查找该 ID，请使用 `include_default=true` 调用[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)，并取名为 `"Default"` 的工作区。
 
@@ -446,7 +449,7 @@ Claude Enterprise Analytics API：
   </Tab>
 
   <Tab title="C#">
-    在 v12 中，此类 `required` 属性拥有一个只有单个成员的枚举，例如 `BetaManagedAgentsTextBlockType.Text`。它们几乎都是 `Anthropic.Models.Beta` 下某个类的 `Type` 属性：`Agents`、`DeploymentRuns`、`Deployments`、`Dreams`、`Environments`、`MemoryStores`、`Sessions`、`UserProfiles` 和 `Vaults`。在 v13 中，这些属性是由构造函数填充的 `JsonElement`，就像 `TextBlockParam.Type` 之前那样。
+    在 v12 中，此类 `required` 属性拥有一个只有单个成员的枚举，例如 `BetaManagedAgentsTextBlockType.Text`。它们几乎都是 `Anthropic.Models.Beta` 下某个类的 `Type` 属性：`Agents`、`DeploymentRuns`、`Deployments`、`Dreams`、`Environments`、`MemoryStores`、`Sessions`、`UserProfiles` 和 `Vaults`。在 v13 中，这些属性是由构造函数填充的 `JsonElement`，`TextBlockParam.Type` 此前就已如此。
 
     可选属性（例如 `BetaManagedAgentsGlobToolConfigParams.Type`）保留其枚举。其中两个枚举有了新名称：
 
@@ -525,8 +528,8 @@ Claude Enterprise Analytics API：
     * `BetaManagedAgentsEventParamsOfUserToolConfirmation`
     * `BetaManagedAgentsEventParamsOfUserDefineOutcome`
     * `BetaManagedAgentsDeploymentInitialEventParamsOfUserDefineOutcome`
-    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgents`
-    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisors`
+    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgents`（在最新版本中为 `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAgent`）
+    * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisors`（在最新版本中为 `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsAdvisor`）
 
     以下四个构造函数不接受其他参数，因此已被移除。请将联合类型的字段设置为指向空结构体的指针，例如 `BetaManagedAgentsEventParamsUnion{OfUserInterrupt: &anthropic.BetaManagedAgentsUserInterruptEventParams{}}`：
 
@@ -534,6 +537,15 @@ Claude Enterprise Analytics API：
     * `BetaManagedAgentsMultiagentRosterEntryParamsOfBetaManagedAgentsMultiagentSelfs`
     * `BetaManagedAgentsCredentialNetworkingParamsOfUnrestricted`
     * `BetaOutputBehaviorParamOfCreateNew`
+
+    [最新版本的 Go SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#installation) 从下面六个 beta 联合类型字段名称中删除了多余的 `s`，并从按其中前两个字段命名的构造函数中删除了它。其余四个字段在 v2 中没有构造函数。较早的 v2 版本保留了 `s`，因此如果 Go 将其中某个名称报告为 `undefined` 或 `unknown field`，请尝试另一种拼写。
+
+    * `OfBetaManagedAgentsAgents` 变为 `OfBetaManagedAgentsAgent`。
+    * `OfBetaManagedAgentsAdvisors` 变为 `OfBetaManagedAgentsAdvisor`。
+    * `OfBetaManagedAgentsMultiagentSelfs` 变为 `OfBetaManagedAgentsMultiagentSelf`。
+    * `OfBetaManagedAgentsAgentWithOverridess` 变为 `OfBetaManagedAgentsAgentWithOverrides`。
+    * `OfBetaManagedAgentsModelConfigsEffortBetaManagedAgentsEffortLevel` 变为 `OfBetaManagedAgentsModelConfigEffortBetaManagedAgentsEffortLevel`。
+    * 在 beta 联合类型中，`OfContainers` 变为 `OfContainer`。`MessageCreateParamsContainerUnion` 保留 `OfContainers`。
   </Tab>
 
   <Tab title="Java">
@@ -620,7 +632,7 @@ Claude Enterprise Analytics API：
 
     构建模型实例时，`type:` 现在有默认值，因此您可以省略它：`Anthropic::Beta::Sessions::BetaManagedAgentsTextBlock.new(text: "Hello Claude!")`。`client.beta.sessions.resources.add` 的 `type:` 关键字参数同样如此。
 
-    如果您使用 Sorbet 进行类型检查，这些模块的 `Type::OrSymbol` 和 `Type::TaggedSymbol` 别名也随之移除，字段类型为 `Symbol`。`OrSymbol` 也允许 `String`，因此 `.new(type: "text")` 不再能通过类型检查。请删除该关键字参数或传入 `:text`。在 RBS 中，每个类的 `type_` 别名已被移除，字段为字面量，例如 `:text`。
+    如果您使用 Sorbet 进行类型检查，这些模块的 `Type::OrSymbol` 和 `Type::TaggedSymbol` 别名也随之移除，字段类型为 `Symbol`。`OrSymbol` 原本还允许 `String`，因此 `.new(type: "text")` 不再能通过类型检查。请删除该关键字参数或传入 `:text`。在 RBS 中，每个类的 `type_` 别名已被移除，字段为字面量，例如 `:text`。
   </Tab>
 </Tabs>
 
@@ -688,7 +700,7 @@ Claude Enterprise Analytics API：
 
 ### 非 beta 的 Models 方法中已移除 `betas`
 
-非 beta 的 Models 方法不再接受 `betas` (csharp, go: `Betas`; java: `.addBeta()`)，`ant models` 命令也不再接受 `--beta`。要发送 beta 标头，请在 `client.beta.models` (csharp, go: `client.Beta.Models`; java: `client.beta().models()`; php: `$client->beta->models`) 上调用相同的方法，或在 CLI 中使用 `ant beta:models`。在 SDK 中，这些方法返回 `BetaModelInfo` (ruby: `Anthropic::Beta::BetaModelInfo`)，而非 beta 方法返回 `ModelInfo` (ruby: `Anthropic::ModelInfo`)。
+非 beta 的 Models 方法不再接受 `betas` (csharp, go: `Betas`; java: `.addBeta()`)，`ant models` 命令也不再接受 `--beta`。要发送 beta 标头，请在 `client.beta.models` (csharp, go: `client.Beta.Models`; java: `client.beta().models()`; php: `$client->beta->models`) 上调用相同的方法，或在 CLI 中使用 `ant beta:models`。在 SDK 中，这些方法返回 `BetaModelInfo` (ruby: `Anthropic::Beta::BetaModelInfo`)，非 beta 方法则返回 `ModelInfo` (ruby: `Anthropic::ModelInfo`)。
 
 <Tabs exclude="shell:cURL">
   <Tab title="CLI">
@@ -874,7 +886,7 @@ Authorization: Bearer <key>
 
 <Tabs exclude="shell:cURL">
   <Tab title="CLI">
-    如果 `--base-url` 或 `ANTHROPIC_BASE_URL` 将 `ant` 指向读取 `X-Api-Key` 的代理或网关，请将其改为从 `Authorization` 读取密钥。`ant` 没有用于添加自定义标头的标志或环境变量，因此它无法发送 `X-Api-Key`。
+    如果 `--base-url` 或 `ANTHROPIC_BASE_URL` 将 `ant` 指向读取 `X-Api-Key` 的代理或网关，请将其改为从 `Authorization` 读取密钥。如果您无法更改它，请参阅[自定义标头](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#custom-headers)。
   </Tab>
 
   <Tab title="Python">
@@ -1039,7 +1051,7 @@ API 密钥和身份验证令牌现在共用一个请求头，因此一个 SDK �
 
     * **最多传入一个。** 在构造函数中，或在一次 `copy()` 或 `with_options()` 调用中传入两个或更多，会引发 `ValueError`。`None` 不计入。v1 引发的是 `TypeError`，且仅针对 `credentials`、`config` 和 `profile` 中的两个同时传入的情况。
     * **您传入的那个是唯一的凭据。** 与 v1 一样，客户端不会在环境中或磁盘上查找其他凭据。
-    * **如果未传入任何凭据，只会使用以下各项中第一个已设置的：** `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。当前两项同时设置时，客户端会记录一次警告。当设置了 `ANTHROPIC_CONFIG_DIR` 或存在 `active_config` 文件时，v1 会优先使用活动配置文件而不是 federation 变量；如需继续使用它，请设置 `ANTHROPIC_PROFILE`。
+    * **如果未传入任何凭据，只会使用以下各项中第一个已设置的：** `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。当前两项同时设置时，客户端会记录一次警告。当设置了 `ANTHROPIC_CONFIG_DIR` 或存在 `active_config` 文件时，v1 会优先使用活动配置文件而不是工作负载身份联合变量；如需继续使用该活动配置文件，请设置 `ANTHROPIC_PROFILE`。
     * **`copy()` 和 `with_options()` 会替换凭据。** 您传入的凭据会替换客户端自身的凭据，无论两者是哪种类型。来自旧凭据的配置或配置文件的基础 URL 和请求头会随之移除，并使用新凭据的对应设置。您自己传入的基础 URL 会保留。
 
     ```python
@@ -1061,7 +1073,7 @@ API 密钥和身份验证令牌现在共用一个请求头，因此一个 SDK �
 
     * **最多传入一个。** 在 `new Anthropic()` 中，或在一次 `withOptions()` 调用中传入两个或更多，会抛出 `TypeError`。`null` 和 `undefined` 不计入。
     * **您传入的那个是唯一的凭据。** 客户端不会在环境中或磁盘上查找其他凭据。
-    * **如果未传入任何凭据，将使用以下各项中的第一个：** `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。当前两项同时设置时，客户端会记录一次警告。在 v0 中，活动配置文件排在 federation 变量之前。在 v0 中，指定了不存在的配置文件的 `ANTHROPIC_PROFILE` 会被跳过，而现在第一个请求会抛出 `AnthropicError`。不带参数的 `loadConfig()` 遵循相同的顺序，并抛出相同的错误。
+    * **如果未传入任何凭据，将使用以下各项中的第一个：** `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。当前两项同时设置时，客户端会记录一次警告。在 v0 中，活动配置文件排在工作负载身份联合变量之前。在 v0 中，指定了不存在的配置文件的 `ANTHROPIC_PROFILE` 会被跳过，而现在第一个请求会抛出 `AnthropicError`。不带参数的 `loadConfig()` 遵循相同的顺序，并抛出相同的错误。
     * **`withOptions` 会替换凭据。** 您传入的凭据会替换您所复制客户端的凭据，因此 `client.withOptions({ authToken })` 不再需要同时传入 `apiKey: null`。
     * **平台客户端只接受其平台的凭据。** AWS、Bedrock 和 Foundry 客户端以及 `AnthropicVertex` 会对它们不用于身份验证的凭据选项抛出 `AnthropicError`，`AnthropicGoogleCloud` 此前已是如此。在 AWS 和 Bedrock 客户端上，`apiKey: null` 现在会清除密钥，使客户端使用 AWS 凭据进行签名。`AnthropicBedrock` 将其密钥保存在 `client.apiKey` 中，而 v0 将其保存在 `client.authToken` 中。
 
@@ -1104,7 +1116,7 @@ API 密钥和身份验证令牌现在共用一个请求头，因此一个 SDK �
   <Tab title="Go">
     在 v1 中，同时拥有 API 密钥和身份验证令牌的客户端会将两者分别放在各自的请求头中一并发送。凭据来自 `option.WithAPIKey`、`option.WithAuthToken`、`option.WithConfig`、`option.WithProfile` 或 `option.WithFederationTokenProvider`。
 
-    * **向 `anthropic.NewClient` 传入其中两个会报错。** `NewClient` 不返回错误，因此客户端发出的每个请求都会因此失败。`NewClient` 已经应用了 `anthropic.DefaultClientOptions()`，因此不要再额外传入其结果：否则它在环境中找到的凭据会被视为您传入的凭据。
+    * **向 `anthropic.NewClient` 传入其中两个会报错。** `NewClient` 不返回错误，因此客户端发出的每个请求都会因该错误而失败。`NewClient` 已经应用了 `anthropic.DefaultClientOptions()`，因此不要再额外传入其结果：否则它在环境中找到的凭据会被视为您传入的凭据。
     * **传入其中一个时按原样使用。** 不会从环境或磁盘上的配置文件中读取任何凭据。在 v1 中，`ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN` 优先于后三者。
     * **如果一个都未传入，将使用以下各项中第一个已设置的，** 顺序与 v1 相同：`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE`、工作负载身份联合变量、磁盘上的活动配置文件。当前两项同时设置时，SDK 会记录一次警告。
     * **在请求上传入其中一个，会在该请求中替换客户端的凭据，** 因此 `option.WithAuthToken` 不再需要同时传入 `option.WithHeaderDel("X-Api-Key")`。
@@ -1168,7 +1180,7 @@ API 密钥和身份验证令牌现在共用一个请求头，因此一个 SDK �
 
     * 传入其中多个会抛出 `\InvalidArgumentException`。只有 `null` 视为未传入。空字符串视为已传入，因此 `new Client(apiKey: '')` 不会发送任何凭据。
     * 传入一个时使用它，且不会从环境或磁盘上的配置文件中读取任何凭据。在设置了 `ANTHROPIC_API_KEY` 的情况下，`new Client(authToken: $token)` 会发送该令牌。早期版本会同时发送环境中的密钥。
-    * 未传入任何凭据时，使用以下各项中第一个已设置的：`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。早期版本会在 federation 变量之前使用活动配置文件，并且在没有 `active_config` 文件时不使用任何配置文件。它们还会跳过指定了不存在或无效配置文件的 `ANTHROPIC_PROFILE`。对于这种情况，`new Client()` 现在会抛出 `Anthropic\Core\Exceptions\AnthropicException`。在同时设置了 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN` 的情况下，客户端会发送密钥，且其 `authToken` 属性为空。以这种方式构建的第一个客户端还会通过 `error_log()` 写入一条警告，每个进程一次，在 Web 服务器上即意味着每个请求一次：`Anthropic: ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN are both set. Using ANTHROPIC_API_KEY.` 要停止该警告，请取消设置您不使用的变量。
+    * 未传入任何凭据时，使用以下各项中第一个已设置的：`ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`ANTHROPIC_PROFILE` 所指定的配置文件、工作负载身份联合变量、磁盘上的活动配置文件（`active_config` 文件所指定的那个，否则为 `default`）。早期版本会在工作负载身份联合变量之前使用活动配置文件，并且在没有 `active_config` 文件时不使用任何配置文件。它们还会跳过指定了不存在或无效配置文件的 `ANTHROPIC_PROFILE`。对于这种情况，`new Client()` 现在会抛出 `Anthropic\Core\Exceptions\AnthropicException`。在同时设置了 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN` 的情况下，客户端会发送密钥，且其 `authToken` 属性为空。以这种方式构建的第一个客户端还会通过 `error_log()` 写入一条警告，每个进程一次，在 Web 服务器上即意味着每个请求一次：`Anthropic: ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN are both set. Using ANTHROPIC_API_KEY.` 要停止该警告，请取消设置您不使用的变量。
 
     ```php
     // 之前：将密钥作为 X-Api-Key 发送，将令牌作为 Authorization 发送。
@@ -1340,7 +1352,7 @@ API 密钥和身份验证令牌现在共用一个请求头，因此一个 SDK �
   </Tab>
 </Tabs>
 
-### 许可证变更为 Apache 2.0
+### 许可证为 Apache 2.0
 
 从[切换到 2026-10-21](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#upgrade) 中列出的版本开始，SDK 和 CLI 采用 Apache License, Version 2.0 许可。早期版本仍采用 MIT License。无需更改任何代码。如果您跟踪依赖项的许可证，请更新相应条目。
 

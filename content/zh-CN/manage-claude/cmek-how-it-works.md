@@ -18,11 +18,22 @@ Anthropic 不保留您密钥的任何副本。请参阅[每项操作的作用](h
 
 ## 一个密钥保护什么
 
-在 Claude Platform 和 Claude Platform on AWS 上，一个密钥保护一个工作区，并且一个密钥可以服务于多个工作区。在 Claude Enterprise 上，一个密钥保护整个组织，而一个组织只能拥有一个密钥。[您的密钥保护哪些数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#what-cmek-protects)取决于您的产品。
+一个密钥保护什么取决于您的产品：
 
-在 Claude Platform 和 Claude Enterprise 上，您的密钥带有您的 Anthropic 组织 ID，该 ID 将密钥与您的组织绑定。根据您的 KMS，该 ID 位于密钥策略条件、标签或标记中。不带该 ID 的密钥无法通过验证。在多个组织之间共享的密钥带有每个组织的 ID。
+* **Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)：** 一个密钥保护一个工作区，并且一个密钥可以服务于多个工作区。
+* **Claude Enterprise：** 一个密钥保护整个组织，而该组织只能拥有一个密钥。
+
+[您的密钥保护哪些数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#what-cmek-protects)同样取决于您的产品。
 
 AWS KMS 密钥策略可以通过分区 ID [指定工作区](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms-workspaces)。分区 ID 是 Anthropic 为每个工作区分配的用于加密的 UUID，而不是以 `wrkspc_` 开头的工作区 ID。
+
+## 您的密钥如何与您的组织关联
+
+您的密钥带有您的 Anthropic 组织 ID，该 ID 将密钥与您的组织关联起来。根据您使用的 KMS，该 ID 会放在密钥策略条件、标签（label）或标记（tag）中。[您的设置页面](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#set-it-up)会说明具体位置。在 Claude Platform 和 Claude Enterprise 上，在多个组织之间共享的密钥会带有每个组织的 ID。
+
+当您点击 **验证**（在 Claude Enterprise 上为 **添加**）时，不带该 ID 的密钥无法通过 Anthropic 的检查。
+
+在 Claude Platform on AWS 上，[密钥策略](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws#prepare-the-key-policy)指定的是您的 AWS 账户，而不是您的组织 ID。
 
 ## 您的密钥所在位置
 

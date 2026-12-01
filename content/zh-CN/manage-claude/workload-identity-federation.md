@@ -16,7 +16,9 @@ description: 使用来自您自己的身份提供商的短期身份令牌（而�
 
 ### 服务账户
 
-“**service account**”（服务账户）（`svac_...`）是您的 Anthropic 组织内一个具名的非人类身份。它是[服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)或联合令牌所代表的主体。服务账户存在于组织级别，当您将其添加为某个工作区的成员时，它便在该工作区中生效。在交换时，Anthropic 会检查联合规则的工作区是否与该服务账户的某个工作区成员资格相匹配。随后生成的令牌遵循该工作区的速率限制和用量归属，与 API 密钥相同。与人类用户不同，服务账户没有电子邮件、没有密码，也无法登录 Console。每个服务账户都隐式地是您组织默认工作区的成员。对于它应当在其中行事的任何其他工作区，请添加显式成员资格。若要让一个全工作区范围的服务账户密钥在某个工作区中行事，请将该服务账户添加到该工作区。
+“**service account**”（服务账户）（`svac_...`）是您的 Anthropic 组织内一个具名的非人类身份。它是[服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)或联合令牌所代表的主体。服务账户存在于组织级别。与人类用户不同，服务账户没有电子邮件、没有密码，也无法登录 Console。每个服务账户都是您组织默认工作区的成员。若要让服务账户在任何其他工作区中行事，请将其添加为该工作区的成员。这适用于联合令牌以及作用域为组织的服务账户密钥。
+
+每个联合令牌的作用域限定为一个工作区。如果联合规则仅为一个工作区启用，则令牌的作用域限定为该工作区。如果规则为所有工作区或多个工作区启用，则交换请求必须将 `workspace_id` 设置为其中之一，否则交换会失败。如果服务账户不是令牌所属工作区的成员，交换同样会失败。联合令牌遵循其工作区的速率限制和用量归属，与 API 密钥相同。
 
 工作区 API 密钥*本身就是*凭据，而服务账户*拥有*凭据。由于每个工作负载都以一个具名服务账户的身份进行身份验证，您可以更轻松地审计哪些工作负载以哪个服务账户的身份执行了操作。
 
@@ -52,6 +54,8 @@ description: 使用来自您自己的身份提供商的短期身份令牌（而�
 3. **SDK 在每个请求中发送该令牌，并在其过期前刷新。** 您的应用程序代码在不提供 API 密钥的情况下构造客户端，并照常调用 API。SDK 会在令牌过期前重新执行交换。
 
 ## 设置联合
+
+这些步骤适用于直接调用 Claude API 的工作负载。若要通过云平台自己的端点调用 Claude，请改用该平台的凭据。例如，Claude Models on Google Cloud (Anthropic managed) 使用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)。
 
 您需要在 Anthropic 组织中拥有管理员角色。您还需要一个支持 OIDC 且具有可访问 JWKS 端点的身份提供商，或者一份可为物理隔离集群粘贴的 JWKS 文档。您的工作负载必须能够从该提供商获取身份令牌。
 
@@ -363,7 +367,7 @@ SDK 按五层顺序解析凭据：构造函数参数，然后是 `ANTHROPIC_API_
 
 ## 令牌生命周期与刷新
 
-生成的 Anthropic 令牌的生命周期取以下两者中的较小值：(a) 规则的 `token_lifetime_seconds`（默认 3,600 秒），以及 (b) 您出示的 IdP JWT 剩余生命周期的两倍。结果永远不会少于 60 秒。第二个上限可防止 Anthropic 令牌的存活时间超出其所派生的上游身份太多。
+生成的 Anthropic 令牌的生命周期取以下两者中的较小值：(a) 规则的 `token_lifetime_seconds`（默认 3,600 秒），以及 (b) 您出示的 IdP JWT 剩余生命周期的两倍。结果永远不会少于 60 秒。第二个上限可防止 Anthropic 令牌的存活时间超出其所源自的上游身份太多。
 
 SDK 会缓存令牌，并按照两级计划进行刷新：
 
@@ -411,6 +415,6 @@ SDK 会缓存令牌，并按照两级计划进行刷新：
 ## 另请参阅
 
 * [使用 Admin API 管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)：通过基础设施即代码创建颁发者、服务账户和规则
-* [WIF 参考](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference)：环境变量、配置文件的文件模式、验证规则和错误代码
+* [WIF 参考](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference)：环境变量、配置文件架构、验证规则和错误代码
 * [身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)：SDK 的所有身份验证选项
-* [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/beta/organization)：每个 Admin API 端点的生成请求和响应模式
+* [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/beta/organization)：为每个 Admin API 端点自动生成的请求和响应模式

@@ -4,13 +4,13 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/cmek-admin-api
 description: 通过三次 Admin API 调用创建、验证并附加客户管理的加密密钥。
 ---
 
-这些调用适用于 Claude Platform。在 Claude Enterprise 或 Claude Platform on AWS 上，请按照[您的设置页面](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#set-it-up)操作。
+在 Claude Platform 上使用 Admin API 创建、验证并附加客户管理的加密密钥（CMEK）。在 Claude Enterprise、Claude Platform on AWS 或 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上，请[选择您的设置页面](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#set-it-up)并按照其中的步骤操作。
 
 创建外部密钥即 Claude Console 中**添加密钥**所执行的操作，验证外部密钥即**验证**所执行的操作。
 
 ## 开始之前
 
-* 已为您的组织[启用](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) “customer-managed encryption keys”（客户管理的加密密钥），即 CMEK。
+* 已为您的组织[启用](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) CMEK。
 * 您拥有一个 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。示例从 `ANTHROPIC_API_KEY` 读取该密钥。
 * 您已在 [AWS KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms#encryption-key-setup)、[Google Cloud KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms#encryption-key-setup) 或 [Azure Key Vault](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#encryption-key-setup) 中创建了您的密钥，并保存了设置步骤中要求您复制的值。
 * 您有一个[保留数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)的工作区，最好是新工作区，因为[现有数据仍受 Anthropic 的密钥保护](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。

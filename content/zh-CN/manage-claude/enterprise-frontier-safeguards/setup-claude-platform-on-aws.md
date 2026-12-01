@@ -92,8 +92,8 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
   <Accordion title="访问透明度一旦开启，您将无法关闭它">
     [Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)会记录 Anthropic 人员对[其所涵盖数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)的访问。它何时开启取决于您在何处使用 Claude：
 
-    * 在 Claude Platform 上，它会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时开启。如果某个工作区已有密钥、存储桶或已关闭 Anthropic Human Review，访问透明度会在您获取访问权限时开启。
-    * 在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上，它会在您获取访问权限时开启。
+    * 在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上，它会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时开启。如果某个工作区已有密钥、存储桶或已关闭 Anthropic Human Review，访问透明度会在您获取访问权限时开启。
+    * 在 Claude Platform on AWS 上，它会在您获取访问权限时开启。
 
     一旦开启，它就对该组织中的每个工作区都处于开启状态。如果同一[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)下的其他 Claude Console 组织现在或之后开启了访问透明度，您在该组织中同样无法关闭它。现在或之后关联到您的 Verification Portal 配置文件的组织也可能会开启访问透明度。要了解您的哪些组织开启了访问透明度，请询问您的 Anthropic 客户团队。
   </Accordion>

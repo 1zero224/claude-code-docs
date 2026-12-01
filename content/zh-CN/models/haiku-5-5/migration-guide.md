@@ -5,7 +5,7 @@ description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haik
 ---
 
 <Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，则除了更新模型名称之外无需进行任何更改。
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
 </Note>
 
 让 Claude Code 为您迁移代码
@@ -23,7 +23,7 @@ description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haik
 ### 所有起始模型
 
 1. 将模型 ID 替换为您所用平台上的 Claude Haiku 5.5 ID。请参阅[使用 Claude Haiku 5.5 模型 ID](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#use-the-claude-haiku-5-5-model-id)。
-2. 重新计算提示的令牌数，并重新审视 `max_tokens` 限制和成本估算，因为相同的文本会计为更多令牌，大尺寸图像也会计为更多视觉令牌。请参阅[重新计算令牌](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#recount-tokens)。
+2. 重新计算提示的令牌数，并重新审视 `max_tokens` 限制和成本估算。相同的文本会计为更多令牌，并且省略 `thinking` 的请求会以自适应思考运行。大尺寸图像也会计为更多视觉令牌，从而提高成本。请参阅[重新计算令牌](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#recount-tokens)和[配置思考](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#configure-thinking)。
 3. 如果您的请求发送 `thinking: {"type": "enabled", "budget_tokens": N}`，请将 `thinking` 改为 `{"type": "adaptive"}`。请参阅[配置思考](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#configure-thinking)。
 4. 如果您的代码将第一个内容块读取为答案，请改为按 `type` 选择内容块。请参阅[配置思考](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#configure-thinking)。
 5. 从您的请求中移除 `temperature`、`top_p` 和 `top_k`。请参阅[移除采样参数](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#remove-sampling-parameters)。
@@ -33,6 +33,7 @@ description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haik
 9. 如果您的代码在同一对话的请求之间更改 `system`、`tools` 或较早的 `messages`，并将思考块发回，请保持对话仅追加（append-only）。请参阅[保持较早的轮次不变](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#keep-earlier-turns-unchanged)。
 10. 处理 `stop_reason: "refusal"`。Claude Haiku 5.5 运行的安全分类器可能会拒绝请求，并且它没有服务器端回退机制。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
 11. 如果您的提示要求模型在响应中写出其推理过程，例如放在 `<thinking>` 或 `<reasoning>` 标签中，请移除这些指示。Claude Haiku 5.5 可能会拒绝包含此类指示的请求，并返回 `reasoning_extraction` 类别。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
+12. 如果您的代码会重新缩放点坐标或边界框坐标，请使用 Claude Haiku 5.5 的长边限制和视觉令牌限制。使用其他限制可能导致坐标出错且不会报错。请参阅[无法预先调整大小时重新缩放坐标](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。
 
 如果您的组织在 Claude Haiku 4.5 上有 [Priority Tier](https://platform.claude.com/docs/zh-CN/api/service-tiers#supported-models) 承诺，请单独规划容量：Claude Haiku 5.5 不支持 Priority Tier。
 
@@ -138,7 +139,7 @@ Claude Haiku 5.5 接受强制的 `tool_choice`（`any` 或指定名称的工具�
 
 Claude Haiku 4.5 通过 `computer_20250124` 工具并配合 `computer-use-2025-01-24` beta 请求头支持 “computer use”（[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)）。Claude Haiku 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使用。向 Claude Haiku 5.5 发送声明了 `computer_20250124` 的请求会返回 400 错误。
 
-要将集成迁移到工具集，请移除 `computer-use-2025-01-24` beta 请求头，并将 `tools` 条目替换为 `{"type": "computer_toolset_20260801"}`。然后按照[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)中的说明，对请求和智能体循环进行其他更改。根据每个成员 `tool_use` 块的 `name` 和 `toolset_name` 进行分派，而不是根据 `input.action`。处理一个轮次中的每个此类块，并在结果中回传 `toolset_name`。工具集中的缩放功能默认开启；如果您的环境未实现该功能，请添加 `"configs": {"zoom": {"enabled": false}}`。如果您发送了 `fine-grained-tool-streaming-2025-05-14` beta 请求头，请将其移除。与工具集条目一起使用时，它会返回 400 错误。
+要将集成迁移到工具集，请移除 `computer-use-2025-01-24` beta 请求头，并将 `tools` 条目替换为 `{"type": "computer_toolset_20260801"}`。然后按照[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)中的说明，对请求和智能体循环进行其他更改。工具集中的缩放功能默认开启；如果您的环境未实现该功能，请添加 `"configs": {"zoom": {"enabled": false}}`。如果您发送了 `fine-grained-tool-streaming-2025-05-14` beta 请求头，请将其替换为在每个需要细粒度流式传输的用户定义工具上设置 `eager_input_streaming: true`。将该请求头与工具集条目一起发送的请求会返回 400 错误。
 
 在 Amazon Bedrock 上，Claude Haiku 5.5 还接受配合 `computer-use-2025-11-24` beta 请求头使用的 `computer_20251124` 工具。
 

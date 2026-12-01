@@ -5,7 +5,7 @@ description: 借助本迁移指南，从 Claude Fable 5.1、Claude Mythos 5.1、
 ---
 
 <Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，则除了更新模型名称之外无需进行任何更改。
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
 </Note>
 
 让 Claude Code 为您迁移代码
@@ -361,14 +361,16 @@ model = "claude-fable-5-2"  # After
 
 ## 从 Claude Opus 4.8 或更早版本迁移到 Claude Fable 5.2
 
-首先完成[从 Claude Opus 5 迁移到 Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-to-claude-fable-5-2) 中的步骤，将 `claude-opus-4-8` 作为您要替换的模型 ID。该部分按原文适用于 Claude Opus 4.8 上的代码，因为 Claude Opus 4.8 与 Claude Opus 5 一样：
+请先读完本部分，然后完成[从 Claude Opus 5 迁移到 Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-to-claude-fable-5-2) 中的步骤，将 `claude-opus-4-8` 作为您要替换的模型 ID。如果两个部分存在差异，请以本部分为准。
 
-* 接受 `thinking: {type: "disabled"}`、强制工具选择、`computer_20251124` 工具和快速模式（该模式[已在 Claude Opus 4.8 上弃用](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)）。
-* 将工具调用之间的文本以 `text` 块形式返回。
-* 可在旧版零数据保留（Legacy ZDR）安排下使用。
-* 价格为每百万输入令牌 5 美元、每百万输出令牌 25 美元，提示缓存读取为 0.50 美元。
+Claude Opus 5 部分适用于 Claude Opus 4.8 上的代码，因为这两个模型具有以下共同特点：
 
-本部分补充 Claude Opus 5 部分未涵盖的差异。
+* **请求参数：** 两者都接受 `thinking: {type: "disabled"}`、强制工具选择和 `computer_20251124` 工具。
+* **工具调用之间的文本：** 两者都将工具调用之间的文本以 `text` 块形式返回。
+* **数据保留：** 两者都可在旧版零数据保留（Legacy ZDR）安排下使用。
+* **定价：** 两者的价格均为每百万输入令牌 5 美元、每百万输出令牌 25 美元。提示缓存读取费用为每百万令牌 0.50 美元。
+
+本部分的其余内容介绍从 Claude Opus 4.8 迁移时的其他变更，并给出针对更早模型需要补充的步骤。
 
 ### 变更内容
 
@@ -380,6 +382,13 @@ model = "claude-fable-5-2"  # After
 
 4. **Advisor 工具的建议以加密形式返回：** 使用处于 beta 阶段的 [Advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)时，Claude Opus 4.8 执行器可以与以明文形式返回建议的顾问（例如 Claude Opus 4.8）配对。Claude Fable 5.2 执行器仅接受的顾问 Claude Fable 5.2 和 Claude Mythos 5.2 会以加密形式返回建议，即 `advisor_redacted_result` 块，因此您的客户端无法读取其文本。如果您的代码会读取建议文本，请移除该依赖。请参阅[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)。
 
+5. **快速模式可用：** Claude Fable 5.2 在 Messages API 请求中支持[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。快速模式在 Claude Opus 4.8 上不可用，在该模型上设置 `speed: "fast"` 的请求会返回错误。您需要采取的操作取决于您的请求是否设置了 `speed: "fast"`：
+
+   * **未设置 `speed: "fast"`：** 无需任何更改。快速模式需要主动启用。
+   * **已设置 `speed: "fast"`：** 在 Claude Fable 5.2 上，这些请求可以以快速模式运行，并按[快速模式价格](https://platform.claude.com/docs/zh-CN/about-claude/pricing#fast-mode-pricing)计费。如果您不希望使用快速模式，请移除 `speed`。如果您希望使用，请按照[与 Claude Opus 5 相比的变更内容](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#what-changes-from-claude-opus-5)中的快速模式一项操作，该项说明了在每个平台上应发送的内容。
+
+   对于仍发送到 Claude Opus 4.8 的任何请求（例如重试），请不要包含 `speed`。
+
 如果您的代码使用的是 Claude Opus 4.7 或更早版本，还需应用 Claude Opus 5.5 指南迁移清单中的部分内容。从 [Claude Opus 4.7 或更早版本](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migration-checklist-from-claude-opus-47)这一组开始，依次应用其后的每一组，直到并包括提及您的模型的那一组为止。这些组涵盖了 Claude Opus 4.8 之前所做的请求变更，例如已移除的采样参数和 beta 标头。仅当[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出您要迁移到的模型时，才应用该清单中的快速模式一项。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，结构化输出不适用于 Claude Fable 5.2，因此请勿在其中应用 `output_config.format` 一项。请改为从您的请求中删除 `output_format`，并在您的代码中验证 JSON。
 
 ### 迁移清单
@@ -390,5 +399,6 @@ model = "claude-fable-5-2"  # After
 * 审查接近缓存最小值的提示：512 个令牌或更多的提示可以创建缓存条目。
 * 如果您的组织有 Priority Tier 承诺，请单独规划容量。
 * 如果您使用 Advisor 工具且您的代码会读取建议文本，请移除该依赖：建议会以加密的 `advisor_redacted_result` 块形式到达。
+* 如果您的请求设置了 `speed: "fast"`，请移除 `speed`。如果要改为在 Claude Fable 5.2 上使用快速模式，请按照[与 Claude Opus 5 相比的变更内容](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#what-changes-from-claude-opus-5)中的快速模式一项操作。
 * 在您自己的评估上运行全新的 effort 扫描，而不是沿用为 Claude Opus 4.8 调优的设置。
 * 对于 Claude Opus 4.7 或更早版本，还需应用 Claude Opus 5.5 指南中适用于您的模型的清单组。除非[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出您要迁移到的模型，否则请省略快速模式一项。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，还需省略 `output_config.format` 一项，并从您的请求中删除 `output_format`。

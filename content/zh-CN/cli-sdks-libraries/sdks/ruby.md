@@ -40,7 +40,11 @@ message.content.each do |block|
 end
 ```
 
-有关包括 Workload Identity Federation（工作负载身份联合）在内的身份验证选项，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。如果您的 API 密钥是未限定到某个工作区的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#key-types)，请在 `anthropic-workspace-id` 请求标头中设置工作区 ID；[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#select-a-workspace)介绍了此 SDK 的按请求设置选项。
+有关包括 Workload Identity Federation（工作负载身份联合）在内的身份验证选项，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。如果您的 API 密钥是限定到组织的[个人或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)，请在 `anthropic-workspace-id` 请求标头中设置工作区 ID。有关此 SDK 的按请求设置选项，请参阅开发者 API 密钥页面上的[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)。
+
+如果您使用 `ant auth login` 登录，SDK 不会续期登录时存储的访问令牌。令牌过期后，请求会因身份验证错误而失败。
+
+要续期令牌，请运行 `ant auth print-credentials --access-token > /dev/null`。如果令牌已过期或将在 2 分钟内过期，该命令会续期令牌并保存新令牌。重定向可防止令牌出现在您的终端和日志中。SDK 会在下一次请求时读取新令牌，因此您无需重启应用程序。如果该命令警告无法续期令牌，请使用 `ant auth login` 重新登录。
 
 ## 流式传输
 

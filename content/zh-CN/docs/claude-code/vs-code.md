@@ -875,7 +875,6 @@ Claude Code 同时提供 VS Code 扩展（图形面板）和 CLI（终端中的�
 | MCP 服务器配置 | 是 | 是：在聊天面板中使用 `/mcp` [添加和管理服务器](#connect-to-external-tools-with-mcp) |
 | 检查点 | 是 | 是 |
 | `!` Bash 快捷方式 | 是 | 否 |
-| Tab 补全 | 是 | 否 |
 
 ### 在 VS Code 中运行 CLI
 

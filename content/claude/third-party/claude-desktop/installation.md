@@ -124,7 +124,7 @@ When the configuration works on a single machine, roll it out to the fleet with 
 
 On any configured device, open Claude Desktop, go to **Help → Troubleshooting → Generate Diagnostic Report**, and click **Export to file**. In the saved `.zip` file, `managed-config.txt` shows where the configuration was read from and each key's configured or default value, with secret values redacted and anything that the app could not parse listed under `Parse errors`. `provider-status.txt` shows whether the provider settings are complete and valid, and `deployment-mode.txt` shows whether the app is running in third-party mode.
 
-Also confirm that the [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md) (**Developer → Configure Third-Party Inference…**) opens read-only on a managed device. If your profile deliberately sets only the [app-behavior keys and the keys treated like them](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence), an editable window is expected.
+Also confirm that the [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md) (**Developer → Configure Third-Party Inference…**) opens read-only on a managed device. If your profile deliberately sets only [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence), an editable window is expected.
 
 Check for misspelled keys too:
 
@@ -399,7 +399,7 @@ On a Mac where you installed the `.pkg` of Claude Desktop 7.37095.0 or later, a 
 
 macOS asks a standard user for an administrator's name and password before an update installs in these cases:
 
-* **Macs where the app came from an earlier `.pkg`, or is in `/Applications` from the `.dmg`**: deploy the [latest `.pkg`](https://claude.ai/api/desktop/darwin/universal/pkg/latest/redirect) with your MDM, without repackaging it, while Claude Desktop isn't running.
+* **Macs where the app came from an earlier `.pkg`, or is in `/Applications` from the `.dmg`**: deploy the `.pkg` of Claude Desktop 7.37095.0 or later with your MDM, without repackaging it, while Claude Desktop isn't running. The `.pkg` must be at least as new as the app on the Mac, because macOS leaves a newer app unchanged and still reports that the install succeeded. The [`.pkg` download link](https://claude.ai/api/desktop/darwin/universal/pkg/latest/redirect) serves the newest version whose rollout has completed. To see that version, send a `GET` request to the link without following the redirect, and read the version number in the `Location` header. Wait to deploy until that version is 7.37095.0 or later and at least as new as the app on the Mac.
 * **Macs that several people use**: after an update installs for one standard user, macOS asks the Mac's other standard users before the next update installs. After an update installs for an administrator, or after an administrator enters their name and password at that prompt, macOS asks every standard user. To avoid the prompt on such a Mac, stop automatic updates and deploy each version yourself.
 * **Macs with a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md) or the [admin console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)**: until the app has downloaded the server's or console's configuration once for a user, macOS can ask that user. For example, macOS can ask before the user's first sign-in.
 
@@ -425,7 +425,7 @@ On Windows, the restart covers installs from the `.msix` package. Claude Desktop
 * **Windows can refuse the switch**: Claude Desktop comes back on the version it had and shows **Relaunch to update** again. Claude Desktop doesn't try the switch again by itself until it next starts, such as after someone quits and reopens it, or until you install a newer version.
 * **Other people use the same computer**: the switch can end the Cowork tasks of anyone else signed in to it, and the newest version on the device can be one that was installed for someone else.
 
-Set the restart keys in the same place as `disableAutoUpdates`, such as the same MDM profile or configuration file. If an MDM profile sets only the restart keys, devices ignore a `disableAutoUpdates` value from any other source, such as a configuration file or a bootstrap server. See [Update keys and managed precedence](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence).
+Set the restart keys in the same place as `disableAutoUpdates`, such as the same MDM profile or configuration file. If an MDM profile that sets only [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence) sets `installedUpdateEnforcementHours`, the device ignores `installedUpdateEnforcementEnabled` from every other source, such as a configuration file or a bootstrap server, so set `installedUpdateEnforcementEnabled` in that profile too.
 
 > [!NOTE]
 >

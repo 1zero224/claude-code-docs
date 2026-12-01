@@ -10,9 +10,9 @@
 
 The Config page is where you set product behavior, such as session limits, which products members get, and telemetry, for the people you manage. To open it, go to **Settings > Config** in the admin portal. The same page appears at both the tenant and the organization level, with the same list of settings. For the settings themselves, see [Available settings](https://claude.com/docs/government/config/settings.md).
 
-<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/HBmvSEDkHlDYEkJ_/images/government/videos/admin-06-config-essentials-v5.mp4?fit=max&auto=format&n=HBmvSEDkHlDYEkJ_&q=85&s=cf0bb864c7d3bd2ce18623170c2e25ec" aria-label="Video walkthrough: Config essentials" />
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/YQUHuj-56F30sIiP/images/government/videos/admin-06-config-essentials-v6.mp4?fit=max&auto=format&n=YQUHuj-56F30sIiP&q=85&s=ae7694288fd024d5c5842a1dd827f420" aria-label="Video walkthrough: Config essentials" />
 
-Video: Config essentials (2 min 23 s). Narrated with an AI-generated voice, with on-screen captions.
+Video: Config essentials (1 min 44 s). Narrated with an AI-generated voice, with on-screen captions.
 
 [Transcript](https://claude.com/docs/government/video-walkthroughs.md#config-essentials)
 
@@ -45,6 +45,7 @@ How far a lock reaches depends on where you set it:
 
 * **On the tenant Config page**, the lock reaches everyone in the tenant. The setting becomes read-only for every organization and at both group levels.
 * **On a tenant-wide group setting**, the lock reaches the people that group's settings apply to. They get the locked value even if their organization has set a different one, and organizations cannot set their own value for that group while the lock is in place. Other people in those organizations are not affected.
+* **On an organization group setting**, the lock reaches the people that group's settings apply to. Only the [**Allowed connectors**](https://claude.com/docs/government/config/settings.md#member-added-connectors), **Approved plugin sources**, and **Blocked plugin sources** lists can be locked there.
 
 A group lock does not keep anyone on that group's settings. If someone in the group also belongs to a higher-priority group that has any configuration, that group's settings apply to them instead and the lock does not, as described under [When someone belongs to more than one group](#when-someone-belongs-to-more-than-one-group).
 

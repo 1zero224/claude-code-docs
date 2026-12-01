@@ -126,7 +126,7 @@
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh"
+>             "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-rm.sh"
 >           }
 >         ]
 >       }
@@ -191,7 +191,7 @@
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh"
+>             "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-rm.sh"
 >           }
 >         ]
 >       }

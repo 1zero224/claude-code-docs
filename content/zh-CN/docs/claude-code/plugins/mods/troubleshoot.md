@@ -202,7 +202,7 @@ Claude 看不到此行，因此在请求 Claude 修复时，请将其粘贴到�
 
 该行以您的 mod 名称开头，如 `first-mod: $.agent.register refused: the hooks module that made the call is no longer loaded (it was reloaded or removed)`，且该 Agent 未被注册。您的 mod 在该调用之前被重新加载或卸载。重新加载会加载 hook 模块的新副本，而此调用来自仍在旧副本中运行的代码，例如尚未返回的 hook。
 
-如果该 hook 未捕获此拒绝，它会失败，Claude Code 会[跳过它](#hook-skipped)。要从保持加载的副本注册该 Agent，请在您的 [`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#session) hook 中进行该调用，该 hook 会在重新加载后的每个新副本中再次运行。
+如果该 hook 未捕获此拒绝，它会失败，Claude Code 会[跳过它](#hook-skipped)。要从保持加载的副本注册该 Agent，请在您的 [`session.start`](https://code.claude.com/docs/zh-CN/plugins/mods/api#add-a-command-or-a-tool) hook 中进行该调用，该 hook 会在重新加载后的每个新副本中再次运行。
 
 ### `mods that run in the hooks worker are off for this session`
 
@@ -216,7 +216,7 @@ mod 已加载，其 hooks 运行，它接触的工具调用被拒绝。
 
 ### `a hook changed this call's input after the model wrote it`
 
-在自动模式下，被拒绝的工具调用给出此原因。hook 在 [服务器端分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) 审查后更改了工具调用的输入，因此该审查不涵盖将运行的内容。hook 可以是 mod 的 [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#tools) 或 [`turn.step`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#turns) hook，或 [`PreToolUse`](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 设置 hook。消息不说明是哪一个。
+在自动模式下，被拒绝的工具调用给出此原因。hook 在 [服务器端分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) 审查后更改了工具调用的输入，因此该审查不涵盖将运行的内容。hook 可以是 mod 的 [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call) 或 [`turn.step`](https://code.claude.com/docs/zh-CN/plugins/mods/events#follow-a-turn) hook，或 [`PreToolUse`](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 设置 hook。消息不说明是哪一个。
 
 消息告诉 Claude 再次发出记录的调用。如果也被拒绝，hook 每次都更改输入，因此关闭 mod 或 hook，或离开自动模式并自己批准调用。
 
@@ -292,7 +292,7 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 
 ### `ui.render` 行显示 `threw while drawn`
 
-该行会指明[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)，然后显示 `threw while drawn:` 及错误，如 `first-mod: ui.render (ToolUse) threw while drawn: <error>; the engine drew its own`。Claude Code 在绘制您的 [`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) hook 返回的树时，或在根据[您的 hook 传递给 `next` 的 `props`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#change-what-claude-code-already-draws) 绘制该位置时，遇到了该错误。结尾的 `the engine drew its own` 表示该位置显示 Claude Code 的常规内容。
+该行会指明[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)，然后显示 `threw while drawn:` 及错误，如 `first-mod: ui.render (ToolUse) threw while drawn: <error>; the engine drew its own`。Claude Code 在绘制您的 [`ui.render`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#pick-where-to-draw) hook 返回的树时，或在根据[您的 hook 传递给 `next` 的 `props`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#change-what-claude-code-already-draws) 绘制该位置时，遇到了该错误。结尾的 `the engine drew its own` 表示该位置显示 Claude Code 的常规内容。
 
 读取该错误，并修复您的 hook 中导致该错误的值。
 
@@ -344,7 +344,7 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 
 要么该应用不绘制该位置或元素，要么该会话属于 VS Code 扩展不为 mod 绘制任何内容的会话。该 mod 的其他 hook 仍会运行。请检查以下原因：
 
-* **该位置或元素在该应用中不会被绘制**：在[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表中查找您的位置，并在[元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#elements)表中查找您的元素。对于该应用不具备的元素，请在 hook 中检查 `e.surface`，并返回该应用可以绘制的树。
+* **该位置或元素在该应用中不会被绘制**：在[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表中查找您的位置，并在[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表中查找您的元素。对于该应用不具备的元素，请在 hook 中检查 `e.surface`，并返回该应用可以绘制的树。
 * **VS Code 扩展版本低于 2.1.299**：从[扩展版本](https://code.claude.com/docs/zh-CN/vs-code.md#install-the-extension) 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
 * **扩展版本低于 2.1.304，且该会话不获取功能标志**：请更新扩展，或改为在 VS Code 的集成终端中运行 `claude`。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的会话会跳过此获取步骤。对于跳过此步骤的其他会话，例如 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请参阅[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
 
@@ -356,7 +356,7 @@ mod 运行，您所做的更改或它保留的值不存在。
 
 如果您的插件是[在安装时复制的](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)，Claude Code 会运行该副本。
 
-使用指向您的工作副本的 `--plugin-dir` 进行开发，如 `claude --plugin-dir ./first-mod`，它在您保存时重新加载。
+使用指向您的工作副本的 `--plugin-dir` 进行开发，如 `claude --plugin-dir ./first-mod`。
 
 ### 模块重新加载时值重置
 
