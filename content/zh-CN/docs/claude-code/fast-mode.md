@@ -12,7 +12,7 @@
 
 快速模式是受支持模型的高速配置，使模型速度提高最多 2.5 倍，但每个 token 的成本更高。当您需要速度进行交互式工作（如快速迭代或实时调试）时，使用 `/fast` 将其打开，当成本比延迟更重要时，将其关闭。
 
-快速模式使用相同的模型，但采用不同的 API 配置，优先考虑速度而不是成本效率，因此质量和功能保持不变。在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5 和 Opus 5 上受支持，但在 Sonnet、Haiku 或其他模型上不受支持。有关 Google Cloud 的 Agent Platform 上的模型，请参阅[在 Agent Platform 上使用快速模式](#use-fast-mode-on-agent-platform)。
+快速模式使用相同的模型，但采用不同的 API 配置，优先考虑速度而不是成本效率，因此质量和功能保持不变。在 Anthropic API 上，快速模式在 Fable 5.2、Opus 5.5 和 Opus 5 上受支持。有关 Google Cloud 的 Agent Platform 上的模型，请参阅[在 Agent Platform 上使用快速模式](#use-fast-mode-on-agent-platform)。
 
 > [!WARNING]
 >
@@ -219,7 +219,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 > [!NOTE]
 >
-> 跳过变量仅更改客户端检查。当您的组织禁用了快速模式时，无论是否设置了这些变量，API 都会拒绝快速模式请求。随后 Claude Code 会以标准速度重试该请求，关闭快速模式，并且 `/fast` 报告您的组织已禁用快速模式。
+> `CLAUDE_CODE_SKIP_FAST_MODE_ORG_CHECK` 和 `CLAUDE_CODE_SKIP_FAST_MODE_NETWORK_ERRORS` 变量仅更改客户端的可用性检查。如果 API 因您的组织已禁用快速模式而拒绝快速模式请求，Claude Code 会以标准速度重试该请求并关闭快速模式。随后 `/fast` 会报告您的组织已禁用快速模式。
 
 ### 要求每个会话选择加入
 

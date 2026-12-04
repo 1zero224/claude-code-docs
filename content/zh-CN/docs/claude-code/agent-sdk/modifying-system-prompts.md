@@ -136,7 +136,7 @@ For every code submission:
 
 * **CLI**：运行 `/output-style <style>`，例如 `/output-style concise`，或运行 `/config` 并选择一个。`/output-style` 命令需要 Claude Code v2.1.269 或更高版本。
 * **设置**：在 `.claude/settings.local.json` 中设置 `outputStyle`
-* **TypeScript SDK**：在传递给 `query()` 的内联 `settings` 对象中设置 `outputStyle`，或指向设置它的设置文件。`outputStyle` 不是顶级 `Options` 字段：
+* **TypeScript SDK**：在传递给 `query()` 的内联 `settings` 对象中设置 `outputStyle`，或将 `settings` 指向设置了它的设置文件。`outputStyle` 不是顶级 `Options` 字段：
 
   ```typescript theme={null}
   const options = { settings: { outputStyle: "Explanatory" } };
@@ -255,7 +255,7 @@ async def main():
 asyncio.run(main())
 ```
 
-**权衡：** 移出系统提示的文本仍然到达 Claude，但在用户消息中。该文本至少是自动内存目录的位置，通常是整个自动内存部分。用户消息中的指令比系统提示中的相同文本的权重略低，因此 Claude 可能会更少一致地遵循其自动内存指导。当跨会话缓存重复使用比最大化权威环境上下文更重要时，启用此选项。
+**权衡：** 移出系统提示词的文本仍会传达给 Claude，但位于用户消息中。这些文本至少包括自动记忆目录的位置，通常还包括整个自动记忆部分。用户消息中的指令比系统提示词中的相同文本权重略低，因此 Claude 遵循其自动记忆指导的一致性可能会略有降低。当跨会话缓存复用比这一点更重要时，请启用此选项。
 
 对于非交互式 CLI 模式中的等效标志，请参阅 [`--exclude-dynamic-system-prompt-sections`](https://code.claude.com/docs/zh-CN/cli-reference)。
 
@@ -326,9 +326,11 @@ asyncio.run(main())
 
 > [!NOTE]
 >
-> Claude Code 仅在直接调用 Claude API 或在 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上运行时拆分提示。在所有其他配置中，例如 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [LLM gateway](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md)，它将整个提示作为一个块发送，与传递一个字符串相同。每当你设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 时也会发生这种情况。
+> 在 Claude API 和 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 之外（例如在 Amazon Bedrock 或 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md)上），拆分提示词需要 Claude Code v2.1.334 或更高版本。当预发布功能处于关闭状态时（例如在您设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 之后），您同样需要 v2.1.334 或更高版本。TypeScript Agent SDK 从 v0.3.334 起捆绑 Claude Code v2.1.334 或更高版本。
 
-要拆分提示，从 `@anthropic-ai/claude-agent-sdk` 导入 `SYSTEM_PROMPT_DYNAMIC_BOUNDARY` 并将其作为自己的数组元素在两部分之间传递。SDK 将标记之前的字符串作为一个文本块发送，将标记之后的字符串作为第二个块发送，每个都有自己的缓存断点。在下面的示例中，支持代理从文件加载其分类指令，并在每个请求上接收有关一个工单的详细信息，因此指令保持缓存，而工单详细信息改变：
+要拆分提示词，请从 `@anthropic-ai/claude-agent-sdk` 导入 `SYSTEM_PROMPT_DYNAMIC_BOUNDARY`，并将其作为单独的数组元素放在静态部分与每个请求部分之间传递。SDK 会将标记之前的字符串作为一个文本块发送，将标记之后的字符串作为第二个块发送，每个块都有自己的缓存断点。
+
+在下面的示例中，一个支持 Agent 从文件加载其分类指令，并在每个请求中接收关于一个工单的详细信息：
 
 ```typescript TypeScript theme={null}
 import { readFile } from "node:fs/promises";

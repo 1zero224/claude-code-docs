@@ -10,6 +10,8 @@ This guide walks you through setting up and making API calls to Claude in Amazon
   This page covers Claude in Amazon Bedrock, which serves Claude through the Messages API at `/anthropic/v1/messages` on the `bedrock-mantle` endpoint. That endpoint runs on AWS-managed infrastructure. The `InvokeModel` and `Converse` APIs, on the `bedrock-runtime` endpoint, are documented at [Claude on Amazon Bedrock (`bedrock-runtime`)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy). For an Anthropic-operated alternative on AWS with AWS Marketplace billing, see [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws).
 </Note>
 
+To run agents on Amazon Bedrock, see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
+
 ## Access
 
 Amazon Bedrock sets access criteria for each Claude model individually. Claude Fable 5.1, Claude Fable 5, Claude Opus 4.8, Claude Sonnet 5, Claude Opus 4.7, and Claude Haiku 4.5 are open to all Amazon Bedrock customers. For any other model’s criteria, check [Amazon Bedrock model access](https://console.aws.amazon.com/bedrock/home#/modelaccess) in the AWS console. For region availability, see [Regions](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#regions).
@@ -49,7 +51,7 @@ For identity-federated access with a 12-hour maximum session:
   </Step>
 
   <Step title="Developer: authenticate and assume">
-    Authenticate through your corporate identity provider, then assume the IAM role. AWS STS issues temporary credentials that the SDK or CLI uses to sign requests.
+    Authenticate through your corporate identity provider, then assume the IAM role. AWS STS issues temporary credentials that you use to sign requests.
   </Step>
 </Steps>
 
@@ -133,8 +135,8 @@ The [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.17.0")
         ```
       </Tab>
 
@@ -143,12 +145,12 @@ The [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/overview
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -197,7 +199,7 @@ For credentials, the client uses what you pass when you create it. Otherwise, th
   </Tab>
 
   <Tab title="CLI">
-    The `ant` CLI does not support Amazon Bedrock. Use either cURL or an SDK.
+    The `ant` CLI doesn’t sign requests for the `bedrock-mantle` endpoint. Use cURL or the SDK. To call the `bedrock-runtime` endpoint from the CLI, see [Making requests](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests) on that endpoint’s page.
   </Tab>
 
   <Tab title="Python">
@@ -414,11 +416,7 @@ For the full feature list with Amazon Bedrock availability, see [Features overvi
 
 ### Claude Managed Agents
 
-[Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) is available on Amazon Bedrock, where AWS operates and bills it. You send requests to Amazon Bedrock and sign them with your AWS credentials. The agent’s built-in tools run in your own AWS account or on your own machine.
-
-To set up your AWS account, create an agent, and run a session, see [AWS’s documentation for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/). AWS’s documentation also lists where the API on Amazon Bedrock differs from the Anthropic-hosted service.
-
-Claude Managed Agents on Amazon Bedrock works with other AWS services. When the agent’s built-in tools run on Amazon Bedrock AgentCore Runtime in your AWS account, each session gets its own container. Agents reach MCP tools through Amazon Bedrock AgentCore Gateway, which controls access with the IAM roles you define. You can use Amazon EventBridge to run agents on a schedule. For integration details, see AWS’s documentation.
+Claude Managed Agents is available on Amazon Bedrock, with its own client and setup. For those and for its permission policy defaults, see [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock).
 
 The table under [Regions](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#regions) covers the Messages API. The same section lists the AWS regions where Claude Managed Agents is available.
 

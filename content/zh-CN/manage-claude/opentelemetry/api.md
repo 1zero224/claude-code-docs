@@ -50,7 +50,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
   当您添加遥测目标时，Anthropic 将根据您的提供商条款和访问控制，把您组织中 Claude Platform 活动的追踪发送到您指定的第三方提供商的 OTLP/HTTP 端点。交付后，数据由您选择的服务在 Anthropic 之外持有，并受该服务的保留和访问控制约束。
 </Info>
 
-1. 在 Console 中，打开您组织的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/telemetry-destinations)，然后点击**添加目标位置**。
+1. 在 Console 中，打开您组织的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)，然后点击**添加目标位置**。
 
 2. 配置目标：
 
@@ -223,6 +223,31 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 
   puts destination.id
   ```
+
+  <CodeGroupItem>
+    ```hcl Terraform
+    variable "observability_api_key" {
+      type      = string
+      sensitive = true
+      ephemeral = true
+    }
+
+    resource "anthropic_beta_telemetry_destination" "otel" {
+      endpoint_url = "https://gateway.example.com/otlp"
+      headers_wo = {
+        authorization = "Bearer ${var.observability_api_key}"
+      }
+      # 递增以发送已更改的标头
+      headers_wo_version = 1
+      traces = {
+        content_mode = "metadata_only"
+      }
+      workspaces = {
+        all = {}
+      }
+    }
+    ```
+  </CodeGroupItem>
 </CodeGroup>
 
 创建请求接受 Console 中除**提供商**之外的设置，因此请自行输入您可观测性平台的端点 URL 和标头。设置以字节为单位的 `traces.max_content_bytes` (csharp, go: `Traces.MaxContentBytes`; java, php: `traces.maxContentBytes`)，以适应您可观测性平台可接受的大小（请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)）。要列出、更改或删除目标，或者添加或移除单个工作区，请使用[遥测目标 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/telemetry_destinations) 的其他方法。
@@ -235,7 +260,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 * **所选：** 仅您选择的工作区。
 * **除所选外的全部：** 与**全部**相同，但不包括您选择的工作区。
 
-对于**所选**或**除所选外的全部**，请在选项下方出现的搜索框中选择工作区。要在之后更改目标的工作区，请在**工作区**筛选器显示**全部**时，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/telemetry-destinations)上打开该目标的**更多操作**菜单。点击**编辑**，然后选择另一个**工作区**选项或在搜索框中更改工作区。
+对于**所选**或**除所选外的全部**，请在选项下方出现的搜索框中选择工作区。要在之后更改目标的工作区，请在**工作区**筛选器显示**全部**时，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上打开该目标的**更多操作**菜单。点击**编辑**，然后选择另一个**工作区**选项或在搜索框中更改工作区。
 
 如果您在组织中拥有开发者角色，并在某个工作区中拥有工作区管理员角色，则可以将该工作区添加到**所选**目标，或将其从该目标中移除。请将**工作区**筛选器设置为该工作区，然后打开该目标的**更多操作**菜单。在 Claude Platform on AWS 上，Console 没有工作区管理员角色。在该平台上，将由您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以将工作区添加到目标或将其从该目标中移除。
 
@@ -244,7 +269,7 @@ API 会将 span 发送到覆盖[请求或会话运行所在工作区](https://pl
 ## 3. 检查 span 是否到达
 
 1. 在 Console 中，选择一个该目标所覆盖的工作区，并在 [Playground](https://platform.claude.com/playground) 中发送一个 Messages API 请求。您也可以从您的应用程序发送 Messages API 请求，或在该工作区中启动一个 Managed Agents 会话。要启动会话，您可以按照 [Claude Managed Agents 入门](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart)中的步骤操作。
-2. 在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/telemetry-destinations)上，检查该目标的**投递**列是否显示**正常**。这可能需要大约一分钟。
+2. 在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上，检查该目标的**投递**列是否显示**正常**。这可能需要大约一分钟。
 3. 在您的可观测性平台中，按 `service.name` = `claude-platform` 进行筛选，以找到该请求的 span。
 
 如果该列显示**失败**，请将指针悬停在其上以查看最后一个错误。要查找可能的原因，请参阅[投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)。
@@ -673,7 +698,7 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
 * 端点发送 `3xx` 重定向。
 * 所有交付在 24 小时内均失败。
 
-目标被禁用期间，API 会丢弃其 span，即使之后重新启用，这些 span 也不会被发送。要恢复导出，请修复原因，并在该目标的**更多操作**菜单中使用**测试**确认修复。然后，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/telemetry-destinations)上的**工作区**筛选器显示**全部**时，在同一菜单中点击**启用**。导出会在大约一分钟内重新开始。在下一次投递之前，**投递**列可能仍显示**失败**和之前的错误。
+目标被禁用期间，API 会丢弃其 span，即使之后重新启用，这些 span 也不会被发送。要恢复导出，请修复原因，并在该目标的**更多操作**菜单中使用**测试**确认修复。然后，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上的**工作区**筛选器显示**全部**时，在同一菜单中点击**启用**。导出会在大约一分钟内重新开始。在下一次投递之前，**投递**列可能仍显示**失败**和之前的错误。
 
 要更改目标，请在**工作区**筛选器显示**全部**时打开其**更多操作**菜单。然后点击**编辑**、**禁用**、**启用**或**删除**。禁用或删除目标后，投递会在大约一分钟内停止。如果您更改了 **OTLP 端点 URL** 的主机，请重新输入标头值。如果该目标有 **OTLP 追踪端点 URL**，请为其设置相同的新主机，或将其清空。
 

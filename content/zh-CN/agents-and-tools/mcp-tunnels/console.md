@@ -25,7 +25,7 @@ description: 在 Claude Console 中创建隧道、注册 CA 证书、获取隧�
 
 <Steps>
   <Step title="打开 MCP 隧道页面">
-    在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/settings/workspaces/default/mcp-tunnels)页面（`platform.claude.com/settings/workspaces/default/mcp-tunnels`）。隧道的作用域为工作区；新隧道属于 Console 中当前选定的工作区。请在侧边栏的工作区选择器中选择您需要的工作区。
+    在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/workspaces/default/resources/mcp-tunnels)页面（`platform.claude.com/workspaces/default/resources/mcp-tunnels`）。隧道的作用域为工作区；新隧道属于 Console 中当前选定的工作区。请在侧边栏的工作区选择器中选择您需要的工作区。
   </Step>
 
   <Step title="为隧道命名">
@@ -37,7 +37,7 @@ description: 在 Claude Console 中创建隧道、注册 CA 证书、获取隧�
 
     编程访问依赖于[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)；如果您不熟悉联合颁发者、规则和服务账户，请先阅读该页面。要打开该开关，您需要：
 
-    1. **一个已注册的 OIDC 颁发者**，对应您的栈出示令牌所用的身份提供商（例如 Kubernetes 集群、AWS IAM、Google Cloud 或 GitHub Actions）。如果您的组织还没有，请在 Claude Console 的[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`）的**颁发者**选项卡中注册一个。
+    1. **一个已注册的 OIDC 颁发者**，对应您的栈出示令牌所用的身份提供商（例如 Kubernetes 集群、AWS IAM、Google Cloud 或 GitHub Actions）。如果您的组织还没有，请在 Claude Console 的[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`）的**颁发者**选项卡中注册一个。
     2. **一条具有 `workspace:manage_tunnels` 作用域的联合规则。** 打开开关后会显示**联合规则**选择器。选择一条具有该作用域的现有规则，或点击**创建联合规则**直接创建一条。
     3. **已将该规则的服务账户添加到此工作区。** Tunnels API 根据服务账户的工作区成员资格进行授权。如果您在组织默认工作区以外的工作区中创建隧道，请[将服务账户添加到该工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#role-inheritance)，并在部署时传入工作区 ID（Helm 使用 `api.wif.workspaceId`，Compose 使用 `ANTHROPIC_WORKSPACE_ID`）。
 
@@ -58,7 +58,7 @@ description: 在 Claude Console 中创建隧道、注册 CA 证书、获取隧�
 
     | 使用编程访问 | 不使用编程访问 |
     | ----- | ----- |
-    | 您所选规则的**联合规则 ID**（`fdrl_...`）。该规则属于组织级别，不存储在隧道上；可在 Claude Console 的[工作负载身份](https://platform.claude.com/settings/workload-identity-federation?tab=rules)页面（`platform.claude.com/settings/workload-identity-federation?tab=rules`）的**规则**选项卡中找到。 | **隧道令牌**，通过详情页面上**令牌**旁边的眼睛图标显示。请将其视为机密。请参阅[获取连接详情](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)。 |
+    | 您所选规则的**联合规则 ID**（`fdrl_...`）。该规则属于组织级别，不存储在隧道上；可在 Claude Console 的[工作负载身份](https://platform.claude.com/keys/workload-identity?tab=rules)页面（`platform.claude.com/keys/workload-identity?tab=rules`）的**规则**选项卡中找到。 | **隧道令牌**，通过详情页面上**令牌**旁边的眼睛图标显示。请将其视为机密。请参阅[获取连接详情](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)。 |
     | **组织 ID**（一个 UUID），显示在 Claude Console 的[组织](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上。 | 一个由您生成并[在隧道上注册](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#add-a-ca-certificate)的 **CA 证书**。 |
 
     使用编程访问时，您的栈通过 Tunnels API 获取隧道令牌，在本地生成 CA 和服务器证书（私钥永远不会离开您的环境），并且仅向 Anthropic 注册 CA 的公共证书。您仍然负责保护私钥的安全，并在服务器证书过期之前对其进行续期。
@@ -156,7 +156,7 @@ Anthropic 根据您在隧道上注册的 CA 证书来验证到您[代理](https:
 
 归档会立即使隧道停止接受连接，并且是永久性的。
 
-在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/settings/workspaces/default/mcp-tunnels)页面（`platform.claude.com/settings/workspaces/default/mcp-tunnels`）。在侧边栏的工作区选择器中，选择包含该隧道的工作区。打开该隧道的行菜单并选择**归档**。当您按**已归档**或**全部**筛选列表时，已归档的隧道仍然可见。
+在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/workspaces/default/resources/mcp-tunnels)页面（`platform.claude.com/workspaces/default/resources/mcp-tunnels`）。在侧边栏的工作区选择器中，选择包含该隧道的工作区。打开该隧道的行菜单并选择**归档**。当您按**已归档**或**全部**筛选列表时，已归档的隧道仍然可见。
 
 ## 后续步骤
 

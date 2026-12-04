@@ -249,10 +249,12 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。如果没有配置模型链，请求会在以下情况下失败：
 
-* 您的会话使用的是固定模型或您选择的特定版本
+* 您的会话使用的是[固定模型](#5-pin-model-versions)
+* 您的会话仍在使用[您启动会话时所用的特定 Sonnet 或 Opus 版本](#start-a-session-on-a-specific-model)，例如通过 `--model` 标志指定的版本
+* 在此会话中，您最后一次通过 `/model` 设置的是特定的[非默认](#5-pin-model-versions) Sonnet 或 Opus 版本，例如 Opus 4.8
 * [Claude Code 尝试的模型](#startup-model-checks)均不可用。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)下，Claude Code 仅切换到自动模式在 Agent Platform 上支持的模型。
 
-要继续工作，请在会话中运行 `/model`，并在您的项目和区域中可用的模型上按 `s`，这样不会更改您的默认模型。
+如果请求因模型不可用而失败，请运行 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)，高亮选中在您的项目和区域中可用的模型，然后按 `s` 切换此会话的模型。
 
 要让被拒绝的请求失败而不是切换，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)。如果您配置了备用模型链，也请将其移除，因为 Claude Code 仍会切换到该备用模型。
 

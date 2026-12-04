@@ -105,7 +105,7 @@ Access Claude through AWS, Google Cloud, or Microsoft Azure:
 | Microsoft Foundry | Microsoft Azure (Anthropic-operated) | [Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) |
 
 <Note>
-  Claude Managed Agents is available through the first-party Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), and [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed). For feature availability across platforms, see the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview).
+  Claude Managed Agents is available through the first-party Claude API, [Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), and [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed). For feature availability across platforms, see the [Features overview](https://platform.claude.com/docs/en/build-with-claude/overview).
 </Note>
 
 ## Request and response format
@@ -176,8 +176,8 @@ The API enforces rate limits and spend limits to prevent misuse and manage capac
 
 To check or raise your limits:
 
-* **View rate limits:** Go to [Rate limits in the Claude Console](https://platform.claude.com/usage/limits).
-* **View spend limits:** Go to [Spend limits in the Claude Console](https://platform.claude.com/settings/spend-limits).
+* **View rate limits:** Go to [Rate limits in the Claude Console](https://platform.claude.com/spending/rate-limits).
+* **View spend limits:** Go to [Spend limits in the Claude Console](https://platform.claude.com/spending/spend-limits).
 * **Request higher limits:** See [Requesting higher limits](https://platform.claude.com/docs/en/api/rate-limits#requesting-higher-limits).
 
 For detailed information about limits, tiers, and the token bucket algorithm used for rate limiting, see [Rate limits](https://platform.claude.com/docs/en/api/rate-limits).

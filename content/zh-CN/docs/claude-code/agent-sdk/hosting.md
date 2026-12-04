@@ -269,7 +269,7 @@ Anthropic 令牌成本通常比容器基础设施成本高一个数量级或更�
 
 默认 SDK 行为从文件系统读取设置和 `CLAUDE.md` 内存文件。在为多个租户服务的共享容器中，这些文件可能会将一个租户的上下文泄露到另一个租户的会话中。
 
-要在共享容器内隔离租户：
+要在共享容器内隔离租户，请执行以下操作：
 
 * 在 TypeScript 中传递 `settingSources: []` 或在 Python 中传递 `setting_sources=[]` 以跳过用户、项目和本地设置。
 * 在 `env` 中设置 `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`。[自动内存](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)在 `~/.claude/projects/<project>/memory/` 加载到系统提示中，无论 `settingSources` 如何。查看[settingSources 不控制的内容](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#what-settingsources-does-not-control)了解无条件加载的其他输入。

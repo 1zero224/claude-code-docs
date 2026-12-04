@@ -63,7 +63,7 @@ description: 使用来自您自己的身份提供商的短期身份令牌（而�
 
 <Steps>
   <Step title="打开“连接工作负载”">
-    在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`）并选择**连接工作负载**。
+    在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`）并选择**连接工作负载**。
   </Step>
 
   <Step title="选择您的提供商">
@@ -363,7 +363,7 @@ SDK 按五层顺序解析凭据：构造函数参数，然后是 `ANTHROPIC_API_
 1. **并行配置联合。** 完成[设置联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)中的步骤并确认联合规则与您工作负载的令牌匹配。暂时保留现有的 `ANTHROPIC_API_KEY`。
 2. **检查哪个凭据胜出。** 在工作负载内部运行 `ant auth status`（或检查 SDK 调试日志）。由于 `ANTHROPIC_API_KEY` 在优先级链中位于联合层级之上，此阶段 API 密钥仍然胜出。
 3. **在所有注入 `ANTHROPIC_API_KEY` 的位置取消设置它。** 将其从 CI 密钥、容器环境和 shell 配置文件中移除（请参阅前面的警告）。重新运行 `ant auth status`，确认现在联合来源胜出。
-4. **删除 API 密钥。** 一旦工作负载使用联合令牌运行，请在 Claude Console 的 [API 密钥](https://platform.claude.com/settings/keys)页面（`platform.claude.com/settings/keys`）上删除该密钥。
+4. **删除 API 密钥。** 一旦工作负载使用联合令牌运行，请在 Claude Console 的 [API 密钥](https://platform.claude.com/keys/api-keys)页面（`platform.claude.com/keys/api-keys`）上删除该密钥。
 
 ## 令牌生命周期与刷新
 
@@ -376,7 +376,7 @@ SDK 会缓存令牌，并按照两级计划进行刷新：
 
 由于 SDK 在每次交换时都会重新读取 `ANTHROPIC_IDENTITY_TOKEN_FILE`，它可以自动获取已轮换的投射令牌（例如，Kubernetes 服务账户令牌会在其 `exp` 之前很久就进行轮换）。
 
-默认情况下，带有 `jti` 声明的身份令牌是一次性的。每次交换都必须提交一个此前未被交换过的 JWT。再次提交同一 JWT 会失败，并在 Claude Console 的[身份验证历史页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)上显示原因 `jti_reused`。如果您的工作负载从您的身份提供商自行获取令牌，请为每次交换生成一个新的 JWT，而不是重复使用缓存的 JWT。重试循环是重复使用的常见原因。SDK 在每次交换时都会重新读取 `ANTHROPIC_IDENTITY_TOKEN_FILE`，因此在每次刷新之前，该文件必须包含一个新令牌。重新读取未轮换令牌的刷新会以同样的方式失败，重新提交已交换过的令牌的重启进程也是如此。在生成令牌的有效期内尽早轮换令牌，可使该文件领先于刷新计划。如果您的令牌来源无法如此频繁地轮换，作为最后手段，您可以为该颁发者禁用 `check_jti`。这会移除该颁发者上所有规则的重放保护。有关详细信息，请参阅 [JWT 验证](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#jwt-verification)。
+默认情况下，带有 `jti` 声明的身份令牌是一次性的。每次交换都必须提交一个此前未被交换过的 JWT。再次提交同一 JWT 会失败，并在 Claude Console 的[身份验证历史页面](https://platform.claude.com/keys/workload-identity?tab=history)上显示原因 `jti_reused`。如果您的工作负载从您的身份提供商自行获取令牌，请为每次交换生成一个新的 JWT，而不是重复使用缓存的 JWT。重试循环是重复使用的常见原因。SDK 在每次交换时都会重新读取 `ANTHROPIC_IDENTITY_TOKEN_FILE`，因此在每次刷新之前，该文件必须包含一个新令牌。重新读取未轮换令牌的刷新会以同样的方式失败，重新提交已交换过的令牌的重启进程也是如此。在生成令牌的有效期内尽早轮换令牌，可使该文件领先于刷新计划。如果您的令牌来源无法如此频繁地轮换，作为最后手段，您可以为该颁发者禁用 `check_jti`。这会移除该颁发者上所有规则的重放保护。有关详细信息，请参阅 [JWT 验证](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#jwt-verification)。
 
 ## 身份提供商
 

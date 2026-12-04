@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -1365,6 +1365,17 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
     version: agent.version,
     model: "claude-opus-5-5"
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "task_runner" {
+    name  = "Task Runner"
+    model = { id = "claude-opus-5-5" } # change this, then terraform apply
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    system = "You are a task automation agent. Complete the task you are given end to end."
+  }
   ```
 </CodeGroup>
 

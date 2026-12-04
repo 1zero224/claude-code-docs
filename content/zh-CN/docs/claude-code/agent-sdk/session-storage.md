@@ -274,7 +274,7 @@ Claude Code 子进程始终首先将每批会话记录条目写入本地磁盘�
 
 如果您将 `CLAUDE_CONFIG_DIR` 设置为临时目录，并通过 [claude.ai 登录](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)或用户 `settings.json` 中的 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 进行登录，运行将失败并显示 `Not logged in`。要对运行进行身份验证，请设置长期令牌、设置 API 密钥或复制您的配置文件：
 
-* **长期令牌**：如果您使用自己的 Claude 订阅亲自运行 Agent，请在 `env` 中将 `CLAUDE_CODE_OAUTH_TOKEN` 设置为通过 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 获取的令牌。该令牌只能用于发出模型请求，因此您的 [claude.ai 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)在该运行中不可用。
+* **长期令牌**：如果您使用自己的 Claude 订阅亲自运行 Agent，请在 `env` 中将 `CLAUDE_CODE_OAUTH_TOKEN` 设置为通过 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 获取的令牌。
 * **API 密钥**：在 `env` 中设置 `ANTHROPIC_API_KEY`。
 * **配置文件**：如果您通过常用配置目录中的文件登录，例如 OAuth 凭据或用户 `settings.json` 中的 `apiKeyHelper`，请将这些文件复制到临时目录中。
 

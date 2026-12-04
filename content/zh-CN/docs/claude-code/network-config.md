@@ -120,7 +120,7 @@ Claude Code 在启动时读取证书和密钥文件，并在每次应用设置�
 Claude Code 根据失败的请求重新读取文件，而不是通过监视文件更改：
 
 * **时间**：Claude Code 在您替换文件时不执行任何操作。它在符合条件的失败后的重试时或在下次应用设置时呈现新的密钥对，以先发生者为准。
-* **网关拒绝**：当您的网关重置连接或在停止接受旧密钥对后拒绝 TLS 握手时，Claude Code 会重新读取。当网关完成握手并用 HTTP 错误响应时，它不会重新读取。在这种情况下，Claude Code 在下次应用设置时或重启时加载新的密钥对。
+* **网关拒绝**：如果您的网关通过重置连接或拒绝 TLS 握手来拒绝旧证书，Claude Code 会重新读取证书和密钥文件。如果替换文件后请求仍持续因 HTTP 错误而失败，请重启 Claude Code 以加载新的证书和密钥。
 * **半写入轮换**：当 Claude Code 在您的轮换进行中期重新读取时，例如读取不匹配的证书和密钥，它会保持之前的密钥对并在下次失败时重新读取。
 * **OTLP 遥测导出器**：Claude Code 保持[导出器](https://code.claude.com/docs/zh-CN/monitoring-usage.md#mtls-authentication)在首次使用时加载的证书，因此请重启 Claude Code 以使轮换的证书到达您的遥测收集器。
 * **关闭重新加载**：设置 [`CLAUDE_CODE_DISABLE_MTLS_RELOAD_ON_STALE_CONNECTION=1`](https://code.claude.com/docs/zh-CN/env-vars#variables) 以关闭连接错误重新读取。Claude Code 然后仅在下次应用设置或下次启动时获取轮换的文件。
@@ -236,6 +236,7 @@ Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这�
 | `claude.com` | claude.ai 账户登录在浏览器中打开 `claude.com` 页面，该页面重定向到 `claude.ai`；预先批准的 WebFetch 文档查询也从 CLI 访问此主机 |
 | `platform.claude.com` | Anthropic Console 账户身份验证。OAuth 令牌交换、刷新和撤销也会转到此主机以用于 claude.ai 账户，因此 Console 和 claude.ai 登录都需要它 |
 | `sso.claude.com` | 使用单点登录（SSO）的组织的浏览器登录流程的一部分。如果代理阻止此主机，这些登录可能会失败 |
+| `hcaptcha.com`、`*.hcaptcha.com` | 针对 claude.ai 和 Anthropic Console 账户，在您用于登录的浏览器中运行的 hCaptcha 检查。如果代理阻止这些主机，登录可能会失败并显示"couldn't verify your browser"消息 |
 | `mcp-proxy.anthropic.com` | [来自 claude.ai 的 MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，包括组织管理员配置的连接器。连接器流量通过此代理路由；对于 claude.ai 认证用户，连接器默认启用。要停止 Claude Code 获取它们，请设置 [`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/zh-CN/env-vars) 或 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) 设置 |
 | `downloads.claude.ai` | 插件可执行文件下载；本机安装程序、本机自动更新程序和更新版本检查 |
 | `storage.googleapis.com` | `/plugin` 中显示的插件安装计数和元数据 |

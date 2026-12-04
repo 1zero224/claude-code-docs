@@ -49,8 +49,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.17.0")
         ```
       </Tab>
 
@@ -59,12 +59,12 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -489,7 +489,7 @@ Claude Models on Google Cloud (Google managed) 支持的功能包括：
 
 Claude Models on Google Cloud (Google managed) 不支持以下功能：
 
-* **输入源：** 图像和文档的 URL 源，以及 Files API
+* **输入源：** Files API 以及图像和文档的 URL 源
 * **服务器端工具：** 代码执行、网页获取和顾问
 * **智能体基础设施：** Agent Skills、MCP 连接器和程序化工具调用
 * **API 端点：** Message Batches API、Models API、Admin API、Compliance API 以及用量和成本 API

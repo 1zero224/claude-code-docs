@@ -76,7 +76,7 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 1. [开启 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
 2. 使用 [Compliance Access Key 或 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)读取[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。请在开启 Compliance API 之后创建 Admin API 密钥，因为之前创建的密钥无法读取活动源。
 
-在 Claude Platform on AWS 上，请使用 Admin 角色从 AWS Console 登录 Claude Console。在[合规](https://platform.claude.com/settings/security)页面上开启 **Compliance API** 开关。然后，读取活动源。您的 IAM 策略必须允许用于该开关的 `UpdateComplianceSettings` 以及用于活动源的 [`ListComplianceActivities`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)。`AnthropicFullAccess` 策略包含这两项。
+在 Claude Platform on AWS 上，请使用 Admin 角色从 AWS Console 登录 Claude Console。在[合规](https://platform.claude.com/data-controls/compliance)页面上开启 **Compliance API** 开关。然后，读取活动源。您的 IAM 策略必须允许用于该开关的 `UpdateComplianceSettings` 以及用于活动源的 [`ListComplianceActivities`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)。`AnthropicFullAccess` 策略包含这两项。
 
 并非每个使用 CMEK 的组织都启用了访问透明度。例如，在以下情况下可能未启用：
 

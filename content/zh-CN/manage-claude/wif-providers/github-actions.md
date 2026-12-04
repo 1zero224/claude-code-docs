@@ -68,7 +68,7 @@ permissions:
 
 ## 配置 Anthropic
 
-在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **GitHub Actions** 磁贴。向导将引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **GitHub Actions** 磁贴。向导将引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -315,7 +315,7 @@ jobs:
 
 ## 验证设置
 
-成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token` 以及一个以秒为单位的 `expires_in` 值。被拒绝的交换会返回一个不透明的 `401` `authentication_error`，无论哪项检查失败，其消息都固定为 `Authentication failed`。在大多数情况下，Claude Console 的[认证历史页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)中该次尝试的条目会显示拒绝原因。[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)会按顺序逐一介绍这些检查。GitHub Actions 端最常见的原因是 `sub` 声明格式不匹配，因为其末尾段在 `ref:...`、`environment:...` 和 `pull_request` 事件之间各不相同。此时历史条目会显示原因 `match_subject_prefix`。
+成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token` 以及一个以秒为单位的 `expires_in` 值。被拒绝的交换会返回一个不透明的 `401` `authentication_error`，无论哪项检查失败，其消息都固定为 `Authentication failed`。在大多数情况下，Claude Console 的[认证历史页面](https://platform.claude.com/keys/workload-identity?tab=history)中该次尝试的条目会显示拒绝原因。[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)会按顺序逐一介绍这些检查。GitHub Actions 端最常见的原因是 `sub` 声明格式不匹配，因为其末尾段在 `ref:...`、`environment:...` 和 `pull_request` 事件之间各不相同。此时历史条目会显示原因 `match_subject_prefix`。
 
 ## 限制哪些工作流可以进行认证
 

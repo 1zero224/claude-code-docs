@@ -28,7 +28,7 @@ PR Steward 在以下时间点添加各项内容：
 | 进度评论 | 在每项工作之前和之后 |
 | 作者和提交者均为 `Claude <noreply@anthropic.com>` 的提交 | 在它推送修复时 |
 
-推送后的进度评论会列出需要还原的提交，以便您[撤销该推送](#undo-a-fix-that-pr-steward-pushed)。
+要[撤销某次推送](#undo-a-fix-that-pr-steward-pushed)，请在该推送之后的进度评论中找到需要还原的提交。
 
 ### 修复失败检查的示例
 
@@ -116,7 +116,7 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 
 ### 选择 PR Steward 要处理的内容
 
-要针对您打开的每个 Pull Request 告诉 PR Steward 要处理什么，请使用设置中的开关。仓库的 `.claude/skills/steward/SKILL.md` 可能有不同的规定，因此请参阅[哪些指令优先](#which-pr-steward-instructions-take-priority)。
+使用设置中的开关选择 PR Steward 要处理的内容。仓库的 `.claude/skills/steward/SKILL.md` 可能有不同的规定，因此请参阅[哪些指令优先](#which-pr-steward-instructions-take-priority)。
 
 1. 在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)
 2. 对于 **How much should Steward do on its own?**，选择 [**Customize**](#turn-off-or-limit-pr-steward-on-all-your-pull-requests)
@@ -135,7 +135,7 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 >
 > **Customize** 还会改变 PR Steward 的启动时机：它会遵循每个仓库自身的设置。如果您之前选择的是 **Off** 或 **Only when tagged**，那么此后它可能会自行启动。
 
-当 **Include my draft PRs** 打开时，PR Steward 会在 Owner 设置为包含草稿的仓库中处理您的草稿。在 Owner 设置为 **Manual** 的仓库中，当有人在草稿上请求它时，PR Steward 也会处理您的草稿。当该开关关闭时，PR Steward 不会在您的草稿上启动。
+要让 PR Steward 在 Owner 设置为包含草稿的仓库中处理您的草稿，请保持 **Include my draft PRs** 开关打开。在 Owner 设置为 **Manual** 的仓库中，当有人在草稿上请求它时，PR Steward 也会处理您的草稿。要在这两种情况下都阻止 PR Steward 在您的草稿上启动，请关闭该开关。
 
 当 **Failing CI and merge conflicts** 打开时，您还可以指定 PR Steward 何时将基础分支合并到您的分支。将 **Updating my branch from the base branch** 设置为 **Whenever my branch falls behind**、**Only when there is a conflict** 或 **Never, I update it myself**。
 
@@ -143,7 +143,7 @@ PR Steward 在 Pull Request 上启动时读取您的设置，因此更改会应�
 
 要在您打开的每个 Pull Request 上向 PR Steward 提供相同的指令，请在 claude.ai 上前往 **Settings > Code** 中的 [**PR Steward**](https://claude.ai/settings/claude-code#pr-steward)。在 **My instructions for Steward** 下，输入最多 1,000 个字符。
 
-以下指令要求使用小型提交，并且不要回复审查者：
+以下指令要求 PR Steward 保持提交精简，并由您自己回复审查者：
 
 ```text theme={null}
 Keep commits small.
@@ -208,16 +208,16 @@ PR Steward 还会读取仓库根目录中 `CLAUDE.md`、`.claude/CLAUDE.md`、`.
 | `@claude steward` | 启动 PR Steward |
 | `@claude babysit`、`@claude watch`、`@claude babysit stop`、`@claude watch stop` | 启动和停止命令的其他写法 |
 
-执行停止命令后，PR Steward 会移除其标签并在评论中确认。在您移除标签后，它会停止，且不发表评论。
+发布停止命令后，PR Steward 会移除其标签并在评论中确认。
 
 之后您推送或评论时，PR Steward 仍保持停止状态。要重新启动它，请评论 `@claude steward` 或再次添加标签。如果它没有启动，请参阅 [PR Steward didn't start on a pull request](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#pr-steward-didn’t-start-on-a-pull-request)。
 
 ### 撤销 PR Steward 推送的修复
 
-还原后，PR Steward 可能会再次进行相同的修复，因此请按顺序执行以下步骤：
+还原某个修复后，PR Steward 可能会再次进行相同的修复，因此请按顺序执行以下步骤：
 
 1. **阻止 PR Steward**：[停止它](#start-or-stop-pr-steward-on-one-pull-request)。
-2. **还原提交**：还原 `Claude <noreply@anthropic.com>` 的您不需要的提交。
+2. **还原提交**：还原 `Claude <noreply@anthropic.com>` 的您想要撤销的提交。
 
 ### 从一开始就让 PR Steward 不处理某个 Pull Request
 
@@ -231,7 +231,7 @@ PR Steward 还会读取仓库根目录中 `CLAUDE.md`、`.claude/CLAUDE.md`、`.
 
 ### 谁可以启动和停止 PR Steward
 
-启动或停止 PR Steward 需要以下仓库访问权限：
+要启动或停止 PR Steward，您需要对仓库拥有以下访问权限：
 
 | 操作 | 谁可以执行 |
 | :- | :- |

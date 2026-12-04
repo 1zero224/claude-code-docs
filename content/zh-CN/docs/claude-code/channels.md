@@ -79,7 +79,7 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 > /telegram:access pair <code>
 > ```
 >
-> 然后锁定访问权限，以便只有您的账户可以发送消息：
+> 然后锁定访问权限，以便只有您的账户可以发送私信：
 >
 > ```
 > /telegram:access policy allowlist
@@ -158,7 +158,7 @@ Channel 是一个 MCP 服务器，它将事件推送到您运行中的 Claude Co
 > /discord:access pair <code>
 > ```
 >
-> 然后锁定访问权限，以便只有您的账户可以发送消息：
+> 然后锁定访问权限，以便只有您的账户可以发送私信：
 >
 > ```
 > /discord:access policy allowlist

@@ -58,10 +58,7 @@ Claude 所有者导航到 [claude.ai/admin-settings/claude-code](https://claude.
 
 完成 GitHub 身份验证流程并选择要包含在分析中的 GitHub 组织。
 
-启用后，数据通常在 24 小时内出现，并进行每日更新。如果没有数据出现，您可能会看到以下消息之一：
-
-* **"GitHub 应用必需"**：安装 GitHub 应用以查看贡献指标
-* **"数据处理进行中"**：几天后重新检查，如果数据未出现，请确认 GitHub 应用已安装
+启用后，数据通常在 24 小时内出现，并进行每日更新。如果您看到"Data processing in progress"消息，请几天后重新检查。如果数据仍未出现，请让 GitHub 管理员确认 Claude GitHub 应用已安装。
 
 贡献指标涵盖托管在 github.com 上的仓库。对于 [GitHub Enterprise Server](https://code.claude.com/docs/zh-CN/github-enterprise-server.md) 上的仓库，分析仪表板仅显示使用指标。
 

@@ -4,15 +4,29 @@ url: https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide
 description: Switch to Claude Haiku 5.5 from earlier Haiku models with this migration guide. The guidance to enable Claude Haiku 5.5 includes the new model ID, settings that return errors, thinking changes, and a checklist for each starting model.
 ---
 
-<Note>
-  This guide covers migrating [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) code. If you use [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview), you usually change only your agent’s `model` field. The [Migrating between model versions](https://platform.claude.com/docs/en/managed-agents/migration#migrating-between-model-versions) section of the Managed Agents Migration page has the details.
-</Note>
+Let Claude help you migrate your code
 
-Let Claude Code migrate your code for you
+Migrate an existing project:
 
 ```text
 /claude-api migrate this project to claude-haiku-5-5
 ```
+
+Check what would break:
+
+```text
+/claude-api list what breaks moving to claude-haiku-5-5. Don’t edit code.
+```
+
+Explain it:
+
+```text
+Read https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide and explain what changes moving to Claude Haiku 5.5
+```
+
+<Note>
+  This guide covers migrating [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) code. If you use [Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview), you usually change only your agent’s `model` field. The [Migrating between model versions](https://platform.claude.com/docs/en/managed-agents/migration#migrating-between-model-versions) section of the Managed Agents Migration page has the details.
+</Note>
 
 This guide covers moving code that calls Claude Haiku 4.5 to Claude Haiku 5.5. For code that calls Claude Haiku 3.5 or Claude Haiku 3, also make the changes in [Migrating to Claude Haiku 5.5 from Claude Haiku 3.5 and earlier Haiku models](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide#migrating-from-haiku-35). To move up to a Sonnet or Opus model instead, see [Migration guides](https://platform.claude.com/docs/en/about-claude/models/migration-guide). For how long Claude Haiku 4.5 stays available, see [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).
 
@@ -53,13 +67,14 @@ Replace the Claude Haiku 4.5 model ID with the Claude Haiku 5.5 ID for your plat
 | Platform | Claude Haiku 4.5 | Claude Haiku 5.5 |
 | ----- | ----- | ----- |
 | Claude API | `claude-haiku-4-5-20251001` or `claude-haiku-4-5` | `claude-haiku-5-5` |
-| Amazon Bedrock | `anthropic.claude-haiku-4-5` | `anthropic.claude-haiku-5-5` |
+| Amazon Bedrock (`bedrock-runtime`) | `global.anthropic.claude-haiku-4-5-20251001-v1:0` | `global.anthropic.claude-haiku-5-5` |
+| Amazon Bedrock (`bedrock-mantle`) | `anthropic.claude-haiku-4-5` | `anthropic.claude-haiku-5-5` |
 | Claude Platform on AWS | `claude-haiku-4-5` | `claude-haiku-5-5` |
 | Claude Models on Google Cloud (Anthropic managed) | `claude-haiku-4-5-20251001` | `claude-haiku-5-5` |
 | Claude Models on Google Cloud (Google managed) | `claude-haiku-4-5@20251001` | `claude-haiku-5-5` |
 | Microsoft Foundry | `claude-haiku-4-5` | `claude-haiku-5-5` |
 
-`claude-haiku-5-5` is a fixed model ID with no date suffix and no separate alias.
+`claude-haiku-5-5` is a fixed model ID with no date suffix and no separate alias. On `bedrock-runtime`, both models also take [regional prefixes](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) in place of `global.`. For the regions where each Amazon Bedrock endpoint serves Claude Haiku 5.5, see [AWS’s model card for Claude Haiku 5.5](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html).
 
 ## Recount tokens
 
@@ -159,7 +174,7 @@ For the changes that trigger the error and what to do instead, see [If your code
 
 ## Migrating to Claude Haiku 5.5 from Claude Haiku 3.5 and earlier Haiku models
 
-Claude Haiku 3.5 is retired on the Claude API, Amazon Bedrock, and Claude Models on Google Cloud (Google managed). Claude Haiku 3 is retired on the Claude API and Claude Models on Google Cloud (Google managed). See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).
+Claude Haiku 3.5 and Claude Haiku 3 are retired on the Claude API, Amazon Bedrock, and Claude Models on Google Cloud (Google managed). See [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations).
 
 From either model, first apply every preceding section, then these changes:
 

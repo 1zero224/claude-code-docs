@@ -204,7 +204,9 @@ Claude Code 在其下命名空间每个组件，因此 plugin `deploy-tools` 中
 
 ### `defaultEnabled`
 
-当用户未在 [`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins) 中设置时，plugin 一开始是否处于启用状态。默认为 `true`。启用的 plugin 所依赖的 plugin 无论如何一开始都会处于启用状态。marketplace 条目中的相同字段覆盖此字段。
+当用户未在 [`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins) 中设置时，plugin 一开始是否处于启用状态。默认为 `true`。marketplace 条目中的相同字段覆盖此字段。对于从用户的 claude.ai 账户同步的插件，请参见[控制加载哪些同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#control-which-synced-plugins-load)。
+
+当用户安装某个市场插件且该插件一开始处于启用状态时，它所依赖的市场插件也会一开始处于启用状态，即使这些插件将此字段设置为 `false`。
 
 一旦用户的 `enabledPlugins` 条目被写入，它在 plugin 更新中持续存在，因此在后续版本中更改 `defaultEnabled` 不会更改现有用户的设置。
 
@@ -333,7 +335,7 @@ Claude Code 首先加载 plugin 根目录处的 `.lsp.json`，然后按顺序加
 | `settings` | No | 由 `workspace/didChangeConfiguration` 发送的设置 |
 | `workspaceFolder` | No | 服务器的工作区文件夹路径 |
 | `startupTimeout` | No | 等待启动的毫秒数，正整数 |
-| `shutdownTimeout` | No | 等待正常关闭的毫秒数，正整数。当超时时间过去时，Claude Code 终止服务器进程。未设置时，不适用超时 |
+| `shutdownTimeout` | No | 等待正常关闭的毫秒数，正整数。当超时时间过去时，Claude Code 终止服务器进程。在 v2.1.333 或更高版本上默认为 `60000` |
 | `requestTimeout` | No | 等待服务器响应请求的毫秒数，正整数。默认为 `60000`，因此服务器始终未响应的请求会在 60 秒后失败。需要 v2.1.288 或更高版本 |
 | `restartOnCrash` | No | 服务器崩溃后是否重新启动。默认为 `true`。设置为 `false` 以使崩溃的服务器停止而不是重新启动 |
 | `maxRestarts` | No | 放弃前的重新启动尝试，零或更多 |
@@ -669,7 +671,7 @@ plugin 根目录处的 `CLAUDE.md` 不作为上下文加载，`claude plugin val
 
 条目要么充当 manifest，要么向其添加组件，要么与其冲突：
 
-* **没有 `plugin.json`**：条目是 manifest，无论 `strict` 如何。条目 `hooks` 仅以内联对象形式加载。对于文件路径或数组，`/plugin` **Errors** 选项卡显示 `not yet supported in a marketplace entry` 错误
+* **没有 `plugin.json`**：条目是 manifest，无论 `strict` 字段如何。请将条目的 `hooks` 字段写为内联对象。如果改为写入文件路径或数组，`/plugin` **Errors** 选项卡会显示诸如 `not yet supported in a marketplace entry` 之类的错误
 * **`plugin.json` 存在，`strict` 未设置或 `true`**：Claude Code 加载 manifest 并将条目的 `commands`、`agents`、`skills`、`outputStyles` 和 `themes` 附加到它。对于 `hooks`，条目对事件的匹配器替换 manifest 对该相同事件的匹配器，仅 manifest 声明的事件保留其
 * **`plugin.json` 存在，`strict: false`**：声明 `commands`、`agents`、`skills`、`hooks`、`outputStyles` 或 `themes` 的条目是冲突，plugin 加载失败，出现 `Plugin <name> has conflicting manifests`
 

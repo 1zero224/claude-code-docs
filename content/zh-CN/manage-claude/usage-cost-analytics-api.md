@@ -10,7 +10,7 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 
 如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
-用量和成本分析 API 报告您组织的历史令牌用量和成本，并按您选择的维度进行细分，例如模型、工作区、API 密钥，或每个请求背后的用户或服务账户。对于 Claude Console 组织，这些数据与 Claude Console 的[用量](https://platform.claude.com/usage)和[费用](https://platform.claude.com/cost)页面所显示的内容类似。
+用量和成本分析 API 报告您组织的历史令牌用量和成本，并按您选择的维度进行细分，例如模型、工作区、API 密钥，或每个请求背后的用户或服务账户。对于 Claude Console 组织，这些数据与 Claude Console 的[用量](https://platform.claude.com/spending/api-usage)和[费用](https://platform.claude.com/spending/cost)页面所显示的内容类似。
 
 该 API 有两个端点：
 
@@ -259,9 +259,9 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
 * **每一行都有三个部分：** `starting_at` 和 `ending_at` 给出该行涵盖的时间段，`group` 包含所有维度，`usage`（在成本端点上为 `cost`）包含指标。
 * **未分组的维度为 null：** `group` 中的维度为 `null`，除非您在 `group_by[]` 中列出它。对于没有该维度值的行，已分组的维度也为 `null`，例如代码执行用量中的 `model`。`group_by[]` 最多接受五个维度。
-* **每种组合一行：** 每一行是已分组维度的一种组合，每个有用量或成本的组合在一次查询的所有页面中恰好出现一次。如果没有 `group_by[]` 且没有 `time_bucket_width`，响应将是汇总整个范围的单行。
+* **行即组合：** 每一行是已分组维度的一种组合。如果没有 `group_by[]` 且没有 `time_bucket_width`，响应将是汇总整个范围的单行。
 * **时间桶是可选的：** 将 `time_bucket_width` 设置为 `1m`、`1h` 或 `1d`，即可按 UTC 时间桶拆分每种组合；此时每行的 `starting_at` 和 `ending_at` 即为其时间桶的边界。没有用量或成本的时间桶不会产生任何行。
-* **默认按排名排序：** 行按 `order_by` 指标在整个时间范围内排序，默认从大到小（`order=asc` 可反转顺序）。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前（`order=asc` 会将最早的放在前面），每个时间桶内数值最大的行在前。请用零填充空的时间桶。
+* **默认按排名排序：** `order_by` 指标在整个时间范围内对行进行排名，默认从大到小。`order=asc` 可反转顺序。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前。`order=asc` 会将最早的放在前面。每个时间桶内数值最大的行在前。近期的时间桶也可能因为其数据尚未到达而没有任何行（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
 * **筛选器可与分组配合使用：** 大多数可用于分组的维度都有对应的方括号表示法列表筛选器，例如 `models[]=claude-opus-5-5`。重复该参数即可传递多个值，最多 100 个。同一筛选器的多个值以 OR 组合，不同筛选器以 AND 组合。筛选器和 `group_by[]` 相互独立；您可以按任何维度进行筛选，无论是否按其分组，反之亦然。
 
 `model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容；例外是 `rbac_group_id`，当您的组织无法使用团队功能时，它会返回错误。[用量](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list) 和 [成本](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list) 的 API 参考列出了所有维度、筛选器和值。
@@ -787,7 +787,7 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
 ## 数据新鲜度
 
-每个响应都包含一个 `data_refreshed_at` 时间戳，该时间之后的用量数据缺失或不完整。当请求范围的任何部分都尚无可用数据时，`data_refreshed_at` 为 `null`，`data` 为空。数据通常在底层用量发生后 4 小时内刷新，最长可能需要 24 小时。随着延迟事件的到达和对账的运行，数值可能会被修订，直到日历月结束后约 7 天为止。例如，10 月 1 日的数值可能会变化到 11 月 7 日左右。为了在重复调用中获得稳定的结果，请将 `ending_at` 设置为不晚于您已看到的某个 `data_refreshed_at`；如需最终总计，请仅查询至少 7 天前已结束的月份。分页查询的每一页都读取相同的数据快照，因此 `data_refreshed_at` 在各页之间完全相同。
+每个响应都包含一个 `data_refreshed_at` 时间戳。该时间之后的用量数据缺失或不完整，更早的用量数据也可能如此。当请求范围的任何部分都没有可用数据时，`data_refreshed_at` 为 `null`，`data` 为空。数据通常在底层用量发生后 4 小时内刷新，最长可能需要 24 小时。数值之后可能会发生变化，并且不存在某个固定日期，使某月的数值在该日期之后成为最终值。
 
 ## 在云平台上
 
@@ -826,7 +826,7 @@ Claude Enterprise 组织无法使用 `/v1/organizations/usage_report/messages` �
 * **工作区和 API 密钥：** 用量和成本分析 API 对 `workspace_id` 和 `api_key_id` 返回 `null`（请参阅[结果的结构](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#how-results-are-shaped)），因此表中关于默认工作区的行不适用。
 * **用量总计：** `/v1/organizations/usage_report/messages` 不包含部分 Claude 产品的用量，例如 Cowork、Claude 中的文字聊天以及终端中的 Claude Code。用量和成本分析 API 会统计这些用量，因此其总计可能更高。
 
-要重现旧版每日报告，请使用相同的 `group_by[]` 请求 `time_bucket_width=1d`，使用 `limit=1000` 逐页获取，然后按 `starting_at` 对行进行分组，并用零填充缺失的日期。添加 `order_by=time&order=asc` 可按顺序获取各天数据。以下是按模型统计 1 周每日用量的旧写法：
+要重现旧版每日报告，请使用相同的 `group_by[]` 请求 `time_bucket_width=1d`，并使用 `limit=1000` 逐页获取。然后，按 `starting_at` 对行进行分组，并为缺失的日期填充零，但最近几天除外，因为其数据可能尚未到达（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。添加 `order_by=time&order=asc` 可按顺序获取各天数据。对比按模型统计 1 周每日用量的写法，迁移前：
 
 ```bash cURL
 curl --globoff "https://api.anthropic.com/v1/organizations/usage_report/messages?\

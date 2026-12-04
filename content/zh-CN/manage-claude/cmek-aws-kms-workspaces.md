@@ -10,7 +10,7 @@ description: 添加一个密钥策略条件，列出允许使用您的 AWS KMS �
 
 ## 复制工作区的分区 ID
 
-在 Claude Console 中，打开[数据保留](https://platform.claude.com/settings/privacy)页面，然后从顶部的下拉菜单中选择工作区。复制**加密密钥**下的**区间 ID**。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)端点会将其作为 `compartment_id` 返回。
+在 Claude Console 中，打开[数据保留](https://platform.claude.com/data-controls/retention)页面，然后从顶部的下拉菜单中选择工作区。复制**加密密钥**下的**区间 ID**。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)端点会将其作为 `compartment_id` 返回。
 
 Claude Enterprise 组织只有一个分区 ID。请在 [claude.ai > 组织设置 > 数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)的**加密密钥**下，从您的密钥中复制该 ID。
 

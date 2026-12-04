@@ -94,6 +94,8 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 
 三个单词的阈值计算不使用空格书写的语言中的单词。日语、中文和泰语转录计算单个单词，所以它们在点击模式和带有 `autoSubmit` 的保持模式下自动提交。
 
+在 [shell 模式](https://code.claude.com/docs/zh-CN/interactive-mode.md#shell-mode-with-prefix)下，无论是在点击模式下还是开启了 `autoSubmit` 设置时，Claude Code 都会插入听写文本并等待您按 `Enter`。需要 Claude Code v2.1.333 或更高版本。
+
 点击一次即可开始或继续录制，录制也可能无需第二次点击就停止：
 
 * **开始**：当提示词输入为空时，第一次点击会开始录制，因此您在撰写消息时仍然可以正常输入空格。要在已自行停止的录制基础上继续添加内容，请[继续录制](#resume-a-recording-that-stopped-by-itself)。
@@ -122,7 +124,7 @@ Turned on voice mode (hold). Hold space to record. Dictation language: en (/conf
 
 在没有打开任何面板、问题或权限提示时，按 `Esc` 或 `Ctrl+C` 可以取消听写，而不是完成它。Claude Code 会停止麦克风，丢弃听写文本，并将输入框恢复到录音开始前的内容。
 
-在输入框中，当已完成录音的听写文本仍在处理时，这两个键也可以取消。在处理期间编辑或提交的输入框内容会保持您留下的状态。
+在输入框中，当已完成录音的听写文本仍在处理时，这两个键也可以取消。在录音或处理期间编辑或提交的输入框内容会保持您留下的状态。
 
 这两个键在取消的按键中不执行任何其他操作：`Esc` 不会中断 Claude 的响应，`Ctrl+C` 不会清除提示或计为 [退出 Claude Code 的两次按键中的第一次](https://code.claude.com/docs/zh-CN/interactive-mode.md#general-controls)。
 

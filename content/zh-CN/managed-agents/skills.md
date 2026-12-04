@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -223,6 +223,22 @@ featureMetadata:
   puts "Created skill: #{skill.id}"
   puts "Latest version: #{skill.latest_version_id}"
   ```
+
+  ```hcl Terraform
+  # Publishes skills/pr-summary/ (SKILL.md at its root) as one skill.
+  # Paths are relative to skills/, so the skill's top-level directory
+  # is pr-summary/, matching the `name` in SKILL.md's frontmatter.
+  resource "anthropic_skill" "pr_summary" {
+    # ...
+    dynamic "file" {
+      for_each = fileset("${path.module}/skills", "pr-summary/**")
+      content {
+        path   = file.value
+        source = "${path.module}/skills/${file.value}"
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 要列出、检索、删除自定义技能以及管理其版本，请参阅[管理自定义技能](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#managing-custom-skills)。有关完整的请求和响应模式，请参阅[创建技能](https://platform.claude.com/docs/zh-CN/api/skills/create) API 参考。技能包直接上传到 Skills API，而不是通过 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 上传。
@@ -406,6 +422,27 @@ featureMetadata:
       {type: "custom", skill_id: "skill_01AbCdEfGhIjKlMnOpQrStUv", version: "latest"}
     ]
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "financial_analyst" {
+    name  = "Financial Analyst"
+    model = { id = "claude-opus-5-5" }
+    skills = [
+      {
+        anthropic = {
+          skill_id = "xlsx"
+        }
+      },
+      {
+        custom = {
+          skill_id = "skill_01AbCdEfGhIjKlMnOpQrStUv" # or anthropic_skill.pr_summary.id
+          version  = "latest"
+        }
+      },
+    ]
+    system = "You are a financial analysis agent."
+  }
   ```
 </CodeGroup>
 

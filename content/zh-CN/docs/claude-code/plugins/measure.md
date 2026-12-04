@@ -65,7 +65,7 @@ Per-component (rounded)
 
 如果你维护插件，这些更改会减少它添加到每个会话的内容。如果你只是使用它，你的选择是禁用或卸载它；请参阅[管理已安装的插件](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-installed-plugins)。
 
-always-on 数字计算每个组件的名称加上其 `description` 和 `when_to_use` frontmatter。要降低它：
+always-on 数字计算每个组件的名称加上其 `description` 和 `when_to_use` frontmatter。您可以通过以下方式降低它：
 
 * 缩短 skill 和 agent 描述。
 * 分割大型插件，以便用户只安装他们需要的组件。
@@ -137,9 +137,9 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 | 插件的 hooks 报告什么 | [`claude_code.hook_plugin_metrics`](https://code.claude.com/docs/zh-CN/monitoring-usage#hook-plugin-metrics-event)，仅为官方市场插件中的 hooks 发出 |
 | 插件在 API 支出中的成本 | [成本计数器](https://code.claude.com/docs/zh-CN/monitoring-usage.md#cost-counter)上的 `plugin.name` 和 `marketplace.name`，在活跃 skill 或 subagent 属于插件时设置 |
 
-### 后端中的编辑插件名称
+### 后端中的脱敏插件名称
 
-来自官方市场的插件将其插件名称和市场名称逐字报告到你的后端。所有其他插件的名称默认被编辑或省略，包括来自你组织自己市场的插件。插件的[信任等级](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)决定了哪个。
+来自官方市场的插件将其插件名称和市场名称逐字报告到你的后端。所有其他插件的名称默认被脱敏或省略，包括来自你组织自己市场的插件。插件的[信任等级](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)决定了哪个。
 
 要在某些事件上获取真实名称，请在导出遥测的机器上将[`OTEL_LOG_TOOL_DETAILS`](https://code.claude.com/docs/zh-CN/monitoring-usage#common-configuration-variables)环境变量设置为 `1`，例如在配置导出器的同一[托管设置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration)的 `env` 块中：
 
@@ -165,5 +165,5 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 
 * [使用 evals 测试插件](https://code.claude.com/docs/zh-CN/plugin-evals.md)：测量插件引导 Claude 的可靠性，而不仅仅是它的成本
 * [降低 always-on 数字](#lower-the-always-on-figure)：在插件中更改什么以减少其每轮成本
-* [插件安全和信任](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)：哪些遥测字段携带插件名称以及何时被编辑
+* [插件安全和信任](https://code.claude.com/docs/zh-CN/plugins/security.md#find-plugins-in-telemetry)：哪些遥测字段携带插件名称以及何时被脱敏
 * [监视使用情况](https://code.claude.com/docs/zh-CN/monitoring-usage.md)：完整的 OpenTelemetry 事件参考

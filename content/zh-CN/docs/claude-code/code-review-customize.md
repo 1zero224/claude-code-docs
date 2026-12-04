@@ -48,7 +48,7 @@ your-repo/
 
 ### 子目录 REVIEW\.md 不适用的情况
 
-对于位于以下名称的子目录中或其下方的 `REVIEW.md`，无论该子目录包含什么内容，Code Review 都不会应用。子目录名称仅在整体匹配时才算匹配，不区分大小写，且适用于任意深度，因此 `Tests` 匹配，而 `integration-tests` 不匹配：
+如果 `REVIEW.md` 位于以下列表中所列名称的子目录中或其下方，Code Review 会跳过它。每个名称在任意深度上与完整的子目录名称匹配，不区分大小写，因此 `Tests` 匹配，而 `integration-tests` 不匹配：
 
 * **测试**：`test`、`tests`、`__tests__`、`testdata`、`fixtures`、`__fixtures__`、`golden`、`corpus`、`snapshots`、`__snapshots__`
 * **示例**：`example`、`examples`、`sample`、`samples`、`demo`、`demos`
@@ -226,7 +226,7 @@ Code Review 将以下设置视为保护：
 
 #### 针对每种分支设置，审查会读取哪些内容
 
-在下表第一列中找到您仓库的情况。
+下表显示了针对每种分支保护设置，审查会读取哪个 `REVIEW.md` 副本以及哪些文件。
 
 | 分支保护 | 读取的副本 | 读取的文件 |
 | :- | :- | :- |

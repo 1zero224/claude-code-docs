@@ -26,7 +26,7 @@ description: 在您的 AWS 账户中创建 AWS KMS 密钥，并将其附加到 C
 
 * 您有一个未附加任何密钥的工作区，最好是新工作区，因为[现有数据仍由 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。示例密钥策略需要用到该工作区的分区 ID。
 
-在 Claude Console 中，打开[数据保留](https://platform.claude.com/settings/privacy)页面，然后从顶部的下拉菜单中选择工作区。复制**加密密钥**下的**区间 ID**。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)端点会将其作为 `compartment_id` 返回。
+在 Claude Console 中，打开[数据保留](https://platform.claude.com/data-controls/retention)页面，然后从顶部的下拉菜单中选择工作区。复制**加密密钥**下的**区间 ID**。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)端点会将其作为 `compartment_id` 返回。
 
 ## 在 AWS 中：创建密钥
 
@@ -185,7 +185,7 @@ arn:aws:aws-external-anthropic:<REGION>:<AWS_ACCOUNT_ID>:workspace/<WORKSPACE_ID
 
 <Steps>
   <Step title="打开加密密钥设置">
-    在 Claude Console 中，打开数据保留页面上的[加密密钥](https://platform.claude.com/settings/privacy#encryption-keys)。如果该部分不存在，请从顶部的下拉菜单中选择**组织**。
+    在 Claude Console 中，打开数据保留页面上的[加密密钥](https://platform.claude.com/data-controls/retention#encryption-keys)。如果该部分不存在，请从顶部的下拉菜单中选择**组织**。
   </Step>
 
   <Step title="添加密钥">

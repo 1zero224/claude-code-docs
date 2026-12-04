@@ -95,7 +95,7 @@ description: 在 Claude Models on Google Cloud (Anthropic managed) 上为工作�
 
 ## 1. 添加云资源
 
-要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请前往 Claude Console 中的 [数据保留](https://platform.claude.com/settings/privacy) 页面，并在页面顶部选择 **组织**。
+要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请前往 Claude Console 中的 [数据保留](https://platform.claude.com/data-controls/retention) 页面，并在页面顶部选择 **组织**。
 
 要使用您自己的密钥，请在 Google Cloud KMS 中创建一个 [customer-managed key（客户管理的密钥）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms)，然后在 **Encryption keys** 下向 Anthropic 注册该密钥。请按照 **Claude Platform** 选项卡操作，并在 **将密钥附加到工作区** 之前停止。请使用与您存储桶自身密钥不同的密钥，存储桶自身的密钥是您在创建存储桶时一并创建的。
 
@@ -119,7 +119,7 @@ Cloud Audit Logs 不会记录您在数据保留页面上所做的某些更改。
   </Step>
 
   <Step title="选择 Enterprise Frontier Safeguards">
-    前往 Claude Console 中的 [数据保留](https://platform.claude.com/settings/privacy) 页面。在页面顶部，从 **组织** 切换到您为 EFS 创建的工作区。然后，选择 **Enterprise Frontier Safeguards** 卡片。在完成其余步骤期间请停留在此页面，并在最后一步之前不要保存。
+    前往 Claude Console 中的 [数据保留](https://platform.claude.com/data-controls/retention) 页面。在页面顶部，从 **组织** 切换到您为 EFS 创建的工作区。然后，选择 **Enterprise Frontier Safeguards** 卡片。在完成其余步骤期间请停留在此页面，并在最后一步之前不要保存。
 
     如果您无法选择该卡片，请检查您的存储桶是否已通过 **Test setup**。如果已通过，请联系您的 Anthropic 客户团队。
   </Step>
@@ -138,7 +138,7 @@ Cloud Audit Logs 不会记录您在数据保留页面上所做的某些更改。
     如果 Claude Console 未显示 **Safety Case and Transcript storage**，请在保存之前联系您的 Anthropic 客户团队。如果它拒绝您的存储桶，请在连接其他存储桶之前联系他们。在您于 **Safety Case and Transcript storage** 下保存存储桶后，只要该工作区使用 EFS，您就无法清除这项设置。
 
     <Warning>
-      在发送请求之前，请确认 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 已开启，并保持其开启状态。在其关闭期间发送的请求可能不会有对话记录，即使您之后将其开启也是如此。请在另一个标签页中，于 [Compliance](https://platform.claude.com/settings/security) 页面上找到 **Compliance API** 开关。
+      在发送请求之前，请确认 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 已开启，并保持其开启状态。在其关闭期间发送的请求可能不会有对话记录，即使您之后将其开启也是如此。请在另一个标签页中，于 [Compliance](https://platform.claude.com/data-controls/compliance) 页面上找到 **Compliance API** 开关。
     </Warning>
   </Step>
 

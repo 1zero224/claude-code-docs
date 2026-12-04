@@ -352,7 +352,7 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 }
 ```
 
-借助目前处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+借助目前处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程是尽力而为且短暂存在的，因此您的应用程序仍需保留完整的对话。请按照线程会在 API 存储的最后一个响应之后 5 分钟过期来进行规划。API 会在每个线程最后一次使用后不超过 1 小时内将其删除（请参阅[线程的持续时间](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#lifetime)）。
 
 ### 消息中的 system 角色
 

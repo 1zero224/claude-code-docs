@@ -266,7 +266,7 @@ featureMetadata:
 
 要在 Claude Console 中更改这些设置：
 
-1. 前往[数据驻留](https://platform.claude.com/settings/data-residency)页面（`platform.claude.com/settings/data-residency`）。如果打开的是**数据控制**页面，请找到其中的**数据驻留**部分。
+1. 前往[数据驻留](https://platform.claude.com/data-controls/residency)页面（`platform.claude.com/data-controls/residency`）。如果打开的是**数据控制**页面，请找到其中的**数据驻留**部分。
 2. 从**数据驻留**标题旁边的下拉菜单中选择工作区。
 3. 在**推理地理位置**下，从**已允许**下拉菜单中选择允许的地理位置，并从**默认**下拉菜单中选择回退地理位置。
 4. 点击**保存**，然后点击**确认**。

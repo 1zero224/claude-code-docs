@@ -43,7 +43,8 @@ featureMetadata:
 
 * iOS 27、macOS 27、visionOS 27 或 watchOS 27（均为 beta 版）：这些操作系统版本的 Foundation Models 框架支持服务器端语言模型
 * Xcode 27（beta 版）
-* 用于开发的 Claude “API key”（API 密钥），可从 [Claude Console](https://platform.claude.com/) 获取。有关生产环境选项，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/apple-foundation-models#authentication)。
+* 用于发布：[App Attest，或在您自己的后端上运行的代理](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/apple-foundation-models#authentication)
+* 用于在不使用 App Attest 的情况下进行开发（App Attest 在模拟器中无法使用）：从 [Claude Console](https://platform.claude.com/) 获取的、[限定于单个工作区的 “Developer API key”（开发者 API 密钥）](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)
 
 ## 安装包
 
@@ -88,7 +89,7 @@ print(response.content)
 
 ## 选择模型
 
-模型标识符是 `ClaudeModel` 的值。使用编译内置的常量，或者为尚未编译内置的 ID 构造一个具有显式能力声明的值（请参阅[能力](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/apple-foundation-models#capabilities)）：
+模型标识符是 `ClaudeModel` 的值。使用编译内置的常量，或者为未编译内置的 ID 构造一个具有显式能力声明的值（请参阅[能力](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/apple-foundation-models#capabilities)）：
 
 ```swift
 ClaudeLanguageModel(name: .opus5_5, auth: auth)
@@ -98,7 +99,7 @@ ClaudeLanguageModel(name: .opus5_5, auth: auth)
 
 ### 能力
 
-每个 `ClaudeModel` 都声明了它所接受的内容：采样参数、努力级别、自适应思考、结构化输出和图像输入。该包据此决定发送哪些请求字段，因为发送模型拒绝的字段会导致硬错误。常量携带了正确的能力信息。对于未编译内置的 ID，请声明该模型接受的内容（有意不提供任何进行猜测的简写方式）：
+每个 `ClaudeModel` 都声明了它所接受的内容：采样参数、"effort levels"（努力级别）、"adaptive thinking"（自适应思考）、结构化输出和图像输入。该包据此决定发送哪些请求字段，因为发送模型拒绝的字段会导致硬错误。常量携带了正确的能力信息。对于未编译内置的 ID，请声明该模型接受的内容（有意不提供任何进行猜测的简写方式）：
 
 ```swift
 let model = ClaudeModel(
@@ -110,7 +111,7 @@ ClaudeLanguageModel(name: model, auth: auth)
 
 ### 努力级别
 
-使用 `fixedEffort:` 为每个请求固定 Claude 的[努力级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。它优先于框架的逐请求推理提示。框架的命名推理级别最高只到 high；如果要为单个请求请求更高的努力级别，请传入一个以 Claude 努力级别命名的自定义推理级别（`.custom("xhigh")` 或 `.custom("max")`），它会直接映射。未发送努力级别时，API 使用模型的默认级别，该级别因模型而异（请参阅 [Effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)）：
+使用 `fixedEffort:` 为每个请求固定 Claude 的[努力级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。它优先于框架的逐请求推理提示。框架的命名推理级别最高只到 high；如果要改为针对单个请求要求更高的努力级别，请传入一个以 Claude 努力级别命名的自定义推理级别（`.custom("xhigh")` 或 `.custom("max")`），它会直接映射。未发送努力级别时，API 使用模型的默认级别，该级别因模型而异（请参阅 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)）：
 
 ```swift
 ClaudeLanguageModel(name: .opus5_5, auth: auth, fixedEffort: .xhigh)
@@ -141,14 +142,12 @@ ClaudeLanguageModel(
 )
 ```
 
-<Note>
-  App Attest 需要物理设备。模拟器以及没有 Secure Enclave 的硬件无法执行 App Attest。在模拟器中迭代时使用 `.apiKey`，在设备上运行时使用 `.appAttest`。
-</Note>
+App Attest 需要物理设备。模拟器以及没有 Secure Enclave 的硬件无法执行 App Attest。在模拟器中迭代时使用 `.apiKey`，在设备上运行时使用 `.appAttest`。
 
 要设置 App Attest，您需要拥有 Apple Developer Team ID，并在您的 Claude Console 组织中具有管理员角色。请配置您的 Xcode 项目，并在 [Claude Console](https://platform.claude.com/) 中注册您的应用：
 
 1. 在 Xcode 中，在 **Signing & Capabilities** 下为您的应用目标添加 **App Attest** 功能。
-2. 在 Claude Console 中，前往 [App integrations](https://platform.claude.com/settings/app-integrations) 页面（`platform.claude.com/settings/app-integrations`），然后点击 **Create app integration**。
+2. 在 Claude Console 中，前往 [App integrations](https://platform.claude.com/keys/app-integrations) 页面（`platform.claude.com/keys/app-integrations`），然后点击 **Create app integration**。
 3. 输入名称。从**工作区**下拉菜单中，选择要为该应用的用量计费的工作区。每个应用集成都属于一个工作区，之后无法更改。
 4. 输入您的 Apple Developer Team ID 以及一个或多个 bundle ID（最多 32 个），然后点击 **Create app integration**。
 5. 从该集成的**概览**选项卡中复制客户端 ID（`clid_...`）。
@@ -160,7 +159,7 @@ ClaudeLanguageModel(
 
 要停止已遭入侵或已停用的应用，请撤销其集成。撤销是永久性的，并且涵盖该集成中的每个 bundle ID。撤销会撤销该集成未过期的令牌，并且设备将无法再请求新令牌。
 
-1. 在 Claude Console 中，前往 [App integrations](https://platform.claude.com/settings/app-integrations) 页面（`platform.claude.com/settings/app-integrations`）。
+1. 在 Claude Console 中，前往 [App integrations](https://platform.claude.com/keys/app-integrations) 页面（`platform.claude.com/keys/app-integrations`）。
 2. 找到该集成。该列表涵盖您组织中的每个工作区，**工作区**列显示每个集成所属的工作区。要将列表范围缩小到某一个工作区，请在**工作区**筛选器中选择该工作区。
 3. 在该集成所在行的末尾，打开**更多操作**菜单（三个点）并选择**撤销**，然后确认。
 
@@ -174,23 +173,23 @@ ClaudeLanguageModel(
 ClaudeLanguageModel(
   name: .sonnet5,
   auth: .proxied(headers: ["X-App-Token": "..."]),
-  baseURL: URL(string: "https://api.yourapp.com/claude")!
+  baseURL: URL(string: "https://api.example.com/claude")!
 )
 ```
 
-您的代理接收标准的 [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 请求，以 `Authorization: Bearer <key>` 的形式附加您的 API 密钥，然后将其转发到 `https://api.anthropic.com`。
+您的代理接收标准的 [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 请求，并以 `Authorization: Bearer <credential>` 的形式附加 “Workload Identity Federation”（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)）访问令牌或开发者 API 密钥。然后将请求转发到 `https://api.anthropic.com`。
 
-### API 密钥（开发环境）
+### 开发者 API 密钥（开发环境）
 
-开发期间直接传递 API 密钥：
+<Warning>
+  任何人都可以从已发布的应用中提取该密钥，并发起计入您账户的请求。`.apiKey` 仅用于开发，发布前请切换到 App Attest 或代理。
+</Warning>
+
+传递[限定于单个工作区的开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)：
 
 ```swift
 ClaudeLanguageModel(name: .sonnet5, auth: .apiKey("YOUR_API_KEY"))
 ```
-
-<Warning>
-  打包到应用中的密钥可以从发布的二进制文件中提取出来，任何提取到它的人都可以发起计入您账户的请求。`.apiKey` 仅用于开发，发布前请切换到 App Attest 或代理。
-</Warning>
 
 ## 流式传输
 
@@ -224,7 +223,7 @@ print(response.content.destination)
 
 ### 客户端工具
 
-框架的 `tools:` 数组无需更改即可使用。让您的类型遵循 `Tool`，将它们传给 `LanguageModelSession`，当 Claude 调用它们时，框架会在设备上运行它们。请参阅 [Claude 的工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
+框架的 `tools:` 数组无需更改即可使用。让您的类型遵循 `Tool`，将它们传给 `LanguageModelSession`，当 Claude 调用它们时，框架会在设备上运行它们。请参阅[使用 Claude 进行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
 
 ```swift
 let session = LanguageModelSession(model: model, tools: [FindRestaurantsTool()])
@@ -257,16 +256,16 @@ let model = ClaudeLanguageModel(
 
 ## 错误处理
 
-该包会在适用的情况下将 Claude API 错误映射到 Apple 的 `LanguageModelError` 枚举值：上下文窗口溢出表现为 `.contextSizeExceeded`，HTTP 429 表现为 `.rateLimited`，超过配置超时时间的请求表现为 `.timeout`。没有框架对应项的提供者错误表现为 `ClaudeError`。通过模式匹配来驱动产品流程：
+该包会在适用的情况下将 Claude API 错误映射到 Apple 的 `LanguageModelError` 枚举值："context window"（上下文窗口）溢出表现为 `.contextSizeExceeded`，HTTP 429 表现为 `.rateLimited`，超过配置超时时间的请求表现为 `.timeout`。没有框架对应项的提供者错误表现为 `ClaudeError`。通过模式匹配来驱动产品流程：
 
 ```swift
 do {
   let response = try await session.respond(to: prompt)
   print(response.content)
 } catch ClaudeError.missingCredential {
-  // 提示输入 API 密钥。
+  // 提示输入开发者 API 密钥。
 } catch let error as LanguageModelError {
-  // 框架类错误（速率限制、护栏、上下文窗口溢出、解码）。
+  // 以框架错误类型表示的错误（速率限制、护栏、上下文窗口溢出、解码）。
 } catch {
   // 传输错误。
 }

@@ -310,7 +310,7 @@ Claude Code 提供两种沙箱模式。在这两种模式下，沙箱都会强�
 }
 ```
 
-如果您将相同的配置放在 `~/.claude/settings.json` 中，`.` 将解析为 `~/.claude`，项目文件将仍被 `denyRead` 规则阻止。
+如果您将此配置放在 `~/.claude/settings.json` 中，`.` 条目将解析为 `~/.claude`，而不是项目根目录。
 
 要拒绝沙箱命令对主目录和挂载卷的读取访问，同时保持工作目录可读，请设置 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories)，而不是编写路径规则。
 
@@ -368,7 +368,7 @@ Claude Code 会将您的条目与每次 Bash 和 Monitor 调用进行比对。�
 }
 ```
 
-沙箱有两个相互独立的层：[文件系统隔离](#filesystem-isolation)控制沙箱命令可以读写哪些路径，[网络隔离](#network-isolation)控制它们可以访问哪些域名。关闭文件系统层后，沙箱命令将获得对主机文件系统不受限制的读写访问权限，而其网络出站流量仍限于您允许的域名。当您使用沙箱的目的是控制命令连接到哪里，而不是控制它们写入什么时，请关闭该层。
+沙箱有两个相互独立的层：[文件系统隔离](#filesystem-isolation)控制沙箱命令可以读写哪些路径，[网络隔离](#network-isolation)控制它们可以访问哪些域名。关闭文件系统层后，沙箱命令将获得对主机文件系统不受限制的读写访问权限。
 
 `sandbox.filesystem.disabled` 默认为 `false`。
 
@@ -694,7 +694,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 | `Edit` 允许规则 | 授予对特定路径的写入访问权限，与 `sandbox.filesystem.allowWrite` 的方式相同 |
 | `Read` 和 `Edit` 拒绝规则 | 阻止访问特定文件或目录 |
 | `WebFetch(domain:...)` 允许和拒绝规则 | 控制域访问 |
-| 沙箱 `allowedDomains` | 控制 Bash 命令可以访问哪些域 |
+| 沙箱 `allowedDomains` | 为沙箱中运行的命令预先允许域 |
 | 沙箱 `deniedDomains` | 阻止特定域，即使更广泛的 `allowedDomains` 通配符本来会允许它们 |
 
 来自沙箱设置和权限规则的路径和域被合并到最终的沙箱配置中。
@@ -763,7 +763,7 @@ Claude Code 在您的计算机上、沙箱之外运行沙箱代理，并通过 `
 * [`allowAppleEvents`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allowappleevents)，仓库无法启用此项
 * [`allowNestedUserNamespaces`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allownestedusernamespaces)，仓库无法启用此项
 
-在托管设置中将 `allowManagedReadPathsOnly` 设置为 `true`，以便仅采用来自托管设置的 `allowRead` 条目。这可以防止开发者将读取访问权限扩大到组织批准的路径之外。要以相同的方式将网络域锁定为托管值，请设置 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly)。启用 `allowManagedDomainsOnly` 后，只有托管设置可以设置[代理端口](#custom-proxy-configuration)。
+在托管设置中将 `allowManagedReadPathsOnly` 设置为 `true`，以便仅采用来自托管设置的 `allowRead` 条目。要以相同的方式将网络域锁定为托管值，请设置 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly)。启用 `allowManagedDomainsOnly` 后，只有托管设置可以设置[代理端口](#custom-proxy-configuration)。
 
 当托管设置配置了 `sandbox.filesystem` 或列出任何带有 `"mode": "deny"` 的 `sandbox.credentials.files` 条目时，仅托管设置可以设置 [`filesystem.disabled`](#disable-filesystem-isolation)，因此开发者无法使用该设置项关闭文件系统隔离。[有效的](https://code.claude.com/docs/zh-CN/settings-reference.md#invalid-credential-entries-in-managed-settings) `mask` 条目不会锁定该设置项。请参阅[哪些设置可以禁用它](#which-settings-can-disable-it)。
 
@@ -954,18 +954,18 @@ Claude Code 会忽略在其他任何位置设置的端口。在 v2.1.285 之前�
 
 在 v2.1.310 之前，Claude Code 不会在启动时检查此限制，因此 `/sandbox` 不会报告它。
 
-### 0 字节只读文件出现在 `.claude` 设置路径中，且"是的，不要再问"无法保存
+### 0 字节只读文件出现在您的项目中
 
 在 Linux 和 WSL2 上，沙箱化命令运行期间，沙箱通过在尚不存在的文件位置创建 0 字节只读占位符来保持对该文件的写入拒绝。沙箱随后会移除占位符。
 
 在以下情况下，占位符可能会残留下来：
 
 * 会话在清理运行之前被终止，例如通过 SIGKILL
-* 会话在沙箱化命令仍在运行时退出
+* 您在沙箱化后台命令仍在运行时[将会话移至后台](https://code.claude.com/docs/zh-CN/agent-view.md#send-the-session-to-the-background)
 
-后续会话每次启动时都会再次将这些占位符以只读方式绑定，因此在占位符所在的位置，设置写入（如保存权限选择）会失败。
+在您删除残留的占位符之前，创建同名的文件或文件夹可能会失败，即使在之后的会话中也是如此。
 
-在终端中运行 `claude doctor` 以列出残留的占位符文件。[`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/zh-CN/errors#stale-sandbox-mask-files-left-by-a-killed-session) 警告会列出其中部分文件的名称，并统计其余文件的数量。在该项目中没有其他 Claude Code 会话运行时，使用 `rm` 删除每个文件。在 v2.1.257 之前，会话被终止时 Claude Code 会留下相同的占位符，而不对其进行标记。
+要检查是否有残留的占位符文件，请在您启动会话的文件夹中，在终端中运行 `claude doctor`。要删除它们，请按照 [`Sandbox mask files left behind at write-deny paths`](https://code.claude.com/docs/zh-CN/errors#stale-sandbox-mask-files-left-by-a-killed-session) 警告的步骤操作。在 v2.1.257 之前，会话被终止时 Claude Code 会留下相同的占位符，而不对其进行标记。
 
 ### 启用沙箱时通过 SSH 使用 `git` 失败
 

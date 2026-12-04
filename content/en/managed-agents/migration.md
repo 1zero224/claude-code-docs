@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -1365,6 +1365,17 @@ When a new Claude model is released, migrating a Claude Managed Agents integrati
     version: agent.version,
     model: "claude-opus-5-5"
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "task_runner" {
+    name  = "Task Runner"
+    model = { id = "claude-opus-5-5" } # change this, then terraform apply
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    system = "You are a task automation agent. Complete the task you are given end to end."
+  }
   ```
 </CodeGroup>
 

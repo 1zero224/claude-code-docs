@@ -618,7 +618,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 声明依赖项的插件在无法满足依赖项时可能无法安装或安装并保持禁用。大多数消息会在安装时或加载时出现：
 
 * **在安装期间**：拒绝作为安装的错误消息返回
-* **当插件加载时**：`/plugin` **Errors** 选项卡会显示问题，Claude Code 保持受影响的插件禁用，直到您解决它
+* **当插件加载时**：`/plugin` **Errors** 选项卡会显示问题
 
 表格列出了常见消息及其修复。表中引用的加载时消息采用 `claude plugin list` 打印的形式。要作为作者声明依赖项，请参阅 [插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)。
 
@@ -852,7 +852,7 @@ claude plugin update formatter@my-marketplace --scope project
 
 ### `Couldn't load hooks from <path>` 和不触发的 hook
 
-插件的 hooks 不运行，或一个阻止了一个操作。要么 **Errors** 选项卡显示它们的加载失败，hooks 加载且您在成绩单中看到 `<Event> hook error` 通知或阻止错误，要么 hook 加载无错误且永远不触发。
+插件的 hook 不运行，或其中一个阻止了某个操作。要么 **Errors** 选项卡显示它们的加载失败，要么 hook 已加载，而您在会话记录中看到 `<hook name> hook failed` 通知或阻止错误。hook 也可能加载无错误但不触发。
 
 #### Hooks 无法加载
 
@@ -862,14 +862,17 @@ claude plugin update formatter@my-marketplace --scope project
 * **`hooks path not found: <path>`** 或 **`Path not found: <path> (hooks)`**：`<path>` 处不存在文件。修复路径或添加文件
 * **`hooks path escapes plugin directory: <path>`**：请参阅 [Path escapes plugin directory](https://code.claude.com/docs/zh-CN/errors.md#path-escapes-plugin-directory)
 
-#### 成绩单中的 `hook error` 通知
+#### 会话记录中的 `hook failed` 通知
 
-形式为 `... hook error: Failed with non-blocking status code: <stderr>` 的通知意味着 hook 的命令失败。例如，`Stop hook error: Failed with non-blocking status code: /bin/sh: node: command not found` 意味着 Claude Code 生成的 shell 找不到 `node`。安装它，或确保它位于您启动 `claude` 的终端的 `PATH` 上。
+要查看出了什么问题，请阅读 `<hook name> hook failed` 通知下方或 `hook error: Failed with non-blocking status code:` 之后的 stderr。
 
-如果 stderr 显示插件的路径在空格处被截断，hook 的 shell 形式命令在引号外使用 `${CLAUDE_PLUGIN_ROOT}`，安装路径包含空格。将变量用双引号包装或使用 [exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)。要找到未引用的变量，请在插件的目录上运行 `claude plugin validate` 并查找其 [引用警告](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#quoting-and-path-separators)。
+以下错误各有其修复方法：
 
-* 如果通知内容为 `Failed to run: Plugin directory does not exist: <path>`，请参阅 [`Plugin directory does not exist`](#plugin-directory-does-not-exist)。
-* 对于任何其他错误，请使用 [调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks) 捕获完整 stderr。
+* **`/bin/sh: node: command not found`**：安装 Node.js，或将其添加到您启动 `claude` 的终端的 `PATH` 中
+* **插件的路径在空格处被截断**：在 hook 的 shell 形式命令中用双引号包裹 `${CLAUDE_PLUGIN_ROOT}` 变量，或使用 [exec 形式](https://code.claude.com/docs/zh-CN/hooks.md#exec-form-and-shell-form)。要找到未加引号的变量，请在插件的目录上运行 `claude plugin validate` 并查找其 [引号警告](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#quoting-and-path-separators)
+* **`Failed to run: Plugin directory does not exist: <path>`**：请参阅 [`Plugin directory does not exist`](#plugin-directory-does-not-exist)
+
+对于任何其他错误，请使用 [调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks) 捕获完整的 stderr。
 
 #### 插件 hook 阻止工具调用或提示
 
@@ -913,7 +916,7 @@ claude plugin update formatter@my-marketplace --scope project
 
 #### `Invalid MCP server config for "<server>": <error>`
 
-服务器的配置通过架构检查，但 Claude Code 无法为此会话解决它。冒号后的文本命名原因并决定修复：
+需要修复的内容取决于服务器名称后面的错误，例如：
 
 * **`Missing environment variables: <names>`**：在启动 Claude Code 的 shell 中设置这些变量，然后启动新会话
 * **`URL is unset or invalid`**：URL 使用的 `${user_config.*}` 选项未设置。运行 `/plugin configure <plugin>` 设置它
@@ -935,7 +938,7 @@ claude plugin update formatter@my-marketplace --scope project
 >
 > 当与 [插件的 stdio 服务器](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers) 的连接在您运行 `claude --debug` 之前不到 15 分钟内失败时，Claude Code [不会启动该服务器](https://code.claude.com/docs/zh-CN/errors.md#skipping-connection-recent-failure-cached)。在新会话中，从 `/mcp` 中该服务器的菜单选择 **Reconnect** 以启动它，然后打开日志。
 
-`.mcp.json` 中失败架构的服务器条目不出现在 **Errors** 选项卡中。Claude Code 删除该服务器并仅在该调试日志中记录 `Invalid MCP server config for <server> in <path>`。要在不加载插件的情况下找到条目，请在插件目录上在您的 shell 中运行 `claude plugin validate`，它将其报告为错误。
+如果插件 `.mcp.json` 中的某个服务器条目未通过 schema 检查，Claude Code 会删除该服务器，并在调试日志中记录 `Invalid MCP server config for <server> in <path>`。要在不加载插件的情况下找到该条目，请在您的 shell 中对插件目录运行 `claude plugin validate`，它会将其报告为错误。
 
 在 v2.1.281 之前，`claude plugin validate` 没有检查 `.mcp.json`。
 

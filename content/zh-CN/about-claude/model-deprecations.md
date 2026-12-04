@@ -39,7 +39,7 @@ Anthropic 使用以下术语来描述模型生命周期：
 
 为了帮助识别已弃用模型的使用情况，您可以访问 API 使用情况的审计。请按照以下步骤操作：
 
-1. 前往 Claude Console 中的[用量](https://platform.claude.com/usage)页面。
+1. 前往 Claude Console 中的[用量](https://platform.claude.com/spending/api-usage)页面。
 2. 点击**导出**。
 3. 查看下载的 CSV 文件，了解按 API 密钥和模型细分的使用情况。
 

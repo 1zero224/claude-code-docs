@@ -14,7 +14,7 @@ Claude Platform on AWS 为您提供完整的 Anthropic 平台体验，包括 Mes
 
 Claude 模型运行在 Anthropic 管理的基础设施上。这是一项用于通过 AWS 进行计费和访问的商业集成。Anthropic 是推理输入和输出的数据处理方。AWS 根据 marketplace 模式处理计费和身份元数据。通过 Claude Platform on AWS 使用 Claude 的客户须遵守 Anthropic 的[数据使用条款](https://www.anthropic.com/legal)。
 
-Anthropic 使用 AWS 基础设施来处理您的 API 请求、运行模型推理，并存储您的工作区内容（例如提示、输出、文件、Skills 和批处理）。对于在 2026 年 9 月 18 日 00:00 UTC 之前创建的工作区，Anthropic 可能会在 AWS 之外处理请求、存储数据和运行推理。无论哪种情况，子服务都可能在不另行通知的情况下发生变化。为每个请求设置 [`inference_geo`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#data-residency) 参数，可将推理固定在特定地理区域。
+Anthropic 使用 AWS 基础设施来处理您的 API 请求、运行模型推理，并存储您的工作区内容（例如提示、输出、文件、Skills 和批处理）。对于在 2026 年 9 月 18 日 00:00 UTC 之前创建的工作区，Anthropic 可能会在 AWS 之外处理请求、存储数据和运行推理。无论哪种情况，子服务都可能在不另行通知的情况下发生变化。为每个请求设置 [`inference_geo`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#data-residency) 参数，可将推理固定在特定地理位置。
 
 Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。"Zero Data Retention"（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表，为您的组织启用该功能。
 
@@ -40,7 +40,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
 
 支持使用 [AWS PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html) 将您的 VPC 连接到 Claude Platform on AWS 端点（请参阅[通过 AWS PrivateLink 连接](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#connect-through-aws-privatelink)）。
 
-**何时选择 Bedrock：** 处于受监管行业、需要 FedRAMP High，或需要 AWS 作为唯一数据处理方的组织，应使用 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)。Bedrock 完全运行在 AWS 控制的基础设施上，由 AWS 作为运营方。
+**何时选择 Bedrock：** 某些处于受监管行业的组织需要 FedRAMP High，或需要 AWS 作为唯一数据处理方。这些组织应使用 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)。Bedrock 完全运行在 AWS 控制的基础设施上，由 AWS 作为运营方。
 
 **您使用的是哪种产品？** Claude 通过几种不同的产品提供：
 
@@ -86,7 +86,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
   </Step>
 
   <Step title="创建您的工作区并记下其 ID">
-    完成设置后，AWS Console 会提示您创建工作区。有关区域绑定和 IAM 资源范围的详细信息，请参阅[工作区范围](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#workspace-scoping)；有关创建其他工作区，请参阅[管理工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#managing-workspaces)。
+    完成设置后，AWS Console 会提示您创建工作区。有关区域绑定和 IAM 资源作用范围的详细信息，请参阅[工作区作用范围](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#workspace-scoping)；有关创建其他工作区，请参阅[管理工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#managing-workspaces)。
 
     您可以在 AWS Console **Claude Platform on AWS** 服务页面的 **Workspaces** 下，或在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中找到工作区 ID。工作区 ID 的格式为 `wrkspc_` 后跟字母数字标识符。
   </Step>
@@ -116,7 +116,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
 
 * **计费**转移到 AWS Marketplace：用量以 Claude Consumption Units 计费，而非预付额度（请参阅[账单](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#billing)）。您在 Claude Console 中设置支出限额（请参阅[支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)）。在过渡期间，计费保持独立：现有组织将保留其当前的计费方式。
 * **身份验证和访问**转移到 AWS：请求使用 AWS 凭证或在 AWS Console（而非 Claude Console）中生成的 API 密钥进行身份验证（请参阅[身份验证](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#authentication)）。您在 AWS IAM 中管理组织成员资格，而不是在 Claude Console 中管理（请参阅[可用页面](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#available-pages)）。Anthropic SDK 为 Claude Platform on AWS 提供了单独的客户端类（请参阅[安装 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#install-an-sdk)）。
-* **日常 API 使用**的方式与第一方 Claude API 相同，[功能限制](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#features-not-supported)中注明的情况除外。在迁移生产流量之前，请检查您的速率限制。新组织被置于 Start 层级，您可以在 Claude Console 中申请更高的限额（请参阅[速率限制和配额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#rate-limits-and-quotas)）。
+* **日常 API 使用**的方式与第一方 Claude API 相同，[功能限制](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#features-not-supported)中注明的情况除外。在迁移生产流量之前，请检查您的 “rate limit”（速率限制）。新组织被置于 Start 层级，您可以在 Claude Console 中申请更高的限额（请参阅[速率限制和配额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#rate-limits-and-quotas)）。
 
 对于行为有所不同的 Claude Enterprise（claude.ai）组织，请参阅[产品对比](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#claude-platform-on-aws-vs-amazon-bedrock)。
 
@@ -161,7 +161,7 @@ aws iam get-outbound-web-identity-federation-info
 
 ### 获取您的工作区 ID
 
-完成账户设置后，您可以在 AWS Console 中创建工作区（请参阅[设置您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#set-up-your-account)）。工作区绑定到单个 AWS 区域。您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 的**工作区**下或 AWS Console 服务页面的**Workspaces**部分找到工作区 ID。
+完成账户设置后，您可以在 AWS Console 中创建工作区（请参阅[设置您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#set-up-your-account)）。工作区绑定到单个 AWS 区域。您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 的**工作区**下或 AWS Console 服务页面的 **Workspaces** 部分找到工作区 ID。
 
 设置 `ANTHROPIC_AWS_WORKSPACE_ID` 和 `AWS_REGION` 环境变量，以便 SDK 客户端自动读取它们：
 
@@ -312,8 +312,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
-        implementation("com.anthropic:anthropic-java-aws:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
+        implementation("com.anthropic:anthropic-java-aws:3.17.0")
         ```
       </Tab>
 
@@ -322,12 +322,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -376,6 +376,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
 
 新模型通常与第一方 Claude API 同日在 Claude Platform on AWS 上推出。
 
+Claude Platform on AWS 遵循第一方 Claude API 的生命周期计划。有关弃用和退役日期，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
+
 让 Claude Code 将您的代码迁移到更新的模型
 
 ```text
@@ -410,7 +412,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
   ```bash CLI
   # 将 us-west-2 替换为您的 AWS 区域
-  # ant 会读取 ANTHROPIC_API_KEY。请在 AWS 控制台中生成密钥
+  # ant 会读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
   # （请参阅 API 密钥身份验证）。
   export ANTHROPIC_API_KEY="YOUR_AWS_API_KEY"
 
@@ -568,7 +570,7 @@ com.amazonaws.{region}.aws-external-anthropic
 com.amazonaws.us-east-2.aws-external-anthropic
 ```
 
-端点服务名称与 base URL 中的主机名 `aws-external-anthropic.{region}.api.aws` 是不同的字符串。该主机名是服务的私有 DNS 名称。在接口端点上启用私有 DNS 后，它会在您的 VPC 内解析到该端点。SDK 客户端和 cURL 请求保持使用相同的 base URL。
+端点服务名称与基础 URL 中的主机名 `aws-external-anthropic.{region}.api.aws` 是不同的字符串。该主机名是服务的私有 DNS 名称。在接口端点上启用私有 DNS 后，它会在您的 VPC 内解析到该端点。SDK 客户端和 cURL 请求保持使用相同的基础 URL。
 
 ## 功能支持
 
@@ -599,6 +601,29 @@ Claude Platform on AWS 上的会话和自托管 worker 与第一方 Claude Manag
 * **[自托管沙箱中的记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)：** 在自托管环境上运行的会话无法附加记忆存储；包含记忆存储的会话会在创建时被拒绝。云环境上的会话可照常附加记忆存储。在第一方 Claude Managed Agents 上，云环境和自托管环境上的会话都可以附加记忆存储。
 * **[自托管环境上的 worker 身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#prerequisites)：** worker 使用 AWS IAM（SigV4）或[在 AWS Console 中生成的 API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)进行身份验证，而不是使用环境密钥。在 Claude Console 中生成的环境密钥不适用于 Claude Platform on AWS 端点。
 
+### HIPAA 就绪
+
+Claude Platform on AWS 提供 HIPAA 就绪。要在 Claude Console 中启用它，您需要满足以下条件：
+
+* **私有报价：** 您的组织需要拥有针对 Claude Platform on AWS 的有效[私有报价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#private-offers)。接受报价后，Claude Console 中的 **HIPAA 合规**卡片可能需要一天或更长时间才会显示。
+* **没有 ZDR 的组织：** 如果您的组织拥有零数据保留（ZDR）安排，请在另一个 AWS 账户中设置一个单独的组织。该单独的组织也需要有效的私有报价。
+* **Admin 角色：** 使用此角色[登录 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)。
+
+如果您的组织不满足这些要求，或者 **HIPAA 合规**卡片仍未显示，请联系您的 Anthropic 客户代表或 [Anthropic 销售团队](https://claude.com/contact-sales)。
+
+HIPAA 就绪适用于您的整个组织，为其他 Anthropic 组织启用的 HIPAA 就绪不会沿用到此组织。在启用之前，请查看[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)和 [HIPAA 就绪不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-hipaa-readiness-does-not-cover)。有关要求、涵盖的功能以及需要与您的 Anthropic 客户代表确认的事项，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
+
+<Warning>
+  为您的组织启用 HIPAA 就绪后，该配置将是永久性的。管理员无法将其禁用。
+</Warning>
+
+要接受 Anthropic 的 “Business Associate Agreement”（业务伙伴协议），即 BAA，请按照[在 Console 中启用（标准 BAA）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-in-the-console-standard-baa)中的步骤操作。
+
+当您接受后，Anthropic 会将您的接受记录通过电子邮件发送到[账户设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#set-up-your-account)期间输入的电子邮件地址。请注意以下事项：
+
+* **发送副本至第二个地址：**&#x5728;接受之前，您可以再输入一个与账户设置地址属于同一域名的地址。如果账户设置地址使用的是公共电子邮件提供商，则无法添加第二个地址。
+* **客户管理的加密密钥：**&#x5982;果有任何工作区使用了[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，Anthropic 可能不会通过电子邮件发送该记录。在这种情况下，请在接受后从该卡片下载 BAA。
+
 ### 不支持的功能
 
 以下功能目前在 Claude Platform on AWS 上不可用：
@@ -614,16 +639,16 @@ Claude Platform on AWS 上的会话和自托管 worker 与第一方 Claude Manag
 
 ## 数据驻留
 
-Claude Platform on AWS 支持以下推理地理区域：
+Claude Platform on AWS 支持以下推理地理位置：
 
 * **US：** 推理保留在美国数据中心内。适用 1.1 倍的定价乘数。
 * **全局：** 推理可以路由到 Anthropic 在全球运营的任何数据中心。适用标准定价。
 
 <Note>
-  您的工作区所绑定的 AWS 区域决定了您调用哪个网关端点，以及 AWS 端资源（IAM、CloudTrail、账单）的作用范围。它并不固定模型推理的运行位置。要将推理固定到特定地理区域，请在每个请求上设置 `inference_geo`，或配置工作区默认值。
+  您的工作区所绑定的 AWS 区域决定了您调用哪个网关端点，以及 AWS 端资源（IAM、CloudTrail、账单）的作用范围。它并不固定模型推理的运行位置。要将推理固定到特定地理位置，请在每个请求上设置 `inference_geo`，或配置工作区默认值。
 </Note>
 
-使用 `inference_geo` 参数为每个请求设置推理地理区域：
+使用 `inference_geo` 参数为每个请求设置推理地理位置：
 
 <CodeGroup>
   ```bash cURL
@@ -787,7 +812,7 @@ Claude Platform on AWS 支持以下推理地理区域：
 
 `inference_geo` 参数在 Claude 4.6 及更高版本的模型上受支持。在更早的模型上使用 `inference_geo` 的请求会返回 400 错误。有关模型可用性的详细信息，请参阅[数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#model-availability)。
 
-工作区级别的推理地理区域控制（`allowed_inference_geos` 和 `default_inference_geo`）在 Claude Platform on AWS 上同样可用。请参阅[工作区级别限制](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。
+工作区级别的推理地理位置控制（`allowed_inference_geos` 和 `default_inference_geo`）在 Claude Platform on AWS 上同样可用。请参阅[工作区级别限制](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。
 
 ## 工作区
 
@@ -823,7 +848,7 @@ Claude Platform on AWS 使用位于 [platform.claude.com](https://platform.claud
 
 对 Claude Console 的访问通过 AWS IAM 进行联合。有关完整的首次登录流程，请参阅[设置您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#set-up-your-account)。简而言之：
 
-1. 承担具有 `aws-external-anthropic:AssumeConsole` 权限的 IAM 角色。请参阅 [Console 访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)。
+1. 代入具有 `aws-external-anthropic:AssumeConsole` 权限的 IAM 角色。请参阅[控制台访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)。
 2. 在 [AWS Console](https://console.aws.amazon.com/) 中导航到 Claude Platform on AWS 页面。
 3. 选择 **Admin** 或 **Developer**，然后点击 **Sign in**。AWS Console 会签发 JWT 并将您重定向到 `platform.claude.com`。首次登录时，平台会即时为您预配 Claude Console 用户。
 
@@ -840,7 +865,8 @@ Claude Console 提供两种角色：**管理员**和**开发者**。Admin 角色
 | **速率限制** | 是 | 否（**申请更高限额**按钮除外） | 查看速率限制。拥有 Admin 角色时，您还可以申请更高的限额；请参阅[速率限制和配额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#rate-limits-and-quotas)。 |
 | **日志** | 是（Admin 角色） | 否 | 查看每个请求的元数据，例如时间、模型、工作区、令牌计数和状态。日志条目不包含提示或响应。 |
 | **工作区** | 是 | 是（支出限额除外） | 查看按区域划分的工作区。拥有 Admin 角色时，您还可以创建、重命名和归档工作区。 |
-| **加密密钥** | 是 | 是 | 这是 Claude Console 中[数据保留](https://platform.claude.com/settings/privacy#encryption-keys)页面（`platform.claude.com/settings/privacy`）的一个部分，在页面顶部的下拉菜单中选择**组织**时显示。按照[在 Claude Platform on AWS 上设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws) 中的说明在此处注册 AWS KMS 密钥（Admin 角色）。要将已注册的密钥附加到工作区，请从该下拉菜单中选择工作区，然后在**加密密钥**下选择密钥。 |
+| **加密密钥** | 是 | 是 | 这是 Claude Console 中[数据保留](https://platform.claude.com/data-controls/retention#encryption-keys)页面（`platform.claude.com/data-controls/retention`）的一个部分，在页面顶部的下拉菜单中选择**组织**时显示。按照[在 Claude Platform on AWS 上设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws) 中的说明在此处注册 AWS KMS 密钥（Admin 角色）。要将已注册的密钥附加到工作区，请从该下拉菜单中选择工作区，然后在**加密密钥**下选择密钥。 |
+| **HIPAA 合规** | 是（Admin 角色） | 否 | [Claude Console 中的数据保留](https://platform.claude.com/data-controls/retention)（`platform.claude.com/data-controls/retention`）中的一张卡片，适用于拥有有效私有报价的组织。请参阅[如何启用 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#hipaa-readiness)。 |
 | **文件** | 是 | 是 | 查看和管理已上传的文件。 |
 | **Skills** | 是 | 是 | 查看和管理 Agent Skills。 |
 | **批处理** | 是 | 是 | 查看和管理批处理作业。 |
@@ -867,13 +893,15 @@ Claude Platform on AWS 上的新组织被置于 Start 层级。Anthropic 直接�
 
 用量层级是固定的档位：每个层级都将速率限制与[每月支出上限](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)配对，升级到更高层级会同时提高两者。有关层级详情和每个模型的限额，请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
 
+Claude Platform on AWS 还受 “ramp limit”（[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)）的约束，该限制会限定您的组织在某个模型上的令牌用量增长速度。
+
 随着 Claude Platform on AWS 上的组织积累已支付的 AWS Marketplace 发票记录，它们可以自动升级到更高的用量层级。对于 Claude Platform on AWS 上的每个组织，无论其用量层级如何，**速率限制**页面上的标识都显示**自定义层级**。
 
 要申请更高的限额或更高的层级，请使用 Claude Console 中的表单：
 
 1. 使用 Admin 角色[登录 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)。
 
-2. 前往 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)（`platform.claude.com/usage/limits`）并点击**申请更高限额**。
+2. 前往 [Claude Console 中的速率限制](https://platform.claude.com/spending/rate-limits)（`platform.claude.com/spending/rate-limits`）并点击**申请更高限额**。
 
    <Frame caption="该按钮位于 Rate limits（速率限制）页面的右上角。">
      ![Claude Console 中速率限制页面的页眉，带有 Custom tier 标识和 Request higher limits 按钮。](https://platform.claude.com/docs/images/rate-limits/request-higher-limits-button.png)
@@ -897,12 +925,12 @@ Anthropic 支持团队会审核您的请求并回复到该联系电子邮件地�
 
 **申请更高限额**会经过 [AWS 网关](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#available-pages)，因此您登录时使用的 IAM 主体还需要以下 IAM 操作。这两个操作都是账户范围的，因此请使用 `"Resource": "*"` 授予它们（请参阅 [IAM 策略](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)）：
 
-* **查看按钮：** `aws-external-anthropic:ListAccountRateLimitIncreaseRequests`。如果没有此操作，页面会改为显示**联系销售**，且不显示任何错误消息。
+* **查看按钮：** `aws-external-anthropic:ListAccountRateLimitIncreaseRequests`。如果没有此操作，页面会改为显示**联系销售团队**，且不显示任何错误消息。
 * **发送请求：** `aws-external-anthropic:CreateAccountRateLimitIncreaseRequest`。如果没有此操作，您发送请求时表单会显示错误。
 
 `AnthropicFullAccess` 托管策略授予这两个操作。对于其他策略（包括其他 AWS 托管策略），请阅读策略文档：每个操作都需要一条带有 `"Resource": "*"` 的语句来允许它。针对工作区 ARN 的语句不会授予它们，即使使用 `List*` 或 `Create*` 通配符也是如此。
 
-如果您的组织有零数据保留（ZDR）安排，或已[启用客户管理的加密密钥（CMEK）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)，则无法使用该表单。即使拥有这两个 IAM 操作，页面也会显示**联系销售**，或者在您发送请求时表单会显示错误。请改为携带相同的详细信息联系您的 Anthropic 客户代表或 [Anthropic 支持](https://support.claude.com)。
+如果您的组织已启用 HIPAA 就绪、有零数据保留（ZDR）安排，或已[启用客户管理的加密密钥（CMEK）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)，则无法使用该表单。即使拥有这两个 IAM 操作，页面也会显示**联系销售团队**，或者在您发送请求时表单会显示错误。请改为联系您的 Anthropic 客户代表或 [Anthropic 支持](https://support.claude.com)，并提供相同的详细信息。
 
 其他任何组织也都可以联系其客户代表或 Anthropic 支持。
 
@@ -916,7 +944,7 @@ Claude Platform on AWS 通过 [AWS Marketplace](https://aws.amazon.com/marketpla
 
 Start、Build 和 Scale 用量层级各自带有每月支出上限；有关当前数值，请参阅[各层级支出上限](https://platform.claude.com/docs/zh-CN/api/rate-limits#spend-limits)。当您的组织在当前日历月的用量达到其层级的上限时，API 请求将失败并返回 HTTP 429（请参阅[支出上限错误](https://platform.claude.com/docs/zh-CN/api/rate-limits#reaching-your-spend-cap)）。在下个月第一天的 00:00 UTC 之前，或在您的组织升级到更高层级之前，重试不会成功。要提高上限，或更早恢复访问，请申请更高的层级（请参阅[速率限制和配额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#rate-limits-and-quotas)）。
 
-拥有 Admin 角色时，您还可以设置低于上限的自定义每月支出限额，以美元按目录价格计算。首先，[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 并前往 [Claude Console 中的支出限额](https://platform.claude.com/settings/spend-limits)（`platform.claude.com/settings/spend-limits`）。限额需要至少一个邮件收件人。请在**组织限额**下向**邮件收件人**中添加一个收件人，这适用于两种限额。对于工作区限额，在**工作区限额**下添加一个收件人即可。然后设置限额：
+拥有 Admin 角色时，您还可以设置低于上限的自定义每月支出限额，以美元按目录价格计算。首先，[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 并前往 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）。限额需要至少一个邮件收件人。请在**组织限额**下向**邮件收件人**中添加一个收件人，这适用于两种限额。对于工作区限额，在**工作区限额**下添加一个收件人即可。然后设置限额：
 
 * **组织支出限额：** 在**组织限额**下，点击**每月支出限额**旁边的**设置限额**或**调整限额**。
 * **工作区支出限额：** 在**工作区限额**下，从下拉菜单中选择一个工作区。然后点击**每月支出限额**旁边的**设置限额**或**调整限额**。
@@ -1261,10 +1289,10 @@ SigV4 服务名称和 IAM 操作命名空间为 `aws-external-anthropic`。操�
 }
 ```
 
-`GetBatchInference` 操作同时授权批处理元数据路由和批处理结果路由。拒绝该操作会阻止这两种读取。有关适用于 ZDR 敏感工作负载的仅 Deny 策略，请参阅[对 ZDR 敏感工作区进行功能锁定](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#feature-lockdown-for-a-zdr-sensitive-workspace)。
+`GetBatchInference` 操作同时授权批处理元数据路由和批处理结果路由。拒绝该操作会阻止这两种读取。有关适用于 ZDR 敏感工作负载的仅 Deny 策略，请参阅[针对 ZDR 敏感工作区的功能锁定](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#feature-lockdown-for-a-zdr-sensitive-workspace)。
 
 <Note>
-  `ListWorkspaces` 是账户范围的操作，因此它出现在一个单独的 Allow 语句中，并带有 `"Resource": "*"`。在账户范围的操作上指定工作区 ARN 不会生效（请参阅[预配自动化](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#provisioning-automation)）。
+  `ListWorkspaces` 是账户范围的操作，因此它出现在一个单独的 Allow 语句中，并带有 `"Resource": "*"`。在账户范围的操作上指定工作区 ARN 不会生效（请参阅[配置自动化](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#provisioning-automation)）。
 
   此策略假定使用 AWS SigV4 身份验证。如果主体使用 API 密钥进行身份验证，还需将 `aws-external-anthropic:CallWithBearerToken` 添加到包含 `ListWorkspaces` 的 `"Resource": "*"` Allow 语句中。`CallWithBearerToken` 是一个无路由的身份验证层操作，不绑定到工作区 ARN。有关授予该操作的策略，请参阅[按客户隔离工作区](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#per-customer-workspace-isolation)。
 </Note>

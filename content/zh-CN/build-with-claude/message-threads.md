@@ -46,9 +46,21 @@ featureMetadata:
 
 * **创建。** 像现在一样发送您的第一个请求，包含完整对话、`system` 和 `tools`。在请求中添加 `"thread": {"type": "create"}`。API 会将对话（包括 Claude 的回复）存储在响应 `id` 下。
 * **继续。** 仅发送自上一个响应以来的消息，并添加 `"thread": {"type": "continue", "previous_message_id": "<previous id>"}`。请求中不要包含 `system` 和 `tools`。线程会保留创建请求中的值。每个新响应的 `id` 用于下一轮。
-* **重放。** 线程是尽力而为的。线程会在其最后一次请求后 5 分钟过期，API 会在其最后一次使用后不超过 1 小时内将其删除。API 存储的每个响应都会重新开始这 5 分钟的计时。如果 API 无法再继续该线程，继续请求会返回 404 错误。请在新的创建请求中再次发送完整对话，并从新响应的 `id` 继续。SDK 线程辅助工具会为您执行此重放（请参阅[SDK 辅助工具的工作方式](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#sdk-helper-handles)）。在收到来自回退模型的响应后，请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
+* **重放。** 如果 API 无法再继续该线程，继续请求会返回代码为 `thread_not_found` 的 404 错误。请在新的创建请求中发送完整对话（包括您的新消息），并附带 `system` 和 `tools`。然后，从新响应的 `id` 继续。有关原因和完整步骤，请参阅[线程无法继续时的恢复](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#recover)。SDK 线程辅助工具会为您执行此重放（请参阅[SDK 辅助工具的工作方式](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#sdk-helper-handles)）。
 
 您的应用程序始终是对话的事实来源。请保留每条消息的副本，并从一开始就构建[重放路径](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#recover)。无论是对创建请求还是继续请求的响应，都不会说明 API 是否存储了该轮次。您会在下一次继续请求时才得知。SDK 线程辅助工具在辅助对象存在期间将此副本保存在内存中，不会保存到其他任何地方。如果对话需要在您的进程结束后继续存在，请保留您自己的副本。
+
+### 线程的持续时间
+
+线程是尽力而为且短暂存在的。API 每次存储响应时，都会设置线程的保留时长。您无法自行设置该时长。
+
+* **按 5 分钟规划。** 请预计线程会在 API 存储的最后一个响应之后 5 分钟过期。
+* **不要依赖更长的时间。** API 可能会设置更长的时间。该时间最多为 1 小时，并且可能因响应而异。
+* **做好时间更短的准备。** 线程可能会在 5 分钟内结束。
+
+您不需要计时器。直接发送继续请求即可。如果它返回 `thread_not_found`，请重放对话（请参阅[线程无法继续时的恢复](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#recover)）。
+
+无论 API 设置的时间是多少，它都会在每个线程最后一次使用后不超过 1 小时内将其删除。请参阅[数据保留](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#data-retention)。
 
 ## 通过 SDK 使用线程
 

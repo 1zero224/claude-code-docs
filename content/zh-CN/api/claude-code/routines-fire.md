@@ -12,7 +12,7 @@ description: 通过发送经过身份验证的 POST 请求，按需启动 Claude
 
 此端点是 HTTP 入口点。向其发送 POST 请求会启动现有例程的一次新运行，并返回生成的会话 ID 和 URL。典型的调用方包括告警系统、CI 流水线以及需要以编程方式启动 Claude Code 会话的内部工具。
 
-调用此端点需要一个订阅 Pro、Max、Ultra、Team 或 Enterprise 计划并已启用[网页版 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web) 的 claude.ai 账户。请使用在 Claude Code 网页界面中创建的每例程专属 bearer 令牌进行身份验证，而不是使用 Claude API 密钥。
+调用此端点需要一个订阅 Pro、Max、Ultra、Team 或 Enterprise 计划并已启用[网页版 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web) 的 claude.ai 账户。请使用在 Claude Code 网页界面中创建的每例程专属 bearer 令牌进行身份验证，而不是使用 Claude Platform 凭据。
 
 ## 与 Claude Platform 的区别
 
@@ -20,8 +20,8 @@ description: 通过发送经过身份验证的 POST 请求，按需启动 Claude
 
 | 方面 | 此端点 | Claude Platform API |
 | ----- | ----- | ----- |
-| 身份验证 | `Authorization: Bearer`，使用在 [claude.ai/code/routines](https://claude.ai/code/routines) 创建的每例程专属令牌（`sk-ant-oat01-...`） | 来自 Claude Console 的 Claude API 密钥，作为 `Authorization: Bearer` 发送 |
-| 令牌作用域 | 仅限一个例程；无读取权限 | 工作区级别 |
+| 身份验证 | `Authorization: Bearer`，使用在 [claude.ai/code/routines](https://claude.ai/code/routines) 创建的每例程专属令牌（`sk-ant-oat01-...`） | [访问令牌或开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)，作为 `Authorization: Bearer` 发送 |
+| 令牌作用域 | 仅限一个例程；无读取权限 | 工作区或组织 |
 | SDK 支持 | 无 | 所有[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 均支持 |
 | 计费 | claude.ai 上的 Claude Code 订阅用量 | Claude Platform 用量 |
 | 路径命名空间 | `/v1/claude_code/...` | `/v1/...` |
@@ -42,7 +42,7 @@ description: 通过发送经过身份验证的 POST 请求，按需启动 Claude
 POST https://api.anthropic.com/v1/claude_code/routines/{routine_id}/fire
 ```
 
-当您添加 API 触发器时，Claude Code 网页界面会在提供令牌的同时提供完整的 URL，因此大多数集成会将两者都存储为密钥并直接调用该端点。以下示例展示了一个 shell 调用，以及一个在 CI 失败时触发例程的 GitHub Actions 步骤。
+当您添加 API 触发器时，Claude Code 网页界面会在提供令牌的同时提供完整的 URL，因此大多数集成会将两者都存储为机密（secret）并直接调用该端点。以下示例展示了一个 shell 调用，以及一个在 CI 失败时触发例程的 GitHub Actions 步骤。
 
 ```bash cURL
 curl -X POST https://api.anthropic.com/v1/claude_code/routines/$ROUTINE_ID/fire \
@@ -151,7 +151,7 @@ API 触发按小时限制：每个例程每小时最多接受 30 次触发（API
 
 ## SDK 支持
 
-此端点未包含在 Anthropic SDK 中。其令牌模型与 API 密钥身份验证不同，并且 CI 作业和告警 webhook 等典型调用方会直接发送请求。
+此端点未包含在 SDK 中。其令牌模型与 Claude Platform 身份验证不同，并且 CI 作业和告警 webhook 等典型调用方会直接发送请求。
 
 ## 另请参阅
 

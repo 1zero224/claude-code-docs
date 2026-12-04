@@ -6,7 +6,7 @@
 
 > 让 Claude Approvals 规则依据 Code Review 的回答或您定义的问题来决定。添加分类器、读取其回答，并限制一次运行的费用。
 
-在 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 中，[策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md)中的规则决定谁必须批准 Pull Request。分类器让规则可以依据对变更的判断来决定，例如 Code Review 是否通过，或变更的风险有多高。例如，一条规则可以要求两个人批准，而当分类器将变更评为低风险时只需一人。
+在 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 中，您通过在[策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md)中编写规则来决定谁必须审批 Pull Request。分类器会回答关于变更的某个问题，例如 Code Review 是否通过，或变更的风险有多高，您可以让规则依据其回答来决定。例如，您可以要求两个人审批，或者当分类器将变更评为低风险时只需一人。
 
 规则可以依据路径、事实和分类器来决定：
 
@@ -62,7 +62,7 @@ outputs:
 
 分类器以其文件夹命名。示例保存在 `.claude/classifiers/change_risk/def.yml`，因此您在策略文件的规则中写 `repo/change_risk`。
 
-要使用该评级，请在规则的条件中将其与某个值进行比较。例如，当模型回答 `low` 时，`if: "repo/change_risk = low"` 为真。关于在该条件下要求更少人员的规则，请参阅[从规则读取分类器的回答](#read-a-classifier’s-answer-from-a-rule)。
+要使用该评级，请在规则的条件中将其与某个值进行比较。例如，当模型回答 `low` 时，`if: "repo/change_risk = low"` 为真。要在该条件下要求更少的人员，请参阅[从规则读取分类器的回答](#read-a-classifier’s-answer-from-a-rule)。
 
 ## Anthropic 提供的分类器
 
@@ -102,7 +102,7 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 
 ### 分类器的回答何时出现
 
-在合并分类器的定义以及命名它的规则之后，请等待五分钟。然后打开一个非草稿、且更改了该规则 `paths` 所匹配文件的 Pull Request。在以下位置之一查找分类器对应的行：
+在合并分类器的定义以及命名它的规则之后，请等待五分钟。然后打开一个非草稿、且更改了与该规则 `paths` 模式匹配的文件的 Pull Request。在以下位置之一查找分类器对应的行：
 
 * **Claude 的评论**：在 **Classifier results** 下
 * **Claude Approvals 检查的摘要**：在 **Advisory classifiers (not counted toward this verdict)** 下
@@ -120,7 +120,7 @@ Claude Approvals 附带预构建的分类器 `claude/code_review` 和 `claude/di
 
 将严格的 verdict 保留在规则本身上，因为[当运行未给出回答时](#what-a-rule-sees-when-a-classifier-run-gives-no-answer)，适用的是规则的 verdict。
 
-此规则要求两个人，而当 `repo/change_risk` 回答 `low` 时只需一人：
+若要要求两个人，或在 `repo/change_risk` 分类器回答 `low` 时只需一人，请编写类似以下的规则：
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -227,7 +227,7 @@ rules:
 
 ## 分类器运行的行为
 
-规则的结果可能取决于其分类器何时运行、运行能读取什么，以及运行未给出回答时会发生什么。
+规则的结果可能取决于其分类器何时运行、运行能读取什么，以及运行是否给出回答。
 
 ### 分类器何时运行
 
@@ -257,8 +257,8 @@ rules:
 
 | 条件读取为 | 何时 |
 | :- | :- |
-| `incomplete` | 运行已开始，但在没有回答的情况下结束 |
-| `error` | 运行无法启动、被中断，或超过了检查的等待时间 |
+| `incomplete` | 运行自行结束，但未给出可用的回答，例如达到其[时间或成本限制](#budget)时 |
+| `error` | 运行未能启动、被中断，或运行时间超过了检查的等待时长 |
 
 在这两种情况下，需要该回答的覆盖会保留规则自身的 `verdict`。需要该回答的规则自身 `if` 会使 **Claude Approvals** 检查失败，标题为 **A classifier had no result**。
 

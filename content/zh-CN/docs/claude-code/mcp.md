@@ -116,8 +116,6 @@ Stdio 服务器作为本地进程在您的计算机上运行。它们非常适�
 
 Claude Code 会在所启动服务器的环境中将 `CLAUDE_PROJECT_DIR` 设置为项目根目录，因此您的服务器可以解析相对于项目的路径，而无需依赖工作目录。这与 hook 在其 `CLAUDE_PROJECT_DIR` 变量中收到的目录相同。请在服务器进程内部读取它，例如在 Node 中使用 `process.env.CLAUDE_PROJECT_DIR`，在 Python 中使用 `os.environ["CLAUDE_PROJECT_DIR"]`。
 
-`CLAUDE_PROJECT_DIR` 是稳定的项目根目录，在会话中途添加或移除工作目录时不会改变。如果服务器将自身的文件系统访问限制在一组允许的目录中，则应改为实现 MCP `roots/list` 请求。Claude Code 在响应 `roots/list` 时会返回会话的启动目录，以及您通过 `--add-dir`、`/add-dir` 或 `additionalDirectories` 设置授予的每个[附加工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)。当该集合发生变化时，Claude Code 会发送 `notifications/roots/list_changed`。
-
 此变量设置在服务器的环境中，而不是 Claude Code 自身的环境中，因此在项目作用域的 `.mcp.json` 条目，或 `~/.claude.json` 中本地或用户作用域服务器条目的 `command` 或 `args` 中通过 `${VAR}` 展开引用它时，需要提供默认值，例如 `${CLAUDE_PROJECT_DIR:-.}`。插件提供的 MCP 配置会直接替换 `${CLAUDE_PROJECT_DIR}`，不需要默认值。
 
 ```bash theme={null}
@@ -410,7 +408,7 @@ Claude Code 首先会以指数退避方式尝试重新连接断开的远程服�
 
 #### 退出或启动失败的 stdio 服务器
 
-要再次启动 stdio 服务器，请阅读与其所发生情况相符的列。根据您运行 Claude Code 的方式找到对应的行：交互式会话、`claude -p` 运行或 Agent SDK 会话。
+下表显示了在交互式会话、`claude -p` 运行或 Agent SDK 会话中，stdio 服务器退出或启动失败时会发生什么。
 
 | 您运行 Claude Code 的方式 | 服务器进程在会话中途退出 | 服务器首次连接失败 |
 | - | - | - |
@@ -483,7 +481,7 @@ Claude Code 默认会向 stdio 服务器请求该修订版。要让 stdio 频道
 
 调用在后台运行时，按调用的限制仍然适用：由按服务器 `timeout` 或 [`MCP_TOOL_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 设置的实际时间限制，以及由 [`CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 设置的空闲超时。
 
-要更改或关闭自动后台化：
+您可以使用以下环境变量更改或关闭自动后台化：
 
 * 以毫秒为单位设置 [`CLAUDE_CODE_MCP_AUTO_BACKGROUND_MS`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量可更改阈值，将其设置为 `0` 可关闭自动后台化。设置为 `0` 时，Claude 还会在交互式终端会话中[等待 MCP 任务](#make-claude-wait-for-the-result-of-an-mcp-task)
 * 将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1` 可关闭自动后台化和[后台命令](https://code.claude.com/docs/zh-CN/tools-reference.md#background-commands)
@@ -572,7 +570,9 @@ MCP 任务可以在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.
 
 * **桌面应用中的 claude.ai 连接器**：它在本地会话中无法获得任务
 * **来自 `claude_desktop_config.json` 的服务器**：它同样无法获得任务，因此请先[将其添加到 CLI](#installing-mcp-servers)
-* **会提出问题的任务**：两个应用都不会显示任务的问题，并且除非 [`Elicitation` hook](https://code.claude.com/docs/zh-CN/hooks#elicitation) 接受了该请求，否则 Claude Code 会请求服务器取消该任务
+* **会提出问题的任务**：除非您设置了接受该请求的 [`Elicitation` hook](https://code.claude.com/docs/zh-CN/hooks#elicitation)，否则任务在提问时可能会结束：
+  * **VS Code**：您无法回答，因此 Claude Code 会请求服务器取消该任务
+  * **桌面应用**：如果任务在 Claude 仍在回复您的消息时提问，可能会打开一个请求您回答的提示。如果没有打开提示或您拒绝回答，Claude Code 会请求服务器取消该任务。
 
 一旦服务器接受了作业，您就可以在 VS Code 的 [`/tasks`](https://code.claude.com/docs/zh-CN/vs-code#monitor-background-processes) 或桌面应用的 [**Background tasks** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#watch-background-tasks)中查看或停止该任务。如果 Claude 等待该调用时没有出现任何行，或者工具失败，请检查以下原因：
 
@@ -607,7 +607,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 * 无痕聊天
 * Claude Code 的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)
 
-在支持任务的云端会话和聊天中，[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的调用也可以成为任务。这需要一个由主对话启动且不是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)的子代理。如果任务在两分钟内结束，子代理会获得结果。对于更长的任务，预计 Claude 会在主对话中获取结果。
+在支持任务的云端会话和聊天中，[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的调用也可以成为任务。这需要一个由主对话启动且不是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)的子代理。如果任务在两分钟内结束，子代理会获得结果。对于更长的任务，[结果](#mcp-task-results-in-the-cloud)会发送到主对话。
 
 #### 在云端回答 MCP 任务的问题
 
@@ -625,7 +625,7 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 如果任务的结果尚未到达云端会话或聊天，请发送一条消息，让 Claude Code 再次检查该任务。任务运行时您可以离开。当任务完成或失败时，Claude 通常会主动获取结果，即使在因不活动而停止的会话中也是如此。
 
-如果 Claude 报告任务存在以下问题之一，请采取与其报告相符的步骤：
+当 Claude 报告任务出现问题时，以下是后续步骤：
 
 * **任务因向您提问而被取消**：您在该会话或聊天中[无法回答](#mcp-task-questions-in-the-cloud)，因此请从交互式终端会话重新启动该任务
 * **状态检查失败后跟踪已停止**：作业可能仍在运行，因此请让 Claude 再次检查。如果之后没有结果，请让 Claude 使用服务器的其他工具查明结果
@@ -676,6 +676,8 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 
 如果您构建 MCP 服务器，可以用任务来回应长时间运行的 `tools/call`。[MCP 任务扩展](https://modelcontextprotocol.io/extensions/tasks/overview)定义了您需要发送的消息。在[协议修订版 2026-07-28](#mcp-client-runtimes) 的连接上，每个请求都会在 `params._meta["io.modelcontextprotocol/clientCapabilities"]` 中携带 Claude Code 的客户端能力，其中 `extensions` 下包含 `"io.modelcontextprotocol/tasks": {}`。[无法成为任务](#requirements-for-mcp-tasks)的 `tools/call` 请求会省略该扩展。
 
+对于 `tools/list` 条目向所有客户端指定了 [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started) 视图的工具，来自 claude.ai 聊天主对话的调用也会省略该扩展。要应答这些调用，请完成工作并在 `tools/call` 响应中返回工具的输出。
+
 #### 用任务回应调用
 
 仅当请求携带该扩展时才用任务进行回应，否则调用会失败并返回工具错误 `Unsupported result type 'task' for tools/call`。如果您的回应没有 `taskId` 或没有有效的 `status`，调用也会以同样的方式失败。任务对象是您的 `tools/call` 响应的 JSON-RPC `result`，不需要 `content` 数组，此处还包含可选的 `statusMessage` 和 `pollIntervalMs`：
@@ -696,13 +698,15 @@ MCP 任务可以在云端与在[协议修订版 2026-07-28](#mcp-client-runtimes
 | 字段 | Claude Code 的处理方式 |
 | - | - |
 | `resultType` | 将其设置为 `"task"` 以将回应标记为任务。如果没有它，Claude Code 会将回应视为普通结果 |
-| `taskId` | 必需。最多 128 个可打印 ASCII 字符且不含空格，否则 Claude 会收到以 `MCP server "<name>" returned a malformed task handle for tool "<tool>"` 开头的工具错误。请确保该 ID 在不同连接之间都能得到应答，因为恢复后 Claude Code 会在新连接上查询它 |
+| `taskId` | 必需。最多 1,024 个不含空格的可打印 ASCII 字符，否则调用会失败，并返回以 `MCP server "<name>" returned a malformed task handle for tool "<tool>"` 开头的工具错误。请确保该 ID 在不同连接之间都能被应答，因为恢复后 Claude Code 会在新连接上查询它 |
 | `status` | 必需。取值为 `working`、`input_required`、`completed`、`failed` 或 `cancelled` 之一。其他值会导致 `Unsupported result type` 错误 |
 | `createdAt`、`lastUpdatedAt`、`ttlMs` | 任务扩展要求提供，`ttlMs` 可以为 `null`。Claude Code 不会因为任务的 `ttlMs` 已过而丢弃该任务 |
 | `pollIntervalMs` | 可选。两次 `tasks/get` 请求之间的毫秒数，每次 `tasks/get` 响应都会重新读取。在云端之外，Claude Code 会将该值限制在 250 到 30000 之间，当该字段缺失或为 `null` 时使用 2000。关于云端，请参阅[选择存活时间和轮询间隔](#choose-a-time-to-live-and-a-poll-interval) |
 | `statusMessage` | 可选。`/tasks` 显示的是您最近一次 `tasks/get` 响应中的值，而不是这第一次的值，省略该字段的响应会将其清除。[来自 Claude Code 的状态消息](#status-messages-on-an-mcp-task)可能会取代它 |
 
 Claude Code 接受省略 `createdAt`、`lastUpdatedAt` 或 `ttlMs`，或将 `pollIntervalMs` 设置为 `null` 的任务回应。在 v2.1.317 之前，这样的调用会失败并返回 `Unsupported result type` 错误。若要同时兼容这些版本，请发送任务扩展要求的三个字段，并将 `pollIntervalMs` 作为数字发送或完全不发送。
+
+在 v2.1.332 之前，`taskId` 的长度限制为 128 个字符。若要同时兼容这些版本，请将 ID 保持在 128 个字符以内。
 
 在 HTTP 或 claude.ai 连接器服务器上，任务回应必须在[单次请求计时器](#time-limits-on-mcp-tool-calls)时限内开始，因此请先接受作业并回应，然后再执行工作。
 
@@ -1066,9 +1070,9 @@ claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
 * **您存储的登录信息包含刷新令牌**：它会刷新令牌、重新连接并重试请求一次。只有在该重试也失败时，服务器才会在 `/mcp` 中被标记。
 * **您存储的登录信息不包含刷新令牌**：它会在不带令牌的情况下连接一次。如果服务器作出响应，其工具在您未登录的状态下也能正常工作，并且被拒绝的令牌会被删除。如果服务器也拒绝了该连接，`/mcp` 会显示该服务器需要身份验证。
 
-在 macOS 上的 `claude -p` 或 Agent SDK 运行中，Claude Code 在无法读取您存储的令牌时发送的请求会以 [存储凭据错误](https://code.claude.com/docs/zh-CN/errors.md#couldnt-read-the-stored-credentials-for-mcp-server) 失败。
+要再次登录，请运行 `/mcp`，选择该服务器，然后从其菜单中登录。
 
-当服务器拒绝存储的刷新令牌时，Claude Code 会立即显示一条指向 `/mcp` 的通知。打开 `/mcp` 并在服务器上选择 **Re-authenticate** 以在下一个工具调用失败之前再次登录。
+在 macOS 上的 `claude -p` 或 Agent SDK 运行中，Claude Code 在无法读取您存储的令牌时发送的请求会以 [存储凭据错误](https://code.claude.com/docs/zh-CN/errors.md#couldnt-read-the-stored-credentials-for-mcp-server) 失败。
 
 返回指向其授权服务器的 `WWW-Authenticate` 标头的自定义服务器会获得与任何其他远程服务器相同的自动发现。
 
@@ -1150,6 +1154,8 @@ claude mcp add --transport http \
 在 v2.1.229 中，Claude Code 改为发送 `http://127.0.0.1:PORT/callback`，而精确匹配注册重定向 URI 的服务器会以重定向 URI 不匹配拒绝登录。Claude Code v2.1.231 恢复了 `localhost` 形式。要在 v2.1.229 上恢复，请升级 Claude Code，或临时将 `http://127.0.0.1:PORT/callback` 形式添加到服务器的注册重定向 URI。
 
 **2. 使用您的凭据添加服务器**
+
+如果您已经添加了该服务器，请先运行 `claude mcp remove <name>`。
 
 这些选项卡涵盖两个命令：`claude mcp add` 将您的客户端 ID 和回调端口作为标志，`claude mcp add-json` 在 `oauth` 对象中获取它们。如果您注册了重定向 URI，请将回调端口设置为该 URI 中的端口。
 
@@ -1489,13 +1495,13 @@ Connectors 来自 claude.ai 仅在您的活跃 [身份验证方法](https://code
 
 ### 从终端添加连接器
 
-要将远程 MCP 服务器作为连接器添加到您的 claude.ai 账户，请运行 `claude mcp add --web`，并提供您选择的名称和服务器的 `https://` 地址。这需要 Claude Code v2.1.330 或更高版本，以及 Pro、Max 或 Ultra 套餐的 claude.ai 登录。
+要将远程 MCP 服务器作为连接器添加到您的 claude.ai 账户，请运行 `claude mcp add --web`，并提供您选择的名称和服务器的 `https://` 地址。这需要 claude.ai 登录，以及 Pro、Max 或 Ultra 套餐上的 Claude Code v2.1.330 或更高版本。在 Team 或 Enterprise 套餐中，需要 v2.1.332 或更高版本。
 
 该连接器存在于您的 claude.ai 账户上，因此您的 Claude Code 配置不会改变。若要改为将服务器添加到 Claude Code 配置中，或要设置作用域、标头或 OAuth 选项，请使用 [`claude mcp add --transport http`](#option-1-add-a-remote-http-server)。
 
 > [!NOTE]
 >
-> 在 Team 或 Enterprise 套餐中，`claude mcp add --web` 会以 `--web isn't available yet` 停止。请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 查找具有该服务器名称或地址的连接器。如果存在，请点击 **Connect** 并转到第 4 步。如果不存在，请让 Owner 在 claude.ai 的 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中添加它，然后点击 **Connect** 并转到第 4 步。
+> 在 Team 或 Enterprise 套餐中，请运行第 1 步中的命令，然后按照[在 Team 或 Enterprise 套餐中添加连接器](#add-a-connector-on-a-team-or-enterprise-plan)操作，以代替第 2 步。
 
 **1. 运行命令**
 
@@ -1534,6 +1540,14 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 
 要在 Claude Code 中停止使用某个连接器，请参阅[禁用 claude.ai connectors](#disable-claude-ai-connectors)。要将其从您的账户中删除，请前往 [claude.ai/customize/connectors](https://claude.ai/customize/connectors)。您无法使用 `claude mcp remove` 删除连接器。
 
+#### 在 Team 或 Enterprise 套餐中添加连接器
+
+在 Team 或 Enterprise 套餐中，Owner 可以为组织添加连接器，成员则负责连接它们。当您运行 `claude mcp add --web` 时，Claude Code 会将该地址与您组织的连接器以及连接器目录进行比对。请按照匹配的情况操作，以代替[第 2 步](#add-a-connector-from-your-terminal)：
+
+* **您的组织在该地址添加的连接器**：在打开的页面上登录，或在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 连接它。然后从[第 3 步](#add-a-connector-from-your-terminal)继续。
+* **您的组织尚未添加的已验证条目**：claude.ai 会显示 **Request** 按钮，或显示关于谁可以添加它的说明。如果您可以添加连接器，请从该条目添加并连接它，然后从[第 3 步](#add-a-connector-from-your-terminal)继续。否则，请点击 **Request** 或询问 Owner。如果命令仍在等待，请按 Enter，命令会以 `claude.ai doesn't list` 结束。在您的组织添加它之后，再次运行该命令。
+* **任何其他地址，或出现消息 `Claude Code couldn't check this address`**：命令会停止。请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 查找该连接器。如果存在，请连接它，然后在已打开的会话中运行 `/reload-plugins`，或启动一个新会话。如果不存在，请让 Owner 在 claude.ai 的 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中添加它，或者如果您有权限，自行在那里添加。然后再次运行该命令。
+
 #### 来自 `claude mcp add --web` 的消息
 
 每一行引用消息的一部分。
@@ -1543,20 +1557,23 @@ Claude Code 通常会在您的浏览器中打开 claude.ai。如果没有打开�
 | 消息 | 操作 |
 | :- | :- |
 | `--web isn't available with` 或 `--web is off here` | `--web` 需要[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您关闭了获取，请重新打开它。否则（例如在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上），请使用 `--transport http` 将服务器添加到您的 Claude Code 配置中。 |
-| `--web isn't available yet` | 在 Team 或 Enterprise 套餐中，请按照[从终端添加连接器](#add-a-connector-from-your-terminal)下的说明操作。在 Pro、Max 或 Ultra 套餐中，请重试：对您套餐的检查可能尚未完成。如果该消息持续出现，请在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加连接器，或使用 `--transport http` 将服务器添加到您的 Claude Code 配置中。 |
+| `--web isn't available yet` | 检查您的版本和套餐是否[支持该命令](#add-a-connector-from-your-terminal)，然后重试：对您套餐的检查可能尚未完成。如果该消息持续出现，请使用 `--transport http` 将服务器添加到您的 Claude Code 配置中。在 Team 或 Enterprise 套餐中，您也可以改为按照[在 Team 或 Enterprise 套餐中添加连接器](#add-a-connector-on-a-team-or-enterprise-plan)下的 **任何其他地址** 情况操作。 |
 | `--web takes only a name and an https address` | 删除消息中列出的选项，或去掉 `--web` 并使用 `--transport http` |
 | `The name must be 1 to 128 characters` | 修改名称以满足消息中列出的限制 |
 | `--web needs a name, then an https:// address` | 先提供名称，然后提供带 `https://` 的完整地址：`claude mcp add --web <name> <url>` |
 | `--web needs an https:// address` | 修改地址。对于 `http://` 服务器，请使用 `--transport http`。 |
 | `--web needs the host name in ASCII` | 将地址修改为使用消息中显示的主机名 |
 | `claude.ai connectors connect from Anthropic's servers` | 使用 `--transport http` 将服务器添加到您的 Claude Code 配置中 |
-| `That address looks like it has a secret` | 删除机密后重试，或自行在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 添加连接器 |
+| `That address looks like it has a secret` | 删除机密后重试，或按照消息所述使用 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) |
+| `Claude Code didn't find that address` 或 `Claude Code couldn't check this address` | 按照[在 Team 或 Enterprise 套餐中添加连接器](#add-a-connector-on-a-team-or-enterprise-plan)下的 **任何其他地址** 情况操作 |
 | `Claude Code couldn't reach claude.ai` | 重试。如果持续失败，请检查您的网络连接。 |
 | `Claude Code couldn't read your claude.ai connectors` | 检查 [claude.ai 登录处于活跃状态](#use-mcp-servers-from-claude-ai)、[连接器未被关闭](#disable-claude-ai-connectors)、[`CLAUDE_CODE_SAFE_MODE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 未设置，以及您的网络允许访问 claude.ai |
 | `Your organization manages this computer's MCP servers` | 请管理员将该服务器添加到[托管配置](https://code.claude.com/docs/zh-CN/managed-mcp.md)中 |
 | `Your MCP settings or your organization's policy don't allow` | 检查 [`deniedMcpServers` 和 `allowedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#policy-based-control-with-allowlists-and-denylists)，或咨询您的管理员 |
 | `A connector at that address is on your claude.ai account, but Claude Code can't use it` | 在您运行该命令的项目中运行 `/mcp` 并打开该连接器。如果您的 MCP 设置或组织的策略阻止了它，请检查 `deniedMcpServers` 和 `allowedMcpServers`，或咨询您的管理员。 |
+| `turned off by your organization's connector settings` | 请 Owner 为您提供该连接器的访问权限 |
 | `Stopped waiting after 10 minutes` | 按照消息其余部分的说明操作 |
+| `claude.ai doesn't list` | 在您的组织添加该连接器之后，再次运行该命令 |
 | `works without a sign-in, but claude.ai hasn't marked it as connected` | Claude Code 不会加载该连接器的工具。使用 `--transport http` 将服务器添加到您的 Claude Code 配置中。 |
 | `claude.ai didn't say whether` | 在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 检查该连接器是否已连接，然后运行 `/reload-plugins` |
 | `Claude Code can't tell if` | 在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 检查该连接器是否已连接，然后运行 `/reload-plugins` |
@@ -1602,7 +1619,7 @@ Claude Code 仅将 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh
 }
 ```
 
-此设置使用任何源为真的语义：任何设置源中的 `true` 优先。已检入的项目 `.claude/settings.json` 可以选择退出 Claude Code 自身获取的 connectors，但项目级别的 `false` 无法重新启用用户或策略级别的 `true` 已禁用的 connectors。通过 `--mcp-config` 显式传递的服务器不受影响。
+此设置采用"任一来源为 true 即生效"的语义：任何设置来源中的 `true` 都优先，因此项目级别的 `false` 无法重新启用已被用户级别或策略级别的 `true` 禁用的连接器。通过 `--mcp-config` 显式传递的服务器不受影响。
 
 您也可以将 `ENABLE_CLAUDEAI_MCP_SERVERS` 环境变量设置为 `false`，这对当前 shell 会话具有相同的效果：
 
@@ -1621,7 +1638,7 @@ ENABLE_CLAUDEAI_MCP_SERVERS=false claude
 claude mcp serve
 ```
 
-该命令启动时不会打印任何内容。stdio MCP 服务器通过 stdin 和 stdout 进行通信，因此沉默的、被阻止的终端意味着服务器正在运行并等待客户端连接。
+该命令会在您的终端中持续运行，同时等待客户端通过 stdin 和 stdout 进行连接。
 
 您可以通过将此配置添加到 claude\_desktop\_config.json 在 Claude Desktop 中使用它：
 
@@ -1810,8 +1827,6 @@ Claude Code 会在 Claude 每次调用该工具时显示其权限提示，即使
 
 某些使用入口，例如 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 和基于 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 构建的应用程序，通常允许您通过一次点击来批准工具调用。对于使用此注解标记的工具，Claude Code 会禁用一次点击操作并显示工具的完整权限提示，因此批准仍然来自回答提示的人，而不是点击。
 
-Claude Code 对任何只有终端对话框才能完整呈现的权限请求（例如带有安全警告或远程使用入口无法显示的始终允许选项的请求）也会以相同方式禁用一次点击批准。您需要在终端对话框中回答该请求，而不是从 Remote Control 中回答。
-
 ## 标记可安全调用两次的工具
 
 如果您构建 MCP 服务器，请标记可以安全调用两次的工具，以便 Claude Code 能够重复在连接关闭时仍处于待处理状态的调用。对于 HTTP 服务器或 [claude.ai 连接器](#use-mcp-servers-from-claude-ai)，Claude Code 可以在新连接上重复此类调用一次。Claude Code 不重复的调用可能会失败，并显示 [`connection closed before the tool call was answered`](https://code.claude.com/docs/zh-CN/errors#connection-closed-before-the-tool-call-was-answered)。
@@ -1959,7 +1974,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 Anthropic 会扫描来自部分连接器的 skill，但存在[例外和限制](#limitations-of-mcp-skills)。对于以下连接器，某个版本只有在通过扫描后才会加载：
 
 * 您在 claude.ai 上添加的第三方 [Directory](https://claude.ai/directory) 连接器
-* 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) 中保持 **Skill and plugin security scanning** 处于开启状态
+* 自定义连接器，前提是您的 Enterprise 组织在 [**Organization settings > Plugins & skills > Policy**](https://claude.ai/admin-settings/skills?tab=policy) 中保持 **Skill and plugin security scanning** 处于开启状态。在新版布局中，该设置为 **Organization settings > Policy** 中的 **Plugin security scanning**
 
 Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 `claude mcp add` 添加的 Directory 服务器。
 
@@ -1996,7 +2011,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 要为使用 `/login` 登录的 Team 或 Enterprise 成员开启 MCP skill：
 
-* **连接器**：由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中开启 **Skills over MCP**。您组织的 [**Skills** 设置](https://claude.ai/admin-settings/skills?tab=policy)也必须处于开启状态。
+* **连接器**：由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中开启 **Skills over MCP** 设置。您组织的 [**Skills** 设置](https://claude.ai/admin-settings/skills?tab=policy)也必须处于开启状态。在新版布局中，**Skills** 设置即 **Organization settings > Policy** 中的 **Plugins** 设置。
 * **其他服务器**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，于您使用的优先级最高的[管理员来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)里将 [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) 设置为 `false`
 
 > [!WARNING]

@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -245,6 +245,32 @@ featureMetadata:
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_deployment" "weekly_compliance_scan" {
+    name = "Weekly compliance scan"
+    agent = {
+      agent = { id = "agent_011CYm1BLqPXpQRk5khsSXrs" }
+      # 或 { id = anthropic_beta_agent.<name>.id, version = anthropic_beta_agent.<name>.version }
+    }
+    environment_id = "env_01595EKxaaTTGwwY3kyXdtbs" # or anthropic_beta_environment.<name>.id
+    schedule = {
+      cron = {
+        expression = "0 20 * * 5"
+        timezone   = "America/New_York"
+      }
+    }
+    initial_events = [
+      {
+        user_message = {
+          content = [
+            { text = { text = "Run the weekly compliance scan." } },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 响应包含一个部署对象，其中 `schedule.upcoming_runs_at` 已填充接下来的触发时间，以便您确认计划设置正确。
@@ -276,7 +302,7 @@ featureMetadata:
 
 ### Cron 和时区语义
 
-* **表达式：** 标准 POSIX cron（`minute hour day-of-month month day-of-week`）。您可以在 [Claude Console](https://platform.claude.com/workspaces/default/deployments) 中生成和验证这些 cron 表达式。
+* **表达式：** 标准 POSIX cron（`minute hour day-of-month month day-of-week`）。您可以在 [Claude Console](https://platform.claude.com/workspaces/default/agents/deployments) 中生成和验证这些 cron 表达式。
 * **时区：** IANA 时区标识符（例如 `"America/Los_Angeles"`）。
 * **夏令时：** Cron 计划使用字面挂钟时间匹配，因此 `America/New_York` 中的 `"0 20 * * *"` 会在当地时间晚上 8:00 触发，无论当前实行的是 EST 还是 EDT。
 
@@ -851,7 +877,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

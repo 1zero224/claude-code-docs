@@ -20,7 +20,7 @@ API 在组织级别强制执行服务配置的限制，但您也可以为组织�
 * 限制旨在防止 API 滥用，同时尽量减少对常见客户使用模式的影响。
 * 限制由**使用层级**（usage tier）定义。组织会根据使用历史和账户状况自动被置于某一层级，并可随着使用 API 的时间推移升至更高层级。
 * 新组织和使用历史有限的组织可能会从 Evaluation（评估）层级开始，在建立账户历史期间，其限制低于本页面所示的标准限制。这些起始限制是 Anthropic 防止欺诈和滥用的措施之一，并会随着您的组织积累使用历史而自动提高。
-* 限制在组织级别设置。您可以在 [Claude Console](https://platform.claude.com/) 的[速率限制](https://platform.claude.com/usage/limits)页面（`platform.claude.com/usage/limits`）上查看组织的层级和当前限制。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，无论组织处于哪个使用层级，该页面都会显示**自定义层级**。
+* 限制在组织级别设置。您可以在 [Claude Console](https://platform.claude.com/) 的[速率限制](https://platform.claude.com/spending/rate-limits)页面（`platform.claude.com/spending/rate-limits`）上查看组织的层级和当前限制。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，无论组织处于哪个使用层级，该页面都会显示**自定义层级**。
 * 您可能会在更短的时间间隔内触及速率限制。例如，每分钟 60 个请求（RPM）的速率可能会按每秒 1 个请求来执行。短时间的请求突发可能会超出限制并触发速率限制错误。
 * 以下限制是每个层级的标准限制。如果您需要更高的限制，请参阅[申请更高的限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)。
 * API 使用[令牌桶算法](https://en.wikipedia.org/wiki/Token_bucket)（token bucket algorithm）进行速率限制。这意味着您的容量会持续补充直至最大限制，而不是在固定间隔重置。
@@ -32,7 +32,7 @@ API 在组织级别强制执行服务配置的限制，但您也可以为组织�
   **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 同样的每月支出上限适用，请求在达到上限时也会以同样的方式停止。计费和层级提升的运作方式不同；请参阅 [Claude Platform on AWS 上的支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)。
 </Note>
 
-Start、Build 和 Scale 层级各自设有每月支出上限。该上限即您的组织每个日历月在 API 上可支出的最高金额。您可以在 [Claude Console 中的支出限额](https://platform.claude.com/settings/spend-limits)（`platform.claude.com/settings/spend-limits`）下查看组织的每月支出上限并设置您自己的限制。
+Start、Build 和 Scale 层级各自设有每月支出上限。该上限即您的组织每个日历月在 API 上可支出的最高金额。您可以在 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）下查看组织的每月支出上限并设置您自己的限制。
 
 | 使用层级 | 每月支出上限 |
 | ----- | ----- |
@@ -68,7 +68,7 @@ Custom（自定义）层级的组织没有每月支出上限；其限制由客�
 
 <Steps>
   <Step title="前往您的支出限制">
-    前往 [Claude Console 中的支出限额](https://platform.claude.com/settings/spend-limits)（`platform.claude.com/settings/spend-limits`）。
+    前往 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）。
   </Step>
 
   <Step title="打开支出限制编辑器">
@@ -118,11 +118,11 @@ ITPM 速率限制在每个请求开始时进行估算，并在请求过程中调
 
 **示例：** 在 2,000,000 ITPM 限制和 80% 缓存命中率的情况下，您实际上每分钟可以处理 10,000,000 个总输入令牌（2M 未缓存 + 8M 缓存），因为缓存令牌不计入您的速率限制。这些缓存令牌按[缓存读取费率](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#pricing)计费，该费率仅为基础输入价格的一小部分。
 
-要在速率限制内获得最高吞吐量，请缓存重复的内容，例如系统指令和提示、大型上下文文档、工具定义以及对话历史；有关指导，请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。通过有效的缓存，您可以在不提高速率限制的情况下大幅提高实际吞吐量。请在 Claude Console 的[用量](https://platform.claude.com/usage)页面上监控您的缓存命中率，以调整缓存策略。
+要在速率限制内获得最高吞吐量，请缓存重复的内容，例如系统指令和提示、大型上下文文档、工具定义以及对话历史；有关指导，请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。通过有效的缓存，您可以在不提高速率限制的情况下大幅提高实际吞吐量。请在 Claude Console 的[用量](https://platform.claude.com/spending/api-usage)页面上监控您的缓存命中率，以调整缓存策略。
 
 OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的令牌。`max_tokens` 参数不参与 OTPM 速率限制的计算，因此设置较高的 `max_tokens` 值不会对速率限制产生不利影响。
 
-下表中的每一行都有各自的 RPM、ITPM 和 OTPM 限制。有些行涵盖共享同一限制的多个模型；请参阅表格后面的说明。 您可以在 Claude Console 的[速率限制](https://platform.claude.com/usage/limits)页面上查看您当前的速率限制及其行为，也可以使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 读取已配置的限制并以编程方式设置工作区限制。
+下表中的每一行都有各自的 RPM、ITPM 和 OTPM 限制。有些行涵盖共享同一限制的多个模型；请参阅表格后面的说明。 您可以在 Claude Console 的[速率限制](https://platform.claude.com/spending/rate-limits)页面上查看您当前的速率限制及其行为，也可以使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 读取已配置的限制并以编程方式设置工作区限制。
 
 <Note>
   速率限制在所有 `inference_geo` 值之间共享。使用 `inference_geo: "us"` 和 `inference_geo: "global"` 的请求从同一个速率限制池中消耗额度。
@@ -175,7 +175,7 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
   </Tab>
 
   <Tab title="自定义层级">
-    如果您需要高于 Scale 层级的限制，请通过 Claude Console 的[速率限制](https://platform.claude.com/usage/limits)页面联系销售团队。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，如果您在该页面上看到**申请更高限额**，请使用它。
+    如果您需要高于 Scale 层级的限制，请通过 Claude Console 的[速率限制](https://platform.claude.com/spending/rate-limits)页面联系销售团队。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，如果您在该页面上看到**申请更高限额**，请使用它。
   </Tab>
 </Tabs>
 
@@ -227,7 +227,7 @@ Message Batches API 有自己的一组速率限制，在所有模型之间共享
   </Tab>
 
   <Tab title="自定义层级">
-    如果您需要高于 Scale 层级的限制，请通过 Claude Console 的[速率限制](https://platform.claude.com/usage/limits)页面联系销售团队。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，如果您在该页面上看到**申请更高限额**，请使用它。
+    如果您需要高于 Scale 层级的限制，请通过 Claude Console 的[速率限制](https://platform.claude.com/spending/rate-limits)页面联系销售团队。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，如果您在该页面上看到**申请更高限额**，请使用它。
   </Tab>
 </Tabs>
 
@@ -250,13 +250,13 @@ Message Batches API 有自己的一组速率限制，在所有模型之间共享
 
 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模式速率限制。该默认限制适用于 Start、Build 和 Scale 层级。您无需为这些模型申请快速模式访问权限。处于评估层级的组织在升级到 Start、Build 或 Scale 层级后，即可在这些模型上使用快速模式。
 
-要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/usage/limits)页面。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 `429` 错误。
+要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 `429` 错误。
 
 响应中包含 `anthropic-fast-*` 标头，用于指示您的快速模式速率限制状态。有关这些标头的详情，请参阅[快速模式速率限制](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#rate-limits)。
 
 ### 在 Console 中监控您的速率限制
 
-您可以在 [Claude Console](https://platform.claude.com/) 的[用量](https://platform.claude.com/usage)页面监控您的速率限制使用情况。
+您可以在 [Claude Console](https://platform.claude.com/) 的[用量](https://platform.claude.com/spending/api-usage)页面监控您的速率限制使用情况。
 
 除了提供令牌和请求图表外，**用量**页面还提供两个单独的速率限制图表。使用这些图表可以查看您还有多少增长空间、识别何时可能达到使用高峰、了解应申请哪些速率限制，以及学习如何提高缓存率。这些图表可视化了给定速率限制（例如每个模型）的多项指标：
 
@@ -273,7 +273,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模�
 
 ## 申请更高的限制
 
-如需申请更高的速率限制或更高的每月支出上限，请使用 Claude Console 中[速率限制](https://platform.claude.com/usage/limits)页面上的**申请提升等级**。Anthropic 支持团队也可以提高限制；如有紧急需求，请联系 [Anthropic 支持](https://support.claude.com)。
+如需申请更高的速率限制或更高的每月支出上限，请使用 Claude Console 中[速率限制](https://platform.claude.com/spending/rate-limits)页面上的**申请提升等级**。Anthropic 支持团队也可以提高限制；如有紧急需求，请联系 [Anthropic 支持](https://support.claude.com)。
 
 <Note>
   **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 在**速率限制**页面上，用于速率限制和支出上限的按钮为**申请更高限额**。要使用它，您需要 Claude Console 中的 [Admin 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)以及 `ListAccountRateLimitIncreaseRequests` 和 `CreateAccountRateLimitIncreaseRequest` IAM 操作。有关申请中应包含的内容、哪些人无法使用该按钮以及其他申请方式，请参阅 [Claude Platform on AWS 上的速率限制和配额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#rate-limits-and-quotas)。

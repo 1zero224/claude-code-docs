@@ -67,7 +67,7 @@ featureMetadata:
 
 每个客户的组织同一时间只能与您的应用建立一个连接，您的每个配置文件也是如此。`error_description` 会说明适用以下两种原因中的哪一种：
 
-1. **该组织已有连接**，通过您的另一个配置文件建立。这是常见原因，`error_description` 以 `This organization already has an active connection` 开头。在您的 [User profiles 页面](https://platform.claude.com/user-profiles)上，查找该客户显示为 **Linked** 的另一个配置文件。Anthropic 不会显示配置文件关联到哪个组织，因此请与客户确认该组织是他们的。
+1. **该组织已有连接**，通过您的另一个配置文件建立。这是常见原因，`error_description` 以 `This organization already has an active connection` 开头。在您的 [User profiles 页面](https://platform.claude.com/customers/user-profiles)上，查找该客户显示为 **Linked** 的另一个配置文件。Anthropic 不会显示配置文件关联到哪个组织，因此请与客户确认该组织是他们的。
 
    * **您找到了它：**&#x901A;过该配置文件向客户计费，或[取消关联该配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#unlink-a-customer)，然后使用被拒绝的配置文件再次引导客户进行批准。
    * **该客户的配置文件都未关联：**&#x6B64;人可能选择了属于您另一位客户的组织。再次引导他们进行批准，并请他们检查所选择的组织。
@@ -160,7 +160,7 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 
 2. **客户尚未通过此应用进行关联。**[连接状态](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#check-a-links-status)显示为 `not_connected`。仅通过您另一个应用（例如[单独的测试应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#if-you-run-several-apps)）关联的配置文件并未关联到此应用。在客户[通过此应用进行关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#send-them-to-approve)之前，请求只能通过 `bill_to: "self"` 向您计费。
 
-3. **连接已结束。**&#x8FDE;接状态显示为 `disconnected`，并且该配置文件在您的 [User profiles 页面](https://platform.claude.com/user-profiles)上显示为 **Unlinked**。状态中的 `last_revoked_reason.type` 会说明原因。在客户[再次关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#link-a-customer-again)之前，请求只能通过 `bill_to: "self"` 向您计费。
+3. **连接已结束。**&#x8FDE;接状态显示为 `disconnected`，并且该配置文件在您的 [User profiles 页面](https://platform.claude.com/customers/user-profiles)上显示为 **Unlinked**。状态中的 `last_revoked_reason.type` 会说明原因。在客户[再次关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#link-a-customer-again)之前，请求只能通过 `bill_to: "self"` 向您计费。
 
 4. **连接状态显示为 `connected`，但请求仍被拒绝。**
 
@@ -184,7 +184,7 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 3. **客户的组织。**&#x60A8;无法从您这边看到其状态，因此请询问客户其组织如何支付 Claude API 用量费用。
 
    * **它不符合条件：**&#x5B83;必须[直接向 Anthropic 付费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#eligible-customers)。一些通过云市场计费的组织可以进行关联，但随后您向其计费的每个请求都会收到此错误。
-   * **它未设置计费：**&#x65B0;组织可以在设置计费之前进行关联。在此之前，它会收到此错误，而不是余额不足的 `402`。请客户在其 [Billing 页面](https://platform.claude.com/settings/billing)上购买额度，然后再次发送请求。购买可能需要一些时间才能生效，因此如果您仍然收到此错误或 [`linked_organization_spend_limit_reached`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-spend-limit-reached)，请稍后重试。
+   * **它未设置计费：**&#x65B0;组织可以在设置计费之前进行关联。在此之前，它会收到此错误，而不是余额不足的 `402`。请客户在其 [Billing 页面](https://platform.claude.com/spending/billing)上购买额度，然后再次发送请求。购买可能需要一些时间才能生效，因此如果您仍然收到此错误或 [`linked_organization_spend_limit_reached`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-spend-limit-reached)，请稍后重试。
 
 4. **只有 Anthropic 才能看到的问题。**&#x5BA2;户显示为 **Linked**，且您的请求正确。将被拒绝请求的 ID 发送给 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)，或发送给您的 Anthropic 客户团队（如果有）。
 
@@ -192,9 +192,9 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 
 请客户方具有 Admin 或 Billing 角色的人员在 Claude Console 中检查以下各项。响应不会说明适用的是哪一项：
 
-* **他们为您的应用设置的支出上限：**&#x5728; [Linked platforms](https://platform.claude.com/linked-platforms) 下您应用的页面上，他们可以设置或提高该上限。在此处设置的上限会替代他们为所有关联平台设置的默认上限。
-* **他们组织的每月支出限额：**&#x5728; [Spend limits](https://platform.claude.com/settings/billing#spend-limits) 下，他们可以提高该限额。
-* **他们的额度余额：**&#x5728;其 [Billing 页面](https://platform.claude.com/settings/billing)上，他们可以购买额度。购买可能需要一些时间才能生效，因此在购买后不久发出的请求仍可能收到此错误。如果是这样，请稍后重试。某些额度无法用于支付这些请求：请参阅[哪些额度可以支付](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-credits-can-pay)。因此，余额高于 0 美元 时仍可能收到此错误。
+* **他们为您的应用设置的支出上限：**&#x5728; [Linked platforms](https://platform.claude.com/keys/linked-platforms) 下您应用的页面上，他们可以设置或提高该上限。在此处设置的上限会替代他们为所有关联平台设置的默认上限。
+* **他们组织的每月支出限额：**&#x5728; [Spend limits](https://platform.claude.com/spending/billing#spend-limits) 下，他们可以提高该限额。
+* **他们的额度余额：**&#x5728;其 [Billing 页面](https://platform.claude.com/spending/billing)上，他们可以购买额度。购买可能需要一些时间才能生效，因此在购买后不久发出的请求仍可能收到此错误。如果是这样，请稍后重试。某些额度无法用于支付这些请求：请参阅[哪些额度可以支付](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-credits-can-pay)。因此，余额高于 0 美元 时仍可能收到此错误。
 
 在您的应用尚未上线期间，上限不能超过 50 美元。届时在 50 美元处的拒绝会持续到下个月开始（UTC）：请参阅[测试期间的上限](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#caps-while-testing)。
 
@@ -205,7 +205,7 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 处理方法取决于错误出现的时间：
 
 * **回复开始之前：**&#x41;nthropic 无法向客户的组织计费，例如因为该组织已被暂停。响应不会说明原因。请客户检查其 Claude 账户以及其在 Anthropic 的计费状态。
-* **Claude 开始回复之后：**&#x901A;常是组织的额度已用完，不过暂停也可能中断回复。请客户在其 [Billing 页面](https://platform.claude.com/settings/billing)上购买额度或检查其账户。
+* **Claude 开始回复之后：**&#x901A;常是组织的额度已用完，不过暂停也可能中断回复。请客户在其 [Billing 页面](https://platform.claude.com/spending/billing)上购买额度或检查其账户。
 
 非流式请求在这两种情况下都会收到 HTTP `402`，因此请两者都检查。在请求到达时没有额度的客户会改为收到 [`linked_organization_spend_limit_reached`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-spend-limit-reached)。
 

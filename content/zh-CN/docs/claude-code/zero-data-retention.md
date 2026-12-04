@@ -59,7 +59,7 @@ ZDR 不适用于以下内容，即使对于启用了 ZDR 的组织也是如此�
 
 | 功能 | 原因 |
 | - | - |
-| [网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，包括从 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md#cloud-sessions)启动的应用 | 需要服务器端存储会话数据，包括包含提示和完成的对话历史。 |
+| [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，包括从 [Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md#cloud-sessions)启动的会话 | 需要服务器端存储会话数据，包括包含提示和完成的对话历史。 |
 | [Chat 和 Cowork 统一体验](https://support.claude.com/en/articles/17444462-set-up-and-manage-the-new-unified-claude-experience-for-your-enterprise-organization) | 需要云端会话。 |
 | [Claude Tag](https://claude.com/docs/claude-tag) | 保留频道内存和会话记录。 |
 | Claude Code 中的 [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)，包括 [Claude Docs](https://support.claude.com/en/articles/16923645-get-started-with-claude-docs) 和 [Claude Sheets](https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets) | 需要在 Anthropic 运营的基础设施上存储其内容。 |

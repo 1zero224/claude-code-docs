@@ -366,10 +366,12 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 
 如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。如果没有备用模型链，请求会在以下情况下失败：
 
-* 您的会话使用的是固定模型、您选择的特定版本，或[应用推理配置文件 ARN](#map-each-model-version-to-an-inference-profile)
+* 您的会话使用的是[固定模型](#4-pin-model-versions)或[应用推理配置文件 ARN](#map-each-model-version-to-an-inference-profile)
+* 您的会话仍在使用[您启动会话时所用的特定 Sonnet 或 Opus 版本](#start-a-session-on-a-specific-model)，例如通过 `--model` 标志指定的版本
+* 在此会话中，您最近一次通过 `/model` 设置的是特定的[非默认](#4-pin-model-versions) Sonnet 或 Opus 版本，例如 Opus 4.8
 * [Claude Code 尝试的模型](#startup-model-checks)均不可用。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)中，Claude Code 仅切换到自动模式在 Amazon Bedrock 上支持的模型。
 
-要继续工作，请在会话中运行 `/model`，并在您的账户可以使用的模型上按 `s`，这不会更改您的默认模型。`403` 会显示为 [AWS 身份验证失败](https://code.claude.com/docs/zh-CN/errors.md#aws-authentication-failed)。
+如果请求因模型不可用而失败，请运行 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)，选中您的账户可以使用的模型，然后按 `s` 为此会话切换模型。`403` 会显示为 [AWS 身份验证失败](https://code.claude.com/docs/zh-CN/errors.md#aws-authentication-failed)。
 
 要使被拒绝的请求失败而不是切换，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)。如果您配置了备用模型链，也请将其移除，因为 Claude Code 仍会切换到该备用模型。
 
@@ -638,7 +640,7 @@ Amazon Bedrock 以二进制事件流格式流式传输 `InvokeModelWithResponseS
 
 指出模型 ID 的 `400` 意味着该模型不在 Mantle 上提供。Mantle 有其自己的模型阵容，与标准 Amazon Bedrock 目录分开，因此推理配置文件 ID（如 `us.anthropic.claude-sonnet-4-6`）不起作用。
 
-要清除该错误：
+修复方法取决于您是否通过网关连接：
 
 * **不使用网关**：使用 Mantle 提供的 [Mantle 格式 ID](#select-a-mantle-model)，或[将 Mantle 与 Invoke API 一起运行](#run-mantle-alongside-the-invoke-api)，以便将其他格式的 ID 发送到该 API。
 * **通过网关**：向网关的运营方询问应使用哪些模型 ID。

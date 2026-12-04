@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -50,7 +50,7 @@ featureMetadata:
 | [为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set) | 智能体工具集上的 `default_config.enabled` (java, php: `defaultConfig.enabled`; csharp, go: `DefaultConfig.Enabled`) | `false`，然后启用智能体需要的工具 |
 | [让不受信任的输入远离强大的工具](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-untrusted-input-away-from-powerful-tools) | 智能体在读取不受信任的输入时持有哪些工具和凭据 | 任何读取不受信任输入的智能体都不应持有设置为 `always_allow` 且会写入文件、运行命令或更改记录的工具 |
 | [设置限制和停止方式](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#set-limits-and-a-way-to-stop) | 每个会话和部署上的 `budget` (csharp, go: `Budget`) | 根据您预期的单次运行成本设定上限 |
-| [限制您的 Claude API 密钥的可用位置](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-where-your-claude-api-keys-work) | 您组织的 IP 允许列表，用于限制您的请求可以来自哪里 | 可选，适用于您的请求来自您控制的固定公共 IP 地址的情况。请先添加每个网络，因为遗漏的网络将无法访问受覆盖的端点和 Claude Console |
+| [限制您的请求可以来自的 IP 地址](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-the-ip-addresses-your-requests-can-come-from) | 您组织的 IP 允许列表，由组织管理员设置 | 可选。如果您使用[第一方 Claude API](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)，且您组织的请求来自您控制的固定公共 IP 地址，请考虑使用它。遗漏的地址可能会被锁在外面 |
 | [可选：让离线审查器阅读每份会话记录](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#optionally-have-an-offline-reviewer-read-every-transcript) | 由您运行的、读取每个会话事件的离线审查作业 | 可选。按计划审查每个已进入空闲或已终止的会话 |
 | [监控会话并查看保留策略](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#monitor-sessions-and-review-retention) | Webhook 和会话删除 | 在会话进入空闲、达到预算或终止时发出告警，并检查其进入空闲的原因。将您想保留的事件存储在您自己的日志中，并删除不再需要的会话 |
 
@@ -871,11 +871,16 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)、[会话操作](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#archiving-a-session)和[计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#managing-deployment-lifecycle)。
 
-## 限制您的 Claude API 密钥的可用位置
+## 限制您的请求可以来自的 IP 地址
 
-如果您的请求来自您控制的固定公共 IP 地址，组织管理员可以启用 “IP allowlisting”（[IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist)），该功能目前处于 beta 阶段。随后，[受覆盖的端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#where-the-allowlist-applies)（包括智能体、会话和保管库的端点）会拒绝来自未列出地址的 API 密钥和工作负载身份联合请求。这使得泄露的密钥被使用的难度大大增加。
+如果您组织的请求来自您控制的固定公共 IP 地址，请考虑使用 “IP allowlisting”（[IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist)），该功能目前处于 beta 阶段。启用后，[受覆盖的端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#where-the-allowlist-applies)（包括智能体、会话和保管库的端点）会拒绝来自未列出地址的请求。在受覆盖的 Managed Agents 端点上，这包括使用 API 密钥或使用来自[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)的访问令牌的请求。这使得泄露的密钥或令牌在这些端点上被使用的难度大大增加。
 
-该允许列表覆盖您的整个组织和 Claude Console，因此管理员必须先[添加您组织使用的每个网络](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#avoid-locking-yourself-out)。以下这些很容易被遗漏：
+该允许列表适用于您的整个组织，因此未列入列表的地址将无法访问受覆盖的端点和 Claude Console。为[避免被锁在外面](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#avoid-locking-yourself-out)，请按照以下步骤操作：
+
+1. 为您组织使用的每个网络，收集流量发出时所使用的公共 IPv4 和 IPv6 地址或地址范围。家庭和移动网络的地址可能会在没有通知的情况下发生变化。
+2. 让组织管理员[在保存允许列表之前添加所有这些地址](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#turn-on-the-allowlist)。
+
+在第 1 步中，以下这些地址很容易被遗漏：
 
 | 添加以下对象的地址 | 如果遗漏 |
 | ----- | ----- |
@@ -887,7 +892,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 * **智能体：** 允许列表覆盖的是您的请求，而不是智能体本身。云环境中的会话没有可添加的地址，即使它是由计划部署启动的也是如此。您仍然需要[限制网络](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-the-network)。
 * **沙箱中的密钥：** 不要依赖允许列表来约束持有 Claude API 密钥或 Claude API 访问令牌的智能体。[让这两者都远离智能体](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-credentials-in-vaults)，即使它们存放在保管库中也是如此。
-* **平台：** IP 允许列表在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上不可用。
+* **平台：** 对于 Managed Agents，IP 允许列表仅适用于[第一方 Claude API](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)。
 
 请参阅 [IP 允许列表的限制](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#limitations)。
 

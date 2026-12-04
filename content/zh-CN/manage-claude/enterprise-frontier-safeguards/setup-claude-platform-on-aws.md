@@ -71,7 +71,7 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 1. [添加您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#add-cloud-resources)，确认其通过 **Test setup**，然后返回此列表。
 2. 阅读[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#turn-on-efs-for-a-workspace)。
 3. 在[工作区](https://platform.claude.com/settings/workspaces)页面上创建工作区。创建时，选择 **Enterprise Frontier Safeguards** 卡片，并在两项存储设置下都选择您的存储桶。如果您无法选择该卡片或您的存储桶，或者 Claude Console 未能完成工作区的创建，请联系您的 Anthropic 客户团队。
-4. 要使用您自己的密钥，请[创建并注册该密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#add-cloud-resources)，然后在该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上附加它。
+4. 要使用您自己的密钥，请[创建并注册该密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#add-cloud-resources)，然后在该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上附加它。
 5. 前往[检查您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#check-your-setup)。
 
 否则，请在开始之前，在[工作区](https://platform.claude.com/settings/workspaces)页面上创建工作区，并且不要选择 **Enterprise Frontier Safeguards** 卡片。该卡片需要您的存储桶，而您需要在创建工作区之后才添加存储桶。在您[为其开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#turn-on-efs-for-a-workspace) 之前，请勿向该工作区发送任何请求。
@@ -115,7 +115,7 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 ## 1. 添加云资源
 
-要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有您自己的密钥，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请在 Claude Console 中前往[数据保留](https://platform.claude.com/settings/privacy)页面，然后在页面顶部选择 **组织**。
+要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有您自己的密钥，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请在 Claude Console 中前往[数据保留](https://platform.claude.com/data-controls/retention)页面，然后在页面顶部选择 **组织**。
 
 要使用您自己的密钥，请在 AWS KMS 中、工作区所在区域内创建[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws)，然后在 **加密密钥** 下向 Anthropic 注册该密钥。链接指南中的示例密钥策略需要工作区的区间 ID，因此请先创建工作区。
 
@@ -123,7 +123,7 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 ## 2. 为工作区开启 EFS
 
-要为工作区开启 Enterprise Frontier Safeguards，请在 Claude Console 中前往[数据保留](https://platform.claude.com/settings/privacy)页面。为该工作区选择 **Enterprise Frontier Safeguards** 和您的存储，如有需要再添加您自己的密钥，然后保存一次。
+要为工作区开启 Enterprise Frontier Safeguards，请在 Claude Console 中前往[数据保留](https://platform.claude.com/data-controls/retention)页面。为该工作区选择 **Enterprise Frontier Safeguards** 和您的存储，如有需要再添加您自己的密钥，然后保存一次。
 
 <Steps>
   <Step title="选择 Enterprise Frontier Safeguards">
@@ -157,7 +157,7 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
     一旦有工作区使用您的存储桶，该存储桶就会与此组织关联，并且您无法删除其存储目标。请将此关联视为永久性的。
 
     <Warning>
-      在发送请求之前，请确认 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 已开启，并保持其开启状态。在其关闭期间发送的请求可能不会有对话记录，即使您之后将其开启也是如此。在另一个标签页中，于 [Compliance](https://platform.claude.com/settings/security) 页面上找到 **Compliance API** 开关。
+      在发送请求之前，请确认 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 已开启，并保持其开启状态。在其关闭期间发送的请求可能不会有对话记录，即使您之后将其开启也是如此。在另一个标签页中，于 [Compliance](https://platform.claude.com/data-controls/compliance) 页面上找到 **Compliance API** 开关。
     </Warning>
   </Step>
 
@@ -176,7 +176,7 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 向该工作区发送不含敏感数据的测试请求。在[您选择的存储桶生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?cloud=aws#how-long-changes-take)后，新对象会出现在您在 **Sealed Safety Data storage** 下选择的存储桶的 `slab/` 或 `safeguards-data/slab/` 下。在出现第一个新对象后，请等待 10 分钟再发送真实流量。如果已有其他工作区向此存储桶发送数据，新对象并不能表明此更改已生效，因此请在发送真实流量之前咨询您的 Anthropic 客户团队。
 
-在[工作区](https://platform.claude.com/settings/workspaces)页面上，选择该工作区，并检查 **Data retention** 下的 **Cases, transcripts** 是否显示您在 **Safety Case and Transcript storage** 下选择的存储桶。如果它缺失或显示的是其他存储桶，请在发送真实流量之前联系您的 Anthropic 客户团队。如果它显示 **Not copied to your storage**，请在该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上，于 **Safety Case and Transcript storage** 下选择您的存储桶，然后点击 **Save**。
+在[工作区](https://platform.claude.com/settings/workspaces)页面上，选择该工作区，并检查 **Data retention** 下的 **Cases, transcripts** 是否显示您在 **Safety Case and Transcript storage** 下选择的存储桶。如果它缺失或显示的是其他存储桶，请在发送真实流量之前联系您的 Anthropic 客户团队。如果它显示 **Not copied to your storage**，请在该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，于 **Safety Case and Transcript storage** 下选择您的存储桶，然后点击 **Save**。
 
 ## 检查谁在访问您的存储桶和密钥
 

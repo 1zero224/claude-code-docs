@@ -6,7 +6,7 @@ Learn how to create shareable links to your chats with Claude. While chats are a
 
 To share a chat:
 
-1. Click the "Share" button in the upper right corner of your chat.
+1. Click "Share" in the upper right corner of your chat. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
 
 2. Click the "Share" button in the pop out to create a shareable link.
 
@@ -30,7 +30,7 @@ If Claude used your linked accounts in Personal Finance, the snapshot shows your
 
 To unshare a chat:
 
-1. Navigate to the "Share" menu.
+1. Click "Share" in the upper right corner of your chat. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
 
 2. Click the visibility dropdown.
 
@@ -40,12 +40,12 @@ To unshare a chat:
 
 Users on Free, Pro, Max, or Ultra plans can review a log of shared chats by navigating to **[Settings > Privacy](https://claude.ai/settings/data-privacy-controls)**. Find the **Privacy settings** section and click “Manage” next to **Shared chats:**
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1921669913/7cc7be48cfc7a18f9f469d6cd83c/CleanShot+2026-01-08+at+10_20_43%402x.png?expires=1796170500&amp;signature=6e9e3e528b88155f1c37a3cfac52e141808ebb400bce4f404cce24a65ba47fc3&amp;req=dSklF894lIheWvMW1HO4zWn5HjUcZUVuc9cNIYuX0GFOGbSoBSlgg03opbol%0AFDI9K0Ni0uYFQwWt63s%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1921669913/7cc7be48cfc7a18f9f469d6cd83c/CleanShot+2026-01-08+at+10_20_43%402x.png?expires=1796364900&amp;signature=4fbbb4c3abac15fc8ea76bf1ad4a89a3239f81d3eeeb5e226bb1c3d7ccd8c80e&amp;req=dSklF894lIheWvMW1HO4zWn5HjUeZEFic9cNIYuX0GH6HKxWCUFDUQt%2FRMvx%0AYYtrW0znSpDP3iKPQxc%3D%0A)
 
 This will open a **Shared chats** modal listing the title, date shared, and link to each chat, allowing you to easily review and access all your previously-shared content. From here, you also have the option to click “Unshare” next to each listed chat to revoke access to the last snapshot you shared:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243810/e6fe1d262597446c7fe21dff9f10/AD_4nXdW-GhByF8uKV7fCq9lTbkVB91FglSL6TSyXAOUk_MLcTV9YsEMBMkm9rgm1oXqv0k3sJh1JhlzZP6tHVkKbDJJ71pDRRtM3aVNG64MDuKDIzgmknh-XDZdNa7biTsTdwGoPr5GRg?expires=1796170500&amp;signature=dc75cca7835e9663220f2289289c6802d9690ade1b215af7a2d47a4936c8b291&amp;req=dSYlEst6noleWfMW1HO4ze44eSFgkxI7guvTv9woD7aJrKFxUraJ7jPcJOvs%0AevD9ALShQkgqX%2BK%2B%2F38%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243810/e6fe1d262597446c7fe21dff9f10/AD_4nXdW-GhByF8uKV7fCq9lTbkVB91FglSL6TSyXAOUk_MLcTV9YsEMBMkm9rgm1oXqv0k3sJh1JhlzZP6tHVkKbDJJ71pDRRtM3aVNG64MDuKDIzgmknh-XDZdNa7biTsTdwGoPr5GRg?expires=1796364900&amp;signature=1dec33b938717a31c6349dbbce5c9cb8abf699f8a61f59f8376c790aeb2b5e1d&amp;req=dSYlEst6noleWfMW1HO4ze44eSFikhY3guvTv9woD7Y5llSe%2F2y9lT8Vt8KV%0ASdc1cDOAEpFMCF2SFO8%3D%0A)
 
 If you don’t have any shared chat snapshots, the **Shared chats** modal will show “No shared content found”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243808/b025db8e598f0c88fb16d83d48d5/AD_4nXeUwCKnmFzzrjMHhfr5By4zk5pJlkEn3wbJ8-aNfu13Yl99IjBywpqPx9G07QRzpH1EwRY7uG7Q9m9fib98Gql1cIV7XwUCTzEgBNu79Ey8tCOS5CEVmwveIcEOxJ4fonBhe3g9MA?expires=1796170500&amp;signature=0437b8edfcefae503a3f2ce1f380b457cf52dfaccb040c6a4694186c09f257f8&amp;req=dSYlEst6nolfUfMW1HO4zdaFnMN1hom0DeZsm0Gz1HvsdSmfVv7Ab2gWvJuF%0A0T5w%2FDe25PT4I8FfC%2Fw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243808/b025db8e598f0c88fb16d83d48d5/AD_4nXeUwCKnmFzzrjMHhfr5By4zk5pJlkEn3wbJ8-aNfu13Yl99IjBywpqPx9G07QRzpH1EwRY7uG7Q9m9fib98Gql1cIV7XwUCTzEgBNu79Ey8tCOS5CEVmwveIcEOxJ4fonBhe3g9MA?expires=1796364900&amp;signature=638f904fe8869e7f31f2426a5d3b806c01a5e77a337587b094de713509ef1e2b&amp;req=dSYlEst6nolfUfMW1HO4zdaFnMN3h424DeZsm0Gz1Hu%2BBL1HEZ20pnNoPzsz%0Ao%2BKT8tG7QZImVzfaOQ0%3D%0A)

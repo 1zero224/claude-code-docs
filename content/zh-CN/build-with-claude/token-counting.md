@@ -29,7 +29,9 @@ featureMetadata:
   supportedPlatforms:
     Claude API: stable
     Amazon Bedrock: stable
-    Amazon Bedrock (bedrock-runtime): stable
+    Amazon Bedrock (bedrock-runtime):
+      availability: stable
+      note: 通过 Amazon Bedrock 的 `CountTokens` API 使用。
     Claude Platform on AWS: stable
     Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed): stable
@@ -66,7 +68,7 @@ featureMetadata:
 
 ### 支持的模型
 
-所有[活跃模型](https://platform.claude.com/docs/zh-CN/models/overview)都支持令牌计数。
+所有[活跃模型](https://platform.claude.com/docs/zh-CN/models/overview)都支持在 Claude API 上进行令牌计数。对于云平台，请参阅[令牌计数的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting#feature-availability)。
 
 <Note>
   Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 使用较新的分词器（tokenizer）。相同的输入文本产生的令牌数比早期模型多约 30%。具体增幅取决于内容和工作负载的形态。请针对您计划使用的模型重新计算提示的令牌数，而不要沿用针对早期模型测得的计数。
@@ -1190,7 +1192,7 @@ featureMetadata:
 
   ```python Python
   import base64
-  import anthropic
+  # ...
 
   client = anthropic.Anthropic()
 
@@ -1484,7 +1486,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 ## 可用性
 
-令牌计数在所有模型上可用，并具备零数据保留和HIPAA 就绪资格。
+令牌计数在部分模型上可用，并具备零数据保留和HIPAA 就绪资格。
 
 ### API 支持
 
@@ -1492,9 +1494,12 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 * 可用性：可用
 
-| 状态 | 模型 |
-| ----- | ----- |
-| 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| 状态 | 云平台 | 模型 |
+| ----- | ----- | ----- |
+| 可用 | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
+
+1. 通过 Amazon Bedrock 的 `CountTokens` API 使用。
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 

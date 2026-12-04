@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -40,6 +40,8 @@ featureMetadata:
 “Agent”（智能体）是一种可复用、带版本控制的配置，用于定义角色设定和能力。它将模型、"system prompt"（系统提示）、工具、MCP 服务器（"Model Context Protocol"，即 MCP）以及技能打包在一起，这些共同决定了 Claude 在会话期间的行为方式。
 
 只需将智能体创建一次作为可复用资源，之后每次[启动会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)时通过 ID 引用它即可。智能体带有版本控制，更便于在众多会话之间进行管理。
+
+在 Amazon Bedrock 上，本页描述的部分内容的工作方式有所不同：请参阅 [Amazon Bedrock 上的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ## 智能体配置字段
 
@@ -174,6 +176,17 @@ featureMetadata:
     system_: "You are a helpful coding agent.",
     tools: [{type: "agent_toolset_20260401"}]
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name   = "Coding Assistant"
+    model  = { id = "claude-opus-5-5" }
+    system = "You are a helpful coding agent."
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+  }
   ```
 </CodeGroup>
 
@@ -352,6 +365,21 @@ featureMetadata:
 
   puts "Inference geo: #{agent.model.inference_geo}"
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "geo_pinned_assistant" {
+    name = "Geo-pinned assistant"
+    model = {
+      id            = "claude-opus-5-5"
+      inference_geo = "us"
+    }
+    system = "You are a helpful assistant."
+  }
+
+  output "inference_geo" {
+    value = anthropic_beta_agent.geo_pinned_assistant.model.inference_geo
+  }
+  ```
 </CodeGroup>
 
 若要稍后更改或清除固定值，请更新智能体的 `model` (csharp, go: `Model`) 对象。提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除该固定值，如[更新语义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)中所述。
@@ -473,6 +501,17 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
   )
 
   puts "New version: #{updated_agent.version}"
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name   = "Coding Assistant"
+    model  = { id = "claude-opus-5-5" }
+    system = "You are a helpful coding agent. Always write tests."
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+  }
   ```
 </CodeGroup>
 
@@ -905,7 +944,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

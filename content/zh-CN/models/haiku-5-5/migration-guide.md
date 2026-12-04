@@ -53,13 +53,14 @@ description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haik
 | 平台 | Claude Haiku 4.5 | Claude Haiku 5.5 |
 | ----- | ----- | ----- |
 | Claude API | `claude-haiku-4-5-20251001` 或 `claude-haiku-4-5` | `claude-haiku-5-5` |
-| Amazon Bedrock | `anthropic.claude-haiku-4-5` | `anthropic.claude-haiku-5-5` |
+| Amazon Bedrock (`bedrock-runtime`) | `global.anthropic.claude-haiku-4-5-20251001-v1:0` | `global.anthropic.claude-haiku-5-5` |
+| Amazon Bedrock (`bedrock-mantle`) | `anthropic.claude-haiku-4-5` | `anthropic.claude-haiku-5-5` |
 | Claude Platform on AWS | `claude-haiku-4-5` | `claude-haiku-5-5` |
 | Claude Models on Google Cloud (Anthropic managed) | `claude-haiku-4-5-20251001` | `claude-haiku-5-5` |
 | Claude Models on Google Cloud (Google managed) | `claude-haiku-4-5@20251001` | `claude-haiku-5-5` |
 | Microsoft Foundry | `claude-haiku-4-5` | `claude-haiku-5-5` |
 
-`claude-haiku-5-5` 是一个固定的模型 ID，没有日期后缀，也没有单独的别名。
+`claude-haiku-5-5` 是一个固定的模型 ID，没有日期后缀，也没有单独的别名。在 `bedrock-runtime` 上，两个模型也可以使用[区域前缀](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)来代替 `global.`。关于每个 Amazon Bedrock 端点在哪些区域提供 Claude Haiku 5.5，请参阅 [AWS 的 Claude Haiku 5.5 模型卡](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html)。
 
 ## 重新计算令牌
 
@@ -159,7 +160,7 @@ Claude Haiku 5.5 支持用于网页内任务的[浏览器使用工具](https://p
 
 ## 从 Claude Haiku 3.5 及更早的 Haiku 模型迁移到 Claude Haiku 5.5
 
-Claude Haiku 3.5 已在 Claude API、Amazon Bedrock 和 Claude Models on Google Cloud (Google managed) 上停用。Claude Haiku 3 已在 Claude API 和 Claude Models on Google Cloud (Google managed) 上停用。请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
+Claude Haiku 3.5 和 Claude Haiku 3 已在 Claude API、Amazon Bedrock 和 Claude Models on Google Cloud (Google managed) 上退役。请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
 
 无论从哪个模型迁移，都请先应用前面的所有部分，然后进行以下更改：
 

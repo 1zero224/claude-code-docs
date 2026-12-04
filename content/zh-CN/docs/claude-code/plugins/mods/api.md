@@ -42,6 +42,10 @@ on('command.run', { command: 'standup' }, async ($, e) => {
 
 要打印命令的文本而不让 Claude 读取，请从不调用 [`next`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 的 hook 中返回 `{ text, isTextDisplayOnly: true }`，并且不要在注册中设置 `immediate`。否则，或在 v2.1.326 之前，Claude 可以读取该文本。
 
+#### 设置非交互式运行的退出码
+
+要在 shell 中运行 `claude -p "/standup"` 时设置退出码，请从 `command.run` hook 返回一个 `exitCode` 字段，其值为 0 到 255 之间的整数。让该命令构成整个提示词，并在不调用 [`next`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#the-hook-function) 的情况下从 hook 返回。如果您传入 [`--output-format stream-json`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)，Claude Code 会忽略该字段。
+
 ### 添加工具
 
 工具是供 Claude 使用的。使用名称、Claude 读取的描述和其输入的 JSON Schema 注册它。Claude 在由 `mcp__`、您的插件名称、两个下划线和您注册的名称组成的较长名称下看到它。您在 [`tool.call`](https://code.claude.com/docs/zh-CN/plugins/mods/events#guard-or-change-a-tool-call) hook 中处理其调用，该 hook 被过滤到该完整名称。此示例来自名为 `my-mod` 的插件，注册 `ticket`，因此完整名称是 `mcp__my-mod__ticket`。它为 Claude 提供了一个在问题跟踪器中查找工单的工具：
@@ -164,7 +168,7 @@ TTL 和断点数量有以下限制：
 
 #### 检查缓存命中
 
-`$.model.complete` 的结果包含一个 `usage` 对象，其中带有 API 的[缓存字段](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance)。`usage.cache_creation_input_tokens` 统计调用写入缓存的 token 数，`usage.cache_read_input_tokens` 统计调用从缓存读取的 token 数。预期第一次调用会产生写入，而在 TTL 内的后续调用会产生读取。
+`$.model.complete` 的结果包含一个 `usage` 对象，其中带有 API 的[缓存字段](https://platform.claude.com/docs/en/build-with-claude/prompt-caching#tracking-cache-performance)。`usage.cache_creation_input_tokens` 统计调用写入缓存的 token 数，`usage.cache_read_input_tokens` 统计调用从缓存读取的 token 数。当缓存正常工作时，第一次调用会写入 token，而在 TTL 内的后续调用会读取这些 token。
 
 如果每次调用都在写入而没有任何读取，则说明各调用之间的前缀不同，或者调用间隔超过了 TTL。关于前缀不同的情况，请参阅[在 `prompt` 和 `system` 之间选择](#choose-between-prompt-and-system)。
 
@@ -428,7 +432,7 @@ mod 通过 mods API 访问文件系统、进程和网络，具有与运行 Claud
 文件、进程和请求有一些自己的规则：
 
 * **路径**：在 `$.fs` 和 `$.process` 中，相对路径相对于会话的工作目录进行解析，或相对于 hook 正在处理其事件的子代理的工作目录进行解析
-* **`$.fs.list`**：将一个目录的条目作为 `{ name, kind, size, isLink }` 返回，不进行递归
+* **`$.fs.list`**：将一个目录的条目作为 `{ name, kind, size, isLink, mtimeMs }` 返回，不进行递归。`mtimeMs` 字段是文件的修改时间，以自纪元以来的毫秒数表示；对于其他任何类型的条目则为 `0`。
 * **`$.process.run`**：接受参数列表，不使用 shell。它解析为 `{ exitCode, stdout, stderr }`，无论退出码如何。如果程序无法启动或在超时时仍在运行，它会拒绝，默认为 30 秒，因此将其包装在 `try` 和 `catch` 中。
 * **`$.http.fetch`**：最多跟随五次重定向。当重定向到不同的源时，它只保留您设置的 `accept`、`accept-language`、`content-type` 和 `user-agent` 请求头，并丢弃其余请求头，因此依赖其他请求头（如 `Authorization`）的请求在该重定向之后可能会失败。[限制](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#limits)中列出了它的超时时间和体大小。
 

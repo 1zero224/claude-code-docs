@@ -113,7 +113,7 @@ Claude 会在两个位置查找该文件，并使用找到的第一个文件。
 | `.claude/loop.md` | 项目级。两个文件都存在时优先使用。 |
 | `~/.claude/loop.md` | 用户级。适用于任何未定义自己的文件的项目。 |
 
-该文件是纯 Markdown，没有必需的结构。像直接输入 `/loop` 提示词一样编写即可。以下示例用于保持发布分支的健康状态：
+使用纯 Markdown 编写 `loop.md` 文件，如以下用于保持发布分支健康状态的示例所示：
 
 ```markdown title=".claude/loop.md" theme={null}
 Check the `release/next` PR. If CI is red, pull the failing job log,
@@ -193,7 +193,7 @@ cancel the deploy check job
 * **运行间隔不均匀**：间隔不等的任务（例如安排在每小时 `:00` 和 `:15` 运行的任务）每次运行延后的分钟数可能不同。
 * **每五分钟**：写作 `*/5 * * * *` 的任务不会被延迟。恰好在上一次运行五分钟后开始的运行，会在五分钟的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#which-ttl-each-request-gets)过期后才开始，因此每次运行都会提前 15 秒开始。
 
-在此表的第一列中找到您的计划，即可查看其每次运行的开始时间。
+下表显示了常见计划的每次运行开始时间。
 
 | 计划 | 每次运行的开始时间 |
 | :- | :- |

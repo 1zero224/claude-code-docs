@@ -120,5 +120,5 @@ fi
 
 ## 后续步骤
 
-* [发布和分发插件](https://code.claude.com/docs/zh-CN/plugins/publish.md)：进入每个市场的路由，包括提示所需的官方市场
+* [发布和分发插件](https://code.claude.com/docs/zh-CN/plugins/publish.md)：通过您自己的市场或 Anthropic 的目录分享插件
 * [插件命令参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-install)：在会话外安装相同插件的 shell 命令

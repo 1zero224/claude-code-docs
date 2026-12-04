@@ -199,7 +199,9 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 典型用途是推送未提交更改的快照分支、存档日志或向您自己的系统发出会话结束事件。
 
-钩子在每个会话结束时触发，其中生成了子进程，无论原因如何；下面的 `CLAUDE_RUNNER_EXIT_REASON` 值枚举了这些情况。当运行器突然终止时（例如 VM 抢占或断电）它无法触发；如果您需要针对突然终止的保证，请改为使用 Claude Code `PostToolUse` 钩子从会话内定期快照。运行器设置：
+此 hook 在生成了子进程的会话结束时触发；下面的 `CLAUDE_RUNNER_EXIT_REASON` 值列举了这些情况。当运行器突然终止时（例如 VM 抢占或断电），它无法触发。如果您需要针对突然终止的保证，请改为使用 Claude Code `PostToolUse` hook 从会话内定期创建快照。
+
+您的 hook 可以读取以下由运行器设置的变量：
 
 | 变量 | 描述 |
 | :- | :- |
@@ -217,7 +219,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 * `completed`：会话正常结束。Claude Code 进程正常退出，或在会话被存档或删除后自行退出。
 * `failed`：Claude Code 进程崩溃，或在启动后设置失败。
-* `interrupted`：运行器停止了会话，属于以下情况之一：
+* `interrupted`：会话被停止或从此运行器上移走，例如：
   * 运行器释放了会话以腾出插槽。
   * 会话在启动时超时。
   * 服务器将会话移出了此运行器。
@@ -226,7 +228,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
   * 会话超过了其 [`--kill-session-after-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 限制。
 * `abandoned`：为另一个运行器声称的会话保留。钩子目前在这种情况下不触发。
 
-如果您将 hook 收据与[会话生命周期计数器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)进行比较，请预期某些 `interrupted` 收据在计数器中会计为 `completed`。计数器会将释放、启动超时、服务器移动，以及运行器轮询先发现的存档或删除计为 `completed`，因为运行器干净地交还了插槽。
+hook 报告为 `interrupted` 的某些会话在[会话生命周期计数器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)中计为 `completed`。计数器会将释放、启动超时、服务器移动，以及运行器轮询先发现的存档或删除计为 `completed`。
 
 钩子的退出状态永远不会影响会话结果；失败被记录并忽略。运行器在每个会话结束（包括运行器关闭）时等待最多 `--post-session-hook-timeout-sec`（默认 60 秒）。此示例将未提交的工作保存到救援分支：
 
@@ -378,7 +380,9 @@ name="runner-${CLAUDE_RUNNER_SESSION_ID}"
 4. 如果您的平台仍保留着第一次请求的工作负载（因为在其运行器退出时没有任何机制[移除](#make-on-demand-runners-exit-when-idle)它），hook 不会创建新的工作负载，也不会启动运行器
 5. 该会话之后的每次生成请求都以同样的方式结束
 
-打开您自己的 hook，查看它在工作负载已存在时（例如您的平台拒绝重复名称时）的行为。在第一列中找到该行为，即可了解重新打开的会话在 **Activity** 标签中显示什么：
+打开您自己的 hook，查看它在工作负载已存在时（例如您的平台拒绝重复名称时）的行为。
+
+下表列出了 hook 的各种响应方式，以及重新打开的会话在 **Activity** 标签中显示的内容：
 
 | 当工作负载已存在时，您的 hook | **Queued** 变为 **Failed** | 生成错误 |
 | :- | :- | :- |
@@ -639,7 +643,11 @@ RUN claude mcp add --scope user --transport http internal http://mcp-gateway.svc
 
 Claude Code 还会从其他来源加载 MCP 服务器：
 
-* 位于标准系统路径的企业作用域[托管 MCP 文件](https://code.claude.com/docs/zh-CN/managed-mcp.md)：Linux 运行器主机上为 `/etc/claude-code/managed-mcp.json`，macOS 主机上为 `/Library/Application Support/ClaudeCode/managed-mcp.json`。适用于只允许加载管理员列出的服务器的锁定机群。有关优先级规则，请参阅[使用 managed-mcp.json 进行独占控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)。当运行器主机上存在此文件时，Claude Code 会跳过 Anthropic 控制平面下发给会话的 MCP 服务器（包括 claude.ai 连接器），并在会话子进程的 stderr 上以警告形式列出它们的名称，运行器会以 `debug` 日志级别记录这些警告。在 v2.1.229 之前，这些会话会在启动时退出并显示 `You cannot dynamically configure MCP servers when an enterprise MCP config is present`。
+* 位于标准系统路径的企业作用域[托管 MCP 文件](https://code.claude.com/docs/zh-CN/managed-mcp.md)：Linux 运行器主机上为 `/etc/claude-code/managed-mcp.json`，macOS 主机上为 `/Library/Application Support/ClaudeCode/managed-mcp.json`。有关优先级规则，请参阅[使用 managed-mcp.json 进行独占控制](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)。
+
+  当运行器主机上存在此文件时，Claude Code 会跳过 Anthropic 控制平面下发的 MCP 服务器（包括 claude.ai 连接器），[少数例外](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)除外。要查看跳过了哪些服务器，请在会话子进程的 stderr 上查找警告，运行器会以 `debug` 日志级别记录该警告。
+
+  在 v2.1.229 之前，这些会话会在启动时退出并显示 `You cannot dynamically configure MCP servers when an enterprise MCP config is present`。
 * 运行器主机上[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中的 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/settings-reference#managedmcpservers) 键：提供 HTTP 和 SSE 服务器，但不进行独占控制，因此来自其他来源的服务器仍会加载。需要 Claude Code v2.1.259 或更高版本。
 * `<repo>/.mcp.json`：项目作用域。在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)线程之外，将该文件提交到仓库，其中的服务器在云端会话中会被自动批准。在包含多个仓库的会话中，[最多只会加载一个仓库的该文件](#repository-settings-in-sessions-with-several-repositories)。使用 [`--trust-workspace false`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 时，会话会跳过该文件中的服务器，除非有未由仓库提交的设置批准了它们，例如主机 `~/.claude/settings.json` 中的 [`enabledMcpjsonServers`](https://code.claude.com/docs/zh-CN/settings-reference#enabledmcpjsonservers)。需要 Claude Code v2.1.319 或更高版本。
 * 来自您的包装脚本的 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 文件：将该标志追加在 `"$@"` 之后，例如 `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --mcp-config /etc/claude/mcp.json`。为了在会话中途更新会话所下发的服务器时让该文件中的服务器保持运行，请让您的包装脚本将[完整环境](#wrapper-scripts)传递给子进程，就像 `exec` 所做的那样。在 v2.1.299 之前，该文件中的 stdio、HTTP 和 SSE 服务器会在第一次未指明它们的此类更新时关闭。
@@ -692,6 +700,10 @@ Anthropic 的控制平面会将其自己的 MCP 服务器（名为 Claude Code R
 将这些规则放在[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中，无需更改运行器即可作用于会话；也可以放在运行器上的 `~/.claude/settings.json` 中。在[将模型请求发送到 Bedrock 或 Agent Platform](#send-model-requests-to-bedrock-or-agent-platform) 的运行器上，请使用该文件，因为服务器托管设置不会作用于这些会话。[权限和工具批准](#permissions-and-tool-approval)说明了运行器上的设置如何作用于会话。
 
 要确认规则已生效，请在该环境上启动一个会话，并让 Claude 列出其 MCP 工具。Claude Code 会从 Claude 的上下文中移除被拒绝的工具，因此被拒绝的工具不会出现在其回答中。
+
+> [!NOTE]
+>
+> 如果您使用 `managed-mcp.json` 文件、`disableSideloadFlags` 设置或 `allowedMcpServers` 列表阻止 `claude-code-remote` 服务器，新会话仍会加载其仓库工具。这些工具可能包括 `add_repo`、`check_repo_access`、`list_repos` 和 `register_repo_root`。要移除它们，请添加本节中的拒绝规则。需要 Claude Code v2.1.301 或更高版本。
 
 ## 提示会话推送其工作
 
@@ -830,7 +842,9 @@ Stop hook 检查的是每个子模块所处的提交，而不是其中的文件�
 
 ## 权限和工具批准
 
-自托管会话没有连接的终端，因此未回答的权限提示会使当前轮次停滞，直到用户在 UI 中响应。Anthropic 的控制平面随工作负载一起发送每个会话的工具列表和权限规则；默认配置预批准常规工具调用（包括 `Bash`），并且云端会话[无论处于何种模式都会预批准文件编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。任何未被预批准的调用都会通过会话 UI 进行提示。
+自托管会话没有连接的终端，因此未回答的权限提示会使当前轮次停滞，直到用户在 UI 中响应。
+
+Anthropic 的控制平面随工作负载一起发送每个会话的工具列表和权限规则。默认配置预批准常规工具调用，包括 `Bash`。在 Accept edits 模式下，Claude 还可以在大多数云端会话中无需询问即可[进行大多数文件编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。任何未被预批准的调用都会通过会话 UI 进行提示。
 
 ### 从包装脚本固定权限模式
 
@@ -920,7 +934,10 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 
 不要在仓库中提交的 `permissions.allow` 中放置不带限定的 `"Edit"`、`"Write"` 或 `"NotebookEdit"` 条目。不带限定的文件工具规则会匹配该工具而不论路径如何，从而授予在主机上任意位置写入的权限，而不仅限于工作区，因此运行器的写入范围限制守卫会标记该会话；使用 [`--confine-repo-settings enforce`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 时，它会拒绝生成该会话，而不是记录日志后继续。请参阅[加固部分](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)。
 
-仓库根本不需要文件工具规则：云端会话[无论处于何种模式都会预批准文件编辑](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。如果您确实要提交规则，请将其限定到工作区，例如 `"Edit(/**)"`；单个前导斜杠相对于项目根目录，即会话的工作区。不带限定的文件工具规则可以放在操作员的主机级 `settings.json` 中，因为该文件不是在仓库中提交的。
+文件工具规则的写法取决于它所在的设置文件：
+
+* **仓库中提交的设置**：将规则限定到工作区，例如 `"Edit(/**)"`。单个前导斜杠相对于项目根目录。
+* **运行器主机上的 `settings.json`**：可以使用不带限定的文件工具规则。
 
 `defaultMode` 为 `auto` 的设置仅在来自镜像范围或用户级设置文件时才会生效，因此检出的仓库无法为自己授予自动模式。有关云端会话接受哪些模式以及完整的规则语法，请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。
 

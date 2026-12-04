@@ -10,7 +10,7 @@
 
 ## 前提条件
 
-设置并强制执行 Approvals 需要以下各项：
+要设置并强制执行审批，您需要：
 
 * 一个[符合条件](https://code.claude.com/docs/zh-CN/approvals.md#availability)的 Claude 组织，并具有[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，用于支付策略所启动的模型运行费用
 * [Claude GitHub App](https://github.com/apps/claude)，已安装在该仓库上并[关联到您的 Claude 组织](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)
@@ -92,7 +92,7 @@ rules:
 
 **3. 打开另一个 Pull Request**
 
-打开一个目标为默认分支且不是草稿的 Pull Request。会出现一个标题以 **(observe mode)** 开头的 **Claude Approvals** 检查。
+向默认分支打开一个非草稿 Pull Request。此时会出现一个 **Claude Approvals** 检查，其标题以 **(observe mode)** 开头。
 
 如果没有出现任何内容，请参阅[未出现 Claude Approvals 检查](https://code.claude.com/docs/zh-CN/approvals-troubleshooting.md#no-claude-approvals-check-appeared)。
 
@@ -185,7 +185,7 @@ Approvals 会针对策略启动的模型运行扣除您组织的使用额度，�
 
 ### 关闭 Approvals 的方式
 
-要关闭 Approvals，请在下表中找到所需的作用域：
+下表说明如何为仓库或组织关闭 Approvals：
 
 | 作用域 | 如何关闭 Approvals |
 | :- | :- |

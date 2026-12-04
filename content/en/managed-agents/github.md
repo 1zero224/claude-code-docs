@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -308,6 +308,32 @@ First, create an agent that declares the GitHub MCP server. The agent definition
       }
     ]
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "code_reviewer" {
+    name  = "Code Reviewer"
+    model = { id = "claude-opus-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://api.githubcopilot.com/mcp/" } },
+    ]
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            { web_search = { enabled = false } },
+            { web_fetch = { enabled = false } },
+          ]
+        }
+      },
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+        }
+      },
+    ]
+    system = "You are a code review assistant with access to GitHub."
+  }
   ```
 </CodeGroup>
 
@@ -993,7 +1019,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
 | Status | Not eligible | Not eligible |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

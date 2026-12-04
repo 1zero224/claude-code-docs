@@ -6,13 +6,22 @@
 
 > How Claude Desktop on 3P identifies users and where it stores conversations, settings, and credentials on disk
 
-Claude Desktop on third-party (3P) keeps conversations, settings, and credentials on the device. For [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md), the remote host also stores their conversations and, for most credential kinds, receives your [inference credential](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#inference-credentials-on-the-remote-host). When the configuration comes from MDM, a local file, or a bootstrap server, users have no Anthropic account and never sign in to Anthropic, and Anthropic holds no per-user state. When your organization manages the app from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md), users sign in with a Claude account to receive their settings, and [Where your data goes](https://claude.com/docs/third-party/claude-desktop/admin-console.md#where-your-data-goes) lists what Anthropic stores in that case.
+Claude Desktop on third-party (3P) keeps conversations, settings, and credentials on the device. For [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md), the remote host also stores their conversations and, for most credential kinds, receives your [inference credential](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#inference-credentials-on-the-remote-host).
+
+User accounts vary by deployment:
+
+* **Your cloud provider or gateway, configured from MDM, a local file, or a bootstrap server**: users need no Claude account.
+* **[Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)**: users sign in with a Claude account to receive their settings. [Where your data goes](https://claude.com/docs/third-party/claude-desktop/admin-console.md#where-your-data-goes) lists what Anthropic stores.
+* **[Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md)**: users can sign in with Claude Console.
+* **[Claude for Government](https://claude.com/docs/government/deploy-desktop/configure.md)**: users sign in with a Claude for Government account.
+
+Data handling at the inference endpoint depends on the provider, as described under [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider).
 
 ## Identity
 
-When the app first launches in 3P mode, it generates a random UUID and writes it (base64-encoded) to the `ant-did` file in the application-data directory. When the configuration comes from MDM, a local file, or a bootstrap server, this identifier and the `deploymentOrganizationUuid` from your managed configuration are what's attached to telemetry events. The identifier is random per device and per OS-user account, and Anthropic cannot trace it back to a real device or person. In an organization managed from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md), users sign in with a Claude account, so the app is not anonymous to Anthropic there, and [Where your data goes](https://claude.com/docs/third-party/claude-desktop/admin-console.md#where-your-data-goes) describes what Anthropic stores in that case.
+When the app first launches in 3P mode, it generates a random identifier for the device and OS user account and writes it to the `ant-did` file in the application-data directory. While [essential or non-essential telemetry](https://claude.com/docs/third-party/claude-desktop/telemetry.md#telemetry-categories) is on, the app sends this identifier to Anthropic with an [organization ID](https://claude.com/docs/third-party/claude-desktop/configuration.md#deploymentorganizationuuid). On macOS and Windows, update checks also send the identifier until you [turn off auto-updates](https://claude.com/docs/third-party/claude-desktop/telemetry.md#auto-updates). With the Enterprise Admin Console, [usage analytics](https://claude.com/docs/third-party/claude-desktop/admin-console.md#usage-analytics) reports carry it too. The identifier is random and holds no name or email address. If a person signs in to Claude or Claude Console from the app, Anthropic can link the identifier to that account or its organization.
 
-The OpenTelemetry export to your own collector is the exception: it identifies the user directly. Each exported record carries an `enduser.id` resource attribute with the user's identity and a `process.owner` attribute with the operating-system login name, so attributing activity to named users needs no collector-side correlation. See [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution) for where the identity comes from and the `endUserAttribution` key that controls it.
+The OpenTelemetry export goes to your own collector, not to Anthropic, and the export identifies the user directly. Each exported record carries an `enduser.id` resource attribute with the user's identity and a `process.owner` attribute with the operating-system login name, so attributing activity to named users needs no collector-side correlation. See [User attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution) for where the identity comes from and the `endUserAttribution` key that controls it.
 
 ## Where data lives
 
@@ -42,7 +51,7 @@ Within the application-data directory:
 | `local-agent-mode-sessions/` | Cowork and Chat conversation history. One `local_<uuid>.json` file plus a working directory per session, scoped by the `ant-did` device identifier and the organization ID, not by who is signed in to the app. The working directory includes an `uploads/` subdirectory with copies of files attached to the conversation and an `outputs/` subdirectory for files Claude creates. |
 | `local-agent-mode-sessions/.../memory/` | Cowork memory: a `CLAUDE.md` instructions file plus a `memory/` subdirectory of Markdown notes Claude writes about the user's preferences, projects, and feedback. See [Memory](#memory). |
 | `local-agent-mode-sessions/.../spaces/<projectId>/memory/` | Markdown memory notes for one project, used by Cowork sessions and Chat conversations inside that project. See [Memory](#memory). |
-| `local-agent-mode-sessions/.../<sessionId>/audit.jsonl` | Log of one Cowork session or Chat conversation. It holds the full text of prompts, Claude's responses, and tool inputs and results. See [Session audit log](#session-audit-log). |
+| `local-agent-mode-sessions/.../<working-directory>/audit.jsonl` | Log of one Cowork session or Chat conversation, in its [working directory](#session-working-directory-names). The log holds the full text of prompts, Claude's responses, and tool inputs and results. See [Session audit log](#session-audit-log). |
 | `typed-artifacts/` | [Designs and slide decks](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md), with the comments on them, and the design systems that users added on the computer. The files of up to 20 of the newest saves of each design or deck stay here, so those files can include content that users have since removed. |
 | `claude-code-sessions/` | Code session records holding each session's working folder, settings, title, and sometimes a short summary. The conversation transcripts themselves are in Claude Code's own store at `~/.claude/projects/`, outside this directory. |
 | `scratch-workspaces/` | The private working folders of Code sessions that users start without choosing a folder. When a user deletes such a session, the app deletes its folder, with its files, about a week later. [Automatic deletion of idle sessions](#automatic-deletion-of-idle-sessions) deletes the folder when it deletes the session. A folder that another session still uses stays. A folder that a [scheduled task](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md) runs in also stays, unless automatic deletion deletes the session. |
@@ -66,6 +75,15 @@ Separately from the application-data directory, Claude Desktop writes live artif
 On Windows virtual desktops that reset when users sign out, keep each user's whole Windows profile, including `%LOCALAPPDATA%`, from one sign-in to the next, for example with a profile container. Roaming profiles alone aren't enough, because by default they leave out `%LOCALAPPDATA%`.
 
 FSLogix profile containers aren't enough where the data is at the `Packages` path above, because FSLogix doesn't keep the package's `LocalCache` folder. In Claude Desktop 7.37095.0 or later, on Windows 10 version 21H2 or later and on Windows Server 2022, except with the Microsoft Store package, a user with no data at that path gets a directory at `%LOCALAPPDATA%\Claude-3p\`, which FSLogix keeps. If [endpoint security software blocks the program that creates that directory](https://claude.com/docs/third-party/claude-desktop/installation.md#endpoint-security-software), the data goes to the `Packages` path. Users lose data that isn't kept, such as chats, Cowork tasks, memory, designs, and slide decks.
+
+### Session working directory names
+
+Each Cowork session or Chat conversation that runs on the device has a working directory beside its `local_<uuid>.json` file, under `local-agent-mode-sessions/` in the [application-data directory](#where-data-lives). If your backup, collection, or endpoint tooling finds working directories by name, match both of these names:
+
+* **The first eight characters of the UUID**: the name that a new session gets. For example, the session in `local_9f8e7d6c-5b4a-4c3d-9e1f-0a1b2c3d4e5f.json` uses the directory `9f8e7d6c/`.
+* **`local_<uuid>/`**: the name that a new session gets when the eight-character name is already in use. Working directories that an earlier version of Claude Desktop created also keep this name.
+
+The parent directories can also have eight-character names, so look for working directories only in the directory that holds the `local_<uuid>.json` files.
 
 ### Data shared with standard Claude Desktop
 
@@ -110,9 +128,9 @@ During Cowork sessions, Claude writes short Markdown files recording what it has
 
 Where sessions run on the device, users find the memory controls in these places:
 
-* **Pause memory**: users go to **Settings > General** and turn off the **Use memory in sessions** toggle to pause memory for new sessions and conversations (existing files are kept but not read or updated). In Claude Desktop 7.37095.0 or later, the app then asks how to turn off memory, and users select **Pause memory**
+* **Pause memory**: users go to **Settings > Appearance** and turn off the **Use memory in sessions** toggle to pause memory for new sessions and conversations (existing files are kept but not read or updated). In Claude Desktop 7.37095.0 or later, the app then asks how to turn off memory, and users select **Pause memory**
 * **Reset memory**: in Claude Desktop 7.37095.0 or later, users turn off the same toggle and select **Reset memory**. The app then turns off memory and deletes the notes that Claude uses in Cowork and projects on that device. The `CLAUDE.md` instructions file stays, and so do notes that Claude saved on that device for a different organization. After a pause, sessions that users started while memory was on can still read and save notes when users continue those sessions. After a reset, those sessions keep what Claude already read from the deleted notes, and Claude can still save new notes when users continue those sessions
-* **Review and delete notes**: where your configuration allows Cowork and the device can run it, users go to **Settings > General** and scroll to the **Memory** heading. Users can review and delete individual notes there.
+* **Review and delete notes**: where your configuration allows Cowork and the device can run it, users go to **Settings > Appearance** and scroll to the **Memory** heading. Users can review and delete individual notes there.
 * **Edit global instructions**: where your configuration allows Cowork, users go to **Settings > Cowork** and click **Edit** next to **Global instructions** to change the `CLAUDE.md` file that is included in every session
 
 ### Project memory
@@ -238,11 +256,11 @@ A running app finds a change on a server at its next [configuration check](https
 Other deletions continue, such as these:
 
 * **By users**: users can delete their own sessions, for example from the sidebar. In the [**Storage** window](#how-users-free-up-disk-space), they can delete inactive chats and Cowork tasks and remove the Git worktrees of Code sessions, including uncommitted changes and files that Git ignores.
-* **By Claude Code**: [Claude Code's own cleanup](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically) deletes some of its older files, such as checkpoints and large tool outputs. If [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings) set `cleanupPeriodDays`, it also deletes Code session conversations older than that number of days.
+* **By Claude Code**: [Claude Code's own cleanup](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically) deletes some of its older files, such as checkpoints and large tool outputs. If [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings) set `cleanupPeriodDays`, it also deletes Code session conversations older than that number of days. For users whose sessions you must keep, set `cleanupPeriodDays` to `36500` in the Claude Code managed settings on their devices, in server-managed settings or a Claude apps gateway's `code` settings too if their Code sessions get them, and on each SSH host or WSL distribution where they run Code sessions. Where a device, host, or distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the settings that you create, so that Claude Code still applies the [managed policy](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy) that Claude Desktop supplies. If developers on those devices sign in to the Enterprise Admin Console from Claude Code, also set `forceLoginOrgUUID` to your organization's ID in those settings, as described under [Keep managed settings beside the console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#keep-managed-settings-beside-the-console), because otherwise Claude Code ignores your console settings on those devices. Claude Code then keeps the conversations, checkpoints, and large tool outputs of those users' sessions.
 
 ## How users free up disk space
 
-The **Storage** window shows how much disk space Claude uses on the device. To open it, users go to **Settings > This computer > System** and click **Manage** next to **Storage**. They can also enter `/storage` in the message box in Chat, Cowork, or Code. The window requires Claude Desktop 3.6556.1 or later.
+The **Storage** window shows how much disk space Claude uses on the device. To open it, users go to **Settings > Desktop app** and click **Manage** next to **Storage**. They can also enter `/storage` in the message box in Chat, Cowork, or Code. The window requires Claude Desktop 3.6556.1 or later.
 
 In the window, users can free up disk space that their own sessions use on the device, except for pinned sessions:
 
@@ -324,8 +342,8 @@ The old device keeps its data until you [remove it](#removing-data).
 When a user chooses an export file to import, Claude Desktop unzips the file into the `import-bundles` folder of the user's [application-data directory](#where-data-lives). If the app can't use that folder, for example because the user's account can't open it, the import wizard shows **Couldn’t unpack this export** with the code `UNPACK_FOLDER_BLOCKED`. Take these steps on the user's device:
 
 1. Have the user quit Claude Desktop. Closing its window can leave the app running.
-2. Delete `import-bundles`. The folder holds only unzipped copies of export files. The export files themselves stay where the user saved them.
-3. Have the user open Claude Desktop and import the file again. The app creates the folder again.
+2. Delete `import-bundles`, whether it's a folder, a file, or a link. If it's a link, delete only the link, not what it points to. The `import-bundles` folder holds only unzipped copies of export files. The export files themselves stay where the user saved them.
+3. Have the user open Claude Desktop and import the same export file. The app creates the folder again.
 
 If the message comes back, send the code and a [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation.md#troubleshooting) to your Anthropic representative.
 

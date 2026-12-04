@@ -191,12 +191,12 @@ claude plugin install formatter@your-org --scope project
 
 在 Claude Code 会话中，运行 `/plugin marketplace add` 后跟市场的来源：GitHub 存储库、任何主机上的 git 存储库、本地目录或文件，或托管的 `marketplace.json`。
 
-| Source | What you type | Example |
+| 来源 | 输入内容 | 示例 |
 | :- | :- | :- |
 | GitHub 仓库 | `owner/repo`。添加 `#ref` 以固定分支或标签。 | `/plugin marketplace add anthropics/claude-plugins-official`，或 `/plugin marketplace add your-org/plugins#v1.2.0` 以固定 `v1.2.0` 标签 |
-| Git repository on any host | 完整的克隆 URL。添加 `#ref` 以固定分支或标签。 | `/plugin marketplace add https://gitlab.example.com/your-group/your-marketplace.git#v1.0.0` |
-| Local directory or file | 相对或绝对路径到包含 `.claude-plugin/marketplace.json` 的目录，或到 JSON 文件本身。以 `./` 或 `../` 开始相对路径，因为 Claude Code 将裸 `name/name` 读取为 GitHub 存储库。 | `/plugin marketplace add ./my-marketplace` |
-| Hosted `marketplace.json` | 其 `https://` URL | `/plugin marketplace add https://example.com/marketplace.json` |
+| 任何主机上的 Git 仓库 | 完整的克隆 URL。添加 `#ref` 以固定分支或标签。 | `/plugin marketplace add https://gitlab.example.com/your-group/your-marketplace.git#v1.0.0` |
+| 本地目录或文件 | 指向包含 `.claude-plugin/marketplace.json` 的目录或该 JSON 文件本身的相对或绝对路径。相对路径请以 `./` 或 `../` 开头，因为 Claude Code 会将裸 `name/name` 视为 GitHub 仓库。 | `/plugin marketplace add ./my-marketplace` |
+| 托管的 `marketplace.json` | 其 `https://` URL | `/plugin marketplace add https://example.com/marketplace.json` |
 
 从 shell，`claude plugin marketplace add` 采用相同的来源。
 
@@ -373,11 +373,11 @@ claude plugin uninstall formatter@your-org --scope project
 
 您也可以使用命令从 shell 或会话内列出、更新和删除市场：
 
-| Action | In your shell | Inside a session |
+| 操作 | 在 shell 中 | 在会话内 |
 | :- | :- | :- |
-| List marketplaces | `claude plugin marketplace list` | `/plugin marketplace list` |
-| Update a marketplace's listing | `claude plugin marketplace update <name>` | `/plugin marketplace update <name>` |
-| Remove a marketplace | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
+| 列出市场 | `claude plugin marketplace list` | `/plugin marketplace list` |
+| 更新某个市场的列表 | `claude plugin marketplace update <name>` | `/plugin marketplace update <name>` |
+| 删除市场 | `claude plugin marketplace remove <name>` | `/plugin marketplace remove <name>` |
 
 当您删除市场时，Claude Code 卸载您从中安装的每个插件，并从您的设置文件中删除其 `enabledPlugins` 条目。**Marketplaces** 选项卡在要求您确认前命名这些插件。
 

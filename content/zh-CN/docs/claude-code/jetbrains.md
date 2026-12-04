@@ -89,7 +89,7 @@ claude
 
 * **Claude 命令**：指定自定义命令来运行 Claude，例如 `claude`、`/usr/local/bin/claude` 或 `npx @anthropic-ai/claude-code`
 * **抑制 Claude 命令未找到的通知**：跳过有关找不到 Claude 命令的通知
-* **启用使用 Option+Enter 进行多行提示**：仅在 macOS 上。启用后，Option+Enter 在 Claude Code 提示中插入新行。如果 Option 键被意外捕获，请禁用。需要终端重启。
+* **启用使用 Option+Enter 进行多行提示词**：仅在 macOS 上。如果 Option 键被意外捕获，请关闭此设置，并在 **Settings > Tools > Terminal** 中取消选中 **Use Option as Meta key** 复选框。需要重启终端。
 * **启用自动更新**：自动检查并安装插件更新，在重启时应用
 
 > [!TIP]

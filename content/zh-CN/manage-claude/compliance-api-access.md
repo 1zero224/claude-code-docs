@@ -19,9 +19,9 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
 | 密钥类型 | 创建位置 | 用途 | 是否适用于 Compliance API？ |
 | ----- | ----- | ----- | ----- |
 | **Compliance Access Key** (`sk-ant-api01-...`) | [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) | 活动源、聊天、文件、项目、会话（在 Cowork 和 Claude Code 等应用中）、用户、组织元数据和组织设置 | 是（所有端点，Safety Cases API 的部分功能除外） |
-| **Admin API 密钥** (`sk-ant-admin01-...`) | Claude Console 中的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面 | [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 Compliance API 活动源 | 活动源以及 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)（适用于在该 API 可用期间创建的密钥） |
+| **Admin API 密钥** (`sk-ant-admin01-...`) | Claude Console 中的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面 | [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 和 Compliance API 活动源 | 活动源以及 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)（适用于在该 API 可用期间创建的密钥） |
 | **Analytics API 密钥** | [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) | Claude Enterprise Analytics API（请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api)） | 否 |
-| **Claude API 密钥** (`sk-ant-api03-...`) | Claude Console 中的 [API 密钥](https://platform.claude.com/settings/keys)页面 | 通过 [Claude API](https://platform.claude.com/docs/zh-CN/api/overview) 调用 Claude 模型 | 否 |
+| **Claude API 密钥** (`sk-ant-api03-...`) | Claude Console 中的 [API 密钥](https://platform.claude.com/keys/api-keys)页面 | 通过 [Claude API](https://platform.claude.com/docs/zh-CN/api/overview) 调用 Claude 模型 | 否 |
 
 一个 Claude Enterprise 租户有一个**父组织**（parent organization），它为其下的每个工作负载组织集中管理身份、SSO 和 SCIM。这些工作负载组织是父组织的**关联组织**（linked organizations）。
 
@@ -48,10 +48,10 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
     在何处启用 Compliance API 取决于您的组织的设置方式：
 
     * **Claude Enterprise 组织：**&#x4E3B;要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API。启用操作在父组织级别进行，并会级联应用到每个关联的组织，包括 claude.ai 和 Claude Console 组织。
-    * **独立 Claude Console 组织：** 组织管理员在 Claude Console 的[合规](https://platform.claude.com/settings/security)页面（`platform.claude.com/settings/security`）上打开 **Compliance API** 开关。符合条件的组织可以自助启用，且更改会立即生效。如果该页面显示"页面未找到"错误，或未显示 **Compliance API** 部分，可能有三种原因。您可能没有管理员角色。您的组织可能已关联到父组织。或者您的组织可能不符合自助启用的条件。对于关联组织，Compliance API 改为从父组织启用。如果您不确定属于哪种原因，请联系您的客户团队或 [Anthropic 支持](https://support.claude.com)。
+    * **独立 Claude Console 组织：** 组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上打开 **Compliance API** 开关。符合条件的组织可以自助启用，且更改会立即生效。如果该页面显示"页面未找到"错误，或未显示 **Compliance API** 部分，可能有三种原因。您可能没有管理员角色。您的组织可能已关联到父组织。或者您的组织可能不符合自助启用的条件。对于关联组织，Compliance API 改为从父组织启用。如果您不确定属于哪种原因，请联系您的客户团队或 [Anthropic 支持](https://support.claude.com)。
     * **关联到父组织的 Claude Console 组织：** 在 Claude Console 中无需打开任何设置。请让管理您父组织的人员启用 Compliance API，或联系您的客户团队。
-    * **Claude Platform on AWS 组织：** 使用管理员角色，[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console)。然后，在[合规](https://platform.claude.com/settings/security)页面上打开 **Compliance API** 开关。您也可以使用 AWS 凭据调用[更新合规设置](https://platform.claude.com/docs/zh-CN/api/organization/compliance_settings/update)。无论采用哪种方式，您的 IAM 主体都需要对 `Resource: "*"` 具有 `UpdateComplianceSettings` 操作权限。
-    * **Claude Models on Google Cloud (Anthropic managed) 组织：** 使用 `roles/claude.admin` IAM 角色，[从 Google Cloud 控制台打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。然后，在[合规](https://platform.claude.com/settings/security)页面上打开 **Compliance API** 开关。
+    * **Claude Platform on AWS 组织：** 使用管理员角色，[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console)。然后，在[合规](https://platform.claude.com/data-controls/compliance)页面上打开 **Compliance API** 开关。您也可以使用 AWS 凭据调用[更新合规设置](https://platform.claude.com/docs/zh-CN/api/organization/compliance_settings/update)。无论采用哪种方式，您的 IAM 主体都需要对 `Resource: "*"` 具有 `UpdateComplianceSettings` 操作权限。
+    * **Claude Models on Google Cloud (Anthropic managed) 组织：** 使用 `roles/claude.admin` IAM 角色，[从 Google Cloud 控制台打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。然后，在[合规](https://platform.claude.com/data-controls/compliance)页面上打开 **Compliance API** 开关。
 
     <Warning>
       **关闭 Compliance API 会停止活动记录。**&#x8981;将其关闭，请使用同一个 **Compliance API** 开关。如果您无法将其关闭，请咨询您的 Anthropic 客户团队或 [Anthropic 支持](https://support.claude.com)。在 Compliance API 关闭期间，您的组织不会记录任何活动事件，因此[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会收到新事件。在 Compliance API 关闭期间未记录的活动以后无法恢复。重新开启 Compliance API 后，将从该时间点起恢复记录；已记录的活动不会被删除。访问透明度事件是一个例外。如果您的组织已加入[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，关闭 Compliance API 会停止您对这些事件的访问，而不会停止对它们的记录。在 Compliance API 关闭期间，这些事件仍会被记录，并且在重新开启 Compliance API 后，活动源会返回它们。对于 Claude Enterprise 组织，claude.ai 中的 Compliance API 设置还控制[本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)（用户机器上的会话）的转录内容捕获。启用 Compliance API 时开始捕获，关闭期间停止捕获。在 Compliance API 关闭期间运行的本地会话的转录内容不会被捕获，且以后无法恢复。
@@ -138,7 +138,7 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 要检查您已有密钥的范围，请使用以下信号之一。
 
 * **密钥前缀。**`sk-ant-admin01-` 表示 Console Admin API 密钥。在 Compliance API 的作用域中，它仅带有 `read:compliance_activities`，并且仅当创建该密钥时组织已启用 Compliance API 时才带有。例外情况是在 Safety Cases API 可用期间创建的密钥，它还带有该 API 的作用域。`sk-ant-api01-` 表示 [Enterprise Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)，带有您在创建时选择的作用域。仅持有 Compliance API 作用域的此类密钥也称为 Compliance Access Key。
-* **设置界面。**&#x5BF9;于 Compliance Access Key，请打开 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分。**作用域**列列出了每个密钥的作用域。Console Admin API 密钥列在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）上，没有可选择的作用域。
+* **设置界面。**&#x5BF9;于 Compliance Access Key，请打开 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分。**作用域**列列出了每个密钥的作用域。Console Admin API 密钥列在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）上，没有可选择的作用域。
 * **错误响应。**&#x8D85;出密钥范围的调用会返回 403，其消息格式为 `Missing required scopes. Got: [<scopes the key carries>] Needed one of: [<scopes the endpoint accepts>]`（删除端点上为 `Needed: [...]`）。有关完整的错误目录，请参阅[处理 Compliance API 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
 ```json
@@ -152,7 +152,7 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 ## 管理和轮换密钥
 
-在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分删除 Compliance Access Key。从 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）删除 Console Admin API 密钥。
+在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分删除 Compliance Access Key。从 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）删除 Console Admin API 密钥。
 
 删除密钥在下一次请求时生效：没有宽限期。Compliance Access Key 不会自行过期。
 

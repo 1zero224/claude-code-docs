@@ -178,9 +178,9 @@ Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径
 }
 ```
 
-拒绝规则涵盖 Claude 的内置文件工具。在 Bash 中，它们涵盖 Claude Code 识别的文件命令，例如 `cat`、`head`、`grep` 和 `find`，当拒绝的路径作为参数出现时，以及[重定向](https://code.claude.com/docs/zh-CN/permissions.md#redirections)的目标，例如 `< file`。Claude Code 还尽力尝试将拒绝的路径排除在内置 Grep 和 Glob 工具的结果之外。对包含拒绝文件的目录进行的 Bash 搜索（例如 `grep -r` 或 `find`）仍然会在其输出中包含它们。
+拒绝规则涵盖 Claude 的内置文件工具。在 Bash 中，当拒绝的路径作为参数出现时，它们[可以涵盖](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover) Claude Code 识别的文件命令，例如 `cat` 和 `head`，以及[重定向](https://code.claude.com/docs/zh-CN/permissions.md#redirections)的目标，例如 `< file`。
 
-拒绝规则不涵盖自己打开文件的子进程。有关完整的模式语法，请参阅 [Read 和 Edit 权限规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
+Claude Code 还尽力尝试将拒绝的路径排除在内置 Grep 和 Glob 工具的结果之外。对包含拒绝文件的目录进行的 Bash 搜索（例如 `grep -r` 或 `find`）会在其输出中包含它们。有关完整的模式语法，请参阅 [Read 和 Edit 权限规则](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
 
 ### 使用代码智能减少文件读取
 
@@ -209,7 +209,7 @@ Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径
 
 ### 仅检出你需要的目录
 
-`--worktree` 标志在新的 git worktree 中启动会话，以便更改与主检出隔离。默认情况下，它检出整个存储库。在大型存储库中，`worktree.sparsePaths` 设置使用 git sparse-checkout 仅将列出的目录加上根级文件写入磁盘，以便 worktrees 启动更快并使用更少空间。
+`--worktree` 标志在新的 git worktree 中启动会话，以便更改与主检出隔离。默认情况下，它检出整个仓库。在大型仓库中，`worktree.sparsePaths` 设置使用 git sparse-checkout 将列出的目录加上根级文件写入磁盘，以便 worktree 启动更快并使用更少空间。
 
 如果在此目录中工作的每个人都需要相同的路径，将设置提交到 `.claude/settings.json`。要为自己添加路径，使用 `.claude/settings.local.json`：列表在范围内合并，所以本地文件可以向提交的列表添加路径但不能删除它们。
 
@@ -229,7 +229,7 @@ Claude 的内容搜索默认尊重 `.gitignore`，所以已列在其中的路径
 }
 ```
 
-当 Claude 创建 worktree 时，它仅检出 `.claude/`、`packages/api/` 和 `packages/shared/` 而不是完整树。`sparsePaths` 中的路径相对于存储库根目录，无论你从哪个子目录启动 Claude。任何目录路径都可以在这里工作，不仅仅是包根。
+当 Claude 创建 worktree 时，它检出 `.claude/`、`packages/api/` 和 `packages/shared/`，而不是完整树。`sparsePaths` 中的路径相对于仓库根目录。
 
 这对于[子代理 worktree 隔离](https://code.claude.com/docs/zh-CN/worktrees.md#isolate-subagents-with-worktrees)特别有用。子代理是为子任务生成的并行 Claude 实例，每个在 worktree 中运行的都获得轻量级检出而不是完整树。会话中的所有 worktrees 共享相同的 `sparsePaths`，所以如果一个子代理需要 `packages/api/` 而另一个需要 `packages/web/`，列出两者。
 
@@ -351,7 +351,7 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 - 在 `src/__tests__/mocks/` 中模拟外部服务
 ```
 
-不同的子目录以相同的方式保存不同的 skill：`packages/web/.claude/skills/component-patterns/` 描述前端的组件约定而不是测试。当 Claude 处理 `packages/api/` 中的文件时，它加载 api-testing skill。当它在 `packages/web/` 中工作时，它加载 component-patterns。
+不同的子目录以相同的方式保存不同的 skill：`packages/web/.claude/skills/component-patterns/` 描述前端的组件约定。当 Claude 处理 `packages/api/` 中的文件时，它[可以加载](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) api-testing skill。当它处理 `packages/web/` 中的文件时，它可以加载 component-patterns skill。
 
 您也可以按文件模式而不是按放置位置来限定 skill 的范围。[`paths` frontmatter 字段](https://code.claude.com/docs/zh-CN/skills#frontmatter-reference)采用 glob 模式，Claude 在处理匹配文件时会自动加载该 skill。对于位于仓库根目录的 `.claude/skills/` 中但仅适用于某些文件的 skill，可使用此功能，例如限定于 `**/migrations/**` 的数据库迁移 skill。
 
@@ -371,7 +371,7 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 
 对于许多目录共享的 skills，例如 PR 约定或部署检查清单，将它们放在存储库根目录的 `.claude/skills/` 中，以便从任何启动目录加载。当共享 skills 需要自己的版本历史或必须跨存储库工作时，改为将它们打包为[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)。插件 skills 使用 `plugin-name:skill-name` 命名空间，所以它们永远不会与按目录的 skills 冲突。平台团队可以在一个地方对它们进行版本化和更新。
 
-要查找哪些 skills 未被使用，启用 OpenTelemetry [日志导出器](https://code.claude.com/docs/zh-CN/monitoring-usage.md)并设置 `OTEL_LOG_TOOL_DETAILS=1` 以便 skill 名称被逐字记录而不是被编辑。[`skill_activated` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#skill-activated-event)在其 `skill.name` 属性中记录每个调用，`invocation_trigger` 记录命令、Claude 或嵌套 skill 是否调用它，这告诉你要合并或停用什么。
+要查找哪些 skills 未被使用，启用 OpenTelemetry [日志导出器](https://code.claude.com/docs/zh-CN/monitoring-usage.md)并设置 `OTEL_LOG_TOOL_DETAILS=1` 以便 skill 名称被逐字记录而不是被脱敏。[`skill_activated` 事件](https://code.claude.com/docs/zh-CN/monitoring-usage#skill-activated-event)在其 `skill.name` 属性中记录每个调用，`invocation_trigger` 记录命令、Claude 或嵌套 skill 是否调用它，这告诉你要合并或停用什么。
 
 ## 当分层停止扩展时集中约定
 

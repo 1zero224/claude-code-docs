@@ -185,7 +185,7 @@ EOF
 
         设置组件作为 Helm pre-install 钩子 Job 运行，因此 `helm install` 会阻塞直到其完成。成功后，Helm 会自动删除该 Job。如果 `helm install` 因钩子错误而失败，请参阅[设置组件身份验证失败](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting#setup-component-authentication-failures)。
 
-        当 `tunnel.id` 为空时，设置组件会在您的联合规则所针对的工作区中创建隧道（除非您设置了 `api.wif.workspaceId`，否则为组织的默认工作区），并将其 ID 和域名存储在 `mcp-tunnel` Secret 中。您可以在隧道的详情页面上找到[验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#verify-the-deployment)所需的域名，该页面可从 Console 中的 [MCP 隧道](https://platform.claude.com/settings/workspaces/default/mcp-tunnels)页面（`platform.claude.com/settings/workspaces/default/mcp-tunnels`）打开。在侧边栏的工作区选择器中，选择包含该隧道的工作区。您也可以从 Secret 中读取域名：
+        当 `tunnel.id` 为空时，设置组件会在您的联合规则所针对的工作区中创建隧道（除非您设置了 `api.wif.workspaceId`，否则为组织的默认工作区），并将其 ID 和域名存储在 `mcp-tunnel` Secret 中。您可以在隧道的详情页面上找到[验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#verify-the-deployment)所需的域名，该页面可从 Console 中的 [MCP 隧道](https://platform.claude.com/workspaces/default/resources/mcp-tunnels)页面（`platform.claude.com/workspaces/default/resources/mcp-tunnels`）打开。在侧边栏的工作区选择器中，选择包含该隧道的工作区。您也可以从 Secret 中读取域名：
 
         ```bash
         kubectl -n mcp-tunnel get secret mcp-tunnel \

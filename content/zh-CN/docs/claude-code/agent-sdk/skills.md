@@ -259,7 +259,7 @@ asyncio.run(main())
 
 `/clear` 命令将对话重置为空上下文，因此后续提示以没有先前对话历史开始。先前的对话保留在磁盘上。你可以通过将其会话 ID 传递给 [`resume` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/sessions#resume-by-id) 返回到该对话。
 
-`/clear` 在 [流式输入模式](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-vs-single-mode.md) 中很有用，你在单个连接上发送多个提示。对于单次 `query()` 调用，每个调用已经以空上下文开始，因此发送 `/clear` 没有实际效果。改为启动新的 `query()`。
+`/clear` 在 [流式输入模式](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-vs-single-mode.md) 中很有用，在该模式下您可以通过单个连接发送多个提示词。对于单次调用，请改为启动一个新的 `query()`，它会以空上下文开始。
 
 ## 创建 skills
 

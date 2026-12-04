@@ -68,7 +68,7 @@ rules:
 
 要在根策略文件之外为某个目录设置专属规则，请在该目录内添加 `.claude/approvals.yml`，例如 `services/billing/.claude/approvals.yml`。
 
-对于每个更改的文件，Approvals 从该文件所在目录开始向上查找。第一个覆盖该更改文件、且其中有带 `verdict` 的规则[适用](#how-rules-combine-into-one-verdict)的强制执行策略文件，将为该文件作出决定。更上层策略文件中的 `nested: inherit` 规则会被视为该决定策略文件的规则之一。
+对于每个更改的文件，Approvals 从该文件所在目录开始向上查找。第一个覆盖该更改文件、且其中有带 `verdict` 键的规则[适用](#how-rules-combine-into-one-verdict)于该文件的强制执行策略文件，将为该文件作出决定。更上层策略文件中的 `nested: inherit` 规则会被视为该决定策略文件的规则之一。
 
 * **最近的策略文件作出决定**：它的要求可以低于根策略文件。在它之上，只有标记为 `nested: inherit` 的规则仍然有效。
 * **`paths` 从该目录开始**：在 `services/billing/.claude/approvals.yml` 中，写 `api/**` 即可匹配 `services/billing/api/` 下的文件
@@ -100,7 +100,7 @@ rules:
 
 ## 规则键
 
-为每条规则指定 `purpose`、`paths`，以及 `verdict`、`advisory`、`findings` 和 `reuse` 中的至少一个。如果规则在这四个键中只有 `reuse`，则 `reuse` 的值必须为 `false` 或指定一个分类器。没有 `verdict` 的规则不要求任何人审批，也不[涵盖](#how-rules-combine-into-one-verdict)任何文件。
+要向策略文件添加规则，请为该规则指定 `purpose` 和 `paths` 键，以及 `verdict`、`advisory` 和 `findings` 键中的至少一个。
 
 您可以在规则上写入以下键：
 
@@ -115,7 +115,7 @@ rules:
 | [`reuse`](#reuse) | 条件或映射 | 不保留任何内容 | 在更改 diff 的推送之后哪些内容仍然有效 |
 | [`findings`](#findings) | 映射 | 无列表 | 谁可以关闭分类器的发现 |
 | [`use`](#locals-and-use) | `"@name"` 列表 | | 其键会被复制到规则中的 local |
-| `mode` | `enforce`、`observe` | 沿用文件的设置 | 处于 observe 模式的规则既不[适用于也不涵盖](#how-rules-combine-into-one-verdict)任何文件 |
+| `mode` | `enforce`、`observe` | 沿用文件的设置 | 只有处于 enforce 模式的规则才会[适用于或涵盖](#how-rules-combine-into-one-verdict)文件 |
 | `nested` | `overwrite`、`inherit` | 沿用文件的设置 | `inherit` 使该规则在下级策略文件中仍然有效 |
 | `run` | `sequential`、`parallel` | 沿用文件的设置 | 该规则自身的分类器是依次启动还是同时启动 |
 
@@ -160,8 +160,8 @@ rules:
 
 | 字段 | 值 | 说明 |
 | :- | :- | :- |
-| `claude` | `approves`、`comments`、`blocks` | `approves`：一旦 **Claude Approvals** 检查通过，如果[每条适用的规则都这样规定且每个已更改的文件都被涵盖](#how-rules-combine-into-one-verdict)，Claude 就可以发布批准审查。该字段不会启动任何审查，因此当规则不读取任何分类器时，Claude 可能会批准一项未经任何审查的更改。`comments`：Claude 不批准。`blocks`：无论谁批准，检查都会失败 |
-| `seats` | `0` 到 `16`，或最多八个集合的列表 | 需要多少[人员](#how-people’s-approvals-are-counted)批准。数字 `N` 是 `[{ count: N, from: humans }]` 的简写。与 `blocks` 同时使用时会被拒绝 |
+| `claude` | `approves`、`comments`、`blocks` | `approves`：一旦 **Claude Approvals** 检查通过，如果[每条适用的规则都这样规定且每个已更改的文件都被涵盖](#how-rules-combine-into-one-verdict)，Claude 就可以发布批准审查。`comments`：Claude 不给出批准。`blocks`：检查失败 |
+| `seats` | `0` 到 `16`，或最多八个集合的列表 | 该规则要求多少个[账户](#how-people’s-approvals-are-counted)。作者[可以是其中之一](#whether-a-pull-request’s-author-counts)。数字 `N` 是 `[{ count: N, from: humans }]` 的简写。与 `claude: blocks` 同时使用时会被拒绝 |
 | `max_age` | 一个整数加上 `s`、`m`、`h` 或 `d`，范围从 `1m` 到 `83d` | 一次评估的结果在多长时间内有效。超过此时间后，检查会失败，标题为 **Results are older than the policy allows** |
 
 为 `seats` 中的每个集合指定一个 `count`（从 `1` 到 `16`）和一个 `from`（一个[人员列表](#people-lists)）。每个集合都必须被填满，并且一个人可以同时填补多个集合中的席位。
@@ -182,7 +182,7 @@ rules:
 | `pr/authors`、`pr/opened_by` | 该事实所包含的账户 |
 | `"!pr/authors"` | 排除账户。请加引号（在条件中使用单引号），并将其与一个不带 `!` 的项放在一起 |
 
-如果某个集合的 `from` 包含 Claude（例如通过 `bots`、`everyone` 或 `bot:claude`），并且每条适用的规则都规定为 `approves`，则 Approvals 会在 Claude 批准之前就将该集合中的一个席位视为已填补。这样，**Claude Approvals** 检查可能在没有任何人员批准的情况下通过。
+如果某个集合的 `from` 列表包含 Claude（例如通过 `bots`、`everyone` 或 `bot:claude`），并且每个适用的 verdict 都规定为 `approves`，则 Approvals 可以将 Claude 计入该集合。这样，**Claude Approvals** 检查可能在没有人工审查的情况下通过。
 
 ### `override`
 
@@ -234,9 +234,9 @@ rules:
 
 * **匹配这些文件的每条规则**：在每条规则上都编写 `reuse`
 * **当 `claude/diff` 没有给出答案时**：读取它的条件不会保留任何内容
-* **在驳回或强制推送之后**：该示例不会保留被 GitHub 驳回的审批，通常也不会保留在强制推送之前给出的审批。`reuse` 可以在仅读取 `claude/diff` 而不读取其他分类器的 `seats` 条件下保留它们，例如 `"claude/diff <= same_intent"`。
-* **之前的作者也会计入**：当 `reuse` 保留 `seats` 时，在之前某个提交中占据[作者席位](#whether-a-pull-request’s-author-counts)的人员可以继续计入。其中两人可能在无人批准的情况下填满 `seats: 2`。为防止这种情况，请使用 `"!pr/authors"` 将作者从集合中排除。
-* **推送未改动的文件**：在编写了 `reuse` 的策略文件中，审批在只涉及其他文件的推送之后仍可能保留。这些文件可以是没有规则涵盖的文件，或者其规则无法计入该人员的文件。被 GitHub 驳回的审批通常不会保留
+* **在驳回或强制推送之后**：如果已更改文件上的规则使用该示例，则当 GitHub 在推送时驳回某项审批后，该审批将不再计入。在更改 diff 并替换已批准提交的强制推送（如变基、amend 或 squash）之后，该审批同样不再计入。您可以使用唯一分类器为 `claude/diff` 的 `seats` 条件保留这些审批，例如 `"claude/diff <= same_intent"`。
+* **之前的作者也会计入**：如果您的 `reuse` 键保留审批，则在之前某个提交中[未批准即被计入](#whether-a-pull-request’s-author-counts)的人员可以继续计入。两位这样的作者可能在无人批准的情况下满足 `seats: 2`。为防止这种情况，请在规则的 verdict 和覆盖中排除作者，如 `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`。
+* **推送到其他文件**：一旦策略文件包含 `reuse` 键，某人的审批在仅更改了该审批无法计入的文件的推送之后仍可能计入。没有规则涵盖的文件就是一个例子。
 
 ### `findings`
 
@@ -244,7 +244,7 @@ rules:
 
 在规则的 `findings` 列出谁可以关闭发现之前，仅凭某人的解决操作不会降低 `.severity`。分类器关闭其自身的发现不需要列表，例如 Code Review 在之后的审查中发现问题已修复时就可以这样做。
 
-此示例允许 `acme/leads` 团队（不包括该 Pull Request 的作者）关闭 Code Review 的发现：
+此示例允许 `acme/leads` 团队关闭 Code Review 的发现，但 Pull Request 的作者除外：
 
 ```yaml theme={null}
 # in .claude/approvals.yml, on a rule with no if, beside verdict
@@ -259,8 +259,8 @@ rules:
 | :- | :- |
 | 一个[人员列表](#people-lists) | 适用于所有分类器发现的单个列表。`resolution: humans` 允许具有写入权限的人员（包括作者）关闭它们 |
 | 分类器名称到列表的映射 | 每个分类器各一个列表 |
-| 集合列表，每个集合为 `{ if, from }` | 每个 `if` 可以读取 `finding/severity`，如 `{ if: "finding/severity >= high", from: acme/leads }`。当每个 `if` 仅读取 `finding/severity` 时，由第一个 `if` 为真的集合决定。请以一个不带 `if` 的集合结尾 |
-| `nobody` | 仅凭任何人员的解决操作都无法关闭发现。分类器可以关闭其自身的发现 |
+| 集合列表，每个集合为 `{ if, from }` | 每个集合的 `if` 条件可以读取 `finding/severity`，如 `{ if: "finding/severity >= high", from: acme/leads }`。当您的条件仅读取 `finding/severity` 时，由第一个条件为真的集合决定。请以一个省略 `if` 键的集合结尾 |
+| `nobody` | 仅凭某人的解决操作无法关闭发现。分类器可以关闭其自身的发现 |
 
 要允许人员关闭发现，请将列表放在一条没有 `if` 且涵盖该发现所在文件的规则上。将该规则放在对该文件[做出决定的策略文件](#policy-files-in-subdirectories)中。要使仅凭解决操作即可生效，适用于该文件的每个列表都必须包含执行解决操作的人员。
 
@@ -296,8 +296,8 @@ rules:
 请检查 local 可以包含什么以及可以在哪里使用它：
 
 * **local 包含的内容**：文本、数字、`true` 或 `false`、列表，或一个映射
-* **`"@name"` 可以出现的位置**：可作为 `paths`、人员列表、`seats`、`verdict` 或 `override` 的整体，也可作为 `paths`、人员列表或 `seats` 中的单个项。在条件内部，它不需要单独的引号，如 `"pr/files_changed > @many"`。
-* **`use` 复制的内容**：`verdict`、`override`、`if`、`paths`、`reuse`、`advisory` 和 `findings`。规则自身写入的内容优先：在 `verdict`、`findings` 和 `reuse` 映射内按键逐一优先，对于其他任何键则整体优先。
+* **`"@name"` 可以出现的位置**：可作为 `paths`、人员列表、`seats`、`verdict` 或 `override` 的整体，也可作为 `paths`、人员列表或 `seats` 中的单个项。在条件内部，请直接书写而不加引号，如 `"pr/files_changed > @many"`。
+* **`use` 键复制的内容**：`verdict`、`override`、`if`、`paths`、`reuse`、`advisory` 和 `findings` 键。您在规则上设置的值会替换复制而来的值：在 `verdict`、`findings` 和 `reuse` 映射内逐键替换，对于其他任何键则整体替换。
 
 ## 规则如何组合成一个裁决
 
@@ -318,10 +318,10 @@ Approvals 依次选出策略文件、规则，然后是裁决：
 
 | 情况 | 结果 |
 | :- | :- |
-| 没有规则覆盖某个更改的文件 | 不会要求任何人审查该文件。[受保护文件](#protected-files)仍可能需要一个人。Claude 不审批该 Pull Request |
+| 没有规则覆盖某个更改的文件 | Approvals 仅为被覆盖的文件设置要求，但仍可能为[受保护文件](#protected-files)要求一个人 |
 | 没有规则覆盖任何更改的文件 | 通常不会出现检查。如果 GitHub 要求在默认分支上进行该检查，它通常以中性状态结束，标题为 **Nothing ran, not blocking: no file is covered**。GitHub 将其视为通过 |
 | 有规则覆盖某个更改的文件，但没有规则适用 | 检查失败，标题以 **No rule applies to** 开头 |
-| 文件在规则覆盖的路径与不覆盖的路径之间移动 | 不会出现检查，Claude 会评论说明 Approvals 未运行。如果 GitHub 要求该检查，Pull Request 会一直等待 |
+| 文件在规则覆盖的路径与不覆盖的路径之间移动 | Claude 会评论说明 Approvals 未运行。如果 GitHub 要求该检查，您需要拥有绕过该要求的权限才能合并 |
 
 为避免这些情况，请使用没有 `if` 的根规则覆盖所有路径，就像[起始策略](#how-a-policy-file-works)的第一条规则那样。
 

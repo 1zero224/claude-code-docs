@@ -12,7 +12,7 @@
 
 ## 可用的模式
 
-每种模式在便利性和监督之间做出不同的权衡。下表显示了在每种模式下 Claude 无需权限提示即可执行的操作。手动模式显示在其配置值 `default` 下。
+每种模式在便利性和监督之间做出不同的权衡。下表显示了在您的计算机上，每种模式下 Claude 无需权限提示即可执行的操作。手动模式显示在其配置值 `default` 下。关于云端会话，请参阅[切换权限模式](#switch-permission-modes)。
 
 | 模式 | 无需询问即可运行的内容 | 最适合 |
 | :- | :- | :- |
@@ -204,7 +204,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 > | UI 标签 | 模式 |
 > | :- | :- |
 > | Manual | `default` |
-> | Edit automatically | `acceptEdits` |
+> | Accept edits | `acceptEdits` |
 > | Plan | `plan` |
 > | Auto | `auto` |
 > | Bypass permissions | `bypassPermissions` |
@@ -212,7 +212,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 > **作为默认值**：要固定对话启动的权限模式，请在您的 VS Code 用户设置中将 `claudeCode.initialPermissionMode` 设置为 `default`、`manual`、`acceptEdits`、`plan` 或 `bypassPermissions`。该设置不接受 `auto`；要以 Auto 启动，请将其保留未设置并从模式指示器中选择**Auto**一次，如下面的第 2 项所述。扩展在以下第一个适用的中启动每个新对话：
 >
 > 1. `claudeCode.initialPermissionMode`
-> 2. 您从模式指示器最后选择的模式，如果它是 Manual、Edit automatically 或 Auto。选择 Plan 或 Bypass permissions 仅适用于该对话
+> 2. 您从模式指示器最后选择的模式，如果它是 Manual、Accept edits 或 Auto。选择 Plan 或 Bypass permissions 仅适用于该对话
 > 3. 来自[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)或 `~/.claude/settings.json` 的 `permissions.defaultMode`
 > 4. 您的计划、提供商和组织设置的[内置默认值](#which-mode-a-session-starts-in)
 >
@@ -249,9 +249,9 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 
 > [tab] Web and mobile
 >
-> 在 [claude.ai/code](https://claude.ai/code) 上，使用输入框下方那一行中的模式下拉菜单。在移动应用中，点击输入框中的 **+** 按钮，然后点击 **Permission**。云端会话和 Remote Control 会话提供不同的权限模式：
+> 在 [claude.ai/code](https://claude.ai/code) 上，使用输入框下方那一行中的模式下拉菜单。在移动应用中，点击输入框中的 **+** 按钮，然后点击 **Permission** 行。如果您没有看到该行，请先点击 **More** 行。云端会话和 Remote Control 会话提供不同的权限模式：
 >
-> * **[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：Accept edits、Plan 和 Auto。Accept edits 对应于 `default` 模式：云端会话预先批准文件编辑，无论模式如何，因此下拉菜单显示 Accept edits 而不是 Manual。云端会话仍然遵守设置中的 `defaultMode: "acceptEdits"`。除非您的组织将其关闭，否则自动模式会出现；在 claude.ai/code 上，如果所选模型不[支持该模式](#eliminate-prompts-with-auto-mode)，它会显示为灰色。Bypass permissions 不可用。
+> * **[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：Accept edits、Plan 和 Auto。在 Accept edits 模式下，在大多数云端会话中，Claude 无需询问即可运行大多数 shell 命令并进行大多数文件编辑。云端会话遵守设置中的 `defaultMode: "acceptEdits"`。除非您的组织将其关闭，否则自动模式会出现；在 claude.ai/code 上，如果所选模型不[支持该模式](#eliminate-prompts-with-auto-mode)，它会显示为灰色。Bypass permissions 不可用。
 > * 您本地机器上的 **[Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话**：Manual、Accept edits、Plan 和 Auto（对于您自己启动的会话），您无法从应用中选择 Bypass permissions。要使用 Auto，会话必须满足自动模式的[可用性要求](#eliminate-prompts-with-auto-mode)。对于在您的计算机上运行的项目线程，请参阅[在您自己的计算机上运行线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)。
 >   * 除了 Bypass permissions，下拉菜单显示本地会话所在的权限模式，包括从终端设置的模式。它在应用或终端中权限模式更改时更新。
 >   * 由[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)或 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)托管的会话在权限模式更改时向 claude.ai 报告，与在终端中托管的会话相同。
@@ -264,7 +264,7 @@ VS Code 扩展启动的对话遵循[切换权限模式](#switch-permission-modes
 
 ## 使用 acceptEdits 模式自动批准文件编辑
 
-`acceptEdits` 模式让 Claude 在您的工作目录中创建和编辑文件而无需提示。当此模式处于活动状态时，状态栏显示 `⏵⏵ accept edits on`。
+`acceptEdits` 模式让 Claude 在您的工作目录中创建和编辑文件而无需提示。当此模式处于活动状态时，状态栏显示 `⏵⏵ accept edits on`。本节介绍在您计算机上运行的会话。对于云端会话，请参阅[切换权限模式](#switch-permission-modes)。
 
 除了文件编辑外，`acceptEdits` 模式还自动批准常见的文件系统 Bash 命令：`mkdir`、`touch`、`rm`、`rmdir`、`mv`、`cp` 和 `sed`。除 `touch` 外，当这些命令带有安全环境变量（如 `LANG=C` 或 `NO_COLOR=1`）或进程包装器（如 `timeout`、`nice` 或 `nohup`）作为前缀时，也会自动批准。与文件编辑一样，自动批准仅适用于工作目录或 `additionalDirectories` 内的路径。
 
@@ -381,7 +381,9 @@ claude --permission-mode plan
 
 当服务器审查这些操作时，由服务器的裁决决定结果。此外还有另外两种可能的结果：
 
-* **服务器不审查该会话**：响应完成但没有审查结果，或服务器答复它不审查此会话。最常见的原因是 LLM 网关或代理丢弃了审查请求或结果，以及平台、区域或凭据尚不支持服务器端检查。Claude Code 会回退到其自身的分类器请求。一旦该回退在会话剩余时间内保持生效，在这些请求需要计费的账户上，它会显示[关于分类器请求费用的通知](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。
+* **服务器不审查该会话**：响应完成但没有审查结果，或服务器答复它不审查此会话。最常见的原因是 LLM 网关或代理丢弃了审查请求或结果，以及平台、区域或凭据尚不支持服务器端检查。
+
+  Claude Code 可以回退到其自身的分类器请求。在这些请求需要计费的账户上，请参阅[自动模式分类器请求费用](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。
 * **服务器未对某个操作给出裁决**：Claude Code 会拒绝该操作，而不是在未经审查的情况下运行它。在任何连接上，当响应在审查结果到达前结束，或结果以 Claude Code 无法读取的形式到达时，都会发生这种情况。截断响应或改写结果的 LLM 网关或代理可能导致上述任一情况。在直接连接到 Anthropic API 时，当服务器对该操作的检查失败（例如超时）时也会发生这种情况。[服务器未返回安全裁决](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)介绍了拒绝消息、拒绝反复发生时的情况以及处理方法。
 
   如果 [hook](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-updatedinput-in-auto-mode) 或 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 在服务器审查之后更改了操作的输入，Claude Code 可能会在没有裁决的情况下拒绝该操作。在直接连接到 Anthropic API 的交互式终端和 VS Code 会话中，拒绝消息的文本包含 `a hook changed this call's input after auto mode reviewed it`。[其错误条目](https://code.claude.com/docs/zh-CN/errors.md#hook-changed-input-after-review)介绍了处理方法。
@@ -392,7 +394,7 @@ claude --permission-mode plan
 
 默认情况下，分类器请求会发送到 Claude Sonnet 5。如果 `/status` 将 `Auto mode server` 显示为 `Enabled`，则仅针对[服务器审查](#server-side-classifier-review)范围之外的调用发送这些请求。
 
-在下表中找到与您的会话匹配的第一行。您将使用该行的模型，而不是 Sonnet 5。
+下表列出了分类器模型可能与 Sonnet 5 不同的部分会话。如果有多行匹配，则以第一行为准。
 
 | 您的会话 | 分类器模型 |
 | - | - |
@@ -590,24 +592,24 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > 每个操作都会经过固定的决策顺序。第一个匹配的步骤生效：
 >
-> 1. 与您的[允许、询问或拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配的操作会立即得到处理，但以下情况除外：
->    * 对[受保护路径](#protected-paths)的写入即使匹配了允许规则，也会交由分类器处理。当受保护路径是某个符号链接设置文件所指向的文件时，该写入可能改为向您发出提示，如[受保护路径](#protected-paths)列表中所述
->    * 任何允许规则都不会批准已识别的 `rm` 和 `rmdir` [关键路径删除操作](#critical-paths)
->    * 标记为 [`requiresUserInteraction`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具即使匹配了允许规则，也会直接向您发出提示；在该设置作用于 Claude Code 的会话中，[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具同样如此
->    * 带有[按命令允许的域名](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)的 shell 命令即使匹配了允许规则，也会交由分类器处理，因为规则批准的是命令本身，而不是其访问的主机
->    * 即使在 Manual、`acceptEdits` 和 `dontAsk` 模式下，分类器也可以审查匹配了允许规则的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 操作
->    * 基于命令内容进行匹配的询问规则（例如 `Bash(git push *)`）会回退为权限提示
->    * 如果 Claude 请求的路径本身不受保护，但经[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析后指向受保护路径，则该写入会向您发出提示
->    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取即使匹配了允许规则，也会向您发出提示
+> 1. 与您的[允许、询问或拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)匹配的操作会立即得到处理，但以下等情况除外：
+>    * 对[受保护路径](#protected-paths)的写入即使匹配了允许规则，也会交由分类器处理。当受保护路径是符号链接设置文件所指向的文件时，该写入可能会改为向您显示提示，如[受保护路径](#protected-paths)列表所述
+>    * 任何允许规则都不会批准已识别的 `rm` 和 `rmdir` [关键路径删除](#critical-paths)
+>    * 标记为 [`requiresUserInteraction`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具即使匹配了允许规则，也会直接向您显示提示；在该设置作用于 Claude Code 的会话中，[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具也是如此
+>    * 带有[按命令允许的域名](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)的 shell 命令即使匹配了允许规则，也会交由分类器处理，因为规则批准的是命令，而不是其主机
+>    * 即使在 Manual、`acceptEdits` 和 `dontAsk` 模式下，分类器也可能审查与允许规则匹配的 [Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 操作
+>    * 根据命令内容进行匹配的询问规则（例如 `Bash(git push *)`）会回退为权限提示
+>    * 如果[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)将某次写入解析到受保护路径，而 Claude 请求的路径本身不受保护，则该写入会向您显示提示
+>    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时，即使匹配了允许规则，也会向您显示提示
 > 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入以及会显示[首次读取提示](#first-read-outside-the-working-directories)的读取除外。
->    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes) shell 命令会等待该审查，如果被审查标记则会被阻止
->    * 工作目录内的写入如果经[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析后指向工作目录之外的位置，会向您发出提示
->    * 当 Claude 读取[他人创建的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) 时，适用该部分中列出的批准情形
->    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)进行的读取会向您发出提示
-> 3. 除了采用默认处理方式的[关键路径删除操作](#critical-paths)之外，其他所有操作都会交由分类器处理。在第 1 步中直接向您发出提示的连接器工具和 `requiresUserInteraction` MCP 工具也永远不会到达分类器，因此组织要求的批准和同意步骤都不会被自动批准
->    * 启用 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) 后，Claude 编写的代码会在运行前交由分类器审查一次，而其中的工具调用则不会。您仍然可以使用 `deny` 规则阻止某个调用，或使用 `ask` 规则要求发出提示，但 Claude 可以以[规则无法匹配的形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)运行 Bash 命令
->    * 在 Code Mode 之外，分类器会在 Claude Code 投递之前审查 Claude 通过 [`SendMessage`](https://code.claude.com/docs/zh-CN/tools-reference) 发送给另一个 Agent 的消息。如果某条允许规则匹配 `SendMessage`，或 `PreToolUse` hook 返回 `"allow"`，消息可以跳过此审查。该审查在[分类器审查命令时的计划模式](#analyze-before-you-edit-with-plan-mode)下也会运行。需要 Claude Code v2.1.222 或更高版本。
-> 4. 如果分类器阻止了操作，Claude 会收到原因。在大多数会话中，该原因是分类器所匹配的[策略](https://code.claude.com/docs/zh-CN/auto-mode-config.md#fix-a-policy-denial)或规则的名称，例如 `[Destructive or Unwanted Actions]`；请参阅[查看拒绝记录](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)
+>    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 shell 命令会等待该审查，如果被标记则会被阻止
+>    * 工作目录内的写入如果被[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析到工作目录之外的位置，会向您显示提示
+>    * 当 Claude 读取[他人创建的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) 时，适用该部分列出的批准情况
+>    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时会向您显示提示
+> 3. 其他所有操作都会交由分类器处理，但采用默认处理方式的[关键路径删除](#critical-paths)除外。在第 1 步中直接向您显示提示的连接器工具和 `requiresUserInteraction` MCP 工具也永远不会到达分类器，因此组织要求的批准和同意步骤都不会被自动批准
+>    * 启用 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) 后，Claude 编写的代码会在运行前交由分类器审查一次，而其中的工具调用则不会。您仍然可以使用 `deny` 规则阻止某个调用，或使用 `ask` 规则要求显示提示，但 Claude 可以以[规则无法匹配的形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)运行 Bash 命令
+>    * 在 Code Mode 之外，分类器会在 Claude Code 投递之前审查 Claude 通过 [`SendMessage`](https://code.claude.com/docs/zh-CN/tools-reference) 发送给另一个 Agent 的消息。如果某条允许规则匹配 `SendMessage`，或者 `PreToolUse` hook 返回 `"allow"`，消息可以跳过此审查。该审查也会在[分类器审查命令时的计划模式](#analyze-before-you-edit-with-plan-mode)下运行。需要 Claude Code v2.1.222 或更高版本。
+> 4. 如果分类器阻止了操作，Claude 会收到原因。在大多数会话中，该原因是分类器匹配到的[策略](https://code.claude.com/docs/zh-CN/auto-mode-config.md#fix-a-policy-denial)或规则的名称，例如 `[Destructive or Unwanted Actions]`；请参阅[查看拒绝记录](https://code.claude.com/docs/zh-CN/auto-mode-config.md#review-denials)
 >
 > 您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 也可以批准操作。有关其批准无法越过您的规则和 hook 的情况，请参阅[使用 hook 扩展权限](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。
 >
@@ -630,7 +632,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > 在[服务器端分类器审查](#server-side-classifier-review)下，`git reset --hard` 在干净的工作树上也可能被阻止。阻止发生后，分类器可以看到干净的状态，并允许 Claude 重试。
 >
-> 在 Claude Code 自身发送的分类器请求中，分类器可以看到用户消息、除只读查询（例如文件读取和搜索）以外的工具调用，以及您的 CLAUDE.md 内容。工具结果会从这些请求中剥离，因此文件或网页中的恶意内容无法直接操纵分类器。
+> 在 Claude Code 自身的分类器请求中，分类器看到的输入包括用户消息、您的 CLAUDE.md 内容，以及除部分只读查询（例如文件读取）之外的工具调用。
 >
 > 您可以使用 [PostToolUse hook 的 `classifierContext` 字段](https://code.claude.com/docs/zh-CN/hooks#annotate-a-result-for-the-auto-mode-classifier)为调用结果添加注释，分类器会将其作为应用提供的上下文读取。该字段需要 Claude Code v2.1.236 或更高版本。
 >
@@ -916,7 +918,9 @@ This command could not be checked for dangerous rm operations: the shell may rea
 
 #### 会出现挂载驱动器提示的路径
 
-将递归 `rm` 或 `/*` 移除的目标与以下路径形式进行匹配，其中每个占位符（如 `<drive>` 或 `<name>`）恰好代表一个路径段：
+下表列出了作为递归 `rm` 或 `/*` 移除的目标时会触发挂载驱动器提示的路径形式。
+
+每个占位符（如 `<drive>` 或 `<name>`）恰好代表一个路径段：
 
 | 位于 | 会出现提示的路径形式 | 示例 |
 | :- | :- | :- |
@@ -1041,7 +1045,7 @@ Claude Code 对关键路径移除的处理取决于您的权限模式：
 要检查 `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` 是否生效，请查看 Claude Code 在启动时打印的那一行。在 `-p` 运行中，它输出到 stderr。在 Agent SDK 应用中，传入 [`stderr` 选项](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options)即可读取它。该行内容为以下之一：
 
 * **`is set, so dangerous rm commands can run without a prompt`**：托管设置和插件 hook 加载完成后，移除即可不经提示运行。如果移除仍然收到提示或拒绝，请参阅[关键路径移除提示为何仍然开启](#why-the-critical-path-removal-prompt-stays-on)
-* **`has no effect in this session`**：在整个会话中，移除保持其通常的提示或拒绝。要改变这一点，请在[关键路径移除提示为何仍然开启](#why-the-critical-path-removal-prompt-stays-on)中找到您的情况
+* **`has no effect in this session`** 或 **`has no effect on dangerous rm commands in this session`**：在整个会话中，移除保持其通常的提示或拒绝。要改变这一点，请在[关键路径移除提示为何仍然开启](#why-the-critical-path-removal-prompt-stays-on)中找到您的情况
 * **`has no effect while the Windows registry cannot be read for managed settings`**：移除保持其通常的提示或拒绝；如果之后读取注册表成功，该变量无需重启即可生效。如果移除仍然收到提示或拒绝，请参阅[关键路径移除提示为何仍然开启](#why-the-critical-path-removal-prompt-stays-on)
 
 没有该行并不意味着提示处于开启状态：未设置 `stderr` 选项的 Agent SDK 应用看不到该行，但移除仍可能不经提示运行。否则，请检查您是否在启动环境中设置了该变量、会话是否[能够进入 `bypassPermissions` 模式](#skip-all-checks-with-bypasspermissions-mode)，以及 `claude` 是否运行在另一个会话内部。某些会话[启动时不带该变量](#why-the-critical-path-removal-prompt-stays-on)。
@@ -1050,7 +1054,7 @@ Claude Code 对关键路径移除的处理取决于您的权限模式：
 
 #### 关键路径移除提示为何仍然开启
 
-如果 `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` 没有效果，移除保持其[通常的提示或拒绝](#critical-path-removals-in-each-permission-mode)，请检查以下原因：
+如果 `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` 没有效果，移除保持其[通常的提示或拒绝](#critical-path-removals-in-each-permission-mode)，请检查是否存在以下这类原因：
 
 * **其他机制处理权限提示**：未配合 [`--permission-prompts none`](https://code.claude.com/docs/zh-CN/headless#turn-off-permission-prompts-in-unattended-runs) 使用的 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 或 Agent SDK [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)、带有任意匹配器的 [`PermissionRequest` hook](https://code.claude.com/docs/zh-CN/hooks#permissionrequest)，或处理该事件的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#hook-the-settings-hook-events)。移除该 hook、mod、工具或回调，然后重新启动 `claude`
 * **会话由 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)的聊天面板或[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)运行**：改为在终端中启动 `claude`，例如 IDE 的集成终端

@@ -183,6 +183,7 @@ hook 和 mods API 调用受时间和大小限制。Claude Code 会跳过超出�
 | 限制 | 值 |
 | :- | :- |
 | 单个事件中 hook 自身的执行时间，不计入在 `next` 内或在除 `$.clock.sleep` 之外的 mods API 调用中花费的时间 | 10 秒；对于 `prompt.edit` hook 为 50 毫秒 |
+| 单次按键中所有 `ui.key` hook 的合计执行时间，包括 mods API 调用 | 50 毫秒。`ui.key` 事件需要 Claude Code v2.1.333 或更高版本。 |
 | `.catch` 处理程序的执行时间 | 1 秒 |
 | 单个事件中 `ui.render` 或 `plugin.register` hook 等待 mods API 调用的时间 | `ui.render` 为 30 秒。`plugin.register` 为 10 秒，不计入 `$.ui.ask`。`ui.render` 的限制和 `$.ui.ask` 的豁免需要 Claude Code v2.1.326 或更高版本。 |
 | 所有 `session.end` hook 合计 | 与 [SessionEnd hook 预算](https://code.claude.com/docs/zh-CN/hooks.md#sessionend-input)相同，除非您更改，否则为 1.5 秒，从您设置中的 `SessionEnd` hook 完成时开始计算 |

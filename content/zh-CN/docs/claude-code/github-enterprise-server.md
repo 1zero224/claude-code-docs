@@ -67,7 +67,7 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 | Checks | 读写 | 发布 Code Review 检查运行 |
 | Actions | 读 | 读取 CI 状态以进行自动修复 |
 | Commit statuses | 读 | 从报告提交状态而非检查运行的提供商读取 CI 状态 |
-| Repository hooks | 读写 | 当 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces) 中的某个市场开启 **Sync automatically** 时，在插件市场仓库上创建 webhook |
+| Repository hooks | 读写 | 当在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces)（或较新布局中的 **Marketplaces** 页面）中为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
 | Metadata | 读 | GitHub 对所有应用的要求 |
 | Organization members | 读 | 与 github.com 上的 Claude GitHub App 保持一致，该应用使用此权限在链接安装时检查连接用户的组织角色 |
 
@@ -223,7 +223,7 @@ Claude Code 在本地安装这些市场：它注册每个条目并使用机器�
 
 ### 连接测试通过但第二项测试失败
 
-第二项测试以 Anthropic 托管的云端会话的方式连接到您的 GHES 实例。根据您看到的消息，确定应检查防火墙还是重试：
+第二项测试以 Anthropic 托管的云端会话的方式连接到您的 GHES 实例。应检查防火墙还是重试，取决于显示的消息：
 
 * **`Connection test passed, but a second test failed.`**：如果您的实例位于防火墙之后，请允许 Anthropic 的所有 [出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)，因为即使防火墙阻止了其中部分地址，连接测试也可能通过。您也可以在几分钟后重试。
 * **`Connection test passed, but a second test could not run.`**：请在几分钟后重试。

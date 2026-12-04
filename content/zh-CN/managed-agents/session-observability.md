@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -121,7 +121,7 @@ featureMetadata:
 
 ### 查找整个组织的会话用量
 
-会话用量会计入 Claude Console 中[用量](https://platform.claude.com/usage)页面（`platform.claude.com/usage`）和[费用](https://platform.claude.com/cost)页面（`platform.claude.com/cost`）上的组织总计。要按智能体查看令牌用量，请在**用量**页面上将**分组方式**设置为**智能体**。
+会话用量会计入 Claude Console 中[用量](https://platform.claude.com/spending/api-usage)页面（`platform.claude.com/spending/api-usage`）和[费用](https://platform.claude.com/spending/cost)页面（`platform.claude.com/spending/cost`）上的组织总计。要按智能体查看令牌用量，请在**用量**页面上将**分组方式**设置为**智能体**。
 
 要按智能体或按会话查看会话用量，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，并按 `agent_id` 或 `session_id` 进行分组。会话用量还会出现在旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api) 的[用量报告](https://platform.claude.com/docs/zh-CN/api/beta/organization/usage_report/retrieve_messages)中。要查看它记录在哪个账户下，请按以下字段之一对该报告进行分组：
 
@@ -180,7 +180,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

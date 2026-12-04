@@ -125,8 +125,8 @@ Approvals 也可以响应来自 GitHub App 机器人账户的 `@claude approvals
 在来自 fork 的 Pull Request 上，Approvals 可能会等待维护者（即具有写入权限的人）：
 
 * **在维护者为某个提交作担保之前**：任何分类器的回复都不计入，包括 Code Review 的回复。如果某条规则依赖于分类器，**Claude Approvals** 检查的标题可能显示为 **No classifier result counts on this commit**。
-* **为某个提交作担保**：在观察模式之外，如果您具有写入权限，请阅读更改。然后评论 `@claude approvals rerun`，后面加上最新提交的完整 SHA，并作为评论的唯一文本。之后分类器即可针对该提交运行。如果不带 SHA，该命令可能会覆盖您评论时的最新提交。
-* **通过需要等待维护者**：在观察模式之外，如果有规则覆盖某个已更改的文件，检查还需要一位具有写入权限且不是该 Pull Request 打开者的人批准。这适用于来自 fork 的 Pull Request，也适用于由没有写入权限的人打开的 Pull Request。在此之前，Claude 不会批准
+* **为提交担保**：在观察模式之外，如果您拥有写入权限，请先审阅该变更。然后发表评论 `@claude approvals rerun`，后跟最新提交的完整 SHA，作为该评论的唯一文本。之后分类器即可针对该提交运行。如果省略 SHA，该命令可能会覆盖您发表评论时的最新提交。
+* **通过需要等待维护者**：这适用于观察模式之外、且有规则覆盖某个已更改文件的情况。在来自 fork 的 Pull Request 上，或在由没有写入权限的人打开的 Pull Request 上，只有在打开者以外的一位维护者批准之后，检查才能通过，这与作担保是分开的
 * **带有 `"!pr/authors"` 的规则**：在来自 fork 的 Pull Request 上，任何批准都不会计入该规则，并且一旦有人批准，检查的标题可能显示为 **Cannot tell who wrote this change**。检查的摘要会说明策略文件的维护者可以更改什么
 
 ## 相关资源

@@ -8,7 +8,7 @@
 
 > [!NOTE]
 >
-> Computer use 是 macOS 上的研究预览版，适用于 Pro、Max 和 Ultra 计划。它正在逐步向符合条件的 Team 和 Enterprise 组织推出，在这些组织中，您需要 Claude Code v2.1.332 或更高版本，并且必须由 Owner 启用它。它需要交互式会话。
+> Computer use 是 macOS 上的研究预览版，适用于 Pro、Max 和 Ultra 计划。它不适用于 Team 或 Enterprise 计划。它需要交互式会话。
 
 Computer use 让 Claude 能够打开应用、控制您的屏幕，并以您的方式在您的机器上工作。从 CLI 中，Claude 可以编译 Swift 应用、启动它、点击每个按钮，并截图结果，所有这些都在编写代码的同一对话中进行。
 
@@ -76,7 +76,7 @@ Claude 第一次尝试使用您的计算机时，您会看到一个提示来授�
 * 请求的任何额外权限，例如剪贴板访问
 * Claude 工作期间将隐藏多少个其他应用
 
-选择 **Allow for this session** 或 **Deny**。批准仅在当前会话中有效。当 Claude 同时请求多个应用时，您可以一次性批准它们。
+选择 **Allow for this session** 或 **Deny**。
 
 影响范围较广的应用会在权限提示中显示额外警告，以便您了解批准它们意味着授予哪些权限：
 
@@ -194,7 +194,7 @@ CLI 和 Desktop 表面共享相同的 computer use 引擎，有一些差异：
 服务器仅在符合条件的设置上出现。检查：
 
 * 您在 macOS 上。Computer use 在 CLI 中在 Linux 或 Windows 上不可用。在 Windows 上，改用 [Desktop 中的 computer use](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)。
-* 您的套餐[包含 computer use](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。运行 `/status` 来确认您的订阅。在 Team 或 Enterprise 套餐上，您需要 v2.1.332 或更高版本。如果服务器仍然缺失，请询问 Owner 是否已为您的组织和角色开启 computer use。
+* 您的套餐[包含 computer use](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-subscription-plan)。运行 `/status` 来确认您的订阅。
 * 您通过 claude.ai 进行身份验证。Computer use 不适用于第三方提供商，如 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您仅通过第三方提供商访问 Claude，您需要单独的 claude.ai 账户来使用此功能。
 * 您在交互式会话中。Computer use 在使用 `-p` 标志的非交互式模式下不可用。
 

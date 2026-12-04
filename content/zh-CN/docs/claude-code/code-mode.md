@@ -180,7 +180,7 @@ tools: Read, Bash, REPL
 
 #### 追踪来自代码的调用
 
-在 v2.1.333 或更高版本中，请在运行该代码的 `REPL` 调用的 `claude_code.tool.execution` span 下查找来自代码的调用。预期会看到与 Claude 直接发起的调用相同的 [span 类型](https://code.claude.com/docs/zh-CN/monitoring-usage.md#span-hierarchy)。在您的用户启用 Code Mode 之前，请决定您要导出哪些内容以及依据哪些内容进行审计：
+在 v2.1.333 或更高版本中，请在运行该代码的 `REPL` 调用的 `claude_code.tool.execution` span 下查找来自代码的调用。这些调用具有与 Claude 直接发起的调用相同的 [span 类型](https://code.claude.com/docs/zh-CN/monitoring-usage.md#span-hierarchy)。在您的用户启用 Code Mode 之前，请决定您要导出哪些内容以及依据哪些内容进行审计：
 
 * **避免工具输出进入您的后端**：代码读取的内容可能远多于它向 Claude 展示的内容。如果您的后端不应接收来自代码的调用所返回的内容，请不要设置 `OTEL_LOG_TOOL_CONTENT`。在这种情况下，也请不要设置 `OTEL_LOG_TOOL_DETAILS`、`OTEL_LOG_RAW_API_BODIES`、`OTEL_LOG_ASSISTANT_RESPONSES` 和 `OTEL_LOG_USER_PROMPTS`，因为其中每一项都可能发送该输出的部分内容
 * **依据事件进行审计**：在代码发起大量调用后，如果 Claude Code 立即退出或您的收集器处理不及，您可能会丢失 span。请同时导出[事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#events)，并依据事件进行审计。为避免事件也丢失，请运行一个响应迅速且能接受大型请求的收集器
@@ -205,6 +205,14 @@ tools: Read, Bash, REPL
 > [!WARNING]
 >
 > Bash 规则匹配的是命令文本，因此无论是否使用 Code Mode，Claude 都可以[以规则不匹配的形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)运行被拒绝的命令。如需不依赖命令文本的限制，请参阅[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+
+#### 检查代码中的文件搜索
+
+如果您使用 `Bash` 规则或 hook 检查文件搜索，请同时覆盖 [`Grep` 和 `Glob` 工具](https://code.claude.com/docs/zh-CN/tools-reference#glob-tool-behavior)，因为默认情况下，代码可以使用它们进行搜索，而无需运行 `Bash` 命令。请添加与您用于 `Bash` 的同类检查：
+
+* **Hook**：使用匹配器 `Grep|Glob`，并读取[这些工具的输入](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-input)，例如 `pattern` 和可选的 `path`
+* **针对整个工具的规则**：将 `Grep` 和 `Glob` 添加到您的 `ask` 规则中以要求批准，或添加到您的 `deny` 规则中以移除这两个工具
+* **针对路径的规则**：不要使用 [`Grep` 或 `Glob` 路径规则](https://code.claude.com/docs/zh-CN/permissions#path-rules-that-never-match)，而是编写一条 `Read` 拒绝规则，例如 `Read(./secrets/**)`，并查看 [`Read` 规则涵盖的范围](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)
 
 #### 要求对某个命令进行批准
 
@@ -261,7 +269,7 @@ tools: Read, Bash, REPL
 * **您使用的是 v2.1.328 之前的版本，并从 `claude --resume` 列表中选择了该会话**：请退出，[更新 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)，然后在 Code Mode 开启的情况下运行相同的 `claude --resume` 命令。如需保持当前版本，请将 `--resume` 替换为 `--continue`。如果更新后 Claude 仍在等待，请以自动模式启动新会话
 * **您向 `--tools` 传递了工具名称**：以自动模式启动新会话，开启 Code Mode 且不使用该标志
 * **会话最初以自动模式或 `bypassPermissions` 模式启动**：按 `Shift+Tab`，直到回到该模式。如果这没有帮助，请退出，然后在 Code Mode 开启的情况下运行 `claude --continue --permission-mode auto`
-* **会话最初以其他模式启动**：如果您可以[使用自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，请退出，然后在 Code Mode 开启的情况下运行 `claude --permission-mode auto` 以启动新会话。在 v2.1.331 或更高版本中，如果您改为恢复旧会话，Claude 预计会继续等待
+* **会话最初以其他模式启动**：如果您可以[使用自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，请退出，然后在 Code Mode 开启的情况下运行 `claude --permission-mode auto` 以启动新会话。在 v2.1.331 或更高版本中，如果您改为恢复旧会话，Claude 可能会继续等待
 
 ### 停止正在运行的代码
 
@@ -292,7 +300,7 @@ tools: Read, Bash, REPL
 如需隐藏部分输出，请将修改后的 `tool_response` 副本作为 [`updatedToolOutput`](https://code.claude.com/docs/zh-CN/hooks#posttooluse-decision-control) 返回，并按以下方式构建该副本：
 
 * **修改文本**：对 `result`、`stdout`、`stderr` 和 `error` 进行脱敏。需处理 `result` 缺失或为 `null` 的情况，并且仅在代码失败或被停止时才会出现 `error`
-* **保持结构**：以字符串形式返回 `code`、`stdout` 和 `stderr`，并以字符串形式返回 `error` 或将其省略。如果破坏了此结构，Claude 会获得原始输出
+* **保持结构**：以字符串形式返回 `code`、`stdout` 和 `stderr` 字段，并以字符串形式返回 `error` 字段或将其省略。如果破坏了此结构，Claude 可能会获得未脱敏的输出
 * **移除图片、PDF 和页面错误**：如需隐藏 `images`、`documents` 或 `imagePagesFailed`，请将该字段设置为 `[]`，并在每次 hook 运行时都返回该副本。`imagePagesFailed` 字段列出了每个无法显示的 PDF 页面的文件路径和错误
 * **移除长输出的路径**：在 v2.1.331 或更高版本中，请从副本中省略 `uncutOutputNote`。该字段会向 Claude 提供未截断文本的路径
 
@@ -361,7 +369,7 @@ tools: Read, Bash, REPL
 
 ### 带倒计时的权限提示
 
-在自动模式下，如果您在[分类器多次阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)后自行批准代码，系统可能会就该代码以及仍在运行的先前代码中的工具调用询问您。在自动模式下，如果 [`ask` 规则](#approve-each-piece-of-code-first)或 `REPL` 上的 `PreToolUse` hook 要求您批准代码，也会出现同样的情况。
+在自动模式下，如果您在[分类器反复阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)之后自行批准了代码，系统可能会就该代码中的工具调用以及仍在运行的早期代码中的工具调用向您询问。如果您是因为 [`ask` 规则](#approve-each-piece-of-code-first)或 `REPL` 上的 `PreToolUse` hook 而批准了代码，在自动模式下系统也可能会就这些调用向您询问。
 
 在未连接 IDE 的情况下，提示可能会显示倒计时：
 
@@ -378,13 +386,13 @@ Claude Code will automatically block this request in 1:59, to avoid holding up a
 如果 Claude 报告调用被拒绝，请让它提供错误文本。以下错误表示您的 [`PreToolUse` hook](https://code.claude.com/docs/zh-CN/hooks#pretooluse) 未给出决定：
 
 * **`the hook did not finish`**：您的 hook 超时，或者您的 Agent hook 在未给出决定的情况下结束。请增大该 hook 的 [`timeout`](https://code.claude.com/docs/zh-CN/hooks#common-fields)，或在 `command` 或 `http` hook 上设置 [`"onFailure": "continue"`](#tool-call-ran-after-a-hook-failed)。如果 Agent hook 仍出现此错误，请将检查移至 `command` hook。在 Claude 运行代码后，您也可能会在代码之外的调用上看到此错误
-* **`the hook failed`**：您的 hook 在来自代码的调用上失败，例如因为无法启动。请在[调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks)中找到失败原因并进行修复。在 v2.1.329 之前的版本中可能会出现此错误。在更高版本中，如果您在会话期间关闭[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，可能会看到此错误
+* **`the hook failed`**：您的 hook 在由代码发起的调用中失败，例如因为它无法启动。请在[调试日志](https://code.claude.com/docs/zh-CN/hooks.md#debug-hooks)中找到该失败并修复它。在 v2.1.329 之前的版本中会出现此错误。在更高版本中，如果您在会话期间关闭了[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，也可能会看到此错误
 
 ### hook 失败后工具调用仍然运行
 
 如需在来自代码的调用的 `PreToolUse` hook 失败时阻止该调用，请使用 `command` 或 `http` hook，并设置 [`"onFailure": "block"`](https://code.claude.com/docs/zh-CN/hooks#block-the-action-when-a-hook-fails)。如果多个设置文件中都有该 hook，请在每个文件中为其设置相同的 `onFailure` 值。
 
-在 v2.1.329 或更高版本中，`command` 和 `http` hook 的结果如下：
+在 v2.1.329 或更高版本中，对于 `command` 和 `http` hook，该调用有以下结果：
 
 | `onFailure` | hook 超时 | hook 以其他方式失败，例如脚本缺失 |
 | :- | :- | :- |

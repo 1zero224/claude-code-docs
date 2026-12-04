@@ -44,7 +44,7 @@ This article provides information on how to enable the Claude LTI integration in
 
 5. Click "Install" and refresh the course page.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1611422430/c8e0875feac1f2c7cb033be74fc9/AD_4nXfLU_bui3EXcCjQ0qm70HD97neqjGayKeDer_t76utlci8gZSUjYRhw6ZSOlDdqSEcwXBzd_shAh7pQEJ-8OoE0O21DM5coOgxmO_WD5hlwiuwtS2iYXcTavhIRyQT5zKFWvfn3NA?expires=1796191200&amp;signature=2d01cac213704143ff082622d19c4e755533de03dc2c32d57597295ba3dd0557&amp;req=dSYmF818n4VcWfMW3nq%2BgYPmtaeXgcQCatZcp%2FHT0s9GA9JTQAEIIjfpdk9Z%0ABmjwCwLaxlu%2FU37I%2FUBKdEoITPw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1611422430/c8e0875feac1f2c7cb033be74fc9/AD_4nXfLU_bui3EXcCjQ0qm70HD97neqjGayKeDer_t76utlci8gZSUjYRhw6ZSOlDdqSEcwXBzd_shAh7pQEJ-8OoE0O21DM5coOgxmO_WD5hlwiuwtS2iYXcTavhIRyQT5zKFWvfn3NA?expires=1796365800&amp;signature=7aac0142e178a16f7dc954b17a4ce05520ef126a55bbdea21b90b25b12df640b&amp;req=dSYmF818n4VcWfMW1HO4zTEDa%2B0dnfaJEv2ojHLMylZGphG8lsFBVHm9Z8Rg%0AoEkAFeSyATeGZ78gXn0%3D%0A)
 
 ## Turn on the Claude LTI Integration in Claude for Education organization settings
 

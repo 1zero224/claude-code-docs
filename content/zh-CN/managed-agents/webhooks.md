@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -126,7 +126,7 @@ Webhook 事件返回事件的 `type` 和 `id`，而不是完整对象。当您�
 
 ## 注册端点
 
-在 Claude Console 中，前往 [Webhook](https://platform.claude.com/settings/workspaces/default/webhooks) 页面（`platform.claude.com/settings/workspaces/default/webhooks`）。每个端点属于一个工作区。请在工作区选择器中选择您需要的工作区。
+在 Claude Console 中，前往 [Webhook](https://platform.claude.com/settings/webhooks?workspace=default) 页面（`platform.claude.com/settings/webhooks?workspace=default`）。每个端点属于一个工作区。请在工作区选择器中选择您需要的工作区。
 
 Webhook 端点包括：
 
@@ -467,7 +467,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

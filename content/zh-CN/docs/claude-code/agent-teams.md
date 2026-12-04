@@ -226,7 +226,7 @@ Ask the researcher teammate to shut down
 
 负责人会发送关闭请求。队友可以批准并正常退出，也可以拒绝并给出解释。
 
-团队的共享目录会在会话结束时自动清理，因此无需单独的清理步骤。有关哪些目录会被删除、哪些会保留在磁盘上，请参阅[架构](#architecture)。
+当负责人的会话正常退出时，Claude Code 会删除团队配置目录。有关哪些目录会被删除、哪些会保留在磁盘上，请参阅[架构](#architecture)。
 
 ### 使用 hook 强制执行质量关卡
 
@@ -265,7 +265,7 @@ Claude Code 自动管理任务依赖：当队友完成其他任务所依赖的�
 
 团队和任务以会话派生的名称存储在本地。名称是 `session-` 后跟会话 ID 的前八个字符：
 
-* **Team config**：`~/.claude/teams/{team-name}/config.json`。Claude Code 会在会话结束时删除团队配置目录。
+* **Team config**：`~/.claude/teams/{team-name}/config.json`。Claude Code 会在负责人的会话正常退出时删除团队配置目录。
 * **Task list**：`~/.claude/tasks/{team-name}/`。此目录在会话结束后仍保留在磁盘上。要更改 [Claude Code 保留它的时长](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)，请设置 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays)。
 
 Claude Code 在会话启动时自动生成这两项，并在队友加入、空闲或离开时更新它们。
@@ -290,7 +290,7 @@ Spawn a teammate using the security-reviewer agent type to audit the auth module
 
 Claude Code 读取您指定的子代理定义，并将其以下部分应用于队友。当某一部分取决于队友的[显示模式](#choose-a-display-mode)时，条目中会加以说明：
 
-* **`tools`**：Claude Code 将队友限制为定义的 `tools` 列表中的工具。对于进程内队友，Claude Code 会将 `SendMessage` 添加到该列表；在[具有 Task 工具的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability)中，它还会添加 `TaskCreate`、`TaskGet`、`TaskList` 和 `TaskUpdate`。
+* **`tools`**：Claude Code 将队友限制为定义的 `tools` 列表中的工具；当定义启用了[持久记忆](https://code.claude.com/docs/zh-CN/sub-agents.md#enable-persistent-memory)时，还包括 Read、Write 和 Edit。对于进程内队友，Claude Code 会将 `SendMessage` 添加到该列表；在[具有 Task 工具的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#task-tool-availability)中，它还会添加 `TaskCreate`、`TaskGet`、`TaskList` 和 `TaskUpdate`。
 * **`model`**：当您的生成提示词未指定模型时，Claude Code 在任一显示模式中都会使用定义的 `model`。请参阅 [Claude Code 如何选择队友的模型](#specify-teammates-and-models)。
 * **`disallowedTools`**：对于进程内队友，Claude Code 会从队友的工具集中移除定义的 `disallowedTools` 中的工具。即使该列表中列出了 `SendMessage` 以及 Claude Code 添加的 Task 工具，它们仍然可用。
 * **`effort`**：对于进程内队友，Claude Code 按照 [frontmatter effort 规则](https://code.claude.com/docs/zh-CN/model-config.md#set-the-effort-level)应用定义的 [`effort`](https://code.claude.com/docs/zh-CN/sub-agents#supported-frontmatter-fields)。
@@ -324,7 +324,7 @@ Claude Code 读取您指定的子代理定义，并将其以下部分应用于�
 
 #### Agent 之间的消息
 
-当一个 Agent 通过 `SendMessage` 向另一个 Agent 发送消息时，Claude Code 会告知接收方 Agent 该消息来自另一个 Claude 会话，而不是来自您。队友无法批准权限提示或代表您表示同意，被拒绝某项操作的队友也无法将其转交给另一个队友以绕过检查。相同的规则也适用于来自[您的其他 Claude Code 会话](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#how-a-session-treats-an-incoming-message)的消息，即完全来自团队之外的消息。
+队友或[您的其他 Claude Code 会话之一](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#how-a-session-treats-an-incoming-message)通过 `SendMessage` 发送的消息无法代表您回应权限提示。
 
 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器对 Agent 之间的消息应用两项检查：
 
@@ -495,12 +495,40 @@ Wait for your teammates to complete their tasks before proceeding
 
 ### 孤立的 tmux 会话
 
-如果 tmux 会话在 Claude Code 会话结束后仍然存在，它可能没有被完全清理。列出会话并杀死由团队创建的会话：
+负责人的会话结束后，如何停止仍在 tmux 中运行的队友取决于您在何处启动了负责人：
+
+* **在 tmux 内部**：在您自己的 tmux 窗口中关闭队友窗格
+* **在 tmux 外部**：这些窗格位于一个独立 tmux 服务器上名为 `claude-swarm` 的会话中，您可以使用 tmux 的 `-L` 标志访问它
+
+要结束残留的 `claude-swarm` 会话，请在您的 shell 中按以下步骤操作：
+
+**1. 找到服务器的套接字**
+
+列出 tmux 的套接字，查找名称为 `claude-swarm-` 后跟负责人进程 ID 的套接字：
 
 ```bash theme={null}
-tmux ls
-tmux kill-session -t <session-name>
+ls "${TMUX_TMPDIR:-/tmp}/tmux-$(id -u)/"
 ```
+
+**2. 确认负责人已退出**
+
+将 `<lead-pid>` 替换为套接字名称中的进程 ID：
+
+```bash theme={null}
+ps -p <lead-pid>
+```
+
+如果输出仅显示标题行，则继续。如果列出了某个进程，请跳过此套接字，以免结束仍在运行的团队。
+
+**3. 结束会话**
+
+使用相同的 `<lead-pid>` 值结束 `claude-swarm` 会话：
+
+```bash theme={null}
+tmux -L claude-swarm-<lead-pid> kill-session -t claude-swarm
+```
+
+如果您看到 `no server running`，则说明该会话已经结束。
 
 ## 限制
 

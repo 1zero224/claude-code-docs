@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -171,6 +171,21 @@ featureMetadata:
   )
 
   puts "Environment ID: #{environment.id}"
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "python_dev" {
+    name = "python-dev"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -420,6 +435,25 @@ featureMetadata:
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "data_analysis" {
+    name = "data-analysis"
+    config = {
+      cloud = {
+        packages = {
+          pip = ["pandas", "numpy", "scikit-learn"]
+          npm = ["express"]
+        }
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 支持的包管理器：
@@ -604,6 +638,23 @@ featureMetadata:
       }
     }
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "api_access" {
+    name = "api-access"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allowed_hosts          = ["api.example.com"]
+            allow_mcp_servers      = true
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -856,7 +907,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

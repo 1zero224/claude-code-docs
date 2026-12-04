@@ -116,7 +116,7 @@ Which tools a non-fork subagent can use depends on the `tools` and `disallowedTo
 
 * **Neither field set**: the subagent inherits every [tool available to subagents](https://code.claude.com/docs/en/sub-agents.md#available-tools).
 * **`tools` only**: the subagent gets the listed tools. With [`memory`](https://code.claude.com/docs/en/sub-agents#enable-persistent-memory) enabled, it also gets Read, Write, and Edit.
-* **`disallowedTools` only**: the subagent gets every parent tool except the listed ones.
+* **`disallowedTools` only**: the subagent can't use the listed tools.
 * **Both set**: `disallowedTools` takes precedence. A tool listed in both is removed.
 
 In every case, the resolved set is limited to the [tools available to subagents](https://code.claude.com/docs/en/sub-agents.md#available-tools): a tool that isn't available to subagents is never granted, even when listed in `tools`. Where the conditions in the `SubagentHandback` tools-table entry hold, Claude Code also gives the subagent that tool, even if you leave it out of `tools` or list it in `disallowedTools`.
@@ -178,7 +178,7 @@ Claude Code streams a command's output to a working file as the command runs; a 
 
 | Result | What Claude gets |
 | :- | :- |
-| Valid | Inline up to roughly 30,000 characters by default; past that, the path of a file saved to the session directory and truncated past 64 MiB, plus a preview of up to the first 2,000 characters, and Claude reads or searches the file when it needs the rest |
+| Valid | Inline up to roughly 30,000 characters by default. Past that, the path of a file saved to the session directory and truncated past 64 MiB, plus a preview of up to 2,000 characters. The preview shows the start of the output, or its start and end in some [cloud sessions](https://code.claude.com/docs/en/claude-code-on-the-web.md). Claude reads or searches the file when it needs the rest |
 | Failure | Inline up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size cut from the read-back window, with no file path |
 
 A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`. Every other command that exits 1 counts as a failure, even when exit 1 is a benign informational outcome: no matches for `pgrep` and `jq -e`, files that differ for `cmp`.
@@ -278,11 +278,9 @@ To keep Edit, Write, and NotebookEdit from overwriting read-only files in a Perf
 
 ### Non-UTF-8 files
 
-Claude can't use [NotebookEdit](#notebookedit-tool-behavior) on a file that isn't valid UTF-8. The same goes for Edit, unless the file starts with a little-endian UTF-16 byte-order mark. When Claude tries, the tool refuses the change and leaves the file untouched. Refused files include non-ASCII text saved in a legacy encoding such as Windows-1252 or Shift-JIS, binary files, and UTF-8 with an invalid byte sequence.
+The Edit, Write, and [NotebookEdit](#notebookedit-tool-behavior) tools refuse to change a file that isn't valid UTF-8 and lacks a little-endian UTF-16 byte-order mark. Refused files include non-ASCII text saved in a legacy encoding such as Windows-1252 or Shift-JIS, binary files, and UTF-8 with an invalid byte sequence.
 
-The tools refuse because they save the whole file back as UTF-8, which would replace every byte they can't decode with the replacement character `U+FFFD`. Instead, the [error Claude receives](https://code.claude.com/docs/en/errors.md#file-is-not-valid-utf-8) tells it to make the change with a shell command that keeps the file's encoding, or to ask you about converting it to UTF-8 first.
-
-Claude can still replace such a file with Write, unless the new content contains `U+FFFD`, the character Read shows Claude in place of bytes it can't decode. That guard stops Claude from writing back the garbled text it read. When Write does replace the file, it saves the new content as UTF-8, so the file's original encoding is lost.
+The [error message](https://code.claude.com/docs/en/errors.md#file-is-not-valid-utf-8) tells Claude to make the change with a shell command that keeps the file's encoding, or to ask you about converting the file to UTF-8 first. Claude can still replace a refused file by deleting it and creating it again with Write. The new file is UTF-8, so the original encoding is lost.
 
 ## EndConversation tool behavior
 
@@ -331,6 +329,9 @@ On macOS, Linux, and WSL, you get the Glob and Grep tools back in these cases:
 * You name `Glob` or `Grep` in [`--tools` or `--allowedTools`](https://code.claude.com/docs/en/cli-reference#cli-flags) when you start the session, or in the equivalent [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview.md) options. With `--tools` you get the ones you list, and naming either tool in `--allowedTools` restores both. An allow rule in a settings file doesn't have this effect.
 * A permissions [deny rule](https://code.claude.com/docs/en/permissions.md#match-all-uses-of-a-tool), the `--disallowedTools` flag, or [`--restricted`](https://code.claude.com/docs/en/cli-reference#cli-flags) removes `Bash` from the session.
 * A [subagent](https://code.claude.com/docs/en/sub-agents.md#available-tools) lists `Glob` or `Grep` in its `tools` field and leaves out `Bash`. The listed tools come back for that subagent only, or for the whole session when it runs as the main session agent through [`--agent`](https://code.claude.com/docs/en/sub-agents#invoke-subagents-explicitly) or the `agent` setting.
+* You use [Code Mode](https://code.claude.com/docs/en/code-mode.md), where the code that Claude writes can call both tools by default. If you check searches with `Bash` rules or hooks, [add checks for both tools](https://code.claude.com/docs/en/code-mode.md#check-file-searches-from-code).
+
+### Glob patterns and results
 
 Glob supports standard glob syntax including `**` for recursive directory matching:
 
@@ -341,6 +342,8 @@ Glob supports standard glob syntax including `**` for recursive directory matchi
 Results are sorted by modification time and capped at 100 files. If the cap is hit, Claude sees a truncation flag in the result and can narrow the pattern.
 
 Glob doesn't respect `.gitignore` by default, so it finds gitignored files alongside tracked ones. This differs from [Grep](#grep-tool-behavior), which skips gitignored files. To make Glob respect `.gitignore`, set `CLAUDE_CODE_GLOB_NO_IGNORE=false` before launching Claude Code.
+
+### Glob permission and input checks
 
 Claude Code decides permission for a Glob call before it checks whether the search directory exists. It still runs the read-permission check for a missing `path` outside the [working directories](https://code.claude.com/docs/en/permissions.md#working-directories), so a permission prompt for a path doesn't mean the path exists.
 
@@ -456,7 +459,7 @@ Three edit modes control what happens to the target cell:
 * `insert`: add a new cell after the target. With no `cell_id`, the new cell goes at the start of the notebook. Requires `cell_type` set to `code` or `markdown`.
 * `delete`: remove the target cell.
 
-NotebookEdit refuses a notebook file that doesn't decode as UTF-8, under the [same rule as Edit](#non-utf-8-files), and writes nothing.
+NotebookEdit refuses to change some [non-UTF-8 files](#non-utf-8-files), such as a Windows-1252 notebook.
 
 Permission rules use the `Edit(...)` path format. A rule like `Edit(notebooks/**)` covers NotebookEdit calls on files in that directory.
 
@@ -700,7 +703,7 @@ To apply a `WebFetch` rule to your organization, put it in [managed settings](ht
 
 ### Fix unexpected WebFetch prompts and denials
 
-If a fetch is blocked or denied, or you see a permission prompt you didn't expect or none at all, find what you see in the first column.
+The following table has fixes for a fetch that's blocked or denied, and for a permission prompt you didn't expect or didn't get.
 
 | Symptom | Fix |
 | :- | :- |
@@ -714,7 +717,7 @@ If a fetch is blocked or denied, or you see a permission prompt you didn't expec
 
 ### Fix a failed WebFetch request
 
-If Claude says it couldn't fetch a page, find what happened in the first column.
+These fixes cover cases where Claude says it couldn't fetch a page.
 
 | Symptom | Fix |
 | :- | :- |
@@ -826,7 +829,7 @@ In [non-interactive mode](https://code.claude.com/docs/en/headless.md) with `-p`
 
 ## Write tool behavior
 
-The Write tool creates a new file or overwrites an existing one with the full content provided. It doesn't append or merge. Write also overwrites an existing file whose bytes don't decode and saves the new content as UTF-8, as described under [non-UTF-8 files](#non-utf-8-files).
+The Write tool creates a new file or overwrites an existing one with the full content provided. Write refuses to overwrite some [non-UTF-8 files](#non-utf-8-files), such as Shift-JIS text.
 
 Whether Claude must read an existing file in the current conversation before overwriting it depends on the model and the file:
 

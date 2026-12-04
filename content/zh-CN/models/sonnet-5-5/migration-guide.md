@@ -147,26 +147,22 @@ Claude Sonnet 5.5 的价格与 Claude Sonnet 5 相同，但提示缓存读取除
   ```
 
   ```java Java
-  import com.anthropic.models.messages.OutputConfig;
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  void main() {
-      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+  MessageCreateParams params = MessageCreateParams.builder()
+      .model(Model.CLAUDE_SONNET_5_5)
+      .maxTokens(4096L)
+      .addUserMessage("Analyze the trade-offs between microservices and monolithic architectures")
+      .outputConfig(OutputConfig.builder()
+          .effort(OutputConfig.Effort.MEDIUM)
+          .build())
+      .build();
 
-      MessageCreateParams params = MessageCreateParams.builder()
-          .model(Model.CLAUDE_SONNET_5_5)
-          .maxTokens(4096L)
-          .addUserMessage("Analyze the trade-offs between microservices and monolithic architectures")
-          .outputConfig(OutputConfig.builder()
-              .effort(OutputConfig.Effort.MEDIUM)
-              .build())
-          .build();
-
-      Message response = client.messages().create(params);
-      response.stopReason().ifPresent(reason -> IO.println("Stop reason: " + reason));
-      response.content().stream()
-          .flatMap(block -> block.text().stream())
-          .forEach(textBlock -> IO.println(textBlock.text()));
-  }
+  Message response = client.messages().create(params);
+  response.stopReason().ifPresent(reason -> IO.println("Stop reason: " + reason));
+  response.content().stream()
+      .flatMap(block -> block.text().stream())
+      .forEach(textBlock -> IO.println(textBlock.text()));
   ```
 
   ```php PHP
@@ -1218,7 +1214,7 @@ This model does not support assistant message prefill. The conversation must end
 
 ### 从 Claude Sonnet 4 或更早版本迁移
 
-Claude Sonnet 4 已在 Claude API 上停用，但可在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上使用。Claude 3.7 Sonnet 已停用。从这两个模型中的任何一个迁移时，请首先应用前面的每一节，然后进行以下更改：
+请首先应用前面的每一节，然后进行以下更改：
 
 * **工具版本：** 使用 `text_editor_20250728`，工具名称为 `str_replace_based_edit_tool`，且没有 `undo_edit` 命令。使用 `code_execution_20260521`。请参阅[文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)和[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#upgrade-to-latest-tool-version)。
 * **停止原因：** 处理 `refusal`。Claude 4.5 及更高版本的模型在达到上下文窗口限制时还会以 `model_context_window_exceeded` 停止。请参阅[停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。

@@ -89,7 +89,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
 
 ## 配置 Anthropic
 
-在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **Google Cloud** 磁贴。向导会引导您完成注册颁发者、创建服务账号和创建联合规则的步骤。
+在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **Google Cloud** 磁贴。向导会引导您完成注册颁发者、创建服务账号和创建联合规则的步骤。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -469,7 +469,7 @@ curl -sS -H "Metadata-Flavor: Google" \
   | jq -rR 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson'
 ```
 
-检查 `iss` 是否为 `https://accounts.google.com`、`aud` 是否为 `https://api.anthropic.com`，以及 `email` 是否与联合规则中的值匹配。然后运行上一节中的交换。成功的交换会返回以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。Google Cloud 端最常见的原因是缺少 `email` 声明。请使用 `format=full` 请求令牌，以便其包含该声明。
+检查 `iss` 是否为 `https://accounts.google.com`、`aud` 是否为 `https://api.anthropic.com`，以及 `email` 是否与联合规则中的值匹配。然后运行上一节中的交换。成功的交换会返回以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。Google Cloud 端最常见的原因是缺少 `email` 声明。请使用 `format=full` 请求令牌，以便其包含该声明。
 
 ## 限定规则范围
 

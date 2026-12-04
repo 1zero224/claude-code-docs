@@ -123,8 +123,15 @@ Claude Opus 5.5 的价格为每百万输入令牌 $4 美元、每百万输出令
 Claude Opus 5.5 可在以下平台使用：
 
 * **Claude API：** 所有客户，模型 ID 为 `claude-opus-5-5`
-* **AWS：** [Amazon Bedrock 中的 Claude（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，模型 ID 为 `anthropic.claude-opus-5-5`；[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)，模型 ID 为 `claude-opus-5-5`
+
+* **AWS：**
+
+  * [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)，模型 ID 为 `global.anthropic.claude-opus-5-5` 或带有[区域前缀](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)
+  * [Amazon Bedrock 中的 Claude（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，模型 ID 为 `anthropic.claude-opus-5-5`
+  * [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)，模型 ID 为 `claude-opus-5-5`
+
 * **Google Cloud：** [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)，模型 ID 为 `claude-opus-5-5`；[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)，模型 ID 为 `claude-opus-5-5`
+
 * **Microsoft Foundry：** [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)，模型 ID 为 `claude-opus-5-5`
 
 ## 从 Claude Opus 5 迁移

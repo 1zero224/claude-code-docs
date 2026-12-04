@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -45,6 +45,8 @@ MCP 配置分为两个步骤：
 2. **会话创建**通过引用预先注册的 vault（保管库）为这些服务器提供身份验证（请参阅[使用保管库进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)）。
 
 这种分离使密钥不会出现在可复用的智能体定义中，同时允许每个会话使用自己的凭据进行身份验证。
+
+在 Amazon Bedrock 上，本页描述的部分内容的工作方式有所不同：请参阅 [Amazon Bedrock 上的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ## 在智能体上声明 MCP 服务器
 
@@ -235,6 +237,24 @@ MCP 配置分为两个步骤：
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "github_assistant" {
+    name  = "GitHub Assistant"
+    model = { id = "claude-opus-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://api.githubcopilot.com/mcp/" } },
+    ]
+    tools = [
+      { agent_toolset_20260401 = {} },
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 <Tip>
@@ -275,6 +295,24 @@ MCP 配置分为两个步骤：
 }
 ```
 
+使用 Terraform provider 时，此条目位于 `anthropic_beta_agent` 资源的 `tools` 参数中：
+
+```hcl
+tools = [
+  {
+    mcp_toolset = {
+      mcp_server_name = "github"
+      default_config  = { enabled = false }
+      configs = [
+        { name = "get_issue", enabled = true },
+        { name = "list_issues", enabled = true },
+        { name = "add_issue_comment", enabled = true },
+      ]
+    }
+  },
+]
+```
+
 当服务器公开了许多工具但智能体只需要其中几个时，或者当您希望服务器运营方新增的工具在您审核之前保持关闭状态时，此模式非常有用。
 
 若要禁用特定工具而保持其余工具启用，请省略 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`)，并在各个条目上设置 `enabled: false`：
@@ -285,6 +323,21 @@ MCP 配置分为两个步骤：
   "mcp_server_name": "github",
   "configs": [{ "name": "delete_repository", "enabled": false }]
 }
+```
+
+使用 Terraform provider 时，此条目位于 `anthropic_beta_agent` 资源的 `tools` 参数中：
+
+```hcl
+tools = [
+  {
+    mcp_toolset = {
+      mcp_server_name = "github"
+      configs = [
+        { name = "delete_repository", enabled = false },
+      ]
+    }
+  },
+]
 ```
 
 有关通用的 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) / `configs` (csharp, go: `Configs`) 模式，请参阅[配置工具集](https://platform.claude.com/docs/zh-CN/managed-agents/tools#configuring-the-toolset)；有关在 MCP 工具上设置 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 以及处理确认请求，请参阅 [MCP 工具集权限](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#mcp-toolset-permissions)。

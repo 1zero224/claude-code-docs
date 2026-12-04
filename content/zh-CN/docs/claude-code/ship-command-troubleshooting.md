@@ -8,7 +8,9 @@
 
 [`/ship`](https://code.claude.com/docs/zh-CN/ship-command) 是一个 Claude Code 命令，它会为您的更改打开一个 GitHub Pull Request，并让 Claude 对其进行审查。随后，Claude 会在您的会话中继续处理该 Pull Request。这项持续的工作称为监视（watch）。`/steward` 会对已经打开的 Pull Request 启动监视。
 
-在第一列中查找所发生的情况，或搜索 Claude Code 所打印消息中的文字：
+要查找 Claude Code 打印的消息，请在此页面中搜索其中的文字。
+
+下表列出了 `/ship` 和 `/steward` 的问题以及涵盖每个问题的章节：
 
 | 发生的情况 | 前往 |
 | :- | :- |
@@ -23,11 +25,11 @@
 
 ## /ship 或 /steward 缺失或未启动
 
-当命令未出现在可选项中，或者它打印了一条消息时，请从这里开始。
+当命令不存在，或者命令输出了一条消息时，请从这里开始。
 
 ### 您的会话中没有 /ship
 
-`/ship` 不在 `/` 菜单中、输入它会启动 `/code-review`，或者您看到 `Unknown command: /ship`。云端会话中没有 `/ship`。
+`/ship` 不在 `/` 菜单中、输入它会启动 `/code-review`，或者您看到 `Unknown command: /ship`。如果您在云端会话中，请改为在本地克隆中通过 Claude Code CLI 运行 `/ship`。
 
 在您自己的计算机上，请执行以下步骤：
 
@@ -39,11 +41,11 @@
 
 ### skillOverrides 条目关闭了 /ship 或 /steward
 
-`Skill "ship-local" is disabled via skillOverrides`，或针对 `steward` 的相同消息，表示您设置中的某个 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 条目关闭了该命令。请删除该条目。要更改托管设置中的条目，请联系您的管理员。
+如果您看到 `Skill "ship-local" is disabled via skillOverrides`，或针对 `steward` 的相同消息，请从您的设置中删除该命令的 [`skillOverrides`](https://code.claude.com/docs/zh-CN/skills#override-skill-visibility-from-settings) 条目。要更改托管设置中的条目，请联系您的管理员。
 
 ### /ship 或 /steward 打印了一条消息且未启动
 
-查找消息的开头文字：
+下表按开头文字列出了 `/ship` 或 `/steward` 在未启动时打印的消息，以及相应的处理方法：
 
 | 消息 | 处理方法 |
 | :- | :- |
@@ -72,7 +74,7 @@
 
 在某些情况下，`/ship` 会把提交或推送留给您自己完成，并说明原因。其消息可能以 `Nothing committed or pushed`、`Nothing pushed`、`I didn't push anything`、`There is no pull request to watch` 或 `This branch has no open pull request` 开头。在 GitHub 以外的托管平台上，`/ship` 启动时不会提交或推送，因此请参阅[在其他托管平台上监视分支](https://code.claude.com/docs/zh-CN/ship-command.md#watch-a-branch-on-another-host)。
 
-找到您的情况，执行对应行中的步骤，然后再次运行 `/ship`。在这些情况下，如果没有推送任何内容且该分支没有 Pull Request，Claude 会审查您的更改，并且[不会启动监视](#no-watch-started)。
+找到您的情况，执行对应行中的步骤，然后再次运行 `/ship`。
 
 ### 公开仓库以及 /ship 不会提交的文件
 
@@ -82,7 +84,7 @@
 | :- | :- |
 | `For a public repository /ship doesn't commit anything for you` | 在默认分支以外的分支上自行提交您的工作 |
 | 对于 `.env` 或 `password.txt` 等已更改的文件，出现 `By its name, this file may hold secrets` 或 `By their names, these files may hold secrets` | 如果其中不包含机密信息，请在默认分支以外的分支上自行提交您的工作。否则，请将其搁置，例如在 shell 中使用 `git stash push -u -- <file>` |
-| 消息中列出了并非由您创建的空文件，例如 `.bashrc` 或 `.gitconfig` | 在 Linux 和 WSL2 上，当沙箱化命令运行时，[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)会在您的检出目录中保留空文件。沙箱在命令结束之前都需要这些文件，因此在此之前不要暂存、提交或删除它们。停止该命令（例如通过 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)），或等待其结束，沙箱就会移除这些文件。如果在没有沙箱化命令运行时这些文件仍然存在，请[删除残留文件](https://code.claude.com/docs/zh-CN/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
+| 消息中列出了并非由您创建的空文件，例如 `.bashrc` 或 `.gitconfig` | 在 Linux 和 WSL2 上，当沙箱化命令运行时，[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)会在您的检出目录中保留空文件。沙箱在命令结束之前都需要这些文件，因此在此之前不要 stash、提交或删除它们。停止该命令（例如通过 [`/tasks`](https://code.claude.com/docs/zh-CN/commands#all-commands)），或等待其结束，沙箱就会移除这些文件。如果在所有沙箱化命令都结束后这些文件仍然存在，请[删除残留文件](https://code.claude.com/docs/zh-CN/errors.md#stale-sandbox-mask-files-left-by-a-killed-session) |
 | 您更改了用于配置 git、CI 或编码 Agent 的文件，例如 `.gitignore`、`CLAUDE.md` 或 `.github/` 下的任何内容 | 在默认分支以外的分支上自行提交您的工作 |
 
 ### /ship 无法提交或推送的分支
@@ -130,7 +132,7 @@
 | :- | :- |
 | 在 GitHub 上，该分支没有 Pull Request，而 `/steward` 不会打开 Pull Request | 请参阅 [/ship 未提交或推送任何内容](#%2Fship-committed-or-pushed-nothing) |
 | 此会话中未检出该 Pull Request 的分支 | 检出该分支 |
-| 该 Pull Request 带有 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 的某个标签，例如 `claude-pr-steward-watching` | 要接管，请按照 Claude 消息所述，移除该标签并拉取该分支 |
+| 该 Pull Request 带有 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) 的某个标签，例如 `claude-pr-steward-watching` | 要接管该 Pull Request，请[停止 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#start-or-stop-pr-steward-on-one-pull-request) 并拉取该分支 |
 
 ### 会话设置阻止了监视
 
@@ -154,7 +156,7 @@
 | `gh` 未安装或未登录 | 请参阅 [GitHub CLI 尚未就绪](#the-github-cli-isn’t-ready) |
 | `this gh is too old for a watch` | 将 GitHub CLI 更新到 2.63 或更高版本，然后输入 `/steward` |
 | 拒绝规则禁止了监视所需的命令，例如 `git push` | Claude 的消息会指出该命令以及包含该规则的设置。如果设置该规则的人同意，请在那里将其移除。要更改托管设置中的规则，请联系您的管理员 |
-| 项目设置了一个可能批准命令的 hook，例如检出目录的 `.claude/settings.json` 中针对 shell 命令的 `PreToolUse` 或 `PermissionRequest` [hook](https://code.claude.com/docs/zh-CN/hooks.md) | 消息会指出该文件并说明需要更改的内容 |
+| 项目设置了一个可能批准命令的 hook，例如检出目录的 `.claude/settings.json` 中针对 shell 命令的 `PreToolUse` 或 `PermissionRequest` [hook](https://code.claude.com/docs/zh-CN/hooks.md) | 按照消息操作，该消息会指明相应文件并说明需要更改的内容 |
 
 ### 无法启动监视的情况
 
@@ -170,7 +172,7 @@
 
 要重新启动监视，请输入该行给出的命令（如果有的话）。要检查监视是否仍在运行，请在 Claude 空闲时在 Claude Code 提示符处输入 [`/tasks`](https://code.claude.com/docs/zh-CN/ship-command#check-whether-a-watch-is-running)。
 
-查找该行中 "because" 之后的文字：
+下表中的每个原因都可能出现在 `Stopped watching` 行中的 "because" 之后：
 
 | 原因 | 发生的情况 |
 | :- | :- |
@@ -195,7 +197,7 @@
 
 ### 监视所依赖的文件已更改
 
-当有操作更改了 `gh`、`git` 或 `/steward` 所依赖的文件时，监视会结束。以下文件属于此类：
+当有操作更改了 `gh`、`git` 或 `/steward` 所依赖的文件时，监视会结束。请检查以下这类文件是否有更改：
 
 * **Git 的设置**：`git push -u`、`git branch -u` 和 `git remote add` 会更改它们。VS Code 等编辑器在打开仓库或您切换回仓库时，也可能会向 `.git/config` 添加设置
 * **`.claude/settings.local.json`**：当您对权限提示选择 "Yes, and don't ask again" 时，Claude Code 会写入此文件

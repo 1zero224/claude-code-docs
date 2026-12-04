@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -171,6 +171,21 @@ This page covers `type: cloud` environments. To run sandboxes on your own infras
   )
 
   puts "Environment ID: #{environment.id}"
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "python_dev" {
+    name = "python-dev"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -420,6 +435,25 @@ The `packages` (csharp, go: `Packages`) field installs packages into the sandbox
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "data_analysis" {
+    name = "data-analysis"
+    config = {
+      cloud = {
+        packages = {
+          pip = ["pandas", "numpy", "scikit-learn"]
+          npm = ["express"]
+        }
+        networking = {
+          limited = {
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 Supported package managers:
@@ -604,6 +638,23 @@ The following example creates an environment with `limited` networking:
       }
     }
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_environment" "api_access" {
+    name = "api-access"
+    config = {
+      cloud = {
+        networking = {
+          limited = {
+            allowed_hosts          = ["api.example.com"]
+            allow_mcp_servers      = true
+            allow_package_managers = true
+          }
+        }
+      }
+    }
+  }
   ```
 </CodeGroup>
 
@@ -856,7 +907,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
 | Status | Not eligible | Not eligible |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

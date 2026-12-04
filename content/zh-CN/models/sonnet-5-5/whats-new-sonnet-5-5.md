@@ -145,8 +145,15 @@ Claude Sonnet 5.5 的价格与 Claude Sonnet 5 相同，但提示缓存读取除
 Claude Sonnet 5.5 可在以下平台使用：
 
 * **Claude API：** 所有客户，模型名为 `claude-sonnet-5-5`
-* **AWS：** [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，模型名为 `anthropic.claude-sonnet-5-5`；以及 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)，模型名为 `claude-sonnet-5-5`
+
+* **AWS：**
+
+  * [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)，模型名为 `global.anthropic.claude-sonnet-5-5` 或带有[区域前缀](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)
+  * [Amazon Bedrock 中的 Claude（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，模型名为 `anthropic.claude-sonnet-5-5`，可在 [AWS 的 Claude Sonnet 5.5 模型卡](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html)为该端点列出的区域中使用
+  * [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)，模型名为 `claude-sonnet-5-5`
+
 * **Google Cloud：** [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)，模型名为 `claude-sonnet-5-5`；以及 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)，模型名为 `claude-sonnet-5-5`
+
 * **Microsoft Foundry：** [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)，模型名为 `claude-sonnet-5-5`
 
 ## 从 Claude Sonnet 5 迁移

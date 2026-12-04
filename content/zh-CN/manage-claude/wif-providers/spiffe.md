@@ -123,7 +123,7 @@ jwt_svids = [{
 
 ## 配置 Anthropic
 
-在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **Custom OIDC**。向导将引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **Custom OIDC**。向导将引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -471,7 +471,7 @@ spire-agent api fetch jwt \
   | jq -rR 'split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson'
 ```
 
-`-output json` 标志会将 SVID 响应和 bundle 响应作为包含两个元素的 JSON 数组返回，因此 `jq -r '.[0].svids[0].svid'` 可以提取出纯令牌。如果您的 SPIRE 版本没有 `-output` 标志，该命令会输出带标签的块。在这种情况下，请将默认输出通过管道传给 `awk '/^[[:space:]]*eyJ/{print $1; exit}'` 以提取令牌行。检查 `iss` 是否为您注册的 OIDC Discovery Provider URL，`sub` 是否为工作负载的 SPIFFE ID，以及 `aud` 是否包含 `https://api.anthropic.com`。然后运行[获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/spiffe#acquire-and-use-the-token)中的示例。交换成功后会返回以 `sk-ant-oat01-` 开头的 `access_token`。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[认证历史页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。SPIRE 端最常见的原因是 SPIRE Server 的 `jwt_issuer` 与您注册为联合颁发者的 URL 不匹配。
+`-output json` 标志会将 SVID 响应和 bundle 响应作为包含两个元素的 JSON 数组返回，因此 `jq -r '.[0].svids[0].svid'` 可以提取出纯令牌。如果您的 SPIRE 版本没有 `-output` 标志，该命令会输出带标签的块。在这种情况下，请将默认输出通过管道传给 `awk '/^[[:space:]]*eyJ/{print $1; exit}'` 以提取令牌行。检查 `iss` 是否为您注册的 OIDC Discovery Provider URL，`sub` 是否为工作负载的 SPIFFE ID，以及 `aud` 是否包含 `https://api.anthropic.com`。然后运行[获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/spiffe#acquire-and-use-the-token)中的示例。交换成功后会返回以 `sk-ant-oat01-` 开头的 `access_token`。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[认证历史页面](https://platform.claude.com/keys/workload-identity?tab=history)了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。SPIRE 端最常见的原因是 SPIRE Server 的 `jwt_issuer` 与您注册为联合颁发者的 URL 不匹配。
 
 ## 限定规则范围
 

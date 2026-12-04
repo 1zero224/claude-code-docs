@@ -26,7 +26,7 @@ mod 可在 Claude Code CLI、Claude Desktop 应用的 Code 选项卡以及 VS Co
 
 ## 获取 mod
 
-要开始使用 mod：
+您可以使用已有的 mod、创建一个 mod，或安装一个 mod：
 
 * **使用您已经拥有的**：Claude Code 自身的一些功能就是 mod，例如 `/diff`。请参阅[内置于 Claude Code 的 mod](#mods-built-into-claude-code)。
 * **创建一个**：在 Claude Code 会话中描述您想要的内容，Claude 会编写 mod。请参阅[向 Claude 请求 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#ask-claude-for-a-mod)。要了解 mod 代码如何工作，[自己编写一个](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#write-a-mod-yourself)。
@@ -100,7 +100,7 @@ mod 默认处于打开状态。在终端中，请使用 Claude Code v2.1.287 或
 要关闭 mods，选择要停止多少个，以及停止多长时间。要重新打开它们，撤销相同的更改：
 
 * **一个 mod**：从[`/plugin` 中的**已安装**选项卡](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)禁用或卸载其插件
-* **每个已安装的 mod，对于一个会话**：使用 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动 Claude Code，这也会禁用您的其他自定义
+* **您安装的所有 mod，仅限一个会话**：使用 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 启动 Claude Code，这也会禁用您的其他自定义项
 * **您安装的每个 mod，在每个会话中**：在 `~/.claude/settings.json` 中设置 [`"disableAllHooks": true`](https://code.claude.com/docs/zh-CN/settings-reference#disableallhooks)。您的设置 hook 和自定义状态栏也会停止。您的组织管理的内容继续运行。
 
 如果您通过组织使用 Claude Code，管理员也可以限制哪些 mods 加载。管理员从[停止用户安装的 mods 加载](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#stop-user-installed-mods-from-loading)开始。
@@ -225,9 +225,9 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 | :- | :- | :- | :- |
 | `cc-plugin-agents-md` | 将 `AGENTS.md` 加载为项目指令 | 每个会话，除了[无法读取 `AGENTS.md` 的会话](https://code.claude.com/docs/zh-CN/memory#when-agents-md-support-is-unavailable) | 在 `/plugin` 中禁用它，或[选择哪些指令文件加载](https://code.claude.com/docs/zh-CN/memory.md#choose-which-instruction-files-load) |
 | `cc-plugin-diff` | 接管 [`/diff`](https://code.claude.com/docs/zh-CN/interactive-mode#review-changes-with-%2Fdiff) 并绘制其窗格 | 交互式终端会话 | 在 `/plugin` 中禁用它。`/diff` 保持，Claude Code 的内置版本的命令回答它。 |
-| `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mods。它持有一个 skill，没有 mod 代码。 | 除非 Anthropic 已远程关闭已安装的 mods | 在 `/plugin` 中禁用它 |
+| `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mod | 除非 Anthropic 已远程关闭已安装的 mod | 在 `/plugin` 中禁用它 |
 | `cc-plugin-sec-default` | 保护您的组织管理的内容免受用户安装的 mods | [保护加载的地方](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default) | 您不能。管理员在托管设置中[设置顺序](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods) |
-| `cc-plugin-telemetry` | 发送 Claude Code 及其内置 mods 记录的分析记录 | 无论 Claude Code 自己的分析在哪里打开 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
+| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | 无论 Claude Code 自己的分析在哪里打开 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
 | `cc-plugin-you-should-know` | [You should know](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions)：一个侧边 Agent 在发现您可能错过的内容时，会在输入框上方显示一条注释 | 默认关闭，直到您[将其打开](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions) | 在 `/plugin` 中禁用它 |
 | `cc-plugin-easel` | 为 Claude 提供一个绘制图表的工具，并在 MCP 结果采用受支持的时间序列格式（例如 Prometheus 范围查询结果）时，自动在其下方绘制图表 | 满足其[要求](#check-the-charts-mod-requirements)的会话 | 在 `/plugin` 中禁用它。若只想停止自动图表，请在 `/config` 中关闭 **Auto charts**。 |
 

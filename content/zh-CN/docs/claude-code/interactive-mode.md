@@ -460,7 +460,7 @@ Claude Code 还在多种情况下跳过单个建议，包括：
 "You should know" 会寻找一件您应该知道但可能遗漏了的事情，例如 Claude 做出了某项权衡却没有明确指出，或者某个结果可能有误。找到后，它会在提示词输入框上方显示一条简短的提示：
 
 ```text theme={null}
-✦ Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
+  Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
   1: Learn more   2: Knew this already   0: Dismiss
 ```
 
@@ -500,7 +500,7 @@ Claude Code 还在多种情况下跳过单个建议，包括：
 
 除非您通过 **Chat in main session** 发送提示，否则主 Agent 看不到它。
 
-Claude Code 会将您最近的提示以及您标记为已知的主题保存在 `~/.claude/plugins/store/` 下一个名称以 `cc-plugin-you-should-know` 开头的文件中。在本会话及之后的会话中，每次检查都会将它们列给辅助 Agent，作为不应重复的内容。当该文件超过 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 没有被任何会话读取或写入时，Claude Code 会将其删除。要更早清除它们，请在没有会话运行时删除该文件。
+Claude Code 会将您最近的提示以及您标记为已知的主题保存在 `~/.claude/plugins/store/` 下一个名称以 `cc-plugin-you-should-know` 开头的文件中。当该文件在 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 设置所指定的天数内没有被任何会话读取或写入时，Claude Code 会将其删除。要更早清除这些提示和主题，请在没有会话运行时删除该文件。
 
 ### 关闭 You should know
 
@@ -653,7 +653,7 @@ diff 面板列出了更改的文件及其添加和删除的行数，并在列表
 当面板打开时，您可以：
 
 * **跳转到文件**：单击列表中的其行。使用鼠标滚轮滚动面板。当文件列表本身太长无法容纳时，使用 `Alt+Up` 和 `Alt+Down` 或 `Ctrl+Up` 和 `Ctrl+Down` 滚动它。
-* **询问 Claude 关于某个文件的更改**：单击文件 diff 上方文件名右侧的 `ask`。Claude Code 会将该文件的 diff 附加到您的下一个提示词，在您发送该提示词之前，按钮会显示为 `asked ✓`。对第二个文件进行询问会替换第一个。
+* **询问 Claude 关于某个文件的更改**：在 [`Current` 视图](#diff-dialog)中，单击文件 diff 上方文件名右侧的 `ask` 按钮。您的下一个提示词会包含该文件的 diff，在您发送该提示词之前，按钮会显示为 `asked ✓`。如果您对另一个文件进行询问，该文件的 diff 会替换第一个。
 * **显示某个轮次的编辑**：单击面板标题中的 `source` 选择器，然后使用 `Up` 和 `Down` 选择一个轮次并按 `Enter`。轮次标记为 `T1`、`T2` 等。该选择器在 Claude 编辑文件后出现，选择 `Current` 可返回工作树。
 * **显示面板遗漏的文件**：列表跳过测试文件和生成的文件，并将此会话之前的更改折叠为底部的一行。单击任一计数行以展开它。
 * **更改面板比较的内容**：按 `Ctrl+X B` 在此会话的更改、您的未提交更改作为一个列表，以及自您的分支从默认分支分离以来的所有内容之间循环。Claude Code 为每个仓库记住该选择。
@@ -673,7 +673,7 @@ diff 对话框以带边框的区块形式在输入框上方打开，列出您更
 * **上和下**：选择一个文件。
 * **Enter**：打开所选文件的 diff。使用上和下或 PageUp 和 PageDown 滚动它。
 * **Esc**：从文件的 diff 返回到列表，或从列表关闭对话框。
-* **Tab**：移动到 `source` 选择器，然后使用上和下选择 `Current` 或某个轮次视图并按 Enter。在文件的 diff 中，Tab 会移动到 `ask` 按钮。按 Enter 可将该文件的 diff 附加到您的下一个提示词。
+* **Tab**：移动到 `source` 选择器，然后使用上和下选择 `Current` 视图或某个轮次视图并按 Enter。在 `Current` 视图中文件的 diff 里，按 Tab 直到 `ask` 按钮高亮显示。按 Enter 可将该文件的 diff 附加到您的下一个提示词。
 
 ## 使用 /btw 提出附加问题
 
@@ -736,6 +736,18 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 运行 `/recap` 可按需生成摘要。它仅在您亲自请求时运行。当它出现在从 Slack、Teams 或项目线程转发的消息中时，您会收到一条[通知](https://code.claude.com/docs/zh-CN/errors.md#recap-only-runs-when-you-ask-for-it-yourself)，而不是回顾。当 `/recap` 出现在云端定时任务发送的提示词中时，您也会收到该通知。
 
 会话回顾在所有计划和提供商上默认启用。要关闭自动回顾，请打开 `/config` 并关闭**会话回顾**。自动回顾永远不会在非交互模式下出现。Claude Code 将自动回顾和 `/recap` 输出都限制在 400 个字符以内。
+
+## 在达到用量限制后短暂继续工作
+
+如果您在任务进行中达到 claude.ai 套餐的 5 小时[用量限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)，Claude 可以短暂继续工作，以便到达一个合适的停止点。这部分工作使用收尾额度运行，并计入您的每周限制。
+
+在 Claude 使用该额度期间，提示词下方会显示一行以如下内容开头的文字：
+
+```text theme={null}
+Usage limit reached · wrapping up · limit resets 3:45pm · clau.de/wrap-up
+```
+
+如需在额度用完后继续工作，请在 Claude Code 输入框中运行 [`/usage-credits`](https://code.claude.com/docs/zh-CN/costs#add-usage-credits-to-your-subscription)，或[等待重置](#wait-for-a-usage-limit-to-reset)。有关哪些用户符合条件以及该额度的适用频率，请参阅帮助中心的 [Claude Code Wrap-Up Allowance](https://support.claude.com/en/articles/17040437-claude-code-wrap-up-allowance)。
 
 ## 等待使用限制重置
 

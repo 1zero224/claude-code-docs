@@ -128,7 +128,7 @@ Bun.serve({
 
 Claude Code 在启动时读取您的 MCP 配置，并将每个服务器作为子进程启动。
 
-**4. 测试**
+**4. 启动带有该频道的会话**
 
 在研究预览期间，自定义频道不在允许列表中，因此请使用开发标志启动 Claude Code：
 
@@ -136,15 +136,19 @@ Claude Code 在启动时读取您的 MCP 配置，并将每个服务器作为子
 claude --dangerously-load-development-channels server:webhook
 ```
 
-Claude Code 首先会显示一个全屏警告对话框，列出您正在加载的开发频道。选择 **I am using this for local development** 继续，或选择 **Exit** 退出。
+在会话打开之前，请依次响应以下对话框，它们按此顺序出现：
 
-当您首次在此项目中启动会话时，Claude Code 还会在使用 `.mcp.json` 中的新服务器之前征求您的同意。对话框会显示"New MCP server found in this project: webhook"。选择 **Use this MCP server** 继续。
+* **文件夹信任**：当您尚未[信任此文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)或其上级文件夹时出现。选择以 **Yes, I trust this folder** 开头的选项。
+* **项目服务器同意**：在您将服务器添加到项目级 `.mcp.json` 文件后首次启动会话时出现。对话框会显示"New MCP server found in this project: webhook"。选择 **Use this MCP server**。
+* **开发频道警告**：列出您正在加载的开发频道。选择 **I am using this for local development** 继续，或选择 **Exit** 退出。
 
 接受后，Claude Code 会将您的 `webhook.ts` 作为子进程启动，HTTP 监听器会在您配置的端口（本示例中为 8788）上自动启动。您无需自行运行服务器。
 
-启动横幅下方的一条暗色提示会确认频道已注册：`Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`。
+启动横幅下方的一条暗色提示会列出您传入的频道：`Channels (experimental) messages from server:webhook inject directly in this session · restart without --dangerously-load-development-channels to stop`。
 
 如果您看到"blocked by org policy"，则需要您的组织管理员先[启用频道](https://code.claude.com/docs/zh-CN/channels.md#enterprise-controls)。
+
+**5. 发送测试事件**
 
 在另一个终端中，通过向服务器发送带有消息的 HTTP POST 来模拟 webhook。本示例向端口 8788（或您配置的任何端口）发送一条 CI 失败告警：
 
@@ -465,7 +469,7 @@ Claude Code v2.1.234 及更高版本仅向其为会话注册为频道的服务�
 | `description` | 此特定工具调用执行的操作的人类可读摘要，永远不是命令本身。对于 Bash 调用，这是 Claude 对命令的描述；当模型不给出描述时，该字段是常数 `Run shell command`，不包含任何命令详情。在有空间时呈现 `input_preview`。 |
 | `input_preview` | 工具的参数作为 JSON 形状的显示文本，以各顶级字段为键。对于 Bash，这是命令；对于 Write，是文件路径和内容。如果您只有一行消息的空间，请从您的提示中省略它。您的服务器决定显示什么。 |
 
-Claude Code v2.1.211 或更高版本的客户端在中继前清理 `description` 和 `input_preview`。期望您收到的文本中有三个变化：
+Claude Code v2.1.211 或更高版本的客户端在中继前以三种方式清理 `description` 和 `input_preview`：
 
 * Claude Code 中和方向覆盖字符、不可见字符以及引号和角括号外观。
 * Claude Code 将每次空白运行折叠为单个空格。
@@ -770,9 +774,7 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 
 要使您的频道可安装和可共享，请将其包装在[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)中并将其发布到[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md)。用户使用 `/plugin install` 安装它，然后使用 `--channels plugin:<name>@<marketplace>` 按会话启用它。
 
-发布到您自己的市场的频道仍然需要 `--dangerously-load-development-channels` 来运行，因为它不在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#supported-channels)上。默认允许列表是 `claude-plugins-official` 中的频道插件。社区市场不在频道允许列表上。
-
-如果您正在与 Anthropic 合作伙伴联系合作，请与他们联系以协调官方市场列表。在 Team 和 Enterprise 计划上，管理员可以改为将您的插件包含在组织自己的 [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/channels#restrict-which-channel-plugins-can-run) 列表中，该列表替换默认的 Anthropic 允许列表。
+发布到您自己的市场的频道仍然需要 `--dangerously-load-development-channels` 来运行，因为它不在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#supported-channels)上。默认允许列表是 `claude-plugins-official` 中的频道插件。社区市场不在频道允许列表上。在 Team 和 Enterprise 计划上，管理员可以将您的插件包含在组织自己的 [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/channels#restrict-which-channel-plugins-can-run) 列表中，该列表替换默认的 Anthropic 允许列表。
 
 ## 另请参阅
 

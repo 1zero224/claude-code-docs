@@ -341,12 +341,12 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 }
 ```
 
-保存之后，询问 Claude `.env` 中有什么将会失败，无论是通过 `Read` 工具还是通过 `cat .env`。
+要检验这些 `deny` 规则，请让 Claude 使用 `Read` 工具打开 `.env`。Claude Code 会阻止该调用。
 
 规则匹配的是工具调用，而不是意图，因此值得了解其边界在哪里：
 
-* `Read` 规则*确实*能拦截 `cat .env`，因为 Claude Code 能识别[常见的文件读取命令](https://code.claude.com/docs/zh-CN/permissions.md#read-and-edit)。
-* 它无法拦截打开该文件的脚本。
+* Claude Code 还会将 `Read` 规则应用于[某些 Bash 命令](https://code.claude.com/docs/zh-CN/permissions.md#what-read-and-edit-rules-cover)，例如 `cat .env`。
+* 该规则不适用于打开该文件的脚本。
 * 针对某个域名的 `WebFetch` 拒绝规则对指向同一域名的 `curl` 不起作用，除非启用了沙箱。
 
 要对文件系统或网络访问进行操作系统级的限制，请在会话中使用 `/sandbox` 启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。它会在 macOS、Linux 和 WSL2 上限制 Claude 的 shell 命令，并且还会[采纳您的 `Read` 拒绝规则和 `WebFetch(domain:...)` 规则](https://code.claude.com/docs/zh-CN/sandboxing#permission-rules)，因此对于任何与安全相关的事项，您需要两者兼用。
@@ -429,7 +429,7 @@ use a subagent to review the rate limiter diff against SPEC.md, check every requ
 >
 > `autoMode` 块还必须放在 `~/.claude/settings.json` 中，而不是项目中，因为分类器会忽略项目设置中的 `autoMode`。
 
-如果您更希望在每次编辑和命令发生之前都能看到它们，可以在会话中按 `Shift+Tab` 在各权限模式（包括手动模式）之间循环切换，或者从 shell 中使用 `claude --permission-mode manual` 启动。如果手动模式随后询问过于频繁，`/fewer-permission-prompts` 会扫描您近期的会话记录，找出常见的只读 Bash 和 MCP 调用，并将它们添加到 `.claude/settings.json` 中的允许列表。
+如果您希望在编辑或命令执行之前先查看它们，可以在会话中按 `Shift+Tab` 循环切换权限模式（包括 Manual），或者从 shell 中使用 `claude --permission-mode manual` 启动。如果之后 Manual 询问过于频繁，`/fewer-permission-prompts` 会扫描您最近的会话记录，查找常见的只读 Bash 和 MCP 调用，并将它们添加到 `.claude/settings.json` 中的允许列表。
 
 ### 更改模型和 effort
 
@@ -487,7 +487,7 @@ and report only the gaps that affect correctness. Skip style.
 
 ### 控制成本和上下文
 
-由于大多数当前模型拥有 1M token 的窗口，并且在接近上限时进行压缩，您很少会用完上下文。不过，您仍然可能为不需要的上下文*付费*。每个请求都会发送整个对话，因此一个累积了三个无关任务的会话，在处理第四个任务的每个轮次时都会重新读取前三个。在[缓存有效期间会有折扣](https://code.claude.com/docs/zh-CN/costs.md#why-usage-climbs-in-a-long-session)，而缓存过期后则按全价计费。
+由于大多数当前模型拥有 1M token 的窗口，并且会在窗口填满之前进行[自动压缩](https://code.claude.com/docs/zh-CN/model-config.md#default-auto-compact-thresholds)，您很少会用完上下文。不过，您仍然可能为不需要的上下文*付费*。每个请求都会发送整个对话，因此一个累积了三个无关任务的会话，在处理第四个任务的每个轮次时都会重新读取前三个。在[缓存有效期间会有折扣](https://code.claude.com/docs/zh-CN/costs.md#why-usage-climbs-in-a-long-session)，而缓存过期后则按全价计费。
 
 [`/usage`](https://code.claude.com/docs/zh-CN/costs) 是首先要查看的地方。在 Pro、Max、Ultra、Team 和 Enterprise 上，它会按 skill、子代理、插件和 MCP 服务器细分您的用量。当长上下文或频繁缓存未命中等模式之一超过您用量的 10% 时，它也会标记出来。常见的解决方法有：
 
@@ -543,7 +543,7 @@ and report only the gaps that affect correctness. Skip style.
 
 在脚本中，您几乎总是需要再加几个标志：
 
-* [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会跳过仓库和您主目录中的 hook、skill、插件、MCP 服务器和 `CLAUDE.md` 文件。它也不使用您的 claude.ai 登录：身份验证来自 `ANTHROPIC_API_KEY`、您通过 `--settings` 传入的文件中的 `apiKeyHelper`，或您的云提供商的凭据。
+* [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 会跳过仓库和您主目录中的 hook、skill、MCP 服务器和 `CLAUDE.md` 文件。请设置 `ANTHROPIC_API_KEY`、在 `--settings` 文件中传入 [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper)，或使用您的云提供商的凭据，因为 bare 模式不使用您的 claude.ai 登录。
 * `--append-system-prompt`、`--mcp-config` 和 `--settings` 会显式传入运行*确实*需要的内容。通过 `--settings` 传入的 hook [在 `--bare` 下不会运行](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode)，因此对于需要这些 hook 的运行，不要使用 `--bare`。
 * `--allowedTools` 会预先批准其工具，而 [`--permission-mode dontAsk`](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) 会拒绝其他任何原本会触发提示的操作。
 * `--output-format json` 会为您提供一个可供解析的单一结果对象，而搭配 `--verbose` 的 `stream-json` 会在事件发生时流式输出。

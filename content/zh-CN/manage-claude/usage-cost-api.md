@@ -14,7 +14,7 @@ description: 面向 Claude Console 组织的旧版 Admin API 用量和成本报�
   用量和成本 API（`/v1/organizations/usage_report/messages` 和 `/v1/organizations/cost_report`）是一个旧版 API，目前仍为 Claude Console 组织提供支持。对于新的集成，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，它以更多的分组和筛选维度报告用量和成本。要迁移现有集成，请参阅[从用量和成本 API 迁移](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#migrate-from-usage-cost-api)。
 </Note>
 
-用量和成本 API 为您的组织提供对历史 API 用量和成本数据的编程式、细粒度访问。这些数据与 Claude Console 中[用量](https://platform.claude.com/usage)页面（`platform.claude.com/usage`）和[费用](https://platform.claude.com/cost)页面（`platform.claude.com/cost`）上显示的信息类似。
+用量和成本 API 为您的组织提供对历史 API 用量和成本数据的编程式、细粒度访问。这些数据与 Claude Console 中[用量](https://platform.claude.com/spending/api-usage)页面（`platform.claude.com/spending/api-usage`）和[费用](https://platform.claude.com/spending/cost)页面（`platform.claude.com/spending/cost`）上显示的信息类似。
 
 此 API 可帮助您更好地监控、分析和优化您的 Claude 实现：
 

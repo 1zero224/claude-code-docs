@@ -37,7 +37,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
 请为每个终端客户创建一个用户配置文件，并在您发送带有该用户配置文件 ID 的第一个请求之前完成创建。终端客户入驻流程是常见的创建时机。由于 `POST /v1/user_profiles` 不是幂等的，每次调用都会创建一个新的用户配置文件，即使 `reference_id`（您为该终端客户使用的 ID）与现有用户配置文件相同也是如此。请存储返回的 ID 并重复使用它。
 
-如果您已有尚未创建用户配置文件的终端客户，请参阅本节后面[关于注册现有客户群的指导](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#register-existing-end-customers)。
+如果您已有尚未创建用户配置文件的终端客户，请参阅[注册现有客户群](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#register-existing-end-customers)。
 
 ### 向 Anthropic 提供哪些终端客户信息
 
@@ -65,7 +65,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
 <CodeGroup>
   <CodeGroupItem>
-    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)令牌。请仅在运行这些示例的 shell 中设置该变量，因为它的优先级高于联合环境变量和联合配置文件。
+    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)令牌。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
 
     ```bash cURL
     curl https://api.anthropic.com/v1/user_profiles \

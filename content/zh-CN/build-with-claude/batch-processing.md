@@ -126,7 +126,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | Claude Sonnet 5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
 | Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
-| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
+| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
 | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.05 / MTok | $0.25 / MTok |
 | Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.25 / MTok | $1.25 / MTok |
 | Claude Haiku 4.5 | $0.50 / MTok | $2.50 / MTok |
@@ -468,7 +468,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 
 ### 跟踪您的批次
 
-消息批次的 [`processing_status`](https://platform.claude.com/docs/zh-CN/api/messages/batches/retrieve#message_batch.processing_status) 字段指示批次所处的处理阶段。它最初为 `in_progress`，在批次中所有请求处理完毕且结果就绪后更新为 `ended`。您可以通过访问 [Console](https://platform.claude.com/settings/workspaces/default/batches) 或使用检索端点来监控批次的状态。
+消息批次的 [`processing_status`](https://platform.claude.com/docs/zh-CN/api/messages/batches/retrieve#message_batch.processing_status) 字段指示批次所处的处理阶段。它最初为 `in_progress`，在批次中所有请求处理完毕且结果就绪后更新为 `ended`。您可以通过访问 [Console](https://platform.claude.com/workspaces/default/messages/batches) 或使用检索端点来监控批次的状态。
 
 (See the `messages/batches/retrieve` method in [the API reference](https://platform.claude.com/docs/zh-CN/api/messages/batches/retrieve).)
 

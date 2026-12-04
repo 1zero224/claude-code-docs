@@ -94,7 +94,7 @@ OpenID Connect (OIDC) 是网关与您的身份提供商一起使用的 SSO 协�
 | `discovery_url` | 否 | 从此 URL 获取发现文档而不是从 `issuer` 派生，用于代理后面重写发行者主机的 IdP。路径必须包含 `/.well-known/`。 |
 | `use_proxy` | 否 | 通过 `HTTPS_PROXY` 或 `HTTP_PROXY` 中的前向代理发送网关自己的 IdP 请求，遵守 `NO_PROXY`。`false` 保持这些请求直接。需要 v2.1.227 或更高版本；请参阅下面的[通过前向代理的 IdP 请求](#idp-requests-through-a-forward-proxy)。 |
 | `form_action_origins` | 否 | `/device` 页面的 `Content-Security-Policy: form-action` 指令的其他源。网关已允许 `'self'` 和发现的 `authorization_endpoint` 源，但 Chrome 对整个重定向链强制执行 `form-action`。如果您的 IdP 通过第二个主机重定向，如 Azure AD 联合到 ADFS、中心辐射 Okta 或公司 SSO 拦截器，列出授权请求可能重定向通过的每个源。 |
-| `ca_cert_pem` | 否 | PEM 编码的 CA 证书本身，不是文件的路径。它仅替换 IdP 请求的系统信任存储。要加载挂载的文件，请写 `${file:/etc/gateway/idp-ca.pem}`。用于公司 PKI 后面的 Keycloak 或 Dex。 |
+| `ca_cert_pem` | 否 | PEM 编码的 CA 证书本身，而不是文件路径。仅对 IdP 请求而言，此证书会替换所有其他受信任的 CA。要加载已挂载的文件，请写 `${file:/etc/gateway/idp-ca.pem}`。用于位于企业 PKI 之后的 Keycloak 或 Dex。 |
 
 #### 证书客户端身份验证
 
@@ -1070,7 +1070,7 @@ managed:
 
 未匹配任何策略的已通过身份验证的用户将获得网关的默认值，即目录中的所有模型且没有托管设置。如果您希望有一个确定的默认策略，请在最后添加一个 `match: {}` 兜底策略。
 
-请将组织范围的拒绝规则放在 `match: {}` 策略中，因为组策略的规则仅在用户的令牌携带该组时才适用。
+请将组织范围的拒绝规则放在 `match: {}` 策略中，因为组策略只匹配令牌中带有该组的用户。
 
 > [!NOTE]
 >
@@ -1080,8 +1080,8 @@ managed:
 >
 > 有两个传播时钟：
 >
-> * **策略内容**：编辑策略并重新部署后，已连接的 Claude Code 客户端会在下一次托管设置轮询时（一小时内）收到更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外
-> * **组成员身份**：更改用户的组成员身份会改变与其匹配的策略。这在下一次会话重新签发时生效，即下一次静默刷新，最长不超过 `session.ttl_hours`。
+> * **策略内容**：编辑策略并重新部署后，已连接的 Claude Code 客户端会在下一次轮询托管设置时（一小时内）收到更改，[仅在下次启动时才生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外
+> * **组成员身份**：更改用户的组会在下一次[静默刷新](#session)时（在 `session.ttl_hours` 内）改变与其匹配的策略。正在运行的 Claude Code 会话会在下一次轮询托管设置时获得新策略的权限规则，即该刷新之后最多一小时。
 >
 > Claude Desktop 遵循[其自身的时间安排](#when-a-policy-change-reaches-claude-desktop)。
 
@@ -1260,7 +1260,7 @@ managed:
 | `hooks` | CLI | 组织范围的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) |
 | `managedMcpServers` | CLI | [提供给每位匹配开发者](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)的远程 MCP 服务器，与开发者自行添加的服务器并存，仅限 `http` 和 `sse`。请参阅[策略中的 MCP 服务器](#mcp-servers-in-a-policy)。要求网关服务器和客户端上的 Claude Code 为 v2.1.259 或更高版本。更早的客户端会忽略该键。 |
 
-由于这些设置通过网络到达，CLI 在应用以下设置之前会向每位开发者显示安全批准对话框：
+由于这些设置通过网络到达，CLI 在应用以下这类设置之前会向每位开发者显示安全批准对话框：
 
 * `hooks`
 * 需要开发者批准的 `env` 变量，例如代理和基础 URL 变量
@@ -1286,7 +1286,12 @@ Claude Code 应用某些交付的 `env` 变量时不会向开发者显示批准�
 
 #### 终端会话中的上下文窗口
 
-通过 `/login` 登录的终端会话对 Opus 4.7 及更高版本、Sonnet 5 及更高版本以及 Fable 模型使用 1M 上下文窗口。模型 ID 不需要 `[1m]` 后缀，会话在约 967K token 时压缩。在开发者机器上的 Claude Code v2.1.287 之前，除非模型 ID 以 `[1m]` 结尾，否则 Claude Code 将 Opus 和 Fable 模型视为具有 200K 窗口。
+通过 `/login` 登录的终端会话对 Opus 4.7 及更高版本、Sonnet 5 及更高版本以及 Fable 模型使用 1M 上下文窗口。默认情况下，会话会在[针对该模型调整的自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)附近进行压缩，对于当前模型为 400K token。要在安装了较旧 Claude Code 版本的机器上获得这些默认设置，请让开发者更新：
+
+* **v2.1.334 之前**：使用 1M 窗口的会话在约 967K token 时压缩
+* **v2.1.287 之前**：除非模型 ID 以 `[1m]` 结尾，否则 Claude Code 将 Opus 和 Fable 模型视为具有 200K 窗口
+
+要在这些会话中保留完整窗口，请将[适用于您组织的 `modelSettings` 条目](https://code.claude.com/docs/zh-CN/model-config#compaction-near-400k-on-a-1m-model)放入策略的 `cli` 块中。
 
 要让终端会话改为在 200K 边界处压缩，请在策略的 `env` 中设置[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)：
 
@@ -1675,11 +1680,7 @@ Claude Code 在直接导出信号之前会检查端点，检查失败时该信�
 
 #### 目标失败时
 
-网关不会缓冲、重试或存储遥测，因此对于未能到达目标的导出，它会将其丢弃，而不是延迟交付。每个目标独立成功或失败，并且无论哪种情况，导出的客户端都会收到成功响应，因此交付失败只会出现在网关的日志中。
-
-向某个目标连续五次交付失败后，网关会以 30 秒为间隔暂停向其转发，并记录每次暂停，直到某次交付成功。任何错误响应、超时或连接错误都计为交付失败，但 `400`、`413`、`415`、`422` 和 `431` 除外，这些表示收集器因负载格式错误或过大而拒绝了该次导出。
-
-被拒绝的负载既不会增加也不会重置失败计数：网关会继续向该目标转发，并在该目标第一次拒绝时以及此后每第一百次拒绝时，记录一条指明该目标和状态的警告。
+网关不会缓冲、重试或存储遥测，因此未能到达目标的导出会被丢弃。目标失败时网关会记录一条警告，无论如何，导出数据的客户端都会收到成功响应。
 
 ### HTTP 调优
 

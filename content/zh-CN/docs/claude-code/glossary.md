@@ -65,7 +65,7 @@ Claude 根据您的更正和偏好为自己编写的笔记，按 git 仓库存�
 
 ### Bare mode
 
-使用 `--bare` 时，Claude Code 启动时不加载您的 hook、skill、自定义命令、子代理、已安装的插件、MCP 服务器、自动记忆或 CLAUDE.md，但通过 `--add-dir` 传入的目录中的 skill 除外。建议用于 CI 和脚本调用。
+使用 `--bare` 时，Claude Code 启动时不加载您的 hook、skill、自定义命令、子代理、MCP 服务器、自动记忆或 CLAUDE.md，但通过 `--add-dir` 传入的目录中的 skill 除外。建议用于 CI 和脚本调用。
 
 了解更多：[使用 bare mode 更快启动](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)
 
@@ -123,7 +123,7 @@ Claude Code 读取项目范围配置的目录：settings、hooks、skills、suba
 
 ### Compaction
 
-当[上下文窗口](#context-window)接近其限制时，自动总结您的对话。项目根目录的 CLAUDE.md 和自动记忆在压缩后仍会保留，但仅在对话中给出的指令可能不会保留。运行 `/compact` 手动触发，可选择指定焦点，如 `/compact focus on the API changes`。
+当您的对话接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)时，自动总结您的对话。项目根目录的 CLAUDE.md 和自动记忆在压缩后仍会保留，但仅在对话中给出的指令可能不会保留。运行 `/compact` 手动触发，可选择指定焦点，如 `/compact focus on the API changes`。
 
 了解更多：[压缩后保留的内容](https://code.claude.com/docs/zh-CN/context-window.md#what-survives-compaction) · [上下文填满时](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#when-context-fills-up) · [Claude Code 何时压缩您闲置的对话](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)
 
@@ -255,7 +255,7 @@ Hook 配置有三个级别：
 
 ### Project trust
 
-一个对话框，在 Claude Code 加载其配置之前接受目录。接受情况按项目目录保存，除了您的主目录，其中信任仅在当前会话中保持，并在每次启动时重新显示提示。在您信任目录之前，Claude Code 会暂不加载其存储库提供的某些内容，例如来自 `.claude/settings.json` 的项目允许规则和市场。[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)列出了每种内容，包括 `-p` 会话在没有对话框的情况下运行的内容。
+您在[工作区信任对话框](https://code.claude.com/docs/zh-CN/security.md#additional-safeguards)中对某个目录给予的批准。在您信任某个目录之前，Claude Code 会暂不加载其仓库提供的某些内容，例如来自 `.claude/settings.json` 的项目允许规则和市场。要了解 Claude Code 暂不加载哪些内容，以及 `-p` 会话在没有该对话框的情况下会运行哪些内容，请阅读[在您信任文件夹之前运行的内容](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)。
 
 了解更多：[`.claude` directory](https://code.claude.com/docs/zh-CN/claude-directory)
 
@@ -309,7 +309,7 @@ Skills 是自定义命令的推荐后继。`.claude/commands/deploy.md` 处的�
 
 ### Subagent
 
-一个专门的 AI 助手，在其自己的上下文窗口中运行，具有自定义系统提示词、特定工具访问和独立权限。它处理委派任务并向主对话返回摘要。使用子代理将大型探索保留在主上下文之外或运行并行研究。子代理保持在生成它的会话内。要在您自己运行的单独会话之间传递发现，请使用 [cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。
+一个专门的 AI 助手，在其自己的上下文窗口中运行，具有自定义系统提示词、特定工具访问和您的权限规则。它处理委派任务并向主对话返回摘要。使用子代理将大型探索保留在主上下文之外或运行并行研究。子代理保持在生成它的会话内。要在单独的会话之间传递发现，请使用 [cross-session messaging](https://code.claude.com/docs/zh-CN/cross-session-messaging.md)。
 
 内置子代理包括 Explore、Plan 和通用目的。
 

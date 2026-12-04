@@ -50,7 +50,7 @@ featureMetadata:
 
 应用是您的产品在 Anthropic 的注册信息。它将您的重定向 URI（即您产品中在客户批准后接收浏览器跳转的地址）与一个客户端 ID 绑定在一起。
 
-1. 在 Console 的 [OAuth 应用](https://platform.claude.com/settings/oauth-apps)页面上，点击 **Create**。
+1. 在 Console 的 [OAuth 应用](https://platform.claude.com/customers/oauth-apps)页面上，点击 **Create**。
 
 2. 输入您应用的名称和重定向 URI。
 

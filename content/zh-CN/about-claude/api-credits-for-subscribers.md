@@ -62,11 +62,11 @@ Claude Max、Ultra 和 Team 计划包含每月的 Claude API 额度。要领取�
   </Step>
 
   <Step title="关联 Console 组织">
-    在 **API 额度**部分，选择应接收额度的 Console 组织，然后通过关联操作接受[计划条款](https://www.anthropic.com/legal/credit-terms)。
+    在 **API 额度**部分，选择应接收额度的 Console 组织，然后通过关联操作接受[额度项目条款](https://www.anthropic.com/legal/credit-terms)。
   </Step>
 
   <Step title="开始构建">
-    您的额度会显示在 Console 中[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）的**促销额度**部分。创建一个 API 密钥并发出您的第一个请求。请参阅[入门指南](https://platform.claude.com/docs/zh-CN/get-started)。
+    您的额度会显示在 Console 中[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）的**促销额度**部分。在关联的组织中发出您的第一个请求。请参阅[Claude 快速入门](https://platform.claude.com/docs/zh-CN/get-started)。
   </Step>
 </Steps>
 
@@ -95,8 +95,8 @@ Claude Max、Ultra 和 Team 计划包含每月的 Claude API 额度。要领取�
 * **发放时间。** 在每个计费周期，额度会在您的计划付款处理完成后不久发放。对于年度计划，额度按月发放。
 * **使用顺序。** 系统会先使用计划包含的额度，然后再使用您购买的额度。"Auto-reload"（自动充值）仅基于您购买的余额。当该余额达到您设定的阈值时就会充值，即使计划包含的额度仍有剩余。
 * **到期。** 未使用的额度会在每个计费周期结束时（年度计划则为每月）到期，且不可结转。
-* **共享。** 关联组织中的每个 API 密钥和工作区都从同一余额中扣除。要限制某个项目的支出，请为其单独创建一个工作区，并设置该工作区的 “spend limit”（[支出限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)）。
-* **可见性。** 您的额度会显示在 Console 中[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）的**促销额度**部分，并附有金额和到期日期。
+* **共享。** 关联组织中[适用产品](https://platform.claude.com/docs/zh-CN/about-claude/api-credits-for-subscribers#what-the-credits-cover)的所有用量都从同一余额中扣除。要限制某个项目的支出，请为其单独创建一个工作区，并设置该工作区的 “spend limit”（[支出限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)）。
+* **可见性。** 您的额度会显示在 Console 中[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）的**促销额度**部分，并附有金额和到期日期。
 * **您的 Claude 计划。** 额度不会改变您在 Claude 或 Claude Code 中的使用限制。
 
 ## 支出限制和速率限制
@@ -110,7 +110,7 @@ Claude Max、Ultra 和 Team 计划包含每月的 Claude API 额度。要领取�
 ### 额度用完时
 
 * **如果组织还有其他额度**，请求将继续使用购买的额度。如果已开启自动充值，系统会向购买的余额中添加额度。
-* **如果组织已没有剩余额度**，API 请求将停止，直到您下一次每月 API 额度发放。用量绝不会计入您的 Claude 计划费用。如需继续构建，请在 Console 中的[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）购买额度或开启自动充值。
+* **如果组织已没有剩余额度**，API 请求将停止，直到您下一次每月 API 额度发放。用量绝不会计入您的 Claude 计划费用。如需继续构建，请在 Console 中的[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）购买额度或开启自动充值。
 * **如果您的组织通过 Anthropic 销售团队开具发票**，超出 API 额度的用量将照常计费。
 
 当余额耗尽时，请求会返回：
@@ -122,7 +122,7 @@ Your credit balance is too low to access the Anthropic API. Please go to Plans &
 如果某个组织仅持有这些额度，并发送了这些额度不适用的请求（例如 Claude Code 会话），Claude Code 会显示：
 
 ```text wrap
-Credit balance too low · Add funds: https://platform.claude.com/settings/billing
+Credit balance too low · Add funds: https://platform.claude.com/spending/billing
 ```
 
 ## 如果您的计划发生变更
@@ -140,8 +140,8 @@ Credit balance too low · Add funds: https://platform.claude.com/settings/billin
 
 * 为每项任务选择合适的模型。要了解如何选择，请参阅[选择合适的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/choosing-a-model)。
 * 对重复的上下文使用 “prompt caching”（[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)）。
-* 对于不需要立即响应的工作，使用 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)，其费用可降低 50%。
-* 查看[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)，并在 Claude Console 的[费用](https://platform.claude.com/cost)页面跟踪支出。
+* 对于不需要立即响应的工作，使用 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)。其费用可降低 50%。
+* 查看[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)，并在 Claude Console 的[费用](https://platform.claude.com/spending/cost)页面跟踪支出。
 
 ## 相关内容
 

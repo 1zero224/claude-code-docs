@@ -76,9 +76,9 @@ Skills 通过 [code execution tool（代码执行工具）](https://platform.cla
 | **Skill ID** | 短名称：`pptx`、`xlsx`、`docx`、`pdf` | 自动生成：`skill_01AbCdEfGhIjKlMnOpQrStUv` |
 | **版本格式** | 基于日期：`20251013` 或 `latest` | 版本 ID：`skver_01AbCdEfGhIjKlMnOpQrStUv` 或 `latest` |
 | **管理方式** | 由 Anthropic 预构建并维护 | 通过 [Skills API](https://platform.claude.com/docs/zh-CN/api/skills/create) 上传和管理 |
-| **可用性** | 对所有用户可用 | 仅限您的工作区私有 |
+| **可用性** | 对所有用户可用 | 仅对您的工作区可用 |
 
-两种来源的 Skills 都会由[列出技能端点](https://platform.claude.com/docs/zh-CN/api/skills/list)返回（使用 `source` 参数进行筛选）。集成方式和执行环境完全相同。唯一的区别在于 Skills 的来源以及管理方式。
+两种来源的 Skills 都会由[列出 Skills 端点](https://platform.claude.com/docs/zh-CN/api/skills/list)返回（使用 `source` 参数进行筛选）。集成方式和执行环境完全相同。唯一的区别在于 Skills 的来源以及管理方式。
 
 ### 前提条件
 
@@ -896,7 +896,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
-    多轮容器复用所需的逻辑超出了单条 shell 命令的能力范围，因此请使用 Anthropic SDK 来实现。如果要自行构建请求，请从第一个响应中获取 `container.id`，然后在下一个请求中以 `"container": {"id": "...", "skills": [...]}` 的形式传入，并附上对话历史。
+    多轮容器复用所需的逻辑超出了单条 shell 命令的能力范围，因此请使用 Anthropic SDK 来实现。如果要自行构建请求，请从第一个响应中获取 `container.id`。然后在下一个请求中以 `"container": {"id": "...", "skills": [...]}` 的形式传入，并附上对话历史。
   </CodeGroupItem>
 
   <CodeGroupItem language="CLI">
@@ -1418,7 +1418,7 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
           break;
       }
 
-      // 追加已暂停回合的内容并继续
+      // 追加已暂停轮次的内容并继续
       var assistantContent = JsonSerializer.SerializeToElement(
           response.Content.Select(block => block.Json).ToArray()
       );
@@ -2294,7 +2294,7 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
   * `name`：最多 64 个字符，仅限小写字母/数字/连字符，不得包含 XML 标签，不得包含保留字（`anthropic`、`claude`）
   * `description`：最多 1,024 个字符，不能为空，不得包含 XML 标签
 
-有关完整的请求/响应架构，请参阅[创建技能](https://platform.claude.com/docs/zh-CN/api/skills/create) API 参考。
+有关完整的请求/响应模式，请参阅[创建 Skill](https://platform.claude.com/docs/zh-CN/api/skills/create) API 参考。
 
 ### 列出 Skills
 
@@ -2440,7 +2440,7 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
   ```
 </CodeGroup>
 
-有关分页和筛选选项，请参阅[列出技能 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/list)。
+有关分页和筛选选项，请参阅[列出 Skills API 参考](https://platform.claude.com/docs/zh-CN/api/skills/list)。
 
 ### 检索 Skill
 
@@ -2765,7 +2765,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   const client = new Anthropic();
 
-  // 从完整的 financial_skill/ 包的 zip 文件创建新版本
+  // 从完整 financial_skill/ 包的 zip 文件创建新版本
   const newVersion = await client.skills.versions.create("skill_01AbCdEfGhIjKlMnOpQrStUv", {
     files: [fs.createReadStream("financial_skill.zip")]
   });
@@ -3139,7 +3139,7 @@ Skills 支持版本管理，以便安全地管理更新：
   ```
 </CodeGroup>
 
-有关完整详情，请参阅[创建技能版本 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/versions/create)。
+有关完整详情，请参阅[创建 Skill 版本 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/versions/create)。
 
 ***
 
@@ -3615,7 +3615,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
 本节中的 SDK 标签页展示了要包含在 Messages 请求中的 `container` 值。cURL 和 CLI 标签页展示了完整的请求。
 
-**用于生产环境：** 固定特定版本，这样 Skill 的更新永远不会改变您已部署的行为。如果您省略 `version` 或将其设置为 `"latest"`，请求将使用该 Skill 的最新版本，因此[工作区中任何人](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#workspace-scoped-access)上传的版本都会立即改变您的生产智能体所运行的内容。版本 ID 来自[版本管理](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#versioning)中创建版本的响应，或来自[列出技能版本 API](https://platform.claude.com/docs/zh-CN/api/skills/versions/list)。该 ID 始终是字符串，因此即使它看起来像数字，也要在 JSON 或 YAML 中为其加上引号。
+**用于生产环境：** 固定特定版本，这样 Skill 的更新永远不会改变您已部署的行为。如果您省略 `version` 或将其设置为 `"latest"`，请求将使用该 Skill 的最新版本，因此[工作区中任何人](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#workspace-scoped-access)上传的版本都会立即改变您的生产智能体所运行的内容。版本 ID 来自[版本管理](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#versioning)中创建版本的响应，或来自[列出 Skill 版本 API](https://platform.claude.com/docs/zh-CN/api/skills/versions/list)。该 ID 始终是字符串，因此即使它看起来像数字，也要在 JSON 或 YAML 中为其加上引号。
 
 <CodeGroup>
   ```bash cURL
@@ -3899,7 +3899,7 @@ Skills 在代码执行容器中运行，具有以下限制：
 
 ### 提示缓存注意事项
 
-如果您使用 [prompt caching（提示缓存）](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)，更改容器中的 Skills 列表会破坏缓存。Skills 以固定顺序渲染到系统提示中，因此相同的列表会产生相同的可缓存前缀：
+如果您使用 [提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)，更改容器中的 Skills 列表会破坏缓存。Skills 以固定顺序渲染到系统提示中，因此相同的列表会产生相同的可缓存前缀：
 
 <CodeGroup>
   ```bash cURL
@@ -4326,7 +4326,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   except anthropic.BadRequestError as e:
       if "skill" in str(e):
           print(f"Skill error: {e}")
-          # 处理特定技能的错误
+          # 处理特定于 Skill 的错误
       else:
           raise
   ```
@@ -4350,7 +4350,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   } catch (error) {
     if (error instanceof Anthropic.BadRequestError && error.message.includes("skill")) {
       console.error(`Skill error: ${error.message}`);
-      // 处理特定于技能的错误
+      // 处理特定于 Skill 的错误
     } else {
       throw error;
     }
@@ -4576,7 +4576,7 @@ Agent Skills 不在 ZDR 安排的覆盖范围内。Skill 定义和执行数据�
 
 ## 审计日志
 
-如果您的组织启用了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)，其[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录使用 Claude API 密钥或从 Claude Console 进行的 Skills 和 Skill 版本的创建与删除操作。在 Compliance API 关闭期间发生的操作不会被记录，且之后无法恢复，因此在依赖此审计跟踪之前，请先[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
+如果您的组织启用了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)，其[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录 Skills 和 Skill 版本的创建与删除操作。这涵盖来自 Claude Console、[CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli)或[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)的更改。在 Compliance API 关闭期间发生的操作不会被记录，且之后无法恢复。在依赖此审计跟踪之前，请先[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
 
 在以下平台上，请开启云提供商的日志以审计 Skills API 请求：
 

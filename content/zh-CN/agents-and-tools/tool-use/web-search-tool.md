@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 实时网页搜索结果在 API 响应中返回。网页搜索的动态过滤不具备 ZDR 或 HIPAA 资格。
+    note: 'Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). `web_search_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR、EFS ZDR 或 HIPAA 就绪资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。实时网页搜索结果在 API 响应中返回。'
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -687,7 +687,7 @@ data: {"type": "content_block_start", "index": 2, "content_block": {"type": "web
 
 您可以在 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中包含网络搜索工具。通过 Message Batches API 进行的网络搜索工具调用与常规 Messages API 请求中的定价相同。
 
-为了保护共享容量，Batches API 会对每个组织的网络搜索请求进行限流，因此包含大量搜索的大型批次可能需要更长时间才能完成。您可以在 Claude Console 的[速率限制](https://platform.claude.com/usage/limits)页面上查看您组织的网络搜索速率限制。如需申请更高的限制，请从该页面联系销售团队。
+为了保护共享容量，Batches API 会对每个组织的网络搜索请求进行限流，因此包含大量搜索的大型批次可能需要更长时间才能完成。您可以在 Claude Console 的[速率限制](https://platform.claude.com/spending/rate-limits)页面上查看您组织的网络搜索速率限制。如需申请更高的限制，请从该页面联系销售团队。
 
 ## 用量和定价
 
@@ -761,7 +761,7 @@ data: {"type": "content_block_start", "index": 2, "content_block": {"type": "web
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
-| 详细信息 | 实时网页搜索结果在 API 响应中返回。网页搜索的动态过滤不具备 ZDR 或 HIPAA 资格。 | 网页搜索的动态过滤不具备 ZDR 或 HIPAA 资格。 |
+| 详细信息 | `web_search_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR、EFS ZDR 或 HIPAA 就绪资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。实时网页搜索结果在 API 响应中返回。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#zdr-and-allowed-callers) | `web_search_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR、EFS ZDR 或 HIPAA 就绪资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。 |
 
 适用的端点：
 

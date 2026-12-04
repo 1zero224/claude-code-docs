@@ -33,7 +33,7 @@
 
 * **CLI 流程（例如 `/web-setup`）**：为您创建 **Default**
 * **Pro、Max 和 Ultra 上的网页引导**：自动为您提供 **Default**
-* **Team 和 Enterprise 上的网页引导**：显示 **Create your first cloud environment** 表单，除非所有者已启用[快速设置](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)；保持表单的默认值并点击 **Create & finish** 以获得相同的 **Default** 环境
+* **Team 和 Enterprise 上的网页引导**：在某些组织中，claude.ai/code 会为您创建 **Default**。如果您看到的是 **Create your first cloud environment** 表单，请保持表单的默认值并点击 **Create & finish** 按钮，以创建相同的 **Default** 环境
 
 **Default** 本身不带有任何配置：
 
@@ -43,7 +43,7 @@
 只有 **Default** 可用时，每个会话都在其中运行。当您有多个环境时，会话会按界面选择一个：
 
 * 在网页、Desktop 应用和移动应用上，会话使用[选择器](#configure-your-environment)中显示的环境。当您尚未选择时，所有者设置的[组织默认值](#organization-shared-environments)会填入选择。线程在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#project-settings-reference)中使用项目设置中设置的环境。
-* 从 CLI，Claude Code 使用您的 [`/remote-env` 选择](#select-an-environment-from-the-cli)，或在您的列表中有一个 Anthropic 托管环境时回退到该环境，否则回退到您列表中第一个不是桥接环境的环境，即 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 注册的条目，用于代表您自己的机器而不是云环境。对于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，在[分派会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop)时使用其 `ccpool_` ID 传递 `--environment <environment-id>` 会覆盖该调用的 `/remote-env` 选择和回退。Claude Code 拒绝传递给该标志的 Anthropic 托管 `env_` ID，因此请使用 `/remote-env` 来定位这些。该标志需要 Claude Code v2.1.224 或更高版本。
+* 从 CLI，Claude Code 使用您的 [`/remote-env` 选择](#select-an-environment-from-the-cli)，或在您的列表中有一个 Anthropic 托管环境时回退到该环境，否则回退到您列表中第一个不是桥接环境的环境。桥接环境是 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 注册的条目，用于代表您自己的机器而不是云环境。对于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)，在[分派会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop)时使用其 `ccpool_` ID 传递 `--environment <environment-id>` 会覆盖该调用的 `/remote-env` 选择和回退。Claude Code 拒绝传递给该标志的 Anthropic 托管 `env_` ID，因此请使用 `/remote-env` 来定位这些。该标志需要 Claude Code v2.1.224 或更高版本。
 
 当默认环境不够用时，请配置环境：当 Claude 需要访问[默认允许列表](#default-allowed-domains)之外的域、需要为其会话设置环境变量，或需要在开始工作前安装依赖项时。
 
@@ -66,7 +66,7 @@
 
 ### 设置环境变量
 
-环境变量使用 `.env` 格式，每行一个 `KEY=value` 对。普通值不需要引号，如果您用匹配的一对引号引用一个值，引号不会成为该值的一部分。跨越多行或包含 `#` 的值需要加引号：在未加引号的值中，`#` 会开始注释，该行的其余部分会被丢弃。
+环境变量使用 `.env` 格式，每行一个 `KEY=value` 对。普通值不需要引号，如果您用匹配的一对引号括住一个值，引号不会成为该值的一部分。跨越多行或包含 `#` 的值需要加引号：在未加引号的值中，`#` 会开始注释，该行的其余部分会被丢弃。
 
 以下示例定义了三个变量。
 
@@ -99,9 +99,9 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 以下要求决定您是否可以添加机密，以及添加后 Agent 代理是否可以使用它：
 
-* **Role**：在所有计划上，无论您的角色如何，您都可以在自己的环境中添加和删除机密。在 Team 和 Enterprise 上，所有者在您的 claude.ai 组织中持有组织管理员角色，管理员（Admin）不持有，这会改变您在以下情况下看到的内容：
-  * **您自己的环境**：没有组织管理员角色时，**Add secret** 会打开一个[简化表单](#add-a-secret-without-the-role)
-  * **共享环境**：所有者从管理设置中[添加和删除其机密](#add-a-credential)。没有组织管理员角色时，请让所有者添加机密，因为该环境的对话框中没有 **Network secrets** 部分
+* **Role**：在 Team 和 Enterprise 计划上，如果您在 claude.ai 组织中拥有管理员（Admin）或用户（User）角色，则以下限制适用：
+  * **您自己的环境**：**Add secret** 按钮会打开一个[简化表单](#add-a-secret-without-the-role)
+  * **共享环境**：请让所有者添加机密。所有者从管理设置中[添加和删除其机密](#add-a-credential)
 * **Environment type**：Anthropic 托管的云环境。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)没有网络机密
 * **API reachability**：API 接受来自互联网的连接，因为请求从 Anthropic 的网络发出
 * **Encryption keys**：如果您的组织使用客户管理的加密密钥，则无法保存网络机密
@@ -110,7 +110,7 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 机密需要逐个添加。要更改机密的主机或值，请将其删除后重新添加。
 
-要向[共享环境](#organization-shared-environments)添加机密，请从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面打开该环境进行编辑，选择其 **Network secrets** 行，然后从步骤 2 继续。如果您使用的是 Team 或 Enterprise 计划且不持有[组织管理员角色](#requirements)，请在您自己的环境中执行步骤 1，然后[填写简化表单](#add-a-secret-without-the-role)。
+要向[共享环境](#organization-shared-environments)添加机密，请从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面打开该环境进行编辑，选择其 **Network secrets** 行，然后从步骤 2 继续。如果您在 Team 或 Enterprise 计划上拥有[管理员（Admin）或用户（User）角色](#requirements)，请在您自己的环境中执行步骤 1，然后[填写简化表单](#add-a-secret-without-the-role)。
 
 **1. 打开环境的网络机密**
 
@@ -131,16 +131,16 @@ DATABASE_URL=postgres://localhost:5432/myapp
 
 要确认机密是否有效，请在该环境中启动会话并让 Claude 调用 API，例如使用 `curl`。API 的响应就如同请求中带有密钥一样，而密钥不会出现在会话的环境变量或任何文件中。如果列表将某个机密标记为 **Not sent**，其下方的说明会解释原因和处理方法。两个主机重叠但不完全匹配的机密不会显示标记，而 Agent 代理只会发送其中一个。
 
-#### 在没有组织管理员角色的情况下添加机密
+#### 使用管理员（Admin）或用户（User）角色添加机密
 
-如果您使用的是 Team 或 Enterprise 计划且不持有[组织管理员角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。选择您环境的 [**Network secrets** 行](#add-a-credential)，然后选择 **Add secret**。填写以下字段，然后选择表单中的 **Add secret** 按钮：
+如果您在 Team 或 Enterprise 计划上拥有[管理员（Admin）或用户（User）角色](#requirements)，**Add secret** 表单只接受针对一个主机的一个机密。选择您环境的 [**Network secrets** 行](#add-a-credential)，然后选择 **Add secret**。填写以下字段，然后选择表单中的 **Add secret** 按钮：
 
 * **Host**：获得该机密的唯一主机，例如 `api.example.com`。该表单不接受 `*.` 通配符
 * **Secret type**：对于在请求头中传输的密钥选择 **Token**，或选择 **Username and password**。对于令牌，请将密钥粘贴到 **Token** 字段中。对于 `Authorization` 以外的请求头（例如 `X-Api-Key`），请将 **Header** 更改为该请求头的名称
 
 #### 哪些请求会获得机密
 
-当请求的主机与您在某个机密上列出的主机匹配时，Agent 代理会将该机密附加到请求中。即使环境的[网络访问级别](#access-levels)原本不允许访问这些主机，会话也可以访问它们，但[永远不会获得机密的主机](#requests-that-never-get-the-credential)除外。机密适用于在该环境中运行的每个会话，无论由谁启动，直到您将其删除。
+当请求的主机与您在某个机密上列出的主机匹配时，Agent 代理会将该机密附加到请求中。即使环境的[网络访问级别](#access-levels)原本不允许访问这些主机，会话也可以访问它们，但[永远不会获得机密的主机](#requests-that-never-get-the-credential)除外。机密适用于该环境的会话，无论由谁启动。
 
 #### 永远不会获得机密的请求
 
@@ -161,18 +161,15 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 ### 归档环境
 
-要归档您自己的某个环境，请打开它进行编辑，选择 **Archive environment** 并确认。如果该环境已[与您的组织共享](#organization-shared-environments)，则改由所有者从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面将其归档，因此除非您本身就是所有者，否则请联系所有者。
+在归档环境之前，请更新使用该环境的内容，包括：
 
-归档影响新会话，不影响运行中的会话：
+* **定时任务**：将使用该环境的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)指向另一个环境，因为归档会关闭这些任务。
+* **网络机密**：让使用该环境机密的正在运行的会话完成，因为归档可能会终止它们的访问。删除不再需要的机密，因为它们在归档后可能仍保持存储状态。
+* **CLI 默认值**：如果您已通过 `/remote-env` 保存了该环境，请再次运行该命令以选择另一个环境。归档后，在您完成此操作之前，CLI 云端会话会在[备用环境](#the-default-environment)中启动。
 
-* 已经在环境中运行的会话会继续工作。
-* 环境会从选择器和 `/remote-env` 中消失，因此您无法为新会话选择它。
-* 环境中的网络机密在其正在运行的会话中仍保持附加状态。请在归档前删除不再需要的机密。
-* 在任何使用入口上都无法在已归档的环境中启动新会话：
-  * **保存的 CLI 默认值**：如果该环境是您保存的 [CLI 默认值](#select-an-environment-from-the-cli)，当您的列表中有 Anthropic 托管的环境时，Claude Code 会在该环境中启动 CLI 云端会话。否则，会在列表中第一个不是 [Remote Control bridge 环境](#the-default-environment)的环境中启动。
-  * **显式配置**：任何显式配置了该环境的内容，例如[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#environments-and-network-access)，都无法在其中启动新会话。请将其指向另一个环境。
+要归档您创建的环境，请打开它进行编辑，然后选择 **Archive environment** 并确认。所有者从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面归档[共享环境](#organization-shared-environments)。归档后，已经在该环境中运行的会话会继续运行。
 
-当您不再需要某个 Anthropic 托管的环境时，请将其归档。环境对话框和 **Cloud environments** 管理页面都没有删除 Anthropic 托管环境的选项。如果该环境是[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)的，所有者可以从管理设置中的 **Cloud environments** 页面将其删除。
+环境对话框和 **Cloud environments** 页面都没有删除 Anthropic 托管环境的选项。所有者可以从该页面删除[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)。
 
 ### 组织共享环境
 
@@ -183,7 +180,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 所有者可以通过以下两种方式之一使环境对组织可用：
 
 * **创建共享环境**：使用[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面，所有者也在该页面编辑和归档共享环境。每个共享环境都有一个名称、一个[网络访问级别](#access-levels)、`.env` 格式的[环境变量](#set-environment-variables)和一个[设置脚本](#setup-scripts)。
-* **共享个人环境**：在环境选择器中打开您自己的某个环境进行编辑，然后从 **Who can use it** 行共享它。环境会保留其 ID，因此已经使用它的会话和定时任务不受影响，每个成员随后都可以看到它并在其中启动会话。
+* **共享个人环境**：在环境选择器中打开您自己的某个环境（**Default** 除外）进行编辑，然后从 **Who can use it** 行共享它。环境会保留其 ID，因此已经使用它的会话和定时任务不受影响，每个成员随后都可以看到它并在其中启动会话。
 
 所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的[默认环境](#the-default-environment)。
 
@@ -202,11 +199,13 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 
 要更改环境的网络访问，[打开它进行编辑](#configure-your-environment)并在对话框中使用 **Network access** 选择器。[共享环境](#organization-shared-environments)在那里以只读方式打开，因此 Owner 改为从[管理设置](https://claude.ai/admin-settings)中的 **Cloud environments** 页面更改其网络访问。打开选择器的控件出现在[Default 环境](#the-default-environment)下列出的应用使用入口上，以及[云端定时任务编辑器](https://code.claude.com/docs/zh-CN/routines.md#environments-and-network-access)中。
 
-当您更改 Anthropic 托管环境的网络访问时，其现有会话在约一分钟内遵循新设置，用于通过会话的[网络允许列表](#access-levels)的请求。您无需启动新会话。
-
 > [!NOTE]
 >
-> 您在会话或定时任务上启用的 MCP 连接器无需将其主机添加到 **Allowed domains**，因为连接器流量通过 Anthropic 的服务器而不是会话的网络传输。这依赖于[安全性和隔离](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#security-and-isolation)下提到的同一条通往 Anthropic 的通道。关闭任何您不需要的连接器，以限制 Claude 可以访问的工具。
+> 在您自己的环境中，您启用的 MCP 连接器无需将其主机添加到 **Allowed domains** 字段即可工作，因为连接器流量通过 Anthropic 的服务器传输。关闭任何您不需要的连接器，以限制 Claude 可以访问的工具。
+>
+> 在设置为 **None** 的[共享环境](#organization-shared-environments)中，或者在曾经以 **Limited** 保存且清除了 **Allow package managers** 复选框的共享环境中，会话启动时可能不包含其主机未被列出的连接器。要保留成员在会话或定时任务上启用的连接器，Owner 需选择 **Limited**，并将该连接器服务器 URL 的主机添加到 **Allowed domains** 字段。之后启动的会话会获得该连接器。
+
+当您更改 Anthropic 托管环境的网络访问时，对于 `curl` 等命令通过 [Agent 代理](#add-network-secrets)发送的请求，现有会话会在约一分钟内遵循新设置。如果在此之后请求仍被阻止，请启动新会话。
 
 ### 访问级别
 
@@ -221,7 +220,7 @@ Agent 代理永远不会将您添加的机密附加到以下请求：
 无论您选择哪个级别，会话仍然可以访问这些，因为每一个都采用不经过会话的网络允许列表的路径：
 
 * GitHub，通过其[单独的代理](#github-proxy)
-* 您启用的 [MCP 连接器](#network-access)，其流量通过 Anthropic 的服务器传输
+* 您在自己的环境中启用的 [MCP 连接器](#network-access)，通过 Anthropic 的服务器
 * 您在环境的[网络密钥](#add-network-secrets)上列出的主机，除了[永远不会获得该密钥的主机](#requests-that-never-get-the-credential)
 * Anthropic API，用于 Claude Code 自己的请求，即使在 **None** 下也是如此，如[安全性和隔离](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#security-and-isolation)下所述
 
@@ -240,7 +239,7 @@ api.example.com
 registry.example.com
 ```
 
-勾选 **Allow package managers** 时，此环境中的会话除了可以访问您列出的域之外，还可以访问[默认允许列表](#default-allowed-domains)。清除该复选框可排除默认允许列表。[GitHub 流量](#github-proxy)、[MCP 连接器流量](#network-access)和对环境[网络密钥](#add-network-secrets)的主机的请求（除了[永远不会获得该密钥的主机](#requests-that-never-get-the-credential)）不经过此允许列表。
+勾选 **Allow package managers** 时，此环境中的会话除了可以访问您列出的域之外，还可以访问[默认允许列表](#default-allowed-domains)。清除该复选框可排除默认允许列表。在共享环境中，清除该复选框[还可能导致连接器被移除](#network-access)。重新勾选可能无法将其恢复。有关不经过此允许列表的流量，请参阅[访问级别](#access-levels)。
 
 如果您的组织使用 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#availability)，会话读取 Artifact 时不需要在列表中包含 `*.frame.claudeusercontent.com`。当列表中没有该主机时，Claude Code 通过会话与 Anthropic 的连接读取 Artifact 内容。在两种情况下保留允许列表中的主机：
 
@@ -284,7 +283,7 @@ Anthropic 托管环境中的云端会话在 HTTP/HTTPS 网络代理后面运行�
 >
 > [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#save-pr-steward-instructions-for-everyone-in-a-repository) 会话和 [Approvals 分类器运行](https://code.claude.com/docs/zh-CN/approvals-classifiers.md#what-a-classifier-run-can-read-and-change)加载的内容也更少。
 
-云端会话从您仓库的全新克隆开始。您提交到仓库的任何内容都可用。您只在自己机器上安装或配置的任何内容在会话中都不可用。您组织的策略通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)单独到达。
+云端会话从您仓库的全新克隆开始。您组织的策略通过[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)单独到达。
 
 | | 在云端会话中可用 | 原因 |
 | :- | :- | :- |
@@ -369,7 +368,7 @@ GitHub 的 [`gh` CLI](https://cli.github.com) 已预安装。如果您需要内�
 
 每个云端会话在 claude.ai 上都有一个会话记录 URL，会话可以从 `CLAUDE_CODE_REMOTE_SESSION_ID` 环境变量读取自己的 ID。使用它在 PR 正文、提交信息、Slack 帖子或生成的报告中放置可追溯的链接，以便审阅者可以打开生成它们的运行。
 
-Claude 在云端会话中创建的提交包括 `Claude-Session: <url>` git 尾注，PR 正文在单独一行包括会话 URL。要省略尾注和 PR 正文链接，请将 [`attribution.sessionUrl`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-sessionurl) 设置为 `false`。
+Claude Code 会指示 Claude 在云端会话中为提交添加 `Claude-Session: <url>` git 尾注。要关闭该尾注指令，请在[会话读取的设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-in-cloud-sessions)中将 [`attribution.sessionUrl`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-sessionurl) 设置为 `false`。
 
 要在提交或 PR 以外的内容中包含会话链接，例如 Claude 发布的 Slack 消息或它编写的报告文件，请让 Claude 运行以下命令并使用其输出。该命令将环境变量值中的 `cse_` 前缀转换为会话记录 URL 预期的 `session_` 前缀：
 

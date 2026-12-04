@@ -32,7 +32,7 @@ anthropic.claude-{name}-{major}[-{minor}]
 
 Claude Opus 4.6 是最后一个包含 `-v1` 后缀的 Bedrock 模型 ID（`anthropic.claude-opus-4-6-v1`）。Anthropic 从 Claude Sonnet 4.6 开始去掉了该后缀。
 
-在 `bedrock-runtime` 端点上，AWS 通过跨区域推理提供的模型（包括 Claude Fable 5.2 和 Claude Mythos 5.2）需要使用推理配置文件 ID：即在基础模型 ID 前加上 `global.` 或 `us.` 等前缀，例如 `global.anthropic.claude-fable-5-2`。请参阅 [API 模型 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)。
+在 `bedrock-runtime` 端点上，请传入推理配置文件 ID：即在基础模型 ID 前加上 `global.` 或 `us.` 等前缀，例如 `global.anthropic.claude-opus-5-5`。有关每个模型的前缀，请参阅 Amazon Bedrock 上的 Claude（`bedrock-runtime`）页面的 [API 模型 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) 部分。
 
 在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 上，格式均与 Claude API 一致。
 

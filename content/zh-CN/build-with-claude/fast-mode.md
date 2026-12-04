@@ -227,7 +227,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | `anthropic-fast-output-tokens-remaining` | 剩余的快速模式输出令牌数 |
 | `anthropic-fast-output-tokens-reset` | 快速模式输出令牌限制的重置时间 |
 
-要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/usage/limits)页面。
+要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。
 
 快速模式还有自己的 “ramp limits”（[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)）。在快速模式用量急剧增加后，即使您尚未超出快速模式速率限制，请求也可能返回 `429` 错误。
 

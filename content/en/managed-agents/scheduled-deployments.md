@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -245,6 +245,32 @@ The following example creates a deployment:
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_deployment" "weekly_compliance_scan" {
+    name = "Weekly compliance scan"
+    agent = {
+      agent = { id = "agent_011CYm1BLqPXpQRk5khsSXrs" }
+      # or { id = anthropic_beta_agent.<name>.id, version = anthropic_beta_agent.<name>.version }
+    }
+    environment_id = "env_01595EKxaaTTGwwY3kyXdtbs" # or anthropic_beta_environment.<name>.id
+    schedule = {
+      cron = {
+        expression = "0 20 * * 5"
+        timezone   = "America/New_York"
+      }
+    }
+    initial_events = [
+      {
+        user_message = {
+          content = [
+            { text = { text = "Run the weekly compliance scan." } },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 The response includes a deployment object with a populated `schedule.upcoming_runs_at` with the next upcoming fire times, to confirm your schedule was set correctly.
@@ -276,7 +302,7 @@ See the [Create Deployment](https://platform.claude.com/docs/en/api/beta/deploym
 
 ### Cron and timezone semantics
 
-* **Expression:** Standard POSIX cron (`minute hour day-of-month month day-of-week`). You can generate and validate these cron expressions in the [Claude Console](https://platform.claude.com/workspaces/default/deployments).
+* **Expression:** Standard POSIX cron (`minute hour day-of-month month day-of-week`). You can generate and validate these cron expressions in the [Claude Console](https://platform.claude.com/workspaces/default/agents/deployments).
 * **Timezone:** IANA timezone identifier (for example, `"America/Los_Angeles"`).
 * **DST:** Cron schedules use literal wall-clock matching, so `"0 20 * * *"` in `America/New_York` fires at 8:00 PM local time regardless of whether EST or EDT is in effect.
 
@@ -851,7 +877,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
 | Status | Not eligible | Not eligible |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

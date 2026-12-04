@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -61,14 +61,18 @@ Anthropic 发布了一个 Helm chart `cma-sandboxes` 及其镜像。该 chart �
 
 * **在集群中：** [Agent Sandbox](https://github.com/kubernetes-sigs/agent-sandbox) 控制器（在 GKE 上为 Agent Sandbox 插件）、运行 gVisor 的节点，以及强制执行 NetworkPolicy 的网络插件。
 * **在您自己的命名空间中：** Restricted Pod Security Standard 标签、包含环境 ID 和[环境密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#run-your-first-session)的 Secret，以及调度器的 TLS 证书。
+* **在 GKE 上：** GKE 1.35，或 1.36.3-gke.1767000 或更高的 1.36 版本，以及一个阻止次要版本升级的[维护排除项](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/maintenance-windows-and-exclusions#configuring_a_maintenance_exclusion)。
 
 [GitHub 上的安装指南](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md)提供了每种集群的设置步骤，还涵盖了升级和密钥轮换。
+
+在 GKE 上，自动升级到下一个次要版本后，沙箱可能会失败。该排除项最长持续到集群次要版本的支持结束为止。在其结束之前，请按照安装指南中 [Upgrading a GKE cluster](https://github.com/anthropics/anthropic-cli/blob/main/sandboxes/kubernetes/README.md#upgrading-a-gke-cluster) 的步骤自行升级集群。
 
 将您的设置保存为 `cma-values.yaml`。如果此文件中缺少这三项设置，安装将失败：
 
 <File filename="cma-values.yaml">
   ```yaml
   platform: gke             # or eks, or generic for any other cluster
+  # A GKE cluster on Cloud DNS or with NodeLocal DNSCache also needs a gke setting.
   egress:
     # The chart already blocks the private ranges. List your other addresses
     # that sandboxes must not reach.
@@ -79,14 +83,20 @@ Anthropic 发布了一个 Helm chart `cma-sandboxes` 及其镜像。该 chart �
   ```
 </File>
 
-安装指南列出了取决于您集群的设置，例如 GKE Autopilot 上的 `gke.dns`。它还说明了何时用 `egress.clusterIsPrivate: true` 代替 `egress.clusterCIDRs`。
+在 GKE 上，您集群的 DNS 配置决定了该文件是否还需要顶层的 `gke` 设置。Autopilot 集群需要该设置，新的 Standard 集群默认也需要。在使用默认配置的新 Standard 集群上，即使没有该设置，安装也会成功，但沙箱无法解析主机名。
+
+* **Cloud DNS for GKE（无论是否使用 NodeLocal DNSCache）：** `gke: {dns: cloudDns}`。Autopilot 集群使用 Cloud DNS。对于 Standard 集群，Google Cloud 控制台中集群页面上的 **DNS provider** 字段会显示提供商。
+* **使用 [NodeLocal DNSCache](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/nodelocal-dns-cache) 的 kube-dns：** `gke: {dns: nodeLocalCache, kubeDnsUpstreamIP: <address>}`。要输出该地址，请运行 `kubectl -n kube-system get svc kube-dns-upstream -o jsonpath='{.spec.clusterIP}'`。新的 Standard 集群默认采用此配置。如果 `kubectl -n kube-system get pods` 列出了 `node-local-dns` pod，则表示 kube-dns 集群运行了该缓存。
+* **不使用缓存的 kube-dns：** 无需 `gke` 设置。
+
+安装指南列出了取决于您集群的其他设置。它还说明了何时用 `egress.clusterIsPrivate: true` 代替 `egress.clusterCIDRs`。
 
 然后，安装 chart：
 
 ```bash
 helm install cma \
   oci://us-docker.pkg.dev/anthropic-public-registry/sandboxes/charts/cma-sandboxes \
-  --version 0.1.0 \
+  --version 0.1.1 \
   --namespace cma \
   -f cma-values.yaml \
   --wait
@@ -123,7 +133,7 @@ helm install cma \
     <File filename="Dockerfile">
       ```dockerfile
       FROM your-base-image
-      ARG ANT_VERSION=2.15.0
+      ARG ANT_VERSION=2.16.0
       ARG TARGETARCH
       RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo amd64) && \
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_${ARCH}.tar.gz" \

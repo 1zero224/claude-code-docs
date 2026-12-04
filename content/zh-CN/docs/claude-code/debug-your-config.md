@@ -84,10 +84,23 @@
 * 自定义命令和 Agent
 * 自定义输出样式
 * 自定义快捷键
+* 自动记忆、工作流、自定义主题和 LSP 服务器
+* 状态栏和文件建议命令
 
 身份验证、模型选择、内置工具和权限正常工作。如果问题在安全模式下消失，则说明原因已缩小到您关闭的某一项。要找出具体是哪一项，请使用该项对应的检查，例如[查看加载到上下文中的内容](#see-what-loaded-into-context)、[检查 MCP 服务器](#check-mcp-servers)或[检查 hook](#check-hooks)。
 
-安全模式仍然应用来自您组织的托管 hook 和设置策略。托管插件、skill、`CLAUDE.md` 和 MCP 服务器会被关闭。
+如果您的组织管理 Claude Code，某些托管配置在安全模式下仍保持启用：
+
+* 托管设置中的策略
+* 在托管设置中设置的状态栏和文件建议命令
+* 在托管设置中设置的命令、HTTP、提示词和 Agent hook
+* [强制启用的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)中的命令、HTTP、提示词和 Agent [hook](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)，适用于 v2.1.326 或更高版本
+* [您组织的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)，适用于 v2.1.326 或更高版本
+
+安全模式会关闭以下托管配置：
+
+* 托管的 skill、`CLAUDE.md` 文件和 MCP 服务器
+* 强制启用的插件中的 skill、Agent、命令和 MCP 服务器
 
 如果问题在安全模式下仍然存在，或您的设置本身可疑，请启动一个不包含您任何自有配置的会话，检查问题是否仍然出现。
 

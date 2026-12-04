@@ -1,11 +1,63 @@
 {
   "version": 1,
   "note": "URLs confirmed gone upstream. Kept so a page that died once does not report as a fresh failure on every later run, which would bury the failure that is actually new. An entry clears itself if the URL answers again -- but only while something still probes it. Entries whose local file was removed are no longer fetched, so they stay as a record of the restructure rather than a live check.",
-  "updated": "2026-12-01",
+  "updated": "2026-12-04",
   "urls": {
     "https://claude.com/docs/claude-science/annotations": {
       "since": "2026-09-01",
       "reason": "moved -> https://claude.com/docs/claude-science/comments"
+    },
+    "https://claude.com/docs/claude-science/comments": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/artifacts"
+    },
+    "https://claude.com/docs/claude-science/example-gallery": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/bio-drift": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/chem-titration": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/clin-km": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/cs-pagerank-tiny": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/eng-beam": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/mat-xrd": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/math-ulam": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/phys-doubleslit": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/example-gallery/soc-schelling-small": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/overview"
+    },
+    "https://claude.com/docs/claude-science/glossary": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/core-concepts"
+    },
+    "https://claude.com/docs/claude-science/literature-access": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/docs/claude-science/connectors-and-skills"
     },
     "https://claude.com/docs/claude-science/run-on-windows": {
       "since": "2026-09-11",
@@ -1119,6 +1171,10 @@
       "since": "2026-08-25",
       "reason": "moved -> https://platform.claude.com/docs/en/manage-claude/api-and-data-retention"
     },
+    "https://platform.claude.com/docs/en/intro": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://platform.claude.com/docs/en/home"
+    },
     "https://platform.claude.com/docs/en/manage-claude/oauth-apps/app-review": {
       "since": "2026-11-25",
       "reason": "moved -> https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/test-and-publish"
@@ -1455,6 +1511,10 @@
       "since": "2026-08-25",
       "reason": "moved -> https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/increase-consistency"
     },
+    "https://platform.claude.com/docs/zh-CN/intro": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://platform.claude.com/docs/zh-CN/home"
+    },
     "https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/app-review": {
       "since": "2026-11-25",
       "reason": "moved -> https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish"
@@ -1494,6 +1554,10 @@
     "https://support.claude.com/en/articles/11503834-build-custom-connectors-via-remote-mcp-servers": {
       "since": "2026-08-25",
       "reason": "HTTP 404"
+    },
+    "https://support.claude.com/en/articles/12138966-release-notes": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/changelog"
     },
     "https://support.claude.com/en/articles/12386328-requesting-a-refund-for-a-paid-claude-plan": {
       "since": "2026-08-25",
@@ -1662,6 +1726,10 @@
     "https://support.claude.com/zh-CN/articles/10949351-claude-desktop-\u4e0a\u672c\u5730-mcp-\u670d\u52a1\u5668\u5165\u95e8": {
       "since": "2026-11-12",
       "reason": "moved -> https://support.claude.com/zh-CN/articles/10949351-\u5728claude-desktop\u4e0a\u5f00\u59cb\u4f7f\u7528\u672c\u5730mcp\u670d\u52a1\u5668"
+    },
+    "https://support.claude.com/zh-CN/articles/12138966-\u53d1\u5e03\u8bf4\u660e": {
+      "since": "2026-12-04",
+      "reason": "moved -> https://claude.com/changelog"
     },
     "https://support.claude.com/zh-CN/articles/13799932-\u5728-enterprise-\u8ba1\u5212\u4e2d\u7ba1\u7406\u7fa4\u7ec4\u548c\u7fa4\u7ec4\u652f\u51fa\u9650\u989d": {
       "since": "2026-11-12",

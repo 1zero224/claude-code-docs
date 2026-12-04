@@ -159,7 +159,7 @@ You can also assign custom roles when creating or editing a group in **[Organiza
 
 If a member belongs to multiple groups with different custom roles, their permissions are **additive**—they get the union of all permissions from all roles in their chain. If any role grants a feature, the member has access to it.
 
-This means you can't use one role to remove a permission granted by another role. This is by design — it enables a layered approach where a base role covers common features and additional roles layer on specific capabilities and admin permissions.
+This means you can't use one role to remove a permission granted by another role. This is by design — it enables a layered approach where a base role covers common features and additional roles layer on specific capabilities and admin permissions. Mobile app restrictions work differently: if any of a member's custom roles restricts mobile apps, that restriction applies. Learn more about **[restricting access to Claude Mobile apps](https://support.claude.com/en/articles/18704443-restrict-access-to-claude-mobile-apps)**.
 
 **Example:** A member is in two groups. The "All Users" group is assigned a "Standard Access" role with web search and memory. The "Engineering" group is assigned a "Developer" role with Cowork and Claude Code. The member gets all four: web search, memory, Cowork, and Claude Code.
 
@@ -293,7 +293,7 @@ On the **Connectors** tab, you set all connectors, each connector, or each tool 
 
 - **Always allow:** Every tool on the connector is available, and members can set their own approval to “Always allow” to skip the per-call confirmation.
 
-- **Needs approval:** Every tool is available, but members confirm each call. The “Always allow” option is removed from their personal approval menu for these tools.
+- **Needs approval:** Every tool is available, but members confirm each call. The “Always allow” option is removed from their personal approval menu for these tools. Scheduled tasks in the cloud may wait for approval or finish without tools on Needs approval.
 
 - **Blocked:** The connector or tool is hidden. Claude can’t see it or call it.
 

@@ -8,7 +8,17 @@
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
 
-**v18.19841.0**
+**v18.35363.0**
+
+2026-12-03
+
+**Changed:**
+
+* `managedMcpServers`: an entry's `headers` and `headersHelper` output go only to the scheme, host and port of its `url`. If a sign-in address elsewhere needs those headers, serve that address at the same scheme, host and port, or exempt it at your gateway, before computers update.
+* `skillScanningEnabled`: skill scanning accepts just under 1 MB of text, in one file or several, when `inferenceModels` has Claude Opus 5.5 or Claude Sonnet 5.5, unless its entry sets `supports1m` to `false`. A model under another name needs `behavesAs`.
+* `builtinBrowserEnabled`: in a Cowork task that a person attends, Claude no longer asks at each step on a private site that the person added to Allowed sites. To keep the prompts, set `mcpPersistentAlwaysAllowEnabled` to `false`, which also ends saved approvals in Chat and Cowork.
+
+**v18.19841.1**
 
 2026-12-01
 
@@ -29,6 +39,8 @@ Configuration keys by Claude Desktop release. Each section lists keys added in t
   }
 }
 ```
+
+This section also covers 18.19841.0, which some computers got first.
 
 `sshHostProgramsPreinstalled` is new in the configuration reference, and some earlier versions already read it. It is read from device management only. A value in a local configuration file, or served by a bootstrap server or the Admin Console, is ignored. Fill each host for each release before devices update to it, or they cannot connect to it. In Windows machine policy, this key hides all per-user policy.
 
@@ -679,7 +691,7 @@ No configuration changes in this release.
 
 **Changed:**
 
-* `autoModeEnabled` no longer defaults to `false`. Left unset, the Code tab offers Auto mode and new Code tab sessions start in it where the model supports it; `true` does the same and also offers it in Cowork (Cowork sessions still start by asking before each action); `false` removes it from both tabs. Earlier releases treat an unset key as `false`, so Auto mode stays off on devices that have not updated.
+* `autoModeEnabled` no longer defaults to `false`. Left unset, the Code tab offers Auto mode and new Code tab sessions start in it where the model supports it; `true` does the same and also offers it in Cowork (Cowork sessions still start by asking before each action unless the user last picked "Automatically approve"); `false` removes it from both tabs. Earlier releases treat an unset key as `false`, so Auto mode stays off on devices that have not updated.
 * `inferenceIdpOidc` and `inferenceGatewayOidc`: `resource` accepts, besides a web address, an identifier with a scheme of its own that is not a web address, such as an AD FS relying-party identifier (`urn:…`), which is sent to the identity provider exactly as written; a value with no scheme is still sent as `https://<value>`. Earlier releases accept only a web address here and ignore the whole sign-in object, not just `resource`, when it carries such an identifier, so deploy one only once every device has updated.
 
 **v2.7032.0**

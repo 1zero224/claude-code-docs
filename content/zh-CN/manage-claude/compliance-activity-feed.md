@@ -60,7 +60,7 @@ curl --fail-with-body -sS \
 
 您可以按组织、执行者、活动类型进行筛选，也可以使用点分子参数 `created_at.gte`、`.gt`、`.lte` 和 `.lt` 按 `created_at` 时间窗口进行筛选。有关每个参数的类型和可接受的值，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
 
-可重复参数使用数组方括号查询语法：对每个值分别传递一次 `activity_types[]=...`、`actor_ids[]=...` 或 `organization_ids[]=...`。
+可重复参数使用数组方括号查询语法：对每个值分别传递一次 `activity_types[]=...`、`actor_ids[]=...` 或 `organization_ids[]=...`。按 `organization_ids[]` 筛选的请求不会返回[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)。
 
 ```bash cURL
 curl --fail-with-body -sS -G \
@@ -149,7 +149,7 @@ persist(cursor)
 | ----- | ----- | ----- |
 | `id` | string | 活动的唯一标识符。 |
 | `created_at` | RFC 3339 string | 活动发生的时间。 |
-| `organization_id` | string 或 null | 活动发生所在的组织；对于不与组织关联的事件，则为 `null`。 |
+| `organization_id` | string 或 null | 活动发生所在的组织；对于不与组织关联的事件（例如[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)），则为 `null`。 |
 | `organization_uuid` | string 或 null | 范围与 `organization_id` 相同，以 UUID 形式表示。 |
 | `actor` | Actor 联合类型 | 执行该活动的人员或实体。请参阅下面的 actor 表。 |
 | `type` | string | 活动类型，例如 `claude_chat_created`。 |
@@ -173,7 +173,7 @@ persist(cursor)
 
 缺少 `*_deleted` 活动并不意味着内容仍然存在。当您组织的保留策略删除聊天、项目或已发布的 artifact 时，活动源不会记录 `claude_chat_deleted`、`claude_project_deleted` 或 `claude_published_artifact_deleted` 活动。管理员对该策略的更改会作为 `claude_organization_settings_updated` 中的 `data_retention_periods` 更新进行记录。
 
-`ccr_session_deleted` 活动记录云端会话的删除。在 Compliance API 或您的保留策略删除该会话的聊天后，该活动可能需要数小时或数天才会到达。其 `created_at` 是删除发生的时间，因此要收集它，请重新查询较早的时间窗口，并按 `id` 去重。
+`ccr_session_deleted` 活动记录云端会话的删除。在 Compliance API 或您的保留策略删除该会话的聊天后，该活动可能需要数小时或数天才会到达。其 `created_at` 是删除发生的时间，因此要收集它，请重新查询较早的时间窗口，并按 `id` 去重。因用户删除计划任务而被删除的会话不会产生此类活动；请参阅[计划任务的限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#limits-for-scheduled-tasks)。
 
 诸如 `claude_organization_settings_updated` 之类的活动记录的是某人保存到设置的更改。当 Anthropic 更改某项设置的默认值时，活动源不会记录任何活动。要获取设置的当前值，请调用[获取有效组织设置](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#get-effective-organization-settings)。
 
@@ -182,6 +182,32 @@ persist(cursor)
 <Note>
   **构建向前兼容的处理程序。** 对无法识别的 `type` 和 `actor.type` 值直接透传，并忽略处理程序未预期的字段，这样在新的活动类型 发布时，您的集成仍能继续正常工作。
 </Note>
+
+## 属于账户的活动
+
+某些活动属于成员的账户，而不属于某一个组织，因此它们的 `organization_id` 为 `null`。活动源仅为电子邮件地址位于您的[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)已验证域名下的成员记录这些活动。这些活动如下：
+
+* 通过电子邮件链接或社交登录进行的登录：`magic_link_login_succeeded`、`social_login_succeeded`
+* 退出登录：`user_logged_out`
+* 账户删除：`account_deleted`
+* 受信任设备：`trusted_device_enrolled`、`trusted_device_credential_rotated`、`trusted_device_revoked`
+* “Step-up verification”（升级验证）：`step_up_authentication_succeeded`、`step_up_authentication_failed`、`step_up_credential_enrolled`
+* 同意：`user_consent_recorded`、`user_consent_revoked`
+* 个人设置更改：`claude_user_settings_updated`
+
+部分 `user_consent_recorded` 和 `claude_user_settings_updated` 活动带有 `organization_id`。这些活动属于该组织，本节内容不适用于它们。SSO 登录活动（`sso_login_*`）不在此列表中。
+
+在 2026 年 11 月 13 日 UTC 时间约 17:00 之前，活动源也可能为其他域名下的成员记录这些活动。这些活动会保留在活动源中。
+
+只有[父组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)才会返回这些活动。没有父组织的组织不会收到这些活动。
+
+要为其他域名下的成员记录这些活动，请验证这些域名。
+
+<Warning>
+  如果您的父组织要求使用 SSO，那么新验证的域名也会要求使用 SSO，适用的产品相同。此后，所有电子邮件地址位于该域名下的人（无论是否为成员）都必须通过 SSO 登录。在这种情况下，任何未在您的身份提供商中设置的人都将无法登录。
+</Warning>
+
+要验证域名，请按照[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso) 中的 **Verify your domain(s)** 步骤操作。每个子域名单独计算：验证 `example.com` 并不涵盖 `eu.example.com`。记录从您验证域名时开始，活动源不会回填更早的活动。对于您无法验证其域名的成员（例如 `gmail.com`），活动源不会记录这些活动。
 
 ## 后续步骤
 

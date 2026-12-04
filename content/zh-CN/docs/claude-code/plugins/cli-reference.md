@@ -338,11 +338,13 @@ Claude Code 会按每个插件的加载方式对人类可读输出进行分组�
 | `lastUpdated` | string | 最后一次更新的 ISO 时间戳。仅限市场安装 |
 | `projectPath` | string | 该安装所属的项目。仅限 `project` 和 `local` 作用域 |
 | `mcpServers` | object | 插件的 MCP 服务器定义，当市场安装的插件有此定义时出现 |
+| `mcpServerNamespace` | string | 每个 [`plugin:<plugin-name>:<server-name>` 服务器名称](https://code.claude.com/docs/zh-CN/mcp#plugin-provided-mcp-servers)中的 `<plugin-name>` 部分。与 `mcpServers` 字段一起出现。需要 Claude Code v2.1.335 或更高版本 |
 | `errors` | array of strings | 加载错误，当插件加载失败时出现 |
 | `notes` | array of strings | 非加载错误的警告，例如编写问题或[未安装的包](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-the-dependency-install-fails-or-is-skipped) |
 | `errorDetails` | array of objects | 每个 `errors` 条目对应一个对象，给出其诊断 `type` 以及它所涉及的名称，例如插件、市场、服务器或文件。需要 Claude Code v2.1.268 或更高版本 |
 | `noteDetails` | array of objects | 每个 `notes` 条目对应的相同详情对象。需要 Claude Code v2.1.268 或更高版本 |
 | `hasUserConfig` | boolean | 当插件已加载且其清单声明了 [`userConfig` 选项](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#user-configuration)时存在且为 `true`。对于加载失败的插件，无论其清单声明了什么，此字段都不存在。需要 Claude Code v2.1.285 或更高版本 |
+| `requiredByOrganization` | boolean | 对于[您的组织要求](https://code.claude.com/docs/zh-CN/plugins/loading.md#control-which-synced-plugins-load)的同步插件，存在且为 `true`。需要 Claude Code v2.1.335 或更高版本 |
 | `projectEnabled` | boolean | 项目共享的 `.claude/settings.json` 是否启用了该插件。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |
 | `dataDirSize` | object | 与 `--data-size` 一起使用时，以 `bytes` 和 `human` 表示插件[已保存数据目录](#what-an-uninstall-deletes-and-keeps)的大小；目录缺失或为空时不存在。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |
 | `dataDirUnreadable` | boolean | 与 `--data-size` 一起使用时，当已保存数据目录存在但无法测量时为 `true`。仅限市场安装。需要 Claude Code v2.1.285 或更高版本 |

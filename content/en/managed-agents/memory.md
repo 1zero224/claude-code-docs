@@ -6,7 +6,7 @@ featureMetadata:
   status: beta
   zdr:
     eligibility: not-eligible
-    note: Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them.
+    note: Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -157,6 +157,13 @@ Give the store a `name` (csharp, go: `Name`) and a `description` (csharp, go: `D
   )
   puts store.id # memstore_01Hx...
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_memory_store" "user_preferences" {
+    name        = "User Preferences"
+    description = "Per-user preferences and project context."
+  }
+  ```
 </CodeGroup>
 
 The memory store `id` (csharp, go: `ID`) (`memstore_...`) is what you pass when attaching the store to a session.
@@ -242,6 +249,19 @@ Pre-load a store with reference material before any agent runs:
     path: "/formatting_standards.md",
     content: "All reports use GAAP formatting. Dates are ISO-8601..."
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_memory" "formatting_standards" {
+    memory_store_id = anthropic_beta_memory_store.user_preferences.id
+    path            = "/formatting_standards.md"
+    content         = "All reports use GAAP formatting. Dates are ISO-8601..."
+
+    # Agents edit memories during sessions; keep their changes.
+    lifecycle {
+      ignore_changes = [content]
+    }
+  }
   ```
 </CodeGroup>
 
@@ -1410,7 +1430,7 @@ Beta headers allow you to access experimental features and new model capabilitie
 | Item | Zero data retention | HIPAA |
 | ----- | ----- | ----- |
 | Status | Not eligible | Not eligible |
-| Details | Not eligible for ZDR, except for self-hosted Managed Agents. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
+| Details | Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them. [Learn more](https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | Not eligible for HIPAA. Applies to all Managed Agents sub-features. |
 
 Applicable endpoints:
 

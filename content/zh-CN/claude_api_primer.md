@@ -102,7 +102,7 @@ Previous Haiku model: Claude Haiku 4.5: claude-haiku-4-5-20251001
   ```
 </CodeGroup>
 
-借助处于 beta 阶段的 [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程会在其最后一次请求后 5 分钟过期，并在其最后一次使用后不超过 1 小时内被删除。
+借助处于 beta 阶段的 [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程是尽力而为且短暂存在的。请按照它会在 API 存储的最后一个响应之后 5 分钟过期来进行规划。API 会在每个线程最后一次使用后不超过 1 小时内将其删除。请自行保留一份对话副本。如果之后的请求返回 404 错误，且 `error.details.error_code` 设置为 `thread_not_found`，请重新发送完整对话并开始一个新线程。
 
 ### 预填充 Claude 的响应
 

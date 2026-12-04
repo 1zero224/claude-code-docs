@@ -217,7 +217,9 @@ Configuration files
 
 ## 选择正确的文件
 
-不同类型的自定义位于不同的文件中。使用此表找到更改应该放在哪里。
+不同类型的自定义位于不同的文件中。
+
+下表显示了常见更改应该放在哪里：
 
 | 您想要 | 编辑 | 范围 | 参考 |
 | :- | :- | :- | :- |
@@ -318,7 +320,7 @@ Claude Code 删除下面路径中的文件，一旦它们的年龄超过 [`clean
 | `tasks/` | 由 task 工具写入的任务列表，每个列表一个目录 |
 | `shell-snapshots/` | 由 [Bash 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#bash-tool-behavior)应用于每个命令的别名、函数和 shell 选项。在正常退出时删除。扫描会清理崩溃后留下的任何内容。 |
 | `backups/` | `~/.claude.json` 的早期版本，在 Claude Code 重写文件时复制。Claude Code 保留五个最新的版本，加上它无法解析的任何版本的副本。超过年龄截止值后，保存您配置的最后一个副本也会被删除。如果当前文件可以解析、保存了您的配置且小于 8 MiB，则会为其留下一个新副本。 |
-| `feedback-bundles/` | 由 `/feedback` 在第三方提供商上或当未配置 Anthropic 凭证时写入的编辑后的记录存档，用于发送到您的 Anthropic 账户团队 |
+| `feedback-bundles/` | 由 `/feedback` 在第三方提供商上或当未配置 Anthropic 凭证时写入的脱敏后的记录存档，用于发送到您的 Anthropic 账户团队 |
 | `feedback/drafts/` | 排队的 [Claude 起草的反馈](https://code.claude.com/docs/zh-CN/tools-reference.md#sendfeedback-tool-behavior)，等待您在 `/feedback` 中审查。在 `cleanupPeriodDays` 或 30 天后扫除，以较短者为准。当队列达到其 10 个草稿的限制时，Claude Code 删除最旧的草稿以腾出空间。 |
 | `usage-data/` | `report.html` 和由 [`/insights`](https://code.claude.com/docs/zh-CN/costs#analyze-your-usage-patterns) 写入的时间戳报告副本，加上用于构建它们的缓存的每个会话分析数据 |
 | `skills/.trash/`、`plugins/.trash/` | claude.ai 同步删除的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，例如在您于 claude.ai 上关闭其中某一项或停止同步之后。可在此处恢复它们。当某个文件夹存在超过 7 天且已有三个更新的副本时，或者当 `.trash/` 中的文件夹超过 1,024 个时，Claude Code 可能会在达到时间截止值之前删除该文件夹 |
@@ -352,7 +354,7 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 
 暂存是 Claude Code 为 Claude 提供的每个会话目录，用于临时文件：中间结果、辅助脚本和不属于您的项目的草稿。当 Claude 说它将某些内容保存"到暂存"时，该文件就在那里。Claude 使用它而不是 `/tmp`，可以在其中创建、编辑和读取文件而无需权限提示。
 
-暂存位于 Claude Code 的临时目录下，而不是 `~/.claude`。找到您的平台的当前会话路径：
+暂存区位于 Claude Code 的临时目录下，而不是 `~/.claude`。各平台上的路径如下：
 
 * **macOS**：`/private/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`
 * **Linux**：`/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`，或当您的系统设置 `$TMPDIR` 时在其下的相同形状
@@ -377,6 +379,7 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 | `history.jsonl` | 您输入过的提示词，附带时间戳和项目路径。用于上箭头调取历史、`Ctrl+R` 历史搜索以及 `!` shell 命令补全。当 [HIPAA 配置适用于您的会话](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect)时，每次清理都会删除早于 `cleanupPeriodDays` 的条目。 |
 | `stats-cache.json` | 由 `/usage` 显示的聚合令牌和成本计数 |
 | `remote-settings.json` | [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 的缓存副本，用于您的组织，或当您的组织未配置任何设置时为 `{}`。仅在会话 [获取它们](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability) 时存在。Claude Code 在启动时和会话期间每小时检查更新。Claude Code 在您注销时删除它。 |
+| `remote-settings-consent.json` | 按组织或按网关记录的、需要批准的服务器托管设置（例如 hook）的哈希值，这些设置已由您[批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#approval-memory)或由 Claude Code [未经询问即应用](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs) |
 | `cache/changelog.md` | Claude Code changelog 的缓存副本，由 `/release-notes` 显示。在后台刷新。 |
 | `policy-limits.json` | 为您的组织缓存的功能策略设置。仅对某些账户类型存在。自动刷新。`policy-limits.json.stamp.json` sidecar 记录缓存属于哪个账户或 API 密钥。Claude Code 在您注销时删除两个文件。 |
 
@@ -390,7 +393,7 @@ Claude Code 在这些情况下跳过基于年龄的扫描：
 
 ### 纯文本存储
 
-记录和历史在静止时未加密。操作系统文件权限是唯一的保护。如果工具读取 `.env` 文件或命令打印凭证，该值将写入 `projects/<project>/<session>.jsonl`。要减少暴露：
+会话记录和历史在静态存储时未加密。操作系统文件权限是唯一的保护。如果工具读取 `.env` 文件或命令打印出凭据，该值将写入 `projects/<project>/<session>.jsonl`。您可以通过以下方式减少暴露：
 
 * 降低 `cleanupPeriodDays` 以缩短 Claude Code 保留记录的时间
 * 设置 [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#desktopsessioncleanupperioddays) 以给 Claude Desktop 和 Cowork 记录设置年龄限制

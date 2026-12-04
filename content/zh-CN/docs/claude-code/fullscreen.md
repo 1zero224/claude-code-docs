@@ -99,12 +99,12 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **单击折叠的工具结果**以展开它并查看完整输出。再次单击以折叠。工具调用及其结果一起展开。只有有更多内容要显示的消息才可点击。
   * 单击也会展开 `!` shell 命令的输出，无论是较旧的截断结果还是命令运行时的实时进度行。需要 Claude Code v2.1.257 或更高版本。
   * 当发送者是[队友](https://code.claude.com/docs/zh-CN/agent-teams.md)或在您的会话中运行的另一个 Agent 时，单击也会展开暗淡的 `Message from @<sender>` 行。
-* **在 macOS 上按住 `Cmd`，或在 Linux 和 Windows 上按住 `Ctrl`，然后单击 URL 或文件路径**以打开它。纯 `http://` 和 `https://` URL 在您的浏览器中打开。当由 Claude Code 处理单击时，工具输出中的文件路径（如 Edit 或 Write 后打印的路径）会在您的文件管理器中打开并选中该文件。不带修饰符的纯单击不会打开链接，与本机终端行为相匹配。
+* **在 macOS 上按住 `Cmd`，或在 Linux 和 Windows 上按住 `Ctrl`，然后单击 URL 或文件路径**以打开它。当由 Claude Code 处理单击时，工具输出中的文件路径会在您的文件管理器中打开并选中该文件。
   * 在 Linux 和 WSL 上，单击文件路径需要一个提供 `org.freedesktop.FileManager1` D-Bus 接口的文件管理器。如果没有，则不会打开任何内容。
   * Claude Code 将网络 (UNC) 路径（例如 `\\server\share\file.ts`）呈现为纯文本，没有链接，因为打开网络路径可能会将您的 Windows 凭据发送到它命名的主机。
-  * 某些 macOS 终端会将 `Cmd`+单击转发给正在运行的应用程序，而不是自己打开链接，终端鼠标协议无法编码 `Cmd` 键，因此 Claude Code 收到纯单击。在 Ghostty 中，以及在 macOS 上的 Warp 中，Claude Code 检测到这一点，并让纯单击链接打开它，按住 `Cmd` 仍然有效。
+  * 在 macOS 上的 Ghostty 或 Warp 中，当 Claude Code 能够在[对话旁边](#view-a-file-beside-the-conversation)显示文件时，按住 `Cmd` 并单击文件路径即可在那里打开它。
   * 在 VS Code 集成终端和类似的基于 xterm.js 的终端中，Claude Code 遵循终端自己的链接处理程序，该处理程序使用相同的手势。
-* **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词，与 iTerm2 的单词边界相匹配，因此文件路径作为一个单元选择。双击 URL 会选择整个 URL，包括方案。三击选择该行。
+* **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。
 * **用鼠标滚轮滚动**以在对话中移动。
 
 选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"选择时复制"。
@@ -121,6 +121,10 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **绑定到 [`selection:clear`](https://code.claude.com/docs/zh-CN/keybindings#scroll-actions) 的键**：Claude Code 清除选择，即使该键是 `Esc` 或其他通常保持选择的键。该操作没有默认绑定。
 
 在[会话记录模式](#search-and-review-the-conversation)中，那里列出的导航键也会保持选择。
+
+### 在对话旁边查看文件
+
+要在对话旁边查看工作目录中的文件，请单击 Claude 回复中带下划线的文件路径或工具调用中的文件链接。您需要一个 git 仓库，以及一个至少 110 列宽的终端（VS Code 集成终端除外）。需要 Claude Code v2.1.335 或更高版本。
 
 ## 滚动对话
 

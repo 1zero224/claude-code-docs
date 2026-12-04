@@ -44,7 +44,7 @@
 
 **4. 保护其他分支**
 
-为 PR Steward 不应推送的任何其他分支添加规则，并在您不希望出现强制推送的地方阻止强制推送。
+为您希望免受 PR Steward 推送影响的任何其他分支添加规则。在您希望保留其历史记录的分支上阻止强制推送。
 
 > [!NOTE]
 >
@@ -97,7 +97,7 @@
 
 ## 将 PR Steward 推广到更多 Pull Request
 
-当 PR Steward 的修复与您的审查者会做的一致时，将该仓库设置为 **On**。对于之后添加的每个仓库，请先在其中[要求审查](#require-reviews-with-branch-rules)。然后重复[启用 PR Steward 并添加仓库](#turn-on-pr-steward-and-add-repositories)中的以下步骤：添加仓库、为其启用 PR Steward，并测试 PR Steward。PR Steward 最多可在 256 个仓库中启用。
+当 PR Steward 的修复与您的审阅者会做的修改一致时，将该仓库设置为 **On**。对于之后添加的每个仓库，请先在该仓库中[要求审阅](#require-reviews-with-branch-rules)。然后从[启用 PR Steward 并添加仓库](#turn-on-pr-steward-and-add-repositories)开始重复以下步骤：添加仓库、为其启用 PR Steward，并测试 PR Steward。您最多可以在 256 个仓库中启用 PR Steward。
 
 ### 选择 PR Steward 在每个仓库中的启动时机
 
@@ -110,13 +110,13 @@
 | 选项 | PR Steward 的启动时机 |
 | :- | :- |
 | **Manual (@claude steward)** | 当拥有写入权限的人员评论 `@claude steward` 或添加 `claude-pr-steward-watching` 标签时 |
-| **On** | 当一个[不会被 PR Steward 跳过](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts)的 Pull Request 被打开、重新打开或标记为可供审查时。此外，对于它此前尚未启动过的已打开 Pull Request，会在下一次推送时启动 |
+| **On** | 当一个[符合条件的 Pull Request](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts) 被打开、重新打开或标记为可供审查时。此外，对于它此前尚未启动过的已打开 Pull Request，会在下一次推送时启动 |
 | **On (including drafts)** | 与 **On** 相同，并且也会在草稿 Pull Request 上启动 |
 | **Off** | PR Steward 不会在该仓库中启动 |
 
 在 **Manual** 仓库中，评论或标签可以在[草稿](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#choose-what-pr-steward-works-on)上启动 PR Steward。对于 [PR Steward 会跳过](https://code.claude.com/docs/zh-CN/pr-steward.md#when-pr-steward-starts)的其他 Pull Request，它们不会启动 PR Steward。
 
-对于选择了 [**Act on its own**](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#turn-off-or-limit-pr-steward-on-all-your-pull-requests) 的开发者，PR Steward 也会在该仓库中的其 Pull Request 上启动。
+如果开发者选择了 [**Act on its own**](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#turn-off-or-limit-pr-steward-on-all-your-pull-requests)，PR Steward 也会在 **Manual** 仓库中该开发者的 Pull Request 上启动。
 
 ### 限制 PR Steward 为哪些作者工作
 
@@ -169,6 +169,8 @@
 >
 > PR Steward 在无人值守的情况下工作，并且会[读取其他人编写的 Pull Request 文本](https://code.claude.com/docs/zh-CN/pr-steward-security.md#pr-steward’s-session-environment)，这些文本可能会影响它使用凭据的方式。请[限制每个凭据](https://claude.com/docs/claude-tag/admins/add-connections#limit-access-to-specific-resources)，使其仅限于构建和测试您的代码所需的主机和权限。
 
+当您为 PR Steward 启用某个捆绑包时，该开关适用于其中的每个凭据，并适用于 PR Steward 在您的组织中处理的每个 Pull Request。
+
 要为 PR Steward 启用该捆绑包：
 
 **1. 打开捆绑包**
@@ -178,8 +180,6 @@
 **2. 为该捆绑包启用 PR Steward**
 
 在 **Where it applies** 下，打开 **PR Steward** 行中的开关，然后点击 **Save changes**。
-
-随后，该捆绑包将在您的整个组织中对 PR Steward 启用，并且该开关适用于捆绑包中的每个凭据。
 
 PR Steward 会话中的安装或测试可能会失败，并返回以如下文本开头的 403 错误：
 
@@ -191,7 +191,7 @@ denied by policy: this host's bundle of logins and rules isn't turned on for PR 
 
 ## 关闭 PR Steward
 
-关闭 PR Steward 后，新的启动会停止。对于已带有 `claude-pr-steward-watching` 标签的 Pull Request，它会在一段时间内继续工作。当您为某位作者关闭它时，这段时间可能长达约一周。
+您可以关闭 PR Steward，使其不再在更多 Pull Request 上启动。关闭后，对于已带有 `claude-pr-steward-watching` 标签的 Pull Request，它会在一段时间内继续工作。当您为某位作者关闭它时，这段时间可能长达约一周。
 
 如果也要在这些 Pull Request 上停止 PR Steward，请先从此更改所涵盖的 Pull Request 中移除该标签。
 

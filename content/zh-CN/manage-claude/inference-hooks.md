@@ -35,9 +35,9 @@ description: 在推理继续之前，将每个受管控的提示发送到您组�
 
 推理钩子系统本身不会保留提示或响应内容的副本。它仅存储您的钩子配置以及有关钩子活动的元数据，例如裁决、时间戳和请求标识符。无论是否启用钩子，您使用的 Claude 产品都会按照其自身的数据保留规则存储提示和响应。例如，在 claude.ai 上被钩子阻止的消息仍会保留在对话中。
 
-如果您的 AI 安全服务器无法访问、返回错误或未在超时时间内响应，则由您组织的故障处理设置决定结果：阻止请求，或允许请求在不经检查的情况下继续。由您的服务器导致的持续故障会触发"circuit breaker"（断路器）：Anthropic 会停止联系您的服务器，并将您的故障处理设置应用于每个请求，然后在检测到您的服务器再次返回判定结果后自动重置断路器；请参阅[断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
+如果您的 AI 安全服务器无法访问、返回错误或未在超时时间内响应，则由您组织的故障处理设置决定结果：阻止请求，或允许请求在不经检查的情况下继续。由您的服务器导致的持续故障会触发"circuit breaker"（断路器）。随后 Anthropic 会停止联系您的服务器，并将您的故障处理设置应用于每个请求。当您的服务器再次返回裁决时，断路器可以自动重置；请参阅[断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
-执行可以按照您的节奏逐步推出，因此没有人需要在第一天就被阻止：影子模式在实时流量上观察裁决而不阻止任何内容，推出百分比检查所选比例的请求，而排除项则完全豁免所选角色的成员。请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
+执行可以按照您的节奏逐步推出，因此没有人需要在第一天就被阻止：影子模式在实时流量上观察裁决而不阻止任何内容，推出百分比检查所选比例的请求，而排除项仅豁免被设置为**自定义角色**且被分配了所选角色的成员。请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
 
 有关完整的请求和响应架构、签名验证和操作细节，请参阅[开发推理钩子集成](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint)。
 

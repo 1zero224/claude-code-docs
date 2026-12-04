@@ -263,7 +263,7 @@ Claude Code 在模型响应到达后才将支出与 `max_budget_usd` / `maxBudge
 
 ### 自动压缩
 
-当上下文窗口接近其限制时，SDK 自动压缩对话：它总结较旧的历史以释放空间，保持你最近的交换和关键决定完整。当这发生时，SDK 在流中发出一条消息，其 `type: "system"` 和 `subtype: "compact_boundary"`（在 Python 中这是一个 `SystemMessage`；在 TypeScript 中它是一个单独的 `SDKCompactBoundaryMessage` 类型）。
+当对话接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#default-auto-compact-thresholds)时，SDK 会自动压缩对话：总结较旧的历史以释放空间，同时完整保留您最近的交流和关键决策。发生这种情况时，SDK 会在流中发出一条 `type: "system"` 且 `subtype: "compact_boundary"` 的消息。在 Python 中这是一个 `SystemMessage`，在 TypeScript 中它是一个单独的 `SDKCompactBoundaryMessage` 类型。
 
 压缩用摘要替换较旧的消息，因此对话早期的特定指令可能不会被保留。持久规则属于 CLAUDE.md（通过 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features) 加载），而不是初始提示，因为 CLAUDE.md 内容在每个请求上重新注入。
 

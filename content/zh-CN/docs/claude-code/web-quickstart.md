@@ -38,9 +38,9 @@ PR 创建和进一步编辑都在同一对话中进行。
 
 Claude Code 在任何地方的行为都相同。改变的是会话运行的位置以及您的本地配置是否可用：
 
-| | Cloud session | Local session | Local session with [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) |
+| | 云端会话 | 本地会话 | 使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 的本地会话 |
 | :- | :- | :- | :- |
-| **代码运行在** | Cloud VM，默认由 Anthropic 管理 | 您的机器 | 您的机器 |
+| **代码运行在** | 云端 VM，默认由 Anthropic 管理 | 您的机器 | 您的机器 |
 | **您从以下位置启动它** | claude.ai/code、Claude 移动应用、选择了 **Cloud** 的 Desktop 应用，或 `claude --cloud` | 您的终端、您的 IDE，或选择了 **Local** 的 Desktop 应用 | 您的终端、VS Code 扩展，或 Desktop 应用 |
 | **您从以下位置聊天** | claude.ai、移动应用，或 Desktop 应用 | 您启动它的位置 | claude.ai 或移动应用，以及您启动它的位置 |
 | **使用您的本地配置** | 否，仅限仓库 | 是 | 是 |
@@ -57,7 +57,7 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 
 > [!NOTE]
 >
-> 在 Team 和 Enterprise 计划上，**Sign in with GitHub** 步骤仅在您的 Claude 组织的[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)在[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors)处打开 GitHub 连接器后才有效。在此之前，该步骤显示"GitHub access is required for Claude Code cloud sessions"而不是登录按钮。连接器打开后，重新加载 [claude.ai/code](https://claude.ai/code)并从第一步重新开始。第二个切换开关[Quick setup](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)位于[**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)，是可选的：打开它后，`/web-setup` 可以工作，入门流程会为成员创建环境。
+> 在 Team 和 Enterprise 计划上，只有在您的 Claude 组织的[所有者](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)在[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors)处打开 GitHub 连接器后，才能在浏览器中连接 github.com。在此之前，您可能会看到"GitHub access is required for Claude Code cloud sessions"而不是登录按钮。连接器打开后，重新加载 [claude.ai/code](https://claude.ai/code)。
 
 **1. 访问 claude.ai/code**
 
@@ -78,7 +78,7 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 [云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)是保存的配置，控制会话期间 Claude 拥有的网络访问权限以及会话启动时运行的内容。连接 GitHub 后发生的情况取决于您的计划：
 
 * **Pro、Max 和 Ultra**：您会自动获得一个名为**Default**的环境。
-* **Team 和 Enterprise**：入门流程显示**Create your first cloud environment**表单。保持预填充的名称和网络访问不变，然后单击**Create & finish**以创建**Default**环境。如果所有者已打开[Quick setup](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)，入门流程会为您创建**Default**。
+* **Team 和 Enterprise**：在某些组织中，claude.ai/code 会为您创建**Default**。如果您看到的是**Create your first cloud environment**表单，请保持预填充的名称和网络访问不变，然后单击**Create & finish**按钮以创建**Default**环境。
 
 **Default** 使用[**Limited** 网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)：会话可以访问[常见包注册表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)和其他允许列表中的域。有关无需任何配置即可使用的内容，请参阅[已安装的工具](https://code.claude.com/docs/zh-CN/cloud-environments.md#installed-tools)。
 
@@ -141,7 +141,7 @@ gh auth login
 [权限模式控件](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)显示会话将在其中运行的权限模式：
 
 * **Auto**：分类器审查 Claude 的操作，而不是询问您。除非您的组织关闭了[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，否则会显示此选项。在 claude.ai/code 上，如果它显示为灰色，请选择支持自动模式的模型
-* **Accept edits**：Claude 进行更改并推送分支而无需停止以获得批准
+* **Accept edits**：Claude 可以运行大多数 shell 命令并进行大多数文件编辑，而无需询问您
 * **Plan**：Claude 提出方法并等待您批准后再编辑文件
 
 云会话不提供 Manual 或 Bypass 权限。请参阅[权限模式的完整列表](https://code.claude.com/docs/zh-CN/permission-modes.md#available-modes)了解每种权限允许的操作。

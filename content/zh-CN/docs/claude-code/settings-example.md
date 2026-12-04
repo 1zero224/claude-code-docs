@@ -98,7 +98,7 @@
 * **遥测数据放在托管或个人设置中。** Claude Code 忽略仓库设置文件中的 [OpenTelemetry 导出器变量](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)，除了一些关闭遥测的值。在 [托管设置](https://code.claude.com/docs/zh-CN/monitoring-usage.md#administrator-configuration) 中为你的组织设置它们，或在每个人的 `~/.claude/settings.json` 中设置。
 * **Allow 规则等待信任。** Allow 规则和 `extraKnownMarketplaces` 条目在每个人 [信任此文件夹本身](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust) 后生效，而不仅仅是父文件夹；deny 和 ask 规则在每个会话中应用，无论是否受信任。
 * **hook 是仓库中的脚本。** 此文件的 hook 运行 `.claude/hooks/block-rm.sh`；[How a hook resolves](https://code.claude.com/docs/zh-CN/hooks.md#how-a-hook-resolves) 介绍了如何编写它。
-* **规则匹配按写入的命令和路径。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。`Read(./.env)` 单独停止文件工具和命名文件的命令，例如 `cat .env`，但不停止 [`grep -r` 在目录上运行](https://code.claude.com/docs/zh-CN/permissions#read-and-edit)；此文件中的 `sandbox` 块关闭了该间隙，因为 sandbox [添加你的 `Read` deny 路径](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-denyread) 到每个沙箱命令无法读取的内容。
+* **规则按书写的命令和路径进行匹配。** `Bash(git push *)` 不匹配 [`git -C . push`](https://code.claude.com/docs/zh-CN/permissions#bash-rule-limits)。在沙箱之外，某些 Bash 命令[仍然可以读取 `Read` deny 规则所覆盖的文件](https://code.claude.com/docs/zh-CN/permissions#what-read-and-edit-rules-cover)，例如从包含该文件的目录运行的 `grep -r`。
 
 > [tab] Copyable settings file
 >
@@ -176,7 +176,7 @@
 >     "ask": [
 >       "Bash(git push *)"
 >     ],
->     // 拒绝文件工具和文件读取命令读取 env 文件和 secrets 文件夹
+>     // 拒绝文件工具和 Claude Code 能识别的文件命令（例如 cat）读取 env 文件和 secrets 文件夹
 >     "deny": [
 >       "Read(./.env)",
 >       "Read(./.env.*)",
@@ -321,7 +321,7 @@
 >   ],
 >   "enforceAvailableModels": true,
 >   "permissions": {
->     // 在每台机器上拒绝 curl 命令和读取项目的 .env 文件和 secrets 文件夹
+>     // 在每台机器上拒绝 curl 命令，并拒绝 Claude Code 识别的文件工具和文件命令读取项目的 .env 文件和 secrets 文件夹
 >     "deny": [
 >       "Bash(curl *)",
 >       "Read(./.env)",

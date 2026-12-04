@@ -35,7 +35,7 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
 
 <Steps>
   <Step title="在 Console 中创建 org:admin 规则">
-    在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），然后选择**连接工作负载**。为您的自动化工作负载创建一条联合规则，例如基础设施仓库中的 GitHub Actions 工作流。在**高级规则选项**下，将规则的 OAuth 范围设置为 `org:admin`。向导随后会创建具有 Admin 组织角色的新服务账户，或要求您选择一个现有的管理员服务账户作为目标。
+    在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），然后选择**连接工作负载**。为您的自动化工作负载创建一条联合规则，例如基础设施仓库中的 GitHub Actions 工作流。在**高级规则选项**下，将规则的 OAuth 范围设置为 `org:admin`。向导随后会创建具有 Admin 组织角色的新服务账户，或要求您选择一个现有的管理员服务账户作为目标。
 
     <Warning>
       请将规则匹配到一个确切的工作负载身份，而不是宽泛的模式。除非 `subject_prefix` 以 `*` 结尾，否则它是精确匹配。对于 GitHub Actions，请将主体固定到受保护的分支，例如 `repo:my-org/my-repo:ref:refs/heads/main`。诸如 `repo:my-org/my-repo:*` 之类的尾随通配符也会匹配 `pull_request` 运行，包括从 fork 触发的运行。使用该模式时，任何能够向该仓库提交拉取请求的人都可以生成 `org:admin` 令牌。请参阅[限制哪些工作流可以进行认证](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/github-actions#restrict-which-workflows-can-authenticate)。

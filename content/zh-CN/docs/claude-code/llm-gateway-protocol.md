@@ -148,7 +148,7 @@ Claude Code 还可以发送路由提示：即网关或路由器可用于调度�
 | :- | :- |
 | `x-claude-code-request-class` | 请求的类型：`main` 表示主对话的一个轮次，`subagent` 表示[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的一个轮次，`workflow` 表示在工作流中运行的 Agent，`compaction` 表示用于压缩对话的摘要请求，`auxiliary` 表示辅助请求，例如会话标题、分类器和摘要。每个请求都会发送 |
 | `x-claude-code-agent-type` | 发出请求的子代理类型：内置 Agent 类型名称，例如 `Explore`、`Plan` 或 `general-purpose`；`custom` 表示用户定义的 Agent；`teammate` 表示在主导者进程中运行的 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 成员；`fork` 表示[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)。仅出现在子代理自身的轮次中；子代理的压缩请求或辅助请求保留 Agent ID，但不携带类型。用户选择的 Agent 名称绝不会被发送 |
-| `x-claude-code-compaction` | 出现在[上下文压缩](https://code.claude.com/docs/zh-CN/prompt-caching.md#compacting-the-conversation)期间对对话进行摘要的请求中。其值表示触发原因：`auto` 表示上下文窗口接近容量上限，`manual` 表示 `/compact`，`reactive` 表示 API 因请求过长而拒绝了请求。在交互式终端会话中进行的[空闲压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)，其值也为 `auto`。其他所有请求中均不出现，包括在压缩之前于后台写入摘要的请求 |
+| `x-claude-code-compaction` | 出现在[上下文压缩](https://code.claude.com/docs/zh-CN/prompt-caching.md#compacting-the-conversation)期间对对话进行摘要的请求中。其值表示触发原因：`auto` 表示对话接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)，`manual` 表示 `/compact`，`reactive` 表示 API 因请求过长而拒绝了请求。在交互式终端会话中进行的[空闲压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)，其值也为 `auto`。其他所有请求中均不出现，包括在压缩之前于后台写入摘要的请求 |
 | `x-claude-code-context-compacted` | 在压缩后的第一个主对话请求中出现一次，取值与 `x-claude-code-compaction` 相同。此请求之前的对话前缀将不再使用，因此以其为键的缓存可以丢弃 |
 | `x-claude-code-prev-tool-durations` | 此请求所携带结果对应的工具调用的实测运行时间，格式为 `<name>=<ms>;<name>=<ms>`，例如 `Bash=742;Read=9`。在一批工具调用之后，于同一对话的下一个请求中发送，适用于主会话或子代理 |
 | `x-claude-code-prompt-id` | 随机 UUID，用于标识请求所服务的用户提示词。服务于同一提示词的请求共享该值，包括该提示词所启动的子代理的轮次。未归属于某个提示词的请求不包含此标头。可用它按提示词对会话中的请求进行分组。需要 Claude Code v2.1.283 或更高版本 |
@@ -185,10 +185,10 @@ Claude Code 读取这些响应头来检测停滞的流、决定是否以及何�
 
 Claude Code 在系统提示前面加上一个短的归属块，其中包含客户端版本和从对话派生的指纹。`api.anthropic.com` 端点在处理前删除该块，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示的一部分接收。
 
-该删除是位置相关的，因此只有在网关原样转发 `system` 数组时才有效。要在不丢失其他系统内容的情况下将该块排除在提示之外：
+该删除是位置相关的，因此只有在网关原样转发 `system` 数组时才有效。要在不丢失其他系统内容的情况下将该块排除在提示词之外，请执行以下操作：
 
-* 完全按照接收的方式转发 `system` 数组，保持该块在最前面：在前面加上另一个系统块、重新排序数组或将其转换为单个字符串会破坏删除，该块随后会到达模型和提示缓存键。
-* 将该块保留在其自己的数组条目中：端点将以归属标头开头的合并块视为完整的归属，并删除合并到其中的所有内容，包括系统提示的其余部分。
+* 完全按照接收的方式转发 `system` 数组，保持该块在最前面。在前面加上另一个系统块或重新排序数组会破坏删除，该块随后会到达模型和提示缓存键。
+* 将该块保留在其自己的数组条目中，不要将 `system` 转换为单个字符串。端点将以归属标头开头的合并块整体视为归属，并删除合并到其中的所有内容，包括系统提示词的其余部分。
 * 如果您的网关必须重新整形系统内容，请设置 [`CLAUDE_CODE_ATTRIBUTION_HEADER=0`](https://code.claude.com/docs/zh-CN/env-vars) 以便 Claude Code 省略该块。Anthropic 和云提供商的 Claude 端点读取该块以进行归属，因此要在客户端省略它，而不是在网关中删除或移动它。
 
 该变量存在是为了网关和第三方缓存兼容性，而不是作为隐私控制：在直接连接上，完整请求无论如何都已经发送到 Anthropic API。当以下两个条件都成立时，Claude Code 即使在您将变量设置为 `0` 时也会在 [auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 分类器请求上保留该块：
@@ -213,7 +213,7 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 
 添加请求体字段的功能将它们与 beta 请求头配对，该对一起传递。删除请求头同时传递请求体的网关，或将 Anthropic 格式请求体转发到具有不同 schema 的上游，会产生 `400` 错误。
 
-重写或编辑请求体以进行内容检查的网关会以与删除相同的方式破坏配对，因此请在不修改的情况下检查。该表注明了功能偏离配对的位置。
+重写或脱敏请求体以进行内容检查的网关会以与删除相同的方式破坏配对，因此请在不修改的情况下检查。该表注明了功能偏离配对的位置。
 
 | 功能 | 请求头和请求体对 | 破坏时的症状 | 补救 |
 | :- | :- | :- | :- |
@@ -234,7 +234,7 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 当上游拒绝其中某项功能时，Claude Code 可以自行重试请求，并移除或更改被拒绝的部分：
 
 * 当 `400` 表明不支持 `thinking.type` 值 `enabled` 或 `adaptive` 时，Claude Code 会改用另一种类型重试一次，并保留 `thinking` 字段。在 Claude Code 退出之前，发往该模型的后续请求会保持切换后的类型。在 v2.1.121 之前，Claude Code 不会重试，因此 [`thinking.type.enabled is not supported`](https://code.claude.com/docs/zh-CN/errors#thinking-type-enabled-is-not-supported-for-this-model) 会到达开发者
-* 当上游拒绝 `messages` 中的 `role: "system"` 条目时，Claude Code 会在不带这些对话中途系统消息的情况下重试一次，并改为在用户消息中携带其文本。在开发者运行 `/clear` 或对话被压缩之前，该对话中的后续请求会保持这种形式
+* 当上游拒绝 `messages` 数组中的 `role: "system"` 条目时，Claude Code 会将对话中途的系统文本移入用户消息并重试一次。重试成功后，在开发者运行 `/clear` 命令或对话被压缩之前，该对话中的后续请求会继续将该文本保留在用户消息中
 * 当上游仅拒绝对话中途系统消息上的 `cache_control` 标记时，Claude Code 会保留系统消息，并在移动该标记后重试一次。该标记会放在 `messages` 中最后一个非系统消息的条目上，在该次重试以及 Claude Code 退出之前的后续请求中均是如此
 * 当上游拒绝[思考签名](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)时，包括带有 `400` 的拒绝，其消息说该块被 `bound to a different conversation`，Claude Code 会从请求中删除早期思考块，重试，并将其排除在每个后续请求之外。新响应仍然包括思考
 * 当网关或其上游将[顾问工具](https://code.claude.com/docs/zh-CN/advisor.md)条目在 `tools` 中拒绝为无法识别的工具类型时，Claude Code 会重试一次请求，不包含该条目及其 `anthropic-beta` 值。[后续请求](#how-long-a-rejected-beta-value-stays-out)会省略它们。Claude Code 通过 `400` 或 `422` 响应识别此拒绝，其消息在 `Input tag` 之后命名工具类型，例如 `Input tag 'advisor_20260301'`。在 v2.1.280 之前，Claude Code 没有重试此拒绝
@@ -249,6 +249,25 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 `bound to a different conversation` 拒绝来自 API 的[保留思考](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking)检查，当 `system`、`tools` 或早期 `messages` 内容与产生思考的请求不同时，该检查失败。重写任何该内容的 gateway 可能会导致拒绝本身；[库、代理和网关](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking#libraries-proxies-gateways)涵盖了要原封不动地传递的内容。
 
 大部分重试逻辑与上游的错误措辞匹配，因此请原封不动地转发错误响应体。将上游错误包装在自己的信封中的网关会破坏恢复路径，即使它保留了状态代码，除非信封的消息携带稳定的 `capability_rejected:` 标记。[Claude apps gateway 用这些标记替换云提供商的错误措辞](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages)，例如 `capability_rejected: prompt_too_long`。
+
+#### 先原样重试，再不带早期思考重试
+
+如果 Claude Code 无法识别您网关返回的 `400` 或 `422` 的错误体，它可能会重试一个携带早期轮次中 `thinking` 或 `redacted_thinking` 块的请求。Claude Code 会重试一次，以防该错误是暂时性的；还会再重试一次，以测试您的网关是否针对被拒绝的思考签名重写了上游的错误体。
+
+在您网关的日志中查找这两次重试：
+
+1. 再次发送相同的请求体
+2. 不带这些块的相同请求体，仅当您的网关对第一次重试再次返回 Claude Code 无法识别的 `400` 或 `422` 时才会发送
+
+下表列出了您的网关接受或拒绝这些重试后 Claude Code 的行为，以及您需要做什么：
+
+| 您的网关 | 随后发生的情况 | 您需要做什么 |
+| :- | :- | :- |
+| 接受第一次重试 | 后续请求仍携带这些块 | 无需操作 |
+| 拒绝第一次重试，然后接受第二次重试 | 后续请求也会省略这些块 | 无需操作，除非您的网关会重写上游的错误体。此时请原封不动地转发错误体，或在上游拒绝思考签名时，在重写后的消息中加入 `capability_rejected: thinking_signature`。这样 Claude Code 就能识别该拒绝，并发送[一次不带这些块的重试](#automatic-retry-and-error-forwarding)。 |
+| 拒绝两次重试 | 随后可能会对同一请求进行另一种重试，例如[不带工具搜索的重试](#retry-without-tool-search)。如果没有其他重试，开发者会看到原始错误，后跟 `If other sessions work and this one keeps failing, start a new session`。后续请求会再次携带这些块。 | 如果您的网关会重写上游的错误体，请原封不动地转发它们，以便 Claude Code 能够识别该错误。否则无需操作。 |
+
+若要禁用这两次重试（例如因为您的网关会根据内容策略自行拒绝请求），请让开发者将 [`CLAUDE_CODE_DISABLE_REPLAYED_THINKING_PROBE`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`，这需要 Claude Code v2.1.334 或更高版本。禁用重试后，原本可由第二次重试恢复的对话会持续失败，直到开发者启动新会话。
 
 #### 不带被拒绝 beta 值的重试
 

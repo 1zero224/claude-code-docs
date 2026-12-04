@@ -26,7 +26,7 @@ iOS Simulator 窗格在 Claude Code Desktop 中的对话旁边显示你的应用
 
 > [!NOTE]
 >
-> 在本页上，"设备"指的是模拟的 iPhone 或 iPad，是您在 Xcode 中的**Window → Devices and Simulators** 下管理的相同模拟器设备之一，而不是物理硬件。
+> 在本页上，"设备"指的是模拟的 iPhone 或 iPad，而不是物理硬件。在 Xcode 27 上，您可以在 Device Hub 中管理这些模拟器设备；在 Xcode 26 及更早版本上，则在 **Window > Devices and Simulators** 下管理。
 
 模拟器窗格仅在本地会话中可用。在[云](https://code.claude.com/docs/zh-CN/desktop.md#run-long-running-tasks-in-the-cloud)和 [SSH](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions) 会话中，Claude 在无法访问您 Mac 上模拟器的机器上运行。
 
@@ -74,7 +74,7 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 
 一旦会话连接了模拟器或 Claude Code 检测到 iOS 应用相关工作，请在会话的标题栏或[侧边面板](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)中选择 **iOS Simulator**。
 
-如果窗格还没有显示设备，请单击 **Attach simulator**，或从它旁边的设备菜单中选择特定设备；选择已关闭的设备会启动它。如果缺少 Xcode 或其模拟器，窗格会改为显示设置步骤，并在您完成每个步骤时将其勾选。
+如果窗格还没有显示设备，请单击 **Attach simulator**，或单击它旁边的箭头以选择特定设备；选择已关闭的设备会启动它。如果缺少 Xcode 或其模拟器，窗格会改为显示设置步骤，并在您完成每个步骤时将其勾选。
 
 ## 自己控制模拟器
 
@@ -83,11 +83,11 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 * 通过在设备屏幕上单击和拖动来点击和滑动
 * 使用与 Apple 的 Simulator 应用相同的快捷键按下硬件按钮：**Cmd+Shift+H** 表示主屏幕，**Cmd+L** 表示锁定，**Cmd+Up Arrow** 和 **Cmd+Down Arrow** 表示音量
 * 使用旋转按钮或 **Cmd+Right Arrow** 将设备顺时针旋转四分之一圈
-* 从设备菜单中切换窗格显示的设备，该菜单列出每个模拟器的操作系统版本以及它是否已启动
+* 单击窗格顶部的设备名称并选择另一台设备，以切换窗格显示的设备。该列表显示每个模拟器的操作系统版本以及它是否已启动
 * 使用 **Cmd+S** 保存屏幕截图或使用 **Cmd+R** 保存屏幕录制，使用窗格的捕获按钮或快捷键；文件保存到你的桌面
-* 通过单击**Detach simulator** 停止流式传输设备而不关闭它，这会将窗格返回到其**Attach simulator** 状态
+* 单击窗格顶部的设备名称并选择 **Detach simulator**，即可停止流式传输设备而不关闭它，这会将窗格返回到其 **Attach simulator** 状态
 
-如果窗格显示 **Display** 菜单，可以使用它来调整来自模拟器的视频流。如果窗格对您的 Mac 造成压力，请降低**Frame rate** 或**Resolution**。这两项设置改变窗格显示设备的方式，而不是应用运行的方式。
+如果窗格的 **View** 菜单列出了 **Frame rate** 和 **Resolution**，可以使用它们来调整来自模拟器的视频流。如果窗格对您的 Mac 造成压力，请降低其中任一设置。这两项设置改变窗格显示设备的方式，而不是应用运行的方式。
 
 你和 Claude 驱动同一设备，因此你的点击会改变 Claude 看到的应用状态。要让 Claude 检查特定屏幕，通过点击导航到它，然后提出要求。当 Claude 驱动设备时，窗格在屏幕上方显示**Claude is using this device** 徽章；在徽章清除之前暂停点击，以便结果反映应用而不是你的输入。
 
@@ -102,7 +102,15 @@ Claude 启动的设备也会出现在 Apple 的 Simulator 应用中，或在 Xco
 
 如果提示词中未指定模拟器，Claude 会使用一个已在运行的模拟器，即使它是由另一个[并行会话](https://code.claude.com/docs/zh-CN/desktop.md#work-in-parallel-with-sessions)打开的。要为每个会话分配各自的模拟器，请在每个会话的提示词中指定不同的模拟器。
 
-Claude Code Desktop 会在模拟器不再使用时关闭它启动的模拟器：当你退出应用时、当你归档会话时，或在你从窗格中分离设备后 10 分钟。你在 Claude Code Desktop 外启动的设备，例如在 Apple 的 Simulator 应用或 Device Hub 中启动的设备，永远不会自动关闭。要立即关闭附加的设备，请使用窗格中的关闭按钮。
+Claude Code Desktop 会在其启动的模拟器不再使用时将其关闭：
+
+* 当您退出应用时
+* 当您归档会话时
+* 在您从窗格中分离设备后 10 分钟
+
+如果在上述任一时刻 Device Hub 或 Apple 的 Simulator 应用正在运行，Claude Code Desktop 会让其启动的设备继续运行。如果当时只有 Device Hub 在运行，且 Claude Code Desktop 仍处于打开状态，这些设备会在 Device Hub 退出后关闭。如果当时 Apple 的 Simulator 应用正在运行，或者您在 Device Hub 退出之前退出了 Claude Code Desktop，Claude Code Desktop 不会关闭这些设备。
+
+在 Claude Code Desktop 外启动的设备，例如在 Apple 的 Simulator 应用或 Device Hub 中启动的设备，不会被自动关闭。要立即关闭附加的设备，请点击窗格顶部的设备名称，然后选择 **Shut down** 项，例如 **Shut down iPhone 17**。
 
 ## 授予 Claude 对设备的访问权限
 
@@ -146,7 +154,7 @@ Claude 会告诉你何时应用任一情况。
 * Claude Desktop v4.29.0 或更高版本，该版本比模拟器窗格本身所需的 v1.24012.0 更新。要进行更新，请打开 **Claude > Check for Updates…**，然后重启应用。
 * Xcode 27.1 或更高版本及其 iOS 模拟器运行时，其中包含 iPhone Duo 模拟器。对于 Xcode 27.1，该运行时为 iOS 27.1。如果缺少该运行时，请[从 Xcode 的 Components 设置中下载](https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components)。如果您安装了多个 Xcode，请[选择 Xcode 27.1 或更高版本](#choose-which-xcode-the-simulator-pane-uses)。
 
-要在窗格中打开 iPhone Duo，请在请求中指明该设备，或[自行将窗格切换到该设备](#control-the-simulator-yourself)。如果设备菜单中尚未列出 iPhone Duo，请选择设备列表末尾的 **Add simulator…**，然后选择 iPhone Duo 设备类型。
+要在窗格中打开 iPhone Duo，请在请求中指明该设备，或[自行将窗格切换到该设备](#control-the-simulator-yourself)。如果设备列表中尚未包含 iPhone Duo，请选择该列表末尾的 **Add simulator…**，然后选择 iPhone Duo 设备类型。
 
 例如，要让 Claude 在每种姿态下检查应用的某个屏幕：
 
@@ -159,7 +167,7 @@ Run the app on the iPhone Duo simulator and check the settings screen closed, ha
 * **自行折叠**：点击旋转按钮旁边的三个姿态按钮之一。将指针悬停在按钮上可查看其名称：**Closed**、**Half open** 或 **Open**。如需介于这些姿态之间的角度，请将指针移到姿态按钮上，然后拖动其上方出现的滑块。
 * **让 Claude 折叠**：请求三种姿态之一，或请求 1 到 179 度之间的半开铰链角度。
 
-### 导出 Xcode Agent skill 的提示
+### 当 Claude 询问是否导出 Xcode Agent skill 时
 
 在 iPhone Duo 上进行布局检查之前，Claude 可能会询问是否将 Xcode 的 Agent skill 导出到您的[个人 skill 文件夹](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live)。这些 skill 随 Xcode 提供，用于指导编码 Agent；一旦它们位于该文件夹中，Claude Code 也会在您的其他项目中加载它们。其中包括一个用于让应用布局适配 iPhone Duo 的 skill。
 

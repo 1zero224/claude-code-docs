@@ -18,7 +18,7 @@ description: 使用 Docker Compose 在虚拟机上安装 MCP 隧道堆栈。
 
 * **主机向 Tunnels API 进行身份验证的方式。**
 
-  * **程序化访问（推荐）。** 创建隧道时开启**设置程序化访问**，以便设置组件可以通过 “Workload Identity Federation”（工作负载身份联合）进行身份验证。如果您让设置组件创建隧道，请改为直接在 Claude Console 的[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`）上创建联合规则。记录联合规则 ID（`fdrl_...`）和您的组织 ID。
+  * **程序化访问（推荐）。** 创建隧道时开启**设置程序化访问**，以便设置组件可以通过 “Workload Identity Federation”（工作负载身份联合）进行身份验证。如果您让设置组件创建隧道，请改为直接在 Claude Console 的[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`）上创建联合规则。记录联合规则 ID（`fdrl_...`）和您的组织 ID。
   * **手动。** 跳过程序化访问。您需要[从 Console 获取隧道令牌](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#get-the-connection-details)，自行生成 CA 和服务器证书，并[在 Console 中注册 CA](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#add-a-ca-certificate)。
 
 * **已安装 Docker 和 Docker Compose 的主机**。手动流程还需要 `openssl`（1.1.1 或更高版本）。

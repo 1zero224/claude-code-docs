@@ -16,7 +16,7 @@ Claude Approvals 是 GitHub Pull Request 上的一项检查，用于报告还有
 
 ![Claude Approvals 如何评估 Pull Request 的示意图。Approvals 读取默认分支上的策略，找到适用的规则并取其中最严格的一条，然后统计审批数。Pull Request 上会出现一项检查和一条评论。如果策略允许，还会出现一条批准审查。](https://mintcdn.com/claude-code/sMH7RDpTvyWlAkrg/images/approvals-flow.svg?fit=max\&auto=format\&n=sMH7RDpTvyWlAkrg\&q=85\&s=29bc7cd0a0a49c1986cab5afdf57ca3b)
 
-使用 Approvals 可以设置一项更改需要多少人审批：高风险更改需要更多人，常规更改需要更少人。例如，计费代码可以要求两个人审批，而测试夹具在 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 通过后只需要一个人审批。
+使用 Approvals 设置一项变更需要多少人审批：风险较高的变更要求更多人审批，常规变更则要求较少人审批。例如，您可以要求计费代码由两人审批，而测试夹具在 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 通过后只需一人审批。
 
 > [!NOTE]
 >
@@ -83,18 +83,18 @@ Approvals 目前作为 [Claude Ship](https://code.claude.com/docs/zh-CN/claude-s
 
 ### 未经人工审查的合并
 
-当除作者外没有任何人查看过某个 Pull Request 时，它也可能被合并。请检查您的策略和 GitHub 规则是否存在以下情况：
+当您的策略或 GitHub 规则允许时，Pull Request 可以在未经人工审查的情况下合并，例如：
 
-* **检查不是必需的**：只有在 GitHub 中将 **Claude Approvals** 检查设为必需检查时，它才会阻止合并，并且在观察模式下通常不会阻止
-* **策略不要求其他人审批**：作者可以占用一个名额，因此在 `seats: 1` 的情况下，无需其他人查看。在 `seats: 0` 的情况下，由机器人编写的 Pull Request 可以在没有任何人查看的情况下合并
-* **GitHub 计入 Claude 的批准**：当 GitHub 分支规则要求一个批准时，Claude 的批准审查可以充当该批准
-* **Claude 在没有审查的情况下批准**：带有 `claude: approves` 的规则本身不会启动 Code Review，因此 Claude 可能会批准一项未经任何审查的更改。要先获得审查，请[仅在 Code Review 通过时让 Claude 批准](https://code.claude.com/docs/zh-CN/approvals-setup.md#let-claude-approve-when-code-review-passes)
+* **您将检查保留为可选**：要让 **Claude Approvals** 检查阻止合并，请在 GitHub 中将其设为必需检查，并强制执行策略
+* **您将 [`seats`](https://code.claude.com/docs/zh-CN/approvals-policy#verdict) 字段设为 `1` 或 `0`**：在 `seats: 1` 的情况下，作者可以独自满足该要求。在 `seats: 0` 的情况下，无论 Pull Request 是由人还是机器人编写的，都可以在没有任何人工审查的情况下合并。要要求作者以外的人员审批，请[添加一条排除作者的策略规则](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)
+* **GitHub 计入 Claude 的批准**：如果您在 GitHub 分支规则中要求一个批准，Claude 的批准审查可以充当该批准。要防止这种情况，请向强制执行的根策略文件添加一条无条件的 `claude: comments` 规则。将其编写为适用于所有路径，并在其上设置 `nested: inherit`，就像[排除作者的规则](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#ask-for-a-person-who-isn’t-an-author)那样
+* **您在规则上设置了 `claude: approves`**：Claude 可能会批准一项未经审查的更改。要先获得审查，请[仅在 Code Review 通过时让 Claude 批准](https://code.claude.com/docs/zh-CN/approvals-setup.md#let-claude-approve-when-code-review-passes)
 
-有关其他情况，以及要求非作者人员审批的规则，请参阅[未经人工审查的合并](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#merges-without-human-review)。
+有关其他情况，请参阅[未经人工审查的合并](https://code.claude.com/docs/zh-CN/approvals-github-rules.md#merges-without-human-review)。
 
 ### 保留自动 Code Review
 
-[Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 是另一个 Claude Ship Agent，可以自动审查每个 Pull Request。添加策略文件可能会停止这些审查。当 Pull Request 更改的每个文件都位于某个策略文件的覆盖范围内时，自动审查通常会停止，除非针对这些文件的某条规则指定了 `claude/code_review`。这在[观察模式](#set-up-claude-approvals)下和策略被强制执行时都成立。
+[Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 是另一个 Claude Ship Agent，可以自动审查每个 Pull Request。如果 Pull Request 更改的每个文件都位于包含策略文件的目录下，自动审查通常会在该 Pull Request 上停止，除非针对这些文件的某条规则指定了 `claude/code_review` 分类器。这同样适用于强制执行的策略和[观察模式](#set-up-claude-approvals)。
 
 要保留自动审查，请[在规则中列出 `claude/code_review`](https://code.claude.com/docs/zh-CN/approvals-policy#advisory)，就像[示例策略](#example-policy)在 `advisory` 下所做的那样。
 

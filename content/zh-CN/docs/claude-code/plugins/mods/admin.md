@@ -100,7 +100,7 @@
 * **插件控制涵盖 mods。** Mod 是一个插件，因此[限制用户可以安装的内容的设置](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)，例如 `strictKnownMarketplaces`，决定它是否可以被安装。
 * **权限提示按 Claude Code 绘制的方式显示。** 关于 mod 可以重新绘制的内容，请参阅[更改 Claude Code 已绘制的内容](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#change-what-claude-code-already-draws)。
 * **信任提示首先出现。** 在用户尚未信任的目录中的交互式会话中，在他们回答信任提示之前，没有 mod 加载。
-* **`--safe-mode` 关闭已安装的 mods，包括您的。** 使用 `claude --safe-mode` 启动会话以检查 mod 是否导致了问题。
+* **从 v2.1.326 起，[您组织的 mod](#install-your-organizations-mods) 在安全模式下保持开启。** 用户的 mod 会被关闭，因此可以使用 `claude --safe-mode` 启动会话，以检查是否是某个 mod 导致了问题。
 
 这些控制中的任何一个都不会沙箱化 mod。您允许的 mod 以用户身份运行，具有用户对文件、进程和网络的访问权限。
 
@@ -449,7 +449,9 @@ export function register(on) {
 
 要将审计行发送到调试日志以外的地方，请从相同的 hook 中调用 `$.http.fetch`。
 
-会话可以在没有您的 mod 的情况下运行。如果运行已安装 mod 的工作线程[崩溃三次](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#mods-that-run-in-the-hooks-worker-are-off-for-this-session)，Claude Code 会卸载所有非内置的 mod（包括您的），直到用户运行 `/reload-plugins` 或启动新会话。此外，使用 `--safe-mode` 启动 Claude Code 的用户运行时不会加载已安装的 mod，包括您的。
+> [!WARNING]
+>
+> 会话可以在没有您的 mod 的情况下运行。如果运行已安装 mod 的工作线程[崩溃三次](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#mods-that-run-in-the-hooks-worker-are-off-for-this-session)，Claude Code 可能会卸载所有非内置的 mod，包括您的。这些 mod 会保持关闭状态，直到用户运行 `/reload-plugins` 或启动新会话。关于安全模式，请参阅[了解哪些控制仍然适用](#know-which-controls-still-apply)。
 
 [创建 mod](https://code.claude.com/docs/zh-CN/plugins/mods/create.md) 介绍 mod 需要的文件。[测试策略 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md#test-a-mod-that-judges-other-mods) 提供此策略 mod 的测试文件。
 

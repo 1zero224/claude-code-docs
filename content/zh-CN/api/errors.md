@@ -38,7 +38,7 @@ API 遵循可预测的 HTTP 错误代码格式：
 
   要在代码中区分支出上限和速率限制，请检查[错误代码](https://platform.claude.com/docs/zh-CN/api/errors#error-codes)。
 
-* 500 - `api_error`：Anthropic 系统内部发生了意外错误。仅当响应的 `x-should-retry` 标头不为 `false` 时才重试（请参阅[重试](https://platform.claude.com/docs/zh-CN/api/errors#retries)）。如果错误持续存在，请携带[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 联系支持团队。如果错误类型为 `timeout_error`，请参阅 504 条目。
+* 500 - `api_error`：Anthropic 系统内部发生了意外错误。如果响应的 `x-should-retry` 标头为 `false`，请不要重试（请参阅[重试](https://platform.claude.com/docs/zh-CN/api/errors#retries)）。如果错误持续存在，请携带[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 联系支持团队。如果错误类型为 `timeout_error`，请参阅 504 条目。
 
 * 504 - `timeout_error`：请求在处理过程中超时。API 也会以其他状态码返回 `timeout_error`，例如当请求在响应开始之前达到服务器的时间限制时返回 500。对于长时间运行的 Messages API 请求，请使用[流式传输 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。有关更多选项，请参阅[长请求](https://platform.claude.com/docs/zh-CN/api/errors#long-requests)。
 

@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -223,6 +223,22 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name  = "Coding Assistant"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            { web_fetch = { enabled = false } },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 ### 禁用特定工具
@@ -239,6 +255,21 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
 }
 ```
 
+使用 Terraform provider 时，此条目应放在 `anthropic_beta_agent` 资源的 `tools` 参数中：
+
+```hcl
+tools = [
+  {
+    agent_toolset_20260401 = {
+      configs = [
+        { web_fetch = { enabled = false } },
+        { web_search = { enabled = false } },
+      ]
+    }
+  },
+]
+```
+
 ### 仅启用特定工具
 
 `default_config` 对象为工具集中的每个工具设置基线，而每个工具的 `configs` 条目会覆盖它。若要从全部关闭开始并仅启用您需要的工具，请将 `default_config.enabled` 设置为 `false`：
@@ -253,6 +284,23 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
     { "name": "write", "enabled": true }
   ]
 }
+```
+
+使用 Terraform provider 时，此条目应放在 `anthropic_beta_agent` 资源的 `tools` 参数中：
+
+```hcl
+tools = [
+  {
+    agent_toolset_20260401 = {
+      default_config = { enabled = false }
+      configs = [
+        { bash = { enabled = true } },
+        { read = { enabled = true } },
+        { write = { enabled = true } },
+      ]
+    }
+  },
+]
 ```
 
 ### 限制网页搜索和网页抓取
@@ -487,6 +535,31 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "weather_agent" {
+    name  = "Weather Agent"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        custom = {
+          name        = "get_weather"
+          description = "Get current weather for a location"
+          input_schema = jsonencode({
+            type = "object"
+            properties = {
+              location = {
+                type        = "string"
+                description = "City name"
+              }
+            }
+            required = ["location"]
+          })
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 新的自定义工具名称不能以 `mcp__` 或 `ant__` 开头，也不能与内置智能体工具的名称相同。违反此规则的请求会返回 400 错误。不过，现有的自定义工具可能以 `ant__` 开头。拥有此类工具的智能体只有在更新发送的 `tools` (csharp, go: `Tools`) 中不包含该名称时，才会接受该更新，因此请在下一次更新中重命名或移除该工具。如果此类工具存在于新会话的智能体上（在应用任何[覆盖](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#override-agent-configuration-for-a-session)之后）、存在于 `subagents` (csharp, go: `Subagents`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中的某个智能体上，或存在于 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中的某个智能体上，则该新会话会被拒绝并返回 400 错误。已存在的会话不受影响。
@@ -562,7 +635,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

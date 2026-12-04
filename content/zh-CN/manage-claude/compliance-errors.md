@@ -40,7 +40,7 @@ Compliance API 以 [Claude API 错误](https://platform.claude.com/docs/zh-CN/ap
 
 ## 400 Bad Request
 
-请求在语法上有效，但服务器拒绝了某个参数，或者该组织未启用 Compliance API。请修正消息中指出的原因并重新发送。有一种 400 有所不同：[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)，即使每个参数都有效，本地会话消息端点也可能针对非常大的会话的某一页返回此错误；该条目说明了应如何处理，而不是重新发送。
+请求在语法上有效，但服务器拒绝了某个参数或请求头，或者该组织未启用 Compliance API。请修正消息中指出的原因并重新发送。有一种 400 有所不同：[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)。即使每个参数都有效，本地会话消息端点也可能针对非常大的会话的某一页返回此错误。该错误的条目说明了应如何处理，而不是重新发送。
 
 ### Compliance API 未启用
 
@@ -53,6 +53,22 @@ Compliance API is not enabled for this organization
 **原因：** 密钥有效，但该密钥所属的组织或父组织未启用 Compliance API。在启用该 API 之前，每个端点都会返回此响应；如果管理员关闭了该 API，也会再次返回此响应。
 
 **修复：** 按照[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 启用 Compliance API，然后重新发送请求。
+
+### 缺少版本请求头或版本请求头无效
+
+**类型：** `invalid_request_error`
+
+```text wrap
+anthropic-version: header is required
+```
+
+```text wrap
+anthropic-version: "2026-10" is not a valid version
+```
+
+**原因：** 第一条消息表示请求省略了 `anthropic-version` 请求头。只有部分端点会返回此消息，例如 [Security posture 端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#request)。有关其他端点的处理方式，请参阅[版本控制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#versioning)。第二条消息表示该值为空或不是可用的版本。每个端点都会返回此消息，其中会回显所发送的值。
+
+**修复：** 在每个请求中，将 `anthropic-version` 设置为 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)中列出的某个版本。
 
 ### 未知的查询参数
 
@@ -221,7 +237,7 @@ API key has expired.
 **修复：** 按如下方式处理每条消息：
 
 * 对于 `API key is invalid.`，请将客户端发送的值与创建密钥时您存储的密钥值进行比较。完整的密钥值只显示一次，因此如果您存储的副本有误，请创建新密钥。
-* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）中重新启用。已删除的密钥无法恢复，因此请创建新密钥。
+* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）中重新启用。已删除的密钥无法恢复，因此请创建新密钥。
 * 对于 `API key has expired.`，请创建新密钥。
 
 要将您的集成切换到新密钥，请参阅[管理和轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#manage-and-rotate-keys)。
@@ -266,7 +282,7 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed one of: ['rea
 **原因：** 使用了不带 `read:compliance_org_data` 的密钥调用组织、角色、群组或有效设置端点，或 Security posture 端点。导致此错误的常见途径有两种：
 
 * Compliance Access Key（`sk-ant-api01-...`）在创建时未包含 `read:compliance_org_data` 作用域。
-* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上创建的密钥无法具备 `read:compliance_org_data`，因此无法读取组织元数据。
+* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面上创建的密钥无法具备 `read:compliance_org_data`，因此无法读取组织元数据。
 
 **修复：** [创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `read:compliance_org_data`。
 
@@ -293,7 +309,7 @@ Missing required scopes. Got: ['read:compliance_activities'] Needed one of: ['re
 **原因：** 使用了不带 `read:compliance_user_data` 的密钥调用聊天、消息、文件、Artifacts、项目、会话、组织用户、用户偏好设置或群组成员端点。导致此错误的常见途径有两种：
 
 * Compliance Access Key（`sk-ant-api01-...`）在创建时未包含 `read:compliance_user_data` 作用域。
-* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上创建的密钥无法具备 `read:compliance_user_data`。
+* 使用了 Console Admin API 密钥（`sk-ant-admin01-...`）。在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面上创建的密钥无法具备 `read:compliance_user_data`。
 
 **修复：** 使用在 claude.ai 中创建并选中 `read:compliance_user_data` 的 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。如果该请求确实应仅限于活动源，请改为将 Admin API 密钥指向 `GET /v1/compliance/activities`。
 
@@ -328,6 +344,7 @@ Not found
 * **缺少密钥或密钥错误：** 在 `x-api-key` 请求头中发送密钥，并检查其是否以 `sk-ant-api01-` 或 `sk-ant-admin01-` 开头。有关密钥类型，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
 * **某个路径返回 `Not found` 而其他路径正常：** 如果请求头和密钥都正确，请对照 [Compliance API 参考](https://platform.claude.com/docs/zh-CN/api/compliance)检查该路径。
 * **Security posture 端点：** 请改为参阅 [Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
+* **透明度日志端点：** 使用有效密钥时，仅为 `Not found` 的消息可能表示不存在该密钥可读取的日志。请参阅[透明度日志指南中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency-log#errors)。
 * **[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 请使用该平台的凭据而不是密钥。请参阅 [Compliance API 的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)。
 
 ### 未找到聊天
@@ -608,7 +625,7 @@ The delete was not run, and nothing was deleted.
     有关访问、作用域、保留和集成的常见问题。
   </Card>
 
-  <Card title="错误" href="https://platform.claude.com/docs/zh-CN/api/errors">
+  <Card title="Claude API 错误" href="https://platform.claude.com/docs/zh-CN/api/errors">
     平台范围的错误目录和重试语义。
   </Card>
 </CardGroup>

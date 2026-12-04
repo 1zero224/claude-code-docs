@@ -2,7 +2,7 @@
 
 When you open Claude on a web browser ([claude.ai](https://claude.ai)), the desktop app, or a mobile app, you will see two different options for logging in to your Claude account.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893216804/f2209c3ec6cf4fc2e803d13bbc9d/40520c9e-ff82-4a7c-adca-5a064fe18d8c?expires=1796170500&amp;signature=546759cad05d72f1540c21c1a73e63dfd825ba16c22299f292d8640687e561dc&amp;req=dSguFct%2Fm4lfXfMW1HO4zXg5B4SN5BKxzWhrqpWiTMkeuLpquqnqPt6TFkHa%0AM6RM3mrK50P2YCAJwhM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893216804/f2209c3ec6cf4fc2e803d13bbc9d/40520c9e-ff82-4a7c-adca-5a064fe18d8c?expires=1796385600&amp;signature=9f6340db035a5ea7b46bec4c4000c274a051942581d59f4975cd17d25ca02940&amp;req=dSguFct%2Fm4lfXfMW3nq%2BgZ0bQ9E9Go7xXv1pJ86YnA7cp%2FvYn5uHtNDp6SFY%0AOAVSAZ55bnUBp9l%2BV5PWGkos84w%3D%0A)
 
 ## Continue with Google
 
@@ -100,7 +100,7 @@ If you signed up for your Claude account using Apple's Hide My Email feature, fo
 
 2. Click "Continue with email" on Claude, Claude Desktop, or Claude Mobile.
 
-3. A secure login link will be sent to your Apple ID email.
+3. A secure login link will be sent to the address you entered, and Apple forwards it to the inbox set in your Apple Hide My Email settings. If you don't see it, check that forwarding is on and goes to an inbox you can open. Learn more about **[managing your apps with Sign in with Apple](https://support.apple.com/en-us/102571)**.
 
 4. Click the “Sign in with Claude.ai” link in the email you received to log in.
 

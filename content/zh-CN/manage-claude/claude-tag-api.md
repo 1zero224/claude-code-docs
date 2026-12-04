@@ -4,21 +4,19 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api
 description: 从您自己的系统管理 Claude Enterprise 组织在 Slack 中的 Claude Tag：读取和更改 Slack 频道与工作区的设置，查看哪些设置生效及其原因，并附加访问包。
 ---
 
-[Claude Tag](https://claude.com/docs/claude-tag/overview) 是在 Slack 中作为团队成员工作的 Claude：有人在频道中提及 Claude，Claude 就会在该线程中回答。借助 Claude Tag API，您可以从自己的系统读取和更改 Claude Tag 设置，而这些设置原本需要组织所有者在 [claude.ai > 组织设置 > Claude 标签](https://claude.ai/admin-settings/claude-tag)中手动设置。您可以用它从审批工作流中逐个频道开启 Claude，将配置保存在版本控制中，或审计每个频道中生效的设置。
+[Claude Tag](https://claude.com/docs/claude-tag/overview) 是在 Slack 中作为团队成员工作的 Claude：有人在频道中提及 Claude，Claude 就会在该线程中回答。借助 Claude Tag API，您可以从自己的系统读取和更改 Claude Tag 针对 Slack 频道和工作区的设置。如果不使用该 API，则需要由人手动更改这些设置。例如，组织所有者会使用 claude.ai 中的 [Claude Tag 设置](https://claude.ai/admin-settings/claude-tag)页面（**组织设置** > **Claude 标签**）。您可以使用该 API 从审批工作流中逐个频道开启 Claude，将配置保存在版本控制中，或审计每个频道中生效的设置。
 
 Claude Tag 是一款 claude.ai 产品。此 API 为 Claude Enterprise 组织管理该产品，与 Claude Platform 工作区、API 用量或 Claude Console 无关。
 
 <Check>
-  **需要具有作用域的 Admin API 密钥**
+  **需要 Enterprise Admin API 密钥**
 
-  这些端点需要具有 `read:claude_tag` 作用域（用于 `GET` 端点）或 `write:claude_tag` 作用域（用于 `POST` 和 `DELETE` 端点）的 Admin API 密钥；请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#scopes)。请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)，了解您的主所有者在何处创建密钥。
+  这些端点需要 Enterprise Admin API 密钥。`GET` 端点需要 `read:claude_tag` 作用域，`POST` 和 `DELETE` 端点需要 `write:claude_tag` 作用域。有关详细信息，请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#scopes)。
 </Check>
 
-<Note>
-  Claude Tag API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织。
+Claude Tag API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织。
 
-  每个请求都必须包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: experimental-claude-tag-2026-10-21`（SDK 和 `ant` CLI 会为您发送）。缺少该标头的请求会返回 `404`，就像该端点不存在一样。
-</Note>
+每个请求都必须包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: experimental-claude-tag-2026-10-21`（SDK 和 `ant` CLI 会为您发送）。缺少该标头的请求会返回 `404`，就像该端点不存在一样。
 
 ## 端点
 
@@ -31,13 +29,18 @@ Claude Tag 是一款 claude.ai 产品。此 API 为 Claude Enterprise 组织管�
 | **Bundle：**&#x5217;出您组织的访问包、读取某个 Bundle（只读） | `GET /v1/organizations/claude_tag/bundles`<br />`GET /v1/organizations/claude_tag/bundles/{bundle_id}` |
 | **Bundle 目标：**&#x5217;出 Bundle 附加的位置、将其附加到频道或工作区、读取某个附加项、将其分离 | `GET /v1/organizations/claude_tag/bundles/{bundle_id}/targets`<br />`POST /v1/organizations/claude_tag/bundles/{bundle_id}/targets`<br />`GET /v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}`<br />`DELETE /v1/organizations/claude_tag/bundles/{bundle_id}/targets/{target_id}` |
 
-此版本涵盖 Slack。连接和断开 Slack 工作区或 Enterprise Grid、您组织的 Slack 默认值、创建和编辑访问包、支出限额，以及[设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#settings)中五项以外的所有 Claude Tag 设置，仍在 claude.ai 中进行。
+此 API 涵盖 Slack。以下任务仍在 claude.ai 中进行：
+
+* 连接或断开 Slack 工作区或 Enterprise Grid
+* 更改您组织的 Slack 默认值
+* 创建访问包，或更改访问包除其指令以外的任何内容
+* 设置 Claude Tag 支出限额
 
 ## 前提条件
 
 * 您的组织必须使用 Claude Enterprise 计划，已[设置 Claude Tag](https://claude.com/docs/claude-tag/admins/setup-overview)，并且至少连接了一个 Slack 工作区或 Enterprise Grid。
-* 您的主所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中创建具有 `read:claude_tag` 作用域、`write:claude_tag` 作用域或两者兼有的 Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
-* 每个请求都携带三个标头：`x-api-key`、`anthropic-version: 2026-10-21`（请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)）和 `anthropic-beta: experimental-claude-tag-2026-10-21`。
+* 您的主所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中创建 Enterprise Admin API 密钥。该密钥需要 `read:claude_tag` 作用域、`write:claude_tag` 作用域或两者兼有。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
+* 每个 cURL 请求都携带 `x-api-key`、`anthropic-version: 2026-10-21` 和 `anthropic-beta: experimental-claude-tag-2026-10-21` 标头。带有 JSON 正文的请求还携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
 在 Python、TypeScript、C#、Go、Java、PHP 和 Ruby 中，SDK 在 `client.beta.organization.claude_tag` (typescript: `client.beta.organization.claudeTag`; csharp, go: `client.Beta.Organization.ClaudeTag`; java: `client.beta().organization().claudeTag()`; php: `$client->beta->organization->claudeTag`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization:claude-tag` 下提供；它们会为您发送 `anthropic-version` 和 `anthropic-beta` 标头。本页示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#pagination)）。
 
@@ -208,14 +211,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 当 Claude Tag 为某个频道或工作区保存了设置记录时，该频道或工作区即为**已设置**。只有已设置的频道或工作区才有 `id`，也只有它们会被列出：工作区的完整频道列表由 Slack 而非此 API 保存。
 
-* 当组织所有者在 claude.ai 中连接**工作区**时，该工作区即被设置。当所有者连接 Slack Enterprise Grid 时，Grid 的各工作区会在稍后被设置。Claude 在某工作区中的首次使用，或您在其中[设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)的第一个频道，会设置尚未设置的工作区。没有其他端点会设置工作区，也没有端点会移除工作区。
+* 当组织所有者在 claude.ai 中连接**工作区**时，该工作区即被设置。当所有者连接 Slack Enterprise Grid 时，Grid 的各工作区会在稍后被设置。Claude 在某工作区中的首次使用，或您在其中[设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)的第一个频道，如果该工作区尚未设置，则会将其设置。没有其他端点会设置工作区，也没有端点会移除工作区。
 * **频道**可在 claude.ai 中设置、通过 Claude 在其中的首次使用设置，或通过[设置频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)设置。
 
 当您的组织与某工作区的连接处于活动状态时，您的组织拥有该工作区及其中的频道。Slack Enterprise Grid 将多个工作区归于同一公司之下。当您的组织与某 Grid 的连接处于活动状态时，它还拥有该 Grid 中未被其他组织连接的每个工作区。这样的工作区与其他工作区没有区别：一旦设置，它就有 `id`，会被列出，可以读取、更改和附加 Bundle，其频道也可以列出。Grid 本身不是此 API 的资源，也没有 `id`。您不拥有的频道或工作区会返回与不存在的频道或工作区相同的 `404`。
 
 您的组织仅通过 Grid 拥有的工作区在被设置之前，凡是请求通过 Slack 自身 ID 指定它时都会返回该 `404`：查找该工作区、列出其频道，或查找其中尚未设置的频道时。您仍然可以在其中[设置频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)，这也会设置该工作区，且不存储任何设置。
 
-与整个 Grid 共享的频道可以存储在 Grid 自身的 Slack ID（以 `E` 开头）下，而不是某个工作区的 ID 下。此时该 ID 就是频道的 `slack.workspace_id`，以它作为 `slack_workspace_id` [列出频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-channels)会返回这些频道。没有任何工作区对象拥有该 ID：如果所有者在 claude.ai 中对 Grid 本身存储了设置，`sources` 可能会将其命名为一个 `slack_workspace`，而读取其 `id` 会返回 `404`。
+与整个 Grid 共享的频道可以存储在 Grid 自身的 Slack ID（以 `E` 开头）下，而不是某个工作区的 ID 下。此时该 ID 就是频道的 `slack.workspace_id`，以它作为 `slack_workspace_id` [列出频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-channels)会返回这些频道。没有任何工作区对象拥有该 ID：如果所有者在 claude.ai 中对 Grid 本身存储了设置，`sources` 可能会将其标示为一个 `slack_workspace`，而读取其 `id` 会返回 `404`。
 
 ### ID
 
@@ -247,12 +250,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | `enabled` | boolean | Claude 是否开启。 |
 | `instructions` | string | Claude 在每个会话中读取的常设指导。去除首尾空白后最多 8,192 个字符。空白文本会清除该设置。 |
 | `model` | string | 新会话启动时使用的模型：您的组织可在 Claude Tag 中使用的[模型 ID](https://platform.claude.com/docs/zh-CN/models/overview)。最多 128 个字符。 |
-| `environment_id` | string | 会话运行所在的云环境，前缀为 `env_`。它必须处于活动状态并属于您的组织。 |
+| `environment_id` | string | 会话运行所在的环境：您组织的活动环境，前缀为 `env_`；或您组织中每个成员都可使用的自托管运行器池，前缀为 `ccpool_`。 |
 | `guest_policy` | object | 当 Slack 访客在频道中时，Claude 在该频道中对所有人的行为：`{"type": "allow"}`（Claude 回答）、`{"type": "restrict"}`（Claude 不回答）或 `{"type": "channel_only"}`（Claude 仅使用附加到频道本身的 Bundle 回答；如果您的组织无法使用 `channel_only`，设置它的请求会返回 `400`）。关于它在通过 Slack Connect 或跨 Enterprise Grid 共享的频道中的含义，请参阅[限制访客频道](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-guest-channels)。 |
 
 `model` 和 `environment_id` 仅在写入时检查，之后不再检查：如果模型或环境后来发生变化，响应仍会返回存储的值。
 
-如果组织所有者在 claude.ai 中将某个设置层级置于自托管运行器池上，则其 `environment_id` 会返回该池的 ID，以 `ccpool_` 开头。此 API 无法设置运行器池，对于在存储了运行器池的设置层级上更改或清除 `environment_id` 的请求，会返回 `400`。
+仅部分成员可使用的运行器池（受限池）由组织所有者在 claude.ai 中选择；读取置于受限池上的设置层级时，会像其他池一样返回其 `ccpool_` ID。将设置层级置于受限池上的请求，或在存储了受限池的设置层级上更改或清除 `environment_id` 的请求，会返回 `400`，并带有 `error_code: "runner_pool_restricted"`。您的组织没有的池会返回与未知环境相同的 `404`。
 
 ### 存储值和继承值
 
@@ -365,7 +368,7 @@ Slack 群组私信的 ID 与频道格式相同，因此 Claude 在其中的使�
 
 1. 请组织所有者在 claude.ai 中通过**默认 Slack 访问权限**下的 **Enable Claude Tag in Slack** 开关在所有地方关闭 Claude，这会在您组织的 Slack 默认值上将 `enabled` 存储为 `false`。在此期间，[只读模式](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#read-only-mode)必须处于关闭状态。
 2. 当您的审批系统批准某个频道时，使用 `"settings": {"enabled": true}` [设置该频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)。该请求接受 Slack 自身的 ID，即使频道已设置也会返回它，因此可以安全重复。
-3. 在同一次运行中，[附加](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#attach-a-bundle)该团队获批的 Bundle，使频道的第一个会话就已拥有其工具。
+3. 在同一次运行中，[附加该团队获批的 Bundle](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#attach-a-bundle)，使频道的第一个会话就已拥有其工具。
 
 ### 将配置保存在版本控制中
 
@@ -1246,7 +1249,7 @@ Slack 群组私信的 ID 与频道格式相同，因此 Claude 在其中的使�
 * 若要让 Claude 远离某个频道，请保持该频道的设置状态并将 `enabled` 设为 `false`，而不是移除它；或者确保它将继承的内容（移除操作不会触及这些内容）使 Claude 保持关闭。
 * 若要让频道不存储任何内容但保留其会话和记忆，请改为清除每项设置并分离每个 Bundle。
 
-有两类频道无论 Claude 在其中开启还是关闭，都完全无法在此处移除，会返回不带 `error_code` 的 `400`：[群组私信](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#group-direct-messages)，以及包含此 API 不管理的配置（例如运行器池或仅 claude.ai 拥有的设置）的频道。这些检查在检查 `enabled` 之前进行，因此关闭 Claude 无济于事；第二类频道由组织所有者在 claude.ai 中移除。
+有两类频道无论 Claude 在其中开启还是关闭，都完全无法在此处移除，会返回不带 `error_code` 的 `400`：[群组私信](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#group-direct-messages)，以及包含此 API 不管理的配置（例如受限运行器池或仅 claude.ai 拥有的设置）的频道。这些检查在检查 `enabled` 之前进行，因此关闭 Claude 无济于事；第二类频道由组织所有者在 claude.ai 中移除。
 
 <CodeGroup>
   ```bash cURL
@@ -2464,7 +2467,7 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 | 400 | 输入无效，或该操作不适用于此频道、工作区或 Bundle（请参阅各端点的章节）。 |
 | 401 | 缺少 `x-api-key` 标头，或密钥无法识别。 |
 | 403 | 密钥不是组织级别的作用域密钥、缺少所需的作用域，或您的组织无法进行此更改。 |
-| 404 | 未找到资源，或资源不属于您的组织。当请求缺少 `anthropic-beta` 值或 API 未对您的组织启用时也会返回，因此这些端点看起来不存在。 |
+| 404 | 未找到资源，或资源不属于您的组织。当请求缺少此 API 的 beta 或 API 未对您的组织启用时也会返回，因此这些端点看起来不存在。 |
 | 409 | 在请求运行期间，其他操作更改或移除了该资源。请求所要求的内容均未执行：没有存储设置，没有附加、分离或移除任何内容。唯一的例外是设置请求，它可能在其 `settings` 遇到冲突之前已经设置了频道（`slack_channel_set_up_settings_conflict`）。请重新读取资源，如仍需要则重新发送请求。 |
 | 429 | 超出速率限制。请参阅[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#rate-limiting)。 |
 | 500 | 内部错误。 |
@@ -2489,18 +2492,19 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
 | `error_code` | 状态 | 含义及处理方法 |
 | ----- | ----- | ----- |
-| `organization_level_scoped_api_key_required` | 403 | 凭据不是属于整个组织的作用域 Admin API 密钥。请向您的主所有者申请一个。 |
+| `organization_level_scoped_api_key_required` | 403 | 凭据不是属于整个组织的 Enterprise Admin API 密钥。请向您的主所有者申请一个。 |
 | `api_key_scope_missing` | 403 | 密钥缺少端点所需的 `read:claude_tag` 或 `write:claude_tag`。 |
 | `claude_tag_writes_not_enabled` | 403 | 您的组织可以通过此 API 读取，但未启用更改。 |
-| `compliance_configuration_restricted` | 403 | 您的组织具有使 Claude Tag 不存储任何新内容的合规配置，例如零数据保留。设置频道、更新设置（即使是清除设置）以及附加 Bundle 都会被拒绝。分离 Bundle 和移除频道不会被拒绝，并且此类组织即使在 Claude 在频道中开启时也可以[移除](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)该频道。 |
-| `environment_not_found` | 404 | `environment_id` 未指向您的组织可在此处使用的任何环境。路径中的 `id` 没有问题。 |
+| `compliance_configuration_restricted` | 403 | 您的组织具有使 Claude Tag 不存储任何新内容的合规配置，例如零数据保留。设置频道、更新设置（即使是清除设置）以及附加 Bundle 都会被拒绝。分离 Bundle 和移除频道不会被拒绝，并且此类组织可以[移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)，即使 Claude 在该频道中处于开启状态也可以。 |
+| `environment_not_found` | 404 | `environment_id` 未指向您的组织可在此处使用的任何环境或运行器池。路径中的 `id` 没有问题。 |
 | `environment_archived` | 400 | `environment_id` 指向已归档的环境。 |
+| `runner_pool_restricted` | 400 | 该请求会将设置层级置于受限运行器池上，或在存储了受限运行器池的设置层级上更改或清除 `environment_id`。此更改由组织所有者在 claude.ai 中进行。请参阅[设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#settings)。 |
 | `slack_channel_set_up_settings_refused` | 400 | 请求设置了频道，随后 `settings` 被拒绝。`details.slack_channel_id` 是该频道。请参阅[设置频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)。 |
 | `slack_channel_set_up_environment_not_found` | 404 | 请求设置了频道，随后未找到 `environment_id`。`details.slack_channel_id` 是该频道。请参阅[设置频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)。 |
 | `slack_channel_set_up_settings_conflict` | 409 | 请求设置了频道，随后另一更改与 `settings` 重叠。`settings` 中的任何内容都未存储。`details.slack_channel_id` 是该频道。请参阅[设置频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-a-channel)。 |
 | `slack_channel_enabled` | 400 | Claude 在该频道中处于开启状态（`enabled` 解析为 `true`），因此无法移除该频道。请先将 `enabled` 设置为 `false`。请参阅[移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)。 |
 
-可能会添加新的错误代码。对于无法识别的代码，请按其状态进行处理。不带 `error_code` 的 `404` 有两种可能的原因。要么是请求指定的某项内容未找到（路径中的 `id`，或请求体或查询中的 Slack 频道或工作区），要么是因为请求缺少 `anthropic-beta` 值或 API 未对您的组织启用，导致每个端点看起来都不存在。要区分两者，请使用相同的密钥和标头[列出您的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-workspaces)：该请求不指定任何内容，因此只有在第二种情况下才会返回 `404`。
+可能会添加新的错误代码。对于无法识别的代码，请按其状态进行处理。不带 `error_code` 的 `404` 有两种可能的原因。要么是请求指定的某项内容未找到（路径中的 `id`，或请求体或查询中的 Slack 频道或工作区），要么是因为请求缺少此 API 的 beta 或 API 未对您的组织启用，导致每个端点看起来都不存在。要区分两者，请使用相同的密钥和标头[列出您的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-workspaces)：该请求不指定任何内容，因此只有在第二种情况下才会返回 `404`。
 
 ## 活动源事件
 
@@ -2514,7 +2518,7 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 | `ccr_agent_proxy_profile_bound` | Bundle 被附加。 |
 | `ccr_agent_proxy_profile_unbound` | Bundle 被分离。 |
 
-这些事件通过 Feed 自身的标识符 `agent_id`（前缀为 `cagt_`）指明频道或工作区，而此 API 的任何响应都不包含该标识符，因此您目前还无法将事件与频道或工作区的 `id` 对应起来。两个 Bundle 事件在 `profile_id` 中指明 Bundle，并在 `scope_id` 中以相同的 `agent_id` 指明频道或工作区。
+这些事件通过活动源自己的标识符 `agent_id`（前缀为 `cagt_`）指明频道或工作区。此 API 的任何响应都不包含该标识符，因此您无法将事件与频道或工作区的 `id` 对应起来。两个 Bundle 事件在 `profile_id` 中指明 Bundle，并在 `scope_id` 中以相同的 `agent_id` 指明频道或工作区。
 
 `ccr_agent_updated` 事件会在 `updated_fields` 中列出所更改的内容，使用的是活动源自己的名称：
 
@@ -2533,8 +2537,8 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 ## 另请参阅
 
 <CardGroup cols={2}>
-  <Card title="创建 Admin API 密钥" href="https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys">
-    您的主要所有者在此创建具有作用域的密钥。
+  <Card title="Admin API 密钥和令牌" href="https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys">
+    您的主所有者在此创建具有作用域的密钥。
   </Card>
 
   <Card title="Claude Tag 文档" href="https://claude.com/docs/claude-tag/overview">

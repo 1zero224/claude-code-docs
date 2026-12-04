@@ -2,11 +2,15 @@
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Safeguards
+# Safeguards in the Claude Science desktop app
 
-> What happens when a model's safeguards flag a message, how to switch models automatically, and how to choose a use case under the Life Sciences Verification Program (beta).
+> In the Claude Science desktop app, what happens when a model's safeguards flag a message, how to switch models, and how to choose a Life Sciences Verification Program use case.
 
-Claude models include safeguards that can flag a message and stop the response. Some are intentionally broad and can flag legitimate coding, cybersecurity, and biology work. See [Our Approach to User Safety](https://support.claude.com/en/articles/8106465-our-approach-to-user-safety) for more about these safeguards.
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). [Learn more](https://claude.com/docs/claude-science/migration-faq.md) about how to add your Claude Science app work to Claude.
+
+In the Claude Science desktop app, Claude models include safeguards that can flag a message and stop the response. Some are intentionally broad and can flag legitimate coding, cybersecurity, and biology work. See [Our Approach to User Safety](https://support.claude.com/en/articles/8106465-our-approach-to-user-safety) for more about these safeguards.
 
 ## When safeguards flag a message
 

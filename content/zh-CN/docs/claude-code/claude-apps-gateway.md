@@ -441,7 +441,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 每个锁定都会让 Claude Code 忽略开发人员自己针对该设置的条目，因此请在锁定旁边包含您组织的允许列表：
 
 * **网络域**：使用空的托管域列表进行锁定会阻止所有沙箱化的出站流量。
-* **MCP 服务器**：如果任何管理员来源或父进程提供的设置中都没有 `allowedMcpServers`，进行锁定会加载所有未被 `deniedMcpServers` 阻止的服务器。
+* **MCP 服务器**：只有当某个托管来源或父进程提供的设置包含 `allowedMcpServers` 列表时，该锁定才会阻止服务器。
 * **读取路径**：`allowRead` 条目只会重新允许 `denyRead` 区域内的路径，因此请将它们与托管的 `denyRead` 搭配使用。
 
 #### 锁定未覆盖的设置

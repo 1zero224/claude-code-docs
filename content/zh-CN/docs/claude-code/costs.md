@@ -254,7 +254,7 @@ API 组织通过[工作区](https://platform.claude.com/docs/en/build-with-claud
 
 ## 减少 token 使用
 
-token 成本随上下文大小而扩展：Claude 处理的上下文越多，您使用的 token 就越多。Claude Code 通过[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)（减少重复内容（如系统提示词）的成本）和自动压缩（在接近上下文限制时总结对话历史）自动优化成本。
+token 成本随上下文大小而扩展：Claude 处理的上下文越多，您使用的 token 就越多。Claude Code 通过[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)（减少重复内容（如系统提示词）的成本）和自动压缩（在对话历史接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)时对其进行总结）自动优化成本。
 
 以下策略可帮助您保持上下文较小并降低每条消息的成本。
 

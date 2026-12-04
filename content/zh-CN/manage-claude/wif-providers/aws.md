@@ -60,7 +60,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
 
 ### 配置 Anthropic
 
-在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **AWS** 磁贴。向导将引导您完成注册签发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **AWS** 磁贴。向导将引导您完成注册签发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -482,7 +482,7 @@ curl -sS https://api.anthropic.com/v1/oauth/token \
 JSON
 ```
 
-成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token`，以及一个以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。AWS 端最常见的原因是 `iss` 不匹配。您账户的 STS 签发者 URL 必须与已注册的 `issuer_url` 完全匹配。
+成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token`，以及一个以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。AWS 端最常见的原因是 `iss` 不匹配。您账户的 STS 签发者 URL 必须与已注册的 `issuer_url` 完全匹配。
 
 ## 使用 EKS 投射服务账户令牌
 
@@ -579,7 +579,7 @@ JSON
 
 ### 配置 Anthropic
 
-在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **AWS** 磁贴。向导将引导您完成注册签发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，前往[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **AWS** 磁贴。向导将引导您完成注册签发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -839,7 +839,7 @@ curl -sS https://api.anthropic.com/v1/oauth/token \
 JSON
 ```
 
-成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token`，以及一个以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。EKS 端最常见的原因是投射令牌的 `aud` 与规则不匹配。请投射一个 `audience: https://api.anthropic.com` 的令牌，而不是 IRSA 默认的 `sts.amazonaws.com`。
+成功的交换会返回一个以 `sk-ant-oat01-` 开头的 `access_token`，以及一个以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)以了解拒绝原因。然后参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)。EKS 端最常见的原因是投射令牌的 `aud` 与规则不匹配。请投射一个 `audience: https://api.anthropic.com` 的令牌，而不是 IRSA 默认的 `sts.amazonaws.com`。
 
 ## 限定规则范围
 

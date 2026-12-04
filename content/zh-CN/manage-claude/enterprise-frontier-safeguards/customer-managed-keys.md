@@ -62,7 +62,7 @@ description: 使用您在自己的密钥管理服务中持有的密钥加密您�
 
     要附加密钥，请对每个将使用该密钥的工作区执行以下步骤：
 
-    1. 在 Claude Console 中前往[数据保留](https://platform.claude.com/settings/privacy)页面，并在页面顶部选择该工作区。
+    1. 在 Claude Console 中前往[数据保留](https://platform.claude.com/data-controls/retention)页面，并在页面顶部选择该工作区。
     2. 在**加密密钥**下选择您的密钥并保存。
 
     如果工作区使用 Anthropic 管理的存储，则无需其他操作。

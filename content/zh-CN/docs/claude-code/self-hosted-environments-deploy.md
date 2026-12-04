@@ -145,7 +145,9 @@
 
 在 v2.1.280 或更高版本的运行器上，您从 `checkout` 或 `post-session` 生命周期钩子中进行的提交也会以会话身份签名，但不带 `Co-authored-by:` 尾注。[生命周期钩子内的 Git 配置](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#git-configuration-inside-lifecycle-hooks)介绍了运行器在这些钩子内固定的 git 设置。
 
-无论是否使用 `--configure-git`，Claude Code 都会指示 Claude 在其提交信息末尾添加 `Claude-Session: <url>` 尾注，并在其 Pull Request 描述末尾添加会话的 URL。要省略两者，请在运行器主机的 [`~/.claude/settings.json`](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#how-each-session’s-config-is-assembled) 中将 [`attribution.sessionUrl`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-sessionurl) 设置为 `false`，然后重新启动运行器。
+> [!NOTE]
+>
+> 无论是否使用 `--configure-git`，Claude Code 都会指示 Claude 在其提交信息末尾添加 `Claude-Session: <url>` 尾注。要关闭该尾注指令，请在运行器主机的 [`~/.claude/settings.json`](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#how-each-session’s-config-is-assembled) 中将 [`attribution.sessionUrl`](https://code.claude.com/docs/zh-CN/settings-reference#attribution-sessionurl) 设置为 `false`，然后重新启动运行器。
 
 ### 在镜像中提供 git 配置
 
@@ -187,7 +189,7 @@ RUN git config --system --add safe.directory '*'
 
 使用 Anthropic git 代理（也称为 Anthropic 管理的 git）时，运行器镜像无需为会话本身提供 SSH 密钥、凭据助手、`.netrc` 或其他 git 凭据。相反，运行器请求 Anthropic 为其会话提供 git 服务。对于 Anthropic 提供服务的用户会话，运行器的克隆以及会话自身的获取和推送都经过 Anthropic，Anthropic 使用为会话创建者存储的 GitHub OAuth 令牌。[Anthropic 如何为会话提供 git 服务](#how-anthropic-serves-git-for-a-session)介绍了机器人和 Agent 会话的情况。
 
-除非您[启用它](#turn-the-anthropic-git-proxy-on)，否则 git 代理处于关闭状态。使用自身凭据访问您的 git 主机的运行器不需要它，其 git 可与任何 git 主机配合使用。
+使用自身凭据访问您的 git 主机的运行器不需要 git 代理，其 git 可与任何 git 主机配合使用。
 
 作为交换，git 代理会限制运行器支持的内容，并改变运行器的需求：
 
@@ -214,7 +216,7 @@ RUN git config --system --add safe.directory '*'
 
 在使用 `--use-anthropic-git-proxy` 启动运行器之前，请确认运行器主机满足以下每项要求。当容量或 git 要求未满足时，运行器会拒绝启动：
 
-* **Claude Code v2.1.267 或更高版本**：较早的版本接受该标志，但不会报告请求 Anthropic 提供 git 服务，也不会打印 `Registering as opted in` 行，因此 Anthropic 不会为其会话提供服务。
+* **Claude Code v2.1.267 或更高版本**
 * **`--capacity 1`（默认值）**：每个运行器进程一次处理一个会话，因此请运行更多副本以获得并行性。
 * **Git 2.32 或更高版本**：较旧的 git 会忽略运行器为 git 代理设置的按会话 git 配置。
 
@@ -244,7 +246,7 @@ claude self-hosted-runner --environment-secret-file '/etc/claude/environment-sec
 
 对于每个会话，Claude Code v2.1.267 或更高版本的运行器还会记录以下两者之一：当 Anthropic 为会话提供 git 服务时，记录一行包含 `governed git ACTIVE` 的 `[runner:session]` 日志；当不提供服务时，记录一行包含 `the server withheld Anthropic-managed git for this session` 的 `[runner:warn]` 日志。在以下情况中找到您看到的行：
 
-* **既没有 `governed git ACTIVE` 也没有 `withheld` 行**：如果运行器早于 Claude Code v2.1.267，Anthropic 不会为其会话提供服务。请按照[固定版本](#pin-the-version)将运行器更新到 v2.1.267 或更高版本。
+* **既没有 `governed git ACTIVE` 也没有 `withheld` 行**：如果运行器早于 Claude Code v2.1.267，请按照[固定版本](#pin-the-version)更新运行器。
 * **`withheld` 行**：Anthropic 未为该会话提供服务。之前可以正常使用 git 代理的运行器，即使您这边没有任何更改，也可能以这种方式失败。
   * **某个仓库不在 github.com 上**：只要会话中有一个仓库位于其他 git 主机（例如 GitHub Enterprise Server）上，该会话就不会获得服务，其 github.com 仓库也不例外。请为该环境的运行器[关闭 Anthropic git 代理](#turn-the-anthropic-git-proxy-off)。
   * **所有仓库都在 github.com 上**：请将此失败连同 `withheld` 行中的会话 ID 一起报告给[您的 Anthropic 客户团队](#report-an-issue)。Anthropic 会在其一端记录原因。
@@ -353,6 +355,14 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 * `--git-ssh-rewrite <host>`：适用于仅接受 SSH 的 git 主机，或仅有 SSH 密钥的运行器主机。例如，要通过 SSH 克隆 github.com 仓库，请将 `--git-ssh-rewrite github.com` 添加到运行器命令中。运行器随后会将 `https://github.com/owner/repo` 重写为 `git@github.com:owner/repo`。SSH 必须[无需提示即可连接](#git-must-work-without-a-prompt)。
 
 主机重写首先运行，因此如果您需要两者，请在 `--git-ssh-rewrite` 中列出内部主机名。为了完全控制检出，使用 [`checkout` 生命周期钩子](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout)。
+
+要通过 SSH 克隆 Bitbucket Cloud 仓库，请将运行器更新到 v2.1.335 或更高版本，然后将其指向 `ssh.bitbucket.org`：
+
+1. 将 `--git-ssh-rewrite ssh.bitbucket.org` 添加到运行器命令中。如果您已传递 `--git-ssh-rewrite bitbucket.org`，请移除该标志。
+2. 允许通过 22 端口出站访问 `ssh.bitbucket.org`，并将其主机密钥添加到运行器的 `known_hosts` 文件中。
+3. 如果运行器的 SSH 配置中有 `Host bitbucket.org` 块，请将其中除 `HostName bitbucket.org` 之外的设置复制到 `Host ssh.bitbucket.org` 块中。
+
+如果您已将 `ssh.bitbucket.org` 或 `altssh.bitbucket.org` 传递给运行器的 `--git-ssh-rewrite` 标志，且未传递 `bitbucket.org`，请更新运行器并保持该标志不变。
 
 ### 在 GitHub 之外的仓库上启动会话
 

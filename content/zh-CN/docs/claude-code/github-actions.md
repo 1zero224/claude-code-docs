@@ -113,7 +113,7 @@ Claude Code 会推送一个包含工作流文件的分支，这些文件已配�
 
 ### 为组织进行设置
 
-无论是快速设置还是手动设置，每次只能配置一个仓库。如需在整个组织中推广 Claude Code GitHub Action：
+无论是快速设置还是手动设置，每次只能配置一个仓库。如需在整个组织中推广 Claude Code GitHub Action，请执行以下操作：
 
 * 在组织级别安装一次 [Claude GitHub App](https://github.com/apps/claude)，选择所有仓库或指定的仓库列表
 * 将身份验证密钥存储为组织级别的 Actions 密钥，这样每个仓库就无需单独保存副本

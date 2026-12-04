@@ -188,7 +188,9 @@ Claude Code 仅在会话启动时读取某些键一次，因此对其中一个�
 
 ### 确认已加载的内容
 
-在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**状态**选项卡包含一个 `Setting sources` 行，列出 Claude Code 为当前会话加载的每个设置文件，如 `User settings` 或 `Project local settings`。当[托管设置](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)生效时，托管设置条目在括号中显示它们如何到达您的机器。
+在 Claude Code 内运行 `/status` 以查看哪些设置来源处于活跃状态。**状态**选项卡包含一个 `Setting sources` 行，列出正在使用的来源，如 `User settings` 或 `Project local settings`，并跳过空文件。您通过 `--settings` 标志传递的设置显示为 `Command line arguments`。
+
+当[托管设置](https://code.claude.com/docs/zh-CN/admin-setup.md#decide-how-settings-reach-devices)生效时，托管设置条目在括号中显示它们如何到达您的机器。
 
 要列出 Claude Code 拒绝的设置条目，运行 [`claude doctor`](https://code.claude.com/docs/zh-CN/debug-your-config)。
 
@@ -227,8 +229,8 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 按优先级从高到低排列：
 
-1. **托管设置**：由您的组织部署的设置，通过 `managed-settings.json` 文件、MDM 策略或来自 claude.ai 控制台的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)提供。您自己的设置文件或 `--settings` 中的任何内容都无法覆盖托管的键，而 `--model` 等标志只能从您的组织允许的模型中进行选择。托管的 [`model`](https://code.claude.com/docs/zh-CN/settings-reference#model) 只是初始默认值，而非锁定；起锁定作用的是 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 和 [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels)。当您的组织提供多个托管来源时，[托管层级内的优先级](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)规则说明了 Claude Code 从每个来源读取哪些内容。
-2. **命令行**：启动 `claude` 时通过 `--settings <file-or-json>` 传入的 JSON，仅对该会话有效；请参阅[为单个会话更改设置](#change-a-setting-for-one-session)。在此处设置的键会覆盖项目和用户设置文件中的同一个键，而未在此处设置的键则保留这些文件中的值。其他标志（例如 `--model`）只为会话设置一项内容，不属于此层级堆栈；[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)中每个键的条目说明了哪些标志会覆盖该键。
+1. **托管设置**：您的组织通过 `managed-settings.json` 文件、MDM 策略或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)部署的设置。您自己的设置文件或 `--settings` 中的任何内容都无法覆盖托管的键。关于 `--model` 等标志可以在单个会话中更改哪些托管的键，请参阅[开发者可以更改的内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)。
+2. **命令行**：通过 `--settings <file-or-json>` 传入的 JSON，仅对单个会话有效。请参阅[为单个会话更改设置](#change-a-setting-for-one-session)。
 3. **项目本地设置**（`.claude/settings.local.json`）：您针对此项目的个人设置。
 4. **共享项目设置**（`.claude/settings.json`）：提交到源代码管理中的设置。
 5. **用户设置**（`~/.claude/settings.json`）：适用于所有项目的个人设置。
@@ -258,9 +260,9 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 #### 组织设置覆盖一切
 
-您组织的托管设置将其设置为 `true`。您在用户、项目或本地设置中所做的任何设置都无法关闭提示，`--settings` 也不行。托管是最高级别。
+如果您组织的托管设置将 `spinnerTipsEnabled` 键设置为 `true`，则该值会覆盖用户、项目和本地设置以及 `--settings` 标志。
 
-您无法恢复自己的值。运行 `/status` 查看采用的是哪个托管来源，如果认为该策略需要更改，请咨询您的管理员。
+要关闭这些提示，请让您的管理员更改该托管值。运行 `/status` 查看采用的是哪个托管来源。
 
 #### 命令行在单个会话中覆盖您的文件
 
@@ -315,7 +317,9 @@ Settings precedence, highest first: managed settings, command line, project loca
 
 ### 托管设置优先级的例外情况
 
-对于少数值会对会话施加限制的键，Claude Code 会采用来自某个作用域的限制性值，即使该作用域在其他情况下无法覆盖托管设置。在此表中查找该键，即可了解它采用哪个值以及来自何处。
+对于少数值会对会话施加限制的键，Claude Code 会采用来自某个作用域的限制性值，即使该作用域在其他情况下无法覆盖托管设置。
+
+下表列出了这些键、Claude Code 采用的值及其来源：
 
 | 键 | Claude Code 采用的值 | 说明 |
 | :- | :- | :- |
@@ -342,7 +346,7 @@ Settings precedence, highest first: managed settings, command line, project loca
 * **项目中的云端线程**：在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)中的云端线程里，无论该项目包含多少个仓库，仓库 `.claude/settings.json` 中的权限规则、hook 和 `env` 均不适用。[线程从您的仓库中获取哪些内容](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)列出了可改用的方式。
 * **共享项目设置**（`.claude/settings.json`）：在项目线程之外只有一个仓库的会话中会被读取，因为该文件是克隆的一部分，且会话在其中启动。将设置提交到该文件中，即可在这些会话中应用。
 * **包含多个仓库的共享项目设置**：在 Anthropic 托管的环境中，包含多个仓库的会话会在各克隆的上层目录启动，并且只从每个仓库的 `.claude/settings.json` 中读取 `enabledPlugins` 和 `extraKnownMarketplaces` 这两个键，而不会读取权限规则、hook、`env` 或其他键。仓库所声明的市场仍然[不会在云端会话中添加](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)。对于自托管环境，请参阅[应用哪个仓库的设置](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#repository-settings-in-sessions-with-several-repositories)。
-* **用户和项目本地设置** (`~/.claude/settings.json` 和 `.claude/settings.local.json`)：不读取。两者都保持在您的机器上，本地文件不在克隆中。
+* **用户和项目本地设置**（`~/.claude/settings.json` 和 `.claude/settings.local.json`）：您的这些副本不会在云环境中被读取。两者都保留在您的机器上，且本地文件不在克隆中。
 * **托管设置**：您设备上的 `managed-settings.json` 文件或 MDM 配置文件不会到达云会话。您组织的[服务器管理设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)会；[表面覆盖](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)列出哪些云会话接收它们。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)也读取其运行器镜像中的托管设置文件。[Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)说该文件何时适用。
 * **`/config`**：在浏览器中的 claude.ai/code 上，它会打开 **Settings > Code**，而不是更改某个值。要为云端会话更改设置，请在环境上设置[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)。在项目线程之外只有一个仓库的会话中，您也可以改为将该键提交到该仓库的 `.claude/settings.json`。
 

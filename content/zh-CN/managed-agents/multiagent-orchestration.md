@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -361,6 +361,41 @@ featureMetadata:
       }
     }
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "reviewer" {
+    name   = "reviewer"
+    model  = { id = "claude-haiku-5-5" }
+    system = "You are a code reviewer."
+  }
+
+  resource "anthropic_beta_agent" "test_writer" {
+    name   = "test-writer"
+    model  = { id = "claude-haiku-5-5" }
+    system = "You write unit tests."
+  }
+
+  resource "anthropic_beta_agent" "engineering_lead" {
+    name  = "Engineering Lead"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        subagents = {
+          enabled = {
+            predefined_agents = [
+              { agent = { id = anthropic_beta_agent.reviewer.id, version = anthropic_beta_agent.reviewer.version } },
+              { agent = { id = anthropic_beta_agent.test_writer.id, version = anthropic_beta_agent.test_writer.version } },
+            ]
+          }
+        }
+      }
+    }
+    system = "You coordinate engineering work. Delegate code review to the reviewer agent and test writing to the test agent."
+  }
   ```
 </CodeGroup>
 
@@ -753,6 +788,42 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
     }
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "researcher" {
+    name  = "researcher"
+    model = { id = "claude-haiku-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://api.githubcopilot.com/mcp/" } },
+    ]
+    tools = [
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+        }
+      },
+    ]
+  }
+
+  resource "anthropic_beta_agent" "lead" {
+    name  = "lead"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      { agent_toolset_20260401 = {} },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        subagents = {
+          enabled = {
+            predefined_agents = [
+              { agent = { id = anthropic_beta_agent.researcher.id, version = anthropic_beta_agent.researcher.version } },
+            ]
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 然后使用保存 GitHub 凭据的保管库创建会话：
@@ -1082,6 +1153,29 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
     multiagent: {type: "multiagent_20261001", workflows: {type: "enabled"}}
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "contract_reviewer" {
+    name   = "Contract Reviewer"
+    model  = { id = "claude-opus-5-5" }
+    system = "You review contracts. When you're asked to review more than a few contracts, start a workflow run that reads them in parallel and combines the findings. Review one or two contracts yourself, without a run."
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            { web_search = { enabled = false } },
+            { web_fetch = { enabled = false } },
+          ]
+        }
+      },
+    ]
+    multiagent = {
+      multiagent_20261001 = {
+        workflows = { enabled = {} }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 要让工作流使用您已创建的智能体，请将它们列在 `workflows.predefined_agents` 中。`subagents` 和 `advisor` 设置放在同一个 `multiagent` 块中。要列出子智能体，请参阅[委派给子智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#delegate-to-subagents)。要设置顾问，请参阅[为会话配置顾问](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#give-the-session-an-advisor)。以下智能体允许工作流使用您创建的一个智能体，列出了两个子智能体，并配置了一个顾问：
@@ -1304,6 +1398,23 @@ You review contracts. When you're asked to review more than a few contracts, sta
   )
   puts agent.id
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "backend_engineer" {
+    name   = "Backend engineer"
+    model  = { id = "claude-sonnet-5" }
+    system = "You implement backend features end to end. Consult the advisor before major backend design decisions."
+    multiagent = {
+      multiagent_20261001 = {
+        advisor = {
+          enabled = {
+            model = "claude-opus-5-5"
+          }
+        }
+      }
+    }
+  }
+  ```
 </CodeGroup>
 
 此示例仅设置了 `advisor` (csharp, go: `Advisor`)。另外两项设置 `subagents` (csharp, go: `Subagents`) 和 `workflows` (csharp, go: `Workflows`) 保持其默认值，因此两者均已启用，智能体还可以委派给内联智能体并启动工作流运行。如果希望智能体咨询顾问并自行完成所有工作，请将两者都设置为 `{"type": "disabled"}`。
@@ -1416,7 +1527,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

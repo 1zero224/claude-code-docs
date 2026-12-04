@@ -35,7 +35,7 @@ description: 比较开发者 API 密钥的类型，使用密钥、选择工作�
 
 ## 密钥过期
 
-您在 Claude Console 的 [API 密钥](https://platform.claude.com/settings/keys)页面（`platform.claude.com/settings/keys`）上创建密钥时选择其过期时间，之后无法更改过期时间。可选项包括：
+您在 Claude Console 的 [API 密钥](https://platform.claude.com/keys/api-keys)页面（`platform.claude.com/keys/api-keys`）上创建密钥时选择其过期时间，之后无法更改过期时间。可选项包括：
 
 * 预设值：3 小时、1 天、7 天或 30 天
 * 自定义日期和时间
@@ -62,11 +62,11 @@ Console 中的 API 密钥表格会显示每个密钥的过期时间。[Admin API
 
 有关每个角色允许的操作，请参阅 Admin API 页面上的[组织角色和权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#organization-roles-and-permissions)以及工作区页面上的[工作区角色和权限](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#workspace-roles-and-permissions)。
 
-组织管理员可以在 Claude Console 的[安全](https://platform.claude.com/settings/identity)页面上关闭密钥创建。**允许创建新的 API 密钥**控制整个组织。**允许在默认工作区中创建新的 API 密钥**仅控制限定到默认工作区的密钥。
+组织管理员可以在 Claude Console 的[安全](https://platform.claude.com/settings/security)页面上关闭密钥创建。**允许创建新的 API 密钥**控制整个组织。**允许在默认工作区中创建新的 API 密钥**仅控制限定到默认工作区的密钥。
 
 如果您无法创建所需的密钥，处理方式取决于原因：
 
-* **您拥有组织用户角色：**&#x4F7F;用一个您在其中担任 Workspace Developer、Workspace Limited Developer 或 Workspace Admin 的工作区。在 [API 密钥](https://platform.claude.com/settings/keys)页面上，点击**创建密钥**。如果对话框首先提供其他连接方式，请点击**其他位置**或**使用 API 密钥继续**。然后，将**范围**设置为该工作区。
+* **您拥有组织用户角色：**&#x4F7F;用一个您在其中担任 Workspace Developer、Workspace Limited Developer 或 Workspace Admin 的工作区。在 [API 密钥](https://platform.claude.com/keys/api-keys)页面上，点击**创建密钥**。如果对话框首先提供其他连接方式，请点击**其他位置**或**使用 API 密钥继续**。然后，将**范围**设置为该工作区。
 * **创建密钥按钮缺失或已禁用，或 Console 提示您没有权限：**&#x8BF7;联系组织管理员。他们可以更改您的角色、更改密钥创建设置，或为您的工作负载创建服务账户密钥。
 
 ## 创建和使用密钥
@@ -389,7 +389,7 @@ content-type: application/json
 
 ## 确保密钥安全
 
-请将 API 密钥存储在密钥管理器中，定期轮换，并禁用或删除任何您怀疑已泄露的密钥。Claude Console 中的 [API 密钥](https://platform.claude.com/settings/keys)页面提供两种停用密钥的方式：
+请将 API 密钥存储在密钥管理器中，定期轮换，并禁用或删除任何您怀疑已泄露的密钥。Claude Console 中的 [API 密钥](https://platform.claude.com/keys/api-keys)页面提供两种停用密钥的方式：
 
 * **禁用**可以撤销：**重新启用**会重新开启该密钥。当**允许创建新的 API 密钥**处于关闭状态时，您无法重新启用密钥（请参阅[谁可以创建哪种密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#who-can-create-which-key)）。
 * **删除**是永久性的。
@@ -408,20 +408,20 @@ Admin API 会将已禁用密钥的 `status` 报告为 `"inactive"`，将重新�
 * **在您自己计算机上运行的代码：**&#x4F7F;用 CLI 登录。请参阅身份验证页面的[使用 CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli)部分。
 * **其他代码：**&#x4F7F;用个人密钥或服务账户密钥。
 
-如果您需要新的服务账户，由组织管理员在 Claude Console 的[服务账户](https://platform.claude.com/settings/service-accounts)页面上创建。管理员还需将其添加到该工作区。
+如果您需要新的服务账户，由组织管理员在 Claude Console 的[服务账户](https://platform.claude.com/keys/service-accounts)页面上创建。管理员还需将其添加到该工作区。
 
 要用个人或服务账户密钥替换工作区密钥：
 
 1. **确定密钥类型。**&#x672C;页的[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)部分说明了应使用哪种类型。
 2. **创建新密钥。**&#x9664;非集成需要访问多个工作区，否则请将其限定到旧密钥所在的工作区。对于服务账户密钥，请让组织管理员创建。
 3. **部署新密钥。**&#x5728;集成读取密钥的所有位置替换旧密钥，通常是 `ANTHROPIC_API_KEY` 环境变量或密钥管理器中的条目。对于限定到组织的密钥，还需发送 `anthropic-workspace-id` 标头（请参阅[选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#select-a-workspace)）。
-4. **停用旧密钥。**&#x5728; Claude Console 的 [API 密钥](https://platform.claude.com/settings/keys)页面上禁用该工作区密钥。确认请求仍然成功后，再将其删除。
+4. **停用旧密钥。**&#x5728; Claude Console 的 [API 密钥](https://platform.claude.com/keys/api-keys)页面上禁用该工作区密钥。确认请求仍然成功后，再将其删除。
 
 ## 使用 Admin API 管理密钥
 
 需要自动化密钥管理的组织管理员可以使用 [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/organization)中的端点，例如[列出 API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)和[检索 API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/retrieve)。有关这些端点接受的凭据，请参阅 [Admin API 身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)。要获取 Console Admin API 密钥，请参阅[为 Claude Console 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)。
 
-这些端点返回的是密钥的部分隐藏提示，而绝不会返回密钥本身。要获取密钥，请在 Claude Console 的 [API 密钥](https://platform.claude.com/settings/keys)页面上创建一个。
+这些端点返回的是密钥的部分隐藏提示，而绝不会返回密钥本身。要获取密钥，请在 Claude Console 的 [API 密钥](https://platform.claude.com/keys/api-keys)页面上创建一个。
 
 ## 特殊情况
 

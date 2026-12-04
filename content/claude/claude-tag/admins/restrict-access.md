@@ -29,11 +29,28 @@ Go to [**Claude's access > Channels > Slack**](https://claude.ai/admin-settings/
 | Enterprise | **Restrict to roles with Claude Tag access** | Anyone in the connected Slack workspace can use Claude, even without a Claude account | Only members whose role grants the **Claude Tag in Slack** capability can use Claude |
 | Team | **Restrict to your organization** | Anyone in the connected Slack workspace can use Claude, even without a Claude account | Only Slack users with a Claude account in your organization can use Claude |
 
-The toggle applies to channels and DMs alike. While the toggle is off, a [DM from a member who hasn't connected a Claude account](#direct-messages-from-members-without-a-claude-account) can bill to your organization.
+The toggle applies to channels and DMs alike. On the Team plan, the toggle doesn't always require sign-in in [Slack Connect channels](#who-can-use-claude-in-a-slack-connect-channel). While the toggle is off, a [DM from a member who hasn't connected a Claude account](#direct-messages-from-members-without-a-claude-account) can bill to your organization.
 
 > [!NOTE]
 >
 > You may see the earlier three-option **Members** dropdown instead of the toggle. The **Access** group keeps the dropdown while your organization's stored choice matches neither toggle state. That happens for an Enterprise organization that previously chose **Open to any organization member** (now marked deprecated), and for a Team organization still restricted by role from an earlier Enterprise plan. Switch to one of the toggle's two states. The dropdown is then replaced by the toggle, and the deprecated option is no longer offered.
+
+#### Require sign-in for members in unsupported regions
+
+Messages reach Claude through Slack's servers, so Claude doesn't check where a sender is located. If your Slack workspace includes people outside the [supported countries and regions](https://www.anthropic.com/supported-countries), require sign-in. Anthropic restricts sign-in from unsupported regions.
+
+Requiring sign-in applies to people in supported regions too. Anyone who sends Claude a request needs a connected Claude account that meets [your plan's requirement](#restrict-who-can-use-claude).
+
+Go to [**Claude's access > Channels > Slack**](https://claude.ai/admin-settings/claude-tag/channels/slack), open the **Advanced** tab, and under **Access** make the change for your plan:
+
+* **Enterprise**: turn on the **Restrict to roles with Claude Tag access** toggle. Each person then needs a connected Claude account in your organization and a role that grants **Claude Tag in Slack**.
+* **Team**: turn on the **Restrict to your organization** toggle. Outside Slack Connect channels, each person then needs a connected Claude account in your organization. For Slack Connect channels, also [turn Claude off there](#who-can-use-claude-in-a-slack-connect-channel).
+
+These limits apply after you turn on the toggle:
+
+* **Location after sign-in**: Claude doesn't check where someone with a connected account sends a message from.
+* **Reading and context**: people who haven't signed in can still read Claude's replies in channels they're in, and Claude can read their posts as context.
+* **Apps, bots, and workflows**: the toggle covers messages people send themselves. Claude can still [reply to an app, bot, or workflow post](https://claude.com/docs/claude-tag/users/when-claude-responds.md#messages-from-other-apps-and-bots) that includes `@Claude`.
 
 #### Restrict by role on Enterprise
 
@@ -95,6 +112,8 @@ Six ways to stop Claude Tag from responding, ordered from quietest to most compl
 To keep Claude out of channels by name ahead of time, add a [blocked channel pattern](#block-or-auto-join-channels-by-name) instead.
 
 Steps 1–3 do not delete any data. Removing Claude from a channel stops it responding there; the channel's memory and routines stay on record, and re-adding Claude restores them.
+
+If your organization has a [retention period for sessions](https://claude.com/docs/claude-tag/concepts/data-lifecycle.md#how-long-data-is-kept), a channel's sessions can still be deleted after these steps, once they've been inactive for longer than the period.
 
 Steps 4 through 6, and disconnecting the workspace, each delete something different:
 
@@ -201,7 +220,7 @@ Use **Channel only** to keep Claude available in a channel shared with contracto
 * No connections inherited from the workspace or the organization. A connection set directly on the channel still applies.
 * No repositories from the workspace or the organization.
 * No instructions set on the workspace or the organization. Instructions set on the channel itself still apply.
-* No memory, including this channel's own, and no skills.
+* No memory other than this channel's own notes. Claude can read and change the [channel's notes](https://claude.com/docs/claude-tag/users/memory.md#channel-and-workspace-memory) at the request of anyone it answers, guests included. It can't read or save workspace notes while a guest is present.
 * No [environment set on the scope](https://claude.com/docs/claude-tag/admins/customize.md#configure-the-environment-for-a-scope). The session runs on the standard environment, so the setup script, environment variables, and network access level of the environment you chose don't apply while a guest is present.
 
 Claude decides which access applies when a conversation starts. When no guest is in the channel, new conversations get the same access as under **Full access**.
@@ -214,7 +233,7 @@ While a guest is present, Claude doesn't publish [artifacts](https://claude.com/
 
 A guest can talk to Claude by mentioning `@Claude` or by replying in a thread Claude is part of, and Claude answers them. A guest can't approve a tool or permission request, and can't restart, mute, fork, or stop the session. If a guest clicks approve, nothing is granted.
 
-Treat a channel's instructions, and the instructions in any bundle attached directly to the channel, as visible to everyone in that channel, including guests. Under **Channel only**, Claude follows them in replies that guests can read and respond to.
+Treat a channel's instructions, and the instructions in any bundle attached directly to the channel, as visible to everyone in that channel, including guests. Under **Channel only**, Claude follows them in replies that guests can read and respond to. Treat the channel's notes as visible to guests as well. Claude can repeat or change what the notes say when a guest asks. A guest can also have Claude use the connectors and repositories that still apply while a guest is present.
 
 **Channel only** takes effect where the **New** [Claude Tag version](https://claude.com/docs/claude-tag/admins/workspaces.md#turn-claude-tag-on-or-off-and-set-the-version-for-a-scope) answers. Under **Channel only** on a scope still set to **Legacy (disabled)**, a channel that includes a guest is treated as **Restrict**.
 
@@ -263,17 +282,18 @@ Claude answers in a Slack Connect channel where [**How should Claude work in cha
 * **Attached directly to the channel.** The bundle applies whether it was [attached to the channel](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#attach-to-a-channel) before or after the channel was shared and whoever attached it, unless it's set to apply only in channels with guests.
 * **Inherited, or attached by a channel rule.** A bundle inherited from the workspace or the **Slack** page, or attached by a [channel rule](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#attach-a-bundle-to-channels-by-name), doesn't apply, except a bundle attached specifically for Slack Connect channels.
 
-When a bundle applies there, Claude can use the bundle's connectors for anyone it answers in the channel, including the other company's people.
+When a bundle applies there, Claude can use the bundle's connectors and repositories for anyone it answers in the channel, including the other company's people.
 
 > [!WARNING]
 >
-> Treat the channel's instructions, and the connectors in its bundles, as available to the other company. Before you turn Claude on in a Slack Connect channel, or share a channel where it's already on, open the channel's page under [**Claude's access > Channels**](https://claude.ai/admin-settings/claude-tag?access=channels), check its bundles, and [remove the channel from any bundle](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#choose-where-a-bundle-applies) you don't want used there.
+> Treat the channel's instructions, its notes, and the connectors and repositories Claude has there as available to the other company. Before you turn Claude on in a Slack Connect channel, or share a channel where it's already on, open the channel's page under [**Claude's access > Channels**](https://claude.ai/admin-settings/claude-tag?access=channels), check its bundles, and [remove the channel from any bundle](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#choose-where-a-bundle-applies) you don't want used there. Check the channel's [memory files](https://claude.com/docs/claude-tag/admins/audit.md) as well.
 
 When it answers there, Claude also has:
 
 * No connections inherited from the workspace or the **Slack** page.
 * No instructions set on the workspace or on the **Slack** page.
-* No memory, skills, or repositories.
+* No repositories inherited from the workspace or the **Slack** page.
+* No memory other than this channel's own notes. Claude can read and change the [channel's notes](https://claude.com/docs/claude-tag/users/memory.md#channel-and-workspace-memory) at the request of anyone it answers there, including the other company's people. It can't read or save workspace notes there.
 * No [environment set on the scope](https://claude.com/docs/claude-tag/admins/customize.md#configure-the-environment-for-a-scope). The session runs on the standard environment.
 
 In a Slack Connect channel, Claude also doesn't search your workspace, look up people or channels, read other channels, publish [artifacts](https://claude.com/docs/claude-tag/concepts/security-and-data.md#artifact-visibility), or set up [routines](https://claude.com/docs/claude-tag/users/proactivity.md). Routines set up in the channel before it was shared don't run there.
@@ -282,7 +302,8 @@ In a Slack Connect channel, Claude also doesn't search your workspace, look up p
 
 People from the other company can talk to Claude by mentioning `@Claude` or by replying in a thread Claude is part of, and Claude answers them. Everyone in the channel, including the other company's people, can read what Claude posts.
 
-* **Limit Claude to your organization.** Go to [**Claude's access > Channels > Slack**](https://claude.ai/admin-settings/claude-tag/channels/slack), open the **Advanced** tab, and turn on the **Restrict to your organization** toggle (**Restrict to roles with Claude Tag access** on Enterprise). Someone from the other company who then mentions `@Claude` to start a conversation gets a message only they can see, and in an existing thread Claude declines their request. The toggle applies to channels and DMs alike, so members of your workspace without a Claude account (on Enterprise, without a role that grants **Claude Tag in Slack**) lose access too.
+* **Limit who can use Claude on Enterprise.** Go to [**Claude's access > Channels > Slack**](https://claude.ai/admin-settings/claude-tag/channels/slack), open the **Advanced** tab, and turn on the **Restrict to roles with Claude Tag access** toggle. Someone from the other company who then mentions `@Claude` to start a conversation gets a message only they can see, and in an existing thread Claude declines their request. The toggle applies to channels and DMs alike, so members of your workspace without a role that grants **Claude Tag in Slack** lose access too.
+* **Turn Claude off in Slack Connect channels on Team.** The **Restrict to your organization** toggle doesn't always require sign-in in these channels, for the other company's people or your own. To stop Claude from answering there, go to [**Claude's access > Channels**](https://claude.ai/admin-settings/claude-tag?access=channels) and open the **Slack** page. On its **Advanced** tab, set **How should Claude work in channels with guests** to **Restrict**. Do the same on each workspace's or channel's page that has its own value. Claude then also stops replying in channels with guests that those pages cover.
 * **Automatic replies.** While the channel's [**Respond automatically**](https://claude.com/docs/claude-tag/users/when-claude-responds.md#turn-automatic-replies-on-or-off) setting is on, messages from your members that don't mention Claude reach it, and Claude may reply to some of them on its own. Outside the threads Claude is part of, messages from the other company's people that don't mention Claude reach it only as context, not as requests.
 * **Commands.** Your organization's members can send `@Claude` followed by `!help`, `!mute`, `!unmute`, `!restart`, or `!fast`. People from the other company can use only `!help`, and other [commands](https://claude.com/docs/claude-tag/users/commands.md) do nothing there.
 
@@ -455,7 +476,7 @@ A member whose custom role includes the permission is a Claude Tag admin. A Clau
 
 Some actions stay outside the permission:
 
-* **Owner-only**: the **Enable Claude Tag in Slack** switch, the [**Allow direct messages**](#allow-or-disable-direct-messages) toggle, the [restriction toggle](#restrict-who-can-use-claude), pairing or disconnecting workspaces, [channel name patterns](#block-or-auto-join-channels-by-name) and the bundles on them, and the [**Channels Claude can search**](#limit-which-channels-claude-can-search) setting
+* **Owner-only**: the **Enable Claude Tag in Slack** switch; the [**Allow direct messages**](#allow-or-disable-direct-messages) toggle; the [restriction toggle](#restrict-who-can-use-claude); pairing or disconnecting workspaces; [channel name patterns](#block-or-auto-join-channels-by-name) and the bundles on them; the [**Channels Claude can search**](#limit-which-channels-claude-can-search) setting; and the [**Retention policy**](https://claude.com/docs/claude-tag/concepts/data-lifecycle.md#delete-inactive-sessions-automatically) setting
 * **The Claude GitHub App**: [installing the app](https://claude.com/docs/claude-tag/admins/configure-github.md) needs an owner of your GitHub organization
 * **Spend limits and usage analytics**: [usage analytics](#usage-analytics) is open to anyone with permission to view your organization's Analytics dashboard; [spend limits](https://claude.com/docs/claude-tag/admins/set-spend-limit.md) live on the usage page
 
@@ -589,6 +610,7 @@ These are controls an admin might look for that Claude Tag doesn't have.
 * **A switch to turn workspace search off.** Claude can search public channels by keyword the same way any Slack user can; it can't read a channel's full history unless it's been added there. No setting turns workspace search off. The [**Channels Claude can search**](#limit-which-channels-claude-can-search) setting narrows it to channels Claude is in. No setting enables search in [channels that include guests](#restrict-guest-channels), where it's unavailable.
 * **Session length enforcement.** Your organization's Slack session-length policy is not enforced on this surface.
 * **IP allowlist and tenant restrictions for Slack messages.** Your Claude organization's [IP allowlist](https://platform.claude.com/docs/en/manage-claude/ip-allowlist) and [tenant restrictions](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions), available on the Enterprise plan, don't cover the messages people send Claude in Slack. Those messages reach Anthropic from Slack's servers rather than from the sender's network. Both controls still apply to your organization on claude.ai, for example when an Owner changes Claude Tag settings. To limit who can message Claude in Slack, see [Restrict who can use Claude](#restrict-who-can-use-claude).
+* **Location-based access for Slack messages.** See [Require sign-in for members in unsupported regions](#require-sign-in-for-members-in-unsupported-regions).
 
 ## Related resources
 

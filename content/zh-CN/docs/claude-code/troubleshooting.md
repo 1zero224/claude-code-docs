@@ -6,7 +6,9 @@
 
 > 修复 Claude Code 中的高 CPU 或内存使用、挂起、自动压缩抖动和搜索问题，并找到其他问题的正确页面。
 
-本页涵盖 Claude Code 运行后的性能、稳定性和搜索问题。对于其他问题，请从与您遇到的问题相匹配的页面开始：
+本页涵盖 Claude Code 运行后的性能、稳定性和搜索问题。
+
+下表列出了涵盖其他问题的页面：
 
 | 症状 | 转到 |
 | :- | :- |
@@ -73,7 +75,8 @@ Claude Code 设计用于大多数开发环境，但在处理大型代码库时�
 1. 要求 Claude 以较小的块读取超大文件，例如特定行范围或函数，而不是整个文件
 2. 运行 `/compact`，重点是删除大输出，例如 `/compact keep only the plan and the diff`
 3. 将大文件工作移到 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md)，以便它在单独的上下文窗口中运行
-4. 如果早期对话不再需要，运行 `/clear`
+4. 在 Claude Code 输入框中运行 `/autocompact`。如果您看到 `auto (400k tokens)`，请运行 `/autocompact 1M` 以[将自动压缩窗口提高到 1M](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)，然后重新发送您的提示词
+5. 如果早期对话不再需要，运行 `/clear`
 
 如果在 `/clear` 之后错误再次出现，请运行 [`/context`](https://code.claude.com/docs/zh-CN/debug-your-config) 并将 `Messages` 行与其上方的行进行比较：
 

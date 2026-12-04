@@ -135,7 +135,7 @@ on('tool.call', { tool: 'Bash' }, async ($, e, next) => {
 on('tool.call', { tool: ['Edit', 'Write'] }, async ($, e, next) => {
   // Wait for the permission check and the tool, and keep what they produced
   const result = await next(e)
-  // A refused call comes back as { deny }, and a failed one has isError set
+  // A refused or failed call has deny or isError set
   const changed = !result.deny && !result.isError
   if (changed && e.file_path.endsWith('.mdx')) $.ui.log('Claude changed ' + e.file_path)
   // Return the result as it came, so Claude reads what the tool returned
@@ -316,7 +316,7 @@ on('prompt.submit', async ($, e, next) => {
 | :- | :- | :- |
 | `turn.start` | 轮次开始。子代理的轮次触发该事件时会设置 `e.agentId`，这需要 Claude Code v2.1.299 或更高版本。 | 观察。`e.turnId` 在另外两个事件中标识该轮次。 |
 | `turn.step` | Claude Code 即将向模型发送一个请求。包含工具调用的轮次会有多个请求。子代理的请求会设置 `e.agentId`。 | 读取每个请求的 token 用量、通过 `next({ ...e, model })` 将其发送到不同的模型，或在不调用模型的情况下直接响应 |
-| `turn.complete` | 轮次结束，包括用户中断的轮次，此时 `e.isAborted` 为 `true`。`e.answer` 是 Claude 的最终文本，`e.durationMs` 是所用时间，`e.usage` 是该轮次的 token 总量。子代理的轮次触发该事件时会设置 `e.agentId`。 | 观察。在主对话中，返回一个带有 `text` 字段的对象（例如 `{ text: 'Done in 12 seconds' }`），以在回答下方显示一行。 |
+| `turn.complete` | 轮次结束，包括用户中断的轮次，此时 `e.isAborted` 为 `true`。`e.reason` 为 `answer`、`aborted`、`refusal` 或 `error`。`e.answer` 是 Claude 的最终文本，`e.durationMs` 是所用时间，`e.usage` 是该轮次的 token 总量。子代理的轮次触发该事件时会设置 `e.agentId`。 | 观察。在主对话中，返回一个带有 `text` 字段的对象（例如 `{ text: 'Done in 12 seconds' }`），以在回答下方显示一行。 |
 
 请将 `turn.step` hook 编写为异步生成器，因为该事件是流式的。`yield* next(e)` 会在响应流式传输时将其转发，并求值为完成后的结果。以下 hook 会记录 Claude API 从[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)中为每个请求提供了多少内容：
 

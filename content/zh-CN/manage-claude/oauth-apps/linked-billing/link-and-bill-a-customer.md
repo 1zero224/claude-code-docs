@@ -1542,13 +1542,13 @@ Claude API 要么向客户计费，要么拒绝该请求。它绝不会转而向
 * 您的 User profiles 页面将客户的配置文件显示为 **Linked**。只有拥有 Admin 角色的成员才能看到此状态。
 * 您应用的 **Overview** 选项卡在 **Linked customers** 下列出该客户，并附有您存储的连接 ID。
 
-然后，在 Console 中检查账单，因为成功计费的请求会返回正常响应，不会说明由谁付款。测试客户的 [Linked platforms](https://platform.claude.com/linked-platforms) 页面向该组织中拥有 Admin 或 Billing 角色的成员开放。
+然后，在 Console 中检查账单，因为成功计费的请求会返回正常响应，不会说明由谁付款。测试客户的 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面向该组织中拥有 Admin 或 Billing 角色的成员开放。
 
 | 位置 | 显示内容 | 更新时间 |
 | ----- | ----- | ----- |
-| 测试客户的 [Linked platforms](https://platform.claude.com/linked-platforms) 页面 | 您的应用本月的支出，以及对应的上限 | 大约一分钟内 |
+| 测试客户的 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面 | 您的应用本月的支出，以及对应的上限 | 大约一分钟内 |
 | 测试客户的 Linked platforms 页面 | 您的应用本月的成本和用量 | 每隔几小时 |
-| 您的 [User profiles](https://platform.claude.com/user-profiles) 页面 | **Requests** 和 **Tokens** 会计入该请求。**Your spend** 不会计入。 | 大约每小时一次，但请求可能需要几个小时才会显示 |
+| 您的 [User profiles](https://platform.claude.com/customers/user-profiles) 页面 | **Requests** 和 **Tokens** 会计入该请求。**Your spend** 不会计入。 | 大约每小时一次，但请求可能需要几个小时才会显示 |
 
 测试成功后，[发布您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#publish-the-app)，以便您的客户可以关联它。
 

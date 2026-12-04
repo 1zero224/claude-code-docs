@@ -159,7 +159,7 @@ async def main():
 
     try:
         async for message in query(
-            prompt="Analyze the auth module and suggest improvements",
+            prompt="Analyze the auth module and suggest how to refactor it to use JWT",
             options=ClaudeAgentOptions(
                 allowed_tools=["Read", "Glob", "Grep"],
             ),
@@ -188,7 +188,7 @@ let sessionId: string | undefined;
 
 try {
   for await (const message of query({
-    prompt: "Analyze the auth module and suggest improvements",
+    prompt: "Analyze the auth module and suggest how to refactor it to use JWT",
     options: { allowedTools: ["Read", "Glob", "Grep"] }
   })) {
     if (message.type === "result") {
@@ -391,7 +391,7 @@ try {
 
 ## 跨主机恢复
 
-会话文件是创建它们的机器的本地文件。要在不同的主机上恢复会话（CI 工作者、临时容器、无服务器），请选择适合的方法：
+会话文件是创建它们的机器的本地文件。要在不同的主机上恢复会话（CI 工作者、临时容器、无服务器），请传递会话存储或移动会话文件。您也可以将结果传递到新会话中：
 
 * **传递会话存储。** 附加一个 [`sessionStore` / `session_store` 适配器](https://code.claude.com/docs/zh-CN/agent-sdk/session-storage)，以便 SDK 将记录镜像到您自己的后端，另一个主机可以恢复它们。存储查找键来自工作目录，因此从与原始运行的 `cwd` 匹配的目录恢复。
 

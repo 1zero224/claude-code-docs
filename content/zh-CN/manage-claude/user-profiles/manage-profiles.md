@@ -29,15 +29,13 @@ Anthropic 可以限制或封禁您的某位终端客户。"enforcement action"�
 
 在列表结束之前，列表响应中的用户配置文件数量可能少于 `limit`，甚至为零，因此请持续请求后续页面，直到 `next_page` 为 `null`。
 
-要了解措施何时开启或结束，请定期列出您的用户配置文件。将 `enforcement_status` 和 `enforcement_actions` 与您上次看到的值进行比较。如果某个用户配置文件从列表中消失，则说明它没有开启的措施，或者已被删除。请勿依赖 `updated_at` 来发现变化，因为这些字段的变化并不一定会更新它。
+要了解措施何时开启或结束，请定期列出您的用户配置文件。将 `enforcement_status` 和 `enforcement_actions` 与您上次看到的值进行比较。如果某个用户配置文件从列表中消失，则说明它没有显示开启的措施，或者已被删除。
 
 Anthropic 不会针对这些变化发送 webhook 事件。
 
 ### 读取执行措施字段
 
-创建、检索、更新或列表响应中的每个用户配置文件都带有两个字段：`enforcement_status` 和 `enforcement_actions`。如果响应中这两个字段都没有，请参阅[如果执行措施字段缺失](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-enforcement-fields-are-missing)。在 Claude Platform on AWS 上，这两个字段不会报告措施（请参阅[如果您使用 Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-you-use-claude-platform-on-aws)）。
-
-这两个字段均由 Anthropic 设置，因此如果创建或更新请求中包含其中任一字段，API 将返回 `400`。
+创建、检索、更新或列表响应中的每个用户配置文件都带有两个字段：`enforcement_status` 和 `enforcement_actions`。
 
 以下示例展示了检索到的用户配置文件上的这两个字段，并省略了其大部分其他字段：
 
@@ -61,13 +59,11 @@ Anthropic 不会针对这些变化发送 webhook 事件。
 
 `enforcement_status` 用一个值概括所有开启的措施：
 
-* `unrestricted`：没有开启的措施。
-* `restricted`：至少有一项措施处于开启状态，且其中没有封禁。
+* `unrestricted`：该用户配置文件没有显示开启的措施。
+* `restricted`：至少有一项措施处于开启状态，且其中没有封禁。如果限制有结束日期，您无需停止为该终端客户提供服务。此类限制可能仅涵盖部分模型。
 * `banned`：有一项封禁处于开启状态。
 
-`enforcement_status` 与 `external_user_details.account_status` 相互独立，后者记录的是您自己对该账户的决定。
-
-`enforcement_actions` 列出所有开启的措施，没有措施时为空。措施结束后会从列表中移除，因此如果您需要历史记录，请存储您读取到的措施。每项措施包含以下字段：
+`enforcement_actions` 列出所有开启的措施，没有措施时为空。每项措施包含以下字段：
 
 * `type`：`restriction` 或 `ban`。
 * `id`：措施的 ID，以 `enac_` 开头。
@@ -76,7 +72,11 @@ Anthropic 不会针对这些变化发送 webhook 事件。
 * `opened_at`：Anthropic 开启该措施的时间。
 * `expires_at`：该措施自动结束的时间。如果该措施没有结束日期，则为 `null`。
 
-Anthropic 可能会为这些字段添加新的取值，因此请确保您的代码能够处理[无法识别的值](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-a-field-has-a-value-that-you-dont-recognize)。
+Anthropic 可能会为这些字段添加新的取值，因此请确保您的代码能够处理[无法识别的值](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-a-field-has-a-value-that-you-dont-recognize)。措施结束后会从 `enforcement_actions` 列表中移除，因此如果您需要历史记录，请存储您读取到的措施。
+
+即使 `enforcement_status` 为 `unrestricted`，Anthropic 也可能因执行措施字段未显示的原因而拒绝携带该用户配置文件 ID 的请求。如果您就被拒绝的请求询问 Anthropic，请提供其[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 和用户配置文件的 ID。
+
+在 Claude Platform on AWS 上，执行措施字段并不总是报告措施（请参阅[如果您使用 Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-you-use-claude-platform-on-aws)）。如果响应中既没有 `enforcement_status` 也没有 `enforcement_actions`，请参阅[如果执行措施字段缺失](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-enforcement-fields-are-missing)。
 
 ## 更新用户配置文件
 
@@ -86,21 +86,23 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 * 您在 [`external_user_details`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#what-to-tell-anthropic-about-an-end-customer) 中发送的每个字段都会替换存储的值。您无法清除值，因为 API 会以 `400` 拒绝 `null`。
 * `metadata` 按键合并。您发送的键会覆盖存储的值，空字符串会删除该键，您未发送的键保持不变。
 
-本页中的 cURL 示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如"workload identity federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)）令牌。由于该变量优先于联合环境变量和联合配置文件，请仅在运行示例的 shell 中设置它。
-
 以下示例将账户标记为已暂停，并删除 `trial_cohort` 元数据键：
 
 <CodeGroup>
-  ```bash cURL
-  curl "https://api.anthropic.com/v1/user_profiles/$PROFILE_ID" \
-    -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "content-type: application/json" \
-    -d '{
-      "external_user_details": {"account_status": "suspended"},
-      "metadata": {"trial_cohort": ""}
-    }'
-  ```
+  <CodeGroupItem>
+    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如"workload identity federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)）令牌。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
+
+    ```bash cURL
+    curl "https://api.anthropic.com/v1/user_profiles/$PROFILE_ID" \
+      -H "Authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+      -H "anthropic-version: 2026-10-21" \
+      -H "content-type: application/json" \
+      -d '{
+        "external_user_details": {"account_status": "suspended"},
+        "metadata": {"trial_cohort": ""}
+      }'
+    ```
+  </CodeGroupItem>
 
   ```bash CLI
   ant user-profiles update \
@@ -216,14 +218,16 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
   ```
 </CodeGroup>
 
+`enforcement_status` 与 `external_user_details.account_status` 相互独立，后者记录的是您自己对该账户的决定。`enforcement_status` 和 `enforcement_actions` 由 Anthropic 设置，因此如果创建或更新请求中包含其中任一字段，API 将返回 `400`。
+
 ## 删除用户配置文件
 
 [`DELETE /v1/user_profiles/{id}`](https://platform.claude.com/docs/zh-CN/api/user_profiles/delete) 会删除一个用户配置文件以及您为其提供的详细信息，包括 `name`、`external_user_details` 和 `metadata`。它不会删除 Anthropic 针对该用户配置文件 ID 保留的信任与安全记录。您可以在 Claude API 和 Claude Platform on AWS 上删除用户配置文件。
 
 当终端客户关闭账户或要求您删除其数据时，请删除用户配置文件：
 
-* **客户离开：** 停止在其请求中发送该用户配置文件的 ID，然后删除该用户配置文件。
-* **客户在提出数据删除请求后仍继续使用您的服务：** 创建一个新的用户配置文件，将其请求切换到新用户配置文件的 ID，然后删除旧的用户配置文件。
+* **终端客户离开：** 停止在其请求中发送该用户配置文件的 ID，然后删除该用户配置文件。
+* **终端客户在提出数据删除请求后仍继续使用您的服务：** 创建一个新的用户配置文件，将其请求切换到新用户配置文件的 ID，然后删除旧的用户配置文件。
 
 如果客户继续使用您的服务，而某个工作区附加了旧用户配置文件，该工作区会拒绝携带新 ID 的请求。在切换之前，请参阅[如果工作区附加了用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-workspace-has-a-profile-attached)。
 
@@ -327,6 +331,10 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 | `enforcement_actions[].reason` | `unspecified` |
 | `enforcement_actions[].action` | `null` |
 
+### 如果您通过检查 `updated_at` 来发现变化
+
+请勿依赖 `updated_at` 来发现变化，因为 `enforcement_status` 和 `enforcement_actions` 的变化并不一定会更新它。有关应比较的内容，请参阅[查找存在开启措施的用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#find-profiles-that-have-an-open-action)。
+
 ### 如果执行措施字段缺失
 
 如果响应中既没有 `enforcement_status` 也没有 `enforcement_actions`，请检查请求的 `anthropic-beta` 标头。`user-profiles-2026-09-04` beta 以及任何更早的用户配置文件 beta 都会省略这两个字段，并使 `enforcement_status[]` 列表筛选器返回 `400`。请移除该 beta，但保留其他任何 beta。
@@ -335,4 +343,4 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 ### 如果您使用 Claude Platform on AWS
 
-在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，执行措施字段不会报告措施：`enforcement_status` 始终为 `unrestricted`，`enforcement_actions` 始终为空。Anthropic 也不会因为开启的措施而拒绝该平台上的请求。
+在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，请勿依赖执行措施字段来获知措施。该平台上的用户配置文件可能会显示开启的措施，也可能在有措施开启时显示 `unrestricted` 和空的 `enforcement_actions`。

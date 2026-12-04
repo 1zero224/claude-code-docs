@@ -139,13 +139,17 @@ web_tools:
 
 ### 接受快速模式的模型
 
-默认情况下，服务器的模型目录将四个模型列为接受快速模式的模型：Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8 和 Claude Opus 4.6。对于 Claude Opus 4.6，Claude API 会接受该请求，但[以标准速度运行它](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#checking-which-speed-was-used)。以下 `inference.provider` 值属于例外情况：
+默认情况下，服务器的模型目录将三个模型列为接受快速模式的模型：Claude Opus 5.5、Claude Opus 5 和 Claude Opus 4.6。对于 Claude Opus 4.6，Claude API 会接受该请求，但[以标准速度运行它](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#checking-which-speed-was-used)。以下 `inference.provider` 值属于例外情况：
 
 * **`foundry`：** 该目录仅列出 Claude Opus 5.5。
 * **使用 `format: vertex-raw-predict` 的 `gateway`：** 该目录不列出任何模型。
 * **`vertex`：** 该目录不列出任何模型，且任何设置都无法改变这一点。
 
 要更改目录所列的内容，请参阅[模型条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#model-entries)。
+
+### Claude Opus 4.8 上的快速模式
+
+Claude API 不接受 Claude Opus 4.8 上的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。在 0.16.0 或更早版本上，在此模型上以快速模式保存的智能体或会话的每个轮次都会以错误结束。[朝着某个结果工作](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)的会话会结束，并且您无法恢复它。要解决此问题，请将[服务器升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)到最新版本。
 
 ## 如果您已在运行自托管沙箱
 

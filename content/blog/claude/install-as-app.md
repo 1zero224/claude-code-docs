@@ -39,6 +39,16 @@ Update Claude for Mac or Windows, open an artifact you use every day, and choose
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 2, 2026
+### Claude Managed Agents for Amazon Bedrock is now available in public preview
+Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
+Claude Managed Agents
+](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
+ArticleDec 2, 2026
+### Run Claude on premises via AWS AI Factories
+Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
+Claude Platform
+](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
 ArticleNov 30, 2026
 ### Claude projects are now in beta on Team and Enterprise plans
 Start one conversation, and Claude runs the work in parallel threads.
@@ -47,12 +57,4 @@ ArticleNov 30, 2026
 ### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
 Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
 Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)[
-ArticleNov 24, 2026
-### MCP servers can now ship skills, run tasks, and more with Claude
-Claude appsClaude Platform
-](https://claude.com/resources/articles/skills-over-mcp-tasks-and-more)[
-ArticleNov 23, 2026
-### Zero data retention with Enterprise Frontier Safeguards is now in beta
-Claude Platform
-](https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards)
+](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)

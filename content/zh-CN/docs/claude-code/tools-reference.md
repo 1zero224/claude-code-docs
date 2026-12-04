@@ -116,7 +116,7 @@ Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主
 
 * **两个字段都未设置**：子代理继承每个 [tool available to subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)。
 * **仅 `tools`**：子代理获得列出的 tools。启用 [`memory`](https://code.claude.com/docs/zh-CN/sub-agents#enable-persistent-memory) 后，它还会获得 Read、Write 和 Edit。
-* **仅 `disallowedTools`**：子代理获得除列出的 tools 之外的每个父 tool。
+* **仅 `disallowedTools`**：子代理无法使用列出的 tools。
 * **两者都设置**：`disallowedTools` 优先。同时列在两者中的 tool 被移除。
 
 在任何情况下，解析的集合都限于 [tools available to subagents](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)：不可用于子代理的 tool 永远不会被授予，即使在 `tools` 中列出。在 `SubagentHandback` tools-table 条目中的条件成立的地方，Claude Code 也会给子代理该 tool，即使您将其排除在 `tools` 之外或在 `disallowedTools` 中列出它。
@@ -125,7 +125,7 @@ Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主
 
 启动子代理本身不会提示权限。Claude Code 在运行时根据您的权限规则检查子代理自己的 tool 调用。
 
-您看到子代理权限提示的位置取决于它是在前台还是后台运行。Claude Code 默认在后台运行子代理，除了 [cases that run in the foreground](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)。
+您看到子代理权限提示的位置取决于它是在前台还是后台运行。Claude Code 默认在后台运行子代理，但[在前台运行的情况](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)除外。
 
 * **前台子代理**显示您在主对话中会看到的相同权限提示，在每个 tool 调用发生时。
 * **后台子代理**在您的主会话中显示权限提示。提示会注明是哪个子代理在请求，按 Esc 会拒绝该单个 tool 调用而不停止子代理。
@@ -178,7 +178,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 
 | 结果 | Claude 获得的内容 |
 | :- | :- |
-| 有效 | 内联最多约 30,000 个字符（默认）；超过该值，为保存到会话目录的文件的路径（文件超过 64 MiB 的部分会被截断），加上最多前 2,000 个字符的预览，Claude 在需要其余部分时读取或搜索该文件 |
+| 有效 | 默认内联最多约 30,000 个字符。超过该值，为保存到会话目录的文件的路径（文件超过 64 MiB 的部分会被截断），加上最多 2,000 个字符的预览。预览显示输出的开头，在某些[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中则显示其开头和结尾。Claude 在需要其余部分时读取或搜索该文件 |
 | 失败 | 内联最多约 10,000 个字符；超过该值，从读回窗口中切割的该大小的头尾摘录，没有文件路径 |
 
 退出码为 1 的命令仅当 Claude Code 识别退出码 1 为该命令的良性结果时，才计为 Bash 工具的有效结果：`grep`、`rg`、`egrep`、`fgrep`、`find`、`diff`、`test` 和 `[`，加上 `git diff` 和 `git grep`。退出码为 1 的所有其他命令都计为失败，即使退出 1 是良性信息结果：`pgrep` 和 `jq -e` 没有匹配项，`cmp` 的文件不同。
@@ -278,11 +278,9 @@ Claude 使用 `cat` 或 `grep` 等 Bash 命令查看文件后，也可以在不�
 
 ### 非 UTF-8 文件
 
-Claude 无法对不是有效 UTF-8 的文件使用 [NotebookEdit](#notebookedit-tool-behavior)。Edit 也是如此，除非该文件以小端 UTF-16 字节顺序标记开头。当 Claude 尝试时，工具会拒绝更改，并保持文件不变。被拒绝的文件包括以 Windows-1252 或 Shift-JIS 等旧编码保存的非 ASCII 文本、二进制文件，以及包含无效字节序列的 UTF-8 文件。
+Edit、Write 和 [NotebookEdit](#notebookedit-tool-behavior) 工具会拒绝更改既不是有效 UTF-8、也没有小端 UTF-16 字节顺序标记的文件。被拒绝的文件包括以 Windows-1252 或 Shift-JIS 等旧编码保存的非 ASCII 文本、二进制文件，以及包含无效字节序列的 UTF-8 文件。
 
-这些工具之所以拒绝，是因为它们会将整个文件以 UTF-8 保存回去，这会把所有无法解码的字节都替换为替换字符 `U+FFFD`。相反，[Claude 收到的错误](https://code.claude.com/docs/zh-CN/errors.md#file-is-not-valid-utf-8)会告诉它使用一条保留文件编码的 shell 命令来进行更改，或者先询问您是否将文件转换为 UTF-8。
-
-Claude 仍然可以使用 Write 替换此类文件，除非新内容包含 `U+FFFD`，即 Read 在无法解码的字节位置向 Claude 显示的字符。这一防护措施可防止 Claude 将其读取到的乱码文本写回。当 Write 确实替换文件时，它会将新内容保存为 UTF-8，因此文件的原始编码会丢失。
+[错误消息](https://code.claude.com/docs/zh-CN/errors.md#file-is-not-valid-utf-8)会告诉 Claude 使用一条保留文件编码的 shell 命令来进行更改，或者先询问您是否将文件转换为 UTF-8。Claude 仍然可以通过删除被拒绝的文件并使用 Write 重新创建它来替换该文件。新文件为 UTF-8，因此原始编码会丢失。
 
 ## EndConversation 工具行为
 
@@ -331,6 +329,9 @@ Glob 工具通过名称模式查找文件。在 Windows 上，它是默认工具
 * 您在启动会话时在 [`--tools` 或 `--allowedTools`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 中指定 `Glob` 或 `Grep`，或在等效的 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 选项中指定。使用 `--tools` 时，您会获得列出的工具；在 `--allowedTools` 中指定任一工具会恢复两者。设置文件中的允许规则没有这种效果。
 * 权限 [拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#match-all-uses-of-a-tool)、`--disallowedTools` 标志或 [`--restricted`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 从会话中移除 `Bash`。
 * [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools) 在其 `tools` 字段中列出 `Glob` 或 `Grep` 并排除 `Bash`。列出的工具仅对该子代理恢复；当它通过 [`--agent`](https://code.claude.com/docs/zh-CN/sub-agents#invoke-subagents-explicitly) 或 `agent` 设置作为主会话 Agent 运行时，则对整个会话恢复。
+* 您使用 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md)，在该模式下，Claude 编写的代码默认可以调用这两个工具。如果您通过 `Bash` 规则或 hook 检查搜索，请[为这两个工具添加检查](https://code.claude.com/docs/zh-CN/code-mode.md#check-file-searches-from-code)。
+
+### Glob 模式和结果
 
 Glob 支持标准 glob 语法，包括用于递归目录匹配的 `**`：
 
@@ -341,6 +342,8 @@ Glob 支持标准 glob 语法，包括用于递归目录匹配的 `**`：
 结果按修改时间排序，最多限制 100 个文件。如果达到上限，Claude 会在结果中看到截断标志，可以缩小模式范围。
 
 Glob 默认不遵守 `.gitignore`，因此它会找到被 gitignore 的文件和跟踪的文件。这与 [Grep](#grep-tool-behavior) 不同，后者会跳过被 gitignore 的文件。要使 Glob 遵守 `.gitignore`，请在启动 Claude Code 前设置 `CLAUDE_CODE_GLOB_NO_IGNORE=false`。
+
+### Glob 权限和输入检查
 
 Claude Code 在检查搜索目录是否存在之前决定 Glob 调用的权限。它仍然对 [工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories) 之外的缺失 `path` 运行读取权限检查，因此针对某个路径的权限提示并不意味着该路径存在。
 
@@ -456,7 +459,7 @@ NotebookEdit 一次修改一个 Jupyter notebook 单元格，按其 `cell_id` �
 * `insert`：在目标后添加新单元格。没有 `cell_id` 时，新单元格位于 notebook 的开始。需要 `cell_type` 设置为 `code` 或 `markdown`。
 * `delete`：删除目标单元格。
 
-对于无法按 UTF-8 解码的 notebook 文件，NotebookEdit 会依照[与 Edit 相同的规则](#non-utf-8-files)拒绝处理，且不写入任何内容。
+NotebookEdit 会拒绝更改某些[非 UTF-8 文件](#non-utf-8-files)，例如 Windows-1252 编码的 notebook。
 
 权限规则使用 `Edit(...)` 路径格式。像 `Edit(notebooks/**)` 这样的规则涵盖该目录中的 NotebookEdit 调用。
 
@@ -700,7 +703,7 @@ Claude 使用 WebFetch 在网页上查找信息。URL 可以来自您，也可�
 
 ### 修复意外的 WebFetch 提示和拒绝
 
-如果获取被阻止或拒绝，或者您看到了意料之外的权限提示，或根本没有看到提示，请在第一列中查找您看到的情况。
+下表列出了针对获取被阻止或拒绝的情况，以及出现意料之外的权限提示或未出现预期权限提示的情况的修复方法。
 
 | 症状 | 处理方法 |
 | :- | :- |
@@ -714,7 +717,7 @@ Claude 使用 WebFetch 在网页上查找信息。URL 可以来自您，也可�
 
 ### 修复失败的 WebFetch 请求
 
-如果 Claude 说它无法获取某个页面，请在第一列中查找发生的情况。
+以下修复方法适用于 Claude 表示无法获取某个页面的情况。
 
 | 症状 | 处理方法 |
 | :- | :- |
@@ -826,7 +829,7 @@ WebSearch 权限规则不需要指定符。`allow` 或 `deny` 中的单独 `WebS
 
 ## Write tool 行为
 
-Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。它不会追加或合并。对于字节无法解码的现有文件，Write 同样会将其覆盖，并将新内容保存为 UTF-8，详见[非 UTF-8 文件](#non-utf-8-files)。
+Write tool 创建一个新文件或用提供的完整内容覆盖现有文件。Write 会拒绝覆盖某些[非 UTF-8 文件](#non-utf-8-files)，例如 Shift-JIS 文本。
 
 Claude 是否必须在当前对话中读取现有文件后才能覆盖它取决于模型和文件：
 

@@ -70,7 +70,7 @@ description: 使用 ant apply 将 API 资源作为文件进行版本控制，在
 
 CLI 的设计旨在与标准 shell 工具组合使用。
 
-### 将 list 输出串联到第二个命令
+### 将列表输出串联到第二个命令
 
 在列表端点上使用 `--transform id --raw-output` 会在每行输出一个纯 ID，因此 `head` 和 `xargs` 等标准工具可以直接使用。捕获第一个结果，然后将其传递给后续命令：
 
@@ -96,17 +96,17 @@ Agent not found.
 
 ## 从 Claude Code 使用 CLI
 
-[Claude Code](https://code.claude.com/docs/zh-CN/overview) 可以开箱即用地使用 `ant` CLI。在安装 CLI 并完成身份验证后，您可以让 Claude Code 直接操作您的 API 资源。例如：
+[Claude Code](https://code.claude.com/docs/zh-CN/overview) 可以为您运行 `ant` CLI。在 CLI [已安装并完成身份验证](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart)后，您可以让 Claude Code 直接操作您的 API 资源。例如：
 
-* "列出我最近的 agent 会话，并总结哪些会话出错了。"
-* "将 `./reports` 中的每个 PDF 上传到 Files API，并打印生成的 ID。"
-* "拉取会话 `session_01...` 的事件，并告诉我 agent 在哪里卡住了。"
+* “列出我最近的智能体会话，并总结哪些会话出错了。”
+* “将 `./reports` 中的每个 PDF 上传到 Files API，并打印生成的 ID。”
+* “拉取会话 `session_01...` 的事件，并告诉我智能体在哪里卡住了。”
 
-Claude Code 会运行 `ant` 命令，解析结构化输出，并对结果进行推理（无需编写自定义集成代码）。
+Claude Code 会运行 `ant` 命令，解析结构化输出，并使用结果完成您的请求（无需编写自定义集成代码）。
 
 ## 使用 CLI 凭据对 curl 请求进行身份验证
 
-使用 `curl` 或其他 HTTP 客户端调用 API 的脚本可以使用 [`ant auth login`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#authentication) 存储的凭据，而不是静态 API 密钥。OAuth 访问令牌作为 bearer 令牌放在 `Authorization` 标头中；`x-api-key` 标头仅用于静态 API 密钥。
+要使用 `curl` 或其他 HTTP 客户端调用 API，请使用您通过 [`ant auth login`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#authentication) 获得的凭据，而不是[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)。OAuth 访问令牌作为 bearer 令牌放在 `Authorization` 标头中，`x-api-key` 标头仅用于 API 密钥。在 CI 中，请使用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（Workload Identity Federation）。
 
 `ant auth print-credentials --access-token` 会打印活动配置文件的访问令牌，如果令牌已过期或即将过期，则会先刷新它：
 

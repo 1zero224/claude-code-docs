@@ -98,7 +98,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 在详情页面上，单击铅笔图标以打开 [**Edit** 表单](#manage-scheduled-tasks)。在该表单中，您可以更改 Desktop 根据您的指令填写的 **Description**、选择 **Worktree**，或将计划切换为 **Manual** 或 **Custom**。
 
-您也可以通过在任何会话中描述您想要的内容来创建任务。例如，"设置一个每天早上 9 点运行的日常代码审查"会创建一个周期性任务。像"提醒我明天下午 3 点检查部署"这样的请求会创建一个一次性任务，该任务在触发后会自行禁用。
+您也可以通过在任何[本地 Desktop 会话](https://code.claude.com/docs/zh-CN/desktop.md#environment-configuration)中描述您想要的内容来创建任务。例如，"设置一个每天早上 9 点运行的日常代码审查"会创建一个周期性任务。像"提醒我明天下午 3 点检查部署"这样的请求会创建一个一次性任务，该任务在触发后会自行禁用。
 
 ### 顶部带有 Only on this computer 的对话框
 
@@ -136,7 +136,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 * **Manual**：无调度，仅在您单击 **Run now** 时运行。适用于保存您按需触发的提示词
 * **Custom**：按照您输入的 cron 表达式运行，该表达式以您的本地时间计算，例如 `0 9 * * *` 表示每天上午 9:00。星期和月份请使用数字表示，因为不接受其名称。星期日为 `0`，而不是 `7`。表单会拒绝运行频率高于每小时一次的表达式。
 
-您也可以在任何 Desktop 会话中请 Claude 设置调度。Claude 不受每小时一次的限制，并且可以设置在未来某个时间的单次运行。例如，可以要求"每 30 分钟运行一次测试套件"或"下周一上午 9 点，总结自周五以来合并的 Pull Request"。
+您也可以在本地 Desktop 会话中请 Claude 设置调度。Claude 不受每小时一次的限制，并且可以设置在未来某个时间的单次运行。例如，可以要求"每 30 分钟运行一次测试套件"或"下周一上午 9 点，总结自周五以来合并的 Pull Request"。
 
 ## 定期任务如何运行
 
@@ -188,7 +188,7 @@ Claude Code 提供三种方式来安排定期或一次性工作：
 
 您还可以通过询问 Claude、让任务自行更新或在磁盘上编辑任务的提示词来管理任务：
 
-* **询问 Claude**：在任何 Desktop 会话中询问 Claude 来列出、创建、编辑和暂停任务。例如，"pause my dependency-audit task"或"show me my scheduled tasks"。要删除任务，请使用其详细信息页面上的 **Delete** 按钮。
+* **询问 Claude**：在本地 Desktop 会话中询问 Claude 来列出、创建、编辑和暂停任务。例如，"pause my dependency-audit task"或"show me my scheduled tasks"。
 * **让任务自行更新**：要让任务使用 `update_scheduled_task` MCP 工具更改其自己的调度或提示词，请单击 **Run now** 并每次批准该调用
 * **在磁盘上编辑提示词**：打开 `~/.claude/scheduled-tasks/<task-name>/SKILL.md`；如果您设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars) 变量，则打开其下的 `scheduled-tasks/<task-name>/SKILL.md`。该文件使用 YAML frontmatter 表示 `name` 和 `description`，提示词作为正文。更改在下一次运行时生效。Schedule、folder 和 enabled 状态不在此文件中：请通过 Edit 表单更改它们或询问 Claude。
 

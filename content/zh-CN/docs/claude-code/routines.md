@@ -117,7 +117,7 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 * **Environment variables**：提供 Claude 在每次运行期间可以使用的值。它们[对使用该环境的任何人都可见](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)，因此在 Anthropic 托管的环境中，请改为将 Claude 在运行期间调用的 API 的密钥存储为[网络密钥](https://code.claude.com/docs/zh-CN/cloud-environments.md#add-network-secrets)。该部分还列出了永远不会获得密钥的请求
 * **Setup script**：安装任务所需的依赖和工具。结果会被[缓存](https://code.claude.com/docs/zh-CN/cloud-environments.md#environment-caching)，因此脚本不会在每个会话中重新运行
 
-系统提供了一个 **Default** 环境，具有 **Limited** 网络访问，并勾选了 **Allow package managers**。其运行可以访问[默认允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)：包注册表、云提供商 API、容器注册表和常见开发域名。您添加到任务中的连接器通过 Anthropic 的服务器访问其服务，因此无需更改允许列表。
+系统提供了一个 **Default** 环境，具有 **Limited** 网络访问，并勾选了 **Allow package managers**。其运行可以访问[默认允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)：包注册表、云提供商 API、容器注册表和常见开发域名。有关连接器何时需要将其主机加入允许列表，请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。
 
 如果您的任务需要直接访问您自己的服务或该列表之外的域名，请在运行前编辑环境的[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。要使用单独的环境，请先[创建一个](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)。
 
@@ -385,7 +385,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 定时任务可以在每次运行期间使用您已连接的 MCP 连接器来读取和写入外部服务。例如，一个对支持请求进行分诊的任务可能会从 Slack 频道读取内容，并在 Linear 中创建问题。
 
-连接器是您账户中的 [claude.ai 集成](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。您在 CLI 中使用 `claude mcp add` 在本地添加的 MCP 服务器存储在您的计算机上，而不是您的 claude.ai 账户中，因此它们不会出现在连接器列表中。要在定时任务中使用其中某个服务器：
+连接器是您账户中的 [claude.ai 集成](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)。您在 CLI 中使用 `claude mcp add` 在本地添加的 MCP 服务器存储在您的计算机上，而不是您的 claude.ai 账户中，因此它们不会出现在连接器列表中。要在定时任务中使用其中某个服务器，请将其添加为连接器，或在仓库中声明它：
 
 * **作为连接器**：在 [claude.ai/customize/connectors](https://claude.ai/customize/connectors) 将其添加为连接器
 * **在仓库中**：对于只有一个仓库的定时任务，您也可以改为在已提交的 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 中声明该服务器，除非该任务在[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)中以线程方式运行。如果是这种情况，请将该服务器添加为连接器。
@@ -437,7 +437,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 每个定时任务都使用一个[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)，用于控制网络访问、环境变量和设置脚本。任务在每次运行时都会继承该环境的网络策略。
 
-**Default** 环境使用 **Limited** 访问并勾选了 **Allow package managers**，因此其运行可以访问[默认允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)中的主机。向被阻止的主机发出的请求会失败，并返回[诸如 `403` 或 `ENOTFOUND` 之类的错误](https://code.claude.com/docs/zh-CN/errors#host-not-allowed-in-a-cloud-session)。MCP 连接器流量通过 Anthropic 的服务器路由，因此您添加到任务中的连接器无需将其主机添加到 **Allowed domains** 即可正常工作。请在[连接器](#connectors)下移除您不需要的任何连接器。
+**Default** 环境使用 **Limited** 访问并勾选了 **Allow package managers**，因此其运行可以访问[默认允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)中的主机。向被阻止的主机发出的请求会失败，并返回[诸如 `403` 或 `ENOTFOUND` 之类的错误](https://code.claude.com/docs/zh-CN/errors#host-not-allowed-in-a-cloud-session)。
 
 要在您自己的某个环境中允许更多域名，请按照以下步骤操作。[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在此处以只读方式打开，因此需要由 Owner 在[管理设置](https://claude.ai/admin-settings)的 **Cloud environments** 页面中更改其网络访问。
 
@@ -522,7 +522,7 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 
 ### History 下的警告
 
-当 **History** 下的警告以 "The last run" 或 "This didn't run" 开头时，请在第一列中找到该警告，并按照其所在行的说明操作。之后的某次运行启动后，该警告即会清除。
+下表列出了 **History** 下以 "The last run" 或 "This didn't run" 开头的警告所对应的后续步骤。之后的某次运行启动后，该警告即会清除。
 
 | 警告 | 处理方法 |
 | :- | :- |

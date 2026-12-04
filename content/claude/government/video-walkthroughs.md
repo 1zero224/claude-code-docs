@@ -16,55 +16,51 @@ The videos follow the order of a first setup.
 
 ### Finding your way around
 
-How a tenant, its organizations, and their users fit together, how administrators sign in to the web portal, and how to move between the admin, tenant, and account views. Read more: [The three views](https://claude.com/docs/government/overview.md#the-three-views).
+How a tenant, its organizations, and their users fit together, how administrators sign in to the web portal, and how to move between the admin, tenant, and account views. The portal's links call the account view the user view. Read more: [The three views](https://claude.com/docs/government/overview.md#the-three-views).
 
-<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/5EEJdCfVLA4TXwAN/images/government/videos/admin-01-finding-your-way-around-v4.mp4?fit=max&auto=format&n=5EEJdCfVLA4TXwAN&q=85&s=7dfd584b37c668da3c017639446819f5" aria-label="Video walkthrough: Finding your way around" />
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/jKHhheTr_Wjmxqtm/images/government/videos/admin-01-finding-your-way-around-v5.mp4?fit=max&auto=format&n=jKHhheTr_Wjmxqtm&q=85&s=778799c0b46040c73dc677047944bfeb" aria-label="Video walkthrough: Finding your way around" />
 
-Video: Finding your way around (2 min 24 s). Narrated with an AI-generated voice, with on-screen captions.
+Video: Finding your way around (1 min 39 s). Narrated with an AI-generated voice, with on-screen captions.
 
 > [accordion] Transcript
 >
-> Your tenant is your agency's deployment and holds its organizations. Each user belongs to one, run by Owners and Primary Owners. Tenant administrators manage the tenant.
+> Your tenant is your agency's deployment. It holds your organizations, and each organization holds users. Tenant administrators manage the tenant, and owners manage their organization.
 >
-> This video shows the web portal, which you open in a browser. Members use Claude in the Claude Desktop app, with Chat, Cowork, and Code.
+> This video shows the web portal, which you open in a browser. It is separate from Claude Desktop and the other Claude apps, where members use Claude.
 >
 > In a browser, open your agency's Claude for Government address followed by /gateway, and enter your work email.
 >
 > Select Continue, and your agency's usual sign-in page opens.
 >
-> After your agency's single sign-on, acknowledge the system-use notification.
+> After you sign in, acknowledge the system-use notification.
 >
-> As an organization owner, Marcus lands on the admin view. With several organizations, tenant administrators pick one from the organization menu at the top of the page.
+> This is the admin view, where owners manage their organization.
 >
-> Under People, Users lists each member's role and seat tier. Owners and Primary Owners manage these.
+> Under People, Users lists each member's role and seat tier.
 >
-> Under Settings, Readiness lists anything blocking members from using Claude. Every step here is complete.
+> Under Settings, Readiness shows what is blocking members from using Claude.
 >
-> The footer holds the view links. Select Switch to user view.
+> The links in the footer switch between views. Select Switch to user view.
 >
-> The Account view shows your profile, usage, and sessions. Members who are not owners land here. Marcus is a Primary Owner and, separately, a tenant administrator.
+> The user view shows your own account, usage, and sessions.
 >
 > Switch to admin view takes you back.
 >
 > Tenant administrators also get Switch to tenant view.
 >
-> The tenant view covers every organization, with identity, seats, settings, and admins. Select an organization's name to open its admin view.
+> The tenant view covers every organization. Select an organization's name to open its admin view.
 >
-> Until setup is complete, Resume setup sits above the navigation.
->
-> The dot on Settings flags Readiness. Its second card lists each organization, and Research Office still needs seats. Expand the row for its checklist, then follow Open to fix it.
+> In the tenant view, Readiness shows what is blocking each organization, and where to fix it.
 >
 > Admins, under Settings, lists the tenant administrators. Keep at least two.
->
-> Switch to org view returns to the organization admin view.
 
 ### Verify your domain and connect single sign-on
 
 Claiming and verifying your agency's email domain, then connecting your identity provider with OIDC or SAML in the setup wizard. Read more: [Step 2: Domains](https://claude.com/docs/government/tenant-admin/setup-wizard.md#step-2-domains) and [Single sign-on](https://claude.com/docs/government/tenant-admin/identity-and-access.md#single-sign-on).
 
-<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/KCl5HZFMS3Q5oYkr/images/government/videos/admin-02-verify-your-domain-and-connect-single-sign-on-v2.mp4?fit=max&auto=format&n=KCl5HZFMS3Q5oYkr&q=85&s=2a78c1fdc3d2036f5fe723047931d514" aria-label="Video walkthrough: Verify your domain and connect single sign-on" />
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/8K2LDRlfzMhS-sR8/images/government/videos/admin-02-verify-your-domain-and-connect-single-sign-on-v3.mp4?fit=max&auto=format&n=8K2LDRlfzMhS-sR8&q=85&s=c4d061a76aa5c51e7622b7fb0f1e2286" aria-label="Video walkthrough: Verify your domain and connect single sign-on" />
 
-Video: Verify your domain and connect single sign-on (2 min 24 s). Narrated with an AI-generated voice, with on-screen captions.
+Video: Verify your domain and connect single sign-on (1 min 44 s). Narrated with an AI-generated voice, with on-screen captions.
 
 > [accordion] Transcript
 >
@@ -72,31 +68,29 @@ Video: Verify your domain and connect single sign-on (2 min 24 s). Narrated with
 >
 > Until single sign-on is connected, tenant administrators sign in with a link sent by email.
 >
-> Enter your email, select Email me a sign-in link, and open the link from your inbox. Confirm with Sign in, then acknowledge the system-use notification.
+> Enter your email, select Email me a sign-in link, and open the link from your inbox.
 >
-> Select Switch to tenant view in the footer, then Resume setup at the top, then Next.
+> In the tenant view, select Resume setup to open the setup wizard.
 >
-> Sign-in finds your tenant by email domain. Unless Anthropic already verified it, type your agency's domain and select Claim. The page shows a TXT record that proves ownership.
+> On the Domains step, start with the agency domain in your own email address. If it isn't verified yet, enter it and select Claim. The page shows a DNS record to publish.
 >
-> Your DNS administrator publishes the record. It can take a few minutes to an hour to appear.
+> Your DNS administrator publishes the record. Once it is live, select Verify now.
 >
-> Once the record is live, select Verify now. The domain now shows as Verified.
+> Next is the Single sign-on step. It shows values for your identity provider. Create an application in your provider, and paste in the ones that apply.
 >
-> Next is Single sign-on. Copy the Redirect URI and the SP Entity ID. You will paste them into your provider.
+> For OIDC, enter your provider's details and select Connect. The connection applies to everyone right away, including you, so select Test sign-in before you sign out.
 >
-> In your provider, create an application and paste in those values. In return, OIDC gives you a client ID, a secret, and four endpoints. SAML gives one metadata file.
+> Administrators keep the emailed link as a fallback. It works for addresses at a verified domain.
 >
-> First, in another window, confirm you can sign in to your provider. This change applies to everyone, including you. Then enter the values and select Connect. The badge reads Connected. Administrators keep the emailed link as a fallback.
+> If your provider uses SAML instead, paste its metadata XML on the SAML tab.
 >
-> If your provider uses SAML instead, paste its metadata XML on the SAML tab. Saving one replaces the other.
+> Sign-in has to start from a Claude app or the web portal, which then sends people to your provider.
 >
-> Sign-in starts from Claude Desktop or the web portal. Starting from the app's tile in your provider's portal is not supported.
->
-> Both steps are now ticked. New people cannot sign in until a routing rule places them in an organization. That is the wizard's Routing step.
+> New people cannot sign in until a routing rule places them in an organization. That is the wizard's Routing step.
 
 ### Organizations, seats, and routing rules
 
-Adding a sign-in routing rule that places new people in the right organization, adding an organization, and giving it seats. To send people to an organization by group, use a [provisioning rule](https://claude.com/docs/government/tenant-admin/identity-and-access.md#provisioning-rules-scim) rather than the identity provider group rule shown in the video. Read more: [Routing rules](https://claude.com/docs/government/tenant-admin/identity-and-access.md#routing-rules).
+Adding a sign-in routing rule that places new people in the right organization, adding an organization, and giving it seats. Read more: [Routing rules](https://claude.com/docs/government/tenant-admin/identity-and-access.md#routing-rules).
 
 <video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/ALIiYrHK3K6PXot5/images/government/videos/admin-03-organizations-seats-and-routing-rules-v5.mp4?fit=max&auto=format&n=ALIiYrHK3K6PXot5&q=85&s=485d6c0e7ba5aa161b8448cc5a7fe75a" aria-label="Video walkthrough: Organizations, seats, and routing rules" />
 
@@ -128,31 +122,29 @@ Video: Organizations, seats, and routing rules (1 min 37 s). Narrated with an AI
 
 Connecting SCIM provisioning, routing directory groups to organizations, and mapping groups to seat tiers and roles. Read more: [SCIM provisioning](https://claude.com/docs/government/tenant-admin/identity-and-access.md#scim-provisioning) and [Group mappings](https://claude.com/docs/government/org-admin/provisioning.md).
 
-<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/w4cMG7kNeZrNlcGF/images/government/videos/admin-04-directory-sync-scim-and-group-mappings-v3.mp4?fit=max&auto=format&n=w4cMG7kNeZrNlcGF&q=85&s=ebe769f5280f92d9a250d503221447ca" aria-label="Video walkthrough: Directory sync (SCIM) and group mappings" />
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/KZO82kjgrEXbE89q/images/government/videos/admin-04-directory-sync-scim-and-group-mappings-v4.mp4?fit=max&auto=format&n=KZO82kjgrEXbE89q&q=85&s=b7d5177cbfce3d3fadd2257a4a0b5998" aria-label="Video walkthrough: Directory sync (SCIM) and group mappings" />
 
-Video: Directory sync (SCIM) and group mappings (2 min 3 s). Narrated with an AI-generated voice, with on-screen captions.
+Video: Directory sync (SCIM) and group mappings (1 min 36 s). Narrated with an AI-generated voice, with on-screen captions.
 
 > [accordion] Transcript
 >
-> Directory sync is optional, and without it accounts are created at first sign-in. With it, your identity provider pushes users and groups, provisioning rules place them in organizations, and each organization maps groups to seat tiers and roles.
+> Directory sync, also called SCIM provisioning, is optional. It brings in users and groups from your identity provider. You route the groups to organizations, then map them to seat tiers and roles.
 >
-> On Identity and access, open SCIM provisioning. Copy the SCIM base URL, which your provider may call the Tenant URL, and select Generate token.
+> In the tenant view, on Identity and access, open SCIM provisioning. Copy the SCIM base URL, then select Generate token.
 >
-> The token is shown once. Copy it for your provider's secret token field, then select Done. You can revoke a token here at any time.
+> The token is shown only once. Copy it before you select Done.
 >
-> In your provider's provisioning settings, paste both values, assign the groups you want to sync, and turn provisioning on.
+> In your provider's provisioning settings, paste both values, choose the users and groups to sync, and turn provisioning on.
 >
-> After the first sync, your groups appear under Directory groups with member counts, and people not yet placed wait under Synced, not routed.
+> After the first sync, your groups appear under Directory groups. Synced people not yet linked to an account wait in a list on the same page.
 >
-> Under Provisioning rules, route groups to organizations. Send research-staff to Research Office, and claude-users to Operations Bureau. The first match wins, so add the narrower group first or drag it to the top.
+> Under Provisioning rules, route groups to organizations. The first match wins, so add the narrower group first.
 >
-> As people are placed in organizations, they leave the waiting list.
->
-> In the organization's admin view, People now includes Group mappings. Map claude-users to a seat tier, here Standard, and claude-owners to the Owner role.
+> In an organization's admin view, People now includes Group mappings. Map groups to seat tiers and roles there. For roles, start with a group that holds all your Owners and no one else, and map it to Owner.
 >
 > On Users, the provisioned members now hold their mapped seat tier and role.
 >
-> While sync is connected, your directory is the source of truth. To change someone's role or seat tier, change their groups in your provider.
+> While sync is connected, your directory is the source of truth. A role or seat tier that you set by hand can be overwritten, so make lasting changes in your directory or your group mappings.
 
 ### Users, seat tiers, and Readiness for organization owners
 
@@ -307,3 +299,31 @@ Video: Verify a managed device and spot common failures (1 min 35 s). Narrated w
 > If sign-in stops at a Microsoft page titled You cannot access this right now, a Conditional Access policy blocked it. Your identity team resolves that. Nothing in the app or the portal changes it.
 >
 > If the app says Your session has expired, that is expected after the idle timeout your tenant sets. Signing in again reconnects the app.
+
+## Optional features
+
+This video covers a feature that is off until you turn it on.
+
+### Export and import between computers
+
+Turning on the setting that lets members move their Claude Desktop data to another computer, who can turn it on, what members then see, and what to know first. Read more: [Turn on export and import between computers](https://claude.com/docs/government/config/settings.md#turn-on-export-and-import-between-computers) and [Move your data to another computer](https://claude.com/docs/government/desktop/import.md#move-your-data-to-another-computer).
+
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/RX1lCTztp1MNSuoW/images/government/videos/admin-11-export-and-import-between-computers.mp4?fit=max&auto=format&n=RX1lCTztp1MNSuoW&q=85&s=f7e375df707deb884e7da241c4c282d7" aria-label="Video walkthrough: Export and import between computers" />
+
+Video: Export and import between computers (1 min 31 s). Narrated with an AI-generated voice, with on-screen captions.
+
+> [accordion] Transcript
+>
+> You can let members move their Claude Desktop data to a new computer. They export a zip file, then import it there. The file holds data such as chats, Cowork tasks, files, projects, and memory. The setting is off by default.
+>
+> Open the admin portal in your web browser, not in Claude Desktop, and go to Settings, then Config, then Product availability. Open the setting named Export and import between computers. Turn the switch on, and select Save changes.
+>
+> A tenant administrator can set it for the whole tenant, and can lock it. An organization owner can set it for their own organization. Either one can set it for a single directory group.
+>
+> In a member's Claude Desktop, the Import and export page has no Export button while the setting is off. With it on, the button appears.
+>
+> You do not need to push anything to devices. Claude Desktop checks for changes at launch and while it runs.
+>
+> Before you turn it on, know that the zip file is not encrypted, and members choose where to save it. The file carries your tenant's ID as a label, and the import checks it against the tenant that the member is signed in to.
+>
+> Both computers need an up-to-date Claude Desktop and the same operating system. The zip file does not pass through the Claude for Government service.

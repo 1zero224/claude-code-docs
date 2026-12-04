@@ -172,7 +172,7 @@ May 18–22, 2026
 
 May 11–15, 2026
 
-**Agent view**：`claude agents` 为每个 Claude Code 会话打开一个屏幕，显示正在运行的内容、被您阻止的内容以及已完成的内容。
+**Agent view**：`claude agents` 打开一个屏幕，显示所有 Claude Code 会话：正在运行的内容、正在等待您处理的内容以及已完成的内容。
 
 本周还有：**`/goal`** 让 Claude 在多个回合中继续工作，直到满足完成条件；**快速模式**现在默认在 Opus 4.7 上运行；**Rewind 菜单**可以使用"Summarize up to here"压缩早期上下文。
 

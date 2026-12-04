@@ -75,7 +75,9 @@ curl --fail-with-body -sS \
 
 ## 版本控制
 
-请在每个请求中发送 `anthropic-version` 标头；有关可用版本，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
+您必须在每个请求中发送 `anthropic-version` 标头。请将其设置为可用版本，例如 `2026-10-21`；有关版本列表，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
+
+如果 `anthropic-version` 值为空或不是可用版本，则每个端点都会返回 [400 `invalid_request_error`](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#missing-or-invalid-version-header)。如果请求省略了该标头，某些端点会返回 400 `invalid_request_error`，而其余端点会按版本 `2023-06-01` 处理该请求。请始终发送该标头，以便同一代码可以在每个端点上正常运行。
 
 ***
 

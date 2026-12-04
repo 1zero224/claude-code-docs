@@ -81,7 +81,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 **1. 从干净的工作树开始**
 
-如果您之后需要补丁，请提交所有更改和未跟踪的文件，或者在 shell 中使用 `git stash -u` 将它们暂存，直到扫描结束。
+如果您之后需要补丁，请提交所有更改和未跟踪的文件，或者在 shell 中使用 `git stash -u` 将它们搁置，直到扫描结束。
 
 **2. 打开 Claude Security 菜单**
 
@@ -125,7 +125,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 ### 仅扫描您的更改
 
-当您的分支包含其基础分支所没有的提交时，`/claude-security` 菜单会提供仅扫描该 diff 的选项，以便您在合并之前检查分支。在进行更改扫描之前，请提交您希望扫描的编辑，并使用 `git stash -u` 暂存其余内容，或者运行会读取工作树的[完整扫描](#scan-and-fix-your-codebase)。
+当您的分支包含其基础分支所没有的提交时，`/claude-security` 菜单会提供仅扫描该 diff 的选项，以便您在合并之前检查分支。在进行更改扫描之前，请提交您希望扫描的编辑，并使用 `git stash -u` 搁置其余内容，或者运行会读取工作树的[完整扫描](#scan-and-fix-your-codebase)。
 
 要扫描您的某个打开的 Pull Request 或单个提交，请先在 shell 中将其检出，然后在 Claude Code 提示符处提出请求：
 
@@ -169,7 +169,7 @@ Claude Security 插件会在 Claude Code 会话中对您的代码库运行多 Ag
 
 请仅提供最新且您信任的说明和文件，因为错误的陈述可能会掩盖漏洞。同时请保持 README 和 `SECURITY.md` 为最新状态，因为扫描会参考其中关于受信任用户和预期行为的描述。
 
-要从此扫描[获取补丁](#scan-and-fix-your-codebase)，请提交您指定的文件，而不是暂存它们。
+要从此扫描[获取补丁](#scan-and-fix-your-codebase)，请提交您指定的文件，而不是将它们搁置（stash）。
 
 ### 阅读扫描结果
 

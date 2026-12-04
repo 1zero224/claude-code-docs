@@ -10,7 +10,7 @@
 
 ## 查找您的错误
 
-将您看到的错误消息或症状与解决方案相匹配：
+下表列出了安装和登录时的错误消息及症状，并为每种情况提供了解决方法：
 
 | 您看到的内容 | 解决方案 |
 | :- | :- |
@@ -33,6 +33,7 @@
 | `The connection dropped while downloading the update` 或 `Download timed out: exceeded the total deadline` | [再次运行更新或设置您的代理](#the-connection-dropped-while-downloading-the-update) |
 | `Release verification failed for Claude Code` | [再次运行 `claude update` 或 `claude install`](#release-verification-failed) |
 | 会话页脚中以红色显示 `Auto-update failed · Run claude doctor` | [从您的 shell 运行 `claude update`](#auto-update-failed) |
+| `claude update` 或 `claude install` 报告 `did not return a version` | 要查看下载服务器返回的内容，请运行 `curl -s https://downloads.claude.ai/claude-code-releases/latest`。在 PowerShell 中，请输入 `curl.exe` 而不是 `curl`。如果输出不是版本号，请在您的网络过滤器或代理中允许 `downloads.claude.ai` 通过。然后重试更新或安装 |
 | `irm is not recognized` 或 `The token '&&' is not a valid statement separator` | [对您的 shell 使用正确的命令](#wrong-install-command-on-windows) |
 | `Cask 'claude-code' is unavailable: No Cask with this name exists` | [更新 Homebrew](#homebrew-cask-unavailable-or-outdated) |
 | `Cask 'claude-code@latest' is not installed` | [升级您已安装的 cask](#cask-is-not-installed) |

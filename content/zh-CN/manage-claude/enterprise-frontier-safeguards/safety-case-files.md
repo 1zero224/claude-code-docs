@@ -21,7 +21,7 @@ Anthropic 还可以写入有关您的 Safety Case 的 Safety Notice。
 部分细节取决于您的存储提供商：
 
 * **Amazon S3：** 本页面中的路径、权限和过期设置适用于 Amazon S3。
-* **Google Cloud Storage：** 在 Claude Console 中连接的存储桶中，每个路径都以一个以您的 Anthropic 组织 ID 命名的文件夹开头（请参阅[在工作区中使用您的 Cloud Storage 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-use-your-bucket-in-a-workspace)）。
+* **Google Cloud Storage：** 在使用 Claude Console 提供的 Terraform 文件设置的存储桶中，每个路径都以一个以您的 Anthropic 组织 ID 命名的文件夹开头（请参阅[在工作区中使用您的 Cloud Storage 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-use-your-bucket-in-a-workspace)）。
 
 ## 存储桶中的内容
 

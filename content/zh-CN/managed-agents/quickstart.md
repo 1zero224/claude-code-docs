@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -90,7 +90,7 @@ featureMetadata:
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.15.0
+        VERSION=2.16.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -165,7 +165,7 @@ featureMetadata:
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.15.0
+    VERSION=2.16.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -214,7 +214,7 @@ featureMetadata:
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
         ```
       </Tab>
 
@@ -223,7 +223,7 @@ featureMetadata:
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -570,6 +570,48 @@ featureMetadata:
 
         保存返回的 `agent.id`。您创建的每个会话都会引用它。
       </CodeGroupItem>
+
+      <CodeGroupItem>
+        ```hcl Terraform
+        terraform {
+          required_providers {
+            anthropic = {
+              source = "anthropics/anthropic"
+            }
+          }
+        }
+
+        provider "anthropic" {
+          organization_id = "00000000-0000-0000-0000-000000000000" # Replace with your organization ID
+        }
+
+        resource "anthropic_beta_agent" "coding_assistant" {
+          name   = "Coding Assistant"
+          model  = { id = "claude-opus-5-5" }
+          system = "You are a helpful coding assistant. Write clean, well-documented code."
+          tools = [
+            {
+              agent_toolset_20260401 = {
+                configs = [
+                  { web_search = { enabled = false } },
+                  { web_fetch = { enabled = false } },
+                ]
+              }
+            },
+          ]
+        }
+
+        output "agent_id" {
+          value = anthropic_beta_agent.coding_assistant.id
+        }
+
+        output "agent_version" {
+          value = anthropic_beta_agent.coding_assistant.version
+        }
+        ```
+
+        `terraform apply` 会将智能体的 ID 作为 `agent_id` 输出打印出来。您创建的每个会话都会引用它。
+      </CodeGroupItem>
     </CodeGroup>
 
     `agent_toolset_20260401` 工具类型会启用预构建的智能体工具（bash、文件操作、网络搜索等）。此示例禁用了网络搜索和网页获取，因为本指南中的任务（编写一个简短的 Python 脚本）不会用到网页。请只为智能体提供[它所需的工具](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set)。有关完整列表和各工具的配置选项，请参阅[工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools)。
@@ -758,6 +800,29 @@ featureMetadata:
         ```
 
         同样保存返回的 `environment.id`。
+      </CodeGroupItem>
+
+      <CodeGroupItem>
+        ```hcl Terraform
+        resource "anthropic_beta_environment" "quickstart_env" {
+          name = "quickstart-env"
+          config = {
+            cloud = {
+              networking = {
+                limited = {
+                  allow_package_managers = true
+                }
+              }
+            }
+          }
+        }
+
+        output "environment_id" {
+          value = anthropic_beta_environment.quickstart_env.id
+        }
+        ```
+
+        `terraform apply` 会将环境的 ID 作为 `environment_id` 输出打印出来。
       </CodeGroupItem>
     </CodeGroup>
 

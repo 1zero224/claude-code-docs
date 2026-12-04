@@ -38,7 +38,7 @@ featureMetadata:
 
 ## 工作原理
 
-例如，Acme 的一位 Admin 在 Claude 的批准页面上批准您的应用，并为其设置 200 美元的每月支出上限。之后，Acme 可以在其 [Linked platforms](https://platform.claude.com/linked-platforms) 页面上更改上限或取消关联您的应用。在建立连接时以及 Acme 取消关联您的应用时，Anthropic 会向 Acme 的 Admin 和 Billing 成员发送电子邮件。当支出达到上限的 80% 时，也会向他们发送电子邮件。
+例如，Acme 的一位 Admin 在 Claude 的批准页面上批准您的应用，并为其设置 200 美元的每月支出上限。之后，Acme 可以在其 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面上更改上限或取消关联您的应用。在建立连接时以及 Acme 取消关联您的应用时，Anthropic 会向 Acme 的 Admin 和 Billing 成员发送电子邮件。当支出达到上限的 80% 时，也会向他们发送电子邮件。
 
 ### 批准您的应用
 
@@ -64,7 +64,7 @@ featureMetadata:
 
 ### 关联之后
 
-连接属于客户的整个 Claude 组织，而不属于批准它的人，因此即使该人离开，连接也会保留。客户在其 Claude Console 中的 [Linked platforms](https://platform.claude.com/linked-platforms) 页面上管理连接。在该页面上，拥有 Admin 或 Billing 角色的成员可以查看您的应用本月产生的费用。他们还可以为其设置支出上限。要取消关联，他们需点击您的应用，然后点击 **Unlink**，并在对话框中确认。
+连接属于客户的整个 Claude 组织，而不属于批准它的人，因此即使该人离开，连接也会保留。客户在其 Claude Console 中的 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面上管理连接。在该页面上，拥有 Admin 或 Billing 角色的成员可以查看您的应用本月产生的费用。他们还可以为其设置支出上限。要取消关联，他们需点击您的应用，然后点击 **Unlink**，并在对话框中确认。
 
 连接会以以下方式结束，其中一些方式会向客户的 Admin 和 Billing 成员发送电子邮件：
 
@@ -84,7 +84,7 @@ featureMetadata:
 
 您的应用的 “spend cap”（支出上限）是一个以美元计的金额，用于限制您的应用每月可以向客户计费的金额。批准页面将其标记为每月支出限额。另外两项设置很容易与之混淆：
 
-* **组织的 Monthly spend limit：** 它限制该组织的所有用量，在 [Spend limits](https://platform.claude.com/settings/billing#spend-limits) 下设置。您的应用的上限可以高于它。
+* **组织的 Monthly spend limit：** 它限制该组织的所有用量，在 [Spend limits](https://platform.claude.com/spending/billing#spend-limits) 下设置。您的应用的上限可以高于它。
 * **客户的默认上限：** 它完整地适用于每个没有自己上限的已关联应用。
 
 您的应用的上限或组织的限额都可能拒绝您向该客户计费的请求，并返回 [`linked_organization_spend_limit_reached`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-spend-limit-reached) 错误。缺少[可用于支付的额度](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-credits-can-pay)也会如此。该错误不会说明具体是哪一种原因。您的应用的上限按以下方式运作：

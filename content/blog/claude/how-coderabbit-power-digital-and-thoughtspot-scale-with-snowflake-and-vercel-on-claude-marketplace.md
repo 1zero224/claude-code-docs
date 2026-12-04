@@ -38,6 +38,11 @@ Using your Anthropic commitment this way is in limited preview. If you have one,
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 2, 2026
+### New ways to build with Claude on AWS
+Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give customers more choice in how they build agents and where they deploy Claude.
+Claude Managed Agents
+](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
 ArticleNov 12, 2026
 ### J. Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
@@ -52,8 +57,4 @@ ArticleOct 28, 2026
 IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
 Claude CoworkClaude Code
 1 more: Claude EnterpriseClaude Enterprise
-](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)[
-ArticleOct 21, 2026
-### HCLTech joins the Claude Partner Network as a Global Premier partner
-HCLTech will bring Claude into the solutions it provides for banks, hospitals, telecom companies, and manufacturers.
-](https://claude.com/resources/articles/hcltech-joins-claude-partner-network)
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)

@@ -232,7 +232,7 @@ claims.sub.startsWith("repo:acme-corp/") && claims.ref in ["refs/heads/main", "r
 | 401 | `authentication_error` | `federation_rule_id` 不存在或已归档，或 JWT 未获授权使用该规则（这些情况使用同一错误以防止枚举）。 | 在 Claude Console 中确认规则 ID，并确认该规则未被归档。 |
 | 401 | `authentication_error` | 联合规则在所有工作区或多个工作区中启用，而请求省略了 `workspace_id`。身份验证历史记录条目显示原因为 `workspace_id_required`。 | 将 `ANTHROPIC_WORKSPACE_ID`（或原始请求中的 `workspace_id` 请求体字段）设置为您希望令牌限定到的 `wrkspc_...` ID。使用 `ant` CLI 时，请在联合配置文件中设置 `workspace_id`，并将 `ANTHROPIC_PROFILE` 设置为该配置文件的名称。请参阅[令牌交换请求](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#token-exchange-request)。 |
 
-无论哪项检查失败，每次断言拒绝都会返回相同的不透明 `401` `authentication_error`，消息固定为 `Authentication failed`。可区分的错误会让调用方得以探测规则配置。Claude Console 中的[身份验证历史记录](https://platform.claude.com/settings/workload-identity-federation?tab=history)会在该次尝试的条目上记录拒绝原因。例如，当 `sub` 声明不满足规则的 `subject_prefix` 时显示 `match_subject_prefix`，或当规则跨越多个工作区而请求未指定任何工作区时显示 `workspace_id_required`。在规则所属组织得到确认之前就被拒绝的请求（上表中的 `400 invalid_request_error` 类错误）不会留下历史记录条目。它们的响应消息会直接指明问题。没有对应历史记录条目的 `401` 通常意味着 Anthropic 未识别 `federation_rule_id`。
+无论哪项检查失败，每次断言拒绝都会返回相同的不透明 `401` `authentication_error`，消息固定为 `Authentication failed`。可区分的错误会让调用方得以探测规则配置。Claude Console 中的[身份验证历史记录](https://platform.claude.com/keys/workload-identity?tab=history)会在该次尝试的条目上记录拒绝原因。例如，当 `sub` 声明不满足规则的 `subject_prefix` 时显示 `match_subject_prefix`，或当规则跨越多个工作区而请求未指定任何工作区时显示 `workspace_id_required`。在规则所属组织得到确认之前就被拒绝的请求（上表中的 `400 invalid_request_error` 类错误）不会留下历史记录条目。它们的响应消息会直接指明问题。没有对应历史记录条目的 `401` 通常意味着 Anthropic 未识别 `federation_rule_id`。
 
 ### 常见的 SDK 端故障
 
@@ -249,7 +249,7 @@ claims.sub.startsWith("repo:acme-corp/") && claims.ref in ["refs/heads/main", "r
 `401` `authentication_error` 响应是有意设计为不透明的，其消息始终为 `Authentication failed`。拒绝原因显示在身份验证历史记录中，而不在响应中。
 
 <Tip>
-  请从 Claude Console 中的[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)开始排查。最近的交换尝试会显示 Anthropic 所评估的颁发者和规则、其所检查的 JWT 声明，以及哪个验证步骤失败。这些信息通常可以让您无需进行以下检查。
+  请从 Claude Console 中的[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)开始排查。最近的交换尝试会显示 Anthropic 所评估的颁发者和规则、其所检查的 JWT 声明，以及哪个验证步骤失败。这些信息通常可以让您无需进行以下检查。
 </Tip>
 
 一种常见的不透明故障是断言重放。携带 `jti` 声明的断言[只能交换一次](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#jwt-verification)。重新发送同一 JWT 的工作负载（重试循环，或重新读取未轮换令牌的刷新操作）会在第二次交换时失败。身份验证历史记录页面会以原因 `jti_reused` 显示这些尝试。要解决此问题，请为每次交换签发新的断言。

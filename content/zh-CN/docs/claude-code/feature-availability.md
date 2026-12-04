@@ -55,9 +55,10 @@ Claude Code CLI 和所有本地运行的功能在每个提供商上的工作方�
 * [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)：Team 和 Enterprise 套餐
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)
 * [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md)
-* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)
+* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)：Pro、Max 和 Ultra 套餐
 * [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)：Pro、Max、Ultra、Team 和 Enterprise 套餐
 * [Voice dictation](https://code.claude.com/docs/zh-CN/voice-dictation.md)
+* [`/access` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)
 
 Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 还可以在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡。它还可以使用 Anthropic Console API 密钥在 [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上运行 Code 选项卡。有关这些功能的按计划可用性，请参阅[按订阅计划的可用性](#availability-by-subscription-plan)。
 
@@ -272,7 +273,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 >
 > **不可用：** 所有[需要 Claude 订阅的功能](#features-that-require-a-claude-subscription)，加上 [fast mode](https://code.claude.com/docs/zh-CN/fast-mode.md)、[Channels](https://code.claude.com/docs/zh-CN/channels.md)、[GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md)、[analytics dashboard](https://code.claude.com/docs/zh-CN/analytics.md)、[server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 和 [`/design-sync` 和 `/import` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 >
-> **Amazon Bedrock 不可用的地方可用：** [web search](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)，以及 Claude Code v2.1.300 或更高版本中的 [Advisor](https://code.claude.com/docs/zh-CN/advisor.md)。
+> **此处可用但 Amazon Bedrock 上不可用：** [web search](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)，以及 Claude Code v2.1.300 或更高版本中的 [Advisor](https://code.claude.com/docs/zh-CN/advisor.md)。
 >
 > **部分支持：**
 >
@@ -346,7 +347,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | 由所有者启用，正在逐步推出 | 由所有者启用，正在逐步推出 |
+| Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | ✗ | ✗ |
 | Dispatch ([Desktop](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)) | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |

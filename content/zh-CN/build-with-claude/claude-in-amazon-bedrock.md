@@ -10,6 +10,8 @@ description: 通过 Amazon Bedrock 的 bedrock-mantle 端点上的 Messages API 
   本页面介绍 Amazon Bedrock 中的 Claude，它通过 `bedrock-mantle` 端点上位于 `/anthropic/v1/messages` 的 Messages API 提供 Claude 服务。该端点运行在 AWS 托管的基础设施上。位于 `bedrock-runtime` 端点上的 `InvokeModel` 和 `Converse` API 的相关文档请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。如需在 AWS 上使用由 Anthropic 运营、通过 AWS Marketplace 计费的替代方案，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。
 </Note>
 
+如需在 Amazon Bedrock 上运行智能体，请参阅[面向 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
+
 ## 访问权限
 
 Amazon Bedrock 为每个 Claude 模型单独设置访问条件。Claude Fable 5.1、Claude Fable 5、Claude Opus 4.8、Claude Sonnet 5、Claude Opus 4.7 和 Claude Haiku 4.5 向所有 Amazon Bedrock 客户开放。如需了解任何其他模型的访问条件，请在 AWS 控制台中查看 [Amazon Bedrock 模型访问](https://console.aws.amazon.com/bedrock/home#/modelaccess)。有关区域可用性，请参阅[区域](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#regions)。
@@ -49,7 +51,7 @@ Amazon Bedrock 中的 Claude 支持三种身份验证路径。请选择最符合
   </Step>
 
   <Step title="开发人员：进行身份验证并代入角色">
-    通过您的企业身份提供商进行身份验证，然后代入该 IAM 角色。AWS STS 会颁发临时凭证，SDK 或 CLI 使用这些凭证对请求进行签名。
+    通过您的企业身份提供商进行身份验证，然后代入该 IAM 角色。AWS STS 会颁发临时凭证，您使用这些凭证对请求进行签名。
   </Step>
 </Steps>
 
@@ -133,8 +135,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.17.0")
         ```
       </Tab>
 
@@ -143,12 +145,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -197,7 +199,7 @@ Bearer 令牌有两种类型：
   </Tab>
 
   <Tab title="CLI">
-    `ant` CLI 不支持 Amazon Bedrock。请使用 cURL 或 SDK。
+    `ant` CLI 不会为 `bedrock-mantle` 端点的请求签名。请使用 cURL 或 SDK。如需从 CLI 调用 `bedrock-runtime` 端点，请参阅该端点页面上的[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)。
   </Tab>
 
   <Tab title="Python">
@@ -414,11 +416,7 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 
 ### Claude Managed Agents
 
-[Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 可在 Amazon Bedrock 上使用，由 AWS 运营并计费。您将请求发送到 Amazon Bedrock，并使用您的 AWS 凭证对请求进行签名。智能体的内置工具在您自己的 AWS 账户或您自己的机器上运行。
-
-如需设置您的 AWS 账户、创建智能体并运行会话，请参阅 [AWS 的 Amazon Bedrock 文档](https://docs.aws.amazon.com/bedrock/)。AWS 的文档还列出了 Amazon Bedrock 上的 API 与 Anthropic 托管的服务之间的差异。
-
-Amazon Bedrock 上的 Claude Managed Agents 可与其他 AWS 服务配合使用。当智能体的内置工具在您 AWS 账户中的 Amazon Bedrock AgentCore Runtime 上运行时，每个会话都会获得自己的容器。智能体通过 Amazon Bedrock AgentCore Gateway 访问 MCP 工具，该网关使用您定义的 IAM 角色控制访问。您可以使用 Amazon EventBridge 定时运行智能体。有关集成详细信息，请参阅 AWS 的文档。
+Claude Managed Agents 可在 Amazon Bedrock 上使用，并有自己的客户端和设置。有关这些内容及其权限策略默认值，请参阅[面向 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 [区域](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#regions)下的表格涵盖 Messages API。同一部分还列出了 Claude Managed Agents 可用的 AWS 区域。
 

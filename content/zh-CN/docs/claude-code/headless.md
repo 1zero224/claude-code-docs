@@ -34,7 +34,7 @@ Claude Code 在成功时以代码 0 退出，在运行失败时以非零代码�
 
 ### 使用 bare 模式更快启动
 
-添加 `--bare` 可跳过自动发现您的 hook、skill、自定义命令、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、已安装的插件、MCP 服务器、自动记忆和 CLAUDE.md，从而缩短启动时间。如果不使用该选项，`claude -p` 会像交互式会话一样发现并加载这些内容，包括在工作目录或 `~/.claude` 中配置的任何内容。
+添加 `--bare` 可跳过自动发现您的 hook、skill、自定义命令、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)、MCP 服务器、自动记忆和 CLAUDE.md，从而缩短启动时间。如果不使用该选项，`claude -p` 会像交互式会话一样发现并加载这些内容，包括在工作目录或 `~/.claude` 中配置的任何内容。
 
 在 bare 模式下，Claude Code 仍会读取设置文件及其 [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)，但 `~/.claude/settings.json` 中的 hook 或项目的 `.mcp.json` 中的 MCP 服务器不会运行。您用 `--add-dir` 指定的目录是一个特例：bare 模式会从其 `.claude/skills/` 文件夹加载 skill，但仍然跳过其 `.claude/commands/` 和 `.claude/agents/` 文件夹。[来自其他目录的 Skills](https://code.claude.com/docs/zh-CN/skills.md#skills-from-additional-directories) 介绍了哪些内容会加载、哪些不会加载。
 
@@ -121,7 +121,7 @@ bare 模式还会限制会话运行期间发生的事情：
 
 ## 示例
 
-这些示例突出了常见的 CLI 模式。对于命名文件（如 `auth.py` 或 `build-error.txt`）的命令，请替换为您自己项目中的文件。在 CI 或其他脚本环境中，添加 [`--bare`](#start-faster-with-bare-mode)，以便 Claude Code 启动时不加载主机的 hook、插件、自动记忆或 `CLAUDE.md`。
+这些示例突出了常见的 CLI 模式。对于命名文件（如 `auth.py` 或 `build-error.txt`）的命令，请替换为您自己项目中的文件。在 CI 或其他脚本环境中，添加 [`--bare`](#start-faster-with-bare-mode)，以便 Claude Code 启动时不加载您的 hook、自动记忆或 `CLAUDE.md`。
 
 ### 通过 Claude 管道传输数据
 
@@ -210,7 +210,7 @@ claude -p "Explain recursion" --output-format stream-json --verbose --include-pa
 
 请按 `type` 查找每条 [`result` 消息](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#sdkresultmessage)，因为任务通知等消息可能跟在结果之后并开始另一轮次。成功的 `result` 消息包含任何最终响应文本、累计成本总额和会话元数据。
 
-如果您的消费者缓慢读取流，Claude Code 会等待队列中的输出排空后再退出，根据仍然队列中的数量缩放等待时间，上限为 30 秒。
+如果您的程序读取流的速度较慢，Claude Code 会在退出前最多等待 30 秒，让队列中的输出排空。
 
 以下示例使用 [jq](https://jqlang.org/) 过滤文本增量，仅显示流式文本。`-r` 标志输出原始字符串（无引号），`-j` 不带换行符地连接，以便 token 连续流式输出：
 
@@ -232,7 +232,9 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 
 当您启用任一选项时，Claude Code 会转发来自[每个嵌套深度的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#let-subagents-spawn-their-own-subagents)的消息，无论每个子代理是使用 Agent 工具生成的还是作为 forked skill 启动的。在 `parent_tool_use_id` 中，嵌套子代理的消息携带启动它的 Agent 或 Skill 工具调用的 ID，因此您可以通过跟踪这些 ID 来重建完整的嵌套树。
 
-由 Claude 通过工具调用启动的运行携带该工具调用的 ID。通过将 `/<skill-name>` 作为提示词传递而启动的 forked skill 没有工具调用，因此其消息改为携带 `forked-command-` 值，并在其完成后到达。请在第一列中查找运行的启动方式：
+由 Claude 通过工具调用启动的运行携带该工具调用的 ID。通过将 `/<skill-name>` 作为提示词传递而启动的 forked skill 没有工具调用，因此其消息改为携带 `forked-command-` 值，并在其完成后到达。
+
+下表列出了运行的各种启动方式，以及对应的 `parent_tool_use_id` 值和消息到达时间：
 
 | 运行的启动方式 | `parent_tool_use_id` | 其消息何时到达 |
 | :- | :- | :- |
@@ -420,6 +422,10 @@ claude -p "Continue that review" --resume "$session_id"
 您可以从不同的目录运行这两个命令：Claude Code 会在此机器上的任何项目中 [按其 ID 查找会话](https://code.claude.com/docs/zh-CN/sessions.md#where-the-session-picker-looks)。
 
 您可以向 `--resume` 传递会话的 `.jsonl` [会话记录文件](https://code.claude.com/docs/zh-CN/sessions.md#where-transcripts-are-stored) 的绝对路径来代替会话 ID，Claude Code 会继续存储在该文件中的对话。
+
+### 更改会话压缩的时机
+
+如果您尚未设置自动压缩窗口，`claude -p` 和 Agent SDK 会话将使用 `auto`，这是 Anthropic 针对每个模型调整的大小。有关当前模型上的大小，请参阅 [在 1M 模型上接近 400K 时压缩](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)。要停用 `auto`，请在设置中 [设置自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)。
 
 ## 后续步骤
 

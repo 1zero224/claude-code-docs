@@ -31,9 +31,9 @@ Anthropic 的自动化安全监控会检查您的提示和响应，Anthropic 的
 
 Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Review 的工作区中运行会话或[梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)。该工作区的现有会话将停止接受新消息。[Batch API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 也会拒绝该工作区中的新批处理。要运行会话、梦境或批处理，请在开启了 Anthropic Human Review 的工作区中创建它们。
 
-要为某个工作区配置 Anthropic Human Review，请以组织管理员身份前往[数据保留](https://platform.claude.com/settings/privacy)页面。更改可能需要最多 2 小时才能生效。使用 Enterprise Frontier Safeguards 的工作区始终关闭 Anthropic Human Review。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，使用 Enterprise Frontier Safeguards 是关闭它的唯一方式。
+要为某个工作区配置 Anthropic Human Review，请以组织管理员身份前往[数据保留](https://platform.claude.com/data-controls/retention)页面。更改可能需要最多 2 小时才能生效。使用 Enterprise Frontier Safeguards 的工作区始终关闭 Anthropic Human Review。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，使用 Enterprise Frontier Safeguards 是关闭它的唯一方式。
 
-您可以在组织的[数据保留](https://platform.claude.com/settings/privacy)页面上[设置工作区策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)，从而在您的新工作区中强制执行 Anthropic Human Review 设置。
+您可以在组织的[数据保留](https://platform.claude.com/data-controls/retention)页面上[设置工作区策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)，从而在您的新工作区中强制执行 Anthropic Human Review 设置。
 
 有关更多信息，请参阅[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)、[在 Claude Platform on AWS 上开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#turn-on-efs-for-a-workspace)或[在 Claude Models on Google Cloud (Anthropic managed) 上开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed#turn-on-efs-for-a-workspace)。
 
@@ -85,7 +85,7 @@ Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Rev
 * **一个 `anthropic_access` 事件：** Anthropic 中有人查看了您的数据。[原因代码](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#reason-codes)说明了原因。
 * **一个 400 错误 `Compliance API is not enabled for this organization`：** Compliance API 已关闭。请使用 **Compliance API** 开关将其开启，等待约 1 分钟，然后再次发送活动源请求。
 
-要开启 Compliance API，请使用 Claude Console 中[合规](https://platform.claude.com/settings/security)页面上的 **Compliance API** 开关。您的 IAM 主体需要针对 `Resource: "*"` 的 `aws-external-anthropic:UpdateComplianceSettings` 操作权限。`AnthropicFullAccess` 策略包含此操作。
+要开启 Compliance API，请使用 Claude Console 中[合规](https://platform.claude.com/data-controls/compliance)页面上的 **Compliance API** 开关。您的 IAM 主体需要针对 `Resource: "*"` 的 `aws-external-anthropic:UpdateComplianceSettings` 操作权限。`AnthropicFullAccess` 策略包含此操作。
 
 ## 后续步骤
 

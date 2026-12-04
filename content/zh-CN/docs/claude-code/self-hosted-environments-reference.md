@@ -35,7 +35,7 @@
 | `--exec-path <path>` | `SELF_HOSTED_RUNNER_EXEC_PATH` | 自身二进制文件 | 为每个会话生成的二进制文件或包装脚本。请参阅[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)。 |
 | `--exit-if-unused-min <n>` | `SELF_HOSTED_RUNNER_IDLE_SHUTDOWN_MS` | `0` | 在轮询 N 分钟且从未分配到任何工作后退出，用于自动扩缩器缩容。`0` 表示禁用。 |
 | `--git-host-rewrite <from>=<to>` | 无 | 未设置 | 在克隆之前将 `https://<from>/...` 源 URL 改写为 `https://<to>/...`，用于拆分视图 DNS。可重复使用；仅限标志。 |
-| `--git-ssh-rewrite <host>` | 无 | 未设置 | 在克隆之前将 `https://<host>/...` 源 URL 改写为 `git@<host>:...`，用于仅支持 SSH 的 git 主机。可重复使用；仅限标志。 |
+| `--git-ssh-rewrite <host>` | 无 | 未设置 | 在克隆之前将 `https://<host>/...` 源 URL 改写为 `git@<host>:...`，用于仅支持 SSH 的 git 主机。可重复使用；仅限标志。对于 Bitbucket Cloud，请参阅[为私有网络改写 git URL](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#rewrite-git-urls-for-private-networks)。 |
 | `--health-port <port>` | `SELF_HOSTED_RUNNER_HEALTH_PORT` | `8080` | `/healthz` 和 `/metrics` 监听器的端口。设置为 `0` 可禁用。 |
 | `--hold-idle-file <path>` | `SELF_HOSTED_RUNNER_HOLD_IDLE_FILE` | 未设置 | 由您的主机持续更改的文件，用于在 runner 上保留空闲会话。请参阅[在进程运行期间保留空闲会话](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#keep-an-idle-session-while-its-processes-run)。需要 Claude Code v2.1.311 或更高版本。 |
 | `--hooks-dir <path>` | `SELF_HOSTED_RUNNER_HOOKS_DIR` | 未设置 | 生命周期 hook 脚本所在的目录。请参阅[生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#lifecycle-hooks)。 |
@@ -438,9 +438,7 @@ label_replace(
 
 在 v2.1.260 之前，运行器会终止每个达到其 `--kill-session-after-min` 限制的会话，并将其计入 `sessions_interrupted_total`。
 
-[`post-session` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session) 的 `CLAUDE_RUNNER_EXIT_REASON` 对正常交接的分类方式不同。该 hook 将以下情况报告为 `interrupted`，因为是运行器停止了子进程：释放、启动超时、服务器取消分配，以及轮询先注意到的归档或删除。这些计数器则将相同的事件记录为 `completed`，因为槽位已被正常交还。
-
-如果您直接将 hook 回执与 `sessions_completed_total` 进行核对，会少计完成数。请使用 hook 获取针对每个会话的保证，使用计数器获取聚合速率。
+[`post-session` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session) 的 `CLAUDE_RUNNER_EXIT_REASON` 变量对正常交接的分类方式与这些计数器不同。该 hook 将以下事件报告为 `interrupted`：释放、启动超时、服务器取消分配，以及轮询先注意到的归档或删除。这些计数器则将相同的事件记录为 `completed`，因为槽位已被正常交还。如果您直接将 hook 回执与 `sessions_completed_total` 进行核对，会少计完成数。
 
 在一次性环境中，即 `--capacity 1` 并使用默认的 `--drain-grace-sec 0`，每个运行器进程会在其唯一的会话结束后片刻退出。`sessions_completed_total`、`sessions_failed_total` 和 `sessions_interrupted_total` 仅在会话结束时（即该退出之前）递增，因此每 15 到 60 秒一次的 Prometheus 抓取很少能在运行器的序列消失之前捕获到该递增；这三个会话结束计数器就是本节其余部分所说的终结计数器。`sessions_started_total` 在生成时递增，并在会话的整个生命周期内保持可见，因此能可靠地出现，但在一次性环境中，它的含义更接近"当前正在运行的会话"，而不是累计计数。
 
@@ -455,7 +453,7 @@ label_replace(
 
 `orchestrator_*` 行仅存在于运行[按需编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)的环境中。在运行器比其会话存活更久的固定机群上（`--drain-grace-sec` 大于 `0`），请使用 `sum(rate(claude_code_self_hosted_runner_sessions_started_total[5m]))` 衡量吞吐量；在一次性机群上，该序列存在与终结计数器相同的抓取窗口问题，因此请改为依赖排队会话计数。请在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上该环境的 **Activity** 选项卡中检查积压情况：运行器不导出队列深度序列。
 
-如需按会话报告结果，请改用 [`post-session` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session)：根据 [hook 自身的约定](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#post-session)，除了运行器被突然终止（例如 VM 抢占）之外，它会在每个生成了子进程的会话结束时触发。
+如需报告会话的结果，请使用 [`post-session` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session)，而不是会话生命周期计数器。
 
 ## 接下来
 

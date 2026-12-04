@@ -54,7 +54,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
 请确保您具备以下各项：
 
 * **Claude Console 中的组织管理员**，负责获取设置文件并连接您的存储桶。
-* **[Enterprise Frontier Safeguards 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)。** 如果您的组织拥有该权限，Claude Console 中的[Programs](https://platform.claude.com/settings/programs)页面会显示它以及一个 **Configure** 按钮。
+* **[Enterprise Frontier Safeguards 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)。** 如果您的组织拥有该权限，Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面会显示它以及一个 **Configure** 按钮。
 * **用于存储桶的云账户。** Anthropic 建议使用一个专用账户：其中只存放此存储桶，且没有任何其他 Anthropic 组织将其用于客户自有存储。您也可以[使用存放其他存储桶的账户](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#create-the-bucket-and-roles)。
 * **没有会删除您的存储桶、其密钥或角色的自动化机制。** 请与管理该云账户的团队确认，因为某些测试账户设有清理作业。如果有任何机制删除了其中之一，[您的存储桶就会停止工作](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#if-your-bucket-stops-working)。
 
@@ -457,7 +457,7 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 
 <Where method="api" label="Admin API">
 
-从 Claude Console 获取设置文件及其命令，它会填入您的值。以组织管理员身份打开[数据保留](https://platform.claude.com/settings/privacy)页面，并在顶部选择**组织**。点击您注册的存储桶旁边的 **Finish setup**，并在 **Create in AWS** 处停下。按照[创建您的存储桶及其 KMS 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#create-the-bucket)中的说明运行该文件。您也可以通过其他方式创建相同的资源，只要它们与该文件一致即可。
+从 Claude Console 获取设置文件及其命令，它会填入您的值。以组织管理员身份打开[数据保留](https://platform.claude.com/data-controls/retention)页面，并在顶部选择**组织**。点击您注册的存储桶旁边的 **Finish setup**，并在 **Create in AWS** 处停下。按照[创建您的存储桶及其 KMS 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#create-the-bucket)中的说明运行该文件。您也可以通过其他方式创建相同的资源，只要它们与该文件一致即可。
 
 </Where>
 
@@ -567,7 +567,7 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 
 请在其工作区将使用您存储桶的 Anthropic 组织中登录 Claude Console，因为这些角色只接受该组织的 ID。
 
-在[数据保留](https://platform.claude.com/settings/privacy)页面顶部选择**组织**。在 **Storage destinations** 下，点击 **Connect storage**；如果您已经开始了该对话框，则点击 **Finish setup**。存储目标是 Claude Console 对您存储桶的记录。
+在[数据保留](https://platform.claude.com/data-controls/retention)页面顶部选择**组织**。在 **Storage destinations** 下，点击 **Connect storage**；如果您已经开始了该对话框，则点击 **Finish setup**。存储目标是 Claude Console 对您存储桶的记录。
 
 #### 选择您的提供商
 
@@ -681,6 +681,8 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 
 Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及用于密封的安全数据的角色。如果全部通过，状态会变为 `available`，您的存储桶即可附加。如果某项检查失败，请参阅[管理客户自有存储中的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)。
 
+如果 Anthropic 拒绝您存储桶的 AWS 账户 ID、存储桶名称或区域，该请求会返回 400 错误，且不带 `error.details.error_code`。其 `message` 会说明应如何处理。
+
 </Where>
 
 ## 在工作区中使用您的存储目标
@@ -699,11 +701,11 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   为工作区选择存储桶会[将该存储桶与此组织绑定](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)。请将这种绑定视为永久性的。在选择存储桶之前，请确认您位于其工作区将使用此存储桶的 Anthropic 组织中。
 </Warning>
 
-在工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上，选择 **Enterprise Frontier Safeguards** 卡片，然后在 **Sealed Safety Data storage** 下选择您的存储桶。<Where cloud="aws" label="Claude Platform on AWS">还需在 **Safety Case and Transcript storage** 下选择您的存储桶。</Where> <Where cloud="claude" label="Claude Platform">**Safety Case and Transcript storage** 是可选的。如果其下没有选择存储桶，则只有当您的组织拥有[Safety Cases API 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)时，您的团队才会收到 Safety Case。如果您的存储桶[可以接收对话记录和 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#case-and-transcript-bucket)，您可以在其下选择您的存储桶。</Where>
+在工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，选择 **Enterprise Frontier Safeguards** 卡片，然后在 **Sealed Safety Data storage** 下选择您的存储桶。<Where cloud="aws" label="Claude Platform on AWS">还需在 **Safety Case and Transcript storage** 下选择您的存储桶。</Where> <Where cloud="claude" label="Claude Platform">**Safety Case and Transcript storage** 是可选的。如果其下没有选择存储桶，则只有当您的组织拥有 [Safety Cases API 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)时，您的团队才会收到 Safety Cases。如果您的存储桶[可以接收对话记录和 Safety Cases](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#case-and-transcript-bucket)，您可以在其下选择您的存储桶。</Where>
 
 然后保存工作区。如果保存时 Anthropic 拒绝了您的存储桶，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)。
 
-保存操作会关闭 Anthropic Human Review，这[最多可能需要 2 小时](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。要检查保存是否生效，请确认在[工作区](https://platform.claude.com/settings/workspaces)页面上该工作区的侧边面板中，**Case review by** 显示为 **My organization**。如果 **Case review by** 未显示为 **My organization**，请在[数据保留](https://platform.claude.com/settings/privacy)页面上打开该工作区并再次点击 **Save**，即使您没有做任何更改。如果您无法这样做，或者 **Case review by** 仍未显示为 **My organization**，请在发送真实流量之前联系您的 Anthropic 客户团队。
+保存操作会关闭 Anthropic Human Review，这[最多可能需要 2 小时](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。要检查保存是否生效，请确认在[工作区](https://platform.claude.com/settings/workspaces)页面上该工作区的侧面板中，**Case review by** 显示为 **My organization**。如果 **Case review by** 未显示为 **My organization**，请在[数据保留](https://platform.claude.com/data-controls/retention)页面上打开该工作区并再次点击 **Save**，即使您没有做任何更改。如果您无法这样做，或者 **Case review by** 仍未显示为 **My organization**，请在发送真实流量之前联系您的 Anthropic 客户团队。
 
 </Where>
 
@@ -921,6 +923,8 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 * `approval_required`：您的组织未获得 Anthropic 关于关闭 Anthropic Human Review 的批准。该请求不会做任何更改。
 * `workspace_policy_violation`：您组织的策略拒绝了该请求，例如因为该策略要求使用 Anthropic Human Review。
 * `transcripts_storage_required`：不会做任何更改。请在同一个请求中[同时设置 `transcripts_storage`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach-transcripts)。
+* `storage_not_attachable`：您的存储桶尚未激活，或者 `external_storage_id` 指定的不是您组织中的 External Storage。请[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-activate)或更正 ID，然后再次发送请求。如果 `message` 给出了其他原因，请联系您的 Anthropic 客户团队。
+* `storage_profile_mismatch`：您的存储桶和工作区必须具有相同的用户配置文件，或者两者都没有。请按照 `message` 的说明操作。
 
 有关附加错误的更多信息，请参阅[管理客户自有存储中的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)。
 
@@ -930,7 +934,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 #### 创建已附加您存储桶的工作区
 
-要创建一个已附加您存储桶的工作区，请将相同的 `inference_data_privacy` 设置发送到 `POST /v1/organizations/workspaces`。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在具有 Legacy ZDR 安排的组织中，新工作区的数据保留可能处于关闭状态。如果数据保留已关闭，在您将其开启之前，不会有任何内容发送到您的存储桶。要开启数据保留，请在 Claude Console 中打开该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面，点击 **Finish switching**，然后点击 **Accept**。工作区从点击 **Accept** 时开始保留密封的安全数据，因此请先留出时间让附加生效。在第一个新对象到达满 10 分钟之前，只发送测试请求。
+要创建一个已附加您存储桶的工作区，请将相同的 `inference_data_privacy` 设置发送到 `POST /v1/organizations/workspaces`。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在具有 Legacy ZDR 安排的组织中，新工作区的数据保留可能处于关闭状态。如果数据保留已关闭，在您将其开启之前，不会有任何内容发送到您的存储桶。要开启数据保留，请在 Claude Console 中打开该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面，点击 **Finish switching**，然后点击 **Accept**。工作区从点击 **Accept** 时开始保留密封的安全数据，因此请先留出时间让附加生效。在第一个新对象到达满 10 分钟之前，只发送测试请求。
 
 如果该创建请求返回 `approval_required`、`grant_required`、`authorization_check_unavailable`、`human_review_on_with_external_storage` 或 `transcripts_storage_required`，则不会创建该工作区。
 
@@ -958,7 +962,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 更改不会立即生效。在等待期间，即使设置成功，以下情况也属正常：
 
-* **等待。** 当新工作区或使用 Anthropic 管理的存储的工作区开始使用您的存储桶时，更改通常在 10 分钟内生效，但也可能需要更长时间。<Where cloud="claude" label="Claude Platform">如果对新工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>
+* **等待。** 当没有存储桶的工作区开始使用您的存储桶时，更改通常在 10 分钟内生效，但也可能需要更长时间。<Where cloud="claude" label="Claude Platform">如果对该工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>
 * **没有新对象。** 在更改生效之前，来自该工作区请求的密封的安全数据可能会进入 Anthropic 管理的存储，`slab/` 或 `safeguards-data/slab/` 下可能不会出现新对象。
 * **显示 Active 状态但没有对象。** 在更改生效之前，您的存储桶可能已在 **Storage destinations** 中显示为 **Active**，因此 **Active** 并不意味着对象正在到达。
 * **Anthropic Human Review。** 如果更改同时关闭了 Anthropic Human Review，这最多可能需要 2 小时。在此之前，Anthropic 的审查团队可能仍会审查该工作区的数据。
@@ -988,7 +992,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 * **以 `anthropic-efs-<RoleDigest>-` 开头的名称：** 存储桶可以接收对话记录和 Safety Cases。
 * **固定名称，例如 `anthropic-efs-ingest`：** 存储桶无法接收它们。要接收它们，请[更换为新的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#change-your-bucket)，并在两项存储设置下都选择它。
 
-如果存储桶可以接收它们，请打开工作区的[数据保留](https://platform.claude.com/settings/privacy)页面。如果该页面显示 **Safety Case and Transcript storage**，请在该设置和 **Sealed Safety Data storage** 下选择同一个存储桶。如果您选择了不同的存储桶，即使保存成功，它也可能不会收到对话记录和 Safety Cases。保存时，Anthropic 会检查该存储桶是否已针对对话记录和 Safety Cases 完成设置。如果 Anthropic 拒绝该存储桶，整个保存操作都会停止。要解决此问题，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)。如果在选中 **Enterprise Frontier Safeguards** 卡片后页面未显示 **Safety Case and Transcript storage**，请联系您的 Anthropic 客户团队。
+如果存储桶可以接收它们，请打开工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面。如果该页面显示 **Safety Case and Transcript storage**，请在该设置和 **Sealed Safety Data storage** 下选择同一个存储桶。如果您选择了不同的存储桶，即使保存成功，它也可能不会收到对话记录和 Safety Cases。保存时，Anthropic 会检查该存储桶是否已针对对话记录和 Safety Cases 完成设置。如果 Anthropic 拒绝该存储桶，整个保存操作都会停止。要解决此问题，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)。如果在选中 **Enterprise Frontier Safeguards** 卡片后页面未显示 **Safety Case and Transcript storage**，请联系您的 Anthropic 客户团队。
 
 每类文件都有自己的前缀：
 
@@ -1158,7 +1162,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 ## 在 Google Cloud Storage 上设置客户自有存储
 
-您自己云账户中的 Google Cloud Storage 存储桶会保存工作区的[密封的安全数据](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)。要设置该存储桶，请使用 Terraform 创建它，并在 Claude Console 中连接它。您的团队无法读取密封的安全数据。开始之前，请阅读[在工作区中使用您的 Cloud Storage 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-use-your-bucket-in-a-workspace)。
+您自己云账户中的存储桶会保存工作区的[密封的安全数据](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)。<Where method="console" label="Claude Console">要设置该存储桶，请使用 Terraform 创建它，并在 Claude Console 中连接它。</Where> <Where method="api" label="Admin API">要设置该存储桶，请使用 Admin API 注册它，使用来自 Claude Console 的 Terraform 文件创建它，然后使用 Admin API 激活它。</Where>您的团队无法读取密封的安全数据。开始之前，请阅读[在工作区中使用您的 Cloud Storage 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-use-your-bucket-in-a-workspace)。
 
 设置分为三个部分：
 
@@ -1172,13 +1176,111 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 * **[Enterprise Frontier Safeguards 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)。**
 
-  <Where cloud="claude" label="Claude Platform">如果您的组织拥有该权限，Claude Console 中的 [Programs](https://platform.claude.com/settings/programs) 页面会显示它，并带有 **Configure** 按钮。</Where>
-* **一种连接您存储桶的方式。**&#x5728; Claude Platform 上，请检查您能否在 **Connect storage** 下选择 **Google Cloud Storage**。**Connect storage** 位于 Claude Console 的[数据保留](https://platform.claude.com/settings/privacy)页面上，需在页面顶部选择**组织**。如果您无法选择 **Google Cloud Storage**，请在开始第 1 部分之前联系您的 Anthropic 客户团队。
-* **一名 Organization Admin**（位于 Claude Console 中），负责获取设置文件并连接您的存储桶。<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">在 Claude Models on Google Cloud (Anthropic managed) 上，这是指在其组织将使用此存储桶的 Google Cloud 项目上拥有 [`roles/claude.admin`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 角色的人员。</Where>
+  <Where cloud="claude" label="Claude Platform">如果您的组织拥有该权限，Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面会显示它，并带有 **Configure** 按钮。</Where>
+* **一种连接您存储桶的方式。**&#x5728; Claude Platform 上，请检查您能否在 **Connect storage** 下选择 **Google Cloud Storage**。**Connect storage** 位于 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上，需在页面顶部选择**组织**。如果您无法选择 **Google Cloud Storage**，请在开始第 1 部分之前联系您的 Anthropic 客户团队。
+* **一名组织管理员**（位于 Claude Console 中），负责获取设置文件并连接您的存储桶。<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">在 Claude Models on Google Cloud (Anthropic managed) 上，这是指在其组织将使用此存储桶的 Google Cloud 项目上拥有 [`roles/claude.admin`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 角色的人员。</Where>
 * **一个 Google Cloud 项目**，其中没有自动化程序会删除自定义角色、授权或存储桶。
 * **工具：**[Terraform 1.9 或更高版本](https://developer.hashicorp.com/terraform/install)以及 [Google Cloud CLI](https://docs.cloud.google.com/sdk/docs/install-sdk)。
 * **项目上的角色：**&#x9879;目 Owner，或以下所有角色：`roles/storage.admin`、`roles/cloudkms.admin`、`roles/iam.roleAdmin` 和 `roles/serviceusage.serviceUsageAdmin`。
 * **用于更改政策的角色：**&#x47;oogle Cloud 组织上的 `roles/orgpolicy.policyAdmin`。项目 Owner 不包含该角色。
+
+<Where method="api" label="Admin API">
+
+### 对您的请求进行身份验证
+
+<Tabs>
+  <Tab title="cURL">
+    本页面上的每个请求都会发送 `anthropic-version: 2026-10-21` 和 `anthropic-beta: efs-2026-10-01`。每个请求都要发送以下凭证之一：
+
+    * **具有 `org:admin` 范围的 OAuth bearer 令牌：** 本页面上的每个请求都接受此令牌，放在 `authorization: Bearer` 标头中。要获取一个，请参阅 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。示例从 `$ANTHROPIC_AUTH_TOKEN` 中读取它。该令牌的有效期很短：如果请求返回 401 错误，请获取一个新令牌。
+    * **个人密钥或服务账户密钥：** 本页面上的每个请求都接受在 `x-api-key` 中发送的此类密钥。请使用未限定于某个工作区的密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。Admin API 会拒绝限定于某个工作区的密钥，即使是针对该工作区的请求也是如此。
+    * **Admin API 密钥：** 它无法附加或分离存储：这些请求会返回权限错误。External Storage 请求接受在 `x-api-key` 中发送的此类密钥。要获取一个，请参阅[创建 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
+
+    对于令牌或者个人密钥或服务账户密钥，其账户必须具有管理员角色。要使用密钥，请将每个示例中的 `authorization` 标头替换为 `x-api-key: $ANTHROPIC_API_KEY`。
+  </Tab>
+
+  <Tab title="CLI">
+    本页上的每个请求都使用同一个凭据。使用具有 `org:admin` 范围的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论哪种方式，该账户都必须具有管理员角色。不要使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，`ant` CLI 会发送密钥。令牌的有效期很短：如果请求返回 401 错误，请获取一个新令牌。不要设置 `ANTHROPIC_WORKSPACE_ID`：如果设置了它，密钥在这些请求上会收到 400 错误。
+
+    CLI 会为您发送凭据和 `anthropic-version` 标头。在 External Storage 请求上，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置 `inference_data_privacy` 的工作区请求上，它不会发送该标头，因此请您自行通过 `--beta` 传递 `efs-2026-10-01`，如附加和分离示例所示。
+
+    当 API 拒绝请求时，CLI 会打印完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="Python">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="TypeScript">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="C#">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="Go">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="Java">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="PHP">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+
+  <Tab title="Ruby">
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+  </Tab>
+</Tabs>
+
+</Where>
 
 ## 1. 检查您 Google Cloud 组织的政策
 
@@ -1226,7 +1328,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 ## 2. 创建并测试存储桶
 
-在此步骤中，您将从 Claude Console 下载一个 Terraform 文件，对其执行 apply，并测试结果。该文件会创建存储桶、一个加密该存储桶的 `HSM` Cloud KMS 密钥、自定义角色，以及授予 Anthropic 账号的授权。它还会准备存储桶以存放对话记录和 Safety Cases。
+在此步骤中，您将<Where method="console" label="Claude Console">从 Claude Console 下载一个 Terraform 文件，对其执行 apply，并测试结果。</Where> <Where method="api" label="Admin API">使用 Admin API 注册您的存储桶，从 Claude Console 下载一个 Terraform 文件，对其执行 apply，然后使用 Admin API 激活您的存储桶。</Where>该文件会创建存储桶、一个加密该存储桶的 `HSM` Cloud KMS 密钥、自定义角色，以及授予 Anthropic 账号的授权。它还会准备存储桶以存放对话记录和 Safety Cases。
 
 存储桶自身的生命周期规则会在每个密封的安全数据对象存在满 28 天后将其删除，并在至少一天后将其永久移除。
 
@@ -1234,7 +1336,9 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   在该项目上拥有 Viewer 角色的任何人都可以下载其所有存储桶中的对象，包括任何对话记录和 Safety Case 文件。这些文件未经密封，因此任何下载它们的人都可以读取它们。拥有 Editor 或 Owner 角色的任何人还可以更改或删除这些对象。仅当您接受这种访问权限时，才将一个项目用于多个 Anthropic 组织。
 </Warning>
 
-1. 在 Claude Console 的[数据保留](https://platform.claude.com/settings/privacy)页面上，在页面顶部选择**组织**并点击 **Connect storage**。请确保您位于其工作区将使用此存储桶的 Anthropic 组织中。
+<Where method="console" label="Claude Console">
+
+1. 在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上，在页面顶部选择**组织**并点击 **Connect storage**。请确保您位于其工作区将使用此存储桶的 Anthropic 组织中。
 
    * **在 Claude Models on Google Cloud (Anthropic managed) 上：**&#x5BF9;话框不会要求选择提供商，并且会填入其组织将使用此存储桶的项目的编号。如果情况并非如此，则说明您位于错误的组织中。请从该项目打开 Claude Console。
    * **在 Claude Platform 上：**&#x9009;择 **Google Cloud Storage**。
@@ -1245,6 +1349,224 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 3. 选择 **Terraform**，输入您项目的 ID，然后将 `customer-bucket-setup-gcs.tf` 下载到一个空文件夹中。
 
 4. 在该文件夹中运行以下命令。对话框会显示包含您自己的值的两条 `terraform` 命令。
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+### 注册您的存储桶
+
+告知 Anthropic 您计划使用哪个存储桶，以便 Claude Console 可以填写您的 Terraform 命令。注册会创建一个 External Storage，即 Anthropic 对您存储桶的记录。它不会在 Google Cloud 中创建任何内容。Claude Console 将此记录称为存储目标。
+
+<CodeGroup>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/organizations/external_storage \
+    -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: efs-2026-10-01" \
+    -H "content-type: application/json" \
+    -d '{
+      "display_name": "Claude retention",
+      "provider_config": {
+        "type": "gcp",
+        "project_number": "123456789012",
+        "bucket_name": "acme-claude-retention",
+        "region": "us-east5"
+      }
+    }'
+  ```
+
+  ```bash CLI
+  ant beta:organization:external-storage create \
+    --display-name "Claude retention" \
+    --provider-config '{type: gcp, project_number: "123456789012", bucket_name: acme-claude-retention, region: us-east5}'
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  storage = client.beta.organization.external_storage.create(
+      display_name="Claude retention",
+      provider_config={
+          "type": "gcp",
+          "project_number": "123456789012",
+          "bucket_name": "acme-claude-retention",
+          "region": "us-east5",
+      },
+  )
+
+  print(f"id: {storage.id}")
+  print(f"status: {storage.status.type}")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const storage = await client.beta.organization.externalStorage.create({
+    display_name: "Claude retention",
+    provider_config: {
+      type: "gcp",
+      project_number: "123456789012",
+      bucket_name: "acme-claude-retention",
+      region: "us-east5"
+    }
+  });
+
+  console.log(`id: ${storage.id}`);
+  console.log(`status: ${storage.status.type}`);
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta.Organization.ExternalStorage;
+
+  AnthropicClient client = new();
+
+  var storage = await client.Beta.Organization.ExternalStorage.Create(new()
+  {
+      DisplayName = "Claude retention",
+      ProviderConfig = new BetaGcpExternalStorageConfigParam
+      {
+          ProjectNumber = "123456789012",
+          BucketName = "acme-claude-retention",
+          Region = "us-east5",
+      },
+  });
+
+  Console.WriteLine($"id: {storage.ID}");
+  Console.WriteLine($"status: {storage.Status.Type.Raw()}");
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  storage, err := client.Beta.Organization.ExternalStorage.New(
+  	context.Background(),
+  	anthropic.BetaOrganizationExternalStorageNewParams{
+  		DisplayName: anthropic.String("Claude retention"),
+  		ProviderConfig: anthropic.BetaOrganizationExternalStorageNewParamsProviderConfigUnion{
+  			OfGCP: &anthropic.BetaGCPExternalStorageConfigParam{
+  				ProjectNumber: "123456789012",
+  				BucketName:    "acme-claude-retention",
+  				Region:        "us-east5",
+  			},
+  		},
+  	},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Printf("id: %s\n", storage.ID)
+  fmt.Printf("status: %s\n", storage.Status.Type)
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.organization.externalstorage.BetaGcpExternalStorageConfigParam;
+  import com.anthropic.models.beta.organization.externalstorage.ExternalStorageCreateParams;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      var params = ExternalStorageCreateParams.builder()
+          .displayName("Claude retention")
+          .providerConfig(BetaGcpExternalStorageConfigParam.builder()
+              .projectNumber("123456789012")
+              .bucketName("acme-claude-retention")
+              .region("us-east5")
+              .build())
+          .build();
+      var storage = client.beta().organization().externalStorage().create(params);
+
+      IO.println("id: " + storage.id());
+      IO.println("status: " + storage.status().type());
+  }
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $storage = $client->beta->organization->externalStorage->create(
+      displayName: 'Claude retention',
+      providerConfig: [
+          'type' => 'gcp',
+          'projectNumber' => '123456789012',
+          'bucketName' => 'acme-claude-retention',
+          'region' => 'us-east5',
+      ],
+  );
+
+  echo "id: {$storage->id}\n";
+  echo "status: {$storage->status->type}\n";
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  storage = client.beta.organization.external_storage.create(
+    display_name: "Claude retention",
+    provider_config: {
+      type: :gcp,
+      project_number: "123456789012",
+      bucket_name: "acme-claude-retention",
+      region: "us-east5"
+    }
+  )
+
+  puts "id: #{storage.id}"
+  puts "status: #{storage.status.type}"
+  ```
+</CodeGroup>
+
+在 `provider_config` 中设置以下字段：
+
+* `type`：`gcp`。
+* `project_number`：您的 Google Cloud 项目的编号，以字符串形式提供。Anthropic 会拒绝项目 ID。
+* `bucket_name`：一个新名称，因为 Terraform 文件会创建您的存储桶。请使用 3 到 63 个小写字母、数字和连字符，以字母或数字开头和结尾。名称不能以 `goog` 开头，也不能包含 `google`。
+* `region`：单个[支持的区域](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#supported-regions)，而不是双区域或多区域。Claude Console 中的 **Connect storage** 会列出这些区域。
+
+响应中包含后续步骤所用的 `id`：
+
+```json
+{
+  "type": "external_storage",
+  "id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
+  "display_name": "Claude retention",
+  "user_profile_id": null,
+  "provider_config": {
+    "type": "gcp",
+    "project_number": "123456789012",
+    "bucket_name": "acme-claude-retention",
+    "region": "us-east5"
+  },
+  "status": {
+    "type": "pending_configuration"
+  },
+  "setup_template_version": null,
+  "created_at": "2026-10-08T17:00:00Z",
+  "updated_at": "2026-10-08T17:00:00Z"
+}
+```
+
+要在任何工作区使用您的存储桶之前更改 `provider_config` 中的某个字段，请[删除该 External Storage](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#delete-a-storage-destination)，然后重新注册您的存储桶。
+
+如果请求失败，请检查 `error.details.error_code`：
+
+| 错误代码 | 含义及处理方法 |
+| ----- | ----- |
+| `provider_not_allowed` | 您的组织无法使用 Google Cloud Storage 上的客户自有存储。请联系您的 Anthropic 客户团队。 |
+| `grant_required` | Anthropic 尚未批准您的组织使用客户自有存储。[Admin API 的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)说明了在联系您的 Anthropic 客户团队之前需要检查的内容。 |
+| `organization_not_eligible` | Anthropic 不向您的组织提供客户自有存储。`message` 会说明原因，或要求您联系您的 Anthropic 客户团队。 |
+| `unsupported_region` | 请使用 `us-east5` 或 **Connect storage** 中的其他区域。 |
+| `storage_already_registered` | 您的组织已注册过此存储桶。请使用 `GET /v1/organizations/external_storage` 找到其 External Storage，并使用该 `id`。 |
+
+### 获取 Terraform 文件
+
+1. 在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上，在页面顶部选择**组织**。请确保您位于注册了您存储桶的 Anthropic 组织中。
+2. 点击您注册的存储桶旁边的 **Finish setup**。
+3. 选择 **Terraform**，输入您项目的 ID，然后将 `customer-bucket-setup-gcs.tf` 下载到一个空文件夹中。
+4. 在该文件夹中运行以下命令。对话框会显示包含您自己的值的两条 `terraform` 命令。
+
+</Where>
 
 ```bash
 gcloud auth login
@@ -1264,9 +1586,19 @@ terraform apply \
 
 首次 apply 时，在出现 `Enter a value:` 提示时，仅当计划显示 `Plan: 42 to add, 0 to change, 0 to destroy.` 时才回答 `yes`。如果不是，请回答 `no`，重新下载该文件并覆盖旧文件，然后再次运行两条 `terraform` 命令。如果计划仍然不同，请联系您的 Anthropic 客户团队。
 
-保留整个文件夹和 apply 命令。测试通过后，Claude Console 不会再显示该命令。
+保留整个文件夹和 apply 命令。<Where method="console" label="Claude Console">测试通过</Where> <Where method="api" label="Admin API">您的存储桶激活</Where>后，Claude Console 不会再显示该命令。
+
+<Where method="console" label="Claude Console">
 
 apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup** 并等待显示 **Ready**。
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-activate)。
+
+</Where>
 
 <Warning title="保持文件创建的内容不变">
   如果您更改了文件创建的内容，您可能会丢失数据，或终止 Anthropic 对您存储桶的访问。
@@ -1284,9 +1616,111 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 * 从文件中移除 `prevent_destroy`。
 * 对授权运行 `terraform taint` 或 `terraform apply -replace=...`。
 
+<Where method="api" label="Admin API">
+
+### 激活您的存储桶
+
+请 Anthropic 检查您的设置。该请求没有请求体：
+
+<CodeGroup>
+  ```bash cURL
+  curl -X POST https://api.anthropic.com/v1/organizations/external_storage/estrg_01SDCCSbTxrXDpWc1phhtcfK/activate \
+    -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: efs-2026-10-01"
+  ```
+
+  ```bash CLI
+  ant beta:organization:external-storage activate \
+    --external-storage-id estrg_01SDCCSbTxrXDpWc1phhtcfK
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  storage = client.beta.organization.external_storage.activate(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  )
+
+  print(f"status: {storage.status.type}")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const storage = await client.beta.organization.externalStorage.activate(
+    "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  console.log(`status: ${storage.status.type}`);
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  var storage = await client.Beta.Organization.ExternalStorage.Activate(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  Console.WriteLine($"status: {storage.Status.Type.Raw()}");
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  storage, err := client.Beta.Organization.ExternalStorage.Activate(
+  	context.Background(),
+  	"estrg_01SDCCSbTxrXDpWc1phhtcfK",
+  	anthropic.BetaOrganizationExternalStorageActivateParams{},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Printf("status: %s\n", storage.Status.Type)
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  var storage = client.beta().organization().externalStorage()
+      .activate("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+
+  IO.println("status: " + storage.status().type());
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $storage = $client->beta->organization->externalStorage->activate(
+      externalStorageID: 'estrg_01SDCCSbTxrXDpWc1phhtcfK',
+  );
+
+  echo "status: {$storage->status->type}\n";
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  storage = client.beta.organization.external_storage.activate("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+
+  puts "status: #{storage.status.type}"
+  ```
+</CodeGroup>
+
+如果每项检查都通过，状态会变为 `available`。Claude Console 中的 **Test setup** 会发送相同的请求。
+
+如果某项检查失败，请求会返回 400 错误，且 `error.details.error_code` 设置为 `storage_verification_failed`。请按照 `error.details.failed_checks` 中每条 `message` 的说明操作。如果您再次执行 apply，请等待 10 分钟。然后再次发送请求。如果某条 `message` 要求您创建新的 External Storage，请改为激活新的那个。有关常见失败，请参阅[如果 apply 或 Test setup 失败](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#if-an-apply-fails)和[更新用早期设置文件创建的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#update-a-bucket)。[Admin API 的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)介绍了 `grant_required` 及其他错误。
+
+如果 Anthropic 拒绝您存储桶的区域、项目编号或存储桶名称，请求会返回 400 错误，且没有 `error.details.error_code`。其 `message` 会说明应如何处理。
+
+如果此请求或第 3 部分中的附加请求返回 503 错误，且没有 `error.details.error_code`，则说明 Anthropic 无法运行其检查。请在几分钟后重试。如果错误持续出现，请联系您的 Anthropic 客户团队。
+
+</Where>
+
 ### 支持的区域
 
-您可以使用对话框 **Google Cloud region** 列表中的任何区域。Anthropic 建议使用 `us-east5`，因为 Anthropic 从 `us-east5` 读取和写入您的存储桶。位于其他区域的存储桶可能会影响您的网络传输费用。您存储桶的区域决定了您的云提供商在何处存储该存储桶的对象。它不会改变[模型推理的运行位置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#inference-geo)，也不会改变 Anthropic 处理您数据的位置。
+您可以使用 **Connect storage** 对话框中 **Google Cloud region** 列表里的任何区域。Anthropic 建议使用 `us-east5`，因为 Anthropic 从 `us-east5` 读取和写入您的存储桶。位于其他区域的存储桶可能会影响您的网络传输费用。您存储桶的区域决定了您的云提供商在何处存储该存储桶的对象。它不会改变[模型推理的运行位置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#inference-geo)，也不会改变 Anthropic 处理您数据的位置。
 
 ### 如果 apply 或 Test setup 失败
 
@@ -1300,31 +1734,154 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 | “Instance cannot be destroyed.” 或 “organization\_id differs from the value that Terraform’s state keeps” | 传入首次 apply 时的值。如果其 `organization_id` 有误，请不要做任何更改，并联系您的 Anthropic 客户团队。 |
 | 某项授权 “is tainted, so must be replaced.” | 不要应用该计划。如果该授权存在于 Google Cloud 中，请使用其地址运行 `terraform untaint`。如果不存在，请使用其地址运行 `terraform state rm`，然后再次 apply。 |
 | 该存储桶的名称已被占用。 | [删除存储目标](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#delete-a-storage-destination)，然后使用新名称和一个新的空文件夹，从[创建并测试存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-create-the-bucket)重新开始。首次 apply 创建的密钥和角色会保留在您的项目中。 |
-| **Test setup** 提示另一个组织已使用过此存储桶。 | [删除存储目标](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#delete-a-storage-destination)，然后使用新的存储桶名称和一个新的空文件夹，从[创建并测试存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-create-the-bucket)重新开始。首次 apply 创建的存储桶、密钥和角色会保留在原处。 |
+| **Test setup** 或激活请求提示另一个组织已使用过此存储桶。 | [删除存储目标](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#delete-a-storage-destination)，然后使用新的存储桶名称和一个新的空文件夹，从[创建并测试存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-create-the-bucket)重新开始。首次 apply 创建的存储桶、密钥和角色会保留在原处。 |
 
 ### 更新用早期设置文件创建的存储桶
 
-如果 **Test setup** 提示该存储桶来自早期的设置模板，请使用当前文件更新该存储桶：
+如果 **Test setup** 或激活请求提示该存储桶来自早期的设置模板，请使用当前文件更新该存储桶：
 
 1. 在您列出 Anthropic 账号的每个位置，添加[允许这些账号](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#allow-the-accounts)中新增的任何账号。
 2. 点击 **Finish setup**，输入您项目的 ID，然后下载该文件并覆盖您文件夹中的旧文件。
 3. 运行 `terraform init`，然后使用相同的值运行您的 apply 命令。如果计划失败或者会销毁或替换任何内容，请回答 `no` 并联系您的 Anthropic 客户团队。
-4. 等待 10 分钟，然后点击 **Test setup**。
+4. 等待 10 分钟，然后<Where method="console" label="Claude Console">点击 **Test setup**</Where> <Where method="api" label="Admin API">再次[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-activate)</Where>。
 
 ### 删除存储目标
 
+<Where method="console" label="Claude Console">
+
 要删除显示为 **Needs setup** 或 **Ready** 的存储目标，请在 **Storage destinations** 下其行菜单中选择 **Delete**。存储桶和 Anthropic 的授权会保留在您的项目中。
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+只有在从未有任何工作区使用过某个 External Storage 时，您才能删除它。此时其状态为 `pending_configuration` 或 `available`，Anthropic 会立即将其删除。删除操作会将您的存储桶和 Anthropic 的授权保留在您的项目中。
+
+<CodeGroup>
+  ```bash cURL
+  curl -X DELETE https://api.anthropic.com/v1/organizations/external_storage/estrg_01SDCCSbTxrXDpWc1phhtcfK \
+    -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: efs-2026-10-01"
+  ```
+
+  ```bash CLI
+  ant beta:organization:external-storage delete \
+    --external-storage-id estrg_01SDCCSbTxrXDpWc1phhtcfK
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  deleted = client.beta.organization.external_storage.delete(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  )
+
+  print(f"id: {deleted.id}")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const deleted = await client.beta.organization.externalStorage.delete(
+    "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  console.log(`id: ${deleted.id}`);
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  var deleted = await client.Beta.Organization.ExternalStorage.Delete(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  Console.WriteLine($"id: {deleted.ID}");
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  deleted, err := client.Beta.Organization.ExternalStorage.Delete(
+  	context.Background(),
+  	"estrg_01SDCCSbTxrXDpWc1phhtcfK",
+  	anthropic.BetaOrganizationExternalStorageDeleteParams{},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Printf("id: %s\n", deleted.ID)
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  var deleted = client.beta().organization().externalStorage()
+      .delete("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+
+  IO.println("id: " + deleted.id());
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $deleted = $client->beta->organization->externalStorage->delete(
+      externalStorageID: 'estrg_01SDCCSbTxrXDpWc1phhtcfK',
+  );
+
+  echo "id: {$deleted->id}\n";
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  deleted = client.beta.organization.external_storage.delete("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+
+  puts "id: #{deleted.id}"
+  ```
+</CodeGroup>
+
+如果删除失败，请检查 `error.details.error_code`：
+
+| 错误代码 | 含义及处理方法 |
+| ----- | ----- |
+| `external_storage_in_use` | 已有工作区使用过您的存储桶。即使在最后一次分离之后，其状态仍保持为 `active` 或 `draining`。请联系您的 Anthropic 客户团队。 |
+| `external_storage_in_workspace_policy` | [您组织的策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)列出了您的存储桶。请在 Claude Console 中将该存储桶从策略中移除，然后再次发送删除请求。 |
+
+</Where>
 
 ## 3. 在工作区中使用您的 Cloud Storage 存储桶
 
+<Where method="console" label="Claude Console">
+
 存储桶通过测试后，请为每个应使用它的工作区选择该存储桶。如果您的组织有 Legacy Zero Data Retention (ZDR) 安排，请在创建工作区时选择 **Enterprise Frontier Safeguards** 卡片和您的存储桶。
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+存储桶激活后，请将其附加到每个应使用它的工作区。在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，请勿将您的存储桶附加到数据保留处于关闭状态的工作区。请创建已附加您存储桶的工作区：使用[将您的存储桶附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-attach)中的 `inference_data_privacy` 设置发送 `POST /v1/organizations/workspaces`。如果新工作区的数据保留处于关闭状态，在您将其开启之前，不会有任何内容发送到您的存储桶。要开启数据保留，请在 Claude Console 中打开该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面，点击 **Finish switching**，然后点击 **Accept**。工作区从点击 **Accept** 时开始保留密封的安全数据，因此请先留出时间让附加生效。在第一个新对象到达满 10 分钟之前，只发送测试请求。如果该创建请求返回 `grant_required`，请勿在不附加您存储桶的情况下创建工作区。请联系您的 Anthropic 客户团队。
+
+</Where>
 
 使用 EFS 时，Anthropic Human Review 始终处于关闭状态，因此审查 [Safety Cases](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases) 是您自己团队的职责。
 
+<Where method="console" label="Claude Console">
+
 在选择存储桶之前，请检查您位于其工作区将使用它的 Anthropic 组织中。一旦您在选中该存储桶的情况下保存或创建工作区，您就无法删除该存储目标。此后，其他任何 Anthropic 组织都不能将该存储桶用于客户自有存储。
 
+</Where>
+
+<Where method="api" label="Admin API">
+
+在发送附加请求之前，请确认您的密钥或令牌属于其工作区将使用您存储桶的组织。第一个附加请求成功后，您就无法删除该 External Storage。此后，其他任何 Anthropic 组织都不能将您的存储桶用于客户自有存储。
+
+</Where>
+
 <Warning>
-  在以下情况下，请在选择存储桶之前先与您的 Anthropic 客户团队沟通：
+  在以下情况下，请在<Where method="console" label="Claude Console">选择</Where> <Where method="api" label="Admin API">附加</Where>存储桶之前先与您的 Anthropic 客户团队沟通：
 
   * **您的组织使用 Legacy Zero Data Retention。**&#x5BC6;封的安全数据[一开始可能会进入 Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)。
   * **您想使用多个存储桶或大量工作区。**&#x41;nthropic 对两者的数量都有限制。一旦超出限制，数据不会到达您的存储桶，Claude Console 也不会显示错误。
@@ -1332,9 +1889,238 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 
 为工作区附加[客户管理的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)是永久性的。请使用与存储桶自身密钥不同的密钥。
 
-在该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上，选择 **Enterprise Frontier Safeguards** 卡片，然后在 **Sealed Safety Data storage** 下选择您的存储桶。在 **Safety Case and Transcript storage** 下，您为以您的团队可读取的形式存放的对话记录和 Safety Cases 选择存储桶。如果页面显示该设置，您可以选择同一个存储桶。<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">如果您未在该设置下选择存储桶，保存会失败。如果页面未显示该设置，请在保存之前联系您的 Anthropic 客户团队。</Where>然后保存工作区。如果 Anthropic 在您保存时拒绝您的存储桶，请在连接另一个存储桶之前联系您的 Anthropic 客户团队。<Where cloud="claude" label="Claude Platform">有关完整步骤，请参阅[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。</Where> <Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">有关完整步骤，请参阅[在 Claude Models on Google Cloud (Anthropic managed) 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed#turn-on-efs-for-a-workspace)。</Where>
+<Where method="console" label="Claude Console">
 
-保存会关闭 Anthropic Human Review，这最多可能需要 2 小时。要检查保存是否成功，请确保在[工作区](https://platform.claude.com/settings/workspaces)页面上该工作区的侧面板中，**Case review by** 显示为 **My organization**。如果未显示 **My organization**，请在[数据保留](https://platform.claude.com/settings/privacy)页面上打开该工作区并再次点击 **Save**，即使您没有做任何更改。如果您无法这样做，或者 **Case review by** 仍未显示 **My organization**，请在发送真实流量之前联系您的 Anthropic 客户团队。
+在该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，选择 **Enterprise Frontier Safeguards** 卡片，然后在 **Sealed Safety Data storage** 下选择您的存储桶。**Safety Case and Transcript storage** 用于设置存放对话记录和 Safety Cases 的存储桶；这些内容未经密封，因此您的团队可以读取它们。如果页面显示该设置，您可以选择同一个存储桶。<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">如果您未在该设置下选择存储桶，保存会失败。如果页面未显示该设置，请在保存之前联系您的 Anthropic 客户团队。</Where>然后保存工作区。如果 Anthropic 在您保存时拒绝您的存储桶，请在连接另一个存储桶之前联系您的 Anthropic 客户团队。<Where cloud="claude" label="Claude Platform">有关完整步骤，请参阅[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。</Where> <Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">有关完整步骤，请参阅[在 Claude Models on Google Cloud (Anthropic managed) 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-models-on-google-cloud-anthropic-managed#turn-on-efs-for-a-workspace)。</Where>
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+### 将您的存储桶附加到工作区
+
+要附加您的存储桶，请使用 `POST /v1/organizations/workspaces/{workspace_id}` 更新工作区，并将 `inference_data_privacy.safeguards_storage` 设置为 `external` 类型，同时指定您存储桶的 `id`。此字段对应 Claude Console 中的 **Sealed Safety Data storage**。要查找工作区的 ID，请[列出您的工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)。
+
+<CodeGroup>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/organizations/workspaces/wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
+    -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: efs-2026-10-01" \
+    -H "content-type: application/json" \
+    -d '{
+      "inference_data_privacy": {
+        "safeguards_storage": {
+          "type": "external",
+          "external_storage_id": "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+        },
+        "human_review": {
+          "type": "disabled"
+        }
+      }
+    }'
+  ```
+
+  ```bash CLI
+  ant beta:organization:workspaces update \
+    --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
+    --beta efs-2026-10-01 <<YAML
+  inference_data_privacy:
+    safeguards_storage:
+      type: external
+      external_storage_id: estrg_01SDCCSbTxrXDpWc1phhtcfK
+    human_review:
+      type: disabled
+  YAML
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  workspace = client.beta.organization.workspaces.update(
+      "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+      inference_data_privacy={
+          "safeguards_storage": {
+              "type": "external",
+              "external_storage_id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
+          },
+          "human_review": {"type": "disabled"},
+      },
+      betas=["efs-2026-10-01"],
+  )
+
+  privacy = workspace.inference_data_privacy
+  if privacy and privacy.safeguards_storage:
+      print(f"safeguards_storage: {privacy.safeguards_storage.type}")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const workspace = await client.beta.organization.workspaces.update(
+    "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+    {
+      inference_data_privacy: {
+        safeguards_storage: {
+          type: "external",
+          external_storage_id: "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+        },
+        human_review: { type: "disabled" }
+      },
+      betas: ["efs-2026-10-01"]
+    }
+  );
+
+  const type = workspace.inference_data_privacy?.safeguards_storage?.type;
+  console.log(`safeguards_storage: ${type}`);
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta.Organization.Workspaces;
+
+  AnthropicClient client = new();
+
+  var workspace = await client.Beta.Organization.Workspaces.Update(
+      "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+      new()
+      {
+          InferenceDataPrivacy = new()
+          {
+              SafeguardsStorage = new BetaExternalStorageMemberParam
+              {
+                  ExternalStorageID = "estrg_01SDCCSbTxrXDpWc1phhtcfK",
+              },
+              HumanReview = new() { Type = BetaAnthropicHumanReviewParamType.Disabled },
+          },
+          Betas = ["efs-2026-10-01"],
+      }
+  );
+
+  var type = workspace.InferenceDataPrivacy?.SafeguardsStorage?.Type.Raw();
+  Console.WriteLine($"safeguards_storage: {type}");
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  workspace, err := client.Beta.Organization.Workspaces.Update(
+  	context.Background(),
+  	"wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+  	anthropic.BetaOrganizationWorkspaceUpdateParams{
+  		InferenceDataPrivacy: anthropic.BetaInferenceDataPrivacyUpdateParam{
+  			SafeguardsStorage: anthropic.BetaStorageMemberParamOfExternal("estrg_01SDCCSbTxrXDpWc1phhtcfK"),
+  			HumanReview: anthropic.BetaAnthropicHumanReviewParam{
+  				Type: anthropic.BetaAnthropicHumanReviewParamTypeDisabled,
+  			},
+  		},
+  		Betas: []anthropic.AnthropicBeta{"efs-2026-10-01"},
+  	},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Printf("safeguards_storage: %s\n", workspace.InferenceDataPrivacy.SafeguardsStorage.Type)
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.organization.workspaces.BetaAnthropicHumanReviewParam;
+  import com.anthropic.models.beta.organization.workspaces.BetaInferenceDataPrivacyUpdateParam;
+  import com.anthropic.models.beta.organization.workspaces.WorkspaceUpdateParams;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      var params = WorkspaceUpdateParams.builder()
+          .inferenceDataPrivacy(BetaInferenceDataPrivacyUpdateParam.builder()
+              .externalSafeguardsStorage("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+              .humanReview(BetaAnthropicHumanReviewParam.builder()
+                  .type(BetaAnthropicHumanReviewParam.Type.DISABLED)
+                  .build())
+              .build())
+          .addBeta("efs-2026-10-01")
+          .build();
+      var workspace = client.beta().organization().workspaces()
+          .update("wrkspc_01AbCdEfGhJkLmNpQrStUvWx", params);
+
+      IO.println("safeguards_storage: " + workspace.inferenceDataPrivacy()
+          .flatMap(privacy -> privacy.safeguardsStorage())
+          .map(storage -> storage.type().asString())
+          .orElse(null));
+  }
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $workspace = $client->beta->organization->workspaces->update(
+      workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
+      inferenceDataPrivacy: [
+          'safeguardsStorage' => [
+              'type' => 'external',
+              'externalStorageID' => 'estrg_01SDCCSbTxrXDpWc1phhtcfK',
+          ],
+          'humanReview' => ['type' => 'disabled'],
+      ],
+      betas: ['efs-2026-10-01'],
+  );
+
+  echo "safeguards_storage: {$workspace->inferenceDataPrivacy?->safeguardsStorage?->type}\n";
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  workspace = client.beta.organization.workspaces.update(
+    "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+    inference_data_privacy: {
+      safeguards_storage: {
+        type: :external,
+        external_storage_id: "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+      },
+      human_review: {
+        type: :disabled
+      }
+    },
+    betas: ["efs-2026-10-01"]
+  )
+
+  puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
+  ```
+</CodeGroup>
+
+您存储桶的状态会变为 `active`。示例还会将 `inference_data_privacy.human_review` 设置为 `disabled` 类型，因为仅靠附加操作不会关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。
+
+要将对话记录和 Safety Cases 发送到您的存储桶，还需在同一个请求中将 `inference_data_privacy.transcripts_storage` 设置为 `external` 类型，并使用相同的 `id`。此字段对应 Claude Console 中的 **Safety Case and Transcript storage**。
+
+附加操作不会立即生效，因此在发送需要存储到您存储桶中的流量之前，请先[确认对象已到达](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)。
+
+如果请求失败，请检查 `error.details.error_code`。除非 `message` 列出了已保存的更改，否则以下列任一代码失败的请求不会做任何更改：
+
+| 错误代码 | 处理方法 |
+| ----- | ----- |
+| `storage_verification_failed` | 按照 `error.details.failed_checks` 的说明操作。在注册另一个存储桶之前，请联系您的 Anthropic 客户团队。 |
+| `human_review_on_with_external_storage` | 在同一个请求中将 `human_review` 设置为 `disabled` 类型。 |
+| `approval_required` | 获得 Anthropic 关于关闭 Anthropic Human Review 的批准。请参阅[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)。 |
+| `workspace_policy_violation` | 您组织的策略拒绝了该请求，例如因为该策略要求使用 Anthropic Human Review。请先[更改该策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)。 |
+| `storage_not_attachable` | 您的存储桶尚未激活，或者 `external_storage_id` 指定的不是您组织中的 External Storage。请[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-activate)或更正 ID，然后再次发送请求。如果 `message` 给出了其他原因，请联系您的 Anthropic 客户团队。 |
+| `storage_profile_mismatch` | 您的存储桶和工作区必须具有相同的用户配置文件，或两者都没有。请按照 `message` 的说明操作。 |
+
+[Admin API 的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)介绍了 `grant_required` 以及 `transcripts_storage` 上的错误。
+
+</Where>
+
+<Where method="console" label="Claude Console">
+
+保存会关闭 Anthropic Human Review，这最多可能需要 2 小时。要检查保存是否成功，请确保在[工作区](https://platform.claude.com/settings/workspaces)页面上该工作区的侧面板中，**Case review by** 显示为 **My organization**。如果未显示 **My organization**，请在[数据保留](https://platform.claude.com/data-controls/retention)页面上打开该工作区并再次点击 **Save**，即使您没有做任何更改。如果您无法这样做，或者 **Case review by** 仍未显示 **My organization**，请在发送真实流量之前联系您的 Anthropic 客户团队。
+
+</Where>
+
+<Where method="api" label="Admin API">
+
+关闭 Anthropic Human Review 最多可能需要 2 小时。要检查它是否已关闭，请确保在[工作区](https://platform.claude.com/settings/workspaces)页面上该工作区的侧面板中，**Case review by** 显示为 **My organization**。如果未显示，请在发送真实流量之前联系您的 Anthropic 客户团队。
+
+</Where>
 
 在您的存储桶中，[Safety Case 文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files)中所述的文件会存放在以您的 Anthropic 组织 ID 命名的文件夹中，例如 `<organization ID>/review-cases/<id>.json` 和 `<organization ID>/review-responses/<case_id>.json`。
 
@@ -1344,13 +2130,120 @@ apply 完成后，请等待 10 分钟让授权生效，然后点击 **Test setup
 
 在该工作区承载需要存储在您存储桶中的流量之前，请确认新对象已到达。然后再等待 10 分钟，因为 Anthropic 的服务器不会同时获取该更改。在此之前，请只发送测试请求，因为该工作区的密封的安全数据可能会进入 Anthropic 管理的存储。如果另一个工作区已在向此存储桶发送数据，新对象并不能表明此更改已生效，因此请在发送真实流量之前咨询您的 Anthropic 客户团队。
 
-向该工作区发送不含敏感数据的测试请求。<Where cloud="claude" label="Claude Platform">请使用该工作区的凭据。如果对新工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>然后，使用 apply 命令中的 `bucket_name` 和 `organization_id` 列出 `slab/`：
+向该工作区发送不含敏感数据的测试请求。<Where cloud="claude" label="Claude Platform">请使用该工作区的凭据。如果对该工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>然后，使用 apply 命令中的 `bucket_name` 和 `organization_id` 列出 `slab/`：
 
 ```bash
 gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c35/safeguards-data/slab/
 ```
 
 **Active** 状态可能会在对象到达之前显示，因此请勿依赖它。如果该命令仍以 “One or more URLs matched no objects.” 停止，请联系您的 Anthropic 客户团队。`slab/` 下的对象表明密封的安全数据已到达。它们并不能表明对话记录或 Safety Cases 已到达。
+
+<Where method="api" label="Admin API">
+
+### 检查您存储桶的状态
+
+获取您存储桶的 External Storage 以查看其状态：
+
+<CodeGroup>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/organizations/external_storage/estrg_01SDCCSbTxrXDpWc1phhtcfK \
+    -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: efs-2026-10-01"
+  ```
+
+  ```bash CLI
+  ant beta:organization:external-storage retrieve \
+    --external-storage-id estrg_01SDCCSbTxrXDpWc1phhtcfK
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  storage = client.beta.organization.external_storage.retrieve(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  )
+
+  print(f"status: {storage.status.type}")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const storage = await client.beta.organization.externalStorage.retrieve(
+    "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  console.log(`status: ${storage.status.type}`);
+  ```
+
+  ```csharp C#
+  AnthropicClient client = new();
+
+  var storage = await client.Beta.Organization.ExternalStorage.Retrieve(
+      "estrg_01SDCCSbTxrXDpWc1phhtcfK"
+  );
+
+  Console.WriteLine($"status: {storage.Status.Type.Raw()}");
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  storage, err := client.Beta.Organization.ExternalStorage.Get(
+  	context.Background(),
+  	"estrg_01SDCCSbTxrXDpWc1phhtcfK",
+  	anthropic.BetaOrganizationExternalStorageGetParams{},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Printf("status: %s\n", storage.Status.Type)
+  ```
+
+  ```java Java
+  AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+  var storage = client.beta().organization().externalStorage()
+      .retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+
+  IO.println("status: " + storage.status().type());
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $storage = $client->beta->organization->externalStorage->retrieve(
+      externalStorageID: 'estrg_01SDCCSbTxrXDpWc1phhtcfK',
+  );
+
+  echo "status: {$storage->status->type}\n";
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  storage = client.beta.organization.external_storage.retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+
+  puts "status: #{storage.status.type}"
+  ```
+</CodeGroup>
+
+要列出您的所有存储桶，请调用 `GET /v1/organizations/external_storage`。结果按从新到旧排列，每页 20 条；如果传入 `?limit=`，每页最多 1,000 条。要获取下一页，请将响应中的 `next_page` 作为 `?page=` 传入。
+
+`status.type` 的每个值都与 Claude Console 在 **Storage destinations** 下显示的某个状态相对应：
+
+| API 状态 | Console 状态 | 含义 |
+| ----- | ----- | ----- |
+| `pending_configuration` | Needs setup | 已注册，尚未激活。 |
+| `available` | Ready | 已激活，且没有工作区使用它。 |
+| `active` | Active | 至少有一个工作区设置为使用它。 |
+| `draining` | Draining | 目前没有工作区使用它，但之前至少有一个工作区使用过。请保留您的存储桶以及 Anthropic 对它的访问权限，如[停止使用您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-stop-using-your-bucket)中所述。 |
+
+对于 `available` 和 `active`，`status.healthy` 表示您的存储桶是否通过了最近一次检查，`false` 在 Claude Console 中显示为 **Failed last check**。在您的存储桶停止工作后，`healthy` 可能仍保持为 `true`，因此请按照下一节的说明，留意 `slab/` 下的新对象。
+
+</Where>
 
 ### 如果您的存储桶停止工作
 
@@ -1360,7 +2253,7 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
 
 要恢复您的存储桶，请根据更改情况执行相应操作：
 
-* **授权或设置：**&#x4F7F;用相同的值再次 apply。计划不应销毁任何内容。
+* **授权或设置：**&#x4F7F;用相同的值再次 apply。请检查计划是否不销毁任何内容。
 * **已删除的自定义角色：**&#x5728; 7 天内运行 `gcloud iam roles undelete`。apply 不会恢复它。
 * **已停用的密钥版本：**&#x8FD0;行 `gcloud kms keys versions enable`；如果该版本已计划销毁，请先执行 `restore`。
 * **其他任何情况：**&#x8BF7;联系您的 Anthropic 客户团队。
@@ -1375,13 +2268,205 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
   如果没有该文件，Terraform 会计划销毁状态中仍存在的所有内容，且 `prevent_destroy` 将不再阻止该计划。
 </Warning>
 
-1. 将每个工作区从存储桶上移走。在每个工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上，在 **Sealed Safety Data storage** 下选择另一个存储桶。或者，选择 **Anthropic managed** 卡片，或（如果列出）**Legacy ZDR** 卡片。请在选择另一个存储桶之前与您的 Anthropic 客户团队沟通。如果 **Safety Case and Transcript storage** 仍显示此存储桶，请同时更改该设置。然后保存。
+<Where method="console" label="Claude Console">
 
-   * **如果您无法选择 Anthropic managed 卡片，**&#x8BF7;先更改您组织的[新工作区政策](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)。
+1. 将每个工作区从存储桶上移走。在每个工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，在 **Sealed Safety Data storage** 下选择另一个存储桶。或者，选择 **Anthropic managed** 卡片，或（如果列出）**Legacy ZDR** 卡片。请在选择另一个存储桶之前与您的 Anthropic 客户团队沟通。如果 **Safety Case and Transcript storage** 仍显示此存储桶，请同时更改该设置。然后保存。
+
+   * **如果您无法选择 Anthropic managed 卡片，**&#x8BF7;先更改您组织的[新工作区策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)。
    * 任一卡片都会使工作区退出 EFS，并且 **Anthropic managed** 卡片可能会[重新开启 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。要在选择 **Legacy ZDR** 之后再次使用 EFS，请在 **Enterprise Frontier Safeguards** 卡片上创建一个新工作区。
 
-2. 从每个工作区发送不含敏感数据的测试请求，并添加 `--recursive --long` 运行[列出命令](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)，直到不再有新对象到达。**Draining** 状态可能会提前显示且没有结束日期，因此请勿依赖它。
+</Where>
 
+<Where method="api" label="Admin API">
+
+1. 将您的存储桶从每个工作区分离。
+
+   如果[您组织的策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)要求使用客户自有存储或要求关闭 Anthropic Human Review，请先更改该策略。否则，分离操作可能会返回 `workspace_policy_violation`。
+
+   将每个指定您存储桶的存储字段设置为 `internal` 类型：`safeguards_storage`、`transcripts_storage`，或在一个请求中同时设置两者。示例只设置了 `safeguards_storage`，因此如果 `transcripts_storage` 也指定了您的存储桶，请将其添加到请求中。当 `safeguards_storage` 设置为 `internal` 时，该工作区会使用 Anthropic 管理的存储并退出 Enterprise Frontier Safeguards。当两个字段都设置为 `internal` 时，您的存储桶将不再从该工作区接收对话记录或 Safety Case 文件。
+
+   示例还将 `human_review` 设置为 `enabled` 类型，因为 Anthropic 可能会拒绝使 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) 保持关闭的分离请求：
+
+   <CodeGroup>
+     ```bash cURL
+     curl https://api.anthropic.com/v1/organizations/workspaces/wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
+       -H "authorization: Bearer $ANTHROPIC_AUTH_TOKEN" \
+       -H "anthropic-version: 2026-10-21" \
+       -H "anthropic-beta: efs-2026-10-01" \
+       -H "content-type: application/json" \
+       -d '{
+         "inference_data_privacy": {
+           "safeguards_storage": {
+             "type": "internal"
+           },
+           "human_review": {
+             "type": "enabled"
+           }
+         }
+       }'
+     ```
+
+     ```bash CLI
+     ant beta:organization:workspaces update \
+       --workspace-id wrkspc_01AbCdEfGhJkLmNpQrStUvWx \
+       --beta efs-2026-10-01 <<YAML
+     inference_data_privacy:
+       safeguards_storage:
+         type: internal
+       human_review:
+         type: enabled
+     YAML
+     ```
+
+     ```python Python
+     client = anthropic.Anthropic()
+
+     workspace = client.beta.organization.workspaces.update(
+         "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+         inference_data_privacy={
+             "safeguards_storage": {"type": "internal"},
+             "human_review": {"type": "enabled"},
+         },
+         betas=["efs-2026-10-01"],
+     )
+
+     privacy = workspace.inference_data_privacy
+     if privacy and privacy.safeguards_storage:
+         print(f"safeguards_storage: {privacy.safeguards_storage.type}")
+     ```
+
+     ```typescript TypeScript
+     const client = new Anthropic();
+
+     const workspace = await client.beta.organization.workspaces.update(
+       "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+       {
+         inference_data_privacy: {
+           safeguards_storage: { type: "internal" },
+           human_review: { type: "enabled" }
+         },
+         betas: ["efs-2026-10-01"]
+       }
+     );
+
+     const type = workspace.inference_data_privacy?.safeguards_storage?.type;
+     console.log(`safeguards_storage: ${type}`);
+     ```
+
+     ```csharp C#
+     using Anthropic.Models.Beta.Organization.Workspaces;
+
+     AnthropicClient client = new();
+
+     var workspace = await client.Beta.Organization.Workspaces.Update(
+         "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+         new()
+         {
+             InferenceDataPrivacy = new()
+             {
+                 SafeguardsStorage = new BetaInternalStorageParam(),
+                 HumanReview = new() { Type = BetaAnthropicHumanReviewParamType.Enabled },
+             },
+             Betas = ["efs-2026-10-01"],
+         }
+     );
+
+     var type = workspace.InferenceDataPrivacy?.SafeguardsStorage?.Type.Raw();
+     Console.WriteLine($"safeguards_storage: {type}");
+     ```
+
+     ```go Go
+     client := anthropic.NewClient()
+
+     internal := anthropic.NewBetaInternalStorageParam()
+     workspace, err := client.Beta.Organization.Workspaces.Update(
+     	context.Background(),
+     	"wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+     	anthropic.BetaOrganizationWorkspaceUpdateParams{
+     		InferenceDataPrivacy: anthropic.BetaInferenceDataPrivacyUpdateParam{
+     			SafeguardsStorage: anthropic.BetaStorageMemberParamUnion{OfInternal: &internal},
+     			HumanReview: anthropic.BetaAnthropicHumanReviewParam{
+     				Type: anthropic.BetaAnthropicHumanReviewParamTypeEnabled,
+     			},
+     		},
+     		Betas: []anthropic.AnthropicBeta{"efs-2026-10-01"},
+     	},
+     )
+     if err != nil {
+     	log.Fatal(err)
+     }
+
+     fmt.Printf("safeguards_storage: %s\n", workspace.InferenceDataPrivacy.SafeguardsStorage.Type)
+     ```
+
+     ```java Java
+     import com.anthropic.models.beta.organization.workspaces.BetaAnthropicHumanReviewParam;
+     import com.anthropic.models.beta.organization.workspaces.BetaInferenceDataPrivacyUpdateParam;
+     import com.anthropic.models.beta.organization.workspaces.BetaInternalStorageParam;
+     import com.anthropic.models.beta.organization.workspaces.WorkspaceUpdateParams;
+
+     void main() {
+         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+         var params = WorkspaceUpdateParams.builder()
+             .inferenceDataPrivacy(BetaInferenceDataPrivacyUpdateParam.builder()
+                 .safeguardsStorage(BetaInternalStorageParam.builder().build())
+                 .humanReview(BetaAnthropicHumanReviewParam.builder()
+                     .type(BetaAnthropicHumanReviewParam.Type.ENABLED)
+                     .build())
+                 .build())
+             .addBeta("efs-2026-10-01")
+             .build();
+         var workspace = client.beta().organization().workspaces()
+             .update("wrkspc_01AbCdEfGhJkLmNpQrStUvWx", params);
+
+         IO.println("safeguards_storage: " + workspace.inferenceDataPrivacy()
+             .flatMap(privacy -> privacy.safeguardsStorage())
+             .map(storage -> storage.type().asString())
+             .orElse(null));
+     }
+     ```
+
+     ```php PHP
+     $client = new Client();
+
+     $workspace = $client->beta->organization->workspaces->update(
+         workspaceID: 'wrkspc_01AbCdEfGhJkLmNpQrStUvWx',
+         inferenceDataPrivacy: [
+             'safeguardsStorage' => ['type' => 'internal'],
+             'humanReview' => ['type' => 'enabled'],
+         ],
+         betas: ['efs-2026-10-01'],
+     );
+
+     echo "safeguards_storage: {$workspace->inferenceDataPrivacy?->safeguardsStorage?->type}\n";
+     ```
+
+     ```ruby Ruby
+     client = Anthropic::Client.new
+
+     workspace = client.beta.organization.workspaces.update(
+       "wrkspc_01AbCdEfGhJkLmNpQrStUvWx",
+       inference_data_privacy: {
+         safeguards_storage: {
+           type: :internal
+         },
+         human_review: {
+           type: :enabled
+         }
+       },
+       betas: ["efs-2026-10-01"]
+     )
+
+     puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
+     ```
+   </CodeGroup>
+
+   最后一次分离后，您存储桶的状态会变为 `draining`。
+
+</Where>
+
+2. 从每个工作区发送不含敏感数据的测试请求，并添加 `--recursive --long` 运行[列出命令](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)，直到不再有新对象到达。**Draining** 状态可能会提前显示且没有结束日期，因此请勿依赖它。
 3. 阻止任何流水线应用该文件，因为 `terraform apply` 会重新创建 Anthropic 的授权。然后，与您的 Anthropic 客户团队沟通，并等待他们的答复。Anthropic 在停止写入后仍需要其访问权限，以便读取已存储的内容并删除已过期的内容。团队确认 Anthropic 已停止使用该存储桶后，仅移除 Anthropic 的授权，使用与上次 apply 时相同的值：
 
 ```bash

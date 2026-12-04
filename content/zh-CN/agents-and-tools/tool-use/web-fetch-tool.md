@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 获取的网页内容在 API 响应中返回。Web fetch 的动态过滤不具备 ZDR 或 HIPAA 资格。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。
+    note: 'Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). `web_fetch_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR 或 EFS ZDR 资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。获取的网页内容在 API 响应中返回。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。'
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -1095,7 +1095,7 @@ Web fetch 工具在所有模型上可用，并具备零数据保留资格。
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
-| 详细信息 | 获取的网页内容在 API 响应中返回。Web fetch 的动态过滤不具备 ZDR 或 HIPAA 资格。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。 | — |
+| 详细信息 | `web_fetch_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR 或 EFS ZDR 资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。获取的网页内容在 API 响应中返回。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#zdr-and-allowed-callers) | — |
 
 适用的端点：
 

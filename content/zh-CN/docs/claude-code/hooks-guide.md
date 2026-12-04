@@ -833,7 +833,7 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 | [Skill](https://code.claude.com/docs/zh-CN/skills.md) frontmatter | 请参阅 [skill 和 Agent 中的 hook](https://code.claude.com/docs/zh-CN/hooks.md#hooks-in-skills-and-agents) | 是，在 skill 文件中定义 |
 | [Subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) frontmatter | 该 subagent 运行时 | 是，在 subagent 文件中定义 |
 
-在 Claude Code 中运行 [`/hooks`](https://code.claude.com/docs/zh-CN/hooks#the-%2Fhooks-menu) 以浏览所有按事件分组的配置 hooks。
+在 Claude Code 中运行 [`/hooks`](https://code.claude.com/docs/zh-CN/hooks#the-%2Fhooks-menu) 以浏览按事件分组的已配置 hook。
 
 要禁用 hooks，在设置文件中设置 `"disableAllHooks": true`。Claude Code 读取 [设置优先级](https://code.claude.com/docs/zh-CN/hooks.md#disable-or-remove-hooks) 应用后剩余的值，因此项目的设置文件可以覆盖你的。托管设置中配置的 Hooks 仍然运行，除非 `disableAllHooks` 也在那里设置。有关每个级别的完整范围，请参阅 [`disableAllHooks`](https://code.claude.com/docs/zh-CN/settings-reference#disableallhooks)。
 
@@ -845,14 +845,14 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 模型的唯一工作是返回其决策作为 JSON：
 
-* `"ok": true`：该操作通过此 hook
+* `"ok": true`：Claude Code 按照没有此 hook 时的方式处理该操作，因此权限提示仍然适用
 * `"ok": false`：发生的情况取决于事件：
   * `Stop` 和 `SubagentStop`：`reason` 被反馈给 Claude，以便它继续工作，除非响应也设置 `"impossible": true` 来标记该条件为永远无法满足的条件，在这种情况下 Claude Code 允许停止并且该轮次结束
   * `PreToolUse`：工具调用被拒绝；默认情况下该轮次结束，拒绝 `reason` 在聊天中显示为警告行。在 hook 上设置 `continueOnBlock: true` 以改为将 `reason` 作为工具错误返回给 Claude，以便它可以调整并继续
   * `PostToolUse`：默认情况下该轮次结束，`reason` 在聊天中显示为警告行。设置 `continueOnBlock: true` 以将 `reason` 反馈给 Claude 并继续该轮次
   * `PostToolBatch`、`UserPromptSubmit` 和 `UserPromptExpansion`：该轮次结束，`reason` 在聊天中显示为警告行
 
-此示例使用 `Stop` hook 询问模型是否所有请求的任务都已完成。如果模型返回 `"ok": false` 因为条件尚未满足，Claude 继续工作并使用 `reason` 作为其下一条指令：
+此示例使用 `Stop` hook 询问模型是否所有请求的任务都已完成。如果模型因为某些请求的任务尚未完成而返回 `"ok": false`，Claude 会收到 `reason` 并继续工作：
 
 ```json theme={null}
 {
@@ -881,9 +881,9 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 当验证需要检查文件或运行命令时，使用 `type: "agent"` hooks。与只进行单个 LLM 调用的提示 hooks 不同，代理 hooks 生成一个 subagent，它可以读取文件、搜索代码和使用其他工具来验证条件，然后返回决策。
 
-代理 hooks 使用 `"ok"` / `"reason"` 响应格式，默认超时更长（60 秒），最多支持 50 个工具使用轮次。它们不支持提示 hook 的 `impossible` 字段。当 `ok: false` 时，Claude Code 处理代理 hook 的方式与处理在同一事件上设置 `continueOnBlock: true` 的提示 hook 相同，因此在 `PreToolUse` 和 `PostToolUse` 上轮次继续；代理 hooks 没有 `continueOnBlock` 字段。有关字段的详细信息，请参阅 [代理 hook 配置](https://code.claude.com/docs/zh-CN/hooks.md#agent-hook-configuration)，包括 Claude Code 用 hook 的 JSON 输入替换的 `$ARGUMENTS` 占位符。
+Agent hook 使用 `"ok"` / `"reason"` 响应格式，最多运行 50 个工具使用轮次。它们不支持提示词 hook 的 `impossible` 字段。当 `ok: false` 时，Claude Code 处理 Agent hook 的方式与处理在同一事件上设置了 `continueOnBlock: true` 的提示词 hook 相同，因此在 `PreToolUse` 和 `PostToolUse` 上轮次会继续；Agent hook 没有 `continueOnBlock` 字段。
 
-此示例验证在允许 Claude 停止之前测试通过：
+此示例在允许 Claude 停止之前验证测试是否通过，并使用 `$ARGUMENTS` 占位符将 hook 的 JSON 输入插入到提示词中：
 
 ```json theme={null}
 {
@@ -953,10 +953,10 @@ exit 0  # exit 0 = no decision; the normal permission flow applies
 
 * 命令 hooks 仅通过 stdout、stderr 和退出代码通信。它们无法触发 `/` 命令或工具调用。通过 `additionalContext` 返回的文本被注入为 Claude 作为纯文本读取的[系统提醒](https://code.claude.com/docs/zh-CN/glossary.md#system-reminder)。HTTP hooks 改为通过响应体通信。
 * Hook 超时因类型而异。通过 `timeout` 字段（以秒为单位）按 hook 覆盖。
-  * `command`、`http`、`mcp_tool`：10 分钟。Claude Code 对 `UserPromptSubmit`、`PreModelSwitch` 和 `PostModelSwitch` hooks 将此默认值降低到 30 秒，对 `MessageDisplay` 降低到 10 秒。
+  * `command`、`http`、`mcp_tool`：10 分钟。Claude Code 对 `UserPromptSubmit`、`PreModelSwitch` 和 `PostModelSwitch` hook 将此默认值降低到 30 秒，对 `MessageDisplay` 降低到 10 秒。
   * `prompt`：30 秒。
-  * `agent`：60 秒。
-  * [`SessionEnd`](https://code.claude.com/docs/zh-CN/hooks#sessionend) 任何类型的 hooks 共享 1.5 秒的预算。如果你的设置为每个 hook 设置了更长的 `timeout`，Claude Code 会将预算提高到匹配，最多 60 秒。
+  * `agent`：60 秒，在 `UserPromptSubmit` 上为 30 秒。
+  * [`SessionEnd`](https://code.claude.com/docs/zh-CN/hooks#sessionend) 任何类型的 hook 共享 1.5 秒的预算。如果您的设置为每个 hook 设置了更长的 `timeout`，Claude Code 会将预算提高到匹配，最多 60 秒。
 * `PostToolUse` hooks 无法撤销操作，因为工具已经执行。
 * [`PermissionRequest`](https://code.claude.com/docs/zh-CN/hooks#permissionrequest) hook 在 Claude Code 即将向您请求权限时触发。在没有[权限宿主](https://code.claude.com/docs/zh-CN/headless.md#turn-off-permission-prompts-in-unattended-runs)的 [`-p` 运行](https://code.claude.com/docs/zh-CN/headless)中，在 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)之外，原本会提示您的调用会被拒绝，除非有某种机制批准它，例如这些 hook 之一。
 * `Stop` hooks 在 Claude 完成响应时触发，而不仅仅在任务完成时。它们不在用户中断时触发。API 错误触发 [StopFailure](https://code.claude.com/docs/zh-CN/hooks.md#stopfailure) 代替。
@@ -993,7 +993,7 @@ Hook 已配置但从不执行。
 
 ### Hook 输出中的错误
 
-你在成绩单中看到类似"PreToolUse hook error: ..."的消息。
+您在会话记录中看到类似 `PreToolUse:Bash hook failed` 或 `PreToolUse:Bash hook error: ...` 的消息。
 
 * 你的脚本意外以非零代码退出。通过管道传递示例 JSON 来手动测试它：
   ```bash theme={null}
@@ -1069,10 +1069,10 @@ fi
 
 按 `Ctrl+O` 打开会话记录视图，查找 hook 的结果：
 
-* **成功**：您看不到任何内容，除非 hook 的 JSON 显示了某些内容，例如 `systemMessage` 或 Stop hook 反馈。
+* **成功**：在[会显示 `systemMessage` 的事件](https://code.claude.com/docs/zh-CN/hooks#json-output)上，查找您的 hook 返回的任何 `systemMessage` 文本。对于 `Stop` hook 的 `additionalContext` 字段，请查找 `Stop hook says` 行。
   * 要确认 hook 已运行，请检查其效果，例如被重新格式化的文件
 * **阻止错误**：在大多数事件上，您会看到随阻止一起返回的消息，例如 `Blocked: rm commands are not allowed`。在少数事件上，例如 `ConfigChange` 和 `Elicitation`，您不会看到消息。[退出码 2](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-2) 介绍了该消息的来源。
-* **非阻止错误**：带有 `Failed with non-blocking status code:` 的 `<hook name> hook error` 通知表示您的 hook 没有阻止该操作。当 `Notification` 等事件上的命令 hook 失败时，您不会看到此通知。
+* **非阻止错误**：如果您看到 `PreToolUse:<tool> hook failed` 通知，其下方显示您的 hook 的 stderr，说明您的 hook 没有阻止该调用。在某些事件上（例如 `Notification`），命令 hook 失败时您不会看到通知。
 
 要查询 `PreToolUse` 等事件上退出码与 stdout 组合对应的结果，请参阅参考文档中的[退出码输出](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-output)。对于具有自身退出码规则的事件（例如 `WorktreeCreate`），也请查看同一部分。
 

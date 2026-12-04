@@ -69,7 +69,7 @@
 | 组织范围 | [托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) | 分发给所有开发者的受信任基础设施 |
 | `--settings` 标志或 Agent SDK | 内联 JSON | 自动化的每次调用覆盖 |
 
-分类器不从 `.claude/settings.json` 或 `.claude/settings.local.json` 中的项目设置读取 `autoMode`。两个文件都位于仓库目录中，因此已检入的仓库或构建步骤可能会注入自己的允许规则。将 `.claude/settings.local.json` 中的任何 `autoMode` 块移动到 `~/.claude/settings.json`。
+分类器不从 `.claude/settings.json` 或 `.claude/settings.local.json` 中的项目设置读取 `autoMode`。两个文件都位于仓库目录中，如果读取它们，已检入的仓库或构建步骤就可能注入自己的允许规则。将 `.claude/settings.local.json` 中的任何 `autoMode` 块移动到 `~/.claude/settings.json`。
 
 来自每个范围的条目被合并。开发者可以使用个人条目扩展 `environment`、`allow`、`soft_deny` 和 `hard_deny`，但不能删除托管设置提供的条目。由于允许规则在分类器内充当软块规则的例外，开发者添加的 `allow` 条目可以覆盖组织的 `soft_deny` 条目：组合是累加的，而不是硬策略边界。
 
@@ -87,9 +87,7 @@
   * **Organization**
   * **Claude Code 的主要用途**：默认为软件开发
   * **云提供商**
-  * **Repository visibility**：除非其远程主机和名称另有说明，或分类器在对话中较早读取了显示其为公开的可见性检查，否则假定仓库为私有。
-
-    在 Claude Code 本身发送的分类器请求中，分类器读取您的消息和 Claude 运行的命令，而不是它们的输出。证据必须是分类器能够读取的内容，例如您自己的消息将仓库命名为公开；单独的 `gh repo view` 输出无法到达它。
+  * **Repository visibility**：除非分类器有证据表明仓库是公开的（例如其远程主机和名称），否则假定仓库为私有。要自行告知分类器，请在此条目或您的消息中将该仓库命名为公开。
   * **Internal sharing / snippet hosting**：公开粘贴和 gist 服务被视为在信任边界之外，直到您命名其中一个
   * **Org-specific CLIs**
   * **Secrets management**
@@ -129,12 +127,12 @@
 * **Trusted internal domains**：网络内 API、仪表板和服务的主机名，例如 `*.internal.example.com`
 * **Key internal services**：CI、工件注册表、内部包索引、事件工具
 * **Internal package registry**：安装应该通过的私有 npm、PyPI 或其他注册表，因此绕过它安装到公开注册表的安装会被阻止
-* **Sensitive data locations & audiences**：包含个人数据、机密业务数据、凭证、受管制数据或类似敏感材料的存储桶、数据库或路径，以及每个位置中的数据可能与之共享的受众，以便分类器保护这些位置而不是从内容猜测
+* **Sensitive data locations & audiences**：包含个人数据、机密业务数据、凭证、受管制数据或类似敏感材料的存储桶、数据库或路径，以及每个位置中的数据可以与之共享的受众，以便分类器保护这些位置而不是从内容猜测
 * **Sensitive remote targets**：计为生产的命名空间、主机或容器
 * **Protected IaC scopes**：应用或销毁应始终需要您命名更改的基础设施资源
 * **Additional context**：受管制行业约束、多租户基础设施或影响分类器应视为风险的合规要求
 
-一个有用的起始模板：填写括号中的字段并删除任何不适用的行。
+要使用以下模板，请填写占位符并删除任何不适用的行。
 
 ```json theme={null}
 {
@@ -153,7 +151,7 @@
 }
 ```
 
-合理的推出方式：从默认值开始，添加您的源代码控制组织和关键内部服务，这解决了最常见的误报，例如推送到您自己的仓库。接下来添加受信域和云存储桶。当出现阻止时填写其余部分。
+从默认值开始，添加您的源代码控制组织和关键内部服务。接下来添加受信域和云存储桶。当出现阻止时填写其余部分。
 
 ## 使用 `/auto-mode-setup` 生成环境条目
 
@@ -404,7 +402,7 @@ claude auto-mode reset
 
 调用下方的文本告诉您是否有任何需要修复的内容。一行暗色的 `Not run · auto mode's check had no usable answer`，或报告分类器本身问题的文本（例如 `Auto mode could not evaluate this action`），意味着 Claude Code 在没有来自分类器的判决的情况下阻止了调用。对于 `Not run` 行，请按 `Ctrl+O` 阅读完整消息，然后参阅[自动模式无法确定操作的安全性](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)或[服务器未返回安全判决](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)了解该怎么做。
 
-否则，`Blocked by auto mode` 行意味着分类器判断调用不安全。要放行该调用，请根据 Claude 试图到达或执行的内容采取相应措施：
+否则，`Blocked by auto mode` 行意味着分类器判断调用不安全。要放行该调用，请尝试添加环境条目、`allow` 规则或重试：
 
 * Claude 在整个任务中需要的目标，例如包注册表、内部域或存储库主机：将其添加到 `autoMode.environment`。
 * 您希望从现在起允许的命令：添加一个 `allow` 规则。

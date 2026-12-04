@@ -105,7 +105,7 @@ Claude 可通过第一方 Claude API 和云平台使用。请根据您的基础�
 | Microsoft Foundry | Microsoft Azure（Anthropic 运营） | [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
 
 <Note>
-  Claude Managed Agents 可通过第一方 Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 使用。有关跨平台的功能可用性，请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
+  Claude Managed Agents 可通过第一方 Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 使用。有关跨平台的功能可用性，请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
 </Note>
 
 ## 请求和响应格式
@@ -176,8 +176,8 @@ SDK 提供了一个自动分页迭代器，会替您跟随 `next_page`。例如�
 
 要查看或提高您的限制：
 
-* **查看速率限制：** 前往 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)。
-* **查看支出限制：** 前往 [Claude Console 中的支出限制](https://platform.claude.com/settings/spend-limits)。
+* **查看速率限制：** 前往 [Claude Console 中的速率限制](https://platform.claude.com/spending/rate-limits)。
+* **查看支出限制：** 前往 [Claude Console 中的支出限制](https://platform.claude.com/spending/spend-limits)。
 * **申请更高的限制：** 请参阅[申请更高的限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)。
 
 有关限制、层级以及用于速率限制的令牌桶算法的详细信息，请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。

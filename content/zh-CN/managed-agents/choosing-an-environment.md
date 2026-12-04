@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -92,7 +92,7 @@ featureMetadata:
 
 ## Amazon Bedrock 上的差异
 
-如果您通过 Amazon Bedrock 使用 Claude Managed Agents，服务由 AWS 运营。智能体的内置工具在您自己的 AWS 账户或您自己的机器上运行。要进行相关设置，请按照 AWS 的文档操作。请参阅 Amazon Bedrock 中的 Claude 指南中的 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#claude-managed-agents)。
+如果您通过 Amazon Bedrock 使用 Claude Managed Agents，服务由 AWS 运营。智能体的内置工具在您自己的 AWS 账户或您自己的机器上运行。要进行相关设置，请按照 AWS 的文档操作。请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ## 云平台上的差异
 

@@ -116,7 +116,7 @@ Claude Code 在发送请求之前验证配对，API 也会再次验证：
 
 在某些计划中，Fable 使用费用计入使用额度，Fable 作为顾问也以相同方式计费。如果您的账户需要[同意将 Fable 使用费用计入使用额度](https://code.claude.com/docs/zh-CN/model-config.md#fable-and-usage-credits)，请在将 Fable 用作顾问之前接受该同意。
 
-在您接受之前，当您输入 `/advisor fable` 或在 `/advisor` 选择器中选择 Fable 时，Claude Code 不会将 Fable 保存为顾问。它会改为指向您 `/model fable`。使用 `claude --advisor fable`，Claude Code 在启动时会退出并显示指向 `/model fable` 的消息。在 [后台会话](#use-the-advisor-flag) 中，它会在没有顾问的情况下启动会话，而不是退出。如果 Fable 已保存为您的 `advisorModel`，Claude Code 会在没有顾问的情况下发送请求。在支持顾问的交互式会话中，它还会显示指向 `/model fable` 的通知。
+在您接受之前，当您输入 `/advisor fable` 或在 `/advisor` 选择器中选择 Fable 时，Claude Code 不会将 Fable 保存为顾问。选择器会改为引导您使用 `/model fable`。如果 Fable 已保存为您的 `advisorModel`，Claude Code 会在没有顾问的情况下发送请求。
 
 要接受同意，请运行 `/model fable` 并选择继续使用 Fable。Claude Code 会记录同意并 [将 Fable 保存为您选择的模型](https://code.claude.com/docs/zh-CN/model-config.md#default-model-setting)。然后选择 Fable 作为顾问。
 

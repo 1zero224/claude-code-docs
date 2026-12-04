@@ -85,7 +85,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 ## API 密钥
 
-CLI 也会从 `ANTHROPIC_API_KEY` 环境变量中读取您的 API 密钥。请从 [Claude Console](https://platform.claude.com/settings/keys) 获取密钥。
+CLI 也会从 `ANTHROPIC_API_KEY` 环境变量中读取您的 API 密钥。请从 [Claude Console](https://platform.claude.com/keys/api-keys) 获取密钥。
 
 <Tabs>
   <Tab title="zsh">

@@ -4,20 +4,20 @@
 
 # Claude Approvals 与您的 GitHub 规则
 
-> 了解 Claude Approvals 检查如何与必需审查、CODEOWNERS 和合并队列协同工作、哪些内容可以在无人参与的情况下合并，以及谁可以更改策略
+> 了解 Claude Approvals 检查如何与必需审查、CODEOWNERS 和合并队列协同工作、哪些内容可以在无人工审查的情况下合并，以及谁可以更改策略
 
 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 会为其评估的 GitHub Pull Request 添加一项检查。该检查依据[策略](https://code.claude.com/docs/zh-CN/approvals-policy.md)（即您仓库中的一个文件）报告谁必须批准某个 Pull Request。只有当您在 GitHub 中将该检查设为必需检查时，它才会阻止合并，而能否合并由您的分支规则决定。
 
 如果您负责管理某个仓库或审查其安全性，请在[强制执行策略](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)之前，检查您的策略与 GitHub 设置如何协同工作：
 
-* **[无人工审查的合并](#merges-without-human-review)**：哪些设置会让 Pull Request 在除其作者外无人审查的情况下合并，以及一条要求非作者人员参与的规则
+* **[无人工审查的合并](#merges-without-human-review)**：允许此类合并的设置，以及如何要求由作者以外的人员进行审批
 * **[必需审查与 CODEOWNERS](#required-reviews-and-codeowners)**：GitHub 自身的审查规则如何计算 Claude 的批准审查，以及应如何设置
 * **[自动合并与合并队列](#auto-merge-and-merge-queues)**：哪些内容可以在无人操作的情况下合并
 * **[谁可以更改或放宽策略](#who-can-change-or-loosen-a-policy)**：谁可以编辑策略文件、取消对该检查的要求，或引导分类器的答案
 
 ## 无人工审查的合并
 
-启用 Approvals 后，Pull Request 可能会在除其作者外无人查看的情况下合并；如果 Pull Request 由 bot 编写，甚至可能在完全无人查看的情况下合并。如果 GitHub 不要求 **Claude Approvals** 检查，就可能发生这种情况。如果该检查在除作者外无人参与的情况下通过，也可能发生这种情况，例如在以下情形中：
+如果 **Claude Approvals** 检查在 GitHub 中是可选的，或者策略处于[观察模式](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#approvals-in-observe-mode)，Pull Request 可能会在无人工审查的情况下合并。在您要求该检查并强制执行策略之后，Pull Request 仍可能在无人工审查的情况下合并。原因包括以下几种：
 
 * `seats: 0`
 * `seats: 1`，且作者可以填补该席位
@@ -25,7 +25,7 @@
 * 机器用户，即由脚本或 Agent 驱动的用户账户，它[可以被算作一个人](https://code.claude.com/docs/zh-CN/approvals-policy.md#whether-a-pull-request’s-author-counts)
 * 在推送后保留席位的 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse)
 * 没有任何规则覆盖的文件，GitHub 会将其中立结果视为通过
-* 在规则的 `if`、覆盖的 `if` 或 `reuse` 中读取[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)答案的条件。该答案是 [Pull Request 的文本可以引导的](#classifier-answers-that-a-pull-request-can-steer)
+* 您在规则或覆盖的 `if` 条件中，或在 `reuse` 条件中使用的[分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)答案，因为 [Pull Request 的文本可以引导](#classifier-answers-that-a-pull-request-can-steer)该答案。若要限制被引导的答案所能改变的内容，请[添加一条排除作者的规则](#ask-for-a-person-who-isn’t-an-author)
 
 直接推送到默认分支不会触发任何检查。请在 GitHub 中为默认分支要求使用 Pull Request。
 
@@ -33,7 +33,7 @@ Claude 的[批准审查](https://code.claude.com/docs/zh-CN/approvals.md#find-cl
 
 ### 要求一名非作者人员
 
-若要让 **Claude Approvals** 检查在每条路径上都要求一名非作者人员，请将此文件中的规则添加到您[强制执行](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)的根[策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md)中：
+若要让 **Claude Approvals** 检查在每条路径上都要求获得一名非作者人员的批准，请将此文件中的规则添加到您[强制执行](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)的根[策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md)中：
 
 ```yaml theme={null}
 # .claude/approvals.yml
@@ -63,7 +63,7 @@ rules:
 
 ## 必需审查与 CODEOWNERS
 
-请检查每项 GitHub 设置如何与您的策略协同工作，以及应如何设置：
+下表说明了 GitHub 的审查设置如何与您的 Approvals 策略协同工作，以及应如何设置：
 
 | GitHub 设置 | 与 Approvals 的协同方式 | 操作建议 |
 | :- | :- | :- |

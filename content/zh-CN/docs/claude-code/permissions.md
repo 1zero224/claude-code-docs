@@ -321,7 +321,7 @@ Claude Code 将一组内置 Bash 命令识别为只读，并在每种模式下�
 
 #### 重定向
 
-当命令重定向输出或输入时，Claude Code 会根据您的文件规则检查重定向目标，就像 Claude 直接写入或读取该文件一样：
+当 Claude Code [能够分析](#read-only-commands)的命令重定向输出或输入时，Claude Code 会检查重定向目标：
 
 * **输出重定向**：对于 `> file`、`>> file` 或 `2> file`，检查涵盖您的 `Edit` allow 和 deny 规则、[受保护的路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)和[工作目录](#working-directories)。像 `Bash(git commit *)` 这样的规则允许命令，而不是目标。以 `~` 开头或包含 glob 字符的目标需要您的批准。
 * **输入重定向**：对于 `< file`，检查涵盖您的 `Read` allow 和 deny 规则和工作目录。工作目录外的目标需要您的批准，除非 allow 规则涵盖它。包含 glob 模式的目标，或在同一命令中跟随 `cd` 的相对路径，即使 allow 规则涵盖它也需要您的批准。Claude Code 在 v2.1.257 及更高版本中检查输入目标。
@@ -373,7 +373,12 @@ Claude Code 在 v2.1.290 及更高版本中检查粘贴的图片路径和目录�
 >
 > Read 和 Edit deny 规则适用于 Claude 的内置文件工具。在 Claude Code [能够分析](#read-only-commands)的 Bash 命令中，它们也适用于[重定向](#redirections)目标以及它识别的文件命令，如 `cat`、`head`、`tail`、`sed` 和 `tee`。
 >
-> 它们不适用于读取文件而不命名它们的命令，如从保存文件的目录运行的 `grep -r pattern .`。它们也不适用于间接读取或写入文件的任意子进程，如自行打开文件的 Python 或 Node 脚本。要对沙箱中的 shell 命令进行 OS 级别的强制执行，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> 在 Bash 中，某些命令仍然可以读取或更改被拒绝的文件。例如：
+>
+> * 读取文件而不命名它们的命令，如从保存该文件的目录运行的 `grep -r pattern .`
+> * 间接读取或写入文件的子进程，如自行打开文件的 Python 或 Node 脚本
+>
+> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### `Write(path)`、`Glob(path)` 和 `Grep(path)` 规则不匹配
 
@@ -428,14 +433,14 @@ Read 和 Edit 规则都使用[gitignore](https://git-scm.com/docs/gitignore)模�
 
 ##### 模式的匹配深度
 
-一个规则只匹配其锚点下的文件；在该范围内，匹配深度取决于模式形状，以及对于单段目录模式，规则类型，下面描述。裸文件名遵循 gitignore 语义并在任何深度匹配，因此 `Read(.env)` 和 `Read(**/.env)` 是等价的：
+裸文件名遵循 gitignore 语义并在任何深度匹配，因此 `Read(.env)` 和 `Read(**/.env)` 是等价的：
 
 | Deny 规则 | 阻止 | 不阻止 |
 | - | - | - |
 | `Read(.env)` 或 `Read(**/.env)` | 当前目录或其下的任何 `.env` | 父目录或另一个项目中的 `.env` |
 | `Read(//**/.env)` | 文件系统上任何地方的任何 `.env` | 无；规则锚定在文件系统根目录 |
 
-具有单个目录段的相对模式，如 `src/**`，根据规则类型在不同深度匹配：
+在 `/**` 之前只有一个目录的相对模式（如 `src/**`），在 deny 或 ask 规则中比在 allow 规则中匹配得更深：
 
 * **Allow 规则**：`Edit(src/**)` 仅匹配 `<cwd>/src` 及其下的文件。要允许任何深度的目录名，请编写 `Edit(**/src/**)`。
 * **Deny 和 ask 规则**：`Read(secrets/**)` 匹配当前目录下任何深度的名为 `secrets` 的目录，因此规则也适用于嵌套副本。
@@ -503,7 +508,7 @@ Grep 和 Glob 搜索 `path` 参数解析到的目录。Claude Code 将 `Read` de
 * **`@` 提及**：您在提示词中提及的文件或目录。被拒绝的文件不会在对话中留下任何内容，而[目录的列表](#read-and-edit)会省略规则涵盖的名称。
 * **粘贴的图片**：您在终端中将其路径粘贴或拖入提示词的图片
 * **已更改的文件**：Claude Code 在文件于磁盘上更改后重新读取的文件
-* **IDE 上下文**：连接的 IDE 共享的选择和打开文件上下文
+* **IDE 上下文**：连接的 IDE 与终端会话共享的选择和打开文件上下文
 
 启用 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 时，或在 [`--restricted`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 会话中，如果这些附件来自该设置或标志拒绝 Claude 文件读取的路径，它们也会被排除。
 
@@ -622,7 +627,9 @@ Claude Code 自己获取的连接器工具显示为 `mcp__claude_ai_<server>__<t
 * `Agent(Plan)` 匹配 Plan 子代理
 * `Agent(my-custom-agent)` 匹配名为 `my-custom-agent` 的自定义子代理
 
-将这些规则添加到您的设置中的 `deny` 数组，或使用 `--disallowedTools` CLI 标志来禁用特定 Agent。要禁用 Explore Agent：
+要阻止 Claude 使用 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)启动某个子代理，请将该子代理的规则添加到您设置中的 `deny` 数组，或使用 `--disallowedTools` CLI 标志传递该规则。
+
+此示例拒绝 Explore 子代理：
 
 ```json theme={null}
 {
@@ -842,12 +849,14 @@ Claude Code 运行 git 来区分两者，并且仅在您信任该文件夹后才
 | `.mcp.json` 中的服务器，包括仓库[在其自己的设置中批准的](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)服务器 | Claude Code 在连接它们之前询问您。仓库自己的批准不计数 | 连接而不询问，无论是否批准。SDK 仅在 `settingSources` 包括项目设置时加载它们。同一文件夹中的 `claude mcp list` 仍然将此类服务器报告为待处理 |
 | `.mcp.json` 中服务器上的 [`headersHelper`](https://code.claude.com/docs/zh-CN/mcp#trust-a-folder-before-its-headershelper-runs) | 在您接受信任对话框之前不运行，对话框再次出现命名声明辅助程序的位置。Claude Code 仅使用其静态 `headers` 连接服务器直到那时 | 不运行。Claude Code 仅使用其静态 `headers` 连接服务器，并为每个服务器向 stderr 打印 [`headersHelper not run`](https://code.claude.com/docs/zh-CN/errors#headershelper-not-run) 行 |
 
+如果您在 `claude remote-control` 所服务目录的子文件夹中启动 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，则适用 `claude -p` 列，除非您已信任该子文件夹或其仓库。
+
 对于需要此确切文件夹被信任的行，手动信任它：在 `~/.claude.json` 中设置 `projects["<path>"].hasTrustDialogAccepted` 为 `true`，其中 `<path>` 是仓库根目录，或仓库外的文件夹本身。Claude Code 在跳过的子代理 hook 或内联 MCP 服务器的调试日志行中打印确切的键，在跳过的允许规则的 stderr 警告中，以及在跳过的辅助程序的 `headersHelper not run` 行中。
 
 在您未编写的仓库中运行 `claude -p` 之前，决定它可能在您的机器上运行什么：
 
 * 传递 `--setting-sources user`，或设置 SDK 的 `settingSources` 而不包括项目设置，以便 Claude Code 既不读取项目的设置文件也不读取其 `.mcp.json`
-* 使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 启动，以便 Claude Code 不读取项目中的 hook、skill、自定义命令、子代理、插件或 `.mcp.json` 服务器。项目的 `env` 块和 `awsAuthRefresh` 等辅助程序在其设置文件中仍然适用，Claude Code 仅从 `--settings` 读取 `apiKeyHelper`
+* 使用 [`--bare`](https://code.claude.com/docs/zh-CN/headless#start-faster-with-bare-mode) 启动，以便 Claude Code 跳过项目中的 hook、skill、自定义命令、子代理和 `.mcp.json` 服务器。项目的 `env` 块和 `awsAuthRefresh` 等辅助程序在其设置文件中仍然适用，Claude Code 仅从 `--settings` 读取 `apiKeyHelper`
 * 传递 `--settings '{"disableAllHooks": true}'` 以[关闭该运行的 hook](https://code.claude.com/docs/zh-CN/hooks.md#disable-or-remove-hooks)。仅在您的用户设置中设置它是不够的，因为仓库的项目设置优先于您的设置，可以将其设置回 `false`
 * 添加 [`disabledMcpjsonServers`](https://code.claude.com/docs/zh-CN/settings-reference#disabledmcpjsonservers) 条目以在每个会话类型中按名称拒绝 `.mcp.json` 服务器
 

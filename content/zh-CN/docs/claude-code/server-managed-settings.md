@@ -81,7 +81,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
 }
 ```
 
-由于 hooks 执行 shell 命令，交互式会话中的用户在 Claude Code 应用它们之前会看到[安全批准对话框](#security-approval-dialogs)。
+由于 hook 执行 shell 命令，当 Claude Code [请求批准](#security-approval-dialogs)时，用户会先批准它们。
 
 要配置[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)分类器，使其了解您的组织信任的存储库、存储桶和域，以相同的方式传递 `autoMode` 块；有关 `autoMode` 条目如何影响分类器阻止的内容以及关于 `environment`、`allow`、`soft_deny` 和 `hard_deny` 字段的重要警告，请参阅[配置自动模式](https://code.claude.com/docs/zh-CN/auto-mode-config.md)。
 
@@ -95,7 +95,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 ### 验证设置传递
 
-要确认设置正在被应用，请要求用户重新启动 Claude Code。如果配置包含触发[安全批准对话框](#security-approval-dialogs)的设置，用户会在 Claude Code 下次获取它们时看到描述托管设置的提示：在下次启动时，或在运行的交互式会话中的一小时内。您还可以通过让用户运行 `/permissions` 来验证托管权限规则是否处于活动状态，以查看其有效的权限规则。
+要确认托管权限规则处于活动状态，请让用户重新启动 Claude Code 并运行 `/permissions`，以查看其有效的权限规则。
 
 在会话中，请让用户运行 `/status`。当服务器管理的设置生效时，[`Setting sources` 行](https://code.claude.com/docs/zh-CN/managed-settings#read-the-source-in-/status)会列出 `Enterprise managed settings`，并在括号中注明 `remote`。
 
@@ -150,6 +150,26 @@ Hooks 使用与 `settings.json` 中相同的格式。
 在 Enterprise 计划中，无论您使用哪种模式，claude.ai 都[不会将服务器管理的设置中的 `availableModels` 列表应用于 Cowork](https://code.claude.com/docs/zh-CN/model-config#when-the-allowlist-limits-cowork)。
 
 如果您使用组的配置来设置 API 请求的去向，这仅适用于 Claude Code，而不适用于调用该 API 的其他工具。
+
+#### 恢复组配置的早期版本
+
+要查看或恢复组配置或通用配置的早期版本，请使用其版本菜单：
+
+**1. 打开配置**
+
+在 [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code) 中，打开该配置并选择 **Advanced** 选项卡。
+
+**2. 选择版本**
+
+在 `settings.json` 旁边的版本菜单中，根据保存时间和保存者选择一个版本，并查看其设置。已离开您组织的人员显示为 **Unknown organization member**。
+
+**3. 恢复该版本**
+
+点击 **Restore this version**，这会将其设置保存为最新版本。接收该配置的成员会在大约一小时内获得恢复后的设置，但[仅在下次启动时生效的键](#fetch-and-caching-behavior)除外。
+
+要获取该组使用您的组织范围配置时的设置，请打开[组织范围配置](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)。如果您需要更早的版本，请从该页面的版本菜单中选择。然后将这些设置复制到该组的配置中。如果您在组织范围页面上点击 **Restore this version**，则会更改组织范围配置。
+
+组配置或通用配置被删除后将无法恢复，因此请先复制其设置。在从配置中移除机密之前，请查看哪些内容[会保留在早期版本中](#security-considerations)。
 
 #### 通过脚本将设置复制到组配置中
 
@@ -237,7 +257,7 @@ Claude Code 在启动时从 Anthropic 的服务器获取设置，并在活动会
 
 * 当开发者在启动时登录（例如首次运行或执行 `/logout` 之后），Claude Code 会在打开会话前等待获取最多五秒。如果策略及时到达，Claude Code 会从第一个屏幕开始执行它，并在该屏幕上显示您的 [`companyAnnouncements`](https://code.claude.com/docs/zh-CN/settings-reference#companyannouncements)。当负载需要[安全批准](#security-approval-dialogs)时，Claude Code 会结束等待，并在开发者批准后应用该负载
 * 在任何其他启动情况下，以及当这五秒等待结束时，Claude Code 会在获取继续进行的同时打开会话，因此在设置加载和限制生效之前会有一段短暂的时间窗口
-* 如果获取失败，确实启动的会话会在没有服务器托管设置的情况下运行，端点托管设置仍然生效。Claude Code 会在交互式会话和 [Claude Desktop 的 Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中警告没有远程策略生效。如果某个托管来源设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，Claude Code 则会退出
+* 如果获取失败，确实启动的会话会在没有服务器托管设置的情况下运行，端点托管设置仍然生效。Claude Code 会在交互式会话和 [Claude Desktop 的 Code 标签页](https://code.claude.com/docs/zh-CN/desktop.md)中警告没有远程策略生效。如果某个端点托管来源设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，Claude Code 则会退出
 
 **后续启动且有缓存设置：**
 
@@ -261,9 +281,7 @@ Claude Code 会暂缓缓存的 `env` 块中的若干类变量，直到服务器�
 * 配置目录选择器 `CLAUDE_CONFIG_DIR`
 * 凭据来源和配置目录选择器（在 Claude Code v2.1.223 或更高版本中）：Workload Identity Federation 变量（例如 `ANTHROPIC_FEDERATION_RULE_ID` 和 `ANTHROPIC_IDENTITY_TOKEN`）、配置文件和配置目录选择器 `ANTHROPIC_PROFILE` 和 `ANTHROPIC_CONFIG_DIR`，以及操作系统目录变量 `HOME`、`XDG_CONFIG_HOME`、`APPDATA` 和 `USERPROFILE`
 
-Claude Code 仅在启动时读取 Workload Identity Federation 变量以及 `ANTHROPIC_PROFILE` 和 `ANTHROPIC_CONFIG_DIR` 选择器，因此即使获取成功，服务器提供的这些值也不会切换会话的凭据来源。要在 Claude Code v2.1.223 或更高版本上提供这些选择器，请使用 MDM 或 `managed-settings.json` 等[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。对于 `CLAUDE_CONFIG_DIR` 和操作系统目录变量，暂缓本身就是保护措施：缓存的值在服务器确认负载之前不会进入环境。
-
-缓存的 `env` 块中的其他所有键都在启动时生效。一旦服务器确认负载，并且在需要[安全批准](#security-approval-dialogs)时您已批准，被暂缓的变量将在会话的剩余时间内生效。
+要在[支持 Anthropic 配置文件或联合凭据的会话](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)中使用它们，请在启动 `claude` 的 shell 或服务中设置 `ANTHROPIC_PROFILE`、`ANTHROPIC_CONFIG_DIR` 或联合变量。请勿将这些变量放入服务器托管和端点托管的 `env` 块中，因为直接连接到 `api.anthropic.com` 的会话会在任一块生效之前就决定是否使用这些凭据。使用联合身份时（[设置获取不使用它](#platform-availability)），请通过端点托管设置下发策略。
 
 如果获取需要通过代理，请在以下位置之一设置 `HTTPS_PROXY`：
 
@@ -300,7 +318,7 @@ Claude Code 会将大多数设置更新应用到正在运行的会话中，无�
 
 默认情况下，如果启动时远程设置获取失败，CLI 会使用未过期的缓存设置继续运行，但存在[例外情况](#fetch-and-caching-behavior)。Claude Code [暂缓的值](#fetch-and-caching-behavior)在获取成功之前保持暂缓。
 
-如果在缓存的设置已过期或不存在时获取失败，使用已保存 Team 或 Enterprise claude.ai 登录的开发者[通常无法启动会话](#fetch-and-caching-behavior)。确实启动的会话可能会在没有服务器托管设置的情况下运行，并仍然应用设备上的任何[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。要阻止客户端在使用缓存的或缺失的服务器托管设置时启动，请在您的托管设置中设置 `forceRemoteSettingsRefresh: true`。
+如果在缓存的设置已过期或不存在时获取失败，使用已保存 Team 或 Enterprise claude.ai 登录的开发者[通常无法启动会话](#fetch-and-caching-behavior)。确实启动的会话可能会在没有服务器托管设置的情况下运行，并仍然应用设备上的任何[端点托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。要阻止客户端在使用缓存的或缺失的服务器托管设置时启动，请在端点托管设置中设置 `forceRemoteSettingsRefresh: true`。
 
 通过 [Claude apps 网关](#platform-availability)登录的客户端无论是否设置此项都会等待启动时的获取，并按如下方式处理获取失败：
 
@@ -319,7 +337,7 @@ Claude Code 会将大多数设置更新应用到正在运行的会话中，无�
 
 您也可以在[端点托管](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)的 MDM 配置描述文件或系统 `managed-settings.json` 文件中设置此键，以便在任何服务器负载到达之前、在首次启动时就执行失败即关闭的行为。此标志是上述[优先级规则](#settings-precedence)的一个例外：当任何由管理员控制的托管来源设置了它时，即使同时存在缓存的服务器托管负载，Claude Code 也会遵循它，因此当存在服务器托管设置时，它不会忽略通过 MDM 下发的值。
 
-在后续启动时，Claude Code 会从缓存的设置中读取服务器下发的值，因此该设置在新会话首次获取之前就已生效。要在不依赖缓存副本的情况下保持该设置生效，请同时在端点托管来源中设置此键。
+Claude Code 会从缓存的设置中读取服务器下发的值。要在不依赖缓存副本的情况下保持该设置生效，请同时在端点托管来源中设置此键。
 
 设置获取还会发送 `Cache-Control: no-cache` 标头，以防止中间 HTTP 代理返回过期的响应。
 
@@ -329,17 +347,25 @@ Claude Code 会将大多数设置更新应用到正在运行的会话中，无�
 
 ### 安全批准对话框
 
-某些可能带来安全风险的设置，在 Claude Code 于交互式会话中应用它们之前，需要用户明确批准：
+在能够显示批准对话框的交互式会话中，当以下两点同时成立时，Claude Code v2.1.315 或更高版本会跳过该对话框，并在不询问的情况下应用下发的设置：
+
+* Claude Code 使用通过 `/login` 或 `claude auth login` 保存的 Team 或 Enterprise claude.ai 登录从 `api.anthropic.com` 获取设置
+* 机器的 [MDM 策略或托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#which-managed-source-supplies-login-keys)中的 [`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) 设置未设置，或包含该登录的组织
+
+在其他能够显示该对话框的交互式会话中，Claude Code 会在应用需要批准的设置之前询问用户。这包括使用 API 密钥、`CLAUDE_CODE_OAUTH_TOKEN` 变量或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录来获取设置的会话。本文档中凡提到该对话框出现之处，指的都是这些会话。
+
+在这些会话中，以下设置等需要用户批准，如果用户拒绝，Claude Code 会退出：
 
 * **Shell 命令设置**：执行 shell 命令的设置，例如 `apiKeyHelper`、`statusLine` 和 `otelHeadersHelper`
 * **沙箱二进制文件设置**：`sandbox.bwrapPath`、`sandbox.socatPath` 和 `sandbox.ripgrep`。这些设置各自指向一个可执行文件，Claude Code 会运行该可执行文件
 * **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据。在 v2.1.251 之前，Claude Code 无需批准即可应用这些设置
 * **自定义环境变量**：需要用户批准的下发 `env` 变量，例如代理和 base-URL 变量；请参阅[环境变量和批准对话框](#environment-variables-and-the-approval-dialog)
 * **Hook 配置**：任何 hook 定义
-
-当存在这些设置时，用户会看到一个安全对话框，说明正在配置的内容。用户必须批准才能继续。如果用户拒绝这些设置，Claude Code 会退出。
+* **插件**：在 `prependPlugins` 或 `appendPlugins` 设置中列出的市场插件
 
 通过 [`claudeMd`](https://code.claude.com/docs/zh-CN/settings-reference#claudemd) 键下发的托管 CLAUDE.md 不需要批准，因为它是给 Claude 的指令文本，而不是 Claude Code 运行的命令。Claude Code 仍会检查 Claude 在遵循这些指令时所使用工具的[权限](https://code.claude.com/docs/zh-CN/permissions.md)。在 v2.1.260 之前，`claudeMd` 值也需要批准。
+
+如果您看到 `Your organization may apply global configuration to Claude Code`，请继续工作：这是面向 Team 和 Enterprise 用户的通知。
 
 #### 批准记录
 
@@ -355,7 +381,7 @@ Claude Code 会将您的批准记录在您的配置目录中，除非您设置�
 
 对 `sandbox.credentials` 或 `sandbox.network.tlsTerminate` 的批准也涵盖同一批下发设置中的 [`sandbox.network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) 条目，因为这两个设置都作用于该允许列表。当您的管理员添加或删除其中某个条目时，对话框会再次出现，即使 `sandbox.network.allowedDomains` 本身不需要批准。
 
-使用已保存的 claude.ai 登录时：
+在 Claude Code 会请求批准的会话中（例如在 v2.1.315 之前的版本上）使用已保存的 claude.ai 登录时：
 
 * 如果您注销后重新登录，或切换到另一个组织后再切换回来，只要这些设置未发生变化，Claude Code 就不会再次显示该对话框，除非在此期间另一个账户在同一配置目录中为该组织批准了这些设置。
 * 如果您使用其他账户登录到同一组织，即使设置未发生变化，Claude Code 也会再次显示该对话框。该账户的批准会取代之前的批准，因此当您切换回来时，Claude Code 会再次显示该对话框。
@@ -366,9 +392,9 @@ Claude Code 并非总能显示该对话框。以下各种情况说明了无法�
 * **`claude install` 或 `claude update`**：在这两个命令中的任何一个运行期间，Claude Code 都不会显示该对话框。命令会使用上次批准的设置运行，对话框会在您的下一个交互式会话中出现。如果 Claude Code 在启动时等待设置获取（例如设置了 [`forceRemoteSettingsRefresh`](#enforce-fail-closed-startup)，或在 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)部署中），它会改为在命令运行期间显示该对话框，并且从管道运行的安装会失败；请参阅[安装期间出现 `Raw mode is not supported`](https://code.claude.com/docs/zh-CN/troubleshoot-install#raw-mode-is-not-supported-during-install)。在 v2.1.246 之前，Claude Code 在这两个命令运行期间也会尝试显示该对话框。
 * **输出到终端但无法从键盘读取的 `claude plugin` 命令**：当 Claude Code 在启动时不等待设置获取时，该命令不会应用下发的设置。在没有[缓存设置](#fetch-and-caching-behavior)的情况下，更改您的插件或市场的命令会[报错停止](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-need-your-approval)。在有缓存设置的情况下，它会使用上次批准的设置运行。对话框会在您下次于终端中运行 `claude` 时出现。
 
-  当您通过管道传入或重定向其输入，并且在 macOS 和 Linux 上它也无法打开 `/dev/tty` 时，该命令无法从键盘读取。如果您同时通过管道传出或重定向其输出，则该运行会变为非交互式，下发的设置仅对该次运行生效。
+  在 Windows 上，当您通过管道传入或重定向其输入时，该命令无法从键盘读取；在 macOS 和 Linux 上，则是在您通过管道传入或重定向其输入、并且它也无法打开 `/dev/tty` 时无法读取。如果您同时通过管道传出或重定向其输出，则该运行会变为非交互式，下发的设置仅对该次运行生效。
 * **错误在您作答之前关闭了对话框**：Claude Code 不应用下发的设置，并保留上次批准的设置。它会在下一个能够显示该对话框的会话中再次显示它。
-* **非交互式运行**，例如 `claude -p`、Agent SDK 会话，或 VS Code 扩展聊天面板或桌面应用 Code 标签页中的会话：Claude Code 无法显示该对话框。当下发的设置需要批准时，它们仅对该次运行生效。
+* **非交互式运行**，例如 `claude -p`、Agent SDK 会话，或 VS Code 扩展聊天面板中的会话或桌面应用 Code 标签页中的会话：Claude Code 无法显示该对话框。当下发的设置需要批准时，这些设置将在该次运行中直接生效。
 
   Claude Code 不会将这些设置记录为已批准，也不会将它们写入[本地缓存](#fetch-and-caching-behavior)，下一个交互式会话会显示该对话框。在用户于交互式会话中批准之前，每次非交互式运行都会在启动时重新获取设置。
 
@@ -382,7 +408,7 @@ Claude Code 会在不向用户显示批准对话框的情况下应用某些下�
 * 终端 UI 和无障碍选项
 * 数值限制、预算和超时时间
 
-其他下发的变量可能需要用户批准后才能生效。例如，在交互式会话中，以下变量在任何非空值下都始终需要批准：
+其他下发的变量可能需要用户批准后才能生效。例如，在 Claude Code 会请求批准的会话中，对于以下变量，只要其值非空，Claude Code 都会询问：
 
 * 代理或 base-URL 变量
 * `OTEL_EXPORTER_OTLP_ENDPOINT`
@@ -448,6 +474,10 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 要记录对本地设置文件（包括 `managed-settings.json`）的编辑，请使用 [`ConfigChange` hooks](https://code.claude.com/docs/zh-CN/hooks#configchange)。当服务器管理的设置到达或刷新时，或当 MDM 配置文件或注册表策略更改时，Claude Code 不会运行它们，并且 hook 无法阻止 `policy_settings` 更改。
 
 要限制用户可以使用客户端提供的凭证访问的组织，请参阅 Claude 帮助中心中的[使用租户限制强制执行网络级访问控制](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)。为了获得更强的强制执行保证，请在已在 MDM 解决方案中注册的设备上使用[端点管理的设置](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)。
+
+> [!WARNING]
+>
+> 当您从服务器管理的配置中移除机密时，该机密仍会保留在该配置的早期版本中。请同时轮换该机密。
 
 ## 另请参阅
 

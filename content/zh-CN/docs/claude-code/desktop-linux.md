@@ -143,7 +143,7 @@ sudo rm /etc/apt/sources.list.d/claude-desktop.list
 
 ### 您的登录信息不会在此设备上保存
 
-Claude Desktop 将您的登录信息保存在您桌面的密钥环中，例如 GNOME Keyring 或 KDE Wallet。如果它无法访问已解锁的密钥环，您的登录信息不会被保存，每次启动应用时您都需要重新登录。选择与您的系统相匹配的情况：
+Claude Desktop 将您的登录信息保存在您桌面的密钥环中，例如 GNOME Keyring 或 KDE Wallet。如果它无法访问已解锁的密钥环，您的登录信息不会被保存，每次启动应用时您都需要重新登录。您可以按以下方式修复这些密钥环问题：
 
 * **未安装密钥环，在 KDE Plasma 以外的桌面上**：如果您使用 `--no-install-recommends` 安装，或在跳过推荐软件包的最小镜像上，apt 没有安装密钥环。使用 `sudo apt install gnome-keyring` 安装 GNOME Keyring。
 * **KDE Plasma 同时安装了 GNOME Keyring**：KDE Wallet 随 Plasma 桌面一起提供。这两个密钥环会冲突，Claude Desktop 可能会显示此通知，即使 KDE Wallet 正常工作。使用 `sudo apt remove gnome-keyring` 删除额外的密钥环，然后重新启动您的计算机。

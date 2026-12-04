@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "What the last full run could see outside sources.json. Written by the fetcher so a new source arrives as a diff a human reviews, not as a line in an Actions log nobody reads. Stable facts only: a change here is always news. `path_prefixes` records content formats by URL path, and `review` lists uncovered surfaces.",
-  "updated": "2026-12-01",
+  "updated": "2026-12-04",
   "domains": {
     "anthropic.com": {
       "status": "frozen",
@@ -140,7 +140,7 @@
           "serves_html": true
         },
         "/news/": {
-          "url_count": 283,
+          "url_count": 284,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -165,7 +165,7 @@
           "serves_html": true
         },
         "/research/": {
-          "url_count": 224,
+          "url_count": 228,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -228,7 +228,7 @@
           "serves_html": true
         },
         "/docs/": {
-          "url_count": 5063,
+          "url_count": 5111,
           "serves_markdown": true,
           "serves_html": true
         },
@@ -247,13 +247,8 @@
           "serves_markdown": false,
           "serves_html": true
         },
-        "/claude-code/": {
-          "url_count": 2,
-          "serves_markdown": false,
-          "serves_html": true
-        },
-        "/cost/": {
-          "url_count": 1,
+        "/data-controls/": {
+          "url_count": 4,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -272,12 +267,17 @@
           "serves_markdown": false,
           "serves_html": true
         },
-        "/logs/": {
-          "url_count": 1,
+        "/keys/": {
+          "url_count": 2,
           "serves_markdown": false,
           "serves_html": true
         },
         "/memory-stores/": {
+          "url_count": 1,
+          "serves_markdown": false,
+          "serves_html": true
+        },
+        "/messages/": {
           "url_count": 1,
           "serves_markdown": false,
           "serves_html": true
@@ -293,7 +293,7 @@
           "serves_html": true
         },
         "/settings/": {
-          "url_count": 13,
+          "url_count": 6,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -302,8 +302,8 @@
           "serves_markdown": false,
           "serves_html": true
         },
-        "/usage/": {
-          "url_count": 3,
+        "/spending/": {
+          "url_count": 6,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -321,7 +321,7 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/docs/": {
-          "url_count": 2629,
+          "url_count": 2617,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -334,62 +334,62 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/de/": {
-          "url_count": 407,
-          "serves_markdown": true,
-          "serves_html": true
-        },
-        "/en/": {
           "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
+        "/en/": {
+          "url_count": 413,
+          "serves_markdown": true,
+          "serves_html": true
+        },
         "/es/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/id/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/it/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 406,
+          "url_count": 409,
           "serves_markdown": true,
           "serves_html": true
         },
         "/pt/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ru/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 407,
+          "url_count": 410,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -457,7 +457,7 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/docs/": {
-          "url_count": 300,
+          "url_count": 299,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -523,12 +523,12 @@
           "serves_html": true
         },
         "/tutorials/": {
-          "url_count": 141,
+          "url_count": 146,
           "serves_markdown": false,
           "serves_html": true
         },
         "/use-cases/": {
-          "url_count": 157,
+          "url_count": 155,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -543,37 +543,37 @@
           "serves_html": true
         },
         "/de/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/es/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 813,
+          "url_count": 811,
           "serves_markdown": false,
           "serves_html": true
         }
@@ -659,6 +659,7 @@
       "anthropics/healthcare",
       "anthropics/homebrew-claude",
       "anthropics/homebrew-tap",
+      "anthropics/honeytokens",
       "anthropics/html-effectiveness",
       "anthropics/httpcore",
       "anthropics/hypercorn",
@@ -695,6 +696,7 @@
       "anthropics/swift-markdown",
       "anthropics/swift-markdown-ui",
       "anthropics/tailscale-hint-extension",
+      "anthropics/terraform-provider-anthropic",
       "anthropics/terragrunt",
       "anthropics/tokio",
       "anthropics/torchtyping",
@@ -737,19 +739,19 @@
     "platform.claude.com/agent-quickstart/: serves html, but that path is not fetched",
     "platform.claude.com/agents/: serves html, but that path is not fetched",
     "platform.claude.com/batches/: serves html, but that path is not fetched",
-    "platform.claude.com/claude-code/: serves html, but that path is not fetched",
-    "platform.claude.com/cost/: serves html, but that path is not fetched",
+    "platform.claude.com/data-controls/: serves html, but that path is not fetched",
     "platform.claude.com/deployments/: serves html, but that path is not fetched",
     "platform.claude.com/docs/: serves html, but that path is not fetched",
     "platform.claude.com/environments/: serves html, but that path is not fetched",
     "platform.claude.com/files/: serves html, but that path is not fetched",
-    "platform.claude.com/logs/: serves html, but that path is not fetched",
+    "platform.claude.com/keys/: serves html, but that path is not fetched",
     "platform.claude.com/memory-stores/: serves html, but that path is not fetched",
+    "platform.claude.com/messages/: serves html, but that path is not fetched",
     "platform.claude.com/playground/: serves html, but that path is not fetched",
     "platform.claude.com/sessions/: serves html, but that path is not fetched",
     "platform.claude.com/settings/: serves html, but that path is not fetched",
     "platform.claude.com/skills/: serves html, but that path is not fetched",
-    "platform.claude.com/usage/: serves html, but that path is not fetched",
+    "platform.claude.com/spending/: serves html, but that path is not fetched",
     "platform.claude.com/vaults/: serves html, but that path is not fetched",
     "support.claude.com/de/: serves html, but that path is not fetched",
     "support.claude.com/en/: serves html, but that path is not fetched",

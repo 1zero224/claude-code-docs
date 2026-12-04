@@ -43,7 +43,7 @@ mod 添加的任何内容都不会出现：没有命令、没有绘图，也没�
 
 mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](https://code.claude.com/docs/zh-CN/plugins/mods/overview#see-which-mods-a-session-loaded) 不命名它。hooks 模块未加载。当 Claude Code 拒绝它时，调试日志有一行以 `hooks module`、mod 的名称和 `not loaded:` 开头，如 `hooks module first-mod@inline not loaded: disableAllHooks in managed settings`，用于使用 `--plugin-dir` 加载的 mod。
 
-读取冒号后的原因。[拒绝消息](#refusal-messages) 部分列出了每一个。如果日志中没有这样的行，请逐一处理此组中的其他条目。
+在调试日志中，找到 `not loaded:` 之后的文本，并在[拒绝消息](#refusal-messages)中查找它。如果调试日志中没有针对您的 mod 的 `not loaded:` 行，请逐一处理 [mod 不加载](#the-mod-doesn’t-load)下的其他条目。
 
 某些设置会阻止 mod，同时让其插件的其余部分继续工作。[启用或关闭 mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#turn-mods-on-or-off) 列出了这些设置。
 
@@ -51,7 +51,7 @@ mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](
 
 该行以 mod 的名称开头并进入 stderr。hooks 模块被拒绝。非交互式运行没有成绩单，因此消息进入 stderr。
 
-读取冒号后的原因。[拒绝消息](#refusal-messages) 部分列出了每一个。
+找到消息中 `not loaded:` 之后的文本，并在[拒绝消息](#refusal-messages)中查找它。
 
 ### 拒绝消息
 
@@ -74,7 +74,7 @@ mod 添加的任何内容都不会出现，`/plugin` 中的 [`mods active` 行](
 | 消息包含 | 这意味着什么 | 它出现在哪里 |
 | :- | :- | :- |
 | `mods are limited to your organization's by policy (allowManagedModsOnly)` | 您的组织仅允许 [其自己的 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)，因此您的 mod 被拒绝 | 调试日志，以及 [热重新加载插件目录的会话](#find-out-why-a-mod-does-nothing) 中的会话记录 |
-| `tried to lift` 或 `tried to reword`，例如 `tried to lift a deny rule in your settings` | 您的 mod 中的某个 hook（例如 [`tool.check`](https://code.claude.com/docs/zh-CN/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked)）试图放宽或改写该消息所指明的决定。该决定保持不变。请返回 `await next(e)` 给出的结果，或更严格的决定。 | 会话记录和调试日志。在 `claude -p` 运行中，为调试日志。 |
+| `(allowModsToOverrideDenyRules)` | 您的 mod 中的某个 hook（例如 [`tool.check`](https://code.claude.com/docs/zh-CN/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked)）试图放宽或改写该消息所指明的决定。该决定保持不变。请返回 `await next(e)` 给出的结果，或更严格的决定。 | 会话记录和调试日志。在 `claude -p` 运行中，为调试日志。 |
 | `the rules and hooks in your settings could not be checked for this call, so it is refused` | 守卫在检查 mod 批准的调用时失败，因此它拒绝了该调用 | Claude 为被拒绝的调用读取的原因 |
 | `is not for plugins outside policy to change` | 您的 mod 试图更改守卫拒绝更改的环境变量。请删除该 `$.env.set` 调用。 | `$.env.set` 抛出的错误 |
 | `would be named as a tool of one of the organization's servers` | 原因之一是插件名称与您组织的某个 MCP 服务器或插件名称相同。请重命名该插件，并更新匹配该工具旧[完整名称](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-tool)的 hook。如果错误仍然存在，请询问管理员 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp#deploy-managed-mcp-json) 是否可读且有效。 | `$.tool.register` 抛出的错误 |
@@ -224,12 +224,6 @@ mod 已加载，其 hooks 运行，它接触的工具调用被拒绝。
 >
 > 在[部分交互式终端会话和 VS Code 会话](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-updatedinput-in-auto-mode)中，同样的拒绝会给出原因 `a hook changed this call's input after auto mode reviewed it`。在这些会话中，重复的调用会携带 mod 的第一次更改，并且 `tool.call` hook 仍会在其上运行，但进一步的更改会被丢弃。除非 Claude 在回复中告诉您[自动模式无法检查该调用](https://code.claude.com/docs/zh-CN/errors.md#hook-changed-input-after-review)，否则无需更改您的 mod。
 
-### 关于您的设置中的拒绝规则的消息
-
-`tried to lift a deny rule in your settings` 和 `the rules and hooks in your settings could not be checked for this call, so it is refused` 都来自内置守卫。
-
-在 [来自内置保护的消息](#messages-from-the-built-in-guard) 中查找它们。
-
 ## 停止轮次后出现提示
 
 ### `stopped · type a message to continue`
@@ -283,7 +277,7 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 
 ### `needs a key`、`is drawn twice` 或 `key each once`
 
-您的 `ui.render` hook 返回的树中，某个元素没有有效的 [`key`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#which-controls-need-a-key)，或两个元素共用同一个 key。请找到您收到的消息：
+您的 `ui.render` hook 返回的树中，某个元素没有有效的 [`key`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#which-controls-need-a-key)，或两个元素共用同一个 key。以下每条消息都有对应的修复方法：
 
 * **`<Input> needs a key` 或 `<Select> needs a key`**：该元素没有 `key` prop，或其 `key` 为空或不是字符串，如 `key: 3`。请为其提供一个非空字符串作为 `key`。
 * **`<Button> needs a key`**：为该按钮提供一个非空字符串作为其 `key`
@@ -347,6 +341,16 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 * **该位置或元素在该应用中不会被绘制**：在[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表中查找您的位置，并在[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表中查找您的元素。对于该应用不具备的元素，请在 hook 中检查 `e.surface`，并返回该应用可以绘制的树。
 * **VS Code 扩展版本低于 2.1.299**：从[扩展版本](https://code.claude.com/docs/zh-CN/vs-code.md#install-the-extension) 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
 * **扩展版本低于 2.1.304，且该会话不获取功能标志**：请更新扩展，或改为在 VS Code 的集成终端中运行 `claude`。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的会话会跳过此获取步骤。对于跳过此步骤的其他会话，例如 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请参阅[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
+
+## 音频片段无法播放
+
+如果在桌面应用 Code 标签页的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，[`$.audio.play`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#look-up) 没有发出声音，请检查声音是否已关闭、窗口是否获得焦点，以及调用是否被拒绝：
+
+* **声音已关闭**：应用收到片段后，会话的标题栏中会出现一个扬声器按钮。如果该按钮带有划线，请选择它以打开声音，然后再次触发该片段。
+* **窗口未获得焦点，或有权限提示或问题正在等待**：在此情况下开始播放的片段会被跳过，除非该片段是循环播放的。请在窗口中单击或作出回应，然后再次触发该片段。
+* **调用被拒绝**：捕获该错误并将 `error.message` 传递给 [`$.ui.log`](https://code.claude.com/docs/zh-CN/plugins/mods/api#show-something-without-starting-a-turn)，然后修复其指出的原因。如果消息中包含 `the app that shows this session can't play the clip`，请将该片段转换为不超过 1 MiB 的 PCM WAV 文件。
+
+如果完成这些检查后片段仍然没有声音，或者扬声器按钮缺失，请按照[查明 mod 为何没有任何反应](#find-out-why-a-mod-does-nothing)进行操作。
 
 ## 编辑或值丢失
 

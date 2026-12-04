@@ -14,7 +14,7 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 
 ## 如果您使用 Amazon Bedrock
 
-* **在何处创建用户配置文件：** 在 Claude API 上的组织中。Claude Platform on AWS 上的组织也可以，但其用户配置文件[不会报告限制或封禁](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#claude-platform-on-aws)。
+* **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
 * **需要先关联什么：** 每个向 Amazon Bedrock 发送携带用户配置文件 ID 的请求的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。仅用于您自己的使用量的账户无需关联。
 * **ID 放在哪里：** 放在请求体顶层的 `user_profile_id` 字段中，而不是 `anthropic-user-profile-id` 标头中。请仅在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)中发送它。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
 
@@ -47,7 +47,7 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 
 ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
-* **标准 SDK 客户端：** 请勿通过您用于 Claude API 的客户端向 Amazon Bedrock 发送用户配置文件 ID。无论您为该客户端提供什么基础 URL，它都会将 ID 放在标头中。
+* **用于 Claude API 的 SDK 客户端：** 请勿通过此客户端向 Amazon Bedrock 发送用户配置文件 ID。无论您为该客户端提供什么基础 URL，它都会将 ID 放在标头中。
 * **用于 `bedrock-mantle` 的 SDK 客户端：** 请使用 [`bedrock-mantle` 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#install-an-sdk)的最新版本，您可以通过 `AnthropicBedrockMantle` (csharp: `AnthropicBedrockMantleClient`; go: `bedrock.NewMantleClient()`; java: `BedrockMantleBackend`; php: `MantleClient`; ruby: `Anthropic::BedrockMantleClient`) 创建它。在 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会将其放入请求体。
 * **用于 `bedrock-runtime` 的 SDK 客户端：** 如果您通过 `AnthropicBedrock` (csharp: `AnthropicBedrockClient`; go: `bedrock.WithLoadDefaultConfig()`; java: `BedrockBackend`; php: `Bedrock\Client`; ruby: `Anthropic::BedrockClient`) 调用 `InvokeModel`，[最新版本的 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview#latest-versions) 会为您将[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)放入请求体中。较早的版本不会这样做，因此除非您自行添加 ID，否则请求不会被归属。在 TypeScript 和 C# 中，起决定作用的是 Bedrock 包的版本，即 `@anthropic-ai/bedrock-sdk` 或 `Anthropic.Bedrock`。对于编号为 4.6 或更低的模型，或者要使用较早版本添加 ID，请参阅[如果您在 `bedrock-runtime` 上使用较早的 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-use-an-earlier-sdk-on-bedrock-runtime)。
 * **直接调用 `InvokeModel`：** 请将模型 ID 放在请求的 URL 中（在 AWS SDK 中为 `modelId`），而不是请求体中。请求体还需要包含 `anthropic_version` 字段，例如 `"anthropic_version": "bedrock-2023-05-31"`。
@@ -59,7 +59,7 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 * **在何处创建用户配置文件：** 在您于 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上的组织中，使用该平台的基础 URL 和身份验证方式。调用主体需要具有[用户配置文件 IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#user-profiles)权限。
 * **需要先关联什么：** 如果您在此组织中创建用户配置文件，则无需关联任何内容。如果用户配置文件由其他组织创建，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，该标头由 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)设置。
-* **限制和封禁：** 不会报告。有关执行措施字段改为显示什么内容，请参阅[在 Claude Platform on AWS 上管理用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-you-use-claude-platform-on-aws)。
+* **限制和封禁：** 执行措施字段并非总会报告它们。有关这些字段显示什么内容，请参阅[在 Claude Platform on AWS 上管理用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-you-use-claude-platform-on-aws)。
 
 ## 如果您使用 Claude Models on Google Cloud (Anthropic managed)
 
@@ -69,7 +69,7 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
 ## 如果您使用 Claude Models on Google Cloud (Google managed)
 
-* **在何处创建用户配置文件：** 在 Claude API 上的组织中。Claude Platform on AWS 上的组织也可以，但其用户配置文件[不会报告限制或封禁](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#claude-platform-on-aws)。
+* **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
 * **需要先关联什么：** 每个向 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 发送携带用户配置文件 ID 的请求的 Google Cloud 项目。请将每个项目关联到您用于创建用户配置文件的组织。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。仅用于您自己的使用量的项目无需关联。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，而不是请求体中。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
 
@@ -84,6 +84,10 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 * **ID 放在哪里：** 关联建立后，放在 `anthropic-user-profile-id` 标头中。在此之前，携带您 Claude API 组织中用户配置文件 ID 的请求会返回 `400`。
 
 ## 规则和特殊情况
+
+### 如果您在 Claude Platform on AWS 上为其他平台创建用户配置文件
+
+在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，您可以在 Claude Platform on AWS 上的组织中创建用户配置文件，而不是在 Claude API 上的组织中创建。但是，Claude Platform on AWS 上的用户配置文件[并非总会报告限制或封禁](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#claude-platform-on-aws)。
 
 ### 如果您在 `bedrock-runtime` 上使用较早的 SDK
 

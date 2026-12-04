@@ -28,7 +28,7 @@ Users are provisioned a Claude account only to sign in and receive their setting
 
 | Data | Does Anthropic store it? |
 | - | - |
-| Prompts, model responses, and tool inputs and outputs | **No.** They go to your inference provider, and tool calls go to the connectors you configure. Data handling at the provider depends on the provider, as described under [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider). |
+| Prompts, model responses, and tool inputs and outputs | **Depends on the provider.** They go to your inference provider, and tool calls go to the connectors you configure. For Microsoft Foundry, Anthropic operates the Claude models and handles conversation data as an independent processor for Microsoft. See [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider) for each provider's data path. |
 | Conversation history, projects, memory, and uploaded files | **No.** They stay on the device. To take them to another device, see [Move a user to a new device](https://claude.com/docs/third-party/claude-desktop/data-storage.md#move-a-user-to-a-new-device). |
 | Provider credentials, API keys, bearer tokens, and MCP secrets | **No**, except the client secret of a Google Desktop-app OAuth client, which Google doesn't treat as confidential. You can enter one for [Google sign-in to your provider](#choose-how-users-authenticate-to-your-provider) or for a [managed MCP server that signs in with Google](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md#where-the-client-secret-goes). Everything else stays on the device, and the console refuses to save it. |
 | Plugin and skill content | **No.** It stays in your own repositories or on devices. The console stores marketplace locations and installation settings, not content. |
@@ -36,6 +36,8 @@ Users are provisioned a Claude account only to sign in and receive their setting
 | User accounts (name and work email), group membership, and administrator roles | **Yes.** |
 | Single sign-on and SCIM connection settings, if you use them | **Yes.** |
 | The configuration your administrators save, organization-wide and per group | **Yes.** Anthropic delivers it to users' apps. It contains no credentials other than a Google Desktop-app OAuth client secret, if you enter one. |
+| Your Claude organization's audit logs: events such as Claude sign-ins and sign-outs, invitations, role changes, and group changes | **Yes**, whether or not the [**Compliance API**](#audit-administrator-changes) switch is on. An event can include details such as the names and email addresses of the people involved, and the IP address, device ID, and user agent of the person who acted. |
+| The Compliance API's Activity Feed: events such as Claude sign-ins, role changes, and saves of the Claude Desktop configuration and permission policies | **Yes**, for events that happen while the [**Compliance API**](#audit-administrator-changes) switch is on. Turning the switch off doesn't delete events that Anthropic has already recorded. An event can include details such as the email addresses of the people involved, and the IP address and user agent of the person who acted. |
 | Essential telemetry (crash and error reports) and non-essential telemetry (product analytics) | **Yes**, unless you turn them off on the **Telemetry & updates** page. Neither contains prompt or response content. [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md) describes what each category contains. |
 | Usage analytics: session, token, and estimated-cost counts per user, conversation, and model | **Yes**, if you turn on the **Report desktop usage to this organization** switch on the **Telemetry & updates** page. The switch is off by default. Users' apps report new counts only while the switch is on, and turning the switch off doesn't delete counts that Anthropic has already received. The counts contain no prompt, response, or file content. [Usage analytics](#usage-analytics) lists exactly what each report contains. |
 
@@ -102,7 +104,7 @@ From the console you can set the same [configuration keys](https://claude.com/do
 | **Connection** | The inference provider ([gateway](https://claude.com/docs/third-party/claude-desktop/gateway.md), [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md), [Bedrock Mantle](https://claude.com/docs/third-party/claude-desktop/mantle.md), [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md), or [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md)), its endpoint, region, or project, how users authenticate to it, custom request headers, and, under **Models**, the model list, default model, model discovery, and cost-estimate rates. **Desktop sign-in** on this page holds the **Require this organization in Claude Desktop** switch described under [Users in more than one Claude organization](#users-in-more-than-one-claude-organization). |
 | **Capabilities** | Whether [Unified Claude](#unified-claude-in-the-admin-console) and Code are available, the folders and network hosts the app may use, permission modes and built-in tool policy, the [built-in browser](https://claude.com/docs/third-party/claude-desktop/browser.md#manage-the-built-in-browser-from-the-enterprise-admin-console) and its site permissions, whether users may add their own skills and plugins, [skill scanning](https://claude.com/docs/third-party/claude-desktop/extensions.md#skill-scanning), [Design and Slides](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md), organization instructions, and [**Claude.ai data import**](https://claude.com/docs/third-party/claude-desktop/import.md) |
 | **Connectors** | Managed MCP servers, including the [built-in connectors](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md), whether users may add their own MCP servers, and desktop extension policy |
-| **Telemetry & updates** | Which telemetry categories go to Anthropic, whether users' apps report [usage analytics](#usage-analytics) to your organization, OpenTelemetry export to your collector, update policy, the [configuration relaunch window](#configuration-updates), the configuration re-check interval, and [how much of the configuration devices keep on disk](#configuration-kept-on-devices) |
+| **Telemetry & updates** | Which telemetry categories go to Anthropic, whether users' apps report [usage analytics](#usage-analytics) to your organization, OpenTelemetry export to your collector, update policy, the [configuration relaunch window](#configuration-updates), the configuration re-check interval, and [how much of the configuration devices keep on disk](#configuration-kept-on-devices). **Compliance** on this page holds the [**Export audit logs**](#export-audit-logs) row. |
 | **Limits** | A per-user token limit and its window |
 | **Appearance** | Banner text and colors, end-user attribution, and whether the app shows feature announcements and configuration deprecation warnings |
 | **Plugins** | The [plugin marketplaces](#plugin-marketplaces) that users' apps fetch, and how each one installs |
@@ -182,22 +184,20 @@ For example, if the Traders policy (ranked first) turns Code off and selects the
 
 ### Unified Claude in the admin console
 
-[Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) combines Chat and Cowork into one experience, and is [on by default](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#enabling-unified-claude) in current versions of Claude Desktop. The **Unified Claude** switch controls it for your organization.
+[Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) combines Chat and Cowork into one experience. It is [on by default](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#enabling-unified-claude) in current versions of Claude Desktop.
 
-To find the switch, open **Organization settings**, go to the **Capabilities** page under **Desktop 3P**, and look under **Allowed surfaces**. Turn on the **Unified Claude** switch to give users Unified Claude. Turn it off to turn Chat and Cowork off entirely. Code is not affected. Click **Save changes**.
+To turn it on or off for your organization, open **Organization settings**, go to the **Capabilities** page under **Desktop 3P**, and use the **Unified Claude** switch under **Allowed surfaces**. Then click **Save changes**. Turning the switch off turns off Chat and Cowork. Code is not affected.
 
 A group's policy has its own **Unified Claude** switch in its **Capabilities** section.
 
 > [!WARNING]
 >
-> The **Unified Claude** switch takes the place of the earlier **Chat**, [**Advanced file analysis**](https://claude.com/docs/third-party/claude-desktop/chat.md#advanced-file-analysis), and **Cowork** switches, which the console no longer shows. Where the **Unified Claude** switch has no saved value, the values saved for those three decide what members get in current versions of Claude Desktop:
+> The **Unified Claude** switch replaces the **Chat**, [**Advanced file analysis**](https://claude.com/docs/third-party/claude-desktop/chat.md#advanced-file-analysis), and **Cowork** switches, which the console no longer shows. If you haven't saved the **Unified Claude** switch, your earlier settings decide what members get in current versions of Claude Desktop:
 >
-> * **Chat or Cowork was on**: members get Unified Claude, with Cowork, even where you turned Cowork off.
-> * **Only Code was on, with Cowork turned off and Chat not on**: members stay on Code only.
->
-> For a member of several groups, Unified Claude comes from the highest-ranked of their policies that sets it.
+> * **Chat or Cowork was on**: members get Unified Claude, with Cowork, even if you turned Cowork off.
+> * **Only Code was on, with Cowork and Chat turned off**: members keep only Code. The console keeps Unified Claude off for them, with no end date. You don't need to do anything.
 
-The **Unified Claude** switch sets the [`desktopHome`](https://claude.com/docs/third-party/claude-desktop/configuration#desktophome) key. Turning the switch on saves the value `standard`, and turning it off saves the value `off`. Users' apps pick up the change as described under [Configuration updates](#configuration-updates).
+Turning the switch on saves [`desktopHome`](https://claude.com/docs/third-party/claude-desktop/configuration#desktophome) as `standard`. Turning it off saves it as `off`. Users' apps pick up the change as described under [Configuration updates](#configuration-updates).
 
 ### Plugin marketplaces
 
@@ -257,9 +257,19 @@ When you turn off the **Report desktop usage to this organization** switch on th
 
 ### Audit administrator changes
 
-The Compliance API's [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) keeps an audit record of administrator activity, such as a member's role change and saves of the Claude Desktop configuration and permission policies. The **Compliance API** switch starts recording in every organization under the same parent organization, so first check [what it captures](https://platform.claude.com/docs/en/manage-claude/compliance-faq#data-coverage-and-retention) in your other organizations.
+The Compliance API's [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) keeps an audit record of activity such as Claude sign-ins, a member's role change, and saves of the Claude Desktop configuration and permission policies. The **Compliance API** switch starts Compliance API recording in every organization under the same parent organization, so first check [what it captures](https://platform.claude.com/docs/en/manage-claude/compliance-faq#data-coverage-and-retention) in your other organizations.
 
 As the Primary Owner, switch to your deployment's organization, go to [**Organization settings > API**](https://claude.ai/admin-settings/api-access), and turn on the **Compliance API** switch. [Create a key](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) with the `read:compliance_activities` scope.
+
+#### Export audit logs
+
+A member with the Owner or Primary Owner role can export your organization's audit logs as a zipped CSV file of events, such as invitations, role changes, and group changes. You don't need to turn on the [**Compliance API**](#audit-administrator-changes) switch or create an API key.
+
+> [!NOTE]
+>
+> The file leaves out some administrator changes, such as new API keys and saves of the Claude Desktop configuration and permission policies. The [Activity Feed](#audit-administrator-changes) records these changes, starting when the Primary Owner turns on the **Compliance API** switch.
+
+Open **Organization settings**, go to the **Telemetry & updates** page under **Desktop 3P**, and click the **Export logs** button under **Compliance**. Choose dates within the past 180 days, then click **Export**. You receive an email with a download link that expires after 24 hours.
 
 ## Onboard users
 
@@ -305,8 +315,6 @@ These controls still apply when a user stops using your settings:
 * **Network**: at your firewall or secure web gateway, block inference endpoints other than your provider's. The app needs `api.anthropic.com` and `claude.ai`, so limit those hosts to your Claude organizations, including your admin console organization, with [tenant restrictions](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions).
 * **Inference provider**: in your provider's access policies, set who can send model requests to your provider, whichever app or configuration the requests come from.
 
-Without device management, you can [block other accounts in Claude Desktop](#block-other-accounts-in-claude-desktop) with a switch in the console. The person at the device can remove the block, so the switch doesn't enforce sign-in.
-
 ### Users in more than one Claude organization
 
 A user's Claude account can belong to your deployment's organization and to other Claude organizations, and the user can move between them in Claude Desktop. If a user also belongs to an organization that doesn't use the admin console, the app opens in that organization when they sign in. The app asks whether to switch to your organization, with **Switch and restart** and **Not now** buttons. A user who chooses **Not now** or presses Esc isn't asked again on that device and can switch later by choosing your organization from the account menu. Switching from that organization to your organization doesn't ask the user to sign in to Claude again.
@@ -325,11 +333,15 @@ On a device whose managed profile sets an inference provider or bootstrap keys, 
 >
 > Another Claude Enterprise organization can [block other accounts in Claude Desktop](#block-other-accounts-in-claude-desktop), even if it doesn't use the admin console. If it has the block on and your organization doesn't, a user who uses Claude Desktop signed in to that organization can't then switch to your organization on the same computer login. The block applies from the app's next start at the latest. Devices already on your configuration stay on it until their user signs out or switches away.
 >
-> To keep your organization available, ask that organization's administrators to add your organization's ID to their **Allowed organizations** list. Copy the ID from **Value** under **Desktop sign-in** on the **Connection** page.
+> To keep your organization available, ask that organization's administrators to add your organization's ID to their **Allowed organizations** list. Copy the ID from **Value** under **Desktop sign-in** on the **Connection** page. If that organization doesn't use the admin console, the list is under **Security** in **Organization settings > Organization and access**.
 
 ### Block other accounts in Claude Desktop
 
-To keep personal accounts and other organizations' accounts out of Claude Desktop without device management, turn on the **Block other accounts after a member signs in** switch. After a user uses Claude Desktop signed in to your organization, the app blocks other accounts for that computer login from its next start. The block also applies on personal devices. A blocked person can only log out, as described under [What people see when other accounts are blocked](#what-people-see-when-other-accounts-are-blocked).
+> [!NOTE]
+>
+> Under **Desktop sign-in** on the **Connection** page, the admin console shows the **Block other accounts after a member signs in** switch and the **Allowed organizations** row only if your organization has ever turned on the switch or already has a saved list. If the console doesn't show the switch, use device management (`forceLoginOrgUUID`) or tenant restrictions, as described under [Limit Claude Desktop to your organization](#limit-claude-desktop-to-your-organization).
+
+The **Block other accounts after a member signs in** switch keeps personal accounts and other organizations' accounts out of Claude Desktop without device management. After a user uses Claude Desktop signed in to your organization, the app blocks other accounts for that computer login from its next start. The block also applies on personal devices. A blocked person can only log out, as described under [What people see when other accounts are blocked](#what-people-see-when-other-accounts-are-blocked).
 
 > [!WARNING]
 >
@@ -340,18 +352,6 @@ Check what the block covers:
 * **Accounts that stay allowed**: accounts in your organization and in the organizations on your **Allowed organizations** list. An account in your organization can also be in another organization that has this switch on. Where that account uses Claude Desktop, the other organization and the organizations on the other organization's list stay allowed too.
 * **In-app inference providers**: from standard Claude Desktop or your configuration, people can't switch to an inference provider [set up in the app](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md) or to the [Claude API account sign-in](https://claude.com/docs/third-party/claude-desktop/claude-api.md#which-devices-offer-the-claude-api-account-sign-in). Your members can't switch either. An app that already uses either one continues to use it. Configurations from a [managed profile](#devices-with-a-managed-profile) or a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md) stay available. Before Claude Desktop 4.23118.0, this limit doesn't apply.
 * **Outside the block**: sign-ins outside Claude Desktop, such as claude.ai in a browser and the mobile apps, and other computer logins on the same device. For device, network, and provider controls, see [Limit Claude Desktop to your organization](#limit-claude-desktop-to-your-organization).
-
-To turn on the block:
-
-1. Check that devices run Claude Desktop 4.29.0 or later. Devices on the [`staggered` release channel](https://claude.com/docs/third-party/claude-desktop/installation#updates) get releases later.
-   * **Releases 3.6556.1 and 3.6556.2**: the app applies the block but ignores the list, so the app also blocks the organizations on the list. After an update to 4.29.0 or later, the device allows those organizations after it [gets the list](#when-devices-get-a-change-to-the-block).
-   * **Releases before 3.6556.1**: the app ignores the **Block other accounts after a member signs in** switch.
-2. In the admin console, go to **Desktop sign-in** on the **Connection** page. Turn on the [**Require this organization in Claude Desktop**](#users-in-more-than-one-claude-organization) switch. While that switch is off, the **Block other accounts after a member signs in** switch is unavailable.
-3. If people at your company use other Claude organizations, save the list before you turn on the block. Otherwise, a device can block those organizations until it [gets the list](#when-devices-get-a-change-to-the-block). Click **Edit list** in the **Allowed organizations** row. Add each organization's ID on its own line, below your own organization's ID. Click **Copy list**. Then click **Save**.
-4. Turn on the **Block other accounts after a member signs in** switch. Then click **Block other accounts**.
-5. Set up the block in each Claude Enterprise organization on the list too. Without this step, on devices where only that organization's users use Claude Desktop, the block ends about 30 days after your users last used Claude Desktop there.
-   * **With a Connection page**: follow the same steps and paste the same list.
-   * **Without a Connection page**: go to **Organization settings > Organization and access**. Under **Security**, click **Edit list** in the **Allowed organizations** row, paste the same list, and click **Save**. Then turn on the switch above that row and confirm.
 
 #### What people see when other accounts are blocked
 
@@ -364,7 +364,9 @@ With the [block](#block-other-accounts-in-claude-desktop) on, people can see the
 
 While Claude Desktop runs on your configuration, people don't see these messages. Instead, the account menu leaves out their other organizations that aren't allowed. With your block on, the menu lists an allowed organization only if that organization has the [**Require this organization in Claude Desktop**](#users-in-more-than-one-claude-organization) switch on in its admin console.
 
-To allow an organization, add its ID to the **Allowed organizations** list under **Desktop sign-in** on the **Connection** page. Devices get the new list as described under [When devices get a change to the block](#when-devices-get-a-change-to-the-block).
+To allow an organization, click **Edit list** in the **Allowed organizations** row under **Desktop sign-in** on the **Connection** page. Add the organization's ID on its own line, below your own organization's ID. Then click **Save**. Devices get the new list as described under [When devices get a change to the block](#when-devices-get-a-change-to-the-block).
+
+If the **Block other accounts after a member signs in** switch is off, save the list before you turn on that switch. Otherwise, a device can block the organizations on the list until it [gets the list](#when-devices-get-a-change-to-the-block).
 
 #### Unblock other accounts in Claude Desktop
 
@@ -421,7 +423,7 @@ With a bootstrap server, each telemetry category is off unless the server's resp
 >
 > The app migrates users' work once on each device, the next time it starts after the user signs in to your organization. The app skips uploaded plugins, saved skills, or scheduled tasks if the console has turned off the feature that they belong to. The app also skips optional plugins that your organization doesn't offer yet. Changing those settings later doesn't migrate the skipped items.
 >
-> A migrated task that was turned on and [arrives on **Automatically approve**](#what-is-not-migrated) starts in that mode at its next scheduled time, and the user isn't asked first. To prevent this, turn off **Allow Auto mode** ([`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled)) on the **Capabilities** page, and in any [permission policy](#per-group-permission-policies) that turns it on, before users sign in. This turns Auto mode off for every session and task.
+> A migrated task that was turned on and [arrives on **Auto**](#what-is-not-migrated) starts in that mode at its next scheduled time, and the user isn't asked first. To prevent this, turn off **Allow Auto mode** ([`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled)) on the **Capabilities** page, and in any [permission policy](#per-group-permission-policies) that turns it on, before users sign in. This turns Auto mode off for every session and task.
 >
 > If a device already migrated into another admin console organization, such as a test organization, it doesn't migrate into your organization. To let its user bring earlier sessions over with the [import wizard](https://claude.com/docs/third-party/claude-desktop/import.md#open-the-import-wizard), turn on the **Enable import** switch under **Claude.ai data import** on the **Capabilities** page.
 
@@ -469,9 +471,9 @@ With Claude Desktop 5.11492.0 or later, users set up these items again. [Earlier
 * **Project links**: add them again on each project's page
 * **Design systems that users added on the computer**: [add them again](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md#add-a-design-system-on-one-computer)
 * **Project folders in Chat**: Claude can't read a migrated project's folder in Chat until the user [adds the folder to the project again](https://claude.com/docs/third-party/claude-desktop/import.md#make-an-imported-project-folder-readable-in-chat)
-* **Model of scheduled tasks, and the approval mode of some**: each task arrives with **Default model**. A task that ran on **Automatically approve** or in bypass permissions mode arrives on **Automatically approve** if its tab offers that mode when the device migrates. Cowork offers it only if [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true`. Code offers it unless `autoModeEnabled` is `false` or a managed Claude Code setting turns Auto mode off. Any other task arrives without its approval mode. Until the user sets the mode again, a run that needs an approval waits for them.
+* **Model of scheduled tasks, and the permission mode of some**: each task arrives with **Default model**. A task that ran on **Auto** or in bypass permissions mode arrives on **Auto** if its tab offers that mode when the device migrates. Cowork offers it only if [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true`. Code offers it unless `autoModeEnabled` is `false` or a managed Claude Code setting turns Auto mode off. Any other task arrives without its permission mode. Until the user sets the mode again, a run that needs an approval waits for them.
 * **Sidebar pins of sessions and scheduled tasks**: pin them again
-* **Optional organization plugins that the migration skipped**: install them again from **Customize → Plugins → Discover → Organization**
+* **Optional organization plugins that the migration skipped**: install them again from **Customize > Plugins > Discover**
 * **Plugins from marketplaces the user added**: add the marketplace and install the plugins again
 * **One-time scheduled tasks that the migration skipped**: create them again
 * **App preferences**: set the model, per-tool permissions, and notifications again
@@ -485,7 +487,7 @@ To let users import their claude.ai conversations, and any local sessions that t
 
 A device that migrated on a release before Claude Desktop 5.11492.0 brought over less than [What is migrated](#what-is-migrated) lists. Send its user to [If the automatic copy ran on an earlier version](https://claude.com/docs/third-party/claude-desktop/import.md#if-the-automatic-copy-ran-on-an-earlier-version), which lists, for each release, the items to set up again and the items that an update brings while the **Automatically import earlier third-party sessions** switch is still on.
 
-Releases before 5.1231.0 migrate nothing for a user who had projects, scheduled tasks, or instructions but no sessions. The first time a device that migrated before 5.1231.0 starts 5.1231.0 or later, it gets that user's work, if the **Automatically import earlier third-party sessions** switch is still on. Projects and scheduled tasks that the user made again in your organization appear twice. A migrated task that was turned on runs as well as the task that the user made again, and the migrated task can arrive on [**Automatically approve**](#what-is-not-migrated) unless [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `false` when the device updates.
+Releases before 5.1231.0 migrate nothing for a user who had projects, scheduled tasks, or instructions but no sessions. The first time a device that migrated before 5.1231.0 starts 5.1231.0 or later, it gets that user's work, if the **Automatically import earlier third-party sessions** switch is still on. Projects and scheduled tasks that the user made again in your organization appear twice. A migrated task that was turned on runs as well as the task that the user made again, and the migrated task can arrive on [**Auto**](#what-is-not-migrated) unless [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `false` when the device updates.
 
 ## Devices with a managed profile
 

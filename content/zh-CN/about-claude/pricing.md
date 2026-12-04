@@ -32,7 +32,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 | Claude Sonnet 5 | $2 / MTok<sup>3</sup> | $2.50 / MTok | $4 / MTok | $0.20 / MTok | $10 / MTok<sup>3</sup> |
 | Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
 | Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
-| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
+| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |
 | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |
 | Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok | $0.625 / MTok | $1 / MTok | $0.05 / MTok | $2.50 / MTok |
 | Claude Haiku 4.5 | $1 / MTok | $1.25 / MTok | $2 / MTok | $0.10 / MTok | $5 / MTok |
@@ -239,7 +239,7 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Claude Sonnet 5 | $1 / MTok | $5 / MTok |
 | Claude Sonnet 4.6 | $1.50 / MTok | $7.50 / MTok |
 | Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
-| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
+| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | $1.50 / MTok | $7.50 / MTok |
 | Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.05 / MTok | $0.25 / MTok |
 | Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.25 / MTok | $1.25 / MTok |
 | Claude Haiku 4.5 | $0.50 / MTok | $2.50 / MTok |
@@ -288,7 +288,7 @@ Claude Haiku 5.5 按提示长度定价：提示超过 100,000 个令牌的请求
 | Claude Sonnet 5 | 354 tokens | 474 tokens |
 | Claude Sonnet 4.6 | 497 tokens | 589 tokens |
 | Claude Sonnet 4.5 ([retired, except on Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 496 tokens | 588 tokens |
-| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed) and Bedrock](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
+| Claude Sonnet 4 ([retired, except on Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)) | 313 tokens | 315 tokens |
 | Claude Haiku 5.5 | 286 tokens | 406 tokens |
 | Claude Haiku 4.5 | 496 tokens | 588 tokens |
 
@@ -548,7 +548,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 * 专属支持
 * 定制条款
 
-如需讨论企业定价选项，请发送电子邮件至 [sales@anthropic.com](mailto:sales@anthropic.com) 或[从 Claude Console 联系销售团队](https://platform.claude.com/usage/limits)。
+如需讨论企业定价选项，请发送电子邮件至 [sales@anthropic.com](mailto:sales@anthropic.com) 或[从 Claude Console 联系销售团队](https://platform.claude.com/spending/rate-limits)。
 
 ## 计费和付款
 
@@ -567,7 +567,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 Claude API 没有免费层级或自助试用，新账户也不包含免费额度。要开始使用，请执行以下操作之一：
 
-* 在 Claude Console 中的[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）购买额度。最低购买金额为 5 美元。
+* 在 Claude Console 中的[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）购买额度。最低购买金额为 5 美元。
 * 如果您订阅了 Claude Max、Ultra 或 Team 计划，请领取其中包含的每月 API 额度。请参阅 [Max、Ultra 和 Team 计划的 API 额度](https://platform.claude.com/docs/zh-CN/about-claude/api-credits-for-subscribers)。
 * 如果您正在评估将 Claude API 用于企业用途，请[联系销售团队](https://claude.com/contact-sales)了解试用事宜。
 
@@ -577,6 +577,6 @@ Batch API 和提示缓存折扣可以组合使用。例如，同时使用这两�
 
 ### 接受哪些付款方式？
 
-标准账户接受主要信用卡。要购买额度或管理您的付款方式，请前往 Claude Console 中的[账单](https://platform.claude.com/settings/billing)页面（`platform.claude.com/settings/billing`）。企业客户可以安排发票付款和其他付款方式。
+标准账户接受主要信用卡。要购买额度或管理您的付款方式，请前往 Claude Console 中的[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）。企业客户可以安排发票付款和其他付款方式。
 
 如有其他定价问题，请联系 [support@anthropic.com](mailto:support@anthropic.com)。

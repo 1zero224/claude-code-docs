@@ -1151,12 +1151,12 @@ class AgentDefinition:
 | :- | :- | :- |
 | `description` | 是 | 何时使用此 Agent 的自然语言描述 |
 | `prompt` | 是 | Agent 的系统提示词 |
-| `tools` | 否 | 允许的工具名称数组。如果省略，继承[子代理可用的每个工具](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools) |
+| `tools` | 否 | 此 Agent 可用的工具名称数组。如果省略，继承[子代理可用的每个工具](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools) |
 | `disallowedTools` | 否 | 要从 Agent 的工具集中移除的工具名称数组。也接受 MCP 服务器级别的模式：`mcp__server` 或 `mcp__server__*` 移除该服务器的每个工具，`mcp__*` 移除任何服务器的每个 MCP 工具 |
 | `model` | 否 | 此 Agent 的模型覆盖。接受别名如 `"sonnet"`、`"opus"`、`"haiku"` 或 `"inherit"`，或完整模型 ID。当您省略它时，Claude Code 按[子代理模型顺序](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)选择模型 |
 | `skills` | 否 | 启动时预加载到 Agent 上下文中的 skill 名称列表。未列出的 skill 仍可通过 Skill 工具调用 |
 | `memory` | 否 | 此 Agent 的记忆源：`"user"`、`"project"` 或 `"local"` |
-| `mcpServers` | 否 | 此 Agent 可用的 MCP 服务器。每个条目是服务器名称或内联 `{name: config}` 字典 |
+| `mcpServers` | 否 | 在此 Agent 继承的 MCP 服务器之外额外添加的 MCP 服务器。每个条目是服务器名称或内联 `{name: config}` 字典 |
 | `initialPrompt` | 否 | 当此 Agent 作为主线程 Agent 运行时，自动提交为第一个用户轮次 |
 | `maxTurns` | 否 | Agent 停止前的最大 Agent 轮次数 |
 | `background` | 否 | 调用时将此 Agent 作为非阻塞后台任务运行 |
@@ -1558,7 +1558,9 @@ class ContextUsageResponse(TypedDict):
     apiUsage: NotRequired[dict[str, Any] | None]
 ```
 
-每个 `ContextUsageCategory` 条目携带 `name`、`tokens`、`color` 和可选的 `isDeferred` 标志。`totalTokens` 是会话当前的上下文使用量，`maxTokens` 是衡量该使用量所依据的窗口。该窗口是模型的上下文窗口，或在适用时较低的自动压缩窗口，`rawMaxTokens` 携带与 `maxTokens` 相同的值。`apiUsage` 保存最新 API 响应的使用情况，而不是会话的累计总数。Claude Code 不会设置可选的 `deferredBuiltinTools`、`systemTools` 和 `systemPromptSections` 键，因此即使类型声明了它们，也应预期它们不存在。
+每个 `ContextUsageCategory` 条目携带 `name`、`tokens`、`color` 和可选的 `isDeferred` 标志。`totalTokens` 是会话当前的上下文使用量，`maxTokens` 是衡量该使用量所依据的窗口。该窗口是模型的上下文窗口，或在适用时较低的自动压缩窗口，`rawMaxTokens` 携带与 `maxTokens` 相同的值。
+
+`apiUsage` 保存最新 API 响应的使用情况，而不是会话的累计总数。可选的 `deferredBuiltinTools`、`systemTools` 和 `systemPromptSections` 键不会出现在响应中。
 
 ### `SdkPluginConfig`
 
@@ -1854,9 +1856,9 @@ class ConversationResetMessage:
 
 | 字段 | 类型 | 描述 |
 | :- | :- | :- |
-| `new_conversation_id` | `str` | 新对话的不透明标识符。不是后续消息的 `session_id`；从下一条消息读取 |
+| `new_conversation_id` | `str` | 新对话的不透明标识符，与新的 `session_id` 相互独立 |
 | `uuid` | `str` | 唯一消息标识符 |
-| `session_id` | `str` | 被重置的会话的 ID。重置后的消息携带新的 `session_id` |
+| `session_id` | `str` | 被重置的会话的 ID。请从 `/clear` 轮次的 `ResultMessage` 中读取新的 `session_id` |
 
 ### `TaskStartedMessage`
 
@@ -2944,7 +2946,7 @@ Claude Code 根据子代理的最后一次 API 请求（而非整个运行过程
         "filePath": str,  # 被读取的 PDF
         "originalSize": int,  # 文件大小（字节）
         "count": int,  # 提取为图像的页数
-        "outputDir": str,  # 包含所提取页面图像的目录
+        "outputDir": str,  # 提取目录；请从 ToolResultBlock 内容中读取页面图像
     },
     "firstPage": int | None,  # 可选；第一个提取页面在文档中的页码
 }
@@ -3656,7 +3658,7 @@ class SandboxNetworkConfig(TypedDict, total=False):
 
 | 属性 | 类型 | 默认值 | 描述 |
 | :- | :- | :- | :- |
-| `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以访问的域名 |
+| `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)访问的域名 |
 | `deniedDomains` | `list[str]` | `[]` | 沙箱化进程无法访问的域名。优先于 `allowedDomains` |
 | `allowManagedDomainsOnly` | `bool` | `False` | 仅限托管设置：在托管设置中设置时，忽略 `allowedDomains` 和来自非托管设置源的 `WebFetch(domain:...)` 允许规则。通过 SDK 选项设置时无效 |
 | `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket。在 Linux 上被忽略 |
@@ -3680,11 +3682,11 @@ SandboxIgnoreViolations = dict[str, list[str]]
 
 ### 沙箱外命令的权限回退
 
-当 `allowUnsandboxedCommands` 启用时，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: True` 来请求在沙箱外运行命令。这些请求回退到现有权限系统，意味着你的 `can_use_tool` 处理程序将被调用，允许你实现自定义授权逻辑。
+当 `allowUnsandboxedCommands` 选项启用时，模型可以通过在工具输入中设置 `dangerouslyDisableSandbox: True` 来请求在沙箱外运行命令。Claude Code 会对这些请求[评估权限](https://code.claude.com/docs/zh-CN/agent-sdk/permissions.md#how-permissions-are-evaluated)，其中一些请求会跳过您的 `can_use_tool` 处理程序。例如，当[像 `Bash(curl *)` 这样的允许规则](https://code.claude.com/docs/zh-CN/sandboxing#the-unsandboxed-retry-escape-hatch)批准该命令时，Claude Code 会跳过该处理程序。
 
 你的 `excludedCommands` 条目改为自动绕过沙箱，无需模型参与；[`sandbox.excludedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-excludedcommands) 涵盖何时应用条目。
 
-以下示例记录每个沙箱外请求并拒绝它，除非你自己的授权逻辑允许它：
+此示例的处理程序会拒绝其收到的沙箱外 Bash 请求，除非您的 `is_command_authorized` 函数批准这些请求：
 
 ```python theme={null}
 import asyncio

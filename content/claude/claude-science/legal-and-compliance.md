@@ -2,11 +2,15 @@
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Legal and compliance
+# Legal and compliance for the Claude Science desktop app
 
-> Legal agreements, compliance certifications, and security information for Claude Science.
+> Legal agreements, compliance certifications, and security information for the Claude Science desktop app.
 
-Legal agreements, compliance certifications, and security information for Claude Science.
+> [!WARNING]
+>
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). [Learn more](https://claude.com/docs/claude-science/migration-faq.md) about how to add your Claude Science app work to Claude.
+
+Legal agreements, compliance certifications, and security information for the Claude Science desktop app.
 
 ## Legal agreements
 

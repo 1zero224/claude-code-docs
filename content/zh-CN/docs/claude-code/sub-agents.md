@@ -8,7 +8,7 @@
 
 Subagents 是处理特定类型任务的专门 AI 助手。当一个辅助任务会用搜索结果、日志或文件内容充斥您的主对话，而您不会再次引用这些内容时，请使用一个 subagent：该 subagent 在自己的上下文中完成这项工作，仅返回摘要。当您不断生成相同类型的工作者并使用相同的指令时，定义一个自定义 subagent。
 
-每个 subagent 在自己的 context window 中运行，具有自定义系统提示、特定的工具访问权限和独立的权限。它还发送自己的请求，这些请求计入与您的主对话相同的[使用限制](https://code.claude.com/docs/zh-CN/costs.md#plan-usage-breakdown)。当 Claude 遇到与 subagent 描述相匹配的任务时，它会委托给该 subagent，该 subagent 独立工作并返回结果。要在实践中看到上下文节省，[context window 可视化](https://code.claude.com/docs/zh-CN/context-window.md)演示了一个 subagent 在自己的独立窗口中处理研究的会话。
+每个子代理在自己的上下文窗口中运行，具有自定义系统提示词、特定的工具访问权限以及您的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)。它还发送自己的请求，这些请求计入与您的主对话相同的[用量限制](https://code.claude.com/docs/zh-CN/costs.md#plan-usage-breakdown)。要了解子代理如何节省上下文，请打开[上下文窗口可视化](https://code.claude.com/docs/zh-CN/context-window.md)。
 
 > [!NOTE]
 >
@@ -34,12 +34,12 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 
 > [tab] Explore
 >
-> 一个快速的、只读的代理，针对搜索和分析代码库进行了优化。
+> 一个快速的 Agent，针对搜索和分析代码库进行了优化。
 >
 > * **Model**: [父对话](#which-model-a-nested-subagent-runs-on)的模型。当父对话运行 Fable 时，Explore 会根据您的连接方式在 Opus 上运行或保持使用 Fable。
 >   * 使用 Claude 订阅、Anthropic Console 账户，或通过 `ANTHROPIC_BASE_URL` 访问的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)时，Explore 在 [`opus` 别名](https://code.claude.com/docs/zh-CN/model-config#model-aliases)解析到的 Opus 模型上运行。
 >   * 在 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry、[AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 或 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，Explore 保持使用 Fable。
-> * **Tools**: 只读工具；拒绝访问 Write 和 Edit
+> * **Tools**: 包括 Bash 和 MCP 工具；不包括 Edit、Write 和 NotebookEdit
 > * **Purpose**: 文件发现、代码搜索、代码库探索
 >
 > 名为 `Explore` 的[用户或项目子代理](#choose-the-subagent-scope)会覆盖内置的子代理，并保持其自己的 `model` 字段，因此可以定义一个带有 `model: haiku` 的子代理，在较低成本的模型上运行探索。要将同一个模型强制应用于每个子代理（包括 Explore），请参阅[在一个模型上运行每个子代理](#run-every-subagent-on-one-model)。
@@ -53,7 +53,7 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 > 一个研究代理，在 [plan mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 期间使用，以在呈现计划之前收集上下文。
 >
 > * **Model**: 从[父对话](#which-model-a-nested-subagent-runs-on)继承，除非您设置 `CLAUDE_CODE_SUBAGENT_MODEL` 并[强制将其应用于每个子代理](#run-every-subagent-on-one-model)
-> * **Tools**: 只读工具；拒绝访问 Write 和 Edit
+> * **Tools**: 包括 Bash 和 MCP 工具；不包括 Edit、Write 和 NotebookEdit
 > * **Purpose**: 用于规划的代码库研究
 >
 > 当您处于 plan mode 并且 Claude 需要理解您的代码库时，它会将研究委托给 Plan subagent，以便探索输出保持在单独的上下文窗口中，而主对话保持只读。
@@ -79,10 +79,10 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 > | claude-code-guide | Haiku | 当您提出关于 Claude Code 功能的问题时 |
 > | web-fetch | Haiku，或[无法使用 Haiku 时](https://code.claude.com/docs/zh-CN/tools-reference.md#which-model-the-web-fetch-subagent-runs-on)使用启动它的对话的模型 | 当 Claude 在[使用此子代理的会话](https://code.claude.com/docs/zh-CN/tools-reference.md#web-fetch-subagent)中读取网页时 |
 
-内置 subagents 在交互式会话中默认被注册。要限制它们：
+内置子代理在交互式会话中默认被注册。您可以通过拒绝规则或环境变量来限制它们：
 
-* 要阻止特定的内置类型，请将其添加到 `permissions.deny`，如[禁用特定 subagents](#disable-specific-subagents) 中所示。
-* 要防止 Claude 委托给任何 subagent，请使用 [`permissions.deny`](https://code.claude.com/docs/zh-CN/permissions#tool-specific-permission-rules) 拒绝 `Agent` 工具本身。
+* 要阻止 Claude 使用 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)启动特定的内置子代理，请添加拒绝规则，如[禁用特定子代理](#disable-specific-subagents)中所示。
+* 要阻止 Claude 使用 Agent 工具启动任何子代理，请将工具名称 `Agent` 添加到 [`permissions.deny`](https://code.claude.com/docs/zh-CN/permissions#tool-specific-permission-rules) 数组中。
 * 要仅移除内置的 `Explore` 和 `Plan` subagents，请设置 [`CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`](https://code.claude.com/docs/zh-CN/env-vars)。Claude 直接读取和探索文件，而不是委托给它们。需要 Claude Code v2.1.198 或更高版本。
 * 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中，设置 [`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1`](https://code.claude.com/docs/zh-CN/env-vars) 以移除所有内置类型并仅提供您自己的。
 
@@ -273,7 +273,7 @@ frontmatter 定义子代理的元数据和配置。正文将成为指导子代�
 
 此工作目录检查覆盖包含您启动 Claude Code 的目录的整个仓库。当您的会话本身运行在一个链接的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中时，该检查还覆盖该 worktree 所链接的主检出目录。
 
-对于 Bash 命令，Claude Code 还会从两个方面检查命令本身：
+对于 Bash 命令，Claude Code 还会检查命令本身：
 
 * 它会阻止将 git 重定向到主检出目录的命令。
 * 当无法从命令文本中验证命令运行的任何 git 都停留在 worktree 内时（例如命令名称是在运行时计算的），它会拒绝该命令。
@@ -304,7 +304,7 @@ frontmatter 定义子代理的元数据和配置。正文将成为指导子代�
 | `maxTurns` | 否 | 子代理停止前的最大 Agent 轮次数。当子代理达到限制时，Claude Code 会返回其标记为部分结果的输出，Claude 可以[恢复它](#resume-subagents)以继续。部分结果标记需要 Claude Code v2.1.246 或更高版本 |
 | `autoCompactWindow` | 否 | 将此子代理的[自动压缩窗口](#subagent-auto-compact-window)降低到 `100000` 或以上的 token 数。需要 Claude Code v2.1.296 或更高版本 |
 | `skills` | 否 | 启动时预加载到子代理上下文中的 [skill](https://code.claude.com/docs/zh-CN/skills.md)。注入的是完整的 skill 内容，而不仅仅是描述。子代理仍可通过 Skill 工具调用未列出的项目、用户和插件 skill |
-| `mcpServers` | 否 | 此子代理可用的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)。每个条目可以是引用已配置服务器的服务器名称（例如 `"slack"`），也可以是以服务器名称为键、以完整 [MCP 服务器配置](https://code.claude.com/docs/zh-CN/mcp.md#installing-mcp-servers)为值的内联定义。对[插件子代理](#choose-the-subagent-scope)忽略 |
+| `mcpServers` | 否 | 在此子代理继承的 MCP 服务器之外额外添加的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)。每个条目可以是已配置服务器的名称（例如 `"slack"`），也可以是以服务器名称为键、以完整 [MCP 服务器配置](https://code.claude.com/docs/zh-CN/mcp.md#installing-mcp-servers)为值的内联定义。对[插件子代理](#choose-the-subagent-scope)忽略 |
 | `hooks` | 否 | 限定于此子代理的[生命周期 hook](#define-hooks-for-subagents)。对[插件子代理](#choose-the-subagent-scope)忽略 |
 | `memory` | 否 | [持久记忆作用域](#enable-persistent-memory)：`user`、`project` 或 `local`。启用跨会话学习 |
 | `background` | 否 | 设置为 `true` 可使此子代理保持在后台运行，即使 Claude 要求等待它。默认情况下，Claude 从主对话生成的自定义子代理已经会[在后台启动](#run-subagents-in-foreground-or-background) |
@@ -474,9 +474,9 @@ experimental:
 
 #### 限制子代理可以使用的工具
 
-若要限制工具，请将 `tools` 字段用作允许列表，或将 `disallowedTools` 字段用作拒绝列表。如果两者都设置，会先应用 `disallowedTools`，然后根据剩余的工具池解析 `tools`。同时列在两者中的工具会被移除。
+若要限制子代理的工具，请使用 `tools` 或 `disallowedTools` 字段。如果两者都设置，会先应用 `disallowedTools`，然后根据剩余的工具池解析 `tools`。同时列在两者中的工具会被移除。
 
-此示例使用 `tools` 只允许 Read、Grep、Glob 和 Bash。该子代理没有 Edit、Write 或 MCP 工具，但仍可通过 Bash 更改文件：
+此示例将 `tools` 设置为 Read、Grep、Glob 和 Bash。该子代理仍可通过 Bash 更改文件：
 
 ```yaml theme={null}
 ---
@@ -533,6 +533,8 @@ disallowedTools: mcp__github
 >
 > 在 2.1.63 版本中，Task 工具被重命名为 Agent。设置和 Agent 定义中现有的 `Task(...)` 引用仍可作为别名使用。
 
+此示例将 `worker` 和 `researcher` 指定为 `coordinator` Agent 可生成的子代理类型：
+
 ```yaml theme={null}
 ---
 name: coordinator
@@ -541,7 +543,7 @@ tools: Agent(worker, researcher), Read, Bash
 ---
 ```
 
-这是一个允许列表：只能生成 `worker` 和 `researcher` 子代理。如果 Agent 尝试生成任何其他类型，请求会失败，并且 Agent 在其提示词中只能看到允许的类型。若要阻止特定 Agent 同时允许所有其他 Agent，请改用 [`permissions.deny`](#disable-specific-subagents)。
+若要阻止特定 Agent 同时允许所有其他 Agent，请改用 [`permissions.deny`](#disable-specific-subagents)。
 
 若要允许不受限制地生成任何子代理，请使用不带括号的 `Agent`：
 
@@ -694,7 +696,7 @@ the review preferences and corrections you're given.
 
 * 子代理的系统提示词包含读取和写入记忆目录的指令。
 * 子代理的系统提示词还包含记忆目录中 `MEMORY.md` 的前 200 行或前 25KB（以先达到者为准），并附有在 `MEMORY.md` 超出该限制时对其进行整理的指令。
-* Read、Write 和 Edit 工具会自动启用，以便子代理管理其记忆文件。
+* Claude Code 会将 Read、Write 和 Edit 添加到子代理的工具中，并且这些工具在记忆目录之外同样可用。若要移除其中某个工具，请将其列在 `disallowedTools` 中。
 
 ##### 持久记忆提示
 
@@ -714,7 +716,7 @@ the review preferences and corrections you're given.
 
 若要对工具使用进行更动态的控制，请使用 `PreToolUse` hook 在操作执行前对其进行验证。当您需要允许某个工具的部分操作同时阻止其他操作时，这非常有用。
 
-此示例创建一个只允许只读数据库查询的子代理。`PreToolUse` hook 会在每次 Bash 工具调用执行前运行 `command` 中指定的脚本：
+此示例创建一个子代理，其 hook 会阻止包含常见 SQL 写入关键字的命令。该 hook 会放行其他写入操作，因此请使用只读数据库用户进行连接。`PreToolUse` hook 会在每次 Bash 工具调用执行前运行 `command` 中指定的脚本：
 
 ```yaml theme={null}
 ---
@@ -760,7 +762,7 @@ chmod +x ./scripts/validate-readonly-query.sh
 
 #### 禁用特定子代理
 
-您可以将特定子代理添加到[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings)中的 `deny` 数组，以阻止 Claude 使用它们。使用 `Agent(subagent-name)` 格式，其中 `subagent-name` 与子代理的 name 字段匹配。
+若要阻止 Claude 使用 [Agent 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#agent-tool-behavior)启动特定子代理，请为每个子代理在[设置](https://code.claude.com/docs/zh-CN/settings-reference.md#permission-settings)的 `deny` 数组中添加一条规则。使用 `Agent(subagent-name)` 格式，其中 `subagent-name` 与子代理的 name 字段匹配。
 
 ```json theme={null}
 {
@@ -897,9 +899,13 @@ Have the code-reviewer subagent look at my recent changes
 
 您的完整消息仍会发送给 Claude，由 Claude 根据您的要求为子代理编写任务提示词。
 
-已启用[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)提供的子代理会以其作用域名称显示在自动补全列表中，例如 `my-plugin:code-reviewer`；当插件[将 Agent 组织到子文件夹中](#choose-the-subagent-scope)时，则显示为 `my-plugin:review:security` 这样的名称。当前在会话中运行的已命名后台子代理也会出现在自动补全列表中，并在名称旁显示其状态。
+已启用[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)提供的子代理会以其作用域名称显示在自动补全列表中，例如 `my-plugin:code-reviewer`；当插件[将 Agent 组织到子文件夹中](#choose-the-subagent-scope)时，则显示为 `my-plugin:review:security` 这样的名称。
 
 您也可以不使用选择器而手动输入提及：本地子代理使用 `@agent-<name>`，插件子代理使用 `@agent-` 后跟作用域名称，例如 `@agent-my-plugin:code-reviewer`。输入这种形式时，自动补全列表显示的是匹配的文件而不是 Agent，但提交时该 Agent 提及仍会被正确解析。
+
+> [!NOTE]
+>
+> 在本地 Desktop 会话中，如果您在发送第一条消息之前输入 `@` 并选择一个用户级子代理，[整个会话都会](https://code.claude.com/docs/zh-CN/desktop.md#cli-flag-equivalents)以该子代理的系统提示词和工具限制运行。
 
 **以子代理身份运行整个会话。** 传递 [`--agent <name>`](https://code.claude.com/docs/zh-CN/cli-reference) 可启动一个会话，让主线程本身采用该子代理的工具限制和模型：
 
@@ -1110,7 +1116,9 @@ Use the code-reviewer subagent to find performance issues, then use the optimize
 
 ### 并发子代理限制
 
-默认情况下，当会话中有 20 个子代理正在运行时，使用 Agent 工具再生成一个会失败并返回 `Concurrent subagent limit reached`，且该错误会告知 Claude 不要重试。当运行数量降到限制以下时，即可再次成功生成。要更改该限制，请将 [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为任意正整数。启用了 [ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 的会话不受此限制约束。需要 Claude Code v2.1.217 或更高版本。
+默认情况下，一个会话中至少可以同时运行 20 个子代理。达到限制时，使用 Agent 工具再生成一个会失败并返回 `Concurrent subagent limit reached`，且该错误会告知 Claude 不要重试。当运行数量降到限制以下时，即可再次成功生成。
+
+要更改该限制，请将 [`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为任意正整数。需要 Claude Code v2.1.217 或更高版本。启用了 [ultracode](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) 的会话不受此限制约束。
 
 该限制只阻止 Claude 使用 Agent 工具生成的子代理，但其他运行也会占用相同的槽位：
 
@@ -1206,7 +1214,7 @@ Continue that code review and now analyze the authorization logic
 
 #### 上下文自动压缩
 
-子代理支持自动压缩。压缩会在子代理自身的上下文窗口逐渐填满时触发，`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 同样适用于子代理。有关该覆盖何时生效，请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)。
+子代理支持自动压缩。当子代理自身的上下文接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)时会触发压缩，`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` 同样适用于子代理。有关该覆盖何时生效，请参阅[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)。
 
 压缩事件会记录在子代理会话记录文件中：
 
@@ -1304,7 +1312,7 @@ autoCompactWindow: 200000
 
 ### 关闭分叉模式
 
-分叉模式允许 Claude 自行启动分叉。要阻止 Claude 启动分叉：
+分叉模式允许 Claude 自行启动分叉。您可以通过拒绝规则或关闭分叉模式来阻止 Claude 启动分叉：
 
 * **仅停止分叉**：在您的[设置](#disable-specific-subagents)中将 `"Agent(fork)"` 添加到 `permissions.deny`。
 * **关闭分叉模式**：按照[让 Claude 等待子代理](#let-claude-wait-for-a-subagent)中的步骤，将 `CLAUDE_CODE_FORK_SUBAGENT` 设置为 `0`。
@@ -1326,7 +1334,7 @@ autoCompactWindow: 200000
 
 ### 代码审查者
 
-一个不带 Edit 和 Write 工具来审查代码的子代理。它仍然可以通过 Bash 更改文件。
+一个审查代码的子代理。它可以通过 Bash 更改文件。
 
 ```markdown theme={null}
 ---
@@ -1437,7 +1445,7 @@ Always ensure queries are efficient and cost-effective.
 
 ### 数据库查询验证器
 
-一个允许 Bash 访问但验证命令以仅允许只读 SQL 查询的 subagent。此示例展示了当您需要比 `tools` 字段提供的更精细的控制时如何使用 `PreToolUse` hooks。
+一个具有 Bash 访问权限的子代理，其 hook 会阻止包含常见 SQL 写入关键字的命令。该 hook 会放行其他写入操作，因此请使用只读数据库用户进行连接。当您需要比 `tools` 字段提供的更精细的控制时，可以使用类似这样的 `PreToolUse` hook。
 
 ```markdown theme={null}
 ---
@@ -1499,7 +1507,9 @@ chmod +x ./scripts/validate-readonly-query.sh
 
 有关退出码的详细信息，请参阅 [Hooks](https://code.claude.com/docs/zh-CN/hooks.md#exit-code-output)；有关完整的输入 schema，请参阅 [Hook input](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-input)。
 
-系统提示告诉 subagent 拒绝写入请求，因此 hook 是一个后备：如果 subagent 尝试写入，Claude Code 会阻止该命令，subagent 会看到 `Blocked: Write operations not allowed. Use SELECT queries only.` 消息。
+> [!NOTE]
+>
+> 系统提示词告诉子代理拒绝写入请求，因此 hook 是一个后备。如果命令包含脚本中的某个关键字，Claude Code 会阻止该命令，子代理会看到 `Blocked: Write operations not allowed. Use SELECT queries only.` 消息。
 
 ## 后续步骤
 

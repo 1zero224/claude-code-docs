@@ -6,7 +6,7 @@
 
 > 将 Claude Code 指向您组织的 LLM 网关。检查您的管理员是否已配置它，或自行设置基础 URL 和凭证，然后验证连接并修复网关错误。
 
-[LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)是您的组织在 Claude Code 和模型提供商之间运行的代理。当您的组织使用网关时，Claude Code 使用您的组织颁发的凭证而不是您的个人 claude.ai 登录来向网关进行身份验证。
+[LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)是您的组织在 Claude Code 和模型提供商之间运行的代理。当来自您组织的[网关凭据](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)处于活动状态时，Claude Code 会使用该凭据，而不是您的个人 claude.ai 登录。
 
 本页面适用于通过其组织运营的网关运行 Claude Code 的开发人员。它涵盖两条路径：[检查您的管理员是否已为您配置它](#check-for-an-existing-configuration)，以及[在他们没有配置时自行配置](#configure-claude-code-yourself)。
 
@@ -162,11 +162,11 @@ Shell 导出仅适用于该终端会话和从它启动的程序。从 dock 或�
 
 ## 配置每个界面
 
-CLI 读取上面的环境变量和设置文件。其他使用入口包括 VS Code 扩展、桌面应用、GitHub Actions、Agent SDK，以及 Claude Tag 和网页版等云端使用入口。下面的部分说明这些设置是否会作用于每个使用入口。
+CLI 读取您[在 shell 中](#set-as-shell-environment-variables)或[在设置文件中](#set-in-a-settings-file)设置的变量。其他使用入口包括 VS Code 扩展、桌面应用、GitHub Actions、Agent SDK，以及 Claude Tag 和网页版等云端使用入口。
 
 ### VS Code 扩展
 
-在 VS Code 自己的用户设置中的 `claudeCode.environmentVariables` 中为 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)设置网关变量，使用**首选项：打开用户设置 (JSON)** 命令打开。扩展在启动前检查此设置中的凭证，因此这是网关凭证的可靠位置；`~/.claude/settings.json` 中的值到达生成的进程但不到达扩展自己的登录检查。
+要为 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)设置网关变量，请运行**首选项：打开用户设置 (JSON)** 命令，并将这些变量添加到 `claudeCode.environmentVariables` 设置中：
 
 ```json theme={null}
 {

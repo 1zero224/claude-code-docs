@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -32,12 +32,16 @@ featureMetadata:
     - claude-opus-4-5-20251101
   supportedPlatforms:
     Claude API: beta
-    Amazon Bedrock: beta
+    Amazon Bedrock:
+      availability: beta
+      note: 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未设置权限策略，则会使用 `auto`；在 `auto` 不可用的情况下使用 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#permission-policy-defaults)。
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
 “Permission policy”（权限策略）适用于服务器执行的工具：预构建的智能体工具集和 MCP 工具集。策略决定工具的调用是自动运行、等待您的批准，还是交由服务器评估每次调用。自定义工具在您的应用程序中运行并由您控制，因此权限策略不适用于自定义工具。
+
+在 Amazon Bedrock 上，本页描述的部分内容的工作方式有所不同：请参阅 [Amazon Bedrock 上的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ## 权限策略类型
 
@@ -223,13 +227,29 @@ featureMetadata:
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "coding_assistant" {
+    name  = "Coding Assistant"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          default_config = {
+            permission_policy = "always_ask"
+          }
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) 是可选的。如果省略它，智能体工具集将以默认权限策略 `always_allow` 启用。
 
 ### MCP 工具集权限
 
-MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的新工具不会在未经批准的情况下在您的应用程序中运行。要自动批准来自受信任 MCP 服务器的工具，请在 `mcp_toolset` 条目上设置 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`)。
+MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具的调用必须由人员批准，请将该工具集的 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`) 设置为 `always_ask`。要自动批准来自受信任 MCP 服务器的工具，请在 `mcp_toolset` 条目上设置 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`)。
 
 `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) 必须与 `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) 数组中某个服务器的 `name` (csharp, go: `Name`) 相匹配。
 
@@ -461,6 +481,27 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
     ]
   )
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "dev_assistant" {
+    name  = "Dev Assistant"
+    model = { id = "claude-opus-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://mcp.example.com/github" } },
+    ]
+    tools = [
+      { agent_toolset_20260401 = {} },
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+          default_config = {
+            permission_policy = "always_allow"
+          }
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 ## 覆盖单个工具的策略
@@ -652,6 +693,25 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
       ]
     }
   ]
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "bash_review_assistant" {
+    name  = "Coding Assistant"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          default_config = {
+            permission_policy = "always_allow"
+          }
+          configs = [
+            { bash = { permission_policy = "always_ask" } },
+          ]
+        }
+      },
+    ]
+  }
   ```
 </CodeGroup>
 
@@ -982,6 +1042,36 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
       }
     ]
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "ops_agent" {
+    name  = "Ops Agent"
+    model = { id = "claude-opus-5-5" }
+    mcp_servers = [
+      { url = { name = "github", url = "https://mcp.example.com/github" } },
+    ]
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          default_config = {
+            permission_policy = "auto"
+          }
+          configs = [
+            { bash = { permission_policy = "always_ask" } },
+          ]
+        }
+      },
+      {
+        mcp_toolset = {
+          mcp_server_name = "github"
+          default_config = {
+            permission_policy = "auto"
+          }
+        }
+      },
+    ]
+  }
   ```
 </CodeGroup>
 
@@ -1341,7 +1431,10 @@ MCP 工具集默认为 `always_ask`。这可以确保添加到 MCP 服务器的�
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | 所有支持的平台 |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+
+1. 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未设置权限策略，则会使用 `auto`；在 `auto` 不可用的情况下使用 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#permission-policy-defaults)。
 
 ### 所需的 beta 请求头
 
@@ -1358,7 +1451,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

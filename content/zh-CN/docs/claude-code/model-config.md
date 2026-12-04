@@ -29,7 +29,7 @@
 
 | 模型别名 | 行为 |
 | - | - |
-| **`default`** | 特殊值，清除任何模型覆盖并恢复到[您账户的运行时默认值](#default-model-setting)。本身不是模型别名 |
+| **`default`** | 与 `--model` 标志或 `/model` 命令一起使用时，恢复到[您账户的运行时默认值](#default-model-setting) |
 | **`best`** | 使用与 `opus` 相同的模型 |
 | **`fable`** | 为您最困难和运行时间最长的任务使用[您的提供商的 Fable 模型](#fable-alias-resolution) |
 | **`sonnet`** | 为日常编码任务使用最新的 Sonnet 模型 |
@@ -108,8 +108,10 @@
 
 会话中途的提示会一直等待您的回答。但在以下会话中，它可能会在 [`dialogExpiry`](https://code.claude.com/docs/zh-CN/settings-reference#dialogexpiry) 截止时间（默认为五分钟）关闭：
 
-* **连接了 Remote Control 的会话，或[分屏队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)的会话**：在终端按右方向键可取消截止时间。
-* **[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，或 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 应用（如 VS Code）**：请在截止时间前回答，即使连接了 Remote Control 也是如此。
+* 连接了 Remote Control 的会话
+* [分屏队友](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)会话
+* [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)
+* [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 应用（如 VS Code）中的会话
 
 如果超过截止时间，Claude Code 会结束该轮次而不发送请求，并保持您的模型不变。当您在 Fable 上发送下一条消息时，提示会再次出现。如果您在提示打开期间发送消息，该轮次也可能以相同的方式结束。
 
@@ -163,8 +165,6 @@
 
 如果您使用 `--model` 标志、`ANTHROPIC_MODEL` 环境变量或 `model` 设置来设置模型，Claude Code 不会预先拒绝拼写错误的值。会话会正常启动，第一个请求会产生 [There's an issue with the selected model](https://code.claude.com/docs/zh-CN/errors.md#theres-an-issue-with-the-selected-model)。在 Anthropic API 上，如果该值与某个模型名称或别名拼写相近且不以 `claude-` 开头，您可能会看到一条[建议最接近名称的警告](#fix-a-mistyped-model-name)。
 
-当请求的模型有计划的停用日期或会被自动重新映射到较新版本时，Claude Code 会显示一条指明所请求模型的警告。交互式会话将其显示为启动通知。从 v2.1.182 开始，在使用默认文本输出格式的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中，相同的警告会写入 stderr。该检查也涵盖在[子代理 frontmatter](https://code.claude.com/docs/zh-CN/sub-agents.md) 中设置的 `model`。对于 `--output-format json` 和 `stream-json`，stderr 警告会被抑制；请改为从[结果消息](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)的 `modelUsage` 字段读取实际模型。
-
 例如，在 Opus 上启动会话：
 
 ```bash theme={null}
@@ -195,6 +195,15 @@ claude --model opus
 要覆盖在项目或托管设置中设置的模型，请运行 `/model`。项目或托管设置会在新会话中重新应用。
 
 在嵌入 Claude Code 并设置 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 的平台上，主机的模型配置优先于托管模型设置。托管的 `availableModels` 允许列表仍然有效，除非主机提供自己的允许列表。[Exceptions to managed settings precedence](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence) 说明主机会覆盖哪些键和变量。
+
+#### 即将停用模型的警告
+
+当您的 Claude Code 版本列出了所请求模型 ID 在您的提供商上的停用日期，或将该模型重新映射到较新的模型时，您会看到一条警告：
+
+* 交互式会话将其显示为启动通知。
+* 从 v2.1.182 开始，[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)在默认文本输出格式下会将其写入 stderr。使用 `--output-format json` 或 `stream-json` 时，请改为从[结果消息](https://code.claude.com/docs/zh-CN/headless.md#get-structured-output)的 `modelUsage` 字段读取实际模型。
+
+有关当前的时间表，请查看[停用日期](https://platform.claude.com/docs/en/about-claude/model-deprecations)。
 
 #### 恢复的会话使用哪个模型
 
@@ -271,7 +280,7 @@ Claude Code doesn't recognize the model "<model>". Did you mean "<suggestion>"?
 
 * **主会话模型**：`/model`、`--model` 标志、`ANTHROPIC_MODEL` 环境变量、`model` 设置、[`ANTHROPIC_DEFAULT_MODEL`](#set-a-default-model-for-new-sessions) 和[恢复会话](#setting-your-model)时恢复的模型
 * **别名解析**：环境变量 `ANTHROPIC_DEFAULT_OPUS_MODEL`、`ANTHROPIC_DEFAULT_SONNET_MODEL`、`ANTHROPIC_DEFAULT_HAIKU_MODEL` 和 `ANTHROPIC_DEFAULT_FABLE_MODEL` 无法将允许的别名重定向到列表外的模型
-* **快速模式**：当 `/fast` 会隐式切换到列表外的 Opus 模型时，它会拒绝切换，并显示消息"不在您组织的允许模型中"
+* **快速模式**：当启用快速模式会切换到列表外的模型时，`/fast` 会拒绝启用快速模式，并显示消息“is not in your organization's allowed models”
 * **子代理和队友模型**：[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model) frontmatter 中的 `model` 字段、Agent 工具的 `model` 参数、[agent team](https://code.claude.com/docs/zh-CN/agent-teams.md#specify-teammates-and-models) 队友模型、`CLAUDE_CODE_SUBAGENT_MODEL`，以及在 v2.1.197 及更早版本中，`/agents` 向导中的模型选择器&#x20;
 * **skill 和命令模型**：[skill 和命令](https://code.claude.com/docs/zh-CN/skills.md)中的 `model` frontmatter
 * **顾问模型**：配置的 [`advisorModel`](https://code.claude.com/docs/zh-CN/advisor) 设置和 `--advisor` 标志
@@ -308,7 +317,9 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 * **[自动模型回退](#automatic-model-fallback)**：目标被排除的回退不运行，因此标记的请求以拒绝结束
 * **[自动模式分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)**：当允许列表排除[默认分类器模型](https://code.claude.com/docs/zh-CN/permission-modes.md#default-classifier-model)时，原本会使用该模型的分类器请求改为在会话模型上运行，或在 [Fable](#work-with-fable) 会话中在 Opus 模型上运行。在 Anthropic API 以外的提供商上，该 Opus 回退在您于 `ANTHROPIC_DEFAULT_OPUS_MODEL` 中设置的模型上运行，否则在 Opus 5 上运行，不咨询允许列表。需要 Claude Code v2.1.210 或更高版本
 * **[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)**：当会话之后运行的模型在允许列表外时，启用快速模式被拒绝
-* **Amazon Bedrock 和 Google Cloud 的 Agent Platform 上的可用性回退**：当您的帐户在会话中途失去对某个模型的访问权限时，切换到其他模型时会跳过被排除的模型。[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist) 和 [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist) 上的启动模型检查仅在托管设置同时设置了 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model) 时才跳过被排除的模型
+* **[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#when-your-organization-enforces-a-model-allowlist)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md#when-your-organization-enforces-a-model-allowlist) 和 Microsoft Foundry 上的可用性回退**：Claude Code 可能会选择[前缀匹配](https://code.claude.com/docs/zh-CN/settings-reference.md#availablemodelsmatch)允许列表之外的替换模型。要使替换模型保持在允许列表内，还需在托管设置中设置 [`enforceAvailableModels`](#enforce-the-allowlist-for-the-default-model)。
+
+此示例将 Sonnet 和 Haiku 系列加入允许列表：
 
 ```json theme={null}
 {
@@ -377,7 +388,7 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 要完全控制模型体验，请组合这些设置：
 
 * **`availableModels`**：限制用户可以切换到的命名模型
-* **`enforceAvailableModels`**：将 `availableModels` 允许列表扩展到默认选项，因此默认值无法解析到列表外的模型
+* **`enforceAvailableModels`**：将 `availableModels` 允许列表扩展到默认选项
 * **`deniedModels`** 和 **`availableModelsMatch`**：[阻止特定版本](#block-specific-models-or-versions)，`availableModels` 条目会允许这些版本
 * **`model`**：在会话启动时设置初始模型选择
 * **`ANTHROPIC_DEFAULT_SONNET_MODEL`** / **`ANTHROPIC_DEFAULT_OPUS_MODEL`** / **`ANTHROPIC_DEFAULT_HAIKU_MODEL`** / **`ANTHROPIC_DEFAULT_FABLE_MODEL`**：控制 `sonnet`、`opus`、`haiku` 和 `fable` 别名解析为什么，以及[帐户类型默认](#default-model-setting)使用哪个版本
@@ -395,7 +406,7 @@ Claude Code 从 `/model` 选择器中隐藏排除的模型。您列出的模型 
 }
 ```
 
-没有 `enforceAvailableModels` 或 `env` 块，在选择器中选择默认值的用户获得[运行时默认](#default-model-setting)，而不是 `model` 中固定的版本。这两个设置覆盖不同的范围：`enforceAvailableModels` 使默认值遵守允许列表，而 `env` 块固定允许的别名（如 `sonnet`）解析为哪个版本。当限制模型系列足够时单独使用 `enforceAvailableModels`；当您还需要固定特定版本时添加 `env` 块。
+没有 `enforceAvailableModels` 或 `env` 块，在选择器中选择默认值的用户获得[运行时默认](#default-model-setting)，而不是 `model` 中固定的版本。当限制模型系列足够时单独使用 `enforceAvailableModels`；当您还需要固定允许的别名（如 `sonnet`）解析为哪个版本时添加 `env` 块。
 
 ### 合并行为
 
@@ -598,7 +609,7 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 
 当 Claude Code 将您的会话切换到备用模型时，它会保留被标记请求运行时的 effort 级别。例如，在 Opus 5.5 上以其默认 `medium` 运行的会话回退到 Opus 4.8 后仍保持 `medium`，尽管 Opus 4.8 默认为 `high`。
 
-在以下情况下会应用不同的级别：
+在以下等情况下会应用不同的级别：
 
 * **您自己的更改**：一旦您选择了 effort 级别、在 `/model` 中选择了模型或稍后恢复会话，被标记请求的级别就不再沿用。
 * **为单个轮次设置的 effort**：如果您使用 `ultrathink` 提升了被标记的轮次，或 skill 的 `effort` frontmatter 设置了其级别，该级别适用于该轮次。后续轮次以 [effort 解析顺序](#adjust-effort-level)为备用模型给出的级别运行。
@@ -683,7 +694,7 @@ Claude Code 按此顺序解析会话的 effort 级别，采用首先适用的：
 
 自动模型回退后适用的级别，请参阅[回退后的 effort 级别](#effort-level-after-a-fallback)。关于子代理和队友，请参阅[子代理和队友的 effort 级别](#effort-level-of-subagents-and-teammates)。
 
-Opus 5.5 从 `medium` 开始，除非上面的源之一为其设置级别，您的用户设置文件中的顶级 `effortLevel` 不计入 Opus 5.5。该键是较旧的形式 `/effort` 在 Claude Code 按模型保存级别之前写入的：它继续在它之前应用的地方应用，在 Opus 5、Fable 5.1 和更早的模型上，而 Opus 5.5 和在它之后发布的模型从它们自己的默认开始，直到您使用 `/effort` 或 `/model` 选择器为它们选择级别。项目、本地或托管设置中的顶级 `effortLevel`，或使用 `--settings` 传递的，适用于每个模型。
+要为每个模型设置默认 effort 级别，请在项目、本地或托管设置中，或在使用 `--settings` 标志传递的设置中，添加顶级 `effortLevel` 键。在您的用户设置文件中，Claude Code 会对 Opus 5.5、Sonnet 5.5、Haiku 5.5、Fable 5.2 及更新的模型忽略顶级 `effortLevel` 键。
 
 当您在机器上的交互式会话中设置 `low`、`medium`、`high` 或 `xhigh` 时，您通过如何确认它来选择它持续多长时间：
 
@@ -828,7 +839,7 @@ Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 和 Opus 4.7 及更高版本
 | 设置全局默认值 | 运行 `/config` 并切换思考模式。保存为 `~/.claude/settings.json` 中的 `alwaysThinkingEnabled` |
 | 通过环境变量禁用 | 设置 [`MAX_THINKING_TOKENS=0`](https://code.claude.com/docs/zh-CN/env-vars) |
 
-Claude Code 默认折叠思考输出。按 `Ctrl+O` 切换详细模式并将推理视为灰色斜体文本。Anthropic API 上的交互式会话默认接收编辑的思考块，因此如果您想要完整摘要在展开时可用，请在设置中设置 [`showThinkingSummaries: true`](https://code.claude.com/docs/zh-CN/settings-reference#showthinkingsummaries)。您需要为所有生成的思考 token 付费，即使折叠或编辑。
+Claude Code 默认折叠思考输出。按 `Ctrl+O` 切换详细模式并将推理视为灰色斜体文本。Anthropic API 上的交互式会话默认接收脱敏后的思考块，因此如果您想要完整摘要在展开时可用，请在设置中设置 [`showThinkingSummaries: true`](https://code.claude.com/docs/zh-CN/settings-reference#showthinkingsummaries)。您需要为所有生成的思考 token 付费，即使折叠或脱敏。
 
 #### 无法关闭思考的情况
 
@@ -887,9 +898,7 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 
 在 Anthropic API 上，Haiku 5.5 在每个套餐上都运行 1M 上下文窗口，没有 `[1m]` 后缀可选择。其模型 ID 为 `claude-haiku-5-5`。要使用它，请在会话中运行 `/model claude-haiku-5-5`，或在 shell 中使用 `claude --model claude-haiku-5-5` 启动 Claude Code。
 
-当 Haiku 5.5 请求的提示词超过 100K token 时，每 token 的费用更高。两种费率请参阅 [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pricing)。
-
-会话默认在约 967K token 时自动压缩。要更早压缩，请为该模型[设置更小的自动压缩窗口](#set-the-auto-compact-window)。
+当 Haiku 5.5 请求的提示词超过 100K token 时，每 token 的费用更高。两种费率请参阅 [Anthropic 定价](https://platform.claude.com/docs/en/about-claude/pricing)。默认情况下，Haiku 5.5 会话会在[接近 400K token 时](#compaction-near-400k-on-a-1m-model)压缩，或[在某些情况下更晚压缩](#sessions-that-run-past-400k-on-auto)。要更早压缩，请为该模型[设置更小的自动压缩窗口](#set-the-auto-compact-window)。
 
 ## 上下文窗口和自动压缩
 
@@ -905,8 +914,8 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 
 * **对于当前模型，在此会话及以后的会话中**：运行 `/autocompact` 命令并指定一个值，例如 `/autocompact 500k`。Claude Code 将其保存到您的用户设置中 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 下的当前模型条目，并将其应用于当前会话。如果更高优先级的[设置作用域](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)（例如托管设置）为该模型或所有模型设置了自己的窗口，该命令会保存您的值，但会话会保持该作用域的窗口，命令会说明这一点。运行 `/autocompact auto` 以返回为您的模型调整的窗口。在 v2.1.288 之前，该命令会为所有模型保存同一个窗口，即顶层的 `autoCompactWindow`。
 * **对于所有模型**：在设置文件中设置 [`autoCompactWindow`](https://code.claude.com/docs/zh-CN/settings-reference#autocompactwindow)，例如在 `~/.claude/settings.json` 中设置 `"autoCompactWindow": 200000`。对于某个模型，您使用 `/autocompact` 为该模型保存的窗口优先于同一文件中的此键。
-* **对于一次启动**：启动 Claude Code 时传递 [`--autocompact`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)。该标志会为该次启动覆盖您保存的设置，而不会更改它，`claude --autocompact auto` 会以调整的窗口运行会话，即使您保存的设置有一个值。与 `/autocompact` 不同，该标志不会被更高优先级的设置作用域（例如托管设置）抢占。
-* **在脚本和云环境中**：将 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 token 数，例如 `200000`。除非 Claude Code [忽略该值](#claude_code_auto_compact_window-values)，否则该变量优先于命令、标志和 `autoCompactWindow` 设置。此时 `/autocompact` 会报告该覆盖而不保存。状态栏的 `used_percentage` 是相对于模型的完整上下文窗口计算的，因此在设置该变量时，该百分比并不表示何时会运行压缩。
+* **对于一次启动**：使用 [`--autocompact`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 标志启动 Claude Code，例如 `claude --autocompact 500k`。该标志会覆盖任何设置作用域（包括托管设置）中设置的窗口，而不会更改您保存的设置。
+* **在脚本和云环境中**：将 [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 token 数，例如 `200000`。除非 Claude Code [忽略该值](#claude_code_auto_compact_window-values)，否则该变量优先于命令、标志和 `autoCompactWindow` 设置。此时 `/autocompact` 会报告该覆盖而不保存。
 * **对于单个子代理**：请参阅[为单个子代理设置自动压缩窗口](https://code.claude.com/docs/zh-CN/sub-agents.md#subagent-auto-compact-window)。
 
 命令和标志接受 100K token 或更大的窗口大小，采用以下任何形式：
@@ -926,7 +935,6 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 | 您的警告包含 | 会话使用的窗口 | 需要更改的内容 |
 | :- | :- | :- |
 | `reads as <N> tokens, so Claude Code treats it as the 100k minimum` | 100,000 token 与模型上下文窗口中的较小者 | 至少设置为 `100000`，例如 `200000`；如果您的 `200` 是指千位，则设置为 `200k` |
-| `is too large, so Claude Code treats it as the 1M maximum` | 1,000,000 token 与模型上下文窗口中的较小者 | 您已经拥有最大的窗口。要消除该警告，请设置 `1M` 或 `1000000` |
 | `isn't a usable size, so Claude Code ignores it` | 来自 `--autocompact`、`/autocompact` 或 `autoCompactWindow` 的窗口；如果均未设置，则为[默认值](#default-auto-compact-thresholds) | 设置一个数字，例如 `200000`，或取消设置该变量 |
 
 不带后缀的数字会被读取为相应数量的 token，因此 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200` 表示 200 个 token，而 `/autocompact 200` 表示 200,000。
@@ -937,11 +945,66 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 
 * Sonnet 4.6 和 Opus 4.6（不带[扩展上下文](#extended-context)）在 200K 边界处进行压缩
 * 当您设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/env-vars) 时，具有原生 1M 窗口的模型（例如 Sonnet 5 和 Fable 模型）在 200K 边界处进行压缩
-* 使用原生 1M 窗口运行的模型在窗口填满之前进行压缩，默认情况下约为 967K token。这些模型包括 Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 以及 Opus 4.7 及更高版本。在自定义 `ANTHROPIC_BASE_URL` 后面，请参阅[网关后面的上下文窗口](#context-window-behind-a-gateway)
+* 具有原生 1M 窗口的当前模型默认在[接近 400K token](#compaction-near-400k-on-a-1m-model) 时进行压缩，或在[某些情况下更晚](#sessions-that-run-past-400k-on-auto)进行压缩。这些模型包括 Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 以及 Opus 4.7 及更高版本。在自定义 `ANTHROPIC_BASE_URL` 后面，请参阅[网关后面的上下文窗口](#context-window-behind-a-gateway)
 * 在 Claude Code 不识别的模型 ID（例如 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)别名）上的会话在 Claude Code 为该 ID 假设的上下文窗口处进行压缩；请参阅[为网关或自定义模型 ID 更正窗口](#correct-the-window-for-a-gateway-or-custom-model-id)
-* 在大多数模型上，[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)会在达到这些阈值之前进行压缩
+* [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)可能会在达到这些阈值之前进行压缩
 
 关于 Claude Code 何时还会压缩您闲置的对话，请参阅 [`idleCompaction`](https://code.claude.com/docs/zh-CN/settings-reference#idlecompaction) 设置。
+
+#### 1M 模型上接近 400K 时的压缩
+
+默认情况下，您的会话使用 `auto`，这是 Anthropic 针对每个模型调整的自动压缩窗口，以实现最佳成本和性能。在[具有原生 1M 上下文窗口的当前模型](#default-auto-compact-thresholds)上，`auto` 为 400K，因此您的会话会在接近 400K token 时进行压缩，或在[某些情况下更晚](#sessions-that-run-past-400k-on-auto)进行压缩。压缩运行得越早，您后续的请求就越小，因此长会话使用的 token 更少。
+
+类似以下的通知表示您的会话处于 400K 的 `auto`：
+
+```text theme={null}
+This session is on auto, which now autocompacts near 400k tokens instead of 1m to lower the cost of long sessions. To opt out, run /autocompact 1m.
+```
+
+在 400K 的 `auto` 下，压缩大约在 367K token 时运行。
+
+`auto` 是推荐的设置，因此您可以照常继续工作。要使用完整的 1M，请自行设置窗口：
+
+* **在当前模型上使用完整的 1M**：在会话中运行 `/autocompact 1M`。在您自己的机器上，该大小会为该模型版本的后续会话保存，压缩大约在 967K token 时运行。
+
+* **为您的组织保持 1M**：在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中，为每个 1M 模型版本添加一个 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 条目，例如 `"claude-opus-5-5": { "autoCompactWindow": 1000000 }`。托管条目会替换开发者为该模型保存的大小。开发者仍可以使用 `--autocompact` 或 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 覆盖它。
+
+  如果运行 Desktop 应用的计算机尚无托管设置，还需将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 设置为 `"merge"`，以便 [Desktop 自身的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)仍然适用。如果 Windows 上的 Desktop 用户在 WSL 中工作，还需[允许 WSL 会话](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)，Desktop 会在托管设备上将其关闭。
+
+* **在云端会话中使用完整的 1M**：为当前[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)运行 `/autocompact 1M`。对于某个仓库上的后续会话，将相同的 `modelSettings` 条目提交到其 `.claude/settings.json`。或者将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` 添加到您云环境的[变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，这适用于所有模型。[项目的线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)会保留自己的窗口。
+
+* **为所有模型或在脚本中设置大小**：请参阅[设置自动压缩窗口](#set-the-auto-compact-window)。
+
+您闲置的对话仍可能在低于您设置的大小时进行压缩。要防止这种情况，请关闭[闲置压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)。
+
+要检查会话的自动压缩窗口，请不带值运行 `/autocompact`。在恢复的对话中，请先等待 Claude 的回复。切换到较新的模型后请再次检查，因为 Anthropic 会继续为未来的模型评估 `auto`，并可能设置不同的窗口。
+
+#### 回答一次性 400K 提示
+
+如果您看到标题为 **Autocompact now defaults to 400k tokens** 的提示，请选择您的哪些原生 1M 模型使用 [400K 的 `auto`](#compaction-near-400k-on-a-1m-model)：
+
+| 如果您选择 | 这些模型会发生什么 |
+| :- | :- |
+| **Apply (all models)** | 它们会切换到 `auto`，您为它们保存的大小会丢失 |
+| 仅为当前模型选择 **Apply** | 该模型切换到 `auto`。其他模型保留其已保存的大小；如果它们原本处于 `auto`，则会保存为 1M。 |
+| **Keep** | 您保存的大小保持不变，`/model` 选择器中原本处于 `auto` 的模型会保存为 1M。当您切换到之后发布的模型版本时，您没有为其保存的大小。 |
+
+如果您关闭该提示，不会更改任何设置，因此处于 `auto` 的模型会在接近 400K 时进行压缩。在云端会话中，您的回答仅在该会话中有效。要稍后更改您的回答，请为您正在使用的模型运行 `/autocompact 1M` 或 `/autocompact auto`。
+
+#### 默认情况下超过 400K 的会话
+
+在以下等情况中，您的会话在当前原生 1M 模型上的自动压缩窗口大于 400K，因此会话在压缩之前可能会超过 400K token：
+
+| 情况 | 会话使用的自动压缩窗口 |
+| :- | :- |
+| 您在每个请求中发送超过约 180K token 的系统提示词、工具和指令文件 | 为该对话调高 |
+| 您通过恢复已超过 400K token 的对话来启动会话，例如使用 `claude --resume` | 1M，直到对话被压缩 |
+| 您运行 [Desktop 定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)或[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话 | 1M |
+| 您运行的 Claude Code 版本早于 v2.1.334。对于本地 Desktop 会话，请检查 [Code 选项卡的 Claude Code 版本](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)，它可能与您终端中的版本不同。 | 1M |
+
+要更早压缩，请[设置更小的窗口](#set-the-auto-compact-window)；如果您运行的是旧版本，也可以更新 Claude Code。
+
+如果您看到通知 `Raised this conversation's auto-compact window`，请改为使用更少的工具或更短的指令文件，因为较小的窗口可能在每次压缩后立即再次填满。在终端会话中，运行 `/autocompact` 以查看调高后的大小。
 
 ### 为网关或自定义模型 ID 更正窗口
 

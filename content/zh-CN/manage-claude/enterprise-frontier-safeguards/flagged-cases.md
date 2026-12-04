@@ -96,7 +96,7 @@ Anthropic 创建 Safety Case 时不会自动通知您。监控您的存储或[�
 将[响应文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#response-file)写入存放您 Safety Case 的存储桶。其路径取决于您的存储提供商：
 
 * **Amazon S3：** `review-responses/<case_id>.json`
-* **在 Claude Console 中连接的 Google Cloud Storage 存储桶：** `<organization ID>/review-responses/<case_id>.json`
+* **使用 Claude Console 提供的 Terraform 文件设置的 Google Cloud Storage 存储桶：** `<organization ID>/review-responses/<case_id>.json`
 
 请对照[有效文件的规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#response-file-rules)检查该文件，因为只有有效的文件才算数。
 

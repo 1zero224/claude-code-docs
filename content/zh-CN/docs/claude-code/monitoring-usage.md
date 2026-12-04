@@ -220,7 +220,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 | `OTEL_EXPORTER_OTLP_TRACES_HEADERS` | 跟踪的身份验证标头，与 `OTEL_EXPORTER_OTLP_HEADERS` 合并 | `Authorization=Bearer token` |
 | `OTEL_TRACES_EXPORT_INTERVAL` | 跨度批导出间隔（毫秒）（默认值：5000） | `1000`、`10000` |
 
-跨度默认编辑用户提示文本、工具输入详情和工具内容。设置 `OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1` 和 `OTEL_LOG_TOOL_CONTENT=1` 以包含它们。
+跨度默认对用户提示文本、工具输入详情和工具内容进行脱敏。设置 `OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1` 和 `OTEL_LOG_TOOL_CONTENT=1` 以包含它们。
 
 当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程在同一跟踪下将其自己的跨度作为父级，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
 
@@ -429,7 +429,7 @@ Claude Code 从工具调用的成功返回时写入此事件，因此引发错�
 }
 ```
 
-该值可以是可执行文件的路径，包括包含空格的路径，或带有参数的 shell 命令行。在 Windows 上，该值始终通过 shell 运行，因此在 JSON 值内引用包含空格的路径。
+将 `otelHeadersHelper` 键设置为可执行文件的绝对路径，或带有参数的 shell 命令行。在 Windows 上，请在 JSON 值内为包含空格的路径加上引号。
 
 #### 脚本要求
 
@@ -613,6 +613,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 * **让会话到达收集器**：Claude Code 通过会话的网络发送导出，因此它是否到达您的 `OTEL_EXPORTER_OTLP_ENDPOINT` 中的主机取决于环境的[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)。如果会话无法在您选择的级别上到达收集器的域，请[将域添加到环境的允许列表](https://code.claude.com/docs/zh-CN/cloud-environments.md#allow-specific-domains)，因为没有服务器管理的设置会将域添加到环境的网络允许列表。
 * **Claude Tag 频道**：请在设置为您组织默认环境或固定到频道的[共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)上进行允许列表和任何环境变量更改。
+* **更改允许列表后启动新会话**：在已经运行的会话中，遥测导出不会应用[允许列表更改](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)。在 Claude Tag 频道中，请发送 [`@Claude !restart`](https://claude.com/docs/claude-tag/users/commands#restart-a-stuck-or-wrong-context-session)。
 * **Cowork 单独配置**：如[表面覆盖表](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)所示，Cowork 会话不会接收服务器管理的设置，因此服务器管理的 `env` 块不会配置其遥测。
 
 ### 将遥测属性分配给云会话
@@ -1310,7 +1311,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `marketplace.name`：安装插件所用的市场（如已知）。在与 `plugin.name` 相同的条件下脱敏为 `"third-party"`
 * `plugin.version`：插件清单中的版本。仅当名称未脱敏且清单声明了版本时才包含
 * `plugin.scope`：插件的来源类别：`"official"`、`"community"`、`"org"`、`"user-local"` 或 `"default-bundle"`
-* `enabled_via`：插件被启用的方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) 中被设置为您组织的必需插件或自动安装插件。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
+* `enabled_via`：插件的启用方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) 中，或在新版布局的 **Plugins** 或 **Marketplaces** 页面中被设置为必需或自动安装。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
 * `plugin_id_hash`：插件名称和市场的确定性哈希值，仅发送到您配置的导出器。可让您在不记录名称的情况下统计整个设备群中加载的不同第三方插件数量。对于[从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，Claude Code 会将插件名称与 claude.ai 为该插件报告的市场名称一起进行哈希，若无则与 `synced` 一起哈希。在 v2.1.246 之前，Claude Code 在哈希中不使用 claude.ai 报告的市场名称
 * `has_hooks`：插件是否通过 [hook 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)或作为 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#how-a-mod-works) 提供 hook
 * `has_mcp`：插件是否提供 MCP 服务器
@@ -1318,7 +1319,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `skill_path_count`：插件声明的 skill 目录数量
 * `command_path_count`：插件声明的命令目录数量
 * `agent_path_count`：插件声明的 Agent 目录数量
-* `safe_mode`：会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，此事件仅报告已配置的清单；插件的命令、skill、hook 和 MCP 服务器不会加载。需要 Claude Code v2.1.169 或更高版本
+* `safe_mode`：当会话以 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference) 启动时为 `"true"`，否则为 `"false"`。在安全模式下，未加载的插件也会触发此事件。需要 Claude Code v2.1.169 或更高版本
 
 #### Skill 激活事件
 
@@ -1343,7 +1344,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 在 Claude Code 解析提示词中的 `@` 提及时记录。并非每个提及都会发出事件：权限拒绝、文件过大、PDF 引用附件以及目录列出失败等提前退出的路径会直接返回而不记录。
 
-每次 Claude Code 读取提示词时，最多记录 100 个 `mention_type` 为 `"agent"` 的事件和 100 个 `mention_type` 为 `"mcp_resource"` 的事件。超出任一限制的提及仍会被解析，但不会发出事件。
+每次 Claude Code 读取提示词时，`mention_type` 为 `"agent"` 的事件最多记录 100 个，为 `"mcp_resource"` 的事件最多记录 100 个。超出任一上限的提及仍会被解析，但不会发出事件。
 
 **事件名称**：`claude_code.at_mention`
 
@@ -1728,15 +1729,15 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 
 没有 `OTEL_LOG_TOOL_DETAILS`，这些事件会丢弃识别详情：
 
-* `tool_result`：保留 `mcp_server_scope` 和一个对用户配置的服务器编辑为字面值 `"mcp_tool"` 的 `tool_name`，省略参数内容。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，它还保留 `tool_parameters` 内的 `mcp_server_name`/`mcp_tool_name` 对，与 `tool_decision` 相同的主机编写异常
-* `tool_decision`：保留 `tool_source` 和一个对用户配置的服务器编辑为字面值 `"mcp_tool"` 的 `tool_name`，省略参数内容。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，它还保留 `tool_parameters` 内的 `mcp_server_name`/`mcp_tool_name` 对
-* `mcp_server_connection`：省略 `server_name` 和错误消息，但保留 `is_plugin`、`plugin_id_hash` 和 `plugin.name`，非 Anthropic 插件名称被编辑为字面值 `"third-party"`，因此插件提供的服务器在没有详细日志的情况下仍然可以区分
+* `tool_result`：保留 `mcp_server_scope` 和一个对用户配置的服务器脱敏为字面值 `"mcp_tool"` 的 `tool_name`，省略参数内容。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，它还保留 `tool_parameters` 内的 `mcp_server_name`/`mcp_tool_name` 对，与 `tool_decision` 中由宿主定义名称的例外情况相同
+* `tool_decision`：保留 `tool_source` 和一个对用户配置的服务器脱敏为字面值 `"mcp_tool"` 的 `tool_name`，省略参数内容。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，它还保留 `tool_parameters` 内的 `mcp_server_name`/`mcp_tool_name` 对
+* `mcp_server_connection`：省略 `server_name` 和错误消息，但保留 `is_plugin`、`plugin_id_hash` 和 `plugin.name`，非 Anthropic 插件名称被脱敏为字面值 `"third-party"`，因此插件提供的服务器在没有详细日志的情况下仍然可以区分
 
 ### 将安全问题映射到事件
 
 涉及 `safety_event` 的行仅适用于 v2.1.307 至 v2.1.311 版本中[仍发送该事件](#safety-event)的会话。
 
-构建检测规则时，查找您想要监控的信号并查询您的后端以获取相应的事件和属性：
+对于检测规则，下表列出了各个信号及要查询的事件和属性：
 
 | 信号 | 事件 | 关键属性 |
 | - | - | - |
@@ -1869,7 +1870,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 
 * OpenTelemetry 导出到您的后端是可选的，需要显式配置。有关 Anthropic 的单独操作遥测以及如何禁用它，请参阅 [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)
 * 默认情况下，原始文件内容和代码片段不包含在指标或事件中。如果您设置了 `OTEL_LOG_TOOL_DETAILS` 或 `OTEL_LOG_RAW_API_BODIES` 等变量，事件可能会包含它们。Trace spans 是一个单独的数据路径：请参阅下面的 `OTEL_LOG_TOOL_CONTENT` 项目符号
-* 通过 OAuth 认证时，`user.email` 包含在遥测属性中，仅发送到您配置的 OTel 端点，永远不会发送到 Anthropic。如果这对您的组织是一个问题，请与您的遥测后端合作以过滤或编辑此字段
+* 通过 OAuth 认证时，`user.email` 包含在遥测属性中，仅发送到您配置的 OTel 端点，永远不会发送到 Anthropic。如果这对您的组织是一个问题，请与您的遥测后端合作以过滤或脱敏此字段
 * 默认情况下不收集用户提示词内容。仅记录提示词长度。要包含提示词内容，请设置 `OTEL_LOG_USER_PROMPTS=1`。启用后：
   * `user_prompt` 事件在两个属性中携带提示词文本：`prompt` 和 [`prompt_text`](#user-prompt-event)。如果您在收集器中按属性名称删除或屏蔽该事件的提示词文本，请在规则中同时指定这两个属性
 
@@ -1889,13 +1890,13 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 
   * 在详细的 beta 追踪下，spans 还会携带每个请求发送的新用户消息、工具结果和系统提醒、系统提示词文本以及模型输出。[详细 beta 追踪下的内容属性](#new-context-gates)列出了每个属性。`claude_code.system_prompt` 事件携带完整的系统提示词
 * 默认情况下不收集助手响应文本。仅记录响应长度。要包含响应文本，请设置 `OTEL_LOG_ASSISTANT_RESPONSES=1`。与来自 Claude Code 的所有 OpenTelemetry 数据一样，响应文本仅发送到您配置的 OTel 端点，永远不会发送到 Anthropic。当此变量未设置时，会回退到 `OTEL_LOG_USER_PROMPTS`，因此如果您希望事件中包含提示词内容而不包含响应内容，请设置 `OTEL_LOG_ASSISTANT_RESPONSES=0`。在详细的 beta 追踪下，`claude_code.llm_request` span 仍会在 [`response.model_output`](#new-context-gates) 中携带模型输出，该属性遵循 `OTEL_LOG_USER_PROMPTS` 而非此变量
-* 默认情况下不记录工具输入参数和参数。要包含它们，请设置 `OTEL_LOG_TOOL_DETAILS=1`。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，`tool_decision` 和 `tool_result` 携带 `mcp_server_name`/`mcp_tool_name` 对，即主机编写的名称而非参数内容，即使关闭该标志也是如此。此数据仅发送到您配置的 OTEL 端点，永远不会发送到 Anthropic。参数仍可能包含敏感值，因此请根据需要配置您的遥测后端以过滤或编辑这些属性。启用后：
+* 默认情况下不记录工具输入参数和参数。要包含它们，请设置 `OTEL_LOG_TOOL_DETAILS=1`。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，`tool_decision` 和 `tool_result` 携带 `mcp_server_name`/`mcp_tool_name` 对，即主机编写的名称而非参数内容，即使关闭该标志也是如此。此数据仅发送到您配置的 OTEL 端点，永远不会发送到 Anthropic。参数仍可能包含敏感值，因此请根据需要配置您的遥测后端以过滤或脱敏这些属性。启用后：
   * `tool_result` 和 `tool_decision` 事件包含 `tool_parameters` 属性，其中包含 Bash 命令、MCP 服务器和工具名称以及 skill 名称。`full_command` 等字段以未截断的形式发出
   * `tool_result` 事件另外包含 `tool_input` 属性，其中包含文件路径、URL、搜索模式和其他参数。超过 512 个字符的单个值被截断，总数限制为约 4 K 字符
   * `user_prompt` 事件包含自定义、插件和 MCP 命令的逐字 `command_name`
   * [成本和 token 计数器](#cost-counter)以及 `api_request`、`api_error` 和 `api_refusal` 事件在其归属属性中携带真实的 Agent、skill、插件和 MCP 服务器以及工具名称
   * `claude_code.tool` span 携带输入派生属性（如 `file_path`）。在详细的 beta 追踪下，它还携带 [`tool_input`](#new-context-gates) 属性
-* 默认情况下，trace spans 中不记录工具内容。要包含它，请设置 `OTEL_LOG_TOOL_CONTENT=1`。`claude_code.tool` span 随后携带一个 [`tool.output` span 事件](#tool-output-span-event)，其中包含原始文件内容、Bash 命令输出以及 MCP 工具、WebFetch 和 WebSearch 返回的内容，在内容限制处截断（默认为 60 KB）每个属性。来自 MCP 工具、WebFetch 和 WebSearch 的结果需要 Claude Code v2.1.283 或更高版本。工具内容也通过 [`new_context` 到达 spans，其门控因 span 而异](#new-context-gates)。根据需要配置您的遥测后端以过滤或编辑这些属性
+* 默认情况下，trace spans 中不记录工具内容。要包含它，请设置 `OTEL_LOG_TOOL_CONTENT=1`。`claude_code.tool` span 随后携带一个 [`tool.output` span 事件](#tool-output-span-event)，其中包含原始文件内容、Bash 命令输出以及 MCP 工具、WebFetch 和 WebSearch 返回的内容，在内容限制处截断（默认为 60 KB）每个属性。来自 MCP 工具、WebFetch 和 WebSearch 的结果需要 Claude Code v2.1.283 或更高版本。工具内容也通过 [`new_context` 到达 spans，其门控因 span 而异](#new-context-gates)。根据需要配置您的遥测后端以过滤或脱敏这些属性
 * 默认情况下不记录原始 Anthropic Messages API 请求和响应主体。要包含它们，请在您的 shell、用户设置或托管设置中设置 `OTEL_LOG_RAW_API_BODIES`。该变量在 [项目和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env) 中会被忽略。
 
   主体可能包含完整的对话历史，包括系统提示词、每个先前的用户和助手轮次以及工具结果。启用此选项意味着同意其他 `OTEL_LOG_*` 内容标志会揭示的所有内容。Claude Code 始终对这些主体中 Claude 的扩展思考内容进行脱敏，无论其他设置如何。您设置的值决定了 Claude Code 如何传递主体：

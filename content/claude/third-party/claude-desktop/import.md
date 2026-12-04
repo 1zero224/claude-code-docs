@@ -19,8 +19,8 @@ Claude Desktop can automatically copy into your history the Cowork, Chat, and Co
 Along with the sessions, the automatic copy brings over other things you had under the earlier configuration. Claude Desktop 5.11492.0 or later brings these items, and [earlier versions bring less](#if-the-automatic-copy-ran-on-an-earlier-version):
 
 * **Projects**: your Cowork projects, with their descriptions, folders, and sidebar pins. New tasks use a project's instructions only after you accept them. A project's links aren't copied. Add them again.
-* **Memory and instructions**: your Cowork memory, unless you paused it, and your global instructions. New tasks use them right away. Your **Instructions for Claude** (**Settings → General**) come over too. Instructions you already set under the new configuration are kept.
-* **Scheduled tasks**: your scheduled tasks from Cowork and Code. Each stays on or off as it was. A task arrives with **Default model**. Set the model again. A task that ran on **Automatically approve** or in bypass permissions mode arrives on **Automatically approve** if the app offers that mode. Any other task arrives without its approval mode. Until you set the mode again, a run waits for you each time it needs an approval. A task's **History** lists its earlier runs, which are also listed as ordinary sessions.
+* **Memory and instructions**: your Cowork memory, unless you paused it, and your global instructions. New tasks use them right away. Your **Instructions for Claude** (**Settings > Appearance**) come over too. Instructions you already set under the new configuration are kept.
+* **Scheduled tasks**: your scheduled tasks from Cowork and Code. Each stays on or off as it was. A task arrives with **Default model**. Set the model again. A task that ran on **Auto** or in bypass permissions mode arrives on **Auto** if the app offers that mode. Any other task arrives without its permission mode. Until you set the mode again, a run waits for you each time it needs an approval. A task's **History** lists its earlier runs, which are also listed as ordinary sessions.
 * **Uploaded plugins**: plugins you uploaded, unless your administrator has turned off plugin uploads ([`userPluginUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#userpluginuploadsenabled)). Each stays on or off as it was.
 * **Saved skills**: skills you saved, unless your administrator has turned off skill creation ([`skillCreationEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#skillcreationenabled)).
 * **Your organization's optional plugins**: the ones you had turned on are turned on again, if they come from your organization's plugins directory or from a marketplace hosted at the address of its gateway or bootstrap server. With Claude Desktop 2.42304.0 or later, plugins from other marketplaces, such as a git repository, are turned on again too, if your administrator offers the marketplace from the same repository or URL as before. On a computer where the copy already ran, they're turned on the first time the app starts on 2.42304.0 or later.
@@ -47,15 +47,15 @@ The first time the app starts on 5.1231.0 or later, it brings these items:
 
 * **Sidebar pins of your projects and custom groups of your sessions**
 * **Earlier versions of your live artifacts**, if the automatic copy is still on
-* **Your projects, scheduled tasks, and instructions**, if you had no earlier sessions and the automatic copy is still on. Before 5.1231.0, the app copies nothing for someone with no sessions. Projects and scheduled tasks that you made again under the new configuration appear twice. Delete the ones you don't need.
+* **Your projects, scheduled tasks, and instructions**, if you had no earlier sessions and the automatic copy is still on. Before 5.1231.0, the app copies nothing for someone with no sessions. Projects and scheduled tasks that you made again under the new configuration appear twice. Archive the projects, and delete the scheduled tasks, that you don't need.
 
 Versions from 5.1231.0 bring most kinds of items in the [list above](#automatic-import-of-earlier-third-party-sessions). If the copy ran on a Claude Desktop version before 5.11492.0, these items arrived differently from that list, and an update doesn't change what already arrived:
 
 * **History of scheduled tasks**: a task's earlier runs are listed only as ordinary sessions
-* **Approval mode of scheduled tasks**: every task waits for your approvals until you set the mode again
+* **Permission mode of scheduled tasks**: every task waits for your approvals until you set the mode again
 * **Files you attached to sessions**: attach them again
 * **First message in a copied session**: the app asks you to confirm once in each session
-* **Imported data**: the copy left out what you had imported from a Claude Desktop export or a folder. After an update to 5.11492.0 or later, the app brings the projects and scheduled tasks of an export that you imported with **Import as my own**, if the automatic copy is still on. The tasks arrive turned off. Delete any project that then appears twice, and use [step 2 of the import wizard](#step-2-local-cowork-and-code-sessions) for sessions that are still missing.
+* **Imported data**: the copy left out what you had imported from a Claude Desktop export or a folder. After an update to 5.11492.0 or later, the app brings the projects and scheduled tasks of an export that you imported with **Import as my own**, if the automatic copy is still on. The tasks arrive turned off. Archive any project that then appears twice, and use [step 2 of the import wizard](#step-2-local-cowork-and-code-sessions) for sessions that are still missing.
 
 ### Add the original folder to a copied project
 
@@ -104,10 +104,6 @@ Members of the workspace can then export their own conversations. The toggle doe
 
 In Claude Desktop, go to **Settings → Import & export** and click **Import…** to open the **Import from Claude** wizard.
 
-![Claude Desktop settings with Import and export selected and the Import from Claude wizard open on step 1, showing Sign in to claude.ai and Choose file buttons.](https://mintcdn.com/claude-ai/HpR2FaaZXZXkiUcV/images/third-party/import/import-wizard-start.png?fit=max\&auto=format\&n=HpR2FaaZXZXkiUcV\&q=85\&s=526562f1c9c0abd66e9b56d0328808db)
-
-Step 1 of the import wizard, before a source is chosen.
-
 The wizard has three steps: **Chats** (your claude.ai export), **Cowork & Code** (local sessions on this machine), and **Review**. Skip any step you don't need. A fourth step, **Duplicates**, appears after the import only when an imported project has the same name as one you already have. See [If a project already exists](#if-a-project-already-exists).
 
 ## Step 1: claude.ai chats and projects
@@ -128,7 +124,7 @@ You can pull your claude.ai history straight into the wizard by signing in, or d
 >
 > Back in Claude Desktop, click **Fetch export**. The wizard requests an export from claude.ai, downloads it, and shows what it found.
 >
-> ![Import from Claude wizard step 1 showing a claude.ai export row with the account email and a summary of 7 chats and 1 project.](https://mintcdn.com/claude-ai/HpR2FaaZXZXkiUcV/images/third-party/import/import-signed-in.png?fit=max\&auto=format\&n=HpR2FaaZXZXkiUcV\&q=85\&s=dafc4cbfffd685321442cbd72fd73993)
+> ![Import from Claude wizard step 1 showing a claude.ai export row with the account email and a summary of 7 chats and 1 project.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-signed-in.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=346e093163208401bd29fa6c4d91a9c4)
 >
 > The wizard after the export finishes downloading.
 
@@ -146,11 +142,7 @@ You can pull your claude.ai history straight into the wizard by signing in, or d
 >
 > The export-ready email.
 >
-> Download the `.zip`, then in the import wizard click **Choose file…** and select it.
->
-> ![Import from Claude wizard step 1 showing a selected member-data zip file with a summary of 7 chats and 1 project.](https://mintcdn.com/claude-ai/HpR2FaaZXZXkiUcV/images/third-party/import/import-choose-file.png?fit=max\&auto=format\&n=HpR2FaaZXZXkiUcV\&q=85\&s=5cb868969ebed88801296f696796d0f1)
->
-> Step 1 with a downloaded export selected.
+> Download the `.zip` file, then in the import wizard click **Choose file…** and select it. If the export came as more than one `.zip` file, download them all and select them together.
 
 Click **Continue**, or **Skip this step** if you only want to bring in local sessions.
 
@@ -160,7 +152,7 @@ The wizard scans this machine for Cowork and Claude Code sessions from an earlie
 
 From a folder that you add, the wizard imports only sessions, their output files, and project names. If you copy only the [application-data directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) from another device, the wizard doesn't import that device's Code sessions. To move Code sessions, attached files, memory, project files, and your other data from another device, [export your data on that device](#move-your-data-to-another-device) instead.
 
-![Import from Claude wizard step 2, Cowork and Code, listing 5 local sessions with a time-range selector and an option to add another location.](https://mintcdn.com/claude-ai/RVrsc-fMoqOV1t9C/images/third-party/import/import-local-sessions.png?fit=max\&auto=format\&n=RVrsc-fMoqOV1t9C\&q=85\&s=24f96c7b665e4a82fa8f552c20c60312)
+![Import from Claude wizard step 2, Cowork and Code, listing 5 local sessions with a time-range selector and an option to add another location.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-local-sessions.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=e97c261af9e8aa88a4a77ed814e46f8c)
 
 Local sessions found on this machine.
 
@@ -172,11 +164,7 @@ If you add the same folder again, the wizard skips the sessions it marks as alre
 
 The **Review** step summarizes what will be added. Click **Import** to copy everything into your local session store.
 
-![Import from Claude wizard step 3 showing a claude.ai export summary of 7 chats and 1 project alongside 5 local Cowork and Code sessions, with an Import button.](https://mintcdn.com/claude-ai/HpR2FaaZXZXkiUcV/images/third-party/import/import-review.png?fit=max\&auto=format\&n=HpR2FaaZXZXkiUcV\&q=85\&s=c7939485c7185afbf1ef7518a94db2d6)
-
-The review summary before import.
-
-![Import from Claude wizard success screen showing a checkmark and the number of sessions imported.](https://mintcdn.com/claude-ai/RVrsc-fMoqOV1t9C/images/third-party/import/import-success.png?fit=max\&auto=format\&n=RVrsc-fMoqOV1t9C\&q=85\&s=4c7be49e3961f082808af10edc50eb56)
+![Import from Claude wizard success screen showing a checkmark and the number of sessions imported.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-success.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=8da950ef3c95192bfa0982cef262aa41)
 
 Import complete. Imported chats appear in the sidebar and imported projects appear on the Projects page.
 
@@ -184,7 +172,7 @@ Import complete. Imported chats appear in the sidebar and imported projects appe
 
 When an imported project has the same name as a project already in Claude Desktop, you have two choices for each duplicate. Make them in the wizard's **Duplicates** step, which comes after the import finishes, or [on the **Projects** page](#merge-or-keep-a-duplicate-on-the-projects-page).
 
-![Import from Claude wizard step 4, Duplicates, headed These projects already exist, listing five Northwind projects each with Merge into existing and Keep separate buttons and a Continue button.](https://mintcdn.com/claude-ai/XDpDaIQ3J0Amhn8h/images/third-party/import/import-duplicates.png?fit=max\&auto=format\&n=XDpDaIQ3J0Amhn8h\&q=85\&s=798f75d5a508ebcb7082373b5cf95d84)
+![Import from Claude wizard step 4, Duplicates, headed These projects already exist, listing five Northwind projects each with Merge into existing and Keep separate buttons and a Continue button.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-duplicates.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=dbbdf276f75e3636c3f30e384ee8125b)
 
 The Duplicates step, listing imported projects that match ones you already have.
 
@@ -266,7 +254,7 @@ An export holds up to 20 GB of data and 5,000,000 files. Past either limit, it l
 **Doesn't move:**
 
 * Other folders that your projects, Cowork tasks, and Cowork scheduled tasks use. Copy them yourself, then choose them again, or ask your administrator to [copy your data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#copy-the-data-to-the-new-device).
-* The settings **Global instructions** (**Settings > Cowork**) and **Instructions for Claude** (**Settings > General**). Copy their text to the new device yourself.
+* The settings **Global instructions** (**Settings > Cowork**) and **Instructions for Claude** (**Settings > Appearance**). Copy their text to the new device yourself.
 * Live artifacts (interactive pages). To move them, ask your administrator to [copy your data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#copy-the-data-to-the-new-device).
 * Design systems that you added on the computer. Copy their folders and [add them again](https://claude.com/docs/third-party/claude-desktop/design-and-slides.md#add-a-design-system-on-one-computer).
 * Sign-ins, saved API keys, connectors, and tool permissions such as **Always allow** and **Blocked**
@@ -333,7 +321,7 @@ The programs that the servers run don't move, and each server's command keeps th
 
 The export leaves the values of these servers' environment variables empty. Until you enter the values, a server might not work, or might run without a limit that you set in a variable. To enter the values or change a path:
 
-1. Go to **Settings > Developer** and click **Edit config** to find the config file.
+1. Go to **Settings > Developer** and click **Edit config** to find the config file. If Settings has no **Developer** page, go to **Settings > Desktop app**, click **Manage** next to **Extensions**, and click **Edit config** under **Local MCP servers**.
 2. Quit Claude Desktop. If you edit the file while the app is open, the app can overwrite your changes.
 3. Open the file in a text editor, make your changes, and save it. The values are in the same file on the old device.
 4. Open Claude Desktop again.

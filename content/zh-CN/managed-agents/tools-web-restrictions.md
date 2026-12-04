@@ -393,6 +393,36 @@ featureMetadata:
     end
   end
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_agent" "research_agent" {
+    name  = "Research Agent"
+    model = { id = "claude-opus-5-5" }
+    tools = [
+      {
+        agent_toolset_20260401 = {
+          configs = [
+            {
+              web_search = {
+                allowed_domains = ["docs.example.com", "arxiv.org"]
+                user_location = {
+                  country  = "US"
+                  timezone = "America/Los_Angeles"
+                }
+              }
+            },
+            {
+              web_fetch = {
+                blocked_domains    = ["ads.example.com"]
+                max_content_tokens = 50000
+              }
+            },
+          ]
+        }
+      },
+    ]
+  }
+  ```
 </CodeGroup>
 
 在使用 `limited` [网络](https://platform.claude.com/docs/zh-CN/managed-agents/environments#networking)的云环境中，环境的 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 也适用于 `web_search` 和 `web_fetch`。当已启用的 Web 工具的 `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) 中有不在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 范围内的条目时，创建会话会失败并返回 400 错误。添加此类条目的会话更新也会失败。要解决此问题，请将该主机添加到 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`)，或从 `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) 中删除该条目。在运行时，如果 `web_fetch` 调用的 URL 所在主机与 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 不匹配，则会返回 `url_not_allowed` 错误结果。`web_search` 会省略来自此类主机的结果。这两个列表的匹配方式不同：工具的条目涵盖其子域名，但 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 条目只匹配一个确切的主机，除非它以 `*.` 开头。例如，工具条目 `docs.example.com` 不在 `["example.com"]` 的 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 范围内，但在 `["docs.example.com"]` 或 `["*.example.com"]` 范围内。

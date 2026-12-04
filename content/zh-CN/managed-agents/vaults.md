@@ -10,7 +10,7 @@ featureMetadata:
   betaHeader: managed-agents-2026-04-01
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -136,6 +136,12 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
     metadata: {external_user_id: "usr_abc123"}
   )
   puts vault.id # "vlt_01ABC..."
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_vault" "service_accounts" {
+    display_name = "Service accounts"
+  }
   ```
 </CodeGroup>
 
@@ -383,6 +389,53 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
         }
       )
       ```
+
+      ```hcl Terraform
+      # 只写参数需要 Terraform 1.11 或更高版本。
+      variable "slack_access_token" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      variable "slack_refresh_token" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      variable "slack_client_secret" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "slack" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Slack"
+
+        auth = {
+          mcp_oauth = {
+            mcp_server_url          = "https://mcp.slack.com/mcp"
+            access_token_wo         = var.slack_access_token
+            access_token_wo_version = 1
+            refresh = {
+              token_endpoint           = "https://slack.com/api/oauth.v2.user.access"
+              client_id                = "1234567890.0987654321"
+              scope                    = "channels:read chat:write"
+              refresh_token_wo         = var.slack_refresh_token
+              refresh_token_wo_version = 1
+              token_endpoint_auth = {
+                client_secret_post = {
+                  client_secret_wo         = var.slack_client_secret
+                  client_secret_wo_version = 1
+                }
+              }
+            }
+          }
+        }
+      }
+      ```
     </CodeGroup>
 
     请将 `refresh.token_endpoint` (java, php: `refresh.tokenEndpoint`; csharp, go: `Refresh.TokenEndpoint`) 设置为签发该刷新令牌的 OAuth 流程的令牌端点，因为 Anthropic 会将每个刷新请求发送到该 URL，并且该字段在凭证创建后无法更改。
@@ -502,6 +555,28 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
           token: "lin_api_your_linear_key"
         }
       )
+      ```
+
+      ```hcl Terraform
+      # 只写参数需要 Terraform 1.11 或更高版本。
+      variable "linear_api_key" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "linear" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Linear API key"
+
+        auth = {
+          static_bearer = {
+            mcp_server_url   = "https://mcp.linear.app/mcp"
+            token_wo         = var.linear_api_key
+            token_wo_version = 1
+          }
+        }
+      }
       ```
     </CodeGroup>
   </Tab>
@@ -706,6 +781,36 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
         env_credential.auth.injection_location => {header:, body:}
         puts "header: #{header}, body: #{body}" # header: true, body: false
       end
+      ```
+
+      ```hcl Terraform
+      # 只写参数需要 Terraform 1.11 或更高版本。
+      variable "notion_api_key" {
+        type      = string
+        sensitive = true
+        ephemeral = true
+      }
+
+      resource "anthropic_beta_vault_credential" "notion" {
+        vault_id     = anthropic_beta_vault.service_accounts.id
+        display_name = "Notion API key for sandbox"
+
+        auth = {
+          environment_variable = {
+            secret_name             = "NOTION_API_KEY"
+            secret_value_wo         = var.notion_api_key
+            secret_value_wo_version = 1
+            injection_location = {
+              header = true
+            }
+            networking = {
+              limited = {
+                allowed_hosts = ["api.notion.com"]
+              }
+            }
+          }
+        }
+      }
       ```
     </CodeGroup>
 
@@ -1149,7 +1254,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

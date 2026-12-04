@@ -33,7 +33,7 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 
 * Claude Code 在登录时在此工作区中铸造一个按用户的 API 密钥。您无法从 Console 手动在其中创建密钥。
 * 与工作区密钥不同，如果 Claude Code 密钥的所有者被从工作区或组织中移除，该密钥将停止工作。
-* Claude Code 的用量单独进行速率限制，管理员可以在 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)下限制其在组织限制中所占的份额。
+* Claude Code 的用量单独进行速率限制，管理员可以在 [Claude Console 中的速率限制](https://platform.claude.com/spending/rate-limits)下限制其在组织限制中所占的份额。
 * 它是唯一支持按用户每月支出限制的工作区。
 
 <Warning>
@@ -49,7 +49,7 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 | 工作区用户 | 仅使用 playground |
 | 工作区受限开发者 | 创建和管理 API 密钥，使用 API（在 Claude Console 中有一些限制，列于本表之后） |
 | 工作区开发者 | 创建和管理 API 密钥，使用 API |
-| 工作区管理员 | 完全控制工作区设置和成员 |
+| 工作区管理员 | 管理工作区设置和成员（添加服务账户还需要组织开发者或组织管理员角色） |
 | 工作区账单 | 查看工作区计费信息（从组织计费角色继承） |
 
 以下限制仅适用于 Claude Console 界面，不适用于 API。在 Console 中，工作区受限开发者无法执行以下操作：
@@ -57,16 +57,22 @@ Claude Code 工作区将 Claude Code 流量与您的其他 API 工作负载分�
 * 为 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 打开或启动会话、打开记忆存储或管理部署
 * 在[文件](https://platform.claude.com/files)页面上下载或删除文件
 
+这些限制有助于防止成员意外看到会话内容。它们并不是一种安全控制措施。使用 API 密钥或 [`ant auth login`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#interactive-login) 时，工作区受限开发者拥有与工作区开发者相同的访问权限。在 Admin API 中，工作区受限开发者角色为 `workspace_restricted_developer`。
+
 ### 角色继承
 
 * **组织管理员**自动获得所有工作区的工作区管理员访问权限。
 * **组织计费成员**自动获得所有工作区的工作区计费访问权限。
 * **组织用户和开发者**必须被显式添加到每个工作区。
-* **服务账户**在 Claude Console 的[服务账户](https://platform.claude.com/settings/service-accounts)页面（`platform.claude.com/settings/service-accounts`）上添加到工作区：在账户的菜单中或其自身页面上选择**添加到工作区**。要查看某个工作区中的账户，请按工作区筛选列表。
+* **服务账户**在 Claude Console 的[服务账户](https://platform.claude.com/keys/service-accounts)页面（`platform.claude.com/keys/service-accounts`）上添加到工作区：在账户的菜单中或其自身页面上选择**添加到工作区**。要查看某个工作区中的账户，请按工作区筛选列表。 要添加服务账户，您必须是组织管理员，或者是在该工作区中担任工作区管理员的组织开发者。
 
 <Note>
   工作区计费角色无法手动分配。它是从拥有组织计费角色继承而来的。
 </Note>
+
+### 按角色创建密钥
+
+工作区受限开发者、工作区开发者和工作区管理员可以在其工作区中创建两种[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)：个人密钥和旧版工作区密钥。[Claude Code 工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#claude-code-workspace)是一个例外。成员的[组织角色](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#organization-roles-and-permissions)决定了他们能否创建服务账户密钥、默认工作区的密钥或限定到组织的密钥。请参阅开发者 API 密钥页面上的[谁可以创建哪种密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#who-can-create-which-key)。
 
 ### 在云平台上的访问
 
@@ -1065,8 +1071,8 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 
 工作区限制可以让工作区保持在您组织的限制之下，但无法提高这些限制：
 
-* **支出限制：**&#x9650;制工作区的每月支出。要进行设置，请前往 [Claude Console 中的支出限额](https://platform.claude.com/settings/spend-limits)（`platform.claude.com/settings/spend-limits`）。在**工作区限额**下，从下拉菜单中选择工作区。然后点击**每月支出限额**旁边的**设置限额**或**调整限额**。如果 Anthropic 直接向您的组织计费，您还可以设置电子邮件提醒，以便在支出达到您选择的金额时收到通知：请点击**邮件通知**旁边的**添加通知**或**编辑**。
-* **速率限制：**&#x9650;制每分钟请求数、每分钟输入令牌数或每分钟输出令牌数。要进行设置，请前往 [Claude Console 中的速率限制](https://platform.claude.com/usage/limits)，从**工作区**下拉菜单中选择工作区，然后点击模型旁边的**编辑**。
+* **支出限制：**&#x9650;制工作区的每月支出。要进行设置，请前往 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）。在**工作区限额**下，从下拉菜单中选择工作区。然后点击**每月支出限额**旁边的**设置限额**或**调整限额**。如果 Anthropic 直接向您的组织计费，您还可以设置电子邮件提醒，以便在支出达到您选择的金额时收到通知：请点击**邮件通知**旁边的**添加通知**或**编辑**。
+* **速率限制：**&#x9650;制每分钟请求数、每分钟输入令牌数或每分钟输出令牌数。要进行设置，请前往 [Claude Console 中的速率限制](https://platform.claude.com/spending/rate-limits)，从**工作区**下拉菜单中选择工作区，然后点击模型旁边的**编辑**。
 
 <Note>
   - 在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，您无法为默认工作区设置支出限制。

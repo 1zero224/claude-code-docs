@@ -8,11 +8,11 @@
 
 `/ship` 是一个 Claude Code 命令，如果您的分支还没有 Pull Request，它会为您的更改创建一个 GitHub Pull Request。Claude 会审查您的更改，并处理反馈和失败的检查，帮助其做好合并准备。
 
-如果您的 Pull Request 已经打开且不需要审查，请输入 [`/steward`](#start-a-watch-with-%2Fsteward)。它会跳过审查，Claude 会同样处理反馈和失败的检查。
+如果您的 Pull Request 已经打开且您想跳过审查，请输入 [`/steward`](#start-a-watch-with-%2Fsteward)。
 
 > [!NOTE]
 >
-> 请在终端中、在仓库的本地克隆里，通过 Claude Code CLI 运行这两个命令。云端会话中没有这两个命令。
+> 请在终端中、在仓库的本地克隆里，通过 Claude Code CLI 运行这两个命令。
 
 输入 `/ship` 后，您的更改会经过以下步骤：
 
@@ -30,7 +30,7 @@
 无论使用哪个命令，Claude 都会处理您的 Pull Request 的反馈和失败的检查。请根据更改所处的阶段在 `/ship` 和 `/steward` 之间进行选择：
 
 * **`/ship`**：您的更改已完成，希望 Claude 先进行审查，再处理随后出现的反馈和失败的检查
-* **`/steward`**：您的 Pull Request 已经打开且不需要先审查，或者监视已结束而您想重新开始
+* **`/steward`**：您的 Pull Request 已经打开且希望跳过审查，或者[监视](#what-claude-does-during-a-watch)已结束而您想重新开始
 
 两个命令都在您的会话中运行，因此其工作会计入您的用量。
 
@@ -53,7 +53,7 @@
 然后准备好您的更改和会话：
 
 * **已完成的更改（用于 `/ship`）**：更改需位于 GitHub 上某个仓库的本地克隆中。它可以是未提交的、已提交在默认分支以外的分支上的，或者已经在您自己打开的 Pull Request 中。如果仓库托管在 GitHub 以外的地方，`/ship` 不会创建 Pull Request。Claude 会审查您的更改，然后可以[监视您的分支](#watch-a-branch-on-another-host)。在 v2.1.331 之前，在这种情况下不会开始任何监视
-* **只包含您希望放入 Pull Request 的文件（用于 `/ship`）**：`/ship` 可能会提交您所有未提交的更改，包括新文件。请在 shell 中运行 `git status`。删除每个不希望放入 Pull Request 的新文件，或使用 `git stash push -u -- <file>` 将其暂存
+* **只包含您希望放入 Pull Request 的文件（用于 `/ship`）**：`/ship` 可能会提交您所有未提交的更改，包括新文件。请在 shell 中运行 `git status`。删除每个不希望放入 Pull Request 的新文件，或使用 `git stash push -u -- <file>` 将其搁置
 * **这些文件中不含机密信息（用于 `/ship`）**：`/ship` 按文件名（例如 `.env`）查找机密信息，因此请您自己检查文件内容。诸如 `Read(./notes.txt)` 之类的拒绝规则并不能将文件排除在提交之外
 * **GitHub 上已打开的 Pull Request（用于 `/steward`）**：它必须是您自己的，并且其分支已在您的本地克隆中检出。对于 GitHub 以外的托管平台，请参阅[在其他托管平台上监视分支](#watch-a-branch-on-another-host)
 * **权限模式**：如果希望 Claude 在无人值守的情况下处理 Pull Request，请选择[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)。在[手动模式和 `acceptEdits` 模式](https://code.claude.com/docs/zh-CN/permission-modes#available-modes)下，Claude 会在每个权限提示处等待。在 `bypassPermissions` 模式下，不会开始任何监视。在 v2.1.331 或更高版本中，`/ship` 不会在计划模式下启动
@@ -74,7 +74,7 @@
 
 > [!NOTE]
 >
-> `/ship` 会在没有确认提示的情况下继续执行。按下 Enter 后，它可以以您的身份[提交您的工作、推送您的分支并创建 Pull Request](#what-%2Fship-commits-and-pushes)。在提交之前以及推送之前，都会显示一行以 `Esc to cancel` 结尾的文字，说明即将执行的操作。如果您不做任何操作，`/ship` 会在几秒钟后继续。
+> 按下 Enter 后，`/ship` 可以以您的身份[提交您的工作、推送您的分支并创建 Pull Request](#what-%2Fship-commits-and-pushes)。在提交之前以及推送之前，都会显示一行以 `Esc to cancel` 结尾的文字，说明即将执行的操作。如需取消，请在几秒钟内、`/ship` 自动继续之前按下 `Esc`。
 
 如果您在推送之前取消，`/ship` 所做的提交会保留。要撤销该提交并保留您的文件，请在 shell 中运行 `git reset HEAD~1`。
 
@@ -97,13 +97,13 @@
 * 您仓库的 Pull Request 模板
 * [GitHub Enterprise 上或来自 fork 的](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#github-enterprise-and-forks) Pull Request
 
-如果 `/ship` 未提交或推送任何内容，且上述情况无法解释原因，请参阅 [/ship 未提交或推送任何内容](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#%2Fship-committed-or-pushed-nothing)。
+对于 `/ship` 将提交或推送留给您自行完成的其他情况，请参阅 [/ship 未提交或推送任何内容](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#%2Fship-committed-or-pushed-nothing)。
 
 ### 使用 /steward 开始监视
 
-要在不先进行审查的情况下开始监视，请在 Claude Code 输入框中输入 `/steward`。可将其用于您自己已打开的 Pull Request，或在监视结束后重新开始。在让监视无人值守运行之前，请参阅[监视在您的计算机上运行的代码](#code-that-a-watch-runs-on-your-computer)。
+要跳过审查并启动监视，请在 Claude Code 输入框中键入 `/steward`。可以对您自己打开的 Pull Request 使用它，或在监视结束后用它重新开始。在让监视无人值守之前，请参阅[监视在您的计算机上运行的代码](#code-that-a-watch-runs-on-your-computer)。
 
-`/steward` 与 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md)（由组织设置的 Agent）是不同的。如果 PR Steward 已经在处理您的 Pull Request，则不会开始监视。
+`/steward` 与 [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md)（由组织设置的 Agent）是不同的。如果您的 Pull Request 带有 PR Steward 标签，请在开始监视之前[从 PR Steward 接管](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#your-pull-request-or-branch-isn’t-ready-for-a-watch)。
 
 ## 监视期间 Claude 会做什么
 
@@ -134,7 +134,7 @@ git push -u origin <branch>
 
 在 gitlab.com、bitbucket.org 或 dev.azure.com 上，接下来请打开您的 Merge Request 或 Pull Request。这样 Claude Code 就可以[使用您的 git 登录身份读取其检查和评论](#checks-and-comments-on-gitlab-bitbucket-and-azure-devops)。然后在 Claude Code 输入框中输入 `/ship`，或输入 `/steward` 以启动不先进行审查的监视。
 
-借助您的 git 登录身份，Claude 可以在自动模式下不经询问执行以下操作：
+借助您的 git 登录身份，Claude 可以在自动模式下不经询问执行以下这类操作：
 
 * 将基础分支合并到您的分支中以解决冲突
 * 合并其他人推送到您分支的内容
@@ -189,7 +189,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 在监视期间，Claude 会读取您检出中的该文件副本，并将其作为指令遵循，例如哪些检查重要以及如何运行测试，但受以下限制：
 
 * **安装和下载**：Claude 可能会跳过安装或下载内容的行，例如该示例中的 `npm install` 行
-* **被阻止的命令**：该文件不会改变[监视期间 Claude Code 阻止的内容](#what-claude-code-blocks-during-a-watch)
+* **被阻止的命令**：[Claude Code 在监视期间阻止的内容](#what-claude-code-blocks-during-a-watch)保持不变
 * **对该文件的更改**：如果您在监视运行时自行添加或编辑该文件，监视会结束。关于其他人的哪些更改可能影响该文件，请参阅[监视在您的计算机上运行的代码](#code-that-a-watch-runs-on-your-computer)
 
 ## 检查、停止或重新启动监视
@@ -198,7 +198,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 
 ### 检查监视是否正在运行
 
-在 Claude Code 输入框中输入 `/tasks`。审查完成后，在 Claude 未在工作时，正在运行的监视会以名称以 `/steward --tend` 开头的定时任务形式出现在列表中。
+在 Claude Code 输入框中输入 `/tasks`。审查完成后，当 Claude 处于空闲状态时，正在运行的监视会以定时任务的形式出现在列表中，其名称以 `/steward --tend` 开头。
 
 ### 哪些情况会结束监视
 
@@ -231,7 +231,7 @@ From now on, don't push code changes or reply to reviewers without asking me fir
 
 > [!WARNING]
 >
-> 监视的限制并不能涵盖所有情况。监视使用您的 `gh` 和 `git` 登录身份，因此如果您仓库的分支规则允许您在无需他人审批的情况下合并 Pull Request，它就可能合并该 Pull Request。请参阅[监视何时可能导致合并](#when-a-watch-can-lead-to-a-merge)。会话中的某项设置（例如权限规则或 hook）可能会[让命令绕过这些限制](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#messages-during-a-watch)。
+> 监视使用您的 `gh` 和 `git` 登录身份，因此如果您仓库的分支规则允许您在无需他人审批的情况下合并 Pull Request，它仍可能合并该 Pull Request。请参阅[监视何时可能导致合并](#when-a-watch-can-lead-to-a-merge)。会话中的某项设置（例如权限规则或 hook）可能会[让命令绕过这些限制](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#messages-during-a-watch)。
 
 ### 监视在您的计算机上运行的代码
 

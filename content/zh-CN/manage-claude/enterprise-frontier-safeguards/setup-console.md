@@ -24,8 +24,6 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 首先，决定哪些[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)使用 Enterprise Frontier Safeguards。在 Claude Platform 上，EFS 涵盖[工作区中对每个模型的每个请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview#workspace-scope)。如需仅对部分流量使用 EFS，请使用单独的工作区。Default Workspace（默认工作区）无法使用 EFS。
 
-如果您的组织有 Legacy Zero Data Retention（ZDR）安排，请为 EFS 使用一个新工作区，并在创建该工作区时选择 **Enterprise Frontier Safeguards** 卡片。在 Claude Console 中，对于使用 **Legacy ZDR** 的现有工作区，您无法选择该卡片。
-
 然后，查看哪些步骤可以撤消，以及每个步骤还会改变什么。只有[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的。
 
 | 步骤 | 能否撤消？ | 还会改变什么 |
@@ -108,7 +106,7 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 ## 2. 添加云资源
 
-要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请在 Claude Console 中前往[数据保留](https://platform.claude.com/settings/privacy)页面，然后在页面顶部选择**组织**。
+要使用 Enterprise Frontier Safeguards，您需要自己的存储桶。您自己的加密密钥是可选的。如果没有，工作区将使用 Anthropic 管理的密钥。要添加您的存储桶、密钥，请在 Claude Console 中前往[数据保留](https://platform.claude.com/data-controls/retention)页面，然后在页面顶部选择**组织**。
 
 要使用您自己的密钥，请在您自己的密钥管理服务中创建[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)，然后在**加密密钥**下向 Anthropic 注册该密钥。
 
@@ -121,7 +119,7 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 ## 3. 为工作区开启 EFS
 
-要为工作区开启 Enterprise Frontier Safeguards，请在 Claude Console 中前往[数据保留](https://platform.claude.com/settings/privacy)页面。首先为该工作区选择 **Enterprise Frontier Safeguards**，然后选择您的存储，再选择您自己的密钥（如果需要），然后保存。
+要为工作区开启 Enterprise Frontier Safeguards，请在 Claude Console 中前往[数据保留](https://platform.claude.com/data-controls/retention)页面。首先为该工作区选择 **Enterprise Frontier Safeguards**，然后选择您的存储，再选择您自己的密钥（如果需要），然后保存。
 
 使用 EFS 时，Anthropic Human Review 始终处于关闭状态，因此您的组织将负责审查 Anthropic 发送给您的所有 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。保存时，Claude Console 会为该工作区关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。
 
@@ -129,21 +127,21 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 <Steps>
   <Step title="选择 Enterprise Frontier Safeguards">
-    如果您的组织有 Legacy Zero Data Retention（ZDR）安排，您需要创建一个新工作区才能使用 EFS。Claude Console 会将处于 **Legacy ZDR** 状态的现有工作区的 **Enterprise Frontier Safeguards** 卡片标记为 **Ineligible**。要使用 EFS，请在创建新工作区时选择该卡片。在您完成[检查您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#check-your-setup)之前，请将您的流量保留在旧工作区上。
-
-    要在创建工作区时选择该卡片，请先阅读本部分的其余内容。然后，在[工作区](https://platform.claude.com/settings/workspaces)页面上创建该工作区，并选择 **Enterprise Frontier Safeguards**、您的存储以及您的密钥（如果使用）。然后，前往[检查您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#check-your-setup)。
+    要在创建工作区时选择 **Enterprise Frontier Safeguards** 卡片，请先阅读本部分的其余内容。然后，在[工作区](https://platform.claude.com/settings/workspaces)页面上创建该工作区，并选择 **Enterprise Frontier Safeguards**、您的存储以及您的密钥（如果使用）。然后，前往[检查您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#check-your-setup)。
 
     如果您在创建工作区时无法选择您的存储桶，请检查它是否已通过 **Test setup**。如果这无济于事，或者 Claude Console 未能完成工作区的创建，请联系您的 Anthropic 客户团队。
 
-    要为已有的工作区选择该卡片，请在[数据保留](https://platform.claude.com/settings/privacy)页面顶部从**组织**切换到该工作区。您无法为 Default Workspace（默认工作区）选择 **Enterprise Frontier Safeguards**，因为它始终遵循您组织的数据保留设置。
+    要为已有的工作区选择该卡片，请在[数据保留](https://platform.claude.com/data-controls/retention)页面顶部从**组织**切换到该工作区。您无法为 Default Workspace（默认工作区）选择 **Enterprise Frontier Safeguards**，因为它始终遵循您组织的数据保留设置。
 
-    然后，选择 **Enterprise Frontier Safeguards** 卡片。
+    然后，选择 **Enterprise Frontier Safeguards** 卡片。如果 Claude Console 将该卡片标记为 **Ineligible**，该标记的工具提示会说明原因以及您该怎么做。
   </Step>
 
   <Step title="选择您的存储">
     <Warning>
-      在[您选择的存储桶生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)之前，即使来自新工作区，并且即使您的组织有 Legacy ZDR 安排，密封的安全数据也可能会进入 Anthropic 管理的存储。在第一个新对象出现在您存储桶中的 `slab/` 或 `safeguards-data/slab/` 下之后满 10 分钟之前，请仅向此工作区发送不含敏感数据的测试请求。
+      在[您选择的存储桶生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)之前，即使来自新工作区，并且即使您的组织有 Legacy Zero Data Retention（ZDR）安排，密封的安全数据也可能会进入 Anthropic 管理的存储。在第一个新对象出现在您存储桶中的 `slab/` 或 `safeguards-data/slab/` 下之后满 10 分钟之前，请仅向此工作区发送不含敏感数据的测试请求。
     </Warning>
+
+    一个例外是处于 **Legacy ZDR** 状态、并在此步骤中首次获得存储桶的现有工作区。在您选择的存储桶生效之前，Anthropic 对该工作区数据的保留不会超过 Legacy ZDR 下的保留范围。
 
     在 **Sealed Safety Data storage** 下选择您的存储桶。没有存储桶，Claude Console 就无法创建使用 **Enterprise Frontier Safeguards** 的工作区。您也可以选择现在或稍后在 **Safety Case and Transcript storage** 下选择该存储桶。工作区有两项存储设置：
 
@@ -174,7 +172,7 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 请先[注册密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#add-cloud-resources)或[添加存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage)，再设置相应要求，否则任何人都无法创建保留密封的安全数据的工作区。
 
-要设置或更改该策略，请在 Claude Console 中[数据保留](https://platform.claude.com/settings/privacy)页面的顶部选择**组织**，然后找到 **Policy for new workspaces**。
+要设置或更改该策略，请在 Claude Console 中[数据保留](https://platform.claude.com/data-controls/retention)页面的顶部选择**组织**，然后找到 **Policy for new workspaces**。
 
 该策略适用于新工作区，不会更改已存在的工作区。要更改现有工作区，请参阅[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。如果创建或更改工作区的请求违反该策略，Anthropic 会拒绝该请求。
 

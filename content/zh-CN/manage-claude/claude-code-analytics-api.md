@@ -10,7 +10,7 @@ description: 通过 Claude Code 分析 Admin API，以编程方式访问您组�
 
 如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
-Claude Code 分析 Admin API 提供对 Claude Code 用户每日聚合使用指标的编程访问，使组织能够分析开发者生产力并构建自定义仪表板。与 Claude Console 中基础的[分析仪表板](https://platform.claude.com/claude-code)相比，此 API 提供了更多细节，同时又没有 OpenTelemetry 集成的复杂性。
+Claude Code 分析 Admin API 提供对 Claude Code 用户每日聚合使用指标的编程访问，使组织能够分析开发者生产力并构建自定义仪表板。与 Claude Console 中基础的[分析仪表板](https://platform.claude.com/spending/claude-code)相比，此 API 提供了更多细节，同时又没有 OpenTelemetry 集成的复杂性。
 
 此 API 可帮助您更好地监控、分析和优化 Claude Code 的采用情况：
 
@@ -290,7 +290,7 @@ Claude Code 分析 API 可帮助您了解并优化团队的开发工作流程。
 
 * [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)
 * [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/beta/organization)
-* Claude Console 中的 [Claude Code 分析仪表板](https://platform.claude.com/claude-code)
+* Claude Console 中的 [Claude Code 分析仪表板](https://platform.claude.com/spending/claude-code)
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) - 跟踪整个组织的令牌用量和成本
 * [合规 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) - 检索审计和活动数据
 * [身份和访问管理](https://code.claude.com/docs/en/iam)

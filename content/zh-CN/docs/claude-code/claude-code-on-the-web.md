@@ -206,7 +206,7 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 * **使用 `--teleport`**：从命令行运行 `claude --teleport` 以获得交互式会话选择器，或 `claude --teleport <session-id>` 以直接恢复特定会话。[`--resume`](https://code.claude.com/docs/zh-CN/sessions#resume-a-session) 从此机器的本地历史记录重新打开对话，不列出云端会话。
 * **使用 `/teleport`**：在现有 CLI 会话内，运行 `/teleport` 或 `/tp` 以打开相同的会话选择器，无需重启 Claude Code。
 * **从 `/tasks`**：运行 `/tasks` 以查看您的后台会话，然后按 `t` 以 teleport 到其中一个。
-* **从 claude.ai/code**：从会话菜单中选择 **Open in > Terminal** 以复制可以粘贴到终端的命令。
+* **从 claude.ai/code**：从会话菜单中选择 **Open in > Terminal (copy command)**，然后将该命令粘贴到您的终端中。
 * **从云端会话内部**：键入 `/teleport`，Claude Code 会回复该会话的确切 `claude --teleport <session-id>` 命令，可直接从仓库的检出运行。
 
 当您 teleport 会话时，Claude 会验证您位于正确的仓库中，并将对话加载到您的终端。如需同时获取会话的分支，请查看[要求](#teleport-requirements)并运行 `claude --teleport`。
@@ -250,6 +250,38 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 * 重新打开 Anthropic 托管的[环境已过期](#environment-expired)的会话
 * 向自托管运行程序[在空闲时释放](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#runner-cli-flags)的会话发送消息
+
+### 在云端会话中使用您计算机上的文件夹
+
+将您的 Mac 或 Linux 计算机连接到云端会话，以便 Claude 可以使用仅存在于该计算机上的工具和文件。例如，云端机器上没有 Xcode，但 Claude 可以在您的 Mac 上运行 Xcode 构建，读取结果，然后继续在云端工作。
+
+会话在云端运行，但通过 Claude Desktop 访问您的计算机。请在计算机上保持该应用处于打开状态，否则云端会话将无法访问您的工具和文件。
+
+> [!NOTE]
+>
+> 您可以在 Pro、Max 和 Ultra 计划中，在您自己于[项目](https://code.claude.com/docs/zh-CN/claude-projects.md)之外启动的会话中连接计算机。需要 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) v5.11492.5 或更高版本。
+>
+> 如果要在您的计算机上运行会话并从其他设备访问这些会话，请改用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)。
+
+#### 设置 Claude Desktop
+
+要允许云端会话连接到您的计算机，请在 Claude Desktop 中打开 **Settings > Code** 或 **Settings > Claude Code**，滚动到 **Remote Control** 组，然后进行以下更改：
+
+* 打开 **Let your phone and claude.ai start sessions here** 开关。
+* 打开 **Let cloud sessions run commands here in auto mode** 开关，然后选择 **Allow** 按钮。即使不在自动模式下，您也需要打开此开关。
+* 如果您希望 Claude 在其中工作的文件夹（例如您的 Xcode 项目）不在 **Folders** 列表中，请选择 **Add folder** 按钮。
+
+![Claude Desktop 的 Settings 窗口，侧边栏中选中了 Code，并滚动到 Remote Control 组。Let your phone and claude.ai start sessions here 开关和 Let cloud sessions run commands here in auto mode 开关均已打开。其下方的 Folders 列表显示一个文件夹 MyApp，以及 Add folder 按钮。](https://mintcdn.com/claude-code/bsjxVT29fUQSmPTt/images/cloud-session-computer-settings-light.png?fit=max\&auto=format\&n=bsjxVT29fUQSmPTt\&q=85\&s=0f7d4e540c1e3aafbc9b9e0eebfd9bee)
+
+#### 将会话连接到您的计算机
+
+启动一个新的云端会话并发送请求，例如“在我的 Mac 上运行 Xcode 构建”。如果 Claude 询问您是否信任该会话的仓库，请检查列表并确认。随后 Claude 会请求使用您计算机上的某个文件夹。在选择 **Allow** 按钮之前，请了解连接会带来哪些变化：
+
+* **Claude 使用哪些文件**：Claude 使用该文件夹中的文件，这些文件与会话在云端的仓库副本是分开的。如果该文件夹是会话可以推送到的 GitHub 仓库的克隆，请让 Claude 推送其云端更改，然后将这些更改拉取到该文件夹中。
+* **Claude 可以访问什么**：命令从该文件夹开始运行，但 Claude 可以访问该文件夹之外的文件。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，Claude 会运行命令并编辑文件而不事先询问；在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，Claude 可以运行命令而不询问。要限制 Claude，请在您计算机上的 `~/.claude/settings.json` 中添加[拒绝规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)，并为 shell 命令启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+* **共享和登录**：您无法共享该会话，并且该会话只能在[受信任的设备](https://code.claude.com/docs/zh-CN/remote-control.md#trusted-devices)上打开，因此尚未受信任的浏览器或 Desktop 应用会要求您重新登录。断开连接后，这两项限制仍会保留在该会话上。
+
+要在 claude.ai 或 Desktop 中断开计算机连接，请选择会话顶部的计算机标签，然后选择 **Disconnect** 按钮。
 
 ### 审查更改
 
@@ -304,7 +336,7 @@ Claude Code 根据原始 git blob 内容计算这些 diff，因此仓库中配�
 
 #### 使用子代理和 agent team
 
-[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)的工作方式与本地相同。Claude 可以使用 Agent 工具生成子代理，将研究或并行工作分流到单独的上下文窗口中，使主对话更轻量。仓库 `.claude/agents/` 中定义的子代理会自动加载。对于项目，请查看[哪些线程会加载它们](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。
+Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，将研究或并行工作分流到单独的上下文窗口中，使主对话更轻量。仓库 `.claude/agents/` 目录中定义的子代理会自动加载。对于项目，请查看[哪些线程会加载仓库的子代理](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。
 
 [Agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 默认关闭，但可以通过将 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` 添加到你的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)来启用。
 
@@ -395,9 +427,9 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 ## 安全和隔离
 
-默认情况下，云端会话在隔离的、Anthropic 管理的 VM 中运行其 shell 命令和文件编辑。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话改为在您自己的基础设施上运行，其中隔离是您的部署的责任。
+默认情况下，云端会话在隔离的、Anthropic 管理的 VM 中运行其 shell 命令和文件编辑。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话改为在您自己的基础设施上运行，其中隔离和网络出口是您的部署的责任。
 
-* **网络访问控制**：在 Anthropic 托管的环境中，网络访问默认受限，可以禁用。请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)了解访问级别、[默认允许的域](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)和不通过允许列表的流量。在自托管环境中，您在自己的网络边界处限制会话出口。当在禁用网络访问的情况下运行时，Claude Code 仍然可以与 Anthropic API 通信，这可能允许数据从 VM 中退出。
+* **网络访问控制**：在 Anthropic 托管的环境中，来自会话 VM 的网络访问默认受限，可以禁用。请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)了解访问级别、[默认允许的域](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)和不通过允许列表的流量。在禁用网络访问的情况下，Claude Code 仍然可以与 Anthropic API 通信，这可能允许数据从 VM 中退出。
 * **凭据保护**：在 Anthropic 托管的环境中，git 凭据和签名密钥保持在沙箱外，代理使用作用域凭据代表会话进行身份验证。在自托管环境中，您的部署提供 git 凭据；请参阅[配置 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)
 * **网络密钥**：在 Anthropic 托管的环境中，您[添加到云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#add-network-secrets)的密钥以相同的方式保持在沙箱外，在请求离开会话后附加到匹配的请求。自托管环境没有网络密钥
 
@@ -482,7 +514,6 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 * **速率限制**：云端会话与您账户内所有其他 Claude 和 Claude Code 使用共享速率限制。并行运行多个任务会按比例消耗更多速率限制。
 * **时间限制**：Claude 运行的命令和 SessionStart hooks 有你可以更改的默认超时，设置脚本仅在大约五分钟内完成时才被缓存。请参阅[时间限制](https://code.claude.com/docs/zh-CN/cloud-environments.md#time-limits)
-* **存储库身份验证**：你只能在认证到相同账户时将云会话拉入你的终端
 * **平台限制**：在 Anthropic 托管环境中克隆仓库以及创建 Pull Request 需要 GitHub。Team 和 Enterprise 计划支持自托管的 [GitHub Enterprise Server](https://code.claude.com/docs/zh-CN/github-enterprise-server.md) 实例。您可以通过设置 `CCR_FORCE_BUNDLE=1` 将 GitLab、Bitbucket 或其他非 GitHub 仓库作为[本地捆绑](#send-local-repositories-without-github)发送到云端会话，但会话无法将结果推送回该远程
   * **自托管环境**：对于托管在其他 git 平台上的仓库，请参阅[使用 `--environment` 启动会话的要求](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy#start-a-session-on-a-repository-outside-github)。
 

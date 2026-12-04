@@ -6,7 +6,7 @@ featureMetadata:
   status: beta
   zdr:
     eligibility: not-eligible
-    note: 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
+    note: 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -157,6 +157,13 @@ featureMetadata:
   )
   puts store.id # memstore_01Hx...
   ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_memory_store" "user_preferences" {
+    name        = "User Preferences"
+    description = "Per-user preferences and project context."
+  }
+  ```
 </CodeGroup>
 
 记忆存储的 `id` (csharp, go: `ID`)（`memstore_...`）是您将存储附加到会话时传递的值。
@@ -242,6 +249,19 @@ featureMetadata:
     path: "/formatting_standards.md",
     content: "All reports use GAAP formatting. Dates are ISO-8601..."
   )
+  ```
+
+  ```hcl Terraform
+  resource "anthropic_beta_memory" "formatting_standards" {
+    memory_store_id = anthropic_beta_memory_store.user_preferences.id
+    path            = "/formatting_standards.md"
+    content         = "All reports use GAAP formatting. Dates are ISO-8601..."
+
+    # 智能体会在会话期间编辑记忆；请保留其更改。
+    lifecycle {
+      ignore_changes = [content]
+    }
+  }
   ```
 </CodeGroup>
 
@@ -1410,7 +1430,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | 不具备 ZDR 资格，自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
+| 详细信息 | 不具备 ZDR 资格，但 Legacy ZDR 下的自托管 Managed Agents 除外。会话是有状态的资源；对话记录会一直保留，直到您将其删除。 [了解更多](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#how-long-data-is-kept) | 不具备 HIPAA 资格。适用于所有 Managed Agents 子功能。 |
 
 适用的端点：
 

@@ -252,7 +252,7 @@ use a workflow to audit every route handler under src/routes/ for missing authen
 运行检查器，修复失败的内容，然后重复直到通过或停止取得进展。
 
 ```text wrap theme={null}
-use a workflow to run npx tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
+use a workflow to run tsc --noEmit and keep fixing the reported errors until the type check passes or two rounds in a row make no progress
 ```
 
 ### 并行迁移许多文件
@@ -365,7 +365,7 @@ Claude 只能从会话已允许读取的脚本文件启动工作流。要运行�
 | 最多 16 个并发代理，当 Claude Code 可用的 CPU 较少时更少，包括在 CPU 受限的容器内。要更改限制，请将 [`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 1 到 256 之间的值，这需要 Claude Code v2.1.269 或更高版本 | 限制本地资源使用 |
 | 在扇出中，共享第一个代理的 prompt-cache 前缀的代理最多在其后 5 秒启动，默认情况下 | 除第一个外的所有代理都读取 [第一个代理缓存的前缀](#prompt-caching-in-a-fan-out)，而不是每个都未缓存地处理它 |
 | 单个 `parallel()` 或 `pipeline()` 调用中最多 4,096 个项目：运行时以错误拒绝更长的列表 | 无声上限会在不告知脚本的情况下丢弃部分工作负载 |
-| 每次运行总共 1,000 个代理 | 防止失控循环 |
+| 每次运行 1,000 次 `agent()` 调用 | 防止失控循环 |
 
 ## 管理运行
 
@@ -434,7 +434,7 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 * `agent lost its reply on all 6 attempts`：每次尝试的响应流都变得沉默，Claude Code 放弃了等待。延长停滞窗口没有帮助，因为[流式空闲看门狗](https://code.claude.com/docs/zh-CN/network-config.md#streaming-idle-watchdogs)先结束了响应，而 `CLAUDE_STREAM_IDLE_TIMEOUT_MS` 用于设置该看门狗的超时时间
 * `agent abandoned after 6 attempts`：各次尝试以不同方式结束，错误会按顺序列出这些方式
 
-要在窗口结束前给 Agent 更多时间产生输出：
+您可以为单个 Agent 或所有 Agent 提供更多时间，以便在窗口结束前产生输出：
 
 * **单个 Agent**：在其 `agent()` 调用中以毫秒为单位传入 `stallMs`，例如 `agent(prompt, { stallMs: 1800000 })` 表示 30 分钟
 * **所有 Agent**：设置 [`CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables)，它也适用于工作流之外的子代理
@@ -461,7 +461,7 @@ Claude Code 还会标记规模异常大的运行。当工作流安排的 Agent �
 
 Claude Code 为每个工作流 Agent 选择模型的顺序与[为子代理选择模型的顺序](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)相同。脚本为某个阶段指定的模型在该顺序中算作按调用指定的模型。当没有其他来源指定模型时，Agent 会使用您会话的模型运行。
 
-要控制模型成本：
+您可以通过以下方式控制模型成本：
 
 * 如果您通常会为日常工作切换到较小的模型，请在大型运行之前检查 `/model`
 * 在描述任务时，让 Claude 为不需要最强模型的阶段使用较小的模型
@@ -491,7 +491,7 @@ Claude Code 为每个工作流 Agent 选择模型的顺序与[为子代理选择
 
 工作流可在 CLI、Desktop 应用、IDE 扩展、使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)以及 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中使用。相同的禁用设置适用于每个使用入口。
 
-要为您自己关闭工作流：
+您可以在 `/config` 中、在设置中或通过环境变量为自己关闭工作流：
 
 * 在 `/config` 中关闭 Dynamic workflows。在会话之间保持有效。
 * 在 `~/.claude/settings.json` 中设置 `"disableWorkflows": true`。在会话之间保持有效。

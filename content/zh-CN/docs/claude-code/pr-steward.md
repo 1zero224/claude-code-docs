@@ -10,7 +10,7 @@ PR Steward 是一个处理您团队中处于打开状态的 GitHub Pull Request 
 
 > [!TIP]
 >
-> 要启用 PR Steward，请按照[设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md) 进行操作，这需要您在 Claude 组织中拥有 Owner 角色。
+> 要启用 PR Steward，请按照[设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md)中的步骤操作，这需要您在 Claude 组织中拥有 Owner 角色。
 
 PR Steward 会在 GitHub 上发现问题，在云端会话中进行处理，并在 Pull Request 上回报结果：
 
@@ -28,7 +28,7 @@ Steward 的设计不会批准或合并 Pull Request。请使用分支保护来�
 
 在 Owner 已将 PR Steward 设置为 **On** 的仓库中，当您打开 Pull Request、重新打开 Pull Request 或将草稿标记为可供审查时，PR Steward 就会开始工作。对于它此前尚未开始处理的打开状态的 Pull Request，它也会在下一次推送时开始工作。
 
-PR Steward 会跳过草稿、来自 fork 的 Pull Request、由 bot 打开的 Pull Request，以及对仓库没有写入权限的作者。Owner 可以[更改仓库的设置](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)，使 PR Steward 也处理草稿，或者通常仅在有人请求时才开始工作。
+PR Steward 会跳过草稿、来自 fork 的 Pull Request，以及由 bot 或对仓库没有写入权限的人员打开的 Pull Request。Owner 可以[更改仓库的设置](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)，使 PR Steward 也处理草稿，或者通常仅在有人请求时才开始工作。
 
 ### PR Steward 修复的内容
 
@@ -66,7 +66,7 @@ PR Steward 的用量按 token 计费，从您组织的[使用额度](https://sup
 
 ## 后续步骤
 
-* [设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md)，需要 Owner 角色
+* [设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md)，此操作需要 Owner 角色
 * 在您的 Pull Request 上[使用 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md)
 * [PR Steward 可以访问的内容](https://code.claude.com/docs/zh-CN/pr-steward-security.md)
 * [PR Steward 故障排除](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md)

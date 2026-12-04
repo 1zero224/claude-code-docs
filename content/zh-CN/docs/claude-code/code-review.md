@@ -65,8 +65,8 @@
 
 每次审查都会在 Pull Request 上留下以下内容：
 
-* **发现**：相关代码行上的内联评论，并在审查正文中附带摘要
-* **检查运行**：名为 **Claude Code Review**，其[详细信息](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#check-run-output)中列出了各项发现。检查运行不会以失败结束。
+* **发现的问题**：在受影响的行上添加内联评论，并在审查正文中提供摘要
+* **检查运行**：名为 **Claude Code Review**，其[详细信息](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#check-run-output)中列出了各项发现
 * **代替发现的说明**：当检查运行的标题显示 **Code review found no issues** 时发布
 
 Code Review 会选择运行审查所用的 Claude 模型，其管理设置中不提供模型选择。要让审查更深入或更轻量，请更改[审查级别](#review-levels)。
@@ -81,7 +81,7 @@ Code Review 会选择运行审查所用的 Claude 模型，其管理设置中不
 * **Standard**：在深度、速度和成本之间取得平衡。默认级别。
 * **Deep**：最深入的检查。耗时最长，成本最高。
 
-Owner 可以[为组织选择一个级别](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)，也可以为单个仓库指定其自己的级别，例如为常规代码库使用 Quick，为关键代码库使用 Deep。有关影响每次审查成本的其他因素，请参阅 [Code Review 成本和使用情况](https://code.claude.com/docs/zh-CN/code-review-costs.md)。
+Owner [为组织选择一个级别](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)，并可以为单个仓库覆盖该级别，例如为常规代码库使用 Quick，为关键代码库使用 Deep。有关影响每次审查成本的其他因素，请参阅 [Code Review 成本和使用情况](https://code.claude.com/docs/zh-CN/code-review-costs.md)。
 
 ### 审查可以访问的内容
 
@@ -98,11 +98,11 @@ Owner 可以[为组织选择一个级别](https://code.claude.com/docs/zh-CN/cod
 
 ## 比较获取审查的方式
 
-要找出您可以使用的选项，请根据您的套餐和代码托管平台查看 **谁可以使用** 一列：
+下表按启动审查的方式、运行位置以及谁可以使用，对获取审查的各种方式进行了比较：
 
 | 选项 | 启动审查的方式 | 运行位置 | 谁可以使用 |
 | :- | :- | :- | :- |
-| [Code Review](#how-reviews-work) | 按各仓库设置的 Pull Request 活动，或 `@claude review` 评论 | Anthropic 基础设施 | 拥有 GitHub 仓库、使用 Team 或 Enterprise 套餐的组织，在 Owner 启用后即可使用 |
+| [Code Review](#how-reviews-work) | Pull Request 活动（取决于仓库的设置）或 `@claude review` 评论 | Anthropic 基础设施 | 拥有 GitHub 仓库、使用 Team 或 Enterprise 套餐的组织，在 Owner 启用后即可使用 |
 | [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) | 您在自己的分支上运行该命令 | 您的 Claude Code 会话 | 任何人，任何套餐 |
 | [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) | 您从 Claude Code 启动 | 云沙箱 | 需要使用 claude.ai 账户登录。有关可用性，请参阅 [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) |
 | 在您自己的 CI 中运行 Claude，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md) | 您的流水线事件，例如每个 Pull Request 或 merge request | 您自己的 CI 运行器 | 在 GitHub 或 GitLab 上拥有 Claude API 密钥或云提供商凭据的任何人 |

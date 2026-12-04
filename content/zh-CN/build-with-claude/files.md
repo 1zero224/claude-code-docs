@@ -1036,7 +1036,7 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
 
 您审计 Files API 请求的位置取决于您发出这些请求的方式。
 
-当您的组织开启了 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 时，其[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录使用 Claude API 密钥或从 Claude Console 进行的以下操作：
+当您组织的 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 开启时，其[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会记录来自 Claude Console、[CLI 登录](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#sign-in-with-the-cli)或[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)的以下操作：
 
 | 操作 | 请求 | 活动类型 |
 | ----- | ----- | ----- |

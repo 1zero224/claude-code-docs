@@ -14,10 +14,10 @@
 >
 > 这些情况在其他页面上有介绍：
 >
-> * **为自己安装 plugins**：从[安装 plugins](https://code.claude.com/docs/zh-CN/plugins/install.md)开始
-> * **控制成员在 claude.ai 和 Cowork 中可以使用的 plugins**：请参阅 claude.com 上的[为您的组织管理 plugins](https://claude.com/docs/plugins/admin)
-> * **将一个 plugin 同时推出到 claude.ai、Cowork 和 Claude Code**：请参阅 claude.com 上的[选择推出路线](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route)
-> * **claude.ai 管理员设置中的 plugins 页面**：[**组织设置 > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)为成员的 claude.ai 账户启用 plugins，这些会作为[同步的 plugins](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code。它不设置此页面上的任何键
+> * **为自己安装插件**：从[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)开始
+> * **控制成员在 claude.ai 和 Cowork 中可以使用的插件**：请参阅 claude.com 上的[为您的组织管理插件](https://claude.com/docs/plugins/admin)
+> * **将一个插件同时推出到 claude.ai、Cowork 和 Claude Code**：请参阅 claude.com 上的[选择推出路线](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route)
+> * **claude.ai 管理员设置中的插件页面**：您可以在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)（或新版布局中的 **Plugins** 页面）为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
 
 这些部分遵循大多数推出采取的顺序：为所有人或按存储库[要求 plugins](#pre-install-and-require-plugins)，[为容器和 CI 提供种子](#seed-containers-and-ci)，[限制](#restrict-what-users-can-install)用户可以自己添加的内容，[设置更新策略](#set-update-policy)，然后[审计](#audit-and-review)已安装的内容。要在一个地方查看每个策略键，请参阅[控制矩阵](#control-matrix)。
 
@@ -105,7 +105,7 @@ Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其�
 | `-p` 和 CI | 在会话开始时应用，安装在后台运行 | 仅在受信任的文件夹中的 `extraKnownMarketplaces`；`enabledPlugins` 应用 |
 | 云端会话 | 在 Anthropic 托管的环境中，只有服务器托管设置会到达会话，会话在安装插件之前会等待这些设置。MDM 策略和托管设置文件保留在用户的机器上。对于自托管环境，请参阅[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) | 请参阅[从您的设置中沿用的内容](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup) |
 
-在 `-p` 或 CI 运行中，市场和插件在后台安装，因此插件可能在第一轮中丢失。设置 `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` 使运行在其第一个查询之前等待安装。
+在 `-p` 或 CI 运行中，市场和插件在后台安装，因此插件在第一轮中可能尚未安装。设置 `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` 使运行在其第一个查询之前等待安装。
 
 ### 确认推出
 
@@ -168,7 +168,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 
 两个列表的执行位置取决于您在哪里设置它们：
 
-* **claude.ai 管理控制台**：Claude Code 在[读取服务器托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的会话中执行两个列表。当您组织中的任何人在 claude.ai 上从 git 仓库添加市场，或从 Desktop 应用中 Code 选项卡之外的 **Customize** 添加市场时，claude.ai 也会检查它们。
+* **claude.ai 管理控制台**：Claude Code 在[读取服务器托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的会话中执行两个列表。当您组织中的任何人在 claude.ai 上从 git 仓库添加市场，或从 Desktop 应用中 Code 选项卡之外的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 会检查它们。
 
   这涵盖成员为自己的账户添加的市场，以及在[**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces)下为整个组织添加的市场。claude.ai 拒绝允许列表不接纳或阻止列表指名的仓库。它不会重新检查在您设置列表之前在任一位置添加的市场，也不检查上传的插件。
 * **托管设置文件、OS 级策略或其他托管源**：Claude Code 在读取该源的地方执行两个列表。claude.ai 不读取它。
@@ -188,6 +188,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 | `disableSideloadFlags` | 在启动时拒绝 `--plugin-dir`、`--plugin-url`、`--agents`、Agent SDK `plugins` 选项以及 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 变量中指定的文件夹，并且也拒绝 `--mcp-config`，除非其中的每个服务器都是进程内 `type: "sdk"` 条目。拒绝 Agent SDK 应用程序在会话中途通过 [`addPlugins`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#load-more-plugin-folders-with-addplugins) 选项添加的插件文件夹 | 不限制 `.mcp.json`、`claude mcp add`，也不限制本地 Agent SDK 应用程序通过 [`setMcpServers()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#mcpsetserversresult) 方法添加的服务器。将其与 [`allowedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp) 设置配合使用 |
 | `disableCommandPluginSources` | 阻止具有 `command` 源的插件安装、更新或加载。`command` 源是其插件目录通过在机器上运行命令产生的源。未设置时，它采用 `allowManagedHooksOnly` 的值 | 不影响其他源类型 |
 | `allowManagedHooksOnly` | 限制哪些 hooks 运行。请参阅[`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) | 不信任用户自己启用的插件中的 hooks |
+| [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 忽略插件 skill 和命令中的 `allowed-tools` 字段，[豁免源](#exempt-plugins-from-managed-only-rules)除外 | 不会阻止插件加载 |
 | `strictPluginOnlyCustomization` | 阻止来自用户和项目源的 skill、Agent、hook 和 MCP 服务器。它还会阻止 [skill 目录插件](#keep-skills-directory-plugins-loading)加载。设置 `true` 以覆盖所有四种类型，或设置 `skills`、`agents`、`hooks` 和 `mcp` 值的数组（例如 `["skills", "hooks"]`）以覆盖其中部分类型 | 不限制用户安装哪些插件，也不拒绝旁加载插件、Agent 和 MCP 服务器的 CLI 标志。将其与 `strictKnownMarketplaces` 和 `disableSideloadFlags` 配对 |
 | `pluginSuggestionMarketplaces` | 其插件可能在终端中显示为安装建议的市场。请参阅[推荐插件](#recommend-plugins) | 不影响内置提示 |
 | `pluginTrustMessage` | 将您的文本附加到 `/plugin` 在插件安装之前显示的信任警告 | 不改变警告自己的文本 |
@@ -218,7 +219,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **`github`**：`{ "source": "github", "repo": "your-org/approved-plugins" }`，带可选的 `ref` 和 `path`。
 * **`github` 所有者通配符**：`{ "source": "github", "repo": "your-org/*" }` 匹配该所有者下的每个存储库。`*` 必须代表整个存储库名称。Claude Code 忽略诸如 `*/plugins` 和 `your-org/tools-*` 之类的条目作为无效，因此它们不匹配任何内容。需要 Claude Code v2.1.223 或更高版本。
 * **`git`**：`{ "source": "git", "url": "https://gitlab.example.com/tools/plugins.git" }`，带可选的 `ref` 和 `path`。
-* **`url`**：`{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }`，带可选的 `headers`。
+* **`url`**：`{ "source": "url", "url": "https://plugins.example.com/marketplace.json" }`。
 * **`file` 和 `directory`**：`{ "source": "file", "path": "/opt/marketplace/marketplace.json" }` 或 `{ "source": "directory", "path": "/opt/marketplace/plugins" }`，带绝对路径。
 * **`hostPattern`**：`{ "source": "hostPattern", "hostPattern": "^github\\.example\\.com$" }`，与 `github`、`git` 和 `url` 源的主机匹配。该模式在主机名中的任何地方匹配，因此如所示用 `^` 和 `$` 锚定以匹配整个主机。`github` 源始终计为 `github.com`。对于开发人员创建自己的市场的 GitHub Enterprise Server 或 GitLab 主机，使用 `hostPattern` 条目。[GHES 页面](https://code.claude.com/docs/zh-CN/github-enterprise-server.md#allowlist-ghes-marketplaces-in-managed-settings)有工作示例。
 * **`pathPattern`**：`{ "source": "pathPattern", "pathPattern": "^/opt/approved/" }`，与 `file` 和 `directory` 源的 `path` 匹配。该模式在路径中的任何地方匹配，因此以 `^` 开头以固定目录前缀。`".*"` 允许每个本地路径。
@@ -311,6 +312,22 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 * **官方市场仅在交互式终端会话中注册自己**：即使在那里，它也仅在允许列表允许时注册。`-p` 运行或附加到云会话的终端从不注册它。
 * **阻止的尝试被记住**：如果机器曾在阻止官方市场的策略下运行，Claude Code 记录阻止的尝试，并在策略更改后不重试。`[]` 锁定是一个这样的策略。该机器仅通过 `extraKnownMarketplaces` 条目（例如此策略中的条目）、其一个插件的 `enabledPlugins` 条目或手动 `/plugin marketplace add` 再次注册它。
 
+## 使插件的 `allowed-tools` frontmatter 不受仅托管规则限制
+
+如果您启用了 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 设置，开发者在使用插件的 skill 和命令在其 [`allowed-tools`](https://code.claude.com/docs/zh-CN/skills#pre-approve-tools-for-a-skill) 字段中预先批准的工具时，可能会收到权限提示。若要让您自己市场中的插件的该字段不受此限制，请在托管的 `extraKnownMarketplaces` 设置中声明该市场，如[允许官方市场和您自己的市场](#allow-the-official-marketplace-and-your-own)所示。
+
+在 Claude Code v2.1.284 或更高版本中，`allowManagedPermissionRulesOnly` 设置适用于来自所有来源的插件中的该字段，但以下来源除外：
+
+* **托管设置中的市场**：在 `extraKnownMarketplaces` 中声明，或与 [`strictKnownMarketplaces`](#allowlist-with-strictknownmarketplaces) 中除 `hostPattern` 或 `pathPattern` 条目以外的条目匹配。嵌入宿主以[父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)形式提供的条目不计入
+* **您组织的 [claude.ai 市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)**：您的组织添加的市场，或由 claude.ai 自身托管的默认市场。当开发者已登录该组织时即计入，无论是否有 `extraKnownMarketplaces` 条目。由成员自行上传内容组成的市场不计入
+* **Anthropic**：内置插件，以及从 Anthropic 的 GitHub 组织注册且没有 `ref` 或 `path` 字段的[官方市场](https://code.claude.com/docs/zh-CN/plugins/security.md#official-marketplace-names)。在云端会话中，被 claude.ai 标记为官方的[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)也计入
+* **仅限会话的插件**：例如通过 `--plugin-dir` 标志加载的插件，但 [Claude Desktop 和 `anthropic-skills` 的情况](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly)除外。若要阻止该标志，请启用 [`disableSideloadFlags`](#control-matrix) 设置
+
+如果 `/status` [将您市场中的某个 skill 列为已忽略](https://code.claude.com/docs/zh-CN/skills.md#when-only-managed-permission-rules-apply)，请检查该市场的条目是否满足其类型的条件，例如：
+
+* **`strictKnownMarketplaces` 中的 `github` 条目**：检查其 `path` 字段是否与添加该市场时使用的路径一致，或两者是否都省略了该字段
+* **使用 `settings` 来源内联定义的市场**：省略 [`command`](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source) 插件条目。为每个 [`npm` 插件条目](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#npm-plugin-source)提供 `registry` 字段和一个纯 `package` 名称（例如 `@example/formatter`），其中不得包含版本、URL 或 `npm:` 别名
+
 ## 设置更新策略
 
 您可以按市场、整个车队或通过发布频道按用户组设置更新策略。
@@ -379,7 +396,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的车队安装和运行什么
 
 ### OpenTelemetry 事件
 
-`claude_code.plugin_installed` 记录每次安装，`claude_code.plugin_loaded` 记录每个启用的插件在会话开始时。除非您设置 `OTEL_LOG_TOOL_DETAILS=1`，否则两个事件都删除或省略第三方插件和市场名称，如[您的后端中的删除插件名称](https://code.claude.com/docs/zh-CN/plugins/measure.md#redacted-plugin-names-in-your-backend)所示。字段列表在[插件已安装事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-installed-event)和[插件已加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)下。
+`claude_code.plugin_installed` 记录每次安装，`claude_code.plugin_loaded` 记录每个启用的插件在会话开始时。除非您设置 `OTEL_LOG_TOOL_DETAILS=1`，否则两个事件都脱敏或省略第三方插件和市场名称，如[您的后端中的脱敏插件名称](https://code.claude.com/docs/zh-CN/plugins/measure.md#redacted-plugin-names-in-your-backend)所示。字段列表在[插件已安装事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-installed-event)和[插件已加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)下。
 
 ### Analytics API
 
@@ -393,7 +410,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的车队安装和运行什么
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
 * **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
-* **通过这些键执行 claude.ai 插件切换**：[**组织设置 > 插件和技能**](https://claude.ai/admin-settings/skills?tab=inventory)不设置此页面上的键。成员和您的组织在那里打开的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
+* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置 > 插件和 skill**](https://claude.ai/admin-settings/skills?tab=inventory)或新版布局中的**插件**页面设置此页面上的键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
 
 ## 策略故障排除
 

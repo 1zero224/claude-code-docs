@@ -744,7 +744,7 @@ const response = await client.beta.messages.create({
   * **内部工具：** 如果应用程序仅在受控的内部环境中使用，且用户是可信的，则可以降低凭据暴露的风险。
   * **开发或调试目的：** 临时启用此功能可能是可以接受的，前提是凭据是短期有效的、不会同时用于生产环境，或者会频繁轮换。
 
-  即使在这些情况下，只有当您的组织可以直接从浏览器调用 Claude API 时，浏览器支持才能正常工作。启用了"zero data retention"（零数据保留），即 ZDR，或启用了 Compliance API 的组织无法这样做，其浏览器请求会因 401 错误而失败。请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
+  即使在这些情况下，只有当您的组织可以直接从浏览器调用 Claude API 时，浏览器支持才能正常工作。启用了"zero data retention"（零数据保留，即 ZDR）的组织无法这样做，其浏览器请求会因 401 错误而失败。请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
 </Accordion>
 
 ## 平台集成

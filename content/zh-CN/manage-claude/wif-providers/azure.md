@@ -93,7 +93,7 @@ az ad sp create --id "$APP_ID"
 
 ### 配置 Anthropic
 
-在 Claude Console 中，转到[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **Microsoft Entra** 磁贴。向导会引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，转到[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **Microsoft Entra** 磁贴。向导会引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -109,7 +109,7 @@ az ad sp create --id "$APP_ID"
 ```
 
 <Warning>
-  托管标识工作负载需要 `max_jwt_lifetime_seconds: 86400`。Azure 颁发的托管标识令牌在 `iat` 和 `exp` 之间最长可达 24 小时。它会在该时间窗口内缓存每个资源的令牌，并且无法强制提前刷新。颁发者的默认值 1 小时会拒绝这些令牌，因此交换会失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`）。**连接工作负载**向导的 **Microsoft Entra** 磁贴创建的颁发者会将 `max_jwt_lifetime_seconds` 设置为 `7500`，并且在创建过程中不提供更改该值的字段。请先完成向导，然后在 Claude Console 中打开[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面上的**颁发者**选项卡，编辑该颁发者，并将该值提高到 `86400`。您也可以通过 Admin API 更新颁发者。
+  托管标识工作负载需要 `max_jwt_lifetime_seconds: 86400`。Azure 颁发的托管标识令牌在 `iat` 和 `exp` 之间最长可达 24 小时。它会在该时间窗口内缓存每个资源的令牌，并且无法强制提前刷新。颁发者的默认值 1 小时会拒绝这些令牌，因此交换会失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`）。**连接工作负载**向导的 **Microsoft Entra** 磁贴创建的颁发者会将 `max_jwt_lifetime_seconds` 设置为 `7500`，并且在创建过程中不提供更改该值的字段。请先完成向导，然后在 Claude Console 中打开[工作负载身份](https://platform.claude.com/keys/workload-identity)页面上的**颁发者**选项卡，编辑该颁发者，并将该值提高到 `86400`。您也可以通过 Admin API 更新颁发者。
 </Warning>
 
 更长的可接受有效期意味着泄露的 Entra 令牌在更长时间内仍可被交换。如果令牌泄露，请禁用联合规则。严格的 `oid` 匹配限制了哪些身份可以交换令牌，如[限定规则范围](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#scope-your-rule)中所述。
@@ -616,7 +616,7 @@ az ad sp create --id "$APP_ID"
 
 ### 验证设置
 
-从您的 Azure 资源中运行[获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#acquire-and-use-the-token)中的示例。成功的交换会返回 `200`，其中包含以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)以了解拒绝原因。然后解码 Entra 令牌（相关命令请参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)），并检查最常见的 Azure 端原因：
+从您的 Azure 资源中运行[获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#acquire-and-use-the-token)中的示例。成功的交换会返回 `200`，其中包含以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)以了解拒绝原因。然后解码 Entra 令牌（相关命令请参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)），并检查最常见的 Azure 端原因：
 
 * **颁发者不匹配：** 注册的 `issuer_url` 必须与令牌的 `iss` 声明完全匹配。v2.0 令牌携带 `https://login.microsoftonline.com/<TENANT_ID>/v2.0`。如果解码后的 `ver` 声明为 `1.0`，请参阅[如果您的令牌是 v1.0](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#if-your-tokens-are-v1-0)。
 * **令牌生命周期：** 托管标识令牌的 `iat` 与 `exp` 之间最长可达 24 小时。如果颁发者使用的是向导的 `7500`（或 1 小时默认值），请按照[配置 Anthropic](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#configure-anthropic) 中所述将 `max_jwt_lifetime_seconds` 提高到 `86400`。
@@ -743,7 +743,7 @@ az ad sp create --id "$APP_ID"
 
 ### 配置 Anthropic
 
-在 Claude Console 中，转到[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面（`platform.claude.com/settings/workload-identity-federation`），点击**连接工作负载**，然后选择 **Microsoft Entra** 磁贴。向导会引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
+在 Claude Console 中，转到[工作负载身份](https://platform.claude.com/keys/workload-identity)页面（`platform.claude.com/keys/workload-identity`），点击**连接工作负载**，然后选择 **Microsoft Entra** 磁贴。向导会引导您完成注册颁发者、创建服务账户和创建联合规则的过程。
 
 向导会为您创建这些资源。无论您是在向导中输入这些值，还是将它们发送到 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api)，都请使用以下值：
 
@@ -759,7 +759,7 @@ az ad sp create --id "$APP_ID"
 ```
 
 <Warning>
-  **连接工作负载**向导的 **Microsoft Entra** 磁贴创建的颁发者会将 `max_jwt_lifetime_seconds` 设置为 `7500`（略超过 2 小时）。该值涵盖了 `client_credentials` 令牌默认 60 到 90 分钟的有效期。租户令牌有效期策略或持续访问评估（Continuous Access Evaluation，CAE）可能会延长该有效期。如果您解码的令牌的 `exp` 减去 `iat` 超过 7,500 秒，请在 Claude Console 中[工作负载身份](https://platform.claude.com/settings/workload-identity-federation)页面的**颁发者**选项卡上编辑该颁发者，并相应提高 `max_jwt_lifetime_seconds`。在您完成此操作之前，交换会失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`）。如果您的租户还运行[使用托管标识](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#use-a-managed-identity)中的托管标识工作负载，请使用该章节的 `86400` 值，它可以同时涵盖这两种路径。
+  **连接工作负载**向导的 **Microsoft Entra** 磁贴创建的颁发者会将 `max_jwt_lifetime_seconds` 设置为 `7500`（略超过 2 小时）。该值涵盖了 `client_credentials` 令牌默认 60 到 90 分钟的有效期。租户令牌有效期策略或持续访问评估（Continuous Access Evaluation，CAE）可能会延长该有效期。如果您解码的令牌的 `exp` 减去 `iat` 超过 7,500 秒，请在 Claude Console 中[工作负载身份](https://platform.claude.com/keys/workload-identity)页面的**颁发者**选项卡上编辑该颁发者，并相应提高 `max_jwt_lifetime_seconds`。在您完成此操作之前，交换会失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`）。如果您的租户还运行[使用托管标识](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#use-a-managed-identity)中的托管标识工作负载，请使用该章节的 `86400` 值，它可以同时涵盖这两种路径。
 </Warning>
 
 更长的可接受有效期意味着泄露的 Entra 令牌在更长时间内仍可被交换。如果令牌泄露，请禁用联合规则。严格的 `oid` 匹配限制了哪些身份可以交换令牌，如[限定规则范围](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#scope-your-rule)中所述。
@@ -1245,7 +1245,7 @@ az ad sp create --id "$APP_ID"
 
 ### 验证设置
 
-在带标签的 pod 内运行[在 AKS 上获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#acquire-and-use-the-token-2)中的示例。成功的交换会返回 `200`，其中包含以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/settings/workload-identity-federation?tab=history)以了解拒绝原因。然后解码 Entra 颁发的令牌（相关命令请参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)），并检查最常见的 Azure 端原因：
+在带标签的 pod 内运行[在 AKS 上获取并使用令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#acquire-and-use-the-token-2)中的示例。成功的交换会返回 `200`，其中包含以 `sk-ant-oat01-` 开头的 `access_token` 以及以秒为单位的 `expires_in` 值。如果交换失败并返回不透明的 `401` `authentication_error` 响应（消息为 `Authentication failed`），请在 Claude Console 中查看[身份验证历史记录页面](https://platform.claude.com/keys/workload-identity?tab=history)以了解拒绝原因。然后解码 Entra 颁发的令牌（相关命令请参阅[排查交换失败](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#troubleshoot-a-failed-exchange)），并检查最常见的 Azure 端原因：
 
 * **颁发者不匹配：** 注册的 `issuer_url` 必须与令牌的 `iss` 声明完全匹配。v2.0 令牌携带 `https://login.microsoftonline.com/<TENANT_ID>/v2.0`。如果解码后的 `ver` 声明为 `1.0`，请参阅[如果您的令牌是 v1.0](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#if-your-tokens-are-v1-0)。
 * **令牌有效期：** 如果租户令牌有效期策略或 CAE 将 `client_credentials` 令牌的有效期延长到超过 7,500 秒，请按照[为 AKS 上的 Entra Workload Identity 配置 Anthropic](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#configure-anthropic-2)中的说明提高颁发者的 `max_jwt_lifetime_seconds`。

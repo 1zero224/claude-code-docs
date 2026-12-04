@@ -34,7 +34,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
 ## 前提条件
 
 * **发布归档：** 如需申请下载权限，请联系您的 Anthropic 客户团队。如果您的组织已拥有访问权限，请按照此页面顶部的说明操作。
-* **Claude API 密钥：** 服务器使用它进行模型调用。请在 [Claude Console](https://platform.claude.com/settings/keys) 中创建一个。
+* **Claude API 密钥：** 服务器使用它进行模型调用。请在 [Claude Console](https://platform.claude.com/keys/api-keys) 中创建一个。
 * **Docker：** [最新版本的 Docker Engine](https://docs.docker.com/engine/install/)，以及 Compose 插件（`docker compose`，而不是旧版的 `docker-compose`）。
 * **至少有两个 CPU 的主机：** x86-64 或 Arm。在较小的主机上，请在创建 `.env` 时将 `CMA_SANDBOX_CPUS` 设置为其 CPU 数量。
 * **首次启动时的网络访问：** 首次构建会从 Docker Hub、Alpine 软件包仓库和 GitHub releases 拉取内容。

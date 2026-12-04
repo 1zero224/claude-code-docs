@@ -12,7 +12,7 @@ description: 检查您存储桶的状态，在存储桶停止工作时修复它�
 
 ## 存储桶状态
 
-在 Claude Console 的[数据保留](https://platform.claude.com/settings/privacy)页面上，在顶部选择**组织**，然后在 **Storage destinations** 下查找每个存储桶的状态：
+在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上，在顶部选择**组织**，然后在 **Storage destinations** 下查找每个存储桶的状态：
 
 | 状态 | 含义 |
 | ----- | ----- |
@@ -185,7 +185,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 
 <Where bucket="gcs" label="Google Cloud Storage">
 
-请参阅[如果您的 Cloud Storage 存储桶停止工作](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-if-your-bucket-stops-working)。
+请参阅[如果您的 Cloud Storage 存储桶停止工作](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-if-your-bucket-stops-working)。<Where method="api" label="Admin API">要获取您存储桶的状态，请参阅[检查您存储桶的状态](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-check)。</Where>
 
 </Where>
 
@@ -228,7 +228,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 
 <Steps>
   <Step title="从每个工作区移除您的存储桶">
-    在该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上，选择 **Enterprise Frontier Safeguards** 以外的卡片，然后保存。默认情况下，**Anthropic managed** 卡片会重新开启 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。[术语表](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)介绍了每种卡片。
+    在该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，选择 **Enterprise Frontier Safeguards** 以外的卡片，然后保存。默认情况下，**Anthropic managed** 卡片会重新开启 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。[术语表](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)介绍了每种卡片。
 
     如果只想停止对话记录和 Safety Case，请改为在 **Safety Case and Transcript storage** 下选择 **Not copied to your storage**。如果该存储桶仍在接收密封的安全数据，请不要执行其余步骤。
   </Step>
@@ -277,7 +277,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 3. 删除其 External Storage。
 4. [移除 Anthropic 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-remove-access)。
 
-要将您的存储桶从某个工作区分离，请将每个指定了您存储桶的存储字段设置为 `internal` 类型。这些字段是 `inference_data_privacy.safeguards_storage` 和 `inference_data_privacy.transcripts_storage`，您可以在同一个请求中设置两者。如果将 `safeguards_storage` 设置为 `internal` 类型，该工作区会切换到 Anthropic 管理的存储，从而不再使用 EFS。Anthropic 可能会拒绝使 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) 保持关闭的分离操作，因此以下请求还会将 `inference_data_privacy.human_review` 设置为 `enabled` 类型，从而将 Anthropic Human Review 重新开启：
+要将您的存储桶从某个工作区分离，请将每个指定了您存储桶的存储字段设置为 `internal` 类型。这些字段是 `inference_data_privacy.safeguards_storage` 和 `inference_data_privacy.transcripts_storage`，您可以在同一个请求中设置两者。如果将 `safeguards_storage` 设置为 `internal` 类型，该工作区会退出 EFS。更改生效后，其新的密封的安全数据会进入 Anthropic 管理的存储，除非该工作区重新使用 Legacy Zero Data Retention (ZDR)。Anthropic 可能会拒绝使 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) 保持关闭的分离操作。因此，以下请求还会将 `inference_data_privacy.human_review` 设置为 `enabled` 类型，从而将 Anthropic Human Review 重新开启：
 
 <CodeGroup>
   ```bash cURL
@@ -611,7 +611,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 
 <Where method="console" label="Claude Console">
 
-在[数据保留](https://platform.claude.com/settings/privacy)页面的 **Storage destinations** 下，在该行的菜单中选择 **Delete**。如果 Claude Console 拒绝删除，其消息会说明原因。如果几分钟后该行仍被列出，请在其菜单中选择 **Finish deleting**。如果一小时后仍被列出，请联系您的 Anthropic 客户团队。该行消失后，请按照[停止使用您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#stop-using-your-bucket)的最后一步移除 Anthropic 的访问权限。然后您就可以删除您的存储桶。
+在[数据保留](https://platform.claude.com/data-controls/retention)页面的 **Storage destinations** 下，在该行的菜单中选择 **Delete**。如果 Claude Console 拒绝删除，其消息会说明原因。如果几分钟后该行仍被列出，请在其菜单中选择 **Finish deleting**。如果一小时后仍被列出，请联系您的 Anthropic 客户团队。该行消失后，请按照[停止使用您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#stop-using-your-bucket)的最后一步移除 Anthropic 的访问权限。然后您就可以删除您的存储桶。
 
 </Where>
 
@@ -691,6 +691,8 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
   </Accordion>
 
   <Accordion title="激活请求返回失败的检查">
+    <Where bucket="s3" label="Amazon S3">
+
     如果某项检查失败，请求会返回 400 错误，其 `error.details.error_code` 设置为 `storage_verification_failed`。`error.details.failed_checks` 会将每个问题列为一个包含 `check`、`role` 和 `message` 的对象。修复 `failed_checks` 中列出的每个问题后，再次调用激活。`already_registered` 检查有其专门的修复方法，见本条目后文。
 
     如果第一个 `message` 以 “Anthropic could not assume the verify role” 开头，请按顺序检查以下内容：
@@ -707,7 +709,21 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
 
     [附加请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)也可能因 `already_registered` 检查而失败。如果该检查对 `safeguards_storage` 失败，修复方法相同。如果该检查对 `transcripts_storage` 失败，请联系您的 Anthropic 客户团队。如果您的角色使用固定名称，附加时的 `already_registered` 失败也可能意味着另一个组织已使用过此 AWS 账户。
 
+    如果 Anthropic 拒绝您存储桶的 AWS 账户 ID、存储桶名称或区域，激活请求会返回 400 错误，且没有 `error.details.error_code`。其 `message` 会说明该怎么做。
+
     如果激活请求或[附加请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)返回 503 错误且没有 `error.details.error_code`，则说明 Anthropic 无法运行其检查，请在几分钟后重试。如果问题持续出现，请告知您的 Anthropic 客户团队。
+
+    </Where>
+
+    <Where bucket="gcs" label="Google Cloud Storage">
+
+    如果某项检查失败，请求会返回 400 错误，其 `error.details.error_code` 设置为 `storage_verification_failed`。请按照 `error.details.failed_checks` 中每个 `message` 的说明操作。如果您再次执行 apply，请等待 10 分钟。然后再次发送请求。如果某个 `message` 要求创建新的 External Storage，请改为激活新的 External Storage。有关常见故障，请参阅[如果 apply 或 Test setup 失败](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#if-an-apply-fails)和[更新用早期设置文件创建的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#update-a-bucket)。
+
+    如果 Anthropic 拒绝您存储桶的区域、项目编号或存储桶名称，请求会返回不带 `error.details.error_code` 的 400 错误。其 `message` 会说明应采取的操作。
+
+    如果请求返回 503 错误且没有 `error.details.error_code`，则说明 Anthropic 无法运行其检查，请在几分钟后重试。如果问题持续出现，请告知您的 Anthropic 客户团队。
+
+    </Where>
   </Accordion>
 
   <Accordion title="附加请求返回与 Anthropic 批准相关的错误">
@@ -726,7 +742,7 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
   <Accordion title="附加请求拒绝在 transcripts_storage 中使用您的存储桶">
     请求会返回 400 错误。检查失败不会做任何更改，因此同一请求中的 `safeguards_storage` 也不会被附加。应采取的措施取决于错误：
 
-    * 如果 `error.details.error_code` 为 `storage_verification_failed`，且 `error.details.failed_checks` 中只有一个 `check` 为 `transcripts_support` 的对象，则再次发送请求无济于事。该对象的 `message` 会说明原因。[客户自有存储故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)说明了应如何处理。
+    * 如果 `error.details.error_code` 为 `storage_verification_failed`，且 `error.details.failed_checks` 中只有一个 `check` 为 `transcripts_support` 的对象，<Where bucket="s3" label="Amazon S3">则再次发送请求无济于事。该对象的 `message` 会说明原因。[客户自有存储故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)说明了应如何处理。</Where> <Where bucket="gcs" label="Google Cloud Storage">请按照该对象的 `message` 的说明操作，然后再次发送请求。</Where>
     * 如果 `check` 为 `already_registered`，或者错误表明暂时无法为对话记录附加存储，请联系您的 Anthropic 客户团队。
     * 对于其他任何检查，请按照其 `message` 所述进行修复，然后再次发送请求。
 
@@ -734,6 +750,8 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
   </Accordion>
 
   <Accordion title="您存储桶的默认加密密钥已更改">
+    <Where bucket="s3" label="Amazon S3">
+
     如果在您激活存储桶之后其默认加密密钥发生了变化，且尚无工作区使用该存储桶，Anthropic 会拒绝附加，因为它会在此时再次检查该存储桶。要在使用您自己的工具创建的 IAM 角色下使用另一个密钥，请按以下步骤操作：
 
     1. 删除此 External Storage。
@@ -743,6 +761,18 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
     5. 重新注册您的存储桶并激活它。
 
     Anthropic 的 CloudFormation 模板和 Terraform 文件只为一个密钥设置角色，不提供受支持的方式来使用另一个密钥。对于使用固定角色名称（例如 `anthropic-efs-ingest`）的设置，请勿再次注册同一个存储桶。请使用[获取您的设置文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?method=api#get-the-setup-file)中的文件创建一个新的存储桶。
+
+    </Where>
+
+    <Where bucket="gcs" label="Google Cloud Storage">
+
+    设置文件会设置您存储桶的默认密钥，因此请勿更改它。每次您将存储桶附加到工作区时，Anthropic 都会检查默认密钥是否仍是您激活该存储桶时所用的密钥。如果不是，附加请求会返回 400 错误，其 `error.details.error_code` 设置为 `storage_verification_failed`，并且 `error.details.failed_checks` 中包含 `encryption` 检查。
+
+    要恢复该密钥，请在同一文件夹中使用相同的值再次执行 apply。请确认计划不会销毁任何内容。然后再次发送附加请求。使用另一个密钥写入的对象仍由该密钥加密，因此请保持该密钥处于启用状态。
+
+    如果您无法恢复该密钥，或者想要使用另一个密钥，请联系您的 Anthropic 客户团队。请在使用新名称注册新存储桶并从新的空文件夹应用新的设置文件之前执行此操作。
+
+    </Where>
   </Accordion>
 
   <Accordion title="工作区请求中只有部分更改被保存">

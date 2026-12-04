@@ -99,7 +99,7 @@ Claude 打印 `Goal cleared:` 后跟条件以确认，或如果没有活跃的�
 
 ### 使用活跃目标恢复
 
-当你恢复会话时，Claude Code 会恢复在会话结束时仍然活跃的目标。Claude Code 在每个恢复路由上恢复它：`--continue`、`--resume` 带有会话 ID、名称或[记录文件路径](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)，以及[会话选择器](https://code.claude.com/docs/zh-CN/sessions.md#use-the-session-picker)。在 v2.1.239 之前，Claude Code 在除了 `claude --resume` 选择器之外的每个路由上恢复目标。
+当您使用 `--continue`、`--resume` 或[会话选择器](https://code.claude.com/docs/zh-CN/sessions.md#use-the-session-picker)[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，会话结束时仍然活跃的目标会随之恢复。从 `claude --resume` 选择器恢复需要 Claude Code v2.1.239 或更高版本。
 
 目标的轮次计数和计时器会重置。
 

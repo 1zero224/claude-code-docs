@@ -180,7 +180,7 @@ mods API 调用的 stub 返回一个带有 `value` 字段的对象，该字段�
 | `session.start` | `() => ({ cwd: '/work' })` |
 | `turn.start` | `($, e) => ({ turnId: e.turnId })` |
 | `tool.call` | `() => ({ result: '...' })` |
-| `turn.complete` | `() => ({ text: '' })`。使用 `$.turn.complete({ turnId, answer, durationMs, isAborted: false, usage: null })` 触发它。 |
+| `turn.complete` | `() => ({ text: '' })`。使用 `$.turn.complete({ turnId: '...', reason: 'answer', answer: '...', durationMs: 0, isAborted: false })` 触发它。 |
 | `prompt.submit` | `($, e) => ({ text: e.text })` |
 | `prompt.fill` | `() => ({ isFilled: true })` |
 | `$.prompt.read` | `() => ({ value: { text: '...', cursor: 0 } })` |
@@ -197,6 +197,25 @@ mods API 调用的 stub 返回一个带有 `value` 字段的对象，该字段�
 `expect` 有自己的一组断言，例如 `toEqual` 和 `toHaveLength`，它们跟在您要检查的值之后，例如 `expect(answer.text).toBe('ok')`。如需完整列表，请在[您的构建版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中的 `claude-code/index.d.ts` 里搜索 `type Matchers`。在断言前加上 `.not` 可检查相反的情况。要检查 promise 最终兑现或拒绝的结果，请紧接在 `expect(...)` 之后加上 `.resolves` 或 `.rejects`，并对该行使用 `await`，例如 `await expect(promise).rejects.toThrow()`。
 
 当 `expect` 在您以普通函数（而非异步生成器）形式传给 `on` 的 stub 或 hook 中失败时，测试会失败。引擎会跳过该 hook，失败输出会指出其名称，例如 `in the test's store.set hook`。
+
+### 向测试传递选项
+
+要为测试提供更多时间或设置您的 mod 的配置，请在名称和主体之间传入一个对象，例如 `test(name, { timeoutMs, options }, body)`。该对象接受以下字段，以及[测试策略 mod](#test-a-mod-that-judges-other-mods) 中所示的 `plugins` 数组：
+
+* **`timeoutMs`**：测试的超时时间（毫秒），默认为 5000。运行时间超过该值的测试会失败，并显示类似 `timed out after 5000 ms` 的错误。
+* **`options`**：被测 mod 的 [`userConfig`](https://code.claude.com/docs/zh-CN/plugins/components#user-configuration) 值。您的 mod 的 `register(on, options)` 函数会接收这些值，对于您省略的值，会填入清单中的默认值。
+
+此测试针对的 mod 在其清单的 `userConfig` 中声明了一个 `greeting` 值，且其 `/hello` 命令会用该值回复。该测试将 `greeting` 设置为 `yo`，设置 10 秒超时时间，并检查回复：
+
+```typescript theme={null}
+import { expect, test } from 'claude-code/testing'
+
+test('greets with the configured word', { options: { greeting: 'yo' }, timeoutMs: 10000 }, async ($, on) => {
+  // The first call on $ loads your mod, so its register receives { greeting: 'yo' } plus the manifest's other defaults
+  const answer = await $.command.run({ command: 'hello', args: '' })
+  expect(answer.text).toBe('yo')
+})
+```
 
 ## 测试计时器
 

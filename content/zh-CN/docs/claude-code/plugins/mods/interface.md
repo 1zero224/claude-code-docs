@@ -842,7 +842,7 @@ Desktop 应用会在以下时刻自行播放每个声音，mod 无法触发任�
 * **版本过旧**：如果 Code 选项卡中的 `/status` 显示的版本早于 v2.1.329，请[更新 Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)并启动新的本地会话。在这些版本上，调用会失败并显示错误，例如 `theme.set does not know the attribute "sound"`。
 * **mod 未加载**：按照[找出 mod 不起作用的原因](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md#find-out-why-a-mod-does-nothing)操作。
 * **值超出范围**：调用会失败，因此借助示例中的 `catch` 块，主题会在不带声音的情况下加载。在会话记录中找到示例记录的错误，并修复其中指出的字段，例如 `sound.cues.done.layers[0].gain is a number, 0 to 1`。
-* **另一个 `$.theme` 调用**：当任何 mod 之后在不带 `sound` 的情况下调用 `$.theme.set`，或调用 `$.theme.clear()` 时，声音和按钮都会消失。在您自己的 mod 中，请在与主题其余部分相同的调用中传递 `sound`。关闭任何其他设置主题的 mod。
+* **另一个 `$.theme` 调用**：当任何 mod 之后在不带 `sound` 的情况下调用 `$.theme.set`，或调用 `$.theme.clear()` 时，声音就会消失。按钮也会随之消失，除非应用正在为某个 [`$.audio.play` 片段](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot#an-audio-clip-doesnt-play)显示它。在您自己的 mod 中，请在与主题其余部分相同的调用中传递 `sound`。关闭任何其他设置主题的 mod。
 
 ## 从元素构建树
 
@@ -1165,7 +1165,7 @@ on('ui.render', { component: 'Pane' }, async ($, e, next) => {
 })
 ```
 
-要试用该窗格：
+在该窗格中，您可以添加和删除笔记：
 
 * **添加笔记**：输入一行并按 Enter。该行显示为新行，字段清空。
 * **删除笔记**：按 Tab 直到笔记的 `x` 按钮获得焦点，然后按 Enter。`x` 是按钮的标签，不是快捷键，因此输入该字母不会按下它。
@@ -1373,7 +1373,7 @@ on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e,
 
 您机器上运行您的 mod 的本地会话共享一个 `$.store`。`get` 后跟 `set` 不是原子的。当两个会话各自读取值、更改它并写回时，它们会发生竞争，第二次写入会替换第一次。
 
-要降低这种情况发生的可能性：
+要降低写入丢失的可能性，请执行以下操作：
 
 * **给每个项目其自己的键**：`set` 仅更改其自己的键，所以写入不同键的会话不会相互覆盖
 * **在写入前立即再次读取**：对于多个会话更改的值，在回调中 `get` 该键，并从该值构建新值，而不是从您在 `session.start` 加载的副本构建。如果另一个会话的写入落在您的 `get` 和 `set` 之间，它仍然会丢失。

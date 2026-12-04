@@ -15,7 +15,7 @@ description: Claude API 文档
       快速入门
     </HomeQuickChip>
 
-    <HomeQuickChip icon="Key" href="https://platform.claude.com/settings/keys">
+    <HomeQuickChip icon="Key" href="https://platform.claude.com/keys/api-keys">
       在 Claude Console 中获取 API 密钥
     </HomeQuickChip>
 
@@ -335,7 +335,7 @@ description: Claude API 文档
             管理 Claude
           </HomeJourneyLink>
 
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">
+          <HomeJourneyLink icon="lock" href="https://platform.claude.com/keys/api-keys">
             Claude Console 中的 API 密钥
           </HomeJourneyLink>
 
@@ -393,7 +393,7 @@ description: Claude API 文档
             管理 Claude
           </HomeJourneyLink>
 
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/settings/keys">
+          <HomeJourneyLink icon="lock" href="https://platform.claude.com/keys/api-keys">
             Claude Console 中的 API 密钥
           </HomeJourneyLink>
 

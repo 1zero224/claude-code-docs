@@ -10,7 +10,7 @@
 
 ## 将 Agent SDK 与其他 Claude 工具进行比较
 
-Agent SDK、CLI、Client SDK 和 Managed Agents 在谁运行代理、内置功能以及如何访问方面有所不同。找到与您想要构建和运行的方式相匹配的行。
+Agent SDK、CLI、Client SDK 和 Managed Agents 在谁运行 Agent、内置功能以及如何访问方面有所不同。
 
 | 您想要 | 使用 | 您获得 |
 | - | - | - |

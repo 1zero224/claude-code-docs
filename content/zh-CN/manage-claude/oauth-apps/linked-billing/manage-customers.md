@@ -19,7 +19,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
 ## 查看客户和用量
 
-在 Console 中打开 [User profiles](https://platform.claude.com/user-profiles) 页面。您应用的 **Overview** 选项卡也会列出其已关联的客户。对于每个用户配置文件，User profiles 页面会列出过去 28 天的 **Requests**、**Tokens** 和 **Your spend**。点击某个配置文件可查看其过去 7、28 或 90 天的用量。
+在 Console 中打开 [User profiles](https://platform.claude.com/customers/user-profiles) 页面。您应用的 **Overview** 选项卡也会列出其已关联的客户。对于每个用户配置文件，User profiles 页面会列出过去 28 天的 **Requests**、**Tokens** 和 **Your spend**。点击某个配置文件可查看其过去 7、28 或 90 天的用量。
 
 * 具有活动连接的配置文件显示为 **Linked**，连接已结束的显示为 **Unlinked**，从未关联过的显示为 **Not linked**。只有具有 Admin 角色的成员才能看到这些状态和 **Unlink**。
 * **Your spend** 是您自己为该配置文件的请求所承担的成本，未扣除 Anthropic 应用的任何额度。
@@ -366,7 +366,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
 当另一个组织中具有 Admin 或 Billing 角色的人员准备好批准时开始操作。然后：
 
-1. 除非客户已在其 [Linked platforms](https://platform.claude.com/linked-platforms) 页面上取消了与您应用的关联，否则请[取消客户关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#unlink-a-customer)。
+1. 除非客户已在其 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面上取消了与您应用的关联，否则请[取消客户关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#unlink-a-customer)。
 2. 使用相同的用户配置文件和作用域再次[引导他们进行批准](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#send-them-to-approve)，并让该人员为另一个组织批准。
 3. 存储新的 `connection_id` 以替换之前的值，如果您使用 OAuth 令牌，也请存储新的令牌。之后该配置文件会通过另一个组织再次显示为 **Linked**。
 
@@ -385,11 +385,11 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 2. 不再使用其密钥，而是以您的操作员服务账户身份为其请求计费，并在 [`billing_policy`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#bill-a-request) 中设置 `bill_to: "user_profile"`。
 3. 删除存储的 API 密钥，并告知客户您已删除。
 
-之后，他们的请求会计入您 [User profiles](https://platform.claude.com/user-profiles) 页面上其配置文件的 **Requests**，而不会计入 **Your spend**。
+之后，他们的请求会计入您 [User profiles](https://platform.claude.com/customers/user-profiles) 页面上其配置文件的 **Requests**，而不会计入 **Your spend**。
 
 ## 决定检查客户是否已关联的频率
 
-客户可以随时在其 [Linked platforms](https://platform.claude.com/linked-platforms) 页面上取消与您应用的关联，而 Anthropic 不会通知您。请决定您的产品何时获知此情况：
+客户可以随时在其 [Linked platforms](https://platform.claude.com/keys/linked-platforms) 页面上取消与您应用的关联，而 Anthropic 不会通知您。请决定您的产品何时获知此情况：
 
 * **当请求被拒绝时：**&#x67E5;找[拒绝的原因](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#while-billing)，并[检查客户是否仍处于关联状态](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#check-a-links-status)。
 * **在计费之前：**&#x5F53;客户在您的产品中启动会向其计费的操作时进行检查。

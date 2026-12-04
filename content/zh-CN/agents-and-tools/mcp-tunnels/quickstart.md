@@ -22,7 +22,7 @@ description: 使用本地 Docker Compose 部署将 Claude 连接到私有 MCP �
 
 <Steps>
   <Step title="创建隧道">
-    在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/settings/workspaces/default/mcp-tunnels)页面（`platform.claude.com/settings/workspaces/default/mcp-tunnels`）。每个隧道属于一个工作区。在侧边栏的工作区选择器中选择您需要的工作区。点击**新建隧道**并为其命名。保持**设置程序化访问**关闭；本快速入门使用手动凭据配置。
+    在 Claude Console 中，前往 [MCP 隧道](https://platform.claude.com/workspaces/default/resources/mcp-tunnels)页面（`platform.claude.com/workspaces/default/resources/mcp-tunnels`）。每个隧道属于一个工作区。在侧边栏的工作区选择器中选择您需要的工作区。点击**新建隧道**并为其命名。保持**设置程序化访问**关闭；本快速入门使用手动凭据配置。
 
     创建完成后，打开该隧道。从**连接**部分复制两个值：
 

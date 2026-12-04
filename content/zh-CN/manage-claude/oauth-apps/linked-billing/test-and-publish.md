@@ -36,7 +36,7 @@ featureMetadata:
 
 新的 [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) 应用从测试阶段开始，在此阶段只有您指定的[测试用户](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#manage-test-users)才能将其组织关联到该应用。要向您的客户开放该应用，您需要证明您的域名并[发布应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#publish-the-app)，然后由 Anthropic 对其进行审核。本页还介绍了[测试期间支出上限的工作方式](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#caps-while-testing)，以及如何更改或删除应用。
 
-Claude Console 中的 [OAuth apps](https://platform.claude.com/settings/oauth-apps) 页面会显示每个应用的状态：
+Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-apps) 页面会显示每个应用的状态：
 
 | 状态 | 含义 |
 | ----- | ----- |
@@ -59,7 +59,7 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/settings/oauth-ap
 
 测试使用真实资金：与任何客户一样，Anthropic 会就您计费给每个测试用户组织的请求向该组织收费。测试用户需[关联一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，且其在该组织中拥有 Admin 或 Billing 角色。该组织不能是拥有该应用的组织。要亲自测试应用，请添加您自己的邮箱地址，并关联您名下的第二个 Claude 组织。
 
-1. 在 Console 的 [OAuth apps](https://platform.claude.com/settings/oauth-apps) 页面中打开该应用。
+1. 在 Console 的 [OAuth apps](https://platform.claude.com/customers/oauth-apps) 页面中打开该应用。
 2. 在 **Settings** 选项卡上，找到 **Who can link** 下的 **Test users** 列表。
 3. 输入测试用户 Claude 账户的电子邮件地址，然后点击 **Add**。对每个测试用户重复此操作。
 4. 点击 **Save changes**。
@@ -148,7 +148,7 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/settings/oauth-ap
 向客户计费的请求将被拒绝，所有 OAuth 令牌都会被撤销，客户端 ID 也将停止工作。Anthropic 不会通过电子邮件通知您的客户，因此请先告知他们。要删除应用：
 
 1. 在应用的 **Settings** 选项卡上，保存或放弃所有未保存的更改。
-2. 在 **Danger zone** 下，点击 **Delete app**，并通过 **Delete app** 进行确认。[OAuth apps](https://platform.claude.com/settings/oauth-apps) 页面上该应用所在行的菜单中也有 **Delete**。
+2. 在 **Danger zone** 下，点击 **Delete app**，并通过 **Delete app** 进行确认。[OAuth apps](https://platform.claude.com/customers/oauth-apps) 页面上该应用所在行的菜单中也有 **Delete**。
 
 要再次提供 Linked billing，请创建一个新应用，并让每个客户关联它。新应用以新的客户端 ID 从测试阶段开始，客户的支出上限不会沿用。
 

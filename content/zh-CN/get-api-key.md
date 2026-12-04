@@ -22,7 +22,7 @@ description: 在 Claude Console 中为 Claude API 创建开发者 API 密钥，�
   </Step>
 
   <Step title="打开 API 密钥页面">
-    在 Claude Console 中，打开 [API 密钥](https://platform.claude.com/settings/keys)页面（`platform.claude.com/settings/keys`）。
+    在 Claude Console 中，打开 [API 密钥](https://platform.claude.com/keys/api-keys)页面（`platform.claude.com/keys/api-keys`）。
   </Step>
 
   <Step title="创建密钥">

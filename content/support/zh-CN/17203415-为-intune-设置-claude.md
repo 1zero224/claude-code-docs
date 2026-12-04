@@ -84,25 +84,25 @@ Claude for Intune 专为使用 Microsoft Intune 管理移动设备的组织而�
 
 1. 在 Microsoft Intune 管理中心，从左侧导航面板选择“应用”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700192269/ce2bf95a18aba11042da50f4c1ad/dda0f9a2-d585-4b09-ae4f-a1ff70b1e010?expires=1796191200&amp;signature=ab5335fced2b4784ccb763970094b7ef6696343b50ff238fc79c5c81fef6aa7e&amp;req=dicnFsh3n4NZUPMW3nq%2BgeEhD2I1d%2Frv8Vd9%2FRCGJ8GsEDyD%2FV2uVQi0%2Bk78%0AKfQHK7aVsWRB%2FhUvlYLLLEQRqp0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700192269/ce2bf95a18aba11042da50f4c1ad/dda0f9a2-d585-4b09-ae4f-a1ff70b1e010?expires=1796365800&amp;signature=b57857b9f0d2cf62e08fc0c5e79246febe26e99478b61d1f114dff22b63a46f5&amp;req=dicnFsh3n4NZUPMW1HO4ze7khjfS5G5oAMLV2Uu0R4VOVbjjRdeZ%2FXPmbTL9%0AfBUB%0A)
 
 2. 在“平台”下，选择“iOS/iPadOS”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700195036/b70c6c0bdeff5f2b72568ef4943b/67cc834c-5e91-42da-9d3b-1f32c8dd8c05?expires=1796191200&amp;signature=1599651417415e58bd185c41e9ebf626dcd498d54865e3734427d7e2c46582e9&amp;req=dicnFsh3mIFcX%2FMW3nq%2BgfGOegmD2y0W7v1K0uXwHwpkfiWFoc0WtGNoksHc%0Aejh9ZsTAzSSZk48v6WXF27tKVS0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700195036/b70c6c0bdeff5f2b72568ef4943b/67cc834c-5e91-42da-9d3b-1f32c8dd8c05?expires=1796365800&amp;signature=734b0ee7f686420709fc1fc2257abbfd940f80914c0f4a54b8f121eb7116af0a&amp;req=dicnFsh3mIFcX%2FMW1HO4zeH1oUvkt3acQ7hR7Wh%2Bi73%2BMDtMcQOTZbRWDFUZ%0AjRMG%0A)
 
 3. 单击“+ 创建。”对于应用类型，选择“iOS 商店应用，”然后单击底部的“选择”按钮：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700195791/9a01290b4189e6a39c473af0a448/cfed06da-f35a-4b22-b687-286ea48864c1?expires=1796191200&amp;signature=b4f352497a88035ea4c577eecb7a7f178c5e8ec2e1be152f2034e5de78f4ac4b&amp;req=dicnFsh3mIZWWPMW3nq%2BgbjlrI2ZT5M9WnZw34L3DNZGK1SUPeEcXnfGtW4d%0Aoti2v5nLG0SdypbjqbWDapT5KFA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700195791/9a01290b4189e6a39c473af0a448/cfed06da-f35a-4b22-b687-286ea48864c1?expires=1796365800&amp;signature=b0ce68551640af590f2bfdd26b3e9ce8d241781a134f170bd108bc2b9d4bc48f&amp;req=dicnFsh3mIZWWPMW1HO4zTni3cAqZJsk2SRx6amjj9HKexHETkoKEups5ubo%0A%2BkLb%0A)
 
 4. 搜索“Claude Intune”并单击底部的“选择”按钮。
 
 5. 在**应用信息**中，将**最低操作系统**设置为 iOS 18，然后单击“下一步”按钮：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700196458/588327ab209e9524c45111a244a1/258697c2-2f82-471b-9104-2bccb1b01614?expires=1796191200&amp;signature=4dc50e1828578deeb2450cfbecb506242a727ed126699c364fe8573d405c5182&amp;req=dicnFsh3m4VaUfMW3nq%2BgRCtAWs2Azr2Pd3LUUaTNb4r8gJjPTe%2BndHE4y%2BG%0AprAMZwwWYYhiXMuTmCIKF8UI8rU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700196458/588327ab209e9524c45111a244a1/258697c2-2f82-471b-9104-2bccb1b01614?expires=1796365800&amp;signature=136076d99542a1d38d6d98e0b740358637a700a4562d530b301522fdd0e929ae&amp;req=dicnFsh3m4VaUfMW1HO4zbxl5Y5UcTcmDNNSLAHCCFqmqZ6gfTmnWSdYdXAw%0AS%2BOV%0A)
 
 6. 对于**分配**，添加应该获取应用的组：在“必需”下自动安装，或在“可用”下用于注册的设备，以便员工可以从公司门户安装。您可以使用用户组或设备组。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2741107114/8f15b0d179a54c2ca4effaad8577/55bed25a-4b20-47b0-9e89-7f8adc86c04f?expires=1796191200&amp;signature=bdc01d3d8e55315c6e82e01e0dd6ba7d9a00f416aea950973694628b148199c5&amp;req=dicjF8h%2BmoBeXfMW3nq%2Bgdj8J%2Frciw3CenPhgq7DzdD39b3fwu0D0UpOCAPc%0AgCvbbQBhKhgFtqTLnoz%2FCPoLl1g%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2741107114/8f15b0d179a54c2ca4effaad8577/55bed25a-4b20-47b0-9e89-7f8adc86c04f?expires=1796365800&amp;signature=a746d276927a09d5cf9b89e6988e5e0c3783c757cf6b2420794da207af009e4c&amp;req=dicjF8h%2BmoBeXfMW1HO4zYaZMe6%2Ff%2FaWmN%2B6UXepdg8sLXbTbBoEUHH6o9K8%0Anr9g%0A)
 
 7. 单击“下一步，”审查并创建。
 
@@ -114,27 +114,27 @@ Claude for Intune 专为使用 Microsoft Intune 管理移动设备的组织而�
 
 1. 在 Microsoft Intune 管理中心，从左侧导航面板中选择“应用”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700190760/9f6412fe68632cffee29826f7d30/42fdeb30-64af-4089-a976-5094bb6b8292?expires=1796191200&amp;signature=1acb12168866e3a929bcef16d02f8da06b06b44f532e7c86cec9fb9aec826bc1&amp;req=dicnFsh3nYZZWfMW3nq%2BgcnP38ikozHp%2B89v3OwcHgxCZr8VqTVy3KxjdbBC%0AZwQZi%2Ftiw1J96cTe3uWLixjNVcY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700190760/9f6412fe68632cffee29826f7d30/42fdeb30-64af-4089-a976-5094bb6b8292?expires=1796365800&amp;signature=f589da2f9546299ee59618ae37299514dd92d20035cf7d8725b8fe744d0ca781&amp;req=dicnFsh3nYZZWfMW1HO4zQwrZIwBVdc0LtTCoSp4D6robwNZqTIgR0xFBajK%0Agsw2%0A)
 
 2. 在**管理应用**下，选择“保护”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700200858/a7ddd4265aeb6d61a7a096297cd5/fc9a1fe2-3d0e-4038-9b2c-f96bd19e4020?expires=1796191200&amp;signature=46ee1f8efe72491d2a1214ac8e4d1a8a0d6b74c74fe8232a618fda11323b4ae9&amp;req=dicnFst%2BnYlaUfMW3nq%2BgVfUh4EkTqww0IKc5VZwMObeGim1O6IzXJfQQ%2FXE%0A6cT%2BvlyWxM7BoEtSd7TE7OwV7Dk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700200858/a7ddd4265aeb6d61a7a096297cd5/fc9a1fe2-3d0e-4038-9b2c-f96bd19e4020?expires=1796365800&amp;signature=554db7960b6a42cc5b69b25c060ca76ac350988a9377ce04049b143182c94704&amp;req=dicnFst%2BnYlaUfMW1HO4zeBHXBk%2B8%2FjlnJWY0xu8hzJUqt9tN0Pd5BAPFdP1%0AGAya%0A)
 
 3. 点击“+ 创建”，然后选择“iOS/iPadOS”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700201382/6240e257b2b498b5fa5ac1111561/11ef4f59-aba1-4d2b-ac58-9aec1dd60a4d?expires=1796191200&amp;signature=ae22f284af18531d7a36afd2249420ef274dbd3daada7284bd14317e9ba6acd6&amp;req=dicnFst%2BnIJXW%2FMW3nq%2Bgcl7Oct5WHQS4JLbLzCpE1u7Rdp4UhzI%2BSIlBQ2A%0AKHuNWscbvnFYTL%2FmxTxdtENiuaQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700201382/6240e257b2b498b5fa5ac1111561/11ef4f59-aba1-4d2b-ac58-9aec1dd60a4d?expires=1796365800&amp;signature=fccbd97a71b1fd3f7a7c0d012f90c10195e9671f1a785c417f2f02c4bc74b6b2&amp;req=dicnFst%2BnIJXW%2FMW1HO4zc89y01VBH9GV2VWh%2B9zzEqkOJtRZZjGXkZX0baA%0Avh10%0A)
 
 4. 在**基础**选项卡中输入名称，然后点击“下一步”转到**应用**。将**目标策略设置为**“选定的应用。”点击“+ 选择自定义应用”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700201929/2edf45cedc0bc03204f86d01a49e/4d96c12d-962b-43f6-8b3f-668e3247d4c1?expires=1796191200&amp;signature=f05d55eb3e8d2a51dfb0cca386c5efa031b27ae0c91223df7ec5f49067ca5435&amp;req=dicnFst%2BnIhdUPMW3nq%2BgR4ZYiD6jgtJWIlJt4FTeszDrITyPXv3eYJhzyg9%0AALVGS80KDCcnRYTFmf60CZI4KRo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700201929/2edf45cedc0bc03204f86d01a49e/4d96c12d-962b-43f6-8b3f-668e3247d4c1?expires=1796365800&amp;signature=1d5c816dd4a279e55ebe4f39f588a57d8f9378d9b6da1a912f50d004369c79b7&amp;req=dicnFst%2BnIhdUPMW1HO4zVmMRJcXVTgAKETwku7gMssWiOKmU9csPe85aGVB%0AyF1d%0A)
 
 5. 输入捆绑包 ID `com.anthropic.claudeforintune`。选择它使其显示在**选定的应用**下，然后点击“选择”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700202816/3565aea2d1b9c22a5f8d105825c5/3de6d241-6259-463e-a503-a6ca9f2095e0?expires=1796191200&amp;signature=13ec5f3bed6342d2764fd5d74c75fa91bdb4531eb92aae81b03eaf972a5fc1cd&amp;req=dicnFst%2Bn4leX%2FMW3nq%2BgXDRvmM1PfvePRtfeK8rUbqw5yYjIs7iz7UuOvkt%0AJQHKKQdEbx1RE3Ty3DsrWKa2o5s%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700202816/3565aea2d1b9c22a5f8d105825c5/3de6d241-6259-463e-a503-a6ca9f2095e0?expires=1796365800&amp;signature=1f9bee2e2255921a33c6e624d23594d7966db313e54c485b87784bcc08dcde33&amp;req=dicnFst%2Bn4leX%2FMW1HO4zf6tYiUrzq9%2F12LT9vQL0W7YswFJ95bxda%2Bp%2FPOF%0ACZ4r%0A)
 
 6. 在应用中，确认捆绑包 ID 现在显示在**自定义应用**下，然后点击“下一步”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700203780/24ed354ef0de87bf0a0c1bc129a1/46eed662-f488-48ee-a4d1-8a9a76079884?expires=1796191200&amp;signature=31812484602d34e1a9416e27a4ada2b0a68a5c1f6e7c7c3e2e75c648668f5c37&amp;req=dicnFst%2BnoZXWfMW3nq%2Bge%2BjBE5lRIxIVLPrU6V7f5PTl6imUSA90gdFR9dA%0A%2FfLUtWaoTeTmqTYlCZUWDQc9QKM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2700203780/24ed354ef0de87bf0a0c1bc129a1/46eed662-f488-48ee-a4d1-8a9a76079884?expires=1796365800&amp;signature=53eb3af0a037b1e92261c9a4ad4c7e4e919ff58ad9f5724152059052178a6de8&amp;req=dicnFst%2BnoZXWfMW1HO4zQd95NOJ3c3X8F6Cfy2R7u8CboNrDXBPHqdL7M8W%0ACU6B%0A)
 
 7. 根据需要配置数据保护、访问要求和条件启动设置。
 

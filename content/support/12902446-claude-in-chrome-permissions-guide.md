@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1796170500&amp;signature=d23eff746e1c97d9ebcdf1cf1a33300358588dd063ca6ac0ed7b860e5f65c3aa&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMRM%2B4KygN0ADj5oqFAMmznp7rGAB7Z1eOTP%0Ag9jBY6OVLCIPPkJRqbg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1796365800&amp;signature=edca4e92ee63c8cbccb1f71c3dcea11ec1e19129a4271bd12bd9f304f08d3f5e&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMRO%2Boe%2FgN0ADj5oqFCZ35FXdHKnbmFhvc3G%0Ale4qINi8AOE4fNyocz0%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1796170500&amp;signature=ce603d170945d329bdab5f48be0fa3587f88d2620bfdbf19db6a3a80f7dc978a&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2Bxjyzp7A4lHPBihAXtC4OPq%2BydMBAJhAf5%0A8p%2BItXP28ebluAC0GqI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1796365800&amp;signature=cb5bb2c57bba5fed415ebe71f32e2c7d1cb85796a3c2fea429923858940442ca&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2Bzjink7A4lHPBihAUuok%2BtX4U4O%2Fmj2TMT%0AnGAa2DIExJZuZ%2F0Axck%3D%0A)
 
 ### Permission options
 

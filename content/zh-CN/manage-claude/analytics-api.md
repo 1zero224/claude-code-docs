@@ -15,7 +15,7 @@ Anthropic 提供两种产品分析 API，您使用哪一种取决于您的组织
 
 | API | 密钥类型 | 创建位置 | 谁可以创建 | 涵盖内容 |
 | ----- | ----- | ----- | ----- | ----- |
-| **Claude Code 分析 API** | Console Admin API 密钥 | Claude Console 中的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面 | 组织管理员 | 每位用户的每日 Claude Code 指标：会话、代码行数、提交、拉取请求、工具接受情况，以及按模型估算的成本 |
+| **Claude Code 分析 API** | Console Admin API 密钥 | Claude Console 中的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面 | 组织管理员 | 每位用户的每日 Claude Code 指标：会话、代码行数、提交、拉取请求、工具接受情况，以及按模型估算的成本 |
 | **Claude Enterprise Analytics API** | Analytics API 密钥 | claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**） | 主要所有者 | 全组织范围的参与度和采用情况（用户活动、活跃用户摘要、项目、技能和连接器使用情况），以及成本和用量报告 |
 
 这两种密钥类型可调用的内容有所不同：
@@ -90,10 +90,10 @@ Claude Enterprise Analytics API 数据适用于 2026 年 1 月 1 日及之后的
 
 **参与度和采用端点**（用户活动、摘要、项目、技能、连接器）返回您指定日期的每日快照。某一天的数据通常在次日约 13:00–13:30 UTC 可用（1 天延迟）。在此之前，最近可用的日期通常是当前 UTC 日期的 2 天前。当上游数据管道运行延迟时，数据会更晚到达，且确切的新鲜度因查询而异。不要假设固定时间，而应检查错误响应：请求尚不可用的日期会返回 400 错误，其中会指明最近可用的日期。如果数据在远超典型延迟后仍不可用，通常表示 Anthropic 端的数据管道出现故障；如果缺口持续存在，请联系支持团队。
 
-**成本和用量端点**遵循不同的新鲜度模型。数据通常在底层用量发生后 4 小时内可用，但可能需要长达 24 小时。随着延迟事件到达和对账运行，数值可能会被修订，直至日历月结束后约 7 天。例如，10 月 1 日的数值可能会一直变化到 11 月 7 日左右。如需用于开票级别的总计，请仅查询已结束至少 7 天的月份。
+**成本和用量端点**遵循不同的新鲜度模型。数据通常在底层用量发生后 4 小时内可用，但可能需要长达 24 小时。数值之后可能会发生变化，并且不存在某个固定日期，使某月的数值在该日期之后成为最终值。请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)。
 
 <Note>
-  成本和使用响应包含 `data_refreshed_at` 时间戳。如果省略 `ending_at`，其默认值为 `starting_at` 之后 31 天或当前时间中较早的一个。该范围可能超过 `data_refreshed_at`，而该时间之后的数据是不完整的。为了在重复调用中获得稳定的结果，请将 `ending_at` 设置为等于或早于先前返回的 `data_refreshed_at` 的值。
+  成本和使用响应包含 `data_refreshed_at` 时间戳。如果省略 `ending_at`，其默认值为 `starting_at` 之后 31 天或当前时间中较早的一个。该范围可能超过 `data_refreshed_at`，而该时间之后的数据是不完整的。更早的数据也可能不完整。
 </Note>
 
 ## 指标的定义方式

@@ -74,7 +74,9 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [视觉（图像）](https://platform.claude.com/docs/zh-CN/build-with-claude/vision) | Claude 可以读取和分析您发送给它的图像。 |
 | [网页域名限制](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions) | 允许或阻止的域名列表，用于控制网页搜索和 Web fetch 工具可以访问哪些网站。 |
 | [Web fetch 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool) | 一种服务器工具，让 Claude 可以获取指定 URL 处网页和 PDF 文档的完整内容。 |
+| ↳ [动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#dynamic-filtering) | Claude 编写并运行代码，在获取的内容进入上下文窗口之前对其进行过滤。 |
 | [网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool) | 一种服务器工具，让 Claude 可以在网络上搜索最新信息。 |
+| ↳ [动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool#dynamic-filtering) | Claude 编写并运行代码，在搜索结果进入上下文窗口之前对其进行过滤。 |
 
 ## Messages API 功能
 

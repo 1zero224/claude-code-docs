@@ -585,7 +585,7 @@ VS Code 等 GUI 编辑器在单独的窗口中打开文件，您可以在文件�
 
 CLAUDE.md 内容作为用户消息在系统提示词之后传递，而不是系统提示词本身的一部分。Claude 读取它并尝试遵循它，但没有严格遵守的保证，特别是对于模糊或冲突的指令。
 
-要调试：
+当 Claude 不遵循某条指令时，以下步骤可能会有所帮助：
 
 * 运行 `/context all` 并检查 **Memory files** 下的列表，以验证应在启动时加载的 CLAUDE.md 和 CLAUDE.local.md 文件。如果其中某个文件不在列表中，Claude 就看不到它。使用 `/memory` 打开和编辑文件。
 * 如果出现 `Instruction file not loaded` 提示，请参阅[其含义及处理方法](https://code.claude.com/docs/zh-CN/errors.md#instruction-file-not-loaded)。

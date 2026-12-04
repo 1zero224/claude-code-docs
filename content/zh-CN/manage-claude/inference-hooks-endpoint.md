@@ -166,7 +166,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 | 字段 | 类型 | 描述 |
 | ----- | ----- | ----- |
-| `type` | string | 钩子事件：`"prompt"` 或 `"tool_call"`（请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)）。未来将引入其他事件类型，因此请妥善处理无法识别的值（请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。 |
+| `type` | string | 钩子事件：`"prompt"` 或 `"tool_call"`（请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)）。请妥善处理无法识别的值（请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。 |
 | `request_id` | string | 每个帧的不透明标识符，用于关联。等于 `webhook-id` 标头。 |
 | `tenant_id` | string 或 null | 请求所属组织的不透明标识符。 |
 | `actor` | object | 请求所归属的主体，按 `type` 区分（`"user"` 是目前发送的唯一值）：`id`（带标签的标识符，对于同一账户在各请求之间保持稳定）和 `email_address`（如可用）。`id` 和 `email_address` 都可以为 null。 |
@@ -246,69 +246,42 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 ## 工具调用帧
 
-当 Claude 产生工具调用时，Anthropic 会发送一个列出这些调用的工具调用帧。对 claude.ai 某些自有工具的调用可能会被省略，而如果一个响应中的工具调用全部被省略，则不会产生工具调用帧；请参阅[可用性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks#availability)。一个裁决覆盖整个帧：您无法允许部分工具调用而拒绝其他调用。该帧发送到与提示帧相同的端点，具有相同的标头、签名和顶层字段。由 Claude 在代码执行工具中运行的代码所发起的工具调用也以相同方式发送，在它们运行之前以单独的工具调用帧发送。
+当 Claude 产生工具调用时，Anthropic 会发送一个列出这些调用的工具调用帧。一个裁决覆盖整个帧：您无法允许部分工具调用而拒绝其他调用。该帧发送到与提示帧相同的端点，具有相同的标头、签名和顶层字段。Claude 在代码执行工具中运行的代码也可以发起工具调用。Anthropic 会在这些调用运行之前，以单独的工具调用帧发送它们。
 
-它与提示帧有三点不同：
+某些工具调用可能会被省略，而仅包含此类调用的响应不会产生工具调用帧。请参阅[推理钩子概述中的可用性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks#availability)。
+
+该帧与提示帧有三点不同：
 
 * `type` 为 `"tool_call"`。
-* `messages` 仅包含最新的消息，即 Claude 刚刚生成的 `assistant` 消息：其中包含所有 `text` 块，以及帧中列出的每个工具调用对应的一个 `tool_use` 块，顺序与模型生成它们的顺序一致。之前的对话被省略，因为在该次模型调用之前发送的 prompt 帧已携带了它们。请读取 `messages` 的最后一个条目，因为协议以后可能会在它之前添加更早的消息。
+* `messages` 仅包含最新的消息，即 Claude 刚刚生成的 `assistant` 消息：其中包含所有 `text` 块，以及帧中列出的每个工具调用对应的一个 `tool_use` 块，顺序与模型生成它们的顺序一致。之前的对话被省略，因为在该次模型调用之前发送的提示帧已携带了它们。请读取 `messages` 的最后一个条目，因为协议以后可能会在它之前添加更早的消息。
 * 每个 `tool_use` 块都携带一个 `tool_info` 对象，说明由谁运行或提供该工具。
 
 在设置了 `session_id` 的情况下，它在两种帧上是相同的。工具调用帧有自己的 `request_id`，与提示帧的一样是不透明的。
 
-`tool_info` 说明的是由谁运行或提供该工具，而不是该工具能够访问什么。它属于四种类型之一，通过其 `type` 字段区分，每种类型都有各自的字段。Anthropic 会发送以下类型中第一个适用于该工具的类型。可能会出现新的类型：请接受您无法识别的 `type`，并且对于此类类型仅依赖 `type`。
+该帧包含每个调用的参数，而不是其结果。只有当结果在后续提示帧的 `tool_result` 块中被发回给 Claude 时，结果才会到达您的服务器。某些结果会被占位标记替换。
 
-不适用的可选字段会被省略，绝不为 `null`，因此 `tool_info` 可以仅为 `{"type": "client"}`。`tool_name` 由定义该工具的一方选择，服务器的 `toolset_name` 由编写请求或命名连接器的一方选择。不要将两者中的任何一个视为信任边界。
+### `tool_info` 告诉您什么
 
-### 平台工具
+`tool_info` 说明的是由谁运行或提供该工具，而不是该工具能够访问什么。只有 `type` 出现在每个工具上。不适用或未知的字段会被省略，绝不为 `null`，因此 `tool_info` 可以仅为 `{"type": "client"}`。
 
-平台工具是 Claude API 在处理请求时自身运行的工具，例如网络搜索或代码执行。
-
-| 字段 | 是否存在 | 描述 |
+| 字段 | 存在于 | 描述 |
 | ----- | ----- | ----- |
-| `type` | 始终 | `"platform"` |
-| `tool_type` | 始终 | 工具的版本化类型，例如 `web_search_20250305`。请精确匹配；不要从中解析名称或日期。 |
-| `toolset_name` | 可选 | 它所属的工具组。 |
+| `type` | 每个工具 | 下表中的值之一。可能会出现新的值。对于您无法识别的值，请返回裁决而不是错误。不要期望它附带任何其他字段。 |
+| `tool_type` | 每个平台工具和部分客户端工具 | 由 Anthropic 定义的工具的版本化类型，例如 `web_search_20250305`。请精确匹配；不要从中解析名称或日期。 |
+| `toolset_name` | 部分工具 | 该工具所属的服务器或工具组的名称。它不是稳定的标识符。 |
+| `origin` | 部分第三方工具 | 服务器 URL 的协议、主机和非默认端口。它可以是私有或本地地址，包括 `localhost`。缺少 `origin` 表示未知，而不是安全。 |
+| `verified_origin` | 每个具有 `origin` 的工具 | 仅当 Anthropic 自己连接到该服务器时为 `true`。`false` 仅表示 Anthropic 尚未确认该来源。 |
 
-### 应用程序工具
+`type` 为以下值之一：
 
-应用程序工具是发起请求的 Anthropic 应用程序自身提供的工具，例如 claude.ai 的自有工具。
+| 值 | 含义 |
+| ----- | ----- |
+| `"platform"` | Claude API 在处理请求时运行该工具。 |
+| `"application"` | Anthropic 作为发起请求的应用程序的一部分运行该工具。 |
+| `"third_party"` | 该工具位于 Anthropic 已知的服务器上，例如连接器或 MCP 服务器。这并不意味着 Anthropic 已审查过该服务器。 |
+| `"client"` | 任何其他工具，通常是调用 Claude 的应用程序所运行的工具。 |
 
-| 字段 | 是否存在 | 描述 |
-| ----- | ----- | ----- |
-| `type` | 始终 | `"application"` |
-| `toolset_name` | 可选 | 它所属的工具组。 |
-
-claude.ai 自身提供的网络搜索工具的 `tool_use` 块：
-
-```json
-{
-  "type": "tool_use",
-  "id": "toolu_01LmNoPqRsTuVwXyZaBcDeFg",
-  "tool_name": "web_search",
-  "input": {
-    "query": "comparable deals for unannounced 4.2B USD Acme Corp acquisition"
-  },
-  "tool_info": {
-    "type": "application"
-  }
-}
-```
-
-claude.ai 并不总是将此工具命名为 `web_search`，因此不要仅根据名称进行匹配。`input` 始终包含搜索查询，也可能包含其他字段。
-
-### 第三方工具
-
-第三方工具是位于 Anthropic 已知的服务器上的工具，例如 claude.ai 连接器，或请求在 `mcp_servers` 中指定的 MCP 服务器。这并不意味着 Anthropic 已审查过该服务器。在语音模式下，对 claude.ai 连接器工具的调用则为 `"client"`。
-
-| 字段 | 是否存在 | 描述 |
-| ----- | ----- | ----- |
-| `type` | 始终 | `"third_party"` |
-| `toolset_name` | 可选 | 对于 `mcp_servers` 中的服务器，为请求给该服务器指定的名称。对于任何其他服务器（例如 claude.ai 连接器），为从 `tool_name` 中复制的服务器名称。 |
-| `origin` | 可选 | 服务器 URL 的协议、主机和非默认端口。它可以是私有或本地地址，包括 `localhost`。缺少 `origin` 表示未知，而不是安全。 |
-| `verified_origin` | 当 `origin` 存在时 | 仅当 Anthropic 的服务器自己连接到该服务器时为 `true`。请将 `false` 视为 Anthropic 尚未确认的来源。 |
-
-请求在 `mcp_servers` 中命名为 `crm` 的 MCP 服务器上某个工具的 `tool_use` 块：
+MCP 服务器上某个工具的 `tool_use` 块示例：
 
 ```json
 {
@@ -327,75 +300,15 @@ claude.ai 并不总是将此工具命名为 `web_search`，因此不要仅根据
 }
 ```
 
-在 claude.ai 聊天中调用的 Gmail 连接器上某个工具的 `tool_use` 块：
+### 编写持续有效的规则
 
-```json
-{
-  "type": "tool_use",
-  "id": "toolu_01DeFgHiJkLmNoPqRsTuVwXy",
-  "tool_name": "mcp__Gmail__search_threads",
-  "input": {
-    "query": "from:cfo@example.com newer_than:30d"
-  },
-  "tool_info": {
-    "type": "third_party",
-    "toolset_name": "Gmail",
-    "origin": "https://gmail.mcp.example.com",
-    "verified_origin": false
-  }
-}
-```
+协议定义了本页上的字段，但并未定义给定工具会附带哪些值。工具的 `tool_name`、`input` 字段和 `tool_info` 值可能因 Claude 产品和对话而异，并且可能随时间变化。以下做法可以让您的规则持续有效：
 
-对于 claude.ai 连接器，即使 Anthropic 的服务器自行连接到该服务器，`verified_origin` 也可能为 `false`。
-
-从 `tool_name` 中复制的名称可能与用户看到的名称不同：`mcp__Google_Drive__search_files` 得到的是 `Google_Drive`，而不是 `Google Drive`。它还可能以一个简短的后缀结尾（`Gmail-1a2b3c4d`），例如当用户的另一个连接器具有相同名称时。该名称不是稳定的标识符，也不能证明工具位于哪个服务器上。当 `tool_name` 中不包含服务器名称时，`toolset_name` 会被省略。
-
-### 客户端工具
-
-客户端工具是任何其他工具，通常是调用 Claude 的应用程序所运行的工具。由 Anthropic 定义但由调用方应用程序运行的工具（例如 bash 或计算机使用）也是客户端工具，并在 `tool_type` 中携带其版本化类型。对请求未声明的工具的调用也是 `"client"`。
-
-Claude Code 从用户计算机直接连接的 MCP 服务器（例如本地 MCP 服务器）上的工具是客户端工具。其 `tool_info` 为 `{"type": "client"}`，其 `tool_name` 是 Claude Code 为其指定的名称，格式为 `mcp__<server>__<tool>`。
-
-拒绝会在 Claude Code 运行调用之前将其阻止。Claude Code 与本地服务器之间的交互不经过 Anthropic，因此只有当 Claude Code 将工具结果发回时，您的 AI 安全服务器才能看到它。届时，其文本会出现在下一个提示帧的 `tool_result` 块中。
-
-| 字段 | 是否存在 | 描述 |
-| ----- | ----- | ----- |
-| `type` | 始终 | `"client"` |
-| `tool_type` | 可选 | 当工具由 Anthropic 定义时，工具的版本化类型，例如 `bash_20250124`。请精确匹配；不要从中解析名称或日期。 |
-| `toolset_name` | 可选 | 它所属的工具组，例如 `browser`。 |
-
-调用方应用程序声明的工具的 `tool_use` 块：
-
-```json
-{
-  "type": "tool_use",
-  "id": "toolu_01AbCdEfGhIjKlMnOpQrStUv",
-  "tool_name": "read_file",
-  "input": {
-    "path": "reports/q3.txt"
-  },
-  "tool_info": {
-    "type": "client"
-  }
-}
-```
-
-bash 的 `tool_use` 块，该工具由 Anthropic 定义并由调用方应用程序运行：
-
-```json
-{
-  "type": "tool_use",
-  "id": "toolu_01HiJkLmNoPqRsTuVwXyZaBc",
-  "tool_name": "bash",
-  "input": {
-    "command": "ls -la reports/"
-  },
-  "tool_info": {
-    "type": "client",
-    "tool_type": "bash_20250124"
-  }
-}
-```
+* **扫描整个 `input` 以查找敏感内容。** 无论工具如何标注，这都有效。
+* **只要任一值匹配就拒绝。** 需要多个值同时匹配的规则，会在其中某个值不同或缺失时放行该调用。
+* **不要仅凭名称或 `tool_info.type` 就允许。** 其他工具可能具有相同的值。只有 `verified_origin` 设置为 `true` 的 `origin` 才能确认服务器的地址。
+* **为不匹配任何规则的调用选择裁决。** 请预料到会出现您未见过的名称。
+* **根据您自己的流量检查您的规则。** 记录您收到的 `tool_name` 和 `tool_info` 值，并定期审查它们。
 
 ## 返回裁决
 
@@ -842,7 +755,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 可归因于您的 AI 安全服务器的持续 webhook 失败会触发 “circuit breaker”（熔断器），从而停止强制执行：Anthropic 停止联系您的服务器，并对每个请求应用失败处理。
 
-从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试请求（`source.application` 为 `config-test`）。该请求与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。管理员也可以随时重置熔断器，并且管理员的配置更改会停止自动检查；请参阅[配置推理钩子中的断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
+从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试请求（`source.application` 为 `config-test`）。该请求与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。所有者可以随时重新开启**强制执行裁定**。所有者的配置更改会停止自动检查；请参阅[配置推理钩子中的断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
 提示帧和工具调用帧共享一个熔断器，两者中任一方的失败都会计入其中。
 
@@ -860,7 +773,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 该协议在不破坏正确编写的服务器的前提下演进。您的服务器必须忽略：
 
-* 任一帧上的未知顶层字段。
+* 帧中任何位置的未知字段。
 * `metadata` 中未知的键。
 * 新的 `source.application` 值。
 * 新的 `actor.type` 值。`actor` 是按 `type` 区分的联合类型，`"user"` 是目前发送的唯一种类；未来的种类仅保证 `type` 存在。
@@ -869,7 +782,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 绝不要因为无法识别的块类型或字段而拒绝请求；读取您已知的字段并跳过其余部分。
 
-未来会引入其他 hook 事件类型。新的事件类型是您的服务器无法通过跳过字段来处理的新增内容：该请求仍然需要裁决。当顶级 `type` 是您无法识别的值时，请返回允许裁决而不是错误状态码；错误响应属于 [webhook 失败](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#webhook-failures)，而持续的失败会触发[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#circuit-breaker)。
+新事件类型的帧是您的服务器无法通过跳过字段来处理的新增内容：该请求仍然需要裁决。当顶级 `type` 是您无法识别的值时，请返回允许裁决而不是错误状态码；错误响应属于 [webhook 失败](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#webhook-failures)，而持续的失败会触发[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#circuit-breaker)。
 
 ## 设计您的集成
 

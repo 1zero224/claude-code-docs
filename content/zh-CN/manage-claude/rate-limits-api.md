@@ -10,7 +10,7 @@ description: 使用速率限制 API 以编程方式读取您组织的 API 速率
 
 如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
 
-速率限制 API 提供对您的组织及其工作区所配置的 “rate limits”（速率限制）的编程访问。这与 [Claude Console 中的速率限制页面](https://platform.claude.com/usage/limits)上显示的信息相同。您还可以使用它来设置和清除工作区的速率限制。
+速率限制 API 提供对您的组织及其工作区所配置的 “rate limits”（速率限制）的编程访问。这与 [Claude Console 中的速率限制页面](https://platform.claude.com/spending/rate-limits)上显示的信息相同。您还可以使用它来设置和清除工作区的速率限制。
 
 使用此 API 可以：
 
@@ -1402,7 +1402,7 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
 
 ### 您可以使用此 API 更新速率限制吗？
 
-**对于工作区：** 可以。[设置工作区速率限制](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/rate_limits/update)端点可为某个速率限制组设置或清除工作区的覆盖值。请将[组织端点响应](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api#list-all-organization-rate-limits)中匹配条目的顶层 `id` 作为 `rate_limit_id` 传入，而不是其 `group` 内部的 `rlg_` `id`。工作区覆盖值与组织级限制中较低的那个生效，更改会在大约一小时内生效。有关请求体和示例，请参阅[设置工作区速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api#set-workspace-rate-limits)。您还可以在 [Claude Console 中的速率限制页面](https://platform.claude.com/usage/limits)上设置工作区速率限制：从**工作区**下拉菜单中选择工作区，然后点击模型旁边的**编辑**。
+**对于工作区：** 可以。[设置工作区速率限制](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/rate_limits/update)端点可为某个速率限制组设置或清除工作区的覆盖值。请将[组织端点响应](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api#list-all-organization-rate-limits)中匹配条目的顶层 `id` 作为 `rate_limit_id` 传入，而不是其 `group` 内部的 `rlg_` `id`。工作区覆盖值与组织级限制中较低的那个生效，更改会在大约一小时内生效。有关请求体和示例，请参阅[设置工作区速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api#set-workspace-rate-limits)。您还可以在 [Claude Console 中的速率限制页面](https://platform.claude.com/spending/rate-limits)上设置工作区速率限制：从**工作区**下拉菜单中选择工作区，然后点击模型旁边的**编辑**。
 
 **对于组织：** 不可以。如需申请提高限制，请参阅[申请更高的限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)。
 

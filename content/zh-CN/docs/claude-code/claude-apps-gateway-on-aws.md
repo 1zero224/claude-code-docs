@@ -204,7 +204,7 @@ DB_HOST="$(aws rds describe-db-instances --db-instance-identifier claude-gateway
 GATEWAY_POSTGRES_URL="postgres://gateway:${PGPASS}@${DB_HOST}:5432/claude_gateway?sslmode=verify-full"
 ```
 
-`sslmode=verify-full` 使 gateway 验证 RDS 服务器证书的链和主机名，不仅仅是加密。信任锚是 [AWS RDS 证书包](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem)，镜像构建步骤下面将其复制到 `/etc/claude/rds-global-bundle.pem` 并通过 `NODE_EXTRA_CA_CERTS` 信任。不要将 libpq 风格的 `sslrootcert=` 参数附加到 URL：gateway 的驱动程序仅从查询字符串读取 `sslmode`，并会将 `sslrootcert` 转发给 Postgres 作为启动参数，服务器会拒绝。
+使用 `sslmode=verify-full` 时，gateway 会加密连接并验证 RDS 服务器证书的链和主机名。信任锚是 [AWS RDS 证书包](https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem)，下面的镜像构建步骤会将其复制到 `/etc/claude/rds-global-bundle.pem` 并通过 `NODE_EXTRA_CA_CERTS` 信任它。
 
 ECS 服务或 EKS pod 必须在此 VPC 中运行，以便它们可以到达实例的私有端点，`claude-gateway-db` 安全组仅允许 gateway 的安全组。
 

@@ -239,13 +239,13 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 在选中的行上按 `Enter` 或 `→` 即可附加。agent view 会被完整的交互式会话取代。附加时，Claude 会发布一段简短回顾，说明您离开期间发生了什么。
 
-附加后，[命令](https://code.claude.com/docs/zh-CN/commands.md)、快捷键和功能都可正常使用，但以下情况除外。[`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting#a-session-setting-blocks-a-watch)不会在后台会话中启动。
+附加后，[命令](https://code.claude.com/docs/zh-CN/commands.md)、快捷键和功能都可正常使用，但以下情况除外。[`/ship` 或 `/steward` 监视](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting#a-session-setting-blocks-a-watch)不会在后台会话中启动。在 Linux 上，[`/desktop` 命令](https://code.claude.com/docs/zh-CN/desktop#coming-from-the-cli)在后台会话中不可用。
 
-附加后，`/install-github-app` 和 [`/mcp`](https://code.claude.com/docs/zh-CN/mcp) 设置列表可正常使用，因为终端前有人可以完成它们的对话框。没有人附加时，这些命令无法打开对话框，因此会话会出现在 agent view 的 `Needs input` 下，行中显示类似 `open this session to manage MCP servers` 的内容，会话记录中的回复也会说明同样的情况。附加并再次运行该命令即可继续；附加时需要输入的行会被清除。`/mcp reconnect <server>`、`/mcp enable` 和 `/mcp disable` 无论是否附加都可使用。
+> [!NOTE]
+>
+> 如果您向后台会话发送 [`/mcp`](https://code.claude.com/docs/zh-CN/mcp) 或 `/install-github-app`，而其行显示类似 `open this session to manage MCP servers` 的文本，请在该行上按 `Enter` 附加。然后在会话的提示符处再次输入该命令。要在不附加的情况下管理服务器，请从[窥视面板](#peek-and-reply)发送 `/mcp reconnect <server>`、`/mcp enable <server>` 或 `/mcp disable <server>`。
 
 附加的会话始终以[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)呈现，不受您的 `tui` 设置影响，因为后台会话没有可追加内容的终端回滚缓冲区。使用 `PgUp`、`PgDn` 或鼠标滚轮滚动，按 `Ctrl+O` 进入会话记录模式。终端的原生滚动和 tmux 复制模式仅显示当前视口，与运行任何全屏应用程序时相同。
-
-附加的会话不会[向您的终端报告其状态](https://code.claude.com/docs/zh-CN/terminal-config.md#see-session-status-in-your-terminal)。
 
 在空提示符上按 `←` 或运行 `/exit` 即可分离并返回 agent view，无论您是从 agent view 打开会话，还是从 shell 用 `claude attach <id>` 打开的。
 
@@ -261,46 +261,25 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 #### 在不离开终端的情况下切换会话
 
-在前台运行的会话中（即您在终端中启动、而非从 agent view 附加的会话），在空提示符上按 `←` 会将其转入后台并打开 agent view，同时选中该会话的行，因此您无需离开终端即可切换会话。对于已附加的会话，同样按一次即可分离。
+要在不离开终端的情况下切换会话，请在您于该终端中启动的会话里，在空提示符上按 `←`。该会话会转入后台，agent view 随即打开并选中该会话的行。
 
-如果您在删除提示符中最后的文本或浏览提示历史后立即按 `←`，Claude Code 会要求您确认。再按一次 `←` 即可切换。
+然后您可以打开另一个会话、返回或退出：
 
-用 `←` 将会话转入后台后：
-
-* 按 `Enter` 重新打开对话。
-* 按 `Esc` 撤销切换并返回对话。如果 `Esc` 显示 `Still starting — try again in a moment`，说明后台会话尚未就绪，请稍后再按一次 `Esc`。
+* 选择一行并按 `Enter` 打开该会话。
+* 按 `Esc` 撤销切换并返回对话。如果看到 `Still starting`，请稍后再按一次 `Esc`。
 * 按两次 `Ctrl+C` 退出到 shell。
 
-当 Claude Code 无法重新打开对话时，它会退出并打印一条可恢复该对话的 `claude --resume` 命令。
+如果按 `←` 时有工具正在运行，Claude Code 会最多等待约十秒让其完成，然后移动会话，Claude 会在那里继续回复。再按一次 `←` 可立即移动会话。当[前台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)正在运行或有权限提示需要您回答时，Claude Code 会等待更长时间。
 
-[Claude 的任务列表](https://code.claude.com/docs/zh-CN/interactive-mode.md#task-list)会随对话移到后台会话，因此当您返回该行时，清单保持完整。
+如果您在清空提示符或浏览提示历史后立即按 `←`，请再按一次以确认。如果看到 `Backgrounding cancelled`，请按消息提示操作，然后再按一次 `←`。
 
-在您用方向键或鼠标移动选择后，您按下 `←` 时所在的行仍会保持粗体、不暗淡的名称，便于您辨认自己来自哪个会话。
+会话移动时，部分工作会停止：
 
-如果按 `←` 时有工具正在运行，Claude Code 会等待其完成后再转入后台，Claude 会在后台会话中继续回复。再按一次 `←` 可立即转入后台而不等待。当进行中的后台工作无法转移到后台会话时，Claude Code 会先显示 `Background this session?` 对话框，与 [`/background`](#from-inside-a-session) 相同。
+* **Claude 正在前台运行的 shell 命令**：该命令会停止，Claude 可能会在后台会话中再次运行它。要让它继续运行，请在 Claude Code 仍在等待时按 `Ctrl+B` [将其转为后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)。
+* **前台子代理**：如果您在它们运行时再按一次 `←`，它们会从头重新开始。
+* **在会话移动时输入的提示词或 `!` shell 命令，或仍在等待 [hook](https://code.claude.com/docs/zh-CN/hooks.md) 的提示词**：它会被停止或不会被发送。要再次发送，请打开该会话，在其提示符处按 `↑` 找回该文本。
 
-大约十秒后，Claude Code 会不再等待，直接将会话转入后台，但以下情况等除外：
-
-* **前台子代理仍在运行**：Claude Code 会继续等待，以便 Claude 启动的[前台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)的工作得以延续，并显示 `Still backgrounding after the current tool`。再次按 `←` 可不等待直接转入后台，这会使这些子代理从头重新开始。
-* **有权限提示或问题在等待您的回答**：当权限提示或 Claude 提出的问题处于等待状态时，Claude Code 会继续等待并显示 `Still backgrounding after the current tool — a question is waiting for your answer.` 如果您的回答让当前轮次得以继续，例如在权限提示上选择 **Yes**，Claude Code 会在当前工具完成时将会话转入后台。
-* **您在提示输入框中输入内容**：Claude Code 会取消切换，因为未发送的文本会留在终端的输入框中，不会移到后台会话。它会显示 `Backgrounding cancelled — you have unsent text in the input. Send it or clear it, then press ← again.` Claude 会继续在前台工作。
-* **您停止了当前轮次**：Claude Code 会取消切换并显示 `Backgrounding cancelled — the turn was stopped.` 例如，当您[用 `Esc` 中断 Claude](https://code.claude.com/docs/zh-CN/interactive-mode#general-controls)，在主对话的权限提示上[不添加评论](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)而选择 **No**，或在主对话中 Claude 提出的问题上按 `Esc` 时，当前轮次会停止。再按一次 `←` 即可将会话转入后台。
-* **排队的消息无法移动**：您[在 Claude 工作时排队的消息](https://code.claude.com/docs/zh-CN/interactive-mode.md#queue-messages-while-claude-works)会随对话移到后台会话。当其中某条消息无法移动时，会话会留在前台，Claude Code 会显示类似 `Cannot open agents — 1 queued message can't move to the background. Press ← again once Claude has read it.` 的通知。
-
-当 Claude Code 将会话转入后台时（无论是大约十秒后，还是在您再按一次 `←` 之后），它会停止 Claude 仍在前台运行的 shell 命令。Claude Code 不会针对该命令显示 `Background this session?` 对话框。在后台会话中，Claude 没有该命令已启动的记录，因此 Claude 可能会再次运行该命令。要在会话移动时让该命令继续运行，请在 Claude Code 仍在等待时按 `Ctrl+B` [将其转为后台命令](https://code.claude.com/docs/zh-CN/interactive-mode.md#background-bash-commands)。
-
-即使对话还没有任何消息，按 `←` 也会创建该会话的行，因此 `→` 仍可返回该会话。
-
-您可以在 `/config` 中通过 [`leftArrowOpensAgents`](https://code.claude.com/docs/zh-CN/settings-reference#leftarrowopensagents) 设置为前台会话关闭此快捷键。
-
-##### 会话移到后台时发送的提示词
-
-如果您在会话移到后台的那一刻输入提示词或 `!` shell 命令，它会被停止或保持未发送状态：
-
-* **在对话关闭时发送**：回复或命令会在对话关闭、agent view 打开时停止
-* **此时仍在等待 [hook](https://code.claude.com/docs/zh-CN/hooks.md)**：提示词不会被发送，屏幕上也不会有任何说明。这包括在 [`SessionStart` hook](https://code.claude.com/docs/zh-CN/hooks#sessionstart) 仍在运行时输入的提示词
-
-在这两种情况下，您输入的文本都会保留在[提示历史](https://code.claude.com/docs/zh-CN/interactive-mode.md#command-history)中。要再次发送，请打开已转入后台的会话，在其提示符处按 `↑` 找回该文本。
+您可以在 `/config` 中通过 [`leftArrowOpensAgents`](https://code.claude.com/docs/zh-CN/settings-reference#leftarrowopensagents) 设置关闭此快捷键。
 
 ### 组织列表
 
@@ -652,7 +631,9 @@ Claude Code 拒绝删除会话的原因之一是 [其 worktree 中有未推送�
 
 ##### 解决 `files that weren't checked against a repository` 消息
 
-`claude rm` 显示的这条消息表示，某个不在任何 git 仓库内、或由 [`WorktreeCreate` hook](https://code.claude.com/docs/zh-CN/hooks#worktreecreate) 管理的 worktree 目录中仍有文件。请复制出您想保留的任何文件，然后根据您的情况执行相应步骤：
+`claude rm` 显示的这条消息表示，某个不在任何 git 仓库内、或由 [`WorktreeCreate` hook](https://code.claude.com/docs/zh-CN/hooks#worktreecreate) 管理的 worktree 目录中仍有文件。请复制出您想保留的任何文件。
+
+下表说明了在有和没有 worktree hook 的情况下如何清理该目录：
 
 | 您的情况 | 操作方法 |
 | :- | :- |
@@ -930,7 +911,7 @@ Claude 会看到此通知并自行回复。如果阅读 Claude 的回复后您�
 * 在 48 小时内，会话显示为失败。附加或回复它，它会从其保存的对话重新启动。要继续被中断的工作，请向它发送一条回复，要求它继续。
 * 超过 48 小时，例如机器关闭数天后，会话显示为已停止，并显示 `ended while the background service was off`。
 
-  在该行上按 `Enter`，页脚会显示 `Press enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` 在同一行上再次按 `Enter` 来恢复其保存的对话。回复或 `claude attach <id>` 会在没有该页脚提示的情况下恢复它。
+  在该行上按 `Enter`，页脚会显示 `Press Enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` 在同一行上再次按 `Enter` 来恢复其保存的对话。回复或 `claude attach <id>` 会在没有该页脚提示的情况下恢复它。
 
 当[会话记录清理](https://code.claude.com/docs/zh-CN/settings-reference.md#cleanupperioddays)删除了已停止会话的保存对话时，Claude Code 拒绝打开该行：消息说没有可恢复的内容。`claude rm <id>` 会删除该行（除非 [Claude Code 拒绝删除](#what-deleting-a-session-removes)），`claude respawn <id>` 再次运行其原始提示词。请参阅[此会话的保存对话不再在磁盘上](https://code.claude.com/docs/zh-CN/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)。
 
@@ -950,7 +931,7 @@ Claude Code 保存您在被拒绝的尝试中输入的回复（以 `!` 或 `/` �
 当您打开一个[从另一个对话后台处理](#from-inside-a-session)的会话，且该会话在运行自己的轮次之前就已停止时，Claude Code 会恢复那个对话。如果 Claude Code 找不到该对话，则会拒绝打开该会话：
 
 * `claude attach` 打印 `This session has no saved transcript`。
-* Agent 视图在列表下方显示 `Press enter again to restart this session fresh`。
+* Agent 视图在列表下方显示 `Press Enter again to restart this session fresh`。
 
 在同一行上再次按 `Enter` 来使用空对话重新启动会话，或从 shell 运行 `claude respawn <id>`。
 

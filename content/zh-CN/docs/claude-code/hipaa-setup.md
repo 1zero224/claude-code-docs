@@ -163,7 +163,7 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 ### 限制 Claude Desktop 登录
 
-如果开发人员使用 Claude Desktop 的 Code 标签页，还需按照[将登录限制为您的组织](https://code.claude.com/docs/zh-CN/desktop.md#restrict-sign-in-to-your-organization)中的说明，在 Claude Desktop 策略中设置 `forceLoginOrgUUID`。在托管设置中部署 `forceLoginMethod` 和 `forceLoginOrgUUID` 不会改变 Claude Desktop 的登录界面。
+如果开发人员使用 Claude Desktop 的 Code 标签页，还需按照[将登录限制为您的组织](https://code.claude.com/docs/zh-CN/desktop.md#restrict-sign-in-to-your-organization)中的说明，在 Claude Desktop 策略中设置 `forceLoginOrgUUID`。如果您仅在 Claude Code 的托管设置中设置它，则已在 Claude Desktop 中使用 Claude API 密钥或 Claude Console 账户的开发人员仍可继续使用它运行 Code 标签页会话。
 
 ## 在计算机上确认配置
 

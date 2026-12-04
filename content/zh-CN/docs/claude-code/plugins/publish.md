@@ -126,7 +126,7 @@
 
 [Anthropic 的目录](https://claude.ai/directory)是人们在 claude.ai 和 Cowork 中浏览以添加插件和连接器的目录。在那里的一个列表可以覆盖 claude.ai、Cowork 和 Claude Code 上的用户。您可以从开发者门户 [claude.ai/directory/manage](https://claude.ai/directory/manage) 提交，claude.com 上的 [Submit a plugin](https://claude.com/docs/plugins/submit#submit-a-plugin) 逐步介绍了门户的使用方法。
 
-Anthropic 的官方市场 `claude-plugins-official` 不通过目录门户接受提交。如果您与 Anthropic 合作伙伴联系合作，请询问他们关于官方市场列表的信息。
+Anthropic 的官方市场 `claude-plugins-official` 不通过目录门户接受提交。
 
 要提交插件：
 
@@ -170,6 +170,26 @@ claude.com 上的 [plugin pre-submission checklist](https://claude.com/docs/plug
 当其他插件在您的上声明版本范围时，在 git 中标记发布，因为这些范围针对标记进行解析。
 
 要标记，请从插件目录在您的 shell 中运行 `claude plugin tag`。它创建一个 `{name}--v{version}` 标记。添加 `--push` 以将标记发送到 `origin`。[`plugin tag` 参考](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-tag)列出了其标志。
+
+### 提供较早的兼容版本
+
+若要继续为 Claude Code 版本超出您最新版本的 [`engines` 范围](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#fields)的用户提供服务，请标记一个支持其版本的较早版本。这样，这些用户从您的市场安装或从较低版本更新时即可获得该版本。他们需要 Claude Code v2.1.323 或更高版本。
+
+对于 `github`、`url`、`git-subdir` 或相对路径[源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-sources)，请设置您的标记和市场条目，以便 Claude Code 能够找到该版本：
+
+* **标记每个版本**：在 `plugin.json` 中设置 `version`，然后在[托管插件的仓库](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#tag-plugin-releases-for-version-resolution)中[创建并推送标记](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#create-a-release-tag)。要标记过去的版本，请先检出其提交
+* **在您最高的五个标记中保留一个兼容版本**：Claude Code 最多尝试五个，从最高的开始。它会跳过预发布版本以及等于或高于超出范围版本的标记，因此更改范围时请增加 `version`
+* **使名称一致**：为条目指定与 `plugin.json` 相同的 `name`，因为 Claude Code 按条目的名称查找标记
+* **不要在条目中设置 `engines`**：在 `plugin.json` 中设置范围。Claude Code 会将条目的范围应用于未设置范围的较早版本，这可能会将这些用户排除在外
+* **不要固定源**：从源中省略 `ref` 和 `sha`。对于相对路径，请告知用户添加您市场的 git 仓库时不要带 ref（例如 `#stable`）
+* **为没有 GitHub SSH 密钥的用户做好准备**：对于写成 `owner/repo` 形式的源，或以该方式添加的市场中的相对路径，请告知他们设置 [`CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables)，以便标记查找使用 HTTPS
+
+要测试此设置：
+
+1. [安装一个 Claude Code 版本](https://code.claude.com/docs/zh-CN/setup.md#install-a-specific-version)（v2.1.323 或更高版本），该版本受较早版本支持但不受最新版本支持。
+2. 从其 git 托管平台添加市场。
+3. 在尚未安装插件的情况下，在您的 shell 中运行 `claude plugin install deploy-helper@your-marketplace`。
+4. 查找类似 `Installed 1.4.0, the newest that works on your version` 的文本。
 
 ### 重命名或删除插件
 

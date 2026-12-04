@@ -28,7 +28,7 @@
 | 原因 | 处理方法 |
 | :- | :- |
 | 该 Pull Request 是草稿 | 将其标记为可供审查。如需在草稿上工作，请参阅[**Include my draft PRs**](https://code.claude.com/docs/zh-CN/pr-steward-pull-requests.md#choose-what-pr-steward-works-on) |
-| 该 Pull Request 来自 fork、由 bot 创建，或其作者没有该仓库的写入权限 | PR Steward 不会在这些 Pull Request 上启动 |
+| 该 Pull Request 来自 fork、由 bot 创建，或其作者没有该仓库的写入权限 | 自行修复失败的检查并回复审查评论 |
 | 描述中包含 `<!-- claude-pr-steward-disable -->` | 从描述中删除该标记，然后评论 `@claude steward` |
 | 另一个 Claude 会话已在监视该 Pull Request，例如启用了 [auto-fix](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#auto-fix-pull-requests) 的云端会话 | 在该会话中关闭 auto-fix，然后再次评论 `@claude steward` |
 
@@ -50,11 +50,11 @@
 
 ## PR Steward 发布了说明原因的评论
 
-在以下表格之一中查找 PR Steward 评论中的文字。
+以下表格列出了 PR Steward 在无法启动、停止或暂停时发布的评论，以及针对每条评论的处理方法。
 
 ### PR Steward 无法启动时的评论
 
-如果 PR Steward 发布了评论但未启动，请在此处查找该评论的文字：
+此表给出了 PR Steward 未启动时所发布评论的后续处理步骤：
 
 | 评论内容 | 处理方法 |
 | :- | :- |
@@ -70,13 +70,13 @@
 
 ### PR Steward 停止或暂停时的评论
 
-如果 PR Steward 发布评论后停止或暂停，请在此处查找该评论的开头文字：
+此处按开头文字列出 PR Steward 在停止或暂停时发布的评论，以及其含义和处理方法：
 
 | 评论内容 | 含义 | 处理方法 |
 | :- | :- | :- |
 | `PR Steward is paused on this pull request` | 如评论所述，PR Steward 工作期间使用额度已用尽，或计费设置尚未完成 | 请 Owner 添加使用额度或提高支出限额，或按照评论中的说明完成计费设置。PR Steward 将在下一次推送或评论时继续工作 |
 | `Claude PR Steward stopped watching this pull request: this session's spend reached the repository's PR Steward budget` | 本次会话已达到为该仓库设置的[支出上限](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#set-pr-steward’s-spend-limits) | 自行完成剩余工作，或再次添加 `claude-pr-steward-watching` 标签以启动新会话 |
-| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner 关闭了 PR Steward，或移除了该仓库或作者 | 在设置重新覆盖该 Pull Request 后，添加标签或评论 `@claude steward` |
+| `Claude PR Steward stopped watching this pull request because your organization's PR Steward settings no longer cover it` | Owner 关闭了 PR Steward，或移除了该仓库或作者 | 请 Owner 将设置改回。改回之后，添加标签或评论 `@claude steward` |
 | `Claude PR Steward stopped watching this pull request because for <N> days no person has commented or reviewed here` | 在评论给出的天数内，没有任何人发表评论或进行审查，并且除 PR Steward 外没有人推送过 | 添加标签或评论 `@claude steward` |
 
 ## Auto-fix 不可用

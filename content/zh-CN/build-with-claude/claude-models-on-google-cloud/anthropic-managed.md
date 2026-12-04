@@ -51,7 +51,7 @@ Google Cloud 负责处理 Claude Models on Google Cloud (Anthropic managed) 的�
     4. 填写组织名称、实体类型、国家/地区和预期用途。
     5. 接受 Anthropic 的商业服务条款和使用政策。
 
-    联系地址仅用于设置和服务通知。关于设置完成后用户如何打开 Claude Console，请参阅[使用 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
+    Anthropic 将该联系地址用于设置和服务通知。如果您[启用 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#hipaa-readiness)，Anthropic 还会将此地址与您对"Business Associate Agreement"（业务伙伴协议），即 BAA 的接受记录一并保存。关于设置完成后用户如何打开 Claude Console，请参阅[使用 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
   </Step>
 
   <Step title="打开 Claude Console">
@@ -177,8 +177,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.16.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.16.0")
+        implementation("com.anthropic:anthropic-java:3.17.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.17.0")
         ```
       </Tab>
 
@@ -187,12 +187,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.16.0</version>
+            <version>3.17.0</version>
         </dependency>
         ```
       </Tab>
@@ -533,7 +533,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * **[Messages API 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#messages-api-features)：** 模型能力、工具、上下文管理、文件和技能
 * **[Claude Managed Agents 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents)：** 智能体、会话、沙箱和计划部署
 * **[Claude Code](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-code)：** 设置和功能可用性
-* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、用量和成本报告、速率限制、Compliance API 设置和 Activity Feed、加密密钥以及零数据保留
+* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、用量和成本报告、速率限制、Compliance API 设置和 Activity Feed、加密密钥、零数据保留以及 HIPAA 就绪
 
 关于不受支持的功能，请参阅[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#features-not-supported)部分。如果这些部分都没有列出您需要的功能，请向您的 Anthropic 客户代表询问该功能是否可用。
 
@@ -608,7 +608,9 @@ Go 和 Java 与其他 SDK 有所不同：
 * [视觉（图像）](https://platform.claude.com/docs/zh-CN/build-with-claude/vision)
 * [网页域名限制](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions)
 * [Web fetch 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool)
+  * [动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#dynamic-filtering)
 * [网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)
+  * [动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool#dynamic-filtering)
 
 ### Claude Managed Agents
 
@@ -665,6 +667,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * 通过 API 使用的 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)）
 * “Customer-managed encryption keys”（[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)），即 CMEK，使用 Google Cloud KMS 密钥
 * [zero data retention（零数据保留）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)，即 ZDR，可应要求提供
+* [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#hipaa-readiness)
 
 工作区、用量、成本和速率限制端点以及 Activity Feed 使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有 `roles/claude.admin` 允许进行用量和成本调用。
 
@@ -675,7 +678,7 @@ Go 和 Java 与其他 SDK 有所不同：
 要更改设置过程创建的 Anthropic 组织的 Compliance API 设置，请按以下步骤操作：
 
 1. [打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
-2. 前往 [Claude Console 中的合规页面](https://platform.claude.com/settings/security)（`platform.claude.com/settings/security`）。
+2. 前往 [Claude Console 中的合规页面](https://platform.claude.com/data-controls/compliance)（`platform.claude.com/data-controls/compliance`）。
 3. 使用 **Compliance API** 开关。
 
 #### 客户管理的加密密钥
@@ -685,6 +688,29 @@ Go 和 Java 与其他 SDK 有所不同：
 1. 联系您的 Anthropic 客户代表，为该组织开启 CMEK。详情请参阅[谁可以使用 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)。
 2. [打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
 3. 按照[使用 Google Cloud KMS 设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms) 创建、添加、验证并附加密钥。对于 Claude Console 中的步骤，请使用该页面的 **Claude Platform** 选项卡。
+
+#### HIPAA 就绪
+
+HIPAA 就绪可在 Claude Models on Google Cloud (Anthropic managed) 上使用。要在 Claude Console 中启用它，您需要具备以下条件：
+
+* **协商定价：** 您的组织需要与 Anthropic 有生效中的协商定价。在您的定价生效后，Claude Console 中的 **HIPAA 合规**卡片可能需要一天或更长时间才会出现。
+* **没有 ZDR 的组织：** 如果您的组织有零数据保留（ZDR）安排，请在另一个 Google Cloud 项目中设置一个单独的组织。该单独的组织同样需要与 Anthropic 有生效中的协商定价。
+* **`roles/claude.admin` 角色：** 使用此角色[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)。
+
+如果您的组织不满足这些要求，或者 **HIPAA 合规**卡片仍未显示，请联系您的 Anthropic 客户代表或 [Anthropic 销售团队](https://claude.com/contact-sales)。
+
+HIPAA 就绪适用于您的整个组织，为其他 Anthropic 组织启用的 HIPAA 就绪不会沿用到此组织。在启用之前，请查看[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)和 [HIPAA 就绪不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-hipaa-readiness-does-not-cover)。有关要求、涵盖的功能以及需要与您的 Anthropic 客户代表确认的事项，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
+
+<Warning>
+  为您的组织启用 HIPAA 就绪后，该配置将是永久性的。管理员无法将其禁用。
+</Warning>
+
+要接受 Anthropic 的 “Business Associate Agreement”（业务伙伴协议），即 BAA，请按照[在 Console 中启用（标准 BAA）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-in-the-console-standard-baa)中的步骤操作。
+
+当您接受后，Anthropic 会将您的接受记录通过电子邮件发送到[账户设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)期间输入的电子邮件地址。请注意以下事项：
+
+* **发送副本至第二个地址：**&#x5728;接受之前，您可以再输入一个与账户设置地址属于同一域名的地址。如果账户设置地址使用的是公共电子邮件提供商，则无法添加第二个地址。
+* **客户管理的加密密钥：**&#x5982;果有任何工作区使用了[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，Anthropic 可能不会通过电子邮件发送该记录。在这种情况下，请在接受后从该卡片下载 BAA。
 
 ### beta 功能的访问权限
 
@@ -710,7 +736,9 @@ Claude Models on Google Cloud (Anthropic managed) 上的"context window"（上�
 
 Anthropic 管理 Claude Models on Google Cloud (Anthropic managed) 的"rate limit"（速率限制）。关于速率限制的衡量和报告方式，请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
 
-要查看您组织的速率限制，请[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 并前往 [Claude Console 中的速率限制页面](https://platform.claude.com/usage/limits)（`platform.claude.com/usage/limits`）。对于 Claude Models on Google Cloud (Anthropic managed) 上的每个组织，无论其[用量层级](https://platform.claude.com/docs/zh-CN/api/rate-limits#about-rate-limits)如何，该页面上的徽章都显示**自定义层级**。
+Claude Models on Google Cloud (Anthropic managed) 还受"ramp limit"（[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)）约束，该限制会限定您的 Anthropic 组织在某个模型上的令牌用量的增长速度。
+
+要查看您组织的速率限制，请[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 并前往 [Claude Console 中的速率限制页面](https://platform.claude.com/spending/rate-limits)（`platform.claude.com/spending/rate-limits`）。对于 Claude Models on Google Cloud (Anthropic managed) 上的每个组织，无论其[用量层级](https://platform.claude.com/docs/zh-CN/api/rate-limits#about-rate-limits)如何，该页面上的徽章都显示**自定义层级**。
 
 要通过代码读取您的限制，请使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)。
 
@@ -738,7 +766,7 @@ Anthropic 管理 Claude Models on Google Cloud (Anthropic managed) 的"rate limi
 
 Anthropic 支持团队会审核您的请求，并回复到该联系电子邮件地址。您的组织每 24 小时可以发送一次请求。
 
-如果您的组织有零数据保留（ZDR）安排，或已[开启客户管理的加密密钥（CMEK）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)，则无法使用该表单。页面会显示**联系销售**，或者在您发送请求时表单会显示错误。请改为联系您的 Anthropic 客户代表或[联系销售](https://claude.com/contact-sales)。
+如果您的组织已启用 HIPAA 就绪、有零数据保留（ZDR）安排，或已[开启客户管理的加密密钥（CMEK）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)，则无法使用该表单。页面会显示**联系销售**，或者在您发送请求时表单会显示错误。请改为联系您的 Anthropic 客户代表或[联系销售](https://claude.com/contact-sales)。
 
 其他任何组织也可以联系其客户代表或销售团队。
 

@@ -167,7 +167,7 @@ Claude Code 以 300ms 对更新进行防抖，因此快速更改会批处理在�
 
 为避免某一行被截断并显示 `…`，请使其宽度至少比终端窄四列。这四列为 Claude Code 在两侧添加的间距留出空间。
 
-以下 Bash 示例计算输出的最大宽度：
+以下 Bash 示例从终端宽度中减去这四列：
 
 ```bash theme={null}
 max_width=$((COLUMNS - 4))
@@ -195,8 +195,8 @@ Claude Code 通过 stdin 向您的脚本发送以下 JSON 字段：
 | `cost.total_lines_added`、`cost.total_lines_removed` | 更改的代码行数 |
 | `context_window.total_input_tokens`、`context_window.total_output_tokens` | 当前上下文窗口中的 token 数，来自最近一次 API 响应。输入包括缓存读取和写入 |
 | `context_window.context_window_size` | 最大上下文窗口大小（以 token 为单位） |
-| `context_window.used_percentage` | 预先计算的上下文窗口已用百分比 |
-| `context_window.remaining_percentage` | 预先计算的上下文窗口剩余百分比 |
+| `context_window.used_percentage` | 预先计算的上下文已用百分比，详见[上下文窗口字段](#context-window-fields) |
+| `context_window.remaining_percentage` | `100` 减去 `used_percentage` |
 | `context_window.current_usage` | 上一次 API 调用的 token 数，详见[上下文窗口字段](#context-window-fields) |
 | `exceeds_200k_tokens` | 最近一次 API 响应的 token 总数（输入、缓存和输出 token 之和）是否超过 200k。这是一个固定阈值，与实际上下文窗口大小无关。 |
 | `fast_mode` | 会话是否启用了[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) |
@@ -379,9 +379,7 @@ Claude Code 通过 stdin 向您的脚本发送以下 JSON 字段：
 
 有关缓存字段的含义及其计费方式，请参阅[检查缓存性能](https://code.claude.com/docs/zh-CN/prompt-caching.md#check-cache-performance)。
 
-`used_percentage` 字段仅根据输入 token 计算：`input_tokens + cache_creation_input_tokens + cache_read_input_tokens`。
-
-如果您根据 `current_usage` 手动计算上下文百分比，请使用相同的仅输入公式，以与 `used_percentage` 保持一致。
+在本地会话中，`used_percentage` 是 `total_input_tokens` 占您的[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)的百分比；当自动压缩关闭时，则是占 `context_window_size` 的百分比。要按模型的完整上下文窗口跟踪用量，请计算 `total_input_tokens * 100 / context_window_size`。在 v2.1.336 之前，`used_percentage` 是占 `context_window_size` 的百分比。
 
 ### 支出限额字段
 
@@ -440,7 +438,9 @@ Bash 示例使用 [`jq`](https://jqlang.org/) 来解析 JSON。
 
 ### 上下文窗口使用情况
 
-显示当前模型和上下文窗口使用情况，带有可视进度条。每个脚本从 stdin 读取 JSON，提取 `used_percentage` 字段，并构建一个 10 字符的栏，其中填充的块（▓）代表使用情况：
+显示当前模型和上下文使用情况，带有可视进度条。
+
+每个脚本从 stdin 读取 JSON，提取 `used_percentage` 字段，并构建一个 10 字符的栏，其中填充的块（▓）代表使用情况：
 
 ![一个状态行，显示模型名称和带有百分比的进度条](https://mintcdn.com/claude-code/HDAmBwgbrZVk0pOt/images/statusline-context-window-usage.png?fit=max\&auto=format\&n=HDAmBwgbrZVk0pOt\&q=85\&s=f3918a549912dc47e90f2b69e68bc847)
 

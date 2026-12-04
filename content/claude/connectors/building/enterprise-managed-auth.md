@@ -159,6 +159,8 @@ Look the user up among the members of the workspace the assertion resolved to, a
 
 A Claude-issued assertion names a current member of the issuer's Claude organization by the address of their Claude account. If no workspace member has that address, reject the request, or create the user only when the workspace has verified the address's domain with your service.
 
+When you reject a valid assertion of either kind because the user isn't a member of the workspace or has no seat in it, return `access_denied` ([ID-JAG section 4.4.3](https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.html#section-4.4.3)). Name the cause in `error_description`, which administrators see when they test the connection.
+
 > [!WARNING]
 >
 > Sign a user in by `email` only when your service has verified that user's email address, or when the address is on an email domain the workspace has verified. An issuer URL isn't a secret, and whoever runs an identity provider can put any address in `email`, so someone can register another customer's issuer URL, or an identity provider of their own, in a workspace they control.
@@ -192,7 +194,7 @@ Express admin setup is optional but recommended. The administrator clicks **Conn
 After your server meets the [authorization server requirements](#authorization-server-requirements), add these:
 
 1. **A new scope**: support `ema_issuer:manage`, which allows turning on Enterprise Managed Auth and setting the trusted issuer for one workspace. List it in `scopes_supported` in your authorization server metadata so that Claude shows the **Connect** button. If you prefer not to advertise it, email `mcp-review@anthropic.com` to have your listing marked instead.
-2. **A grant for Claude only**: issue the scope only to the client you registered for Claude or to `https://claude.ai/oauth/mcp-oauth-client-metadata`, plus its `/confidential_client` form if you list `private_key_jwt`. Match the client ID and redirect URI in full. Never grant the scope unasked.
+2. **A grant for Claude only**: issue the scope only to the client you registered for Claude or to `https://claude.ai/oauth/mcp-oauth-client-metadata`, plus its `/confidential_client` form if you list `private_key_jwt`. Match the client ID and redirect URI in full. Never grant the scope unasked. To ask that Claude use the `/confidential_client` form for the setup, email `mcp-review@anthropic.com` with your issuer URL. Until Anthropic confirms the change, keep granting the scope to the client Claude uses today.
 3. **A consent screen**: name the workspace, say what approval turns on, and let only the workspace's administrators approve.
 4. **Your issuer in the redirect**: include `iss` ([RFC 9207](https://www.rfc-editor.org/rfc/rfc9207)), set to your metadata's `issuer`, in every redirect back to Claude. Set `authorization_response_iss_parameter_supported` to `true` in your metadata.
 5. **One extra token response field**: return `ema_setup_endpoint`, an `https` URL on the same origin as your issuer, token endpoint, or MCP server. Return no refresh token.

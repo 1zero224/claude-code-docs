@@ -129,7 +129,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 * 您针对云提供商运行，例如 [Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry](https://code.claude.com/docs/zh-CN/third-party-integrations.md) 或 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)
 * 任何设置文件设置 [`forceLoginOrgUUID`](#restrict-login-to-your-organization)，或将 `forceLoginMethod` 设置为 `"claudeai"`
-* `forceLoginMethod` 为 `"console"` 且没有任何设置文件设置 `forceLoginOrgUUID`，直到您在登录失败后从错误屏幕重试为止
+* 您从终端登录、`forceLoginMethod` 设置为 `"console"`，且没有任何设置文件设置 `forceLoginOrgUUID`，直到您在登录失败后从错误屏幕重试为止
 * 您机器上存在托管设置源（例如托管设置文件、MDM 配置文件或缓存的服务器托管设置），但 Claude Code [无法读取它](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)，且没有其他托管源提供策略
 
 在无密钥登录之前取消设置 `ANTHROPIC_API_KEY`。

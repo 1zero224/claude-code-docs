@@ -342,9 +342,9 @@ mock 文件的正文和 frontmatter 接受这些选项：
 
 运行永远不会停下来请求权限。需要授予但您没有授予的内置工具，例如 `Bash`、`Write`、`Edit`、`WebFetch` 和 `WebSearch`，会从会话中移除，所以 Claude 根本无法调用它们。
 
-运行会预先批准用例在 `allowed_tools` 中列出的只读工具（范围为 `Read`、`Glob`、`Grep`、`NotebookRead`、`Skill`、`AskUserQuestion`、`Agent`、`TodoWrite` 以及任务工具 `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` 和 `TaskStop`），加上您使用 `--allow-tools` 授予的任何工具。该授予适用于运行中的每个用例。
+运行会预先批准用例在 `allowed_tools` 中列出的只读工具，范围为 `Read`、`Glob`、`Grep`、`Skill`、`Agent`、`TodoWrite` 以及任务工具 `TaskCreate`、`TaskGet`、`TaskList`、`TaskUpdate` 和 `TaskStop`。
 
-要让用例使用 `Bash`、`Write`、`Edit`、`WebFetch` 或 `WebSearch`，请使用 `--allow-tools` 授予它们：
+要让用例使用 `Bash`、`Write`、`Edit`、`WebFetch` 或 `WebSearch`，请使用 `--allow-tools` 授予它们，该授予适用于运行中的每个用例：
 
 ```bash theme={null}
 claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
@@ -490,29 +490,36 @@ Claude Code 会话启动的运行，例如当你要求 Claude 为你运行套件
 
 ## 一次运行可以访问什么
 
-`claude plugin eval` 加载目标插件的 skills、hooks 和 agents，并在你的机器上以你的身份运行其 eval 套件。指向一个插件与 `claude --plugin-dir` 的信任决定相同，所以只评估你信任的插件。本节描述的隔离限制了被测试的代理可以到达的内容；它不是针对插件自己代码的保护，通过的套件对插件是否安全没有任何说明。
+`claude plugin eval` 加载目标插件的 skill、hook 和 Agent，并在您的机器上以您的身份运行其 eval 套件。将其指向一个插件与使用 `claude --plugin-dir` 是相同的信任决定，因此请只评估您信任的插件。
+
+本节描述的隔离限制了被测试的 Agent 可以访问的内容；它并不是针对插件自身代码的防护边界，套件通过也不能说明插件是否安全。
 
 ### 信任插件目录
 
-第一次针对一个目录运行 `claude plugin eval` 时，Claude Code 会在加载任何内容之前询问 `Trust this plugin directory?`，除非你已经在交互式 `claude` 会话中接受了那里的信任提示。在 git 仓库内，回答是会信任整个仓库，对交互式会话也是如此。当 stdin 或 stdout 不是终端时，或在 `--json` 下，运行无法询问并被拒绝，退出代码为 1；传递 `--trust-plugin` 来自己声明信任，仅限于你会在自己机器上运行的插件。你命名而不是作为路径给出的目标，即已安装的插件或 skills 目录插件，会跳过提示。
+第一次针对某个目录运行 `claude plugin eval` 时，Claude Code 会在从中加载任何内容之前询问 `Trust this plugin directory?`，除非您已经在交互式 `claude` 会话中接受过该目录的信任提示。在 git 仓库内，回答“是”会信任整个仓库，对交互式会话同样生效。当 stdin 或 stdout 不是终端时，或在使用 `--json` 时，运行无法询问，会被拒绝并以退出代码 1 退出；传递 `--trust-plugin` 可由您自行声明信任，仅限用于您愿意在自己机器上运行的插件。通过名称而不是路径指定的目标，即已安装的插件或 skills 目录插件，会跳过该提示。
 
-插件和套件的某些部分仅在你为该运行传递其标志时才运行：
+插件和套件的某些部分仅在您为该次运行传递相应标志时才会运行：
 
-* 一个案例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml) 带有 `--scaffold`
-* [超出只读集合的工具](#grant-tools) 带有 `--allow-tools`
-* 插件的[真实 MCP 服务器](#mock-mcp-servers) 带有 `--allow-real-servers` 或 `--mocks off`
+* 案例的 [`scaffold_script`](#add-setup-or-history-with-case-yaml)，需使用 `--scaffold`
+* [超出只读集合的工具](#grant-tools)，需使用 `--allow-tools`
+* 插件的[真实 MCP 服务器](#mock-mcp-servers)，需使用 `--allow-real-servers` 或 `--mocks off`
 
-一个案例的 `allowed_tools` 和一个 skill 自己的 `allowed-tools` frontmatter 无法扩展其中任何一个。当插件附带你没有编写的 hooks，或你启动其真实 MCP 服务器时，除非你在隔离环境（如容器或 CI 运行器）中运行它，否则将其分数视为建议性的，因为 hooks 和服务器在代理的沙箱外运行，可能会修改评分器读取的文件。
+案例的 `allowed_tools` 和 skill 自身的 `allowed-tools` frontmatter 都无法扩展其中任何一项。
+
+当插件包含并非由您编写的 hook，或您启动了其真实 MCP 服务器时，除非您在隔离环境（如容器或 CI 运行器）中运行，否则请将其分数仅视为参考，因为 hook 和服务器在 Agent 的沙箱之外运行，可能会修改评分器读取的文件。
 
 ### 运行如何被隔离
 
-每次运行都获得一个临时主目录、工作目录和 Claude Code 配置，被测试的代理在那里作为 `claude -p` 子进程运行，仅加载你的插件。在编写案例时，请记住这些后果：
+每次运行都会获得一个临时主目录、工作目录和 Claude Code 配置，被测试的 Agent 在其中作为 `claude -p` 子进程运行，且仅加载您的插件。编写案例时，请注意以下影响：
 
-* **不加载任何个人或项目级内容。** 你的用户设置、hooks、`CLAUDE.md` 文件、MCP 服务器、其他已安装的插件、memory 和 skills 都不存在。项目范围的配置不会在任何地方被读取：没有 `.claude/` 目录、`CLAUDE.md` 或 `.mcp.json` 从工作区上方或内部加载，即使是 `scaffold_script` 写入的，`add_dirs` 目录仅授予读取访问权限。你的大部分 shell 环境也被隐瞒；只有[允许列表](#prompt-md-fields)和 `EVAL_*` 变量到达运行。在被测试的插件中提供任何 skills、agents、hooks 或 MCP 服务器案例所依赖的，因为 [`scaffold_script`](#add-setup-or-history-with-case-yaml) 只能提供文件和 git 状态。
-* **托管策略仍然可以限制运行。** 管理员部署到机器的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中的限制适用于运行内部，所以托管机器上的结果可能因该策略而与非托管机器不同。
-* **Artifact 工具已关闭。** 发布[artifact](https://code.claude.com/docs/zh-CN/artifacts.md)的 skill 只能根据在该步骤之前产生的内容进行评分。
-* **案例定义对代理隐藏。** 运行无法读取 eval 目录，所以 Claude 看不到案例的提示、其评分器或兄弟案例。
-* **shell 命令外没有网络沙箱。** 你授予的 shell 命令在沙箱的网络规则下运行。一个 `WebFetch(domain:…)` 授予直接到达该域，插件自己的 hooks 和你启动的任何真实 MCP 服务器可以到达任何主机。
+* **不会加载个人和项目级 Claude Code 配置文件。** 案例所依赖的任何 skill、Agent、hook 或 MCP 服务器都应包含在被测试的插件中，因为 [`scaffold_script`](#add-setup-or-history-with-case-yaml) 只能提供文件和 git 状态。
+  * **个人**：您的用户设置文件、hook、`CLAUDE.md` 文件、MCP 服务器、其他已安装的插件、记忆和 skill 都不存在。
+  * **项目**：不会从工作区上方或内部加载任何 `.claude/` 目录、`CLAUDE.md` 或 `.mcp.json`，即使是由 `scaffold_script` 写入的也不会。`add_dirs` 中的目录仅授予读取权限。
+* **您的大部分 shell 环境会被屏蔽。** 只有[允许列表](#prompt-md-fields)中的变量和 `EVAL_*` 变量会传入运行。
+* **托管策略仍然可以限制运行。** 管理员部署到机器上的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中的限制在运行内部同样适用，因此托管机器上的结果可能因该策略而与非托管机器不同。
+* **Artifact 工具已关闭。** 发布 [Artifact](https://code.claude.com/docs/zh-CN/artifacts.md) 的 skill 只能根据其在该步骤之前产生的内容进行评分。
+* **案例定义对 Agent 隐藏。** 运行无法读取 eval 目录，因此 Claude 看不到案例的提示词、其评分器或同级案例。
+* **shell 命令之外没有网络沙箱。** 您授予的 shell 命令在沙箱的网络规则下运行。`WebFetch(domain:…)` 授权会直接访问该域，而插件自身的 hook 和您启动的任何真实 MCP 服务器可以访问任何主机。
 
 ## Eval 套件参考
 

@@ -14,7 +14,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
 
 <AccordionGroup>
   <Accordion title="什么是 Enterprise Frontier Safeguards（EFS）？">
-    [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS）是面向使用 [Claude 的能力最强的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的符合条件组织的零数据保留（Zero Data Retention，ZDR）。Anthropic 不会保留您的提示和响应。密封的安全数据会写入您自有的存储。EFS 既包括[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage)，也包括由您组织中的人员[审查 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。使用 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区不属于 EFS，因为 Anthropic 会存储该工作区提示和响应的加密副本。
+    [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS）是面向使用 [Claude 最强大模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的符合条件组织的零数据保留（Zero Data Retention，ZDR）。Anthropic 不会保留您的提示和响应。密封的安全数据会写入您自有的存储。EFS 既包括[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage)，也包括由您组织中的人员[审查 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。使用 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区不属于 EFS，因为 Anthropic 会存储该工作区提示和响应的加密副本。
   </Accordion>
 
   <Accordion title="如何获得 EFS 的访问权限？">
@@ -92,7 +92,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
   </Accordion>
 
   <Accordion title="我可以更改存储桶中的内容吗？">
-    仅可用于写入您团队的[回复文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#response-file)，前提是您的存储桶接收 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)。请勿向您的存储桶写入任何其他内容，并保持其其余内容不变。对于 Amazon S3 存储桶，请参阅[向您的团队授予存储桶访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#let-your-team-read-the-bucket)和[哪些操作会从您的存储桶中移除数据](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#what-removes-data)。
+    仅可用于写入您团队的[响应文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#response-file)，前提是您的存储桶接收 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)。请勿向您的存储桶写入任何其他内容，并保持其其余内容不变。对于 Amazon S3 存储桶，请参阅[向您的团队授予存储桶访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#let-your-team-read-the-bucket)和[哪些操作会从您的存储桶中移除数据](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#what-removes-data)。
   </Accordion>
 
   <Accordion title="多个 Anthropic 组织可以共享一个 AWS 账户吗？">
@@ -159,7 +159,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
 | 密封的安全数据 | 以 Anthropic 格式加密的提示、响应和模型推理。即使在您自己的存储桶中，您的团队也无法读取这些数据。请参阅[存储的内容及位置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)。 |
 | 对话记录 | 提示和响应的可读副本，供您的团队阅读。 |
 | Safety Correspondence | Safety Cases、Safety Notices 以及您的 Safety Case Responses。绝不包含提示和响应。 |
-| 安全数据存储桶 | 位于您自己云账户中、工作区用于存放密封的安全数据的存储桶。您在该工作区的[数据保留](https://platform.claude.com/settings/privacy)页面上的 **Sealed Safety Data storage** 下选择它。EFS 需要一个这样的存储桶。 |
+| 安全数据存储桶 | 位于您自己云账户中、工作区用于存放密封的安全数据的存储桶。您在该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上的 **Sealed Safety Data storage** 下选择它。EFS 需要一个这样的存储桶。 |
 | Case 存储桶 | Anthropic 以您的团队可以读取的形式发送工作区的对话记录和 Safety Case 的存储桶。您在 [**Safety Case and Transcript storage**](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#the-two-storage-settings) 下选择它。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，EFS 需要一个这样的存储桶。同一个存储桶可以同时作为安全数据存储桶和 Case 存储桶，因此请计划为两者使用同一个存储桶。 |
 | Legacy ZDR | 具有实时安全防护但没有自动化安全监控的 [ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。在返回 API 响应之后，Anthropic 不会存储提示或响应，除非为遵守法律或打击滥用行为而需要。 |
 | Anthropic 管理的存储 | 由 Anthropic 运行的存储，供使用 **Anthropic managed** 卡片的工作区使用。 |
@@ -170,7 +170,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
 | Human Review | 也称为 Anthropic Human Review。在使用 Anthropic 管理的存储的 Claude Platform 上，如果 Claude Console 显示问题 **Who reviews flagged cases?**，选择 **Anthropic** 会开启它，选择 **My organization** 会关闭它。开启时，Anthropic 的一个小型专业团队可以审查自动化安全监控发现的内容。使用 EFS 时，它始终处于关闭状态。请参阅[可以在哪里关闭 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。 |
 | 访问透明度 | 通过 Compliance API 提供的 Anthropic 人员访问您数据的记录，涵盖[访问透明度涵盖的所有内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)。 |
 | Safety Case | 当自动化安全监控在未开启 Anthropic Human Review 的工作区中发现可能违反 Anthropic 使用政策的情况时，Anthropic 可能会开立的一条记录。它按标识符列出相关的对话记录。[审查 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases) 说明了哪些工作区会收到 Safety Case。 |
-| 存储目标 | 您在 Claude Console 的[数据保留](https://platform.claude.com/settings/privacy)页面上 **Storage destinations** 下连接的存储桶。您可以在 **Sealed Safety Data storage** 或 **Safety Case and Transcript storage** 下为工作区选择一个存储目标。 |
+| 存储目标 | 您在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上 **Storage destinations** 下连接的存储桶。您可以在 **Sealed Safety Data storage** 或 **Safety Case and Transcript storage** 下为工作区选择一个存储目标。 |
 | Anthropic 管理的密钥 | 当您未附加自己的密钥时，Anthropic 用于加密您数据的密钥。 |
 
 ## 参考

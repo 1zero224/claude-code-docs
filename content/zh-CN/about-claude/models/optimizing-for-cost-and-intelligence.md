@@ -57,7 +57,7 @@ description: 在 Claude Platform 上平衡成本与智能，附有提示缓存�
 * 缓存并不会停止重新发送，但每次重新发送的成本约为原来的十分之一（在 Claude Opus 5.5 和 Claude Sonnet 5.5 上为二十分之一，在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1 上为四十分之一），并且处理速度更快。
 * 前缀按[缓存读取费率](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#pricing)而非输入价格计费，每个轮次只需为新增内容支付 1.25 倍的缓存写入费率。
 
-处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)会在线程存续期间停止重新发送，线程一直存续到其最后一次请求后 5 分钟为止。它们降低的是首个令牌时间，而不是成本：模型仍会读取整个对话，因此请在每个请求上保留 `cache_control`。线程不支持按需压缩，也不支持大多数上下文编辑。在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上，它们接受一种形式的阈值压缩（参见[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。
+处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)会在线程存续期间停止重新发送。它们降低的是首个令牌时间，而不是成本：模型仍会读取整个对话，因此请在每个请求上保留 `cache_control`。线程不支持按需压缩，也不支持大多数上下文编辑。在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上，它们接受一种形式的阈值压缩（参见[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。
 
 **良好的表现是什么样的。**
 

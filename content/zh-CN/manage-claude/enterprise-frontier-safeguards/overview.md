@@ -51,7 +51,7 @@ EFS 对某个工作区生效后，即适用于该工作区中对所有模型的�
   </Card>
 
   <Card title="审查 Safety Case" icon="file" href="https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases">
-    接收、调查并回复 Anthropic 发送的 Safety Case。
+    接收、调查并响应 Anthropic 发送的 Safety Case。
   </Card>
 
   <Card title="使用客户管理密钥" icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys">

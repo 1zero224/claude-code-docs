@@ -19,7 +19,7 @@ marketplace 源是一个单独的对象，说明 Claude Code 从哪里获取 mar
 > * **构建或托管 marketplace**：请参阅 [创建 marketplace](https://code.claude.com/docs/zh-CN/plugins/create-marketplace.md) 和 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)
 > * **允许列表和阻止列表配方**：请参阅 [为你的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)
 
-查找你正在编写或读取的内容的部分：
+您可以在以下部分中查找市场文件、源和验证输出：
 
 * **marketplace 文件**：[顶级字段](#top-level-fields) 和 [插件条目](#plugin-entries)
 * **条目的 `source`**：[插件源](#plugin-sources)
@@ -69,7 +69,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
 | `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
 | `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载。请参阅 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
-| `allowCrossMarketplaceDependenciesOn` | array of strings | 其插件可作为此 marketplace 插件的依赖项安装的 marketplace 名称。安装插件时，仅适用该插件自己的 marketplace 中的列表，用于其整个依赖链。请参阅 [插件依赖项](https://code.claude.com/docs/zh-CN/plugins/dependencies.md) |
+| `allowCrossMarketplaceDependenciesOn` | array of strings | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
 | `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 
 ## 插件条目
@@ -102,12 +102,12 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 条目的字段对获取的具有自己的 `.claude-plugin/plugin.json` 的插件和没有的插件的应用方式不同：
 
-* **没有 `plugin.json`**：条目是清单，无论 `strict` 如何。条目中的每个清单字段都适用，包括 [`mcpServers`、`lspServers`、`userConfig` 和 `channels`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference)。
+* **没有 `plugin.json`**：条目是清单，无论 `strict` 如何。[`mcpServers`、`lspServers`、`userConfig` 和 `channels`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 等条目字段适用。
 * **`plugin.json` 存在**：`plugin.json` 是清单。[严格模式](#strict-mode) 决定条目的六个组件字段 `commands`、`agents`、`skills`、`hooks`、`outputStyles` 和 `themes` 是与其结合还是作为冲突被拒绝。条目 `mcpServers`、`lspServers`、`userConfig` 和 `channels` 不适用。在 `plugin.json` 中声明它们。
 
 #### 条目中的 Hooks
 
-将条目 `hooks` 写成内联对象，将 hook 事件名称映射到匹配器数组。如果您写文件路径或数组，`claude plugin validate` 会通过。这些 hook 永远不会运行，Claude Code 为插件报告 `not yet supported in a marketplace entry` 错误。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
+将条目的 `hooks` 字段写成内联对象，将 hook 事件名称映射到匹配器数组。如果您改为写文件路径或数组，Claude Code 会为插件报告错误，例如 `not yet supported in a marketplace entry`。`claude plugin validate` 命令仍会让该条目通过。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
 
 #### 显示字段
 
@@ -412,7 +412,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `sparsePaths` | `github`、`git` | 用于稀疏检出的目录数组，如 `[".claude-plugin", "plugins"]`。`claude plugin marketplace add --sparse` 设置它 |
 | `skipLfs` | `github`、`git` | 接受且无效果。请参阅 [保持插件文件不在 Git LFS 中](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#keep-plugin-files-out-of-git-lfs) |
 | `name` | `settings` | 必须等于 `extraKnownMarketplaces` 键，不能是 [保留名称](#reserved-names) |
-| `plugins` | `settings` | 内联目录，没有托管文件。每个项采用 `name`、`source`、`description`、`version`、`strict`、`headers` 和 `headersHelper`。将每个项的 `source` 写成对象类型，因为相对路径没有存储库来解析 |
+| `plugins` | `settings` | 内联目录，没有托管文件。每个项接受 `name`、`source`、`description`、`version`、`strict`、[`engines`](#plugin-entries)、`headers` 和 `headersHelper`。请将每个项的 `source` 写成对象类型，因为相对路径没有可供解析的仓库 |
 
 为防止刷新和自动更新使 `github` 或 `git` 市场偏离您已审查的提交，请将 `ref` 设置为该提交的完整 SHA，如下面的源所示：
 

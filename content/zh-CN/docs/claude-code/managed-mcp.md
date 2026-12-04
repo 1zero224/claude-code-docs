@@ -35,8 +35,8 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 | **批准的目录** | 发布批准的服务器列表；用户添加他们想要的服务器，其他任何内容都被阻止 | `allowedMcpServers` + `allowManagedMcpServersOnly: true` |
 | **仅插件服务器** | 用户无法通过 `~/.claude.json` 或 `.mcp.json` 添加服务器；[技能目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)不再作为插件加载，来自其他插件的服务器仍然加载 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 列表中包含 `mcp` |
 | **软允许列表** | 强制执行允许列表，用户可以在他们自己的设置中扩展 | 不带 `allowManagedMcpServersOnly` 的 `allowedMcpServers` |
-| **仅拒绝列表** | 阻止已知的坏服务器，允许其他所有服务器 | `deniedMcpServers` |
-| **无限制** | 用户添加任何内容 | 不部署任何托管 MCP 配置 |
+| **仅拒绝列表** | 阻止已知的坏服务器 | `deniedMcpServers` |
+| **无限制** | 用户添加任何内容 | 不部署任何托管 MCP 配置。如果您使用 [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code)，请保持 **Allow local MCP servers** 开关处于开启状态 |
 
 > [!NOTE]
 >
@@ -44,15 +44,16 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 
 ## 使用 managed-mcp.json 进行独占控制
 
-当你部署 `managed-mcp.json` 文件时，Claude Code 仅加载这些 MCP 服务器：
+当您部署 `managed-mcp.json` 文件时，仍可加载的 MCP 服务器包括：
 
 * 该文件定义的服务器
 * 你[通过 `managedMcpServers` 提供的服务器](#provide-servers-through-managed-settings)
 * 启动会话的应用程序注册的进程内服务器，例如 VS Code 扩展自己的服务器或[桌面应用程序提供的连接器](https://code.claude.com/docs/zh-CN/mcp.md#how-connectors-reach-claude-code)
 * 当 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) [添加工具](https://code.claude.com/docs/zh-CN/plugins/mods/api.md#add-a-tool)时 Claude Code 创建的服务器。要阻止用户的 mod 添加的工具，请[阻止用户安装的 mod 加载](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#stop-user-installed-mods-from-loading)。
 * 内置的[Chrome 中的 Claude](https://code.claude.com/docs/zh-CN/chrome.md) 服务器，如果你[允许它与托管集合一起使用](#allow-claude-in-chrome-alongside-the-managed-set)
+* 在运行 Claude Code v2.1.301 或更高版本的自托管运行器上，`claude-code-remote` 服务器，且[仅包含其仓库工具](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)
 
-用户无法添加、修改或使用任何其他 MCP 服务器，包括插件提供的服务器和通过 [`--mcp-config` CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)传递的服务器。该文件还会禁止 Claude Code 自身获取的 claude.ai 连接器，除非你[允许它们与托管集合一起使用](#allow-claude-ai-connectors-alongside-the-managed-set)。
+从下一次启动起，用户无法使用 `.mcp.json` 和 `~/.claude.json` 文件中或[插件](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)中的服务器。他们也无法通过 [`--mcp-config` CLI 标志](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags)添加服务器。该文件还会禁止 Claude Code 自身获取的 claude.ai 连接器，除非您[允许它们与托管集合一起使用](#allow-claude-ai-connectors-alongside-the-managed-set)。
 
 ### 部署 managed-mcp.json
 
@@ -104,7 +105,7 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 当会话通过 `--mcp-config` 接收服务器，同时部署了 Claude Code 可以读取和解析的 `managed-mcp.json` 时，用户看到的内容在工作站和云会话之间有所不同：
 
 * 在工作站上，Claude Code 在启动时退出，显示 `You cannot dynamically configure MCP servers when an enterprise MCP config is present`。
-* 在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，在部署了该文件的主机上，例如[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)，Claude Code 仅使用托管服务器启动，并跳过 claude.ai 连接器和云主机通过 `--mcp-config` 交付的其他服务器。会话中没有任何内容告诉用户哪些服务器被遗漏了。Claude Code 在其 stderr 上以警告的形式命名它们，自托管运行器在 `debug` 日志级别记录这些警告。
+* 在部署了该文件的主机上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 会跳过 claude.ai 连接器以及云主机通过 `--mcp-config` 交付的其他服务器，[少数例外](#exclusive-control-with-managed-mcp-json)除外。[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)就是这样的主机之一。会话中没有任何内容告诉用户 Claude Code 跳过了哪些服务器。Claude Code 在其 stderr 上以警告的形式命名它们，自托管运行器在 `debug` 日志级别记录这些警告。
 
 `--strict-mcp-config` 标志要求替换托管集合。如果用户在部署了这样的文件时传递它，Claude Code 在工作站和云会话中都会在启动时退出。
 
@@ -277,7 +278,7 @@ Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.cla
 
 | 设置 | 未设置（默认） | 空数组 `[]` | 已填充 |
 | :- | :- | :- | :- |
-| `allowedMcpServers` | 允许所有服务器 | 不允许任何服务器，除了[那些跳过允许列表检查的](#servers-that-skip-the-allowlist-check) | 仅允许匹配的服务器，除了[那些跳过允许列表检查的](#servers-that-skip-the-allowlist-check) |
+| `allowedMcpServers` | 不阻止任何服务器 | 不允许任何服务器，除了[那些跳过允许列表检查的](#servers-that-skip-the-allowlist-check) | 仅允许匹配的服务器，除了[那些跳过允许列表检查的](#servers-that-skip-the-allowlist-check) |
 | `deniedMcpServers` | 不阻止任何服务器 | 不阻止任何服务器 | 阻止匹配的服务器 |
 
 有关条目未通过架构验证时会发生什么，请参阅[托管设置中的无效条目](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)。
@@ -359,7 +360,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 1. **合并列表。** 来自每个设置作用域的允许列表和拒绝列表条目合并为一个允许列表和一个拒绝列表。当 `allowManagedMcpServersOnly` 为 `true` 时，仅保留托管允许列表；拒绝列表始终从每个作用域合并。当存在多个托管源时，[从每个管理员源读取的键](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-read-from-every-admin-source)说明其中哪些提供托管作用域的列表。
 2. **检查拒绝列表。** 与任何拒绝列表条目匹配的服务器（按 URL、命令或名称）被阻止。没有任何东西可以覆盖拒绝列表匹配。
-3. **检查允许列表。** [某些服务器跳过此检查](#servers-that-skip-the-allowlist-check)。如果 `allowedMcpServers` 未在任何地方设置，每个通过拒绝列表的服务器都会加载。如果已设置，服务器必须匹配的内容取决于其类型，如下表所示。
+3. **检查允许列表。** [某些服务器跳过此检查](#servers-that-skip-the-allowlist-check)。如果设置了 `allowedMcpServers` 列表，服务器必须匹配的内容取决于其类型，如下表所示。
 
 | 服务器类型 | 匹配时允许 |
 | :- | :- |
@@ -368,11 +369,12 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 #### 跳过允许列表检查的服务器
 
-除了跳过[全部三个检查](#how-a-server-is-evaluated)的进程内 `type: "sdk"` 服务器之外，还有三组服务器跳过允许列表检查：
+除了跳过[全部三个检查](#how-a-server-is-evaluated)的进程内 `type: "sdk"` 服务器之外，跳过允许列表检查的服务器还包括以下几组：
 
 * 组织自己的服务器：每个 `managedMcpServers` 条目，以及任何其值在 `env` 之外不使用 `${VAR}` 展开的 `managed-mcp.json` 条目。
 * 某些内置服务器，例如 Claude Code 在运行的 VS Code 或 JetBrains IDE 中连接的 `ide` 服务器，以及终端会话中的 Chrome 中的 Claude。
 * [Claude Tag](https://code.claude.com/docs/zh-CN/claude-tag.md) 会话的 Slack 工具：它用来读取线程和发布回复的服务器无需允许列表条目即可加载。
+* 在自托管运行器上的 `claude-code-remote` 服务器：当没有条目与其匹配时，它会以[仅包含其仓库工具](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#turn-off-built-in-session-tools)的方式加载。
 
 在其命令、参数、URL 或标头中使用 `${VAR}` 展开的 `managed-mcp.json` 服务器仍会被检查。Claude Code 还会检查用户、插件或 claude.ai 添加的每个服务器，以及用户通过 `--mcp-config` 传递的每个服务器。有关哪些版本改变了 `managed-mcp.json` 服务器的检查范围，以及如何阻止某个服务器加载，请参阅[允许列表和拒绝列表如何应用于托管集](#how-allowlists-and-denylists-apply-to-the-managed-set)。
 
@@ -515,7 +517,9 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 
 ## 限制如何向用户呈现
 
-关于部署了 `managed-mcp.json` 且会话中同时存在 `--mcp-config` 服务器时用户在启动时看到的内容，请参阅[使用 managed-mcp.json 进行独占控制](#exclusive-control-with-managed-mcp-json)。使用下表识别其他报告，并在推出变更之前告知用户预期会看到什么：
+关于部署了 `managed-mcp.json` 且会话中同时存在 `--mcp-config` 服务器时用户在启动时看到的内容，请参阅[使用 managed-mcp.json 进行独占控制](#exclusive-control-with-managed-mcp-json)。
+
+下表显示了用户在其他情况下看到的内容：
 
 | 限制 | 用户看到的内容 |
 | :- | :- |
@@ -524,6 +528,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 | 服务器位于拒绝列表中，且用户运行 `claude mcp add` | `Cannot add MCP server "<name>": server is explicitly blocked by enterprise policy` |
 | 服务器不在允许列表中，且用户运行 `claude mcp add` | `Cannot add MCP server "<name>": not allowed by enterprise policy` |
 | [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 为 `true` 或包含 `mcp`，且用户运行 `claude mcp add` | [`Cannot add MCP server: your organization's managed settings allow only MCP servers that plugins provide`](https://code.claude.com/docs/zh-CN/errors#cannot-add-mcp-server-when-managed-settings-allow-only-plugin-servers) |
+| [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code) 中的 **Allow local MCP servers** 开关处于关闭状态，且用户在 Claude Code v2.1.335 或更高版本上运行 `claude mcp list` | `Your organization blocks MCP servers that run on this computer unless your admin allows them.` |
 | 用户对来自 `managedMcpServers` 的服务器运行 `claude mcp remove` | `MCP server "<name>" is provided by your organization (managed settings) and cannot be removed locally.` |
 | `managed-mcp.json` 在终端会话打开期间生效 | 一条以 `Your organization now manages MCP servers on this computer` 开头的通知 |
 | 先前已配置的服务器现在被策略阻止 | 该服务器从 `/mcp` 和 `claude mcp list` 中消失 |

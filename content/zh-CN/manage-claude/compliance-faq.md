@@ -12,11 +12,11 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
 
 <AccordionGroup>
   <Accordion title="谁可以启用 Compliance API？">
-    对于 Claude Enterprise 组织，由主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API，启用状态会从父组织级联到每个关联组织。对于符合条件的独立 Claude Console 组织（没有父组织的组织），由组织管理员在 Claude Console 的[合规](https://platform.claude.com/settings/security)页面（`platform.claude.com/settings/security`）上启用。关联到父组织的 Claude Console 组织不能自行启用 Compliance API；它由父组织启用。有关步骤，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+    对于 Claude Enterprise 组织，由主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API，启用状态会从父组织级联到每个关联组织。对于符合条件的独立 Claude Console 组织（没有父组织的组织），由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上启用。关联到父组织的 Claude Console 组织不能自行启用 Compliance API；它由父组织启用。有关步骤，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
   </Accordion>
 
   <Accordion title="在 Claude Console 中启用 Compliance API 后，我可以将其关闭吗？">
-    对于独立的 Claude Console 组织，由组织管理员在 Claude Console 的[合规](https://platform.claude.com/settings/security)页面（`platform.claude.com/settings/security`）上关闭 **Compliance API** 开关，即开启它的同一位置。如果您无法将其关闭，请联系您的 Anthropic 客户团队或 [Anthropic 支持](https://support.claude.com)。在 Compliance API 关闭期间，不会为您的组织记录任何活动事件，因此[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会收到新事件。Compliance API 关闭期间未记录的活动之后无法恢复。重新开启 Compliance API 后，将从那一刻起恢复记录；已经记录的活动不会被删除。访问透明度事件是一个例外。如果您的组织已加入[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，关闭 Compliance API 会停止您对这些事件的访问，而不是停止对它们的记录。在 Compliance API 关闭期间，这些事件仍会被记录，并且在 Compliance API 重新开启后，活动源会返回它们。
+    对于独立的 Claude Console 组织，由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上关闭 **Compliance API** 开关，即开启它的同一位置。如果您无法将其关闭，请联系您的 Anthropic 客户团队或 [Anthropic 支持](https://support.claude.com)。在 Compliance API 关闭期间，不会为您的组织记录任何活动事件，因此[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会收到新事件。Compliance API 关闭期间未记录的活动之后无法恢复。重新开启 Compliance API 后，将从那一刻起恢复记录；已经记录的活动不会被删除。访问透明度事件是一个例外。如果您的组织已加入[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，关闭 Compliance API 会停止您对这些事件的访问，而不是停止对它们的记录。在 Compliance API 关闭期间，这些事件仍会被记录，并且在 Compliance API 重新开启后，活动源会返回它们。
   </Accordion>
 
   <Accordion title="关闭 Compliance API 会删除已捕获的事件吗？">
@@ -133,7 +133,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
   </Accordion>
 
   <Accordion title="如何获取沙盒来测试 Compliance API？">
-    如果只测试[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)，您不需要 Claude Enterprise 组织：组织管理员可以在符合条件的独立 Claude Console 测试组织上[启用 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并使用新的 Admin API 密钥查询该活动源。如果该组织在 Claude Console 中的[合规](https://platform.claude.com/settings/security)页面（`platform.claude.com/settings/security`）显示"页面未找到"错误，或未显示 **Compliance API** 部分，则该组织不符合自助启用的条件。
+    如果只测试[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)，您不需要 Claude Enterprise 组织：组织管理员可以在符合条件的独立 Claude Console 测试组织上[启用 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并使用新的 Admin API 密钥查询该活动源。如果该组织在 Claude Console 中的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）显示"页面未找到"错误，或未显示 **Compliance API** 部分，则该组织不符合自助启用的条件。
 
     要测试每个端点，请设置一个 Claude Enterprise 沙盒组织，并将其与同一父组织下的 Claude Console 组织关联。这样沙盒既可以测试活动源（通过 Admin API 密钥），也可以测试聊天、文件、项目和会话端点（通过 Compliance Access Key）。
 

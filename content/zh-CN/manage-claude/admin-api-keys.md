@@ -47,7 +47,7 @@ Admin API 密钥无法调用 Claude。Claude Console 将开发者 API 密钥称�
 
 <Steps>
   <Step title="打开管理员密钥设置">
-    登录 Claude Console，前往[管理员密钥](https://platform.claude.com/settings/admin-keys)页面（`platform.claude.com/settings/admin-keys`）。
+    登录 Claude Console，前往[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）。
   </Step>
 
   <Step title="创建密钥">
@@ -100,7 +100,7 @@ Console Admin API 密钥管理创建它的 Claude Console 组织。该密钥没�
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.15.0
+    VERSION=2.16.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -248,5 +248,5 @@ Enterprise Admin API 密钥不会过期。若要替换任一类型的密钥，�
 
 3. **删除旧密钥。**&#x5220;除位置取决于密钥类型：
 
-   * **Console Admin API 密钥：**&#x5728; Claude Console 的[管理员密钥](https://platform.claude.com/settings/admin-keys)页面上删除。
+   * **Console Admin API 密钥：**&#x5728; Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面上删除。
    * **Enterprise Admin API 密钥：**&#x5728; claude.ai 中您组织的 [API 设置](https://claude.ai/admin-settings/api-access)（位于**组织设置** > **API**）中删除。

@@ -78,7 +78,7 @@ spend limit reached · resets Dec 1 · request an increase at https://go.example
 
 无论应用哪种费率，计量器然后将金额乘以 [`pricing.multiplier`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#pricing)，默认为 `1`。需要运行 Claude Code v2.1.227 或更高版本的网关服务器。
 
-客户端中止也被计费。当流在没有上游最终使用帧的情况下结束时，计量器为已发送给客户端的文本计费约每输出令牌四个字符的下限估计，因此提前中止请求不会规避上限。
+当流在没有上游最终用量帧的情况下结束时，计量器会按约每个输出 token 四个字符，为已发送给客户端的文本计费一个下限估计值。
 
 #### 长提示词费率
 

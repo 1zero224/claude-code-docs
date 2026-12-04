@@ -1958,7 +1958,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
    设置 `time_bucket_width` 后，每个成员在有用量的每一天各占一行。请翻阅每一页以收集每个成员的完整序列。
 
-2. 按 `group.actor.user_id` 对行进行分组。对于每个成员，分别汇总最近 7 天和之前 7 天的数据。标记最近一周超出前一周达到您所选倍数（例如三倍）的成员。最近几天的成本仍可能发生变化。为了获得可重复的比较结果，请将 `ending_at` 设置为不晚于您已看到的某个 `data_refreshed_at`（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
+2. 按 `group.actor.user_id` 对行进行分组。对于每个成员，分别汇总最近 7 天和之前 7 天的数据。标记最近一周超出前一周达到您所选倍数（例如三倍）的成员。最近几天的成本仍可能发生变化，且最后一天的数据可能不完整（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。若要排除这一天，请在步骤 1 中将两个日期都提前 1 天。
 
 3. 对被标记的成员采取行动：使用 `POST /v1/organizations/spend_limits` 调整上限，或联系该成员。
 

@@ -82,17 +82,17 @@ skill 主体在压缩后重新注入，但大型 skill 会被截断以适应每�
 
 ## 当上下文填满时
 
-Claude Code 会在接近上限时自动压缩，因此上下文窗口填满并不会结束您的会话。自动压缩的工作方式与时间线中的 `/compact` 步骤相同。有关它会保留哪些内容，请参阅[当上下文填满时](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#when-context-fills-up)。关于 Claude Code 何时也会压缩您闲置的对话，请参阅[空闲压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)。
+Claude Code 会在接近[自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#context-window-and-auto-compaction)时自动压缩，因此较长的对话并不会结束您的会话。自动压缩的工作方式与时间线中的 `/compact` 步骤相同。有关它会保留哪些内容，请参阅[当上下文填满时](https://code.claude.com/docs/zh-CN/how-claude-code-works.md#when-context-fills-up)。关于 Claude Code 何时也会压缩您闲置的对话，请参阅[空闲压缩](https://code.claude.com/docs/zh-CN/settings-reference.md#idlecompaction)。
 
 您也可以在自动压缩运行之前采取行动：
 
 * **带重点进行压缩**：在开始一项较长的新任务之前，运行带有指令的 `/compact`，例如 `/compact focus on the auth bug fix`。摘要会保留您选择的内容，而不是自动压缩所推测的重要内容。
 * **压缩部分对话**：运行 `/rewind`，选择一条消息，然后选择 **Summarize from here** 或 **Summarize up to here**。有关每个选项会保留哪些内容以及如何引导摘要，请参阅[回退与摘要](https://code.claude.com/docs/zh-CN/checkpointing.md#rewind-and-summarize)。
-* **更早进行压缩**：运行带有 token 数量的 [`/autocompact`](https://code.claude.com/docs/zh-CN/commands#all-commands)，例如 `/autocompact 500k`，以设置上下文窗口填充到多满时运行自动压缩。有关可接受的值和覆盖方式，请参阅[设置自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)。
+* **更早或更晚进行压缩**：运行带有 token 数量的 [`/autocompact`](https://code.claude.com/docs/zh-CN/commands#all-commands)，例如 `/autocompact 500k`，以设置上下文窗口填充到多满时运行自动压缩。有关可接受的值和覆盖方式，请参阅[设置自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)。
 * **在任务之间清除**：切换到不相关的工作时运行 `/clear`。旧的对话会挤占您接下来需要的文件，并且在每条消息上都会消耗 token。
 * **委派大量读取**：将研究工作交给[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)，这样文件内容会保留在它的上下文窗口中，而不是您的上下文窗口中。
 
-如果您需要更大的窗口而不是更短的对话，Fable 模型、Sonnet 5 及更高版本、Haiku 5.5、Opus 4.6 及更高版本以及 Sonnet 4.6 支持 100 万 token 的上下文窗口。有关各计划的可用性以及如何选择 `[1m]` 模型变体，请参阅[扩展上下文](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)。在更大的上限下，压缩的工作方式相同。
+如果您需要更大的窗口而不是更短的对话，请选择具有 100 万 token 上下文窗口的模型。Fable 模型、Sonnet 5 及更高版本、Haiku 5.5、Opus 4.6 及更高版本以及 Sonnet 4.6 支持该窗口。有关各计划的可用性以及如何选择 `[1m]` 模型变体，请参阅[扩展上下文](https://code.claude.com/docs/zh-CN/model-config.md#extended-context)。要避免会话远在 1M 之前就进行压缩，请参阅[1M 模型在 400K 附近压缩](https://code.claude.com/docs/zh-CN/model-config.md#compaction-near-400k-on-a-1m-model)。
 
 自动压缩的运行时机取决于您的模型和配置。有关每个模型的边界，请参阅[默认自动压缩阈值](https://code.claude.com/docs/zh-CN/model-config.md#default-auto-compact-thresholds)；如果 Claude Code 为您的模型 ID（例如 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)别名）假定了错误的窗口，请参阅[为网关或自定义模型 ID 更正窗口](https://code.claude.com/docs/zh-CN/model-config.md#correct-the-window-for-a-gateway-or-custom-model-id)。
 

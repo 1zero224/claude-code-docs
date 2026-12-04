@@ -24,7 +24,7 @@ featureMetadata:
 
 每个将思考块发送回[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)的请求都会经过一次 “prefix check”（前缀检查）。如果在 Claude 生成某个块之后，`system`、`tools` 或更早的消息发生了更改，前缀检查就会失败。如果位于其他思考块之间的某个思考块被省略或移动，前缀检查也会失败。
 
-未通过前缀检查可能会也可能不会导致 400 错误，[这取决于模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)，因此请[处理两种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome)。
+未通过前缀检查可能会也可能不会导致 400 错误，[这取决于模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)。稳妥的做法是[处理两种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome)。
 
 ## 前缀检查会影响谁
 
@@ -85,6 +85,13 @@ featureMetadata:
 
 在这些模型上，您可以[检查请求会遇到哪种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#check-which-case)，但仍应[处理两种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome)。
 
+在两个平台上，这些模型是否返回 400 错误取决于该账户或项目首次在该平台上使用任何 Claude 模型的时间：
+
+* **Amazon Bedrock：**&#x9002;用于在 2026 年 8 月 31 日或之后首次在 Bedrock 上使用 Claude 的 AWS 账户
+* **Claude Models on Google Cloud (Google managed)：**&#x9002;用于在 2026 年 8 月 31 日或之后首次在该平台上使用 Claude 的 Google Cloud 项目
+
+在这些模型上，于该日期之前首次在这些平台上使用 Claude 的账户和项目可能遇到任一种情况。
+
 <Tip>
   遵循[仅追加集成的三个习惯](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)的代码不会导致请求未通过前缀检查。
 </Tip>
@@ -136,7 +143,7 @@ featureMetadata:
 | ----- | ----- |
 | `"error"` | API 以 400 错误拒绝该请求，错误中会指出第一个无效的块 |
 | `"drop_block"` | API 丢弃无效的块，请求成功。您无需为这些块付费，但[丢弃它们可能会花费更多](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost) |
-| 未设置，或为 `null` | [取决于模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes) |
+| 未设置或为 `null` | [取决于模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes) |
 
 只要更改仍然存在，未通过前缀检查的块在之后每个发送它们的请求中都保持无效。该设置只作用于携带它的那一个请求。在关闭思考（`"disabled"` 或 `"between_tools"`）的情况下，发送该设置在所有模型上都会导致 400 错误。
 

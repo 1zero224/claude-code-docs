@@ -94,7 +94,7 @@ featureMetadata:
 * 父组织级密钥必须传递 `organization_id`，指定一个子组织。
 * `organization_id` 接受 `org_...` 标记 ID 或组织 UUID。
 
-`404` 表示不存在此密钥可读取的日志。超出密钥范围的组织、不存在的组织以及日志尚未创建的组织，被有意设计为无法区分。已停止使用访问透明度的组织的日志不属于这种情况：它会继续被提供。
+对于有效的密钥，`404` 可能表示不存在此密钥可读取的日志。超出密钥范围的组织、不存在的组织以及日志尚未创建的组织，被有意设计为无法区分。已停止使用访问透明度的组织的日志不属于这种情况：它会继续被提供。
 
 ### 错误
 
@@ -102,11 +102,11 @@ featureMetadata:
 
 | 状态 | 在此接口上的含义 |
 | ----- | ----- |
-| `400` | `organization_id` 格式错误或在使用父组织密钥时被省略、未启用 Compliance API、查询参数未知，或某个端点特定的验证失败 |
-| `401` | API 密钥缺失或无效 |
+| `400` | 以下情况之一成立。`anthropic-version` 的值为空或不是可用的版本。`organization_id` 格式错误，或在使用父组织密钥时被省略。未启用 Compliance API。查询参数未知。端点自身的某个参数无效 |
+| `401` | 密钥无效、已停用或已过期。请参阅 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized) |
 | `403` | 密钥缺少所需的权限范围 |
-| `404` | 没有此密钥可读取的日志，或端点特定的"未覆盖"和"超出树范围"情况 |
-| `429` | 已被限速。这些端点共享 Compliance API 按父组织计算的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。请遵守 `retry-after` |
+| `404` | 未发送密钥，或密钥不是 Compliance Access Key 或 Admin API 密钥（[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)）。对于有效的密钥，没有其可读取的日志，或所请求的位置不可用 |
+| `429` | 已被限速。这些端点共享 Compliance API 针对每个父组织的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。请遵守 `retry-after` |
 | `503` | 日志暂时不可用。请使用退避策略重试 |
 
 ### 缓存
@@ -515,7 +515,7 @@ axt-verify --org 25f6429a-3293-49bf-afed-cb312911554b \
   </Accordion>
 
   <Accordion title="我可以自己计算证明，而不调用证明端点吗？">
-    可以。哈希瓦片是主要接口，支持 ECDSA 注释密钥的 tlog-tiles 客户端可以根据它们计算包含证明和一致性证明。证明端点只是为了方便。通用客户端需要一个轻量封装来发送 `x-api-key` 标头，对于父组织密钥，还需发送 `organization_id` 参数。
+    可以。哈希瓦片是主要接口，支持 ECDSA 注释密钥的 tlog-tiles 客户端可以根据它们计算包含证明和一致性证明。证明端点只是为了方便。通用客户端需要一个轻量封装来发送 `x-api-key` 和 `anthropic-version` 标头，对于父组织密钥，还需发送 `organization_id` 参数。
   </Accordion>
 
   <Accordion title="如果我的组织停止使用访问透明度会怎样？">

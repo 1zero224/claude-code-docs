@@ -32,7 +32,7 @@ Claude Ship 是一组 Agent，可帮助您团队的 GitHub Pull Request 做好�
 
 ### Code Review 发现问题
 
-[Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会结合周围的代码阅读变更。发现的问题以行内评论的形式出现在相关代码行上，并按严重程度排序。
+[Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会结合周围的代码阅读变更。它将发现的问题以行内评论的形式发布在相关代码行上，并按严重程度排序。
 
 ### PR Steward 推送修复
 
@@ -55,14 +55,14 @@ Steward 的设计是不批准也不合并 Pull Request。请使用分支保护�
 请在一个仓库中按以下顺序逐个启用 Agent：
 
 1. [设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)
-2. [设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md)。对于选择 PR Steward 何时启动的设置，请先从 [**Manual (@claude steward)**](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository) 开始。在您设置支出限额之前，PR Steward 本身没有支出限额。
+2. [设置 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md)。最初，请将该仓库设置为 [**Manual (@claude steward)**](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#choose-when-pr-steward-starts-in-each-repository)。在您设置支出限额之前，PR Steward 本身没有支出限额。
 3. [设置 Claude Approvals](https://code.claude.com/docs/zh-CN/approvals-setup.md)。仓库中的策略文件会启动它，因此请查看[谁可以启用它](https://code.claude.com/docs/zh-CN/approvals.md#who-can-turn-approvals-on-or-off)。请从观察模式开始，在该模式下，**Claude Approvals** 检查会报告您的策略将做出的决定。观察模式会计费。请参阅 [Approvals 的费用](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)。
 
 ### 如果您已在使用 Code Review
 
 Code Review 的设置已移至 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)。
 
-Claude Approvals 策略文件 `.claude/approvals.yml` 会改变 Code Review 自动审查哪些 Pull Request。一旦该文件位于默认分支上，无论处于观察模式还是强制执行模式，在没有匹配规则指定 `claude/code_review` 的地方，自动审查通常会停止。要保留自动审查，请[将 `claude/code_review` 添加到规则中](https://code.claude.com/docs/zh-CN/approvals-policy#advisory)。
+一旦 Claude Approvals 策略文件 `.claude/approvals.yml` 位于默认分支上，除非有匹配的规则指定了 `claude/code_review` [分类器](https://code.claude.com/docs/zh-CN/approvals-classifiers.md)，否则 Pull Request 上的自动审查通常会停止。这同时适用于强制执行的策略和观察模式。要保留自动审查，请[将该分类器添加到规则中](https://code.claude.com/docs/zh-CN/approvals-policy.md#advisory)。
 
 ## 计划和计费
 
@@ -96,7 +96,7 @@ Code Review 已正式发布。PR Steward 和 Claude Approvals 处于公开测试
 2. [关闭 PR Steward](https://code.claude.com/docs/zh-CN/pr-steward-setup.md#turn-off-pr-steward)
 3. [关闭 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md#turn-off-code-review-or-remove-a-repository)
 
-这些步骤不会关闭 `/ship` 和 `/steward` 命令。请参阅[如何关闭它们](https://code.claude.com/docs/zh-CN/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization)。
+关闭这些 Agent 后，`/ship` 和 `/steward` 命令仍保持启用状态。请参阅[如何关闭它们](https://code.claude.com/docs/zh-CN/ship-command.md#turn-off-%2Fship-and-%2Fsteward-for-your-organization)。
 
 ## 相关资源
 

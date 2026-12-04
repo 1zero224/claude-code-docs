@@ -25,7 +25,7 @@ description: 了解您拥有哪种 Claude 组织、其各部分如何协同运�
 * **工作区：** 每个组织都有一个默认"workspace"（工作区）。您可以添加更多工作区，例如为每个团队或环境各添加一个。您添加的工作区可以拥有自己的成员以及自己的支出限制和速率限制。对 Claude 的每个请求都在一个工作区中运行，请求创建的文件和批处理也保留在该工作区中。
 * **密钥：** [开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)用于在一个或多个工作区中调用 Claude。Console Admin API 密钥用于管理整个组织，且只有管理员可以创建。请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。
 * **服务账户：** “Service account”（服务账户）是面向程序而非个人的身份。使用 Workload Identity Federation 或服务账户密钥的代码以服务账户的身份运行。请参阅 Workload Identity Federation 页面的[服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#service-accounts)部分。
-* **用量和成本：** Claude Console 的[用量页面](https://platform.claude.com/usage)和[成本页面](https://platform.claude.com/cost)显示组织的用量和支出。
+* **用量和成本：** Claude Console 的[用量页面](https://platform.claude.com/spending/api-usage)和[成本页面](https://platform.claude.com/spending/cost)显示组织的用量和支出。
 * **合规：** 在 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 开启之后创建的 Console Admin API 密钥可以通过它读取活动记录。请参阅[查询活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。
 * **数据：** [数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency)决定推理在何处运行以及数据存储在何处。有关 Anthropic 保留数据的时长（包括零数据保留），请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 

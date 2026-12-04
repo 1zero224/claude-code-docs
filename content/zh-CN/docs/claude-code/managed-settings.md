@@ -59,7 +59,7 @@
 
 MDM 和文件行一起称为端点托管设置，因为策略存储在开发者的设备上，而不是服务器托管行，其中 Claude Code 获取它。
 
-通过您已经管理设备的方式选择一个机制，使用下表。
+下表按交付方式、Claude Code 读取时间以及各自的适用场景对这些机制进行比较：
 
 | 机制 | 如何交付 | Claude Code 何时读取 | 何时使用 |
 | :- | :- | :- | :- |
@@ -87,11 +87,11 @@ Jamf、Iru、Intune 和组策略的入门模板在[MDM 示例存储库](https://
   * **在完整 VM 沙箱中**：当您的 Claude Desktop 托管配置设置 [`requireCoworkFullVmSandbox`](https://claude.com/docs/third-party/claude-desktop/configuration#requirecoworkfullvmsandbox) 时，Claude Code 在虚拟机内运行，其中设备的 MDM 策略和托管设置文件不存在。
   * **远程协作会话**：这些在 Anthropic 托管的虚拟机上运行，其中 Claude Code 没有设备策略可读。
 
-  无论会话在何处运行，claude.ai 在任何人从 claude.ai 上的 git 仓库或从 Cowork 中的 **Customize** 添加市场时，都会自行应用管理控制台的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)描述了该检查。[使用入口覆盖范围](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)表比较了 Cowork 与其他使用入口。
+  在每种情况下，当任何人从 claude.ai 上的 git 仓库或从 Cowork 的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 都会应用管理控制台的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)描述了该检查。[使用入口覆盖范围](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)表比较了 Cowork 与其他使用入口。
 * **运行会话**：大多数更改在[交付机制表](#choose-a-delivery-mechanism)中的计划上到达运行会话，无需重启。
   * 对 [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh)、[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion) 和[某些用户可编辑密钥](https://code.claude.com/docs/zh-CN/settings.md#when-edits-take-effect)的更改在下一个会话启动时生效。
   * 新的或更改的 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 条目在下一次启动时生效。如果服务器托管设置在该启动时遮蔽了助手，助手会在获取报告这些设置被删除时立即运行。
-* **需要批准的更改**：除了[等待下一次启动的更新](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，对需要[批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)的设置（如钩子或 `env` 变量）的服务器托管更改等待开发者在交互式会话中接受对话，并在 IDE 扩展或 Agent SDK 托管的会话中应用当前运行。其他服务器托管更改在下一次轮询时应用。
+* **需要批准的更改**：[需要批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)的服务器托管更改（例如 hook 或 `env` 变量）会在 Claude Code 请求批准时等待开发者批准。在 Claude Code 跳过该对话框的交互式会话中，此类更改会直接应用而不询问；在由 IDE 扩展或 Agent SDK 托管的会话中，此类更改会直接应用于当前运行。在每种情况下，[某些更新](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)都会等到下一次启动。
 * **长期会话**：保持打开数周的会话仍然可能滞后于推出。[`requiredMinimumVersion`](https://code.claude.com/docs/zh-CN/settings-reference#requiredminimumversion)阻止过时的二进制文件启动，不会结束已经运行的会话。
 
 ### 每个机制存储策略的位置
@@ -173,7 +173,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 * `allowAllClaudeAiMcps`
 * `allowManagedMcpServersOnly`：任何管理员源中的 `true` 都会打开 MCP 允许列表锁。当锁打开时，托管的 `allowedMcpServers` 列表来自设置一个的最高排名管理员源。服务器管理的列表替换较低源的列表，而不是与其组合。
 
-  如果没有管理员源设置列表，每个通过拒绝列表的服务器都会加载，除非 [父设置](#let-an-embedding-host-add-policy) 提供列表。
+  只有当托管源或 [父设置](#let-an-embedding-host-add-policy) 提供 `allowedMcpServers` 列表时，该锁才会阻止服务器。
 
   没有锁时，Claude Code 从它应用的托管源读取 `allowedMcpServers`，因此在 `"first-wins"` 下，未选定的管理员源的列表被忽略。需要 Claude Code v2.1.273 或更高版本
 * `deniedMcpServers` 和 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors)：任何管理员源中的条目或 `true` 都会应用。需要 Claude Code v2.1.273 或更高版本
@@ -211,7 +211,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 
 在 `"merge"` 下，Claude Code 添加较低源的列表条目，如 `permissions.allow` 规则和 hooks，到策略中，因此仅当排名低于最高源的每个源都在管理员的控制下时才打开它。
 
-此表显示 Claude Code 在 `"merge"` 下如何组合每种键。[`managedSourcesBehavior` 条目](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 命名三行中的每个键：限制允许列表、整体取值和仅从最高排名源读取的键。
+此表显示 Claude Code 在 `"merge"` 下如何组合键：
 
 | 键的类型 | Claude Code 如何组合它 | 示例 |
 | :- | :- | :- |
@@ -223,7 +223,9 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 | 仅从最高排名源读取的键 | 忽略每个较低源中的键，即使最高排名源未设置它 | `modelPicker`、`permissions.defaultMode` 以及凭据助手如 `apiKeyHelper` |
 | `env` | 在任一设置下跨管理员源按变量合并，如 [从每个管理员源读取的键](#keys-read-from-every-admin-source) 所述 | |
 | 登录键 | 在任一设置下，从 MDM 策略或托管设置文件中获取（以其中带有 [策略键](#how-claude-code-combines-managed-sources) 的排名较高者为准），[优先于远程设置](#which-managed-source-supplies-login-keys) | `forceLoginOrgUUID`、`forceLoginMethod` 和 [网关登录键](#choose-a-delivery-mechanism) |
-| 所有其他键 | 从设置它的最高排名源取值 | `model`、`cleanupPeriodDays` |
+| 其他字符串、数字和布尔值 | 从设置它的最高排名源取值 | `model`、`cleanupPeriodDays` |
+
+[`managedSourcesBehavior` 条目](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 列出了每个限制允许列表键。
 
 要确认机器上组合了哪些源，请 [读取 `/status` 中的 `Setting sources` 行](#read-the-source-in-/status)；该部分说明每个标签的含义。
 
@@ -279,10 +281,22 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 
 ### 开发人员可以更改什么
 
-开发人员自己的设置文件、`--settings` 值和项目文件永远不会覆盖托管值；[异常](https://code.claude.com/docs/zh-CN/settings.md#exceptions-to-managed-settings-precedence) 仅让更严格的较低级别值计数。这些情况在该规则之外：
+某些托管键设置的是默认值，开发人员可以通过标志、命令或环境变量更改它。
 
-* **会话的模型**：托管的 `model` 是默认值，不是锁。`--model` 和 `ANTHROPIC_MODEL` 仍然为该会话选择模型，因此部署 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 来限制选择。
-* **会话的自动压缩窗口**：托管的 [`autoCompactWindow`](https://code.claude.com/docs/zh-CN/settings-reference#autocompactwindow) 也是默认值。`--autocompact` 标志和 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 变量仍然为该会话设置 [自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window)。
+下表列出了其中五个键、开发人员如何更改每个键，以及您为限制该选择而部署的键：
+
+| 托管键 | 开发人员如何更改 | 限制该选择的键 |
+| :- | :- | :- |
+| [`model`](https://code.claude.com/docs/zh-CN/settings-reference#model) | `--model`、`ANTHROPIC_MODEL`、`/model` | [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels)，或 [`availableModels`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodels) 加上 [`enforceAvailableModels`](https://code.claude.com/docs/zh-CN/settings-reference#enforceavailablemodels) 以涵盖模型选择器的 Default 选项 |
+| [`fallbackModel`](https://code.claude.com/docs/zh-CN/settings-reference#fallbackmodel) | `--fallback-model` | `deniedModels` 或 `availableModels` |
+| [`permissions.defaultMode`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-defaultmode) | `--permission-mode`、`--dangerously-skip-permissions`、会话期间按 `Shift+Tab` | [阻止某一模式的键](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)，例如 [`permissions.disableBypassPermissionsMode`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-disablebypasspermissionsmode) |
+| [`effortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#effortlevel) | `--effort`、`/effort`、`CLAUDE_CODE_EFFORT_LEVEL` | [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel)，用于设置级别上限 |
+| [`autoCompactWindow`](https://code.claude.com/docs/zh-CN/settings-reference#autocompactwindow) | [`--autocompact`](https://code.claude.com/docs/zh-CN/model-config#set-the-auto-compact-window)、`CLAUDE_CODE_AUTO_COMPACT_WINDOW` | 该变量的托管 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值，它也会覆盖该标志，除非 [Desktop 或自托管运行器启动环境](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell) 已设置该变量 |
+
+对于其他键，请参阅 [设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md#all-settings) 中的 **Per-session overrides** 行。
+
+托管设置还有以下限制：
+
 * **本地管理员权限**：作为机器上的管理员的开发人员可以编辑托管源本身，这就是为什么 MDM 工具可以按计划重新部署配置文件或文件，以及为什么 HKLM 注册表和 macOS 托管首选项域存在。
 * **服务器管理的缓存**：服务器管理的设置来自 Anthropic 的服务器，对本地缓存的编辑 [仅持续到下一次成功获取](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。
 * **其他工具**：托管设置仅绑定 Claude Code。从另一个工具调用 API 的开发人员不在它们下。
@@ -358,7 +372,7 @@ Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktre
 
 * 其中的锁（例如 `permissions.disableBypassPermissionsMode`）读取为其限制性值。
 * 无效的 `permissions.defaultMode` 读取为 `default`。
-* 当 `permissions` 中的 `deny` 或 `ask` 列表根本无法读取时，Claude Code 扣留 `allow` 和 `additionalDirectories`，因此授予永远不会应用而没有写在旁边的限制。报告命名每个扣留的授予和无法读取的列表。
+* 当 `permissions` 中的 `deny` 或 `ask` 列表根本无法读取时，Claude Code 扣留 `allow` 和 `additionalDirectories`，因此这些授权绝不会在缺少旁边所写限制的情况下生效。报告会列出每项被扣留的授权以及无法读取的列表。
 * 在 `autoMode` 中，无法读取的 `soft_deny` 或 `hard_deny` 列表，或丢失无效条目的列表，以相同方式扣留 `allow` 和 `environment`。
 
 具有单个限制性值的密钥的失败关闭规则和按字段修复需要 Claude Code v2.1.282 或更高版本。

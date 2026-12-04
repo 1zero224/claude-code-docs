@@ -166,7 +166,7 @@ description: 创建 AWS KMS 密钥，授予 Anthropic 对该密钥的访问权�
   <Tab title="Claude Platform">
     <Steps>
       <Step title="打开加密密钥设置">
-        在 Claude Console 中，打开数据保留页面上的[加密密钥](https://platform.claude.com/settings/privacy#encryption-keys)。如果该部分不存在，请从顶部的下拉菜单中选择**组织**。
+        在 Claude Console 中，打开数据保留页面上的[加密密钥](https://platform.claude.com/data-controls/retention#encryption-keys)。如果该部分不存在，请从顶部的下拉菜单中选择**组织**。
       </Step>
 
       <Step title="添加密钥">
