@@ -11,7 +11,7 @@ Claude Desktop on third-party (3P) keeps conversations, settings, and credential
 User accounts vary by deployment:
 
 * **Your cloud provider or gateway, configured from MDM, a local file, or a bootstrap server**: users need no Claude account.
-* **[Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)**: users sign in with a Claude account to receive their settings. [Where your data goes](https://claude.com/docs/third-party/claude-desktop/admin-console.md#where-your-data-goes) lists what Anthropic stores.
+* **[Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)**: users sign in with a Claude account to receive their settings. [Where your data goes](https://claude.com/docs/third-party/claude-desktop/admin-console.md#where-your-data-goes) lists the main kinds of data and whether Anthropic stores each one.
 * **[Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md)**: users can sign in with Claude Console.
 * **[Claude for Government](https://claude.com/docs/government/deploy-desktop/configure.md)**: users sign in with a Claude for Government account.
 
@@ -152,6 +152,18 @@ Security reviews most often ask about the following in Chat:
 
 Deleting a conversation's session state file and working directory removes all of this.
 
+## Access between Cowork sessions
+
+[Projects](https://claude.com/docs/cowork/guide/projects.md) don't keep a user's Cowork sessions apart. In a Cowork session, Claude can list the user's other Cowork sessions and read what the user and Claude wrote in them, without asking first. Claude can't list or read archived sessions or Chat conversations this way. With [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md), conversations that start from the home screen are usually Cowork sessions.
+
+To stop Claude from listing and reading other sessions, add these tool names to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools) in the [configuration source that applies on the device](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device).
+
+```json theme={null}
+["mcp__session_info__list_sessions", "mcp__session_info__read_transcript"]
+```
+
+Claude can still open live artifacts, designs, and slide decks that were made in other sessions.
+
 ## Credentials
 
 Credentials are handled according to how they're delivered:
@@ -231,6 +243,18 @@ The app deletes whole sessions in the background:
 * **Code sessions from the terminal**: a session that the user resumes in **Code** from Claude Code in the terminal, or imports with **Help > Troubleshooting > Import Claude Code CLI Sessions…**, uses the terminal's own transcript in `~/.claude/projects/`, not a copy. When the app deletes the session, it deletes that transcript too, except in some cases, such as when Claude Code is running the conversation or wrote to the transcript in the last `codeSessionRetentionDays` days.
 
 Projects and memory stay. A session that is running or open on screen is skipped until a later pass. On a device that gets its configuration from a server, the app stops deleting idle sessions shortly after it loses contact with that server.
+
+### Delete idle SSH and WSL sessions
+
+To have `codeSessionRetentionDays` also cover Code sessions on an SSH host or in WSL, set `codeSessionRetentionIncludeSshAndWsl` to `true` in the same source as `codeSessionRetentionDays`. Users get no warning and no notice, and the app can't restore a deleted session. Requires Claude Desktop 18.19841.0 or later. Update each device before you add `codeSessionRetentionIncludeSshAndWsl`, because a version that doesn't recognize the key [can turn off other settings](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize). On a Linux device, such a version can also leave automatic deletion of idle sessions off.
+
+* **What the app deletes**: the session and the app's copy of its conversation on the user's device. The app also deletes pinned sessions.
+* **When**: once the session has been idle for the period plus 7 days. The app deletes sessions that have already been idle that long at its first pass after `codeSessionRetentionIncludeSshAndWsl` reaches the device, which can be within minutes.
+* **On the host**: on an SSH host that the app is connected to, the app first ends the session's Claude Code process if the app knows of no work in that process. Any work in that process that the app can't see ends with that process. The app can be connected to a host without a user opening a session, because the app reconnects, when it starts, to the hosts that the user used most recently, however long ago that was. In WSL, the app doesn't end the process.
+* **What delays the deletion**: in a session on an SSH host, a background command or a scheduled task that the app knows of delays the deletion, and so does a message that is waiting to be sent. A Claude Code process also delays the deletion if the app can't end that process, because the host isn't connected or the session is in WSL. The delay usually lasts until the session has been idle for the period plus 37 days, and then the app deletes the session anyway. If the app is connected to the SSH host at that point, the app first ends the process, which also stops the process's background commands. Messages that are waiting to be sent and unsaved edits are lost, and a process that the app couldn't end can keep running on the host or in the WSL distribution.
+* **What stays**: every file on the host or inside the WSL distribution, including project files, worktrees, and Claude Code's own transcripts. A WSL distribution is on the user's device, so a WSL session's conversation stays on that device. By default, Claude Code keeps these transcripts at any age. To [give them an age limit](https://code.claude.com/docs/en/claude-directory#cleaned-up-automatically), set `cleanupPeriodDays` in [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings) or [`desktopSessionCleanupPeriodDays`](https://code.claude.com/docs/en/settings-reference#desktopsessioncleanupperioddays) in Claude Code's user or managed settings, on each host and in each distribution. If a host or a distribution has no Claude Code managed settings yet, also set `parentSettingsBehavior` to `"merge"` in the managed settings that you create. Otherwise, the new managed settings replace the [policy that Claude Desktop supplies](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#managed-configuration-on-the-remote-host). Where managed settings exist already, leave `parentSettingsBehavior` as it is, set or unset. Where [resuming a saved session](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#where-resuming-a-saved-session-is-available) is available, a user can start a new session from a transcript that is still on the host. The app then copies the conversation back to the device. If the host or the WSL distribution no longer has the transcript, the conversation is gone.
+
+To keep some users' sessions, see [Keep sessions for some users](#keep-sessions-for-some-users). To stop deleting SSH and WSL sessions, remove `codeSessionRetentionIncludeSshAndWsl` or set it to `false`.
 
 ### Keep sessions for some users
 
@@ -420,7 +444,7 @@ Before you start, check that both devices meet the [requirements](#requirements-
 
 ## Removing data
 
-To fully reset a device's Claude Desktop on 3P state, delete the [application-data directory](#where-data-lives) and the `~/Claude/` user-files folder. Code session transcripts are in Claude Code's store at `~/.claude/projects/`, which Claude Code in the terminal also uses, so delete them there separately if you need to remove them. For [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#host-requirements), transcripts are in `~/.claude/projects/` and attached files in `~/.claude/uploads/` in the SSH user's home directory on the remote host. Claude Desktop also copies those transcripts to the device, into folders in `~/.claude/projects/` whose names start with `ssh-`, so delete them in both places. Sign-ins to plugin servers made in **Code** and [secret plugin settings](#credentials) entered there stay too, in [Claude Code's own credential store](https://code.claude.com/docs/en/authentication#credential-management), which Claude Code in the terminal also uses.
+To fully reset a device's Claude Desktop on 3P state, delete the [application-data directory](#where-data-lives) and the `~/Claude/` user-files folder. On macOS, also delete `~/Library/Caches/claude-hostloop-plugins/`, which holds copies of plugins. Code session transcripts are in Claude Code's store at `~/.claude/projects/`, which Claude Code in the terminal also uses, so delete them there separately if you need to remove them. For [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#host-requirements), transcripts are in `~/.claude/projects/` and attached files in `~/.claude/uploads/` in the SSH user's home directory on the remote host. Claude Desktop also copies those transcripts to the device, into folders in `~/.claude/projects/` whose names start with `ssh-`, so delete them in both places. Sign-ins to plugin servers made in **Code** and [secret plugin settings](#credentials) entered there stay too, in [Claude Code's own credential store](https://code.claude.com/docs/en/authentication#credential-management), which Claude Code in the terminal also uses.
 
 On a device that also runs standard Claude Desktop, `~/Claude/` and `~/.claude/` hold that mode's files too, so deleting them deletes those as well. See [Data shared with standard Claude Desktop](#data-shared-with-standard-claude-desktop).
 

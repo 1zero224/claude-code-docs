@@ -31,6 +31,11 @@ Read the full **2026 Agentic Coding Trends Report** [here](https://resources.ant
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 3, 2026
+### Containing AI agents with honeytokens
+We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
+Claude Enterprise
+(opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -43,9 +48,4 @@ Recommendations for designing, running, and reporting safety evaluations, based 
 ArticleNov 9, 2026
 ### Claude can design electronic prototypes from start to finish
 We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
-(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)[
-ArticleNov 6, 2026
-### The components of agent memory
-For Claude to learn from experience, it has to decide what's worth remembering before it knows what's next. Here's how "dreaming" helps it organize memory and correct mistakes.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/components-of-agent-memory)
+(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)

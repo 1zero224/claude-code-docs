@@ -410,7 +410,7 @@ featureMetadata:
     }
 
     // 代表您的应用中已有的某个类，
-    // 例如数据库客户端或 API 封装类。
+    // 例如数据库客户端或 API 封装器。
     static class WeatherService {
         String currentWeather(String location, String unit) {
             return "{\"temperature\": \"20°C\", \"condition\": \"Sunny\"}";
@@ -437,7 +437,6 @@ featureMetadata:
             .toolRunner(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
                 .addTool(getWeather)
                 .addTool(calculateSum)
@@ -570,7 +569,7 @@ featureMetadata:
       input_schema GetWeatherInput
 
       def call(input)
-        # 在完整实现中，您应在此处调用天气 API
+        # 在完整实现中，您会在此处调用天气 API
         JSON.generate({temperature: "20°C", condition: "Sunny"})
       end
     end
@@ -601,7 +600,7 @@ featureMetadata:
 
     runner.each_message do |message|
       message.content.each do |block|
-        puts block.text if block.type == :text
+        puts block.text if block.is_a?(Anthropic::Beta::BetaTextBlock)
       end
     end
     ```
@@ -652,8 +651,10 @@ featureMetadata:
     const runner = client.beta.messages.toolRunner({
       model: "claude-opus-5-5",
       max_tokens: 1024,
-      tools: [getWeatherTool],
-      messages: [{ role: "user", content: "What's the weather like in Paris?" }]
+      tools: [getWeatherTool, calculateSumTool],
+      messages: [
+        { role: "user", content: "What's the weather like in Paris? Also, what's 15 + 27?" }
+      ]
     });
 
     const finalMessage = await runner;
@@ -676,9 +677,15 @@ featureMetadata:
         {
             Model = Model.ClaudeOpus5_5,
             MaxTokens = 1024,
-            Messages = [new BetaUserMessageParam { Content = "What's the weather like in Paris?" }],
+            Messages =
+            [
+                new BetaUserMessageParam
+                {
+                    Content = "What's the weather like in Paris? Also, what's 15 + 27?",
+                },
+            ],
         },
-        [getWeatherTool]
+        [getWeatherTool, calculateSumTool]
     );
 
     var finalMessage = await runner.RunUntilDoneAsync();
@@ -700,14 +707,14 @@ featureMetadata:
     ctx := context.Background()
     // ...
     runner := client.Beta.Messages.NewToolRunner(
-    	[]anthropic.BetaTool{getWeather},
+    	[]anthropic.BetaTool{getWeather, calculateSum},
     	anthropic.BetaToolRunnerParams{
     		BetaMessageNewParams: anthropic.BetaMessageNewParams{
     			Model:     anthropic.ModelClaudeOpus5_5,
     			MaxTokens: 1024,
     			Messages: []anthropic.BetaMessageParam{
     				anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(
-    					"What's the weather like in Paris?",
+    					"What's the weather like in Paris? Also, what's 15 + 27?",
     				)),
     			},
     		},
@@ -737,7 +744,6 @@ featureMetadata:
         .toolRunner(MessageCreateParams.builder()
             .model(Model.CLAUDE_OPUS_5_5)
             .maxTokens(1024)
-            .addBeta("structured-outputs-2025-11-13")
             .addUserMessage("What's the weather like in Paris? Also, what's 15 + 27?")
             .addTool(getWeather)
             .addTool(calculateSum)
@@ -1017,7 +1023,6 @@ sequenceDiagram
             .initialMessageParams(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("Give me a detailed weather report for every major US city.")
                 .addTool(getWeather)
                 .build())
@@ -1037,13 +1042,13 @@ sequenceDiagram
             IO.println("Response truncated at " + current + " tokens, retrying with " + doubled + ".");
 
             // 调用 setNextParams() 会将此轮标记为用户管理：运行器
-            // 不会自动追加被截断的消息，因此下一次迭代会
-            // 以更大的预算重新发送相同的对话前缀。
+            // 不会自动追加被截断的消息，因此下一次迭代
+            // 会以更大的预算重新发送相同的对话前缀。
             runner.setNextParams(runner.params().toBuilder()
                 .maxTokens(doubled)
                 .build());
         }
-        // 正常轮次不做修改：运行器会自动追加并继续。
+        // 正常轮次无需修改：运行器会自动追加并继续。
     }
     ```
   </Tab>
@@ -1495,9 +1500,9 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     如需在工具结果上设置 `cache_control`，请使用 `ofBlocks()` 而不是 `ofString()` 构建返回的 `BetaToolResultBlockParam.Content`，并在内层文本块上设置 `cacheControl`。运行器目前不支持在外层 `tool_result` 块上设置 `cache_control`。
 
     ```java
-    @JsonClassDescription("Look up reference documentation for a topic")
+    @JsonClassDescription("Search documents for relevant information")
     static class SearchDocuments {
-        @JsonPropertyDescription("The search query")
+        @JsonPropertyDescription("Search query")
         public String query;
     }
 
@@ -1510,6 +1515,23 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
                     .cacheControl(BetaCacheControlEphemeral.builder().build())
                     .build())));
     });
+
+    void main() {
+        AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+        BetaToolRunner runner = client.beta()
+            .messages()
+            .toolRunner(MessageCreateParams.builder()
+                .model(Model.CLAUDE_OPUS_5_5)
+                .maxTokens(1024)
+                .addUserMessage("Search for information about the climate of San Francisco")
+                .addTool(searchDocuments)
+                .build());
+
+        for (BetaMessage message : runner) {
+            IO.println(message);
+        }
+    }
     ```
   </Tab>
 
@@ -1644,8 +1666,8 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     const runner = client.beta.messages.toolRunner({
       model: "claude-opus-5-5",
       max_tokens: 1024,
-      messages: [{ role: "user", content: "What is the weather in San Francisco?" }],
-      tools: [getWeatherTool],
+      messages: [{ role: "user", content: "What is 15 + 27?" }],
+      tools: [calculateSumTool],
       stream: true
     });
 
@@ -1750,7 +1772,6 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
             .toolRunner(MessageCreateParams.builder()
                 .model(Model.CLAUDE_OPUS_5_5)
                 .maxTokens(1024)
-                .addBeta("structured-outputs-2025-11-13")
                 .addUserMessage("What is 15 + 27?")
                 .addTool(calculateSum)
                 .build());

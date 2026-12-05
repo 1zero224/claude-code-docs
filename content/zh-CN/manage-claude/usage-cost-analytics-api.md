@@ -30,6 +30,8 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 
 Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要所有者在 claude.ai 中启用 Analytics API，然后在那里创建该密钥。请参阅 Analytics API 页面的[获取 Claude Enterprise Analytics API 的访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api)部分。
 
+要跨父组织的子组织进行报告，请使用在父组织级别创建的 `read:analytics` 密钥。请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)部分。
+
 在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，请求改用该平台自身的凭据。请参阅[在云平台上](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#on-a-cloud-platform)。
 
 本页中的示例会从 `ANTHROPIC_API_KEY` 环境变量读取密钥，因此请在运行示例之前将该变量设置为您的密钥。使用 OAuth 令牌时，请改为设置 `ANTHROPIC_AUTH_TOKEN` 并取消设置 `ANTHROPIC_API_KEY`，因为当两者都设置时，SDK 和 `ant` CLI 会使用密钥。直接发出的 HTTP 请求会在 `authorization: Bearer` 标头（而不是 `x-api-key` 标头）中发送令牌。
@@ -264,7 +266,7 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * **默认按排名排序：** `order_by` 指标在整个时间范围内对行进行排名，默认从大到小。`order=asc` 可反转顺序。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前。`order=asc` 会将最早的放在前面。每个时间桶内数值最大的行在前。近期的时间桶也可能因为其数据尚未到达而没有任何行（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
 * **筛选器可与分组配合使用：** 大多数可用于分组的维度都有对应的方括号表示法列表筛选器，例如 `models[]=claude-opus-5-5`。重复该参数即可传递多个值，最多 100 个。同一筛选器的多个值以 OR 组合，不同筛选器以 AND 组合。筛选器和 `group_by[]` 相互独立；您可以按任何维度进行筛选，无论是否按其分组，反之亦然。
 
-`model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容；例外是 `rbac_group_id`，当您的组织无法使用团队功能时，它会返回错误。[用量](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list) 和 [成本](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list) 的 API 参考列出了所有维度、筛选器和值。
+`model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容；例外是 `rbac_group_id`，当您的组织无法使用团队功能时，它会返回错误。对于除父组织密钥以外的任何调用方，`organization_id` 及其 `organization_ids[]` 筛选器也会改为返回错误；请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。[用量](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list) 和 [成本](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list) 的 API 参考列出了所有维度、筛选器和值。
 
 ### 操作者
 
@@ -799,6 +801,161 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * Claude Managed Agents 维度：`agent_id`、`environment_id`、`deployment_id` 和 `session_id`
 
 **Claude Models on Google Cloud (Anthropic managed)：** 两个端点均可用。请通过[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 使用 Google Cloud 凭据（而非 Admin API 密钥）调用这些端点。`/usage` 端点需要 `usageAnalytics.list` [IAM 权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#usage-reports)，`/cost` 端点需要 `costAnalytics.list`。
+
+## 跨父组织报告
+
+两个端点均可跨父组织的子组织（关联在其下的组织）进行报告。请使用[在父组织级别创建的](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-parent-organization) `read:analytics` 密钥。
+
+默认情况下，每一行汇总这些子组织的用量或成本。以下两个参数只有父组织的密钥才能使用，可改变这一行为：
+
+* **按组织拆分：** `group_by[]=organization_id` 为每个子组织提供各自的行。
+* **选择组织：** `organization_ids[]` 将报告限制为您列出其 ID 的子组织。不属于父组织子组织的 ID 不匹配任何内容。
+
+以下请求获取 10 月每个子组织的成本：
+
+<CodeGroup>
+  ```bash cURL
+  curl --globoff "https://api.anthropic.com/v1/organizations/analytics/cost?\
+  starting_at=2026-10-01T00:00:00Z&\
+  ending_at=2026-11-01T00:00:00Z&\
+  group_by[]=organization_id&\
+  limit=100" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: analytics-usage-cost-2026-08-24" \
+    -H "x-api-key: $ANTHROPIC_API_KEY"
+  ```
+
+  ```bash CLI
+  ant beta:organization:analytics:cost list \
+    --starting-at 2026-10-01T00:00:00Z \
+    --ending-at 2026-11-01T00:00:00Z \
+    --group-by organization_id \
+    --limit 100
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  rows = client.beta.organization.analytics.cost.list(
+      starting_at="2026-10-01T00:00:00Z",
+      ending_at="2026-11-01T00:00:00Z",
+      group_by=["organization_id"],
+      limit=100,
+  )
+
+  for row in rows:
+      print(f"{row.group.organization_id}: {row.cost.amount} cents")
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const rows = await client.beta.organization.analytics.cost.list({
+    starting_at: "2026-10-01T00:00:00Z",
+    ending_at: "2026-11-01T00:00:00Z",
+    group_by: ["organization_id"],
+    limit: 100
+  });
+
+  for await (const row of rows) {
+    console.log(`${row.group.organization_id}: ${row.cost.amount} cents`);
+  }
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta.Organization.Analytics.Cost;
+
+  AnthropicClient client = new();
+
+  var page = await client.Beta.Organization.Analytics.Cost.List(
+      new()
+      {
+          StartingAt = DateTimeOffset.Parse("2026-10-01T00:00:00Z"),
+          EndingAt = DateTimeOffset.Parse("2026-11-01T00:00:00Z"),
+          GroupBy = [BetaAnalyticsCostGroupBy.OrganizationID],
+          Limit = 100,
+      }
+  );
+
+  await foreach (var row in page.Paginate())
+  {
+      Console.WriteLine($"{row.Group.OrganizationID}: {row.Cost.Amount} cents");
+  }
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  rows := client.Beta.Organization.Analytics.Cost.ListAutoPaging(context.Background(), anthropic.BetaOrganizationAnalyticsCostListParams{
+  	StartingAt: time.Date(2026, time.October, 1, 0, 0, 0, 0, time.UTC),
+  	EndingAt:   anthropic.Time(time.Date(2026, time.November, 1, 0, 0, 0, 0, time.UTC)),
+  	GroupBy:    []anthropic.BetaAnalyticsCostGroupBy{anthropic.BetaAnalyticsCostGroupByOrganizationID},
+  	Limit:      anthropic.Int(100),
+  })
+
+  for rows.Next() {
+  	row := rows.Current()
+  	fmt.Printf("%s: %s cents\n", row.Group.OrganizationID, row.Cost.Amount)
+  }
+  if err := rows.Err(); err != nil {
+  	log.Fatal(err)
+  }
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.organization.analytics.cost.BetaAnalyticsCostGroupBy;
+  import com.anthropic.models.beta.organization.analytics.cost.CostListParams;
+  import java.time.OffsetDateTime;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      var params = CostListParams.builder()
+          .startingAt(OffsetDateTime.parse("2026-10-01T00:00:00Z"))
+          .endingAt(OffsetDateTime.parse("2026-11-01T00:00:00Z"))
+          .addGroupBy(BetaAnalyticsCostGroupBy.ORGANIZATION_ID)
+          .limit(100)
+          .build();
+      var rows = client.beta().organization().analytics().cost().list(params);
+
+      for (var row : rows.autoPager()) {
+          IO.println(row.group().organizationId().orElse(null) + ": " + row.cost().amount() + " cents");
+      }
+  }
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $rows = $client->beta->organization->analytics->cost->list(
+      startingAt: new \DateTimeImmutable('2026-10-01T00:00:00Z'),
+      endingAt: new \DateTimeImmutable('2026-11-01T00:00:00Z'),
+      groupBy: ['organization_id'],
+      limit: 100,
+  );
+
+  foreach ($rows->pagingEachItem() as $row) {
+      echo "{$row->group->organizationID}: {$row->cost->amount} cents\n";
+  }
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  page = client.beta.organization.analytics.cost.list(
+    starting_at: Time.utc(2026, 10, 1),
+    ending_at: Time.utc(2026, 11, 1),
+    group_by: [:organization_id],
+    limit: 100
+  )
+
+  page.auto_paging_each do |row|
+    puts "#{row.group.organization_id}: #{row.cost.amount} cents"
+  end
+  ```
+</CodeGroup>
+
+报告涵盖发出请求时的子组织。报告会包含子组织在加入之前产生的用量，并排除已离开父组织的组织的所有用量。报告还会排除启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的子组织，且响应中不会对此作出说明。
 
 ## 从用量和成本 API 迁移
 

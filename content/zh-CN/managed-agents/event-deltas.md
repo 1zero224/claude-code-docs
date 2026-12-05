@@ -603,8 +603,8 @@ agent.message   {"id": "sevt_01abc...", "content": [...]}
   ```
 
   ```bash CLI
-  # 线程流接受与会话流相同的 event_deltas 参数，
-  # 每个要预览的事件类型对应一个 --event-delta 标志。
+  # The thread stream takes the same event_deltas parameter as the session stream,
+  # one --event-delta flag for each event type to preview.
   ant beta:sessions:threads:events stream \
     --session-id "$SESSION_ID" \
     --thread-id "$THREAD_ID" \

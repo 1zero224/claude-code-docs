@@ -34,7 +34,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
   </Accordion>
 
   <Accordion title="我是否必须为整个组织开启 EFS？">
-    不需要。在 Claude Platform 上，获得 EFS 访问权限不会为任何工作区开启 EFS。为某个工作区选择 EFS 也不会改变您的其他工作区。访问透明度是一个例外：一旦开启，它将对您的整个组织生效，并且您无法将其关闭。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。如果您的组织有 Legacy ZDR 安排，使用 **Legacy ZDR** 的工作区会保持不变。要使用 EFS，请创建一个新工作区，并用它代替您的 Legacy ZDR 工作区。
+    不需要。在 Claude Platform 上，获得 EFS 访问权限不会为任何工作区开启 EFS。为某个工作区选择 EFS 也不会改变您的其他工作区。访问透明度是一个例外：一旦开启，它将对您的整个组织生效，并且您无法将其关闭。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。如果您的组织有 Legacy ZDR 安排，使用 **Legacy ZDR** 的工作区会保持不变，直到您按照[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace) 中所述迁移它们。在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上，请改为创建一个新工作区，并在创建时选择 **Enterprise Frontier Safeguards**。
 
     从使用 **Legacy ZDR** 的工作区向[需要 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型发送的请求会失败，并返回 400 错误，除非 Anthropic 已授权您的组织在 Legacy ZDR 下使用该模型。请改从使用 EFS 或 Anthropic 管理的存储的工作区发送这些请求。
   </Accordion>
@@ -144,7 +144,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
 
 | 更改 | 所需时间 |
 | ----- | ----- |
-| 新工作区或使用 Anthropic 管理的存储的工作区[开始使用客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take) | 通常在 10 分钟内，但也可能需要更长时间。第一个新对象到达您的存储桶后，请再等待 10 分钟。 |
+| 新工作区或没有存储桶的工作区[开始使用客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take) | 通常在 10 分钟内，但也可能需要更长时间。第一个新对象到达您的存储桶后，请再等待 10 分钟。 |
 | [访问透明度开始记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)（在其开启之后） | 2 小时内 |
 | 访问透明度事件到达您的活动源 | 在其所记录的访问发生后 2 个工作日内 |
 | [客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)在已处理流量的工作区上生效 | 最多一天 |

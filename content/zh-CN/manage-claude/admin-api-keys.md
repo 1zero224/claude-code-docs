@@ -232,6 +232,12 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   </Step>
 </Steps>
 
+## 为父组织创建密钥
+
+父组织级别的 `read:analytics` 密钥仅在使用 Centralized Management 时可用，该功能目前处于 beta 阶段。父组织还需要至少有一个使用 Claude Enterprise 计划的组织。
+
+父组织所有者或管理员在 admin.claude.com 中**身份与访问**下的 [API 密钥](https://admin.claude.com/api-keys) 页面上创建密钥。点击**创建密钥**，为密钥命名，并选择 `read:analytics` 作用域，以[报告整个父组织的用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。
+
 ## 使用密钥或访问令牌
 
 在 `Authorization` 标头中以 `Bearer <credential>` 的形式发送密钥或令牌。密钥也可以在 `x-api-key` 标头中使用。各 API 的页面都有完整的请求示例。

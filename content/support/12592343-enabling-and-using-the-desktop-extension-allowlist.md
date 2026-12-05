@@ -20,11 +20,11 @@ The desktop extension allowlist is disabled by default, so an organization Owner
 
 4. Switch to the "Desktop" tab:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781755172/63c92550571842577ad435860ec5/6f5cc4e1-ff7d-48de-863a-c4e6184d4605?expires=1796365800&amp;signature=87c4afef27370a18d8945b88777a2ea49f6683d89bffed785605f0f3e7e3804d&amp;req=dScvF857mIBYW%2FMW1HO4zQ9pXEwJ%2BXXT0ugSQm1MFW%2BmuKZYQgIvt2XBw5C9%0AuHZA%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781755172/63c92550571842577ad435860ec5/6f5cc4e1-ff7d-48de-863a-c4e6184d4605?expires=1796481900&amp;signature=5f0817bfd6f93fab24aa5dc8e37555445ce88d59fb9d113e037b1b1eefa57170&amp;req=dScvF857mIBYW%2FMW1HO4zQ9pXEwO93HS0ugSQm1MFW%2BQPT73HunIS%2FC5WB3e%0Ab11c%0A)
 
 5. Toggle **Allowlist** on:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781755578/a6bafff5f084dc86ae463703fd3d/6cf0ee18-4e71-4129-98e8-cc08174e3c3a?expires=1796365800&amp;signature=480e8ae25c206ea5a85ce0c55903397b7e0774b393586417b9399388829f299d&amp;req=dScvF857mIRYUfMW1HO4zaj0BXcoT6IMTAorLxpdoc9LGEGsRzfLU%2FefQOcZ%0AzgFV%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781755578/a6bafff5f084dc86ae463703fd3d/6cf0ee18-4e71-4129-98e8-cc08174e3c3a?expires=1796481900&amp;signature=3378e1e02d343fe49965fb19cdd59fb5141ff06f46c6234eb95bb46196f2922d&amp;req=dScvF857mIRYUfMW1HO4zaj0BXcvQaYNTAorLxpdoc%2BS7FThUqTvsCOEKhfn%0ACcO1%0A)
 
 On the Enterprise plan, you can also choose "Block all desktop extensions" under the allowlist switch, which turns off installed extensions, even those on your list, and stops new installs. Learn more in **[Enterprise configuration for Claude Desktop](https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop)**.
 
@@ -44,7 +44,7 @@ Consider completing the allowlist setup during off-hours to minimize disruption 
 
 **Important:** The allowlist requires Claude Desktop version 0.13.91 or higher, so users should update the desktop app by clicking “Claude”, then either “Check for updates” or “Restart to update to Claude 0.13.91”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781756960/ad18af50c83d35f2673656c23e00/a7ee450f-0c7d-42d6-a75f-fb1bc088cb52?expires=1796365800&amp;signature=6c1e847a1e3676172b9103cc511c37662b6b307d3d954fdbd144ee1bf622178c&amp;req=dScvF857m4hZWfMW1HO4zYUJqIWpDDfjCEDZ5AdBjIageSaeq43627Mj0EEt%0ARRtC9EDcgsNXRim7o8k%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781756960/ad18af50c83d35f2673656c23e00/a7ee450f-0c7d-42d6-a75f-fb1bc088cb52?expires=1796481900&amp;signature=a37a687e56d2929021a8a4a4247b52236143b6952cfdbd6b36c00b9950a7217e&amp;req=dScvF857m4hZWfMW1HO4zYUJqIWuAjPiCEDZ5AdBjIb0TAuNSpMs8fAmqkse%0AW5vzQP8baWxLAfrT0wo%3D%0A)
 
 ## Managing allowed extensions
 
@@ -62,7 +62,7 @@ After enabling the allowlist, you can choose which extensions to allow:
 
 If you want to remove an extension from the allowlist, click the “...” button and “Remove from allowlist.”
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781751250/6558c0f59aea7976bd44b0213d76/e750f02b-cd0d-437e-a83f-9ac362cdf456?expires=1796365800&amp;signature=aeabe10f26d81d34bb2a88f0a98d72919bac14f6e679d628c5996ce528256a85&amp;req=dScvF857nINaWfMW1HO4zTrxBK4q%2BVKdqXridZhfx1J5XUkvwS6Ml4YZWFZk%0AvDq03kiJn6ERtH6P6I4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1781751250/6558c0f59aea7976bd44b0213d76/e750f02b-cd0d-437e-a83f-9ac362cdf456?expires=1796481900&amp;signature=c558be38eb8bcfc69129e8674dc50aa9f01d13fdf21fa82f8dfb6d9107fee5f1&amp;req=dScvF857nINaWfMW1HO4zTrxBK4t91acqXridZhfx1KHjRzHLMGfQ4e34WMB%0AFcZEr2RN7P3MbPn1Ncs%3D%0A)
 
 ## Uploading custom extensions
 

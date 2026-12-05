@@ -778,7 +778,7 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
   <Accordion title="工作区请求中只有部分更改被保存">
     如果响应表明请求中的部分更改可能已保存而其他更改未保存，请再次发送相同的请求。已保存的更改不会重复执行。
 
-    请勿重新发送返回 `workspace_created_incomplete` 的创建请求，因为该工作区已经存在，第二次创建会生成第二个工作区。请改为按照响应中的消息操作，该消息通常会要求您更新 `error.details.workspace_id` 所指定的工作区。在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，如果消息要求您更新 `inference_data_privacy`，请归档该工作区并重新创建它。
+    请勿重新发送返回 `workspace_created_incomplete` 的创建请求，因为该工作区已经存在，第二次创建会生成第二个工作区。请改为按照响应中的消息操作，该消息通常会要求您更新 `error.details.workspace_id` 所指定的工作区。在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，如果消息要求您更新 `inference_data_privacy`，请归档该工作区并在 Claude Console 中重新创建它。
   </Accordion>
 </AccordionGroup>
 

@@ -1286,10 +1286,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   using Anthropic.Models.Messages;
   using Anthropic.Models.Messages.Batches;
 
-  AnthropicClient client = new()
-  {
-      ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
-  };
+  AnthropicClient client = new();
 
   var messageBatch = await client.Messages.Batches.Create(new BatchCreateParams
   {

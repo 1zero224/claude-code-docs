@@ -65,7 +65,7 @@ description: 构建一个会话级模式，为多智能体扇出授予持续同�
   ```
 
   ```typescript TypeScript
-  import { exec } from "node:child_process";
+  import { execFile } from "node:child_process";
   import { createHash } from "node:crypto";
   import { mkdtempDisposable, readFile, rename, writeFile } from "node:fs/promises";
   import { tmpdir } from "node:os";
@@ -923,9 +923,11 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   def run_bash(command: str) -> tuple[str, bool]:
       """Run a shell command and return (output, is_error). No sandbox: example code only."""
       print(f"[bash] {command}", file=sys.stderr)
+      # 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+      without_keys = ["env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN"]
       try:
           proc = subprocess.run(
-              ["bash", "-c", command],
+              [*without_keys, "bash", "--norc", "-c", command],
               cwd=WORK_DIR,
               capture_output=True,
               text=True,
@@ -977,14 +979,16 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   // 运行一条 shell 命令并返回其输出。无沙箱：仅为示例代码。
   function runBash(command: string): Promise<ToolOutcome> {
     console.error(`[bash] ${command}`);
+    // 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+    const withoutKeys = ["-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN"];
+    const args = [...withoutKeys, "bash", "--norc", "-c", command];
     const options = {
-      shell: "/bin/bash",
       cwd: WORK_DIR,
       timeout: BASH_TIMEOUT_SECONDS * 1000,
       maxBuffer: 16 * 1024 * 1024
     };
     return new Promise((resolve) => {
-      exec(command, options, (error, stdout, stderr) => {
+      execFile("env", args, options, (error, stdout, stderr) => {
         if (error?.killed) {
           resolve({ output: `command timed out after ${BASH_TIMEOUT_SECONDS}s`, isError: true });
           return;
@@ -1042,9 +1046,10 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   async Task<(string Output, bool IsError)> RunBash(string command)
   {
       Console.Error.WriteLine($"[bash] {command}");
-      using var process = Process.Start(new ProcessStartInfo("bash")
+      // 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+      using var process = Process.Start(new ProcessStartInfo("/usr/bin/env")
       {
-          ArgumentList = { "-c", command },
+          ArgumentList = { "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN", "bash", "--norc", "-c", command },
           WorkingDirectory = workDir,
           RedirectStandardOutput = true,
           RedirectStandardError = true,
@@ -1136,7 +1141,9 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   	fmt.Fprintf(os.Stderr, "[bash] %s\n", command)
   	ctx, cancel := context.WithTimeout(ctx, bashTimeoutSeconds*time.Second)
   	defer cancel()
-  	cmd := exec.CommandContext(ctx, "bash", "-c", command)
+  	// 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+  	cmd := exec.CommandContext(ctx, "env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+  		"bash", "--norc", "-c", command)
   	cmd.Dir = workDir
   	combined, err := cmd.CombinedOutput()
   	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
@@ -1215,7 +1222,9 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
       System.err.println("[bash] " + command);
       Process process;
       try {
-          process = new ProcessBuilder("bash", "-c", command)
+          // 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+          process = new ProcessBuilder("env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+                  "bash", "--norc", "-c", command)
               .directory(WORK_DIR.toFile())
               .redirectErrorStream(true)
               .start();
@@ -1300,9 +1309,11 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   {
       fwrite(STDERR, "[bash] {$command}\n");
       // 需要 GNU coreutils 的 'timeout'。在 macOS 上：brew install coreutils，或替换为 gtimeout。
+      // 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
       exec(
           'cd ' . escapeshellarg(WORK_DIR) . ' && timeout ' . BASH_TIMEOUT_SECONDS
-              . ' bash -c ' . escapeshellarg($command) . ' 2>&1',
+              . ' env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN'
+              . ' bash --norc -c ' . escapeshellarg($command) . ' 2>&1',
           $outputLines,
           $exitCode,
       );
@@ -1367,7 +1378,11 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   def run_bash(command)
     warn "[bash] #{command}"
     begin
-      stdin, stdout_and_stderr, wait_thr = Open3.popen2e("bash", "-c", command, pgroup: true, chdir: WORK_DIR)
+      # 清除 API 凭据并跳过 ~/.bashrc，因为它可能再次导出这些凭据。
+      stdin, stdout_and_stderr, wait_thr = Open3.popen2e(
+        "env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+        "bash", "--norc", "-c", command, pgroup: true, chdir: WORK_DIR
+      )
       stdin.close
       reader = Thread.new { stdout_and_stderr.read.scrub }
       # 使用单调时钟截止时间强制执行时间限制，使超时的命令
@@ -2933,11 +2948,9 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
 
 <CodeGroup>
   ```bash cURL
-  # 单个编排模式轮次：模式提醒在 messages 数组中作为一个
-  # {"role": "system"} 条目，放在其所适用的用户轮次之后。响应
-  # 在第一个工具调用处停止。执行工具调用并分发
-  # 子代理的代理循环展示在 SDK 标签页中；此处的 Workflow 描述经过精简，
-  # SDK 示例中包含完整的长期同意（standing-consent）文本。
+  # 开启该模式的单个轮次。响应在第一个工具调用处停止。此请求
+  # 缩短了 Workflow 描述，并省略了执行工具调用
+  # 和分发子智能体的智能体循环。要运行完整示例，请使用 Anthropic SDK。
   curl --fail-with-body -sS https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -2979,11 +2992,9 @@ bash 处理程序以超时方式运行所请求的命令，捕获合并的 stdou
   ```
 
   ```bash CLI
-  # 一个编排模式轮次：模式提醒作为 system 角色条目放在 messages 数组中，
-  # 位于其所适用的用户轮次之后。响应在第一个工具调用处停止。
-  # 执行工具调用并分发子代理的代理循环
-  # 在 SDK 标签页中展示；此处的 Workflow 描述经过精简，
-  # 完整的长期同意文本见 SDK 示例。
+  # 开启该模式的单个轮次。响应在第一个工具调用处停止。此请求
+  # 缩短了 Workflow 描述，并省略了执行工具调用
+  # 和分发子智能体的智能体循环。要运行完整示例，请使用 Anthropic SDK。
   ant messages create <<'YAML'
   model: claude-opus-5-5
   max_tokens: 64000

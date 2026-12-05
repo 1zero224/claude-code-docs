@@ -489,8 +489,6 @@ featureMetadata:
   ```
 
   ```bash CLI
-  # 响应中的 `agent` 是解析后的快照：每个覆盖项仅针对此会话替换
-  # 该字段，agent 资源保留其 ID 和版本。
   ant beta:sessions create <<YAML
   agent:
     type: agent_with_overrides

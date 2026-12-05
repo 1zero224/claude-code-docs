@@ -130,7 +130,7 @@ Anthropic 已在 macOS 26.7.1 上使用 `ant` CLI worker 测试过此设置。
 
 空闲上限默认为 60 秒。[worker 何时结束对会话的处理](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#when-the-worker-finishes-with-a-session)说明了该上限涵盖的内容以及如何更改它。
 
-智能体的 `write` 和 `edit` 工具只会更改本地副本，worker 会在下一次同步时上传这些更改。`/mnt/memory/` 下存储目录之外的路径不是临时空间。worker 的文件工具会拒绝写入这些路径，而 shell 命令写入其中的任何内容都永远不会同步到存储。
+智能体的 `write` 和 `edit` 工具只会更改本地副本。worker 会在下一次同步时上传这些更改。SDK worker 还会在会话进入空闲状态时上传这些更改。`/mnt/memory/` 下存储目录之外的路径不是临时空间。worker 的文件工具会拒绝写入这些路径。shell 命令写入其中的任何内容都永远不会同步到存储。
 
 [记忆版本](https://platform.claude.com/docs/zh-CN/managed-agents/memory#audit-memory-changes)、脱敏（redact）以及在 Claude Console 中查看或编辑记忆的工作方式与云会话相同。智能体对记忆的读写会作为普通工具事件出现在[事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)中。
 
@@ -155,7 +155,7 @@ Anthropic 已在 macOS 26.7.1 上使用 `ant` CLI worker 测试过此设置。
 | 示例（10 秒） | `10` (typescript: `10_000`; go: `10 * time.Second`) |
 | 禁用记忆支持 | `None` (typescript: `null`; go: `-1`) |
 
-worker 不按定时器进行同步。它会在每次调用在您的沙箱中运行的工具（例如 `bash`、`read` 或自定义工具）后检查间隔。该调用不必涉及记忆。如果没有工具调用，在[最终同步](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#how-the-worker-handles-memory)之前不会进行任何同步。一个会话中的更改只有在两个会话都完成同步后才会到达另一个正在运行的会话，因此等待时间没有固定长度。
+worker 不按定时器进行同步。它会在每次调用在您的沙箱中运行的工具（例如 `bash`、`read` 或自定义工具）后检查间隔。该调用不必涉及记忆。当会话进入空闲状态时，SDK worker 还会立即上传已更改的文件，但不会下载或删除任何内容。如果没有工具调用，在[最终同步](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#how-the-worker-handles-memory)之前不会进行其他任何同步。一个会话中的更改只有在两个会话都完成同步后才会到达另一个正在运行的会话，因此等待时间没有固定长度。
 
 较短的间隔可以缩小另一个会话看到过时记忆的时间窗口，但代价是更多的记忆存储请求。
 

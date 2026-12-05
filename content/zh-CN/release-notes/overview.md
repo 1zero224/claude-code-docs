@@ -12,6 +12,10 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 4 日
+
+* 推理钩子的[文件检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks)功能现已面向 Claude Enterprise 组织推出 beta 版。您的 AI 安全服务器可以在成员于 claude.ai 上传的部分文件被存储之前，允许或拒绝这些文件。
+
 ### 2026 年 12 月 3 日
 
 * 我们已推出 beta 版 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform)（Terraform 提供程序），让您能够以代码形式管理 Claude Platform 资源。它可以管理组织资源，例如工作区、服务账户、Workload Identity Federation（工作负载身份联合）颁发者以及联合规则。它还可以管理 Claude Managed Agents 资源，例如智能体、环境、保管库和技能。在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-models-on-google-cloud-anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-platform-on-aws) 上，您可以管理[其中的许多资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#resources-on-each-cloud-platform)。在 [Claude Managed Agents on Amazon Bedrock](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-managed-agents-on-amazon-bedrock) 上，您可以管理智能体、记忆存储和记忆。请使用源地址 `anthropics/anthropic` 从 Terraform Registry 安装。

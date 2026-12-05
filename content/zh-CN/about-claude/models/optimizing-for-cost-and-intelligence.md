@@ -165,10 +165,8 @@ Anthropic 测量了一个对错误报告进行分诊的小型智能体（[精简
 
 <CodeGroup exclude="shell:CLI, python, typescript, csharp, go, java, php, ruby">
   ```bash cURL
-  # 在上一个请求开始后的 4 分钟内（生成所用时间计入
-  # 缓存的生命周期），重新发送该请求，并将 max_tokens 设为
-  # 0，同时去掉 stream（max_tokens: 0 的请求无法流式传输）。发送与
-  # 原始请求相同的标头，包括任何 anthropic-beta 标头。
+  # 移除 stream，因为 max_tokens: 0 的请求无法进行流式传输。
+  # 发送与原始请求相同的标头，包括任何 anthropic-beta 标头。
   jq '.max_tokens = 0 | del(.stream)' last_request.json | \
     curl https://api.anthropic.com/v1/messages \
       -H "x-api-key: $ANTHROPIC_API_KEY" \

@@ -72,11 +72,25 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
   </Accordion>
 
   <Accordion title="Cowork、Claude Code 以及其他 Claude 应用和加载项中的会话会出现在 Compliance API 中吗？">
-    会。在用户计算机上运行的 Claude Desktop 中的 Cowork 会话、Claude Code 会话（在终端、Claude Desktop 或 IDE 扩展中）、Claude Science 桌面应用中的会话、Claude for Microsoft 365 会话（在 Excel、PowerPoint、Word 和 Outlook 中）、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项中的会话，以及 Claude in Chrome 浏览器扩展中的聊天，只要用户使用其 Claude Enterprise 账户登录，就会被捕获，并可通过[本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)获取。在 claude.ai 网页版或移动端启动的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话在 Anthropic 管理的云端环境中运行（对于 Claude Tag，也可在自托管的运行器池上运行），可通过[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)获取。[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话也是如此。每个系列都有一个返回会话元数据的列表端点，以及一个返回会话记录（用户提示、助手响应以及工具调用和结果）的消息端点。本地系列还额外提供第三个端点，用于检索单个会话的元数据。所有这些端点都使用您现有的带有 `read:compliance_user_data` 的 Compliance Access Key；无需新的密钥或作用域。
+    会，但有一些例外。有两个端点系列会返回这些会话：
 
-    本地会话在其请求到达 Claude API 时被捕获，因此无需在设备上安装任何内容，而从未到达 API 的设备端活动不会被捕获。使用 Claude Console 开发者 API 密钥进行身份验证的 Claude Code 会话、通过第三方云平台（Amazon Bedrock、Google Cloud 或 Microsoft Foundry）运行的 Claude Code 会话，以及在云基础设施而非用户机器上运行的 [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)都不会被捕获。尽管两者都在云端运行，但这些云端会话并不是远程会话，除非它们属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目。远程会话端点仅返回来自 Cowork、Claude Tag 以及新版项目体验的会话。云端 Cowork 计划任务的每次运行都在一个与该任务具有相同所有者的远程会话中进行。当用户在 Cowork 中创建该任务时，这些会话归用户所有：`user` 标识该用户，`agent_id` 和 `started_by_user` 为 `null`。[远程会话列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)会像返回任何其他云端 Cowork 会话一样返回这些会话，消息端点会返回其转录记录。指定该用户的 `user_ids[]` 筛选器会匹配这些会话。没有任何会话字段会将会话标记为计划运行，也没有任何会话字段携带任务的名称或计划。Claude Code 云端定时任务（原称例程）的每次运行都属于 Claude Code 云端会话，因此会话端点不会将其返回，除非该运行发生在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的对话或线程中。启用了["HIPAA readiness"（HIPAA 就绪）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织仅能获取 Cowork 和 Claude Code 的本地会话数据，存储期限为 30 天，并且适用["zero data retention"（零数据保留），即 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)的会话会被排除。
+    * **本地会话：** [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)返回用户在使用其 Claude Enterprise 账户登录期间，在其计算机上或 Claude 加载项中运行的 Cowork、Claude Code 及其他会话。
+    * **远程会话：**[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)返回在云端运行的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话。它们还会返回[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话。
+
+    这两个系列都使用您现有的带有 `read:compliance_user_data` 的 Compliance Access Key。
+
+    这两个系列都不返回 [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)，除非它们属于新版项目体验中的项目。有关每个系列所涵盖的产品以及两者都不返回的其他会话，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 
     本地和远程会话端点对于 Cowork、Claude Code 和 Claude for Microsoft 365 会话已是稳定版本。对 Claude Science、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验 中会话的覆盖目前处于 beta 阶段。
+  </Accordion>
+
+  <Accordion title="在云端运行的计划任务会出现在 Compliance API 中吗？">
+    这取决于产品：
+
+    * **Cowork：** 任务的运行以[远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)的形式出现，其所有者与该任务相同。会话的 `scheduled_task_id` 字段标识启动该会话的那次运行所属的任务。
+    * **Claude Code：**[云端定时任务](https://code.claude.com/docs/zh-CN/routines)的每次运行都属于 Claude Code 云端会话，因此会话端点不会将其返回，除非该运行发生在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的对话或线程中。
+
+    请参阅[计划任务的限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#limits-for-scheduled-tasks)。
   </Accordion>
 
   <Accordion title="会话转录记录包含哪些内容？">
@@ -90,10 +104,12 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
     | 文件内容和文件名 | 是；Claude 通过工具读取的文本会出现在转录记录中，并受相同的截断限制。图像、PDF 以及其他二进制或结构化内容仅以占位符 `text` 块形式出现。文件名出现在工具调用的输入和输出中。 | 是；文件内容和文件名通过工具调用的输入和输出出现在转录记录中（仅文本；其他内容被省略）。 |
     | Artifacts | 是；生成的内容出现在转录记录中的工具调用输入内。 | 是；生成的内容出现在转录记录中的工具调用输入内。 |
     | 技能 | 是；当客户端将技能内容作为消息内容发送时，技能内容会出现，且不会与其他用户文本区分开来。 | 是；技能内容出现在转录记录中。 |
-    | 会话元数据 | 是；所有者（`user.id` 和电子邮件地址）、组织、工作区、`product_surface`、`created_at` 和 `updated_at`，来自列表和检索端点。本地会话不携带 `status`。 | 是；所有者、组织、状态、时间戳和 `product_surface`，来自列表端点。 |
+    | 会话元数据 | 是；所有者（`user.id` 和电子邮件地址）、组织、工作区、`product_surface`、`created_at` 和 `updated_at`，来自列表和检索端点。本地会话不携带 `status`。 | 是；所有者、组织、状态、时间戳、`product_surface` 和 `scheduled_task_id`，来自列表端点。 |
     | 思考块 | 否。 | 否。 |
     | 图像和其他非文本内容 | 否；每个图像、PDF 或其他二进制或结构化块以占位符 `text` 块形式出现（例如 `[image content not shown]`），且 `truncated` 设置为 `true`。原始文件字节永远不会被返回。 | 否；非文本块被省略，原始文件字节永远不会被返回。 |
     | 令牌用量、成本和延迟 | 否；令牌用量和成本可通过 [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 获取。 | 否；令牌用量和成本可通过 [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 获取。 |
+
+    远程会话转录记录并不包含 Claude 收到的每条消息，而且并非每条 `user` 消息都来自真人。请参阅[远程会话对话记录遗漏的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#remote-transcript-gaps)。
 
     有关端点和参数，请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)和[云端会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)。
   </Accordion>

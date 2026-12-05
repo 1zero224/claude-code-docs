@@ -1659,10 +1659,7 @@ API 返回一个空的 `content` 数组：
       ```
 
       ```csharp C#
-      AnthropicClient client = new()
-      {
-          ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
-      };
+      AnthropicClient client = new();
 
       var parameters = new MessageCreateParams
       {
@@ -2679,10 +2676,7 @@ API 返回一个空的 `content` 数组：
       ```
 
       ```csharp C#
-      AnthropicClient client = new()
-      {
-          ApiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")
-      };
+      AnthropicClient client = new();
 
       var parameters = new MessageCreateParams
       {

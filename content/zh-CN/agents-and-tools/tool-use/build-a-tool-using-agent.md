@@ -3692,13 +3692,15 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   import com.anthropic.models.messages.Model;
   import com.fasterxml.jackson.annotation.JsonClassDescription;
   import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+  import io.swagger.v3.oas.annotations.media.Schema;
   import java.util.List;
+  import java.util.Optional;
   import java.util.function.Supplier;
 
-  // 将每个工具定义为一个类：字段描述输入 schema，
+  // 将每个工具定义为一个类：字段描述输入 schema，而
   // get() 方法包含具体实现。抛出异常会将
   // 消息作为设置了 is_error 的工具结果发回给 Claude。
-  @JsonClassDescription("Create a calendar event with attendees.")
+  @JsonClassDescription("Create a calendar event with attendees and optional recurrence.")
   static class CreateCalendarEvent implements Supplier<String> {
       @JsonPropertyDescription("Event title")
       public String title;
@@ -3712,6 +3714,10 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
       @JsonPropertyDescription("Email addresses to invite")
       public List<String> attendees;
 
+      // schema 将每个字段都标记为必需。Optional 允许 Claude 发送 null。
+      @JsonPropertyDescription("Optional recurrence rule")
+      public Optional<Recurrence> recurrence;
+
       @Override
       public String get() {
           if (attendees != null && attendees.size() > 10) {
@@ -3719,6 +3725,16 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
           }
           return "{\"event_id\": \"evt_123\", \"status\": \"created\", \"title\": \"" + title + "\"}";
       }
+  }
+
+  static class Recurrence {
+      // allowableValues 会成为 schema 中该字段的 enum。
+      @JsonPropertyDescription("How often the event repeats")
+      @Schema(allowableValues = {"daily", "weekly", "monthly"})
+      public String frequency;
+
+      @JsonPropertyDescription("Number of occurrences")
+      public int count;
   }
 
   @JsonClassDescription("List all calendar events on a given date.")
@@ -3735,14 +3751,13 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-      // runner 会调用 API、运行所请求的工具并回传结果，
+      // runner 调用 API、运行所请求的工具，并将结果回传，
       // 直到 Claude 给出最终答案。
       BetaToolRunner runner = client.beta()
           .messages()
           .toolRunner(MessageCreateParams.builder()
               .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(1024)
-              .addBeta("structured-outputs-2025-11-13")
               .addUserMessage("Check what I have on Monday, March 30, 2026, then schedule a one-hour planning session that day that avoids any conflicts.")
               .addTool(CreateCalendarEvent.class)
               .addTool(ListCalendarEvents.class)

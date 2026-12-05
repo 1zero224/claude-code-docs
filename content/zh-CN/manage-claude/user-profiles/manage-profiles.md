@@ -224,12 +224,14 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 [`DELETE /v1/user_profiles/{id}`](https://platform.claude.com/docs/zh-CN/api/user_profiles/delete) 会删除一个用户配置文件以及您为其提供的详细信息，包括 `name`、`external_user_details` 和 `metadata`。它不会删除 Anthropic 针对该用户配置文件 ID 保留的信任与安全记录。您可以在 Claude API 和 Claude Platform on AWS 上删除用户配置文件。
 
+删除操作不会移除您的工作区或其中存储的数据，例如文件和消息批处理结果。
+
 当终端客户关闭账户或要求您删除其数据时，请删除用户配置文件：
 
 * **终端客户离开：** 停止在其请求中发送该用户配置文件的 ID，然后删除该用户配置文件。
 * **终端客户在提出数据删除请求后仍继续使用您的服务：** 创建一个新的用户配置文件，将其请求切换到新用户配置文件的 ID，然后删除旧的用户配置文件。
 
-如果客户继续使用您的服务，而某个工作区附加了旧用户配置文件，该工作区会拒绝携带新 ID 的请求。在切换之前，请参阅[如果工作区附加了用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-workspace-has-a-profile-attached)。
+如果该用户配置文件附加到某个工作区，API 会以 `400` 拒绝删除，直到您归档该工作区。归档工作区无法撤销。它会停止通过该工作区的所有请求，并且您将无法再访问其文件或批处理结果。在切换 ID 或删除之前，请参阅[如果用户配置文件附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-user-profile-is-attached-to-a-workspace)。
 
 <Warning>
   删除操作无法撤销。
@@ -319,6 +321,19 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 删除后，用户配置文件端点会对该 ID 返回 `404`。在最多约 10 分钟内，携带已删除 ID 的推理请求仍可能成功。此后，[在每个请求中检查 ID 的平台](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)会以 `400` 拒绝这些请求。Claude Models on Google Cloud (Google managed) 不会查找用户配置文件，因此它仍会接受该 ID。对于[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)，Amazon Bedrock 也是如此。
 
 ## 规则和特殊情况
+
+### 如果用户配置文件附加到工作区
+
+请归档附加了该用户配置文件的每个工作区，然后删除该用户配置文件。以下步骤使用 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)，该 API 需要管理员访问权限。您也可以在 Claude Console 中归档工作区。
+
+如果终端客户继续使用您的服务，请先为其新用户配置文件设置一个新工作区，并将其请求迁移到该工作区。您无法更改工作区的[附加用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-workspace-has-a-profile-attached)，并且文件和其他数据不会在工作区之间迁移。然后，针对旧用户配置文件按照以下步骤操作。
+
+1. [列出您的工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)，读取每一页，并在 `user_profile_id` 中查找该用户配置文件的 ID。在 Claude Platform on AWS 上，请列出您使用的每个 AWS 账户和区域中的工作区。
+2. 从每个工作区中取出您仍需要的内容，并删除您必须清除的任何内容。归档不会删除工作区的文件或消息批处理结果，并且归档之后您将无法下载或删除它们。
+3. 此步骤无法撤销，并且会停止通过该工作区的所有请求。[归档每个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#archive-a-workspace)。
+4. 删除该用户配置文件。请通过未归档的工作区发送该请求。如果 API 返回 `400`，请按照其消息操作，该消息可能会给出重试前需要等待的时间。
+
+删除后，每个已归档的工作区仍会在其 `user_profile_id` 字段中显示已删除的 ID，并且您无法清除它。
 
 ### 如果字段的值无法识别
 

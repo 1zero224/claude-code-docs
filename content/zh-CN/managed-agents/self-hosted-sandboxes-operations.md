@@ -184,7 +184,7 @@ featureMetadata:
 
 使用 `POST /v1/environments/{environment_id}/work/{work_id}/stop` (python, typescript, ruby: `client.beta.environments.work.stop()`; go, csharp: `client.Beta.Environments.Work.Stop()`; java: `client.beta().environments().work().stop()`; php: `$client->beta->environments->work->stop()`; cli: `ant beta:environments:work stop`) 请求处理特定会话的 worker 关闭该会话。
 
-默认情况下，工作项会进入 `stopping` 状态。worker 会在下一次租约心跳（lease heartbeat）时检测到这一点，取消该会话正在进行的工具调用，并确认关闭。随后工作项变为 `stopped`。而 Python SDK worker 会先让正在进行的工具调用完成，这最多可能需要 2.5 分钟。
+默认情况下，工作项会进入 `stopping` 状态。worker 会在下一次租约心跳（lease heartbeat）时检测到这一点，取消该会话正在进行的工具调用，并确认关闭。随后工作项变为 `stopped`。Python SDK worker 无法取消同步执行的自定义工具（使用 `@beta_tool` 定义的工具）。它会先总共等待最多 150 秒，让此类调用完成。然后，它会让任何未完成的工具继续运行，并为其调用发布错误结果。
 
 传入 `force: true` (python: `force=True`; csharp: `Force = true`; go: `BetaSelfHostedWorkStopRequest: anthropic.BetaSelfHostedWorkStopRequestParam{Force: anthropic.Bool(true)}`; java: `.force(true)`; cli: `--force`) 可立即将工作项标记为 `stopped`，而无需等待 worker 的确认。强制停止并不会让正在进行的工具调用更早结束，因为 worker 仍然是在下一次心跳时才察觉到停止请求。
 
@@ -383,6 +383,6 @@ featureMetadata:
 
 | SDK | 兜底机制 | 触发时间 |
 | ----- | ----- | ----- |
-| Python | worker 自身的工具调用限制 | 约 2.5 分钟 |
+| Python | worker 的工具调用限制 | 325 秒 |
 | TypeScript | MCP SDK 的默认请求超时 | 约一分钟 |
-| Go | worker 会取消超出其默认限制的工具调用 | 120 秒 |
+| Go | worker 的工具调用限制 | 325 秒 |

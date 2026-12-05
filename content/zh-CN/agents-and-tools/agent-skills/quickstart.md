@@ -528,9 +528,9 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   **CLI 登录**
 
   ```bash cURL
-  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 的代码，
-  # 生成的文件以 bash_code_execution_output 项的形式
-  # 出现在 bash_code_execution_tool_result 块中。
+  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 代码，
+  # 生成的文件以 bash_code_execution_output 项的形式出现在
+  # bash_code_execution_tool_result 块中。
   file_id=$(jq -r '
     last(
       .content[]
@@ -553,9 +553,9 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   **API 密钥**
 
   ```bash cURL
-  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 的代码，
-  # 生成的文件以 bash_code_execution_output 项的形式
-  # 出现在 bash_code_execution_tool_result 块中。
+  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 代码，
+  # 生成的文件以 bash_code_execution_output 项的形式出现在
+  # bash_code_execution_tool_result 块中。
   file_id=$(jq -r '
     last(
       .content[]
@@ -576,9 +576,9 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   ```
 
   ```bash CLI
-  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 的代码，
-  # 生成的文件以 bash_code_execution_output 项的形式
-  # 出现在 bash_code_execution_tool_result 块中。
+  # 提取文件 ID。代码执行工具通过其 Bash 子工具运行 Skill 代码，
+  # 生成的文件以 bash_code_execution_output 项的形式出现在
+  # bash_code_execution_tool_result 块中。
   file_id=$(jq -r '
     last(
       .content[]

@@ -906,7 +906,10 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
       messages: [
         {
           role: "user",
-          content: "Extract contact info: John Smith, john@example.com, interested in the Pro plan"
+          content:
+            "Extract the key information from this email: " +
+            "John Smith (john@example.com) is interested in our Enterprise plan " +
+            "and wants to schedule a demo for next Tuesday at 2pm."
         }
       ],
       output_config: {
@@ -915,15 +918,17 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
           properties: {
             name: { type: "string" },
             email: { type: "string" },
-            planInterest: { type: "string" }
+            plan_interest: { type: "string" },
+            demo_requested: { type: "boolean" }
           },
-          required: ["name", "email", "planInterest"],
+          required: ["name", "email", "plan_interest", "demo_requested"],
           additionalProperties: false
         } as const)
       }
     });
 
-    // response.parsed_output 的类型为 { name: string; email: string; planInterest: string } | null
+    // response.parsed_output 的类型为
+    // { name: string; email: string; plan_interest: string; demo_requested: boolean } | null
     console.log(response.parsed_output);
     ```
 
@@ -934,7 +939,12 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
     上述示例输出：
 
     ```text Output wrap
-    { name: 'John Smith', email: 'john@example.com', planInterest: 'Pro' }
+    {
+      name: 'John Smith',
+      email: 'john@example.com',
+      plan_interest: 'Enterprise',
+      demo_requested: true
+    }
     ```
   </Tab>
 
@@ -1066,14 +1076,17 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
     void main() throws Exception {
         AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("name", Map.of("type", "string"));
+        properties.put("email", Map.of("type", "string"));
+        properties.put("plan_interest", Map.of("type", "string"));
+        properties.put("demo_requested", Map.of("type", "boolean"));
+
         JsonOutputFormat.Schema schema = JsonOutputFormat.Schema.builder()
             .putAdditionalProperty("type", JsonValue.from("object"))
-            .putAdditionalProperty("properties", JsonValue.from(Map.of(
-                "name", Map.of("type", "string"),
-                "email", Map.of("type", "string"),
-                "plan_interest", Map.of("type", "string"))))
+            .putAdditionalProperty("properties", JsonValue.from(properties))
             .putAdditionalProperty("required", JsonValue.from(
-                List.of("name", "email", "plan_interest")))
+                List.of("name", "email", "plan_interest", "demo_requested")))
             .putAdditionalProperty("additionalProperties", JsonValue.from(false))
             .build();
 
@@ -1087,8 +1100,9 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
             .model(Model.CLAUDE_OPUS_5_5)
             .maxTokens(1024)
             .outputConfig(outputConfig)
-            .addUserMessage(
-                "John Smith (john@example.com) is interested in our Enterprise plan.")
+            .addUserMessage("Extract the key information from this email: "
+                + "John Smith (john@example.com) is interested in our Enterprise plan "
+                + "and wants to schedule a demo for next Tuesday at 2pm.")
             .build();
 
         String json = client.messages().create(createParams).content().stream()
@@ -1105,7 +1119,7 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
     上述示例输出：
 
     ```json Output
-    {"name":"John Smith","email":"john@example.com","plan_interest":"Enterprise"}
+    {"name":"John Smith","email":"john@example.com","plan_interest":"Enterprise","demo_requested":true}
     ```
 
     有关构建包含数组和描述的嵌套 schema 的更完整示例，请参阅 SDK 仓库中的 [`StructuredOutputsRawExample.java`](https://github.com/anthropics/anthropic-sdk-java/blob/main/anthropic-java-example/src/main/java/com/anthropic/example/StructuredOutputsRawExample.java)。
@@ -1124,7 +1138,8 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
             [
                 'role' => 'user',
                 'content' => 'Extract the key information from this email: '
-                    . 'John Smith (john@example.com) is interested in our Enterprise plan.',
+                    . 'John Smith (john@example.com) is interested in our Enterprise plan '
+                    . 'and wants to schedule a demo for next Tuesday at 2pm.',
             ],
         ],
         model: 'claude-opus-5-5',
@@ -1134,8 +1149,9 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
                 'name' => ['type' => 'string'],
                 'email' => ['type' => 'string'],
                 'plan_interest' => ['type' => 'string'],
+                'demo_requested' => ['type' => 'boolean'],
             ],
-            'required' => ['name', 'email', 'plan_interest'],
+            'required' => ['name', 'email', 'plan_interest', 'demo_requested'],
             'additionalProperties' => false,
         ])),
     );
@@ -1151,13 +1167,15 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
     上述示例输出：
 
     ```text Output wrap
-    array(3) {
+    array(4) {
       ["name"]=>
       string(10) "John Smith"
       ["email"]=>
       string(16) "john@example.com"
       ["plan_interest"]=>
       string(10) "Enterprise"
+      ["demo_requested"]=>
+      bool(true)
     }
     ```
   </Tab>
@@ -2445,6 +2463,7 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
       "tools": [
         {
           "name": "search_flights",
+          "description": "Search for available flights to a destination on a specific date",
           "strict": true,
           "input_schema": {
             "type": "object",
@@ -2485,6 +2504,7 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
   # 严格工具使用：保证工具参数符合规范
   tools:
     - name: search_flights
+      description: Search for available flights to a destination on a specific date
       strict: true
       input_schema:
         type: object
@@ -2530,6 +2550,7 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
       tools=[
           {
               "name": "search_flights",
+              "description": "Search for available flights to a destination on a specific date",
               "strict": True,
               "input_schema": {
                   "type": "object",
@@ -2628,12 +2649,13 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
               },
           },
       },
-      // 严格工具使用：保证工具参数符合规范
+      // 严格工具使用：有保证的工具参数
       Tools =
       [
           new Tool
           {
               Name = "search_flights",
+              Description = "Search for available flights to a destination on a specific date",
               Strict = true,
               InputSchema = new InputSchema(new Dictionary<string, JsonElement>
               {
@@ -2676,11 +2698,12 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
   			},
   		},
   	},
-  	// 严格工具使用：保证工具参数符合要求
+  	// 严格工具使用：保证工具参数符合规范
   	Tools: []anthropic.ToolUnionParam{
   		{OfTool: &anthropic.ToolParam{
-  			Name:   "search_flights",
-  			Strict: anthropic.Bool(true),
+  			Name:        "search_flights",
+  			Description: anthropic.String("Search for available flights to a destination on a specific date"),
+  			Strict:      anthropic.Bool(true),
   			InputSchema: anthropic.ToolInputSchemaParam{
   				Properties: map[string]any{
   					"destination": map[string]any{"type": "string"},
@@ -2767,10 +2790,11 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
       model: 'claude-opus-5-5',
       // JSON 输出：结构化响应格式
       outputConfig: ['format' => TripPlan::class],
-      // 严格工具使用：保证工具参数符合规范
+      // 严格工具使用：保证工具参数符合要求
       tools: [
           [
               'name' => 'search_flights',
+              'description' => 'Search for available flights to a destination on a specific date',
               'strict' => true,
               'input_schema' => [
                   'type' => 'object',
@@ -2818,10 +2842,11 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
         }
       }
     },
-    # 严格工具使用：保证工具参数符合规范
+    # 严格工具使用：保证工具参数符合定义
     tools: [
       {
         name: "search_flights",
+        description: "Search for available flights to a destination on a specific date",
         strict: true,
         input_schema: {
           type: "object",

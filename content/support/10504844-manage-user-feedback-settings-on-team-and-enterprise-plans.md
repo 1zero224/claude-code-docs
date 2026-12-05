@@ -6,6 +6,6 @@ As a Primary Owner or Owner of a Team or Enterprise plan, you can manage the abi
 
 2. Use the toggle to change the **Rate chats** setting for your organization:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796365800&amp;signature=12dac79d7332ecf8cfb3e95e74fdf96e4958c9cab7d645c3916a33e1d6719ec0&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yEfFq3E085gFtEpvcTEfnaBzy1p1iSgVoBb%0ApCfRBQg1%2FBI6pc8nuSs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796481900&amp;signature=173ef63ed03b1f17933d6d4e4b092d242d5b569e9e5c147c6b8c75b5645febfc&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yEYGKnF085gFtEpvcTeqxAZKgrNUdPv81kv%0AKTliL%2F%2FEoscd4pSwCPo%3D%0A)
 
 More information on how Anthropic collects, uses, and stores feedback data can be found in our Privacy Center: **[How long do you store my organization’s data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)**

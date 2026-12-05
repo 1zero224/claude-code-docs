@@ -27,6 +27,11 @@ We hope you find this study useful as a reference point for your own evaluations
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 3, 2026
+### Containing AI agents with honeytokens
+We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
+Claude Enterprise
+(opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 ArticleDec 2, 2026
 ### New ways to build with Claude on AWS
 Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give customers more choice in how they build agents and where they deploy Claude.
@@ -41,8 +46,4 @@ ArticleDec 2, 2026
 ### Run Claude on premises via AWS AI Factories
 Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
 Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
-ArticleNov 30, 2026
-### Claude projects are now in beta on Team and Enterprise plans
-Start one conversation, and Claude runs the work in parallel threads.
-](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)
+](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)

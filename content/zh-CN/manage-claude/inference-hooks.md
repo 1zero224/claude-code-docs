@@ -1,18 +1,18 @@
 ---
 title: 推理钩子
 url: https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks
-description: 在推理继续之前，将每个受管控的提示发送到您组织的 AI 安全服务器，以获取允许或拒绝的裁决。
+description: 在 Claude 对其采取行动之前，将受管控的提示和工具调用，以及（beta 阶段）部分上传文件的详细信息，发送到您组织的 AI 安全服务器，以获取允许或拒绝的裁决。
 ---
 
 <Note>
   推理钩子仅面向 Claude Enterprise 组织提供。配置推理钩子需要 claude.ai 中的 `organization:manage` 权限，只有所有者（Owner）和主要所有者（Primary owner）角色拥有该权限；请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
 </Note>
 
-推理钩子让 Claude Enterprise 组织能够在推理运行之前，将每个受管控的提示路由到一个 AI 安全服务器——即由该组织或其安全供应商运营的 HTTPS 服务。当用户提交提示时，Anthropic 会将对话记录发送到您的 AI 安全服务器，并等待允许或拒绝的裁决；被拒绝的请求永远不会到达模型。安全与合规团队使用推理钩子来内联执行数据策略，而开发人员则构建用于评估每个请求的 AI 安全服务器。
+推理钩子让 Claude Enterprise 组织能够在推理运行之前，将受管控的提示路由到一个 AI 安全服务器——即由该组织或其安全供应商运营的 HTTPS 服务。在 beta 阶段，该服务器还可以检查部分上传的文件：检查其详细信息；如果所有者（Owner）开启了**Send file content**，则检查整个文件。当用户提交提示时，Anthropic 会将对话记录发送到您的 AI 安全服务器，并等待允许或拒绝的裁决；被拒绝的请求永远不会到达模型。安全与合规团队使用推理钩子来内联执行数据策略，而开发人员则构建用于评估每个请求的 AI 安全服务器。
 
-由于钩子运行在 Anthropic 的服务器上——在请求离开客户端之后、模型运行之前——它会统一应用于您组织中所有 Claude 产品的每个受管控的请求，无需在用户设备上安装或部署任何内容。
+由于钩子运行在 Anthropic 的服务器上——在请求离开客户端之后、模型运行之前——它会统一应用于您组织中所有 Claude 产品的每个受管控的请求，无需在用户设备上安装或部署任何内容。[文件检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks)目前处于 beta 阶段，也运行在 Anthropic 的服务器上，但仅涵盖 claude.ai 上的部分上传。
 
-钩子事件有两种。`prompt` 会在每个受管控的推理请求开始推理之前触发一次。`tool_call` 会在 Claude 的响应包含工具调用时、在任何工具调用运行之前触发，前提是组织已开启 **Validate tool calls（验证工具调用）**。
+钩子事件有三种。`prompt` 会在每个受管控的推理请求开始推理之前触发一次。`tool_call` 会在 Claude 的响应包含工具调用时、在任何工具调用运行之前触发，前提是组织已开启 **Validate tool calls（验证工具调用）**。两者都需要开启 **Check prompts and tool calls**，该选项默认开启；请参阅[选择要检查的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)。`file` 会针对文件检查所涵盖的文件、在该文件被存储之前触发，前提是组织已开启 **Check files**。
 
 ***
 
@@ -31,13 +31,15 @@ description: 在推理继续之前，将每个受管控的提示发送到您组�
 
 裁决是一个小型 JSON 对象：`{"action": "allow"}` 允许请求继续，而拒绝则携带面向用户的原因。有关完整的裁决架构，请参阅[返回裁决](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#return-a-verdict)。
 
-您的 AI 安全服务器看到的内容与用户看到的内容相同：对话记录文本、工具调用及其结果，以及从附件中提取的文本。它永远不会收到原始文件或图像字节、系统提示或 Anthropic 内部上下文。
+在提示帧和工具调用帧中，您的 AI 安全服务器可以看到消息文本、工具调用及其结果，以及从附件中提取的文本。这些帧永远不会包含系统提示、原始文件字节或原始图像字节。文件帧包含文件的元数据和敏感度标签，并且仅当所有者开启**Send file content**时才包含整个文件。
 
 推理钩子系统本身不会保留提示或响应内容的副本。它仅存储您的钩子配置以及有关钩子活动的元数据，例如裁决、时间戳和请求标识符。无论是否启用钩子，您使用的 Claude 产品都会按照其自身的数据保留规则存储提示和响应。例如，在 claude.ai 上被钩子阻止的消息仍会保留在对话中。
 
+文件检查遵循相同的规则。文件检查在给出裁决后不会保留文件或其文件帧的任何副本，文件检查自身的记录也不包含文件名、标签或内容。被检查拒绝的上传不会被存储。
+
 如果您的 AI 安全服务器无法访问、返回错误或未在超时时间内响应，则由您组织的故障处理设置决定结果：阻止请求，或允许请求在不经检查的情况下继续。由您的服务器导致的持续故障会触发"circuit breaker"（断路器）。随后 Anthropic 会停止联系您的服务器，并将您的故障处理设置应用于每个请求。当您的服务器再次返回裁决时，断路器可以自动重置；请参阅[断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
-执行可以按照您的节奏逐步推出，因此没有人需要在第一天就被阻止：影子模式在实时流量上观察裁决而不阻止任何内容，推出百分比检查所选比例的请求，而排除项仅豁免被设置为**自定义角色**且被分配了所选角色的成员。请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
+执行可以按照您的节奏逐步推出，因此没有人需要在第一天就被阻止：影子模式在实时流量上观察裁决而不据此采取行动，推出百分比检查所选比例的请求，而排除项仅豁免被设置为**自定义角色**且被分配了所选角色的成员。请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。
 
 有关完整的请求和响应架构、签名验证和操作细节，请参阅[开发推理钩子集成](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint)。
 
@@ -59,6 +61,7 @@ description: 在推理继续之前，将每个受管控的提示发送到您组�
 ## 使用场景
 
 * **“Data loss prevention”（数据丢失防护），即 DLP。** 将对话记录转发到您的 DLP 扫描器，并拒绝携带受监管或机密材料的提示。这是最常见的部署方式。
+* **敏感度标签检查。** 根据上传文件的 Microsoft Purview 敏感度标签（MIP 标签）允许或拒绝该文件，而无需开启**Send file content**。请参阅[在不发送文件内容的情况下检查 Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)。
 * **实时对话记录归档。** 在每份对话记录到达时进行归档并始终返回 `allow`，作为轮询 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的一种基于推送的替代方案。
 * **提示遥测。** 在使用发生的当下衡量您的组织如何使用 Claude。
 * **策略引擎。** 在推理之前执行您自己的规则：模型允许列表、项目范围的限制或工作时间控制。
@@ -67,7 +70,8 @@ description: 在推理继续之前，将每个受管控的提示发送到您组�
 
 ## 当前限制
 
-* 附件以元数据和提取的文本表示。原始文件和图像字节永远不会被发送，因此仅含图像的内容（例如文档的屏幕截图）不会被检查。
+* 提示帧可以包含附件的元数据和提取的文本，不包含原始文件或图像字节。因此，提示检查不会检查仅含图像的内容，例如文档的屏幕截图。
+* 文件检查并不涵盖每一次上传，也不涵盖内容到达 Claude 的每一种方式；请参阅[文件检查不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#what-a-file-check-doesnt-cover)。
 * 裁决只有允许或拒绝。不支持重写或编辑（脱敏）提示。
 * Claude Platform 组织（通过 Platform 进行 API 访问）不在适用范围内。
 
@@ -77,7 +81,7 @@ description: 在推理继续之前，将每个受管控的提示发送到您组�
 
 推理钩子面向 Claude Enterprise 组织提供。配置推理钩子需要 `organization:manage` 权限，只有所有者（Owner）和主要所有者（Primary owner）角色拥有该权限。
 
-一个钩子即可管控您 Claude Enterprise 组织中所有 Claude 产品的对话，包括但不限于 claude.ai、Cowork、Claude Code、Claude for Microsoft 365、Claude Tag 和 Claude in Chrome，无论它们运行在网页端、桌面或移动应用、CLI 还是 Slack 中。推理钩子在 Amazon Bedrock 或 Google Cloud 上不可用。
+一个钩子即可管控您 Claude Enterprise 组织中所有 Claude 产品的对话，包括但不限于 claude.ai、Cowork、Claude Code、Claude for Microsoft 365、Claude Tag 和 Claude in Chrome，无论它们运行在网页端、桌面或移动应用、CLI 还是 Slack 中。推理钩子在 Amazon Bedrock 或 Google Cloud 上不可用。文件检查的涵盖范围比这更小；请参阅[文件检查涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#what-a-file-check-covers)。
 
 受管控的请求是指用户对话或会话背后的推理请求。系统提示和工具定义永远不会包含在发送的内容中。在语音模式下，提示和工具调用也会发送到您的端点，但有一小部分工具调用不会发送，因此不要将推理钩子作为语音的唯一控制手段。如果您的端点在语音模式下拒绝了请求，语音通话通常会以一条通用错误消息结束，并且不会显示您的拒绝原因。
 
@@ -108,7 +112,7 @@ Anthropic 为您的组织运行的某些功能会自行进行模型调用。您�
 |  | 推理钩子 | Compliance API |
 | ----- | ----- | ----- |
 | 何时生效 | 内联，在推理运行之前 | 事后 |
-| 作用 | 实时允许或拒绝每个受管控的请求 | 检索活动、聊天、文件、项目、会话记录和用户，用于审计和导出 |
+| 作用 | 实时允许或拒绝每个受管控的请求及所涵盖的文件 | 检索活动、聊天、文件、项目、会话记录和用户，用于审计和导出 |
 | 方向 | Anthropic 调用您的 AI 安全服务器 | 您调用 Anthropic 的 API |
 
 使用推理钩子可在请求到达模型之前将其阻止，使用 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 可在事后审计发生的情况。
@@ -119,7 +123,11 @@ Anthropic 为您的组织运行的某些功能会自行进行模型调用。您�
 
 <CardGroup>
   <Card href="https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration" title="配置推理钩子">
-    允许您的组织使用推理钩子，设置并测试您的 AI 安全服务器，选择故障处理方式，并执行裁决。
+    允许您的组织使用推理钩子，设置并测试您的 AI 安全服务器，选择要检查的内容以及故障的处理方式，并执行裁决。
+  </Card>
+
+  <Card href="https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks" title="文件检查（beta）">
+    检查成员在 claude.ai 上上传的文件，并了解文件检查涵盖和不涵盖的内容。
   </Card>
 
   <Card href="https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint" title="开发推理钩子集成">

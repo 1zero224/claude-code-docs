@@ -326,7 +326,7 @@ Claude Science 通过其 `repl` 工具运行的代码来调用连接器（MCP �
 
 在 claude.ai 网页版或移动端启动的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话在云端由 Anthropic 管理的环境中运行；Claude Tag 会话也可以在自托管的运行器池上运行。Compliance API 通过两个端点公开这些远程会话：`GET /v1/compliance/apps/sessions/remote` 列出会话元数据，`GET /v1/compliance/apps/sessions/remote/{session_id}/messages` 返回单个会话的对话记录。两者都需要 `read:compliance_user_data` 范围，并且都会计入共享的 Compliance API “rate limit”（速率限制），同时还会计入这些端点专用的第二个请求配额；请参阅 [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests)。
 
-列表端点默认使用组织范围：省略 `organization_ids[]` 即可包含您的密钥可读取的所有 claude.ai 组织，或传入最多 500 个值以缩小范围。若要改为将列表限定到特定用户，请传入 1–10 个 `user_ids[]` 值（可从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取这些 ID）；该筛选器匹配会话的所属用户，因此只要设置了 `user_ids[]`，由代理拥有的会话（包括由代理拥有的 Claude Tag 会话）就会被排除。使用 `created_at` 范围参数（`gte`、`gt`、`lt`、`lte`，采用 RFC 3339 格式）在时间上限定结果。不存在 `updated_at` 筛选器。以下请求列出自给定日期以来创建的会话。
+列表端点默认使用组织范围：省略 `organization_ids[]` 即可包含您的密钥可读取的所有 claude.ai 组织，或传入最多 500 个值以缩小范围。若要改为将列表限定到特定用户，请传入 1–10 个 `user_ids[]` 值。可从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取这些 ID。该筛选器匹配会话的所属用户，因此只要设置了 `user_ids[]`，由代理拥有的会话（包括由代理拥有的 Claude Tag 会话）就会被排除。使用 `created_at` 范围参数（`gte`、`gt`、`lt`、`lte`，采用 RFC 3339 格式）在时间上限定结果。不存在 `updated_at` 或 `scheduled_task_id` 筛选器。以下请求列出自给定日期以来创建的会话。
 
 ```bash cURL
 curl --fail-with-body -sS -G \
@@ -353,7 +353,8 @@ curl --fail-with-body -sS -G \
       "created_at": "2026-07-01T17:04:05Z",
       "updated_at": "2026-07-01T18:00:41Z",
       "product_surface": "cowork_remote",
-      "claude_project_id": "claude_proj_01KGp4eZNug9ri4kE35RSppq"
+      "claude_project_id": "claude_proj_01KGp4eZNug9ri4kE35RSppq",
+      "scheduled_task_id": null
     },
     {
       "id": "cse_01TkNpRsUvWxYzAbCdEfGhJ4",
@@ -368,7 +369,8 @@ curl --fail-with-body -sS -G \
       "created_at": "2026-06-28T09:15:22Z",
       "updated_at": "2026-06-28T09:47:10Z",
       "product_surface": "cowork_remote",
-      "claude_project_id": null
+      "claude_project_id": null,
+      "scheduled_task_id": "trig_01HnRsTuVwXyZaBcDeFgHjK7"
     }
   ],
   "next_page": "page_AAEfMk93cXpYdGxrZXk"
@@ -379,9 +381,11 @@ curl --fail-with-body -sS -G \
 
 会话由用户或代理所有，绝不会同时由两者所有。对于用户拥有的会话，`user` 包含所有者的 ID 和电子邮件地址（当该用户不再是您的密钥可读取的组织的成员时，`email_address` 为 `null`），且 `agent_id` 为 `null`。对于代理拥有的会话（例如，在 Slack 中通过提及启动的 Claude Tag 会话），`user` 为 `null`，`agent_id` 包含代理的 ID（前缀为 `cagt_`）。在这些会话中，`started_by_user` 在有记录时标识启动该会话的人员，因此在 Claude Tag 会话中它可能为 `null`。在用户拥有的会话中，`started_by_user` 为 `null`。
 
-Cowork 计划任务在云端的每次运行都发生在一个与该任务所有者相同的会话中。当用户在 Cowork 中创建该任务时，这些会话由用户拥有：`user` 标识该用户，`agent_id` 和 `started_by_user` 为 `null`。指定该用户的 `user_ids[]` 筛选器会匹配这些会话。一次运行可以启动新会话，也可以继续现有会话。当一次运行继续现有会话时，该会话的 `created_at` 是会话开始的时间，而不是该次运行发生的时间。没有任何会话字段将会话标记为计划运行，也没有任何会话字段包含任务的名称或计划。
+Cowork 计划任务在云端的每次运行都发生在一个所有者与该任务相同的会话中。当用户在 Cowork 中创建该任务时，这些会话由用户拥有：`user` 标识该用户，`agent_id` 和 `started_by_user` 为 `null`。指定该用户的 `user_ids[]` 筛选器会匹配这些会话。一次运行可以启动新会话，也可以继续现有会话。当一次运行继续现有会话时，该会话的 `created_at` 是会话开始的时间，而不是该次运行发生的时间。
 
-`claude_project_id` 是会话所属的 claude.ai [项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`；在新版项目体验中，前缀为 `chan_`），当会话不属于任何项目时为 `null`。
+`scheduled_task_id`（前缀为 `trig_`）是启动该会话的那次运行所属任务的 ID；该任务可能已不存在。当未记录任何任务时，它为 `null`，即使有任务启动了该会话或在其中运行也是如此。继续现有会话的运行不会更改该会话的 `scheduled_task_id`。没有任何会话字段包含任务的名称或计划。
+
+`claude_project_id` 是会话所属的 [claude.ai 项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`；在新版项目体验中，前缀为 `chan_`），当会话不属于任何项目时为 `null`。
 
 `status` 为 `pending`、`active`、`paused`、`archived` 或 `failed` 之一。会话在预配期间处于 `pending` 状态；`pending` 会话尚无对话记录，在预配完成之前，消息端点会对其返回 404。已删除的会话永远不会被返回。
 
@@ -426,7 +430,8 @@ curl --fail-with-body -sS -G \
       "created_at": "2026-12-01T16:20:11Z",
       "updated_at": "2026-12-01T16:42:57Z",
       "product_surface": "claude_projects",
-      "claude_project_id": "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy"
+      "claude_project_id": "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy",
+      "scheduled_task_id": null
     }
   ],
   "next_page": null
@@ -438,6 +443,8 @@ curl --fail-with-body -sS -G \
 ### 检索远程会话对话记录
 
 消息端点返回会话的对话记录：用户提示、助手响应，以及工具调用和结果。不包含思考块和图像。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关远程会话与本地会话以及 Cowork 的 OpenTelemetry 日志记录的对比表，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
+
+对话记录并不包含 Claude 收到的每条消息，并且并非每条 `user` 消息都来自人。请参阅[远程会话对话记录遗漏的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#remote-transcript-gaps)。
 
 ```bash cURL
 curl --fail-with-body -sS \
@@ -461,7 +468,8 @@ curl --fail-with-body -sS \
     "created_at": "2026-07-01T17:04:05Z",
     "updated_at": "2026-07-01T18:00:41Z",
     "product_surface": "cowork_remote",
-    "claude_project_id": null
+    "claude_project_id": null,
+    "scheduled_task_id": null
   },
   "data": [
     {
@@ -497,7 +505,7 @@ curl --fail-with-body -sS \
 }
 ```
 
-响应在分页的 `data` 数组旁嵌入了一个 `session` 信封。在此端点上，该信封中的 `user.email_address`、`started_by_user` 和 `claude_project_id` 始终设置为 `null`；请改为从列表端点获取这些值。
+响应在分页的 `data` 数组旁嵌入了一个 `session` 封装对象。在此端点上，该封装对象中的 `user.email_address`、`started_by_user` 和 `claude_project_id` 始终设置为 `null`；请改为从列表端点获取这些值。该封装对象的 `scheduled_task_id` 与列表端点上的值相同。
 
 消息默认按从旧到新的顺序返回；传入 `order=desc` 可反转顺序。分页使用与列表端点相同的 `page`/`next_page` 方案，`limit` 默认为 100，最大为 1,000。当响应达到其大小限制时，页面可能会提前结束，因此消息数少于 `limit` 的页面并不意味着您已到达末尾；请持续分页，直到 `next_page` 为 `null`。
 
@@ -506,6 +514,16 @@ curl --fail-with-body -sS \
 有两个参数限制每个工具块返回的字节数：`tool_use_input_max_bytes` 和 `tool_result_max_bytes`，默认值均为 10,000 字节。传入 `-1` 可使用服务器最大值（每个字符串约 1 MiB）；传入 `0` 会返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。被任一上限截断的块带有 `"truncated": true`，且被截断的 `tool_use` 输入不再是有效的 JSON，因此请仅从未被截断的块中解析工具输入（或提高上限后重新获取）。
 
 对于 `pending` 会话、不存在或已删除的会话，以及位于您的密钥无法读取的组织中的会话，消息端点会返回 [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found)。
+
+### 远程会话对话记录遗漏的内容
+
+在 Claude Tag 中，来自其他 Claude 会话的消息以及其他机器人的 Slack 帖子可能会在某人的轮次之外到达会话。其中大多数会作为带有 `delivery` 对象的 `user` 消息返回，该对象说明每条消息是如何到达的，并在有记录时说明由谁发送。
+
+对话记录有以下限制：
+
+* 并非每条 `user` 消息都来自人，即使它没有 `delivery` 对象也是如此。应用通过某人的 Slack 账户发布的帖子可能会显示为 `user` 消息。Claude 在该人自己的会话中给出的回答也可能如此。
+* 某些 `user` 消息包含由 Anthropic 的服务器为 Claude 编写的文本。
+* Claude 并不会收到每条 Slack 帖子，因此如果您需要每条帖子，请保留您的 Slack 历史记录。
 
 ## 保留与删除
 

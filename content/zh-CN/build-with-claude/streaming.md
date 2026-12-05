@@ -172,7 +172,7 @@ featureMetadata:
 
 <CodeGroup exclude="shell:cURL">
   ```bash CLI
-  # ant CLI 的 --stream 标志每行输出一个事件，且不会
+  # 此命令每行输出一个事件，且不会
   # 累积为最终的 Message。对于较长的生成内容，请以流式传输方式获取
   # 原始事件：
   ant messages create --stream --format jsonl <<'YAML'

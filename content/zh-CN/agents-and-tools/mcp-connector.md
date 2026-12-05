@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector
 description: 无需 MCP 客户端，直接从 Messages API 连接到远程 MCP 服务器，并对单个工具进行允许列表、拒绝列表或配置。
 featureMetadata:
   status: beta
-  betaHeader: mcp-client-2026-09-15, mcp-client-2025-11-20
+  betaHeader: mcp-client-2025-11-20
   zdr:
     eligibility: not-eligible
     note: 数据按标准政策保留。
@@ -637,9 +637,9 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
       ]
     }'
 
-  # 固定列表：将该块中的工具复制到工具集中。API 将仅使用
-  # 这些条目，不会再次向服务器请求，因此响应中
-  # 不包含 mcp_tool_listing 块。
+  # 固定列表：用该块中的工具替换此工具集中的工具。
+  # API 将仅使用这些条目，不会再次向服务器请求其工具，
+  # 因此响应中不包含 mcp_tool_listing 块。
   curl https://api.anthropic.com/v1/messages \
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
@@ -701,9 +701,9 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
       content: What tools do you have available?
   YAML
 
-  # 固定列表：将该块中的工具复制到工具集中。API 将严格使用
-  # 这些条目，不会再次向服务器请求，因此响应中
-  # 不包含 mcp_tool_listing 块。
+  # 固定列表：用该块中的工具替换此工具集中的工具。
+  # API 将严格使用这些条目，不会再次向服务器请求其工具，
+  # 因此响应中不包含 mcp_tool_listing 块。
   ant beta:messages create --beta mcp-client-2026-09-15 <<'YAML'
   model: claude-opus-5-5
   max_tokens: 1024
@@ -765,8 +765,8 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
   listing = next(block for block in first.content if block.type == "mcp_tool_listing")
   print([tool.name for tool in listing.tools])
 
-  # 固定列表：将该块中的工具复制到工具集中。API 会使用
-  # 这些条目本身，不会再次询问服务器。
+  # 固定列表：将该块中的工具复制到工具集中。API 会严格使用
+  # 这些条目，不会再次询问服务器。
   second = client.beta.messages.create(
       model="claude-opus-5-5",
       max_tokens=1024,
@@ -885,7 +885,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
       .First();
   Console.WriteLine(string.Join(", ", listing.Tools.Select(tool => tool.Name)));
 
-  // 固定列表：将该块中的工具复制到工具集中。API 将使用
+  // 固定列表：将该块中的工具复制到工具集中。API 将严格使用
   // 这些条目，不会再次向服务器请求。
   var second = await client.Beta.Messages.Create(new MessageCreateParams
   {
@@ -1030,7 +1030,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
           .orElseThrow();
       IO.println(listing.tools().stream().map(BetaMcpTool::name).toList());
 
-      // 固定列表：将该块中的工具复制到工具集中。API 将使用
+      // 固定列表：将该块中的工具复制到工具集中。API 将严格使用
       // 这些条目，不会再次向服务器请求。
       BetaMessage second = client.beta().messages().create(MessageCreateParams.builder()
           .model(Model.CLAUDE_OPUS_5_5)

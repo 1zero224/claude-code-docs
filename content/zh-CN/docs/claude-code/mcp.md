@@ -331,7 +331,7 @@ Claude Code 会针对以下配置问题发出警告。每个条目都说明了 C
 当您切换某个服务器时，Claude Code 会按项目将您的选择记录在 `~/.claude.json` 中，记录在两个列表之一，这两个列表涵盖互不相交的服务器集合：
 
 * `disabledMcpServers`：一个选择退出列表，适用于用户配置的服务器、插件服务器、您的组织[通过托管设置提供的服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)、Claude Code [自行获取](#how-connectors-reach-claude-code)的 claude.ai 连接器，以及默认开启的内置服务器。Claude Code 不会连接您在此列出的服务器。当您使用[禁用 claude.ai 连接器](#disable-claude-ai-connectors)中所述的按项目 `/mcp` 开关禁用 claude.ai 连接器时，Claude Code 会以其显示名称（例如 `claude.ai Slack`）将其写入此列表。
-* `enabledMcpServers`：一个选择加入列表，适用于默认关闭的内置服务器，例如 `computer-use`。只有当您在此列出默认关闭的服务器时，Claude Code 才会连接它。
+* `enabledMcpServers`：一个选择加入列表，适用于默认关闭的内置服务器，例如 `computer-use`。要打开 `computer-use`，请参阅[启用计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md#enable-computer-use)。
 
 对于每个服务器，Claude Code 只会查阅这两个列表中的一个，因此两个列表都不会覆盖另一个。如果您将常规服务器添加到 `enabledMcpServers`，或将默认关闭的内置服务器添加到 `disabledMcpServers`，Claude Code 会忽略该条目。
 
@@ -542,7 +542,7 @@ MCP task <server task id> (<server>/<tool>) completed.
 
 #### 调用成为 MCP 任务所需的条件
 
-关于云端，请参阅[云端会话和 claude.ai 聊天中的 MCP 任务](#mcp-tasks-in-the-cloud)。在其他地方，只有当工具调用满足以下所有条件时，才会成为 MCP 任务：
+关于云端，请参阅[云端会话和 claude.ai 聊天中的 MCP 任务](#mcp-tasks-in-the-cloud)。在其他地方，只有满足以下所有条件时，工具调用才能成为 MCP 任务，并且服务器仍会针对每次调用决定是否启动任务：
 
 * 服务器支持任务
 * 服务器是以[协议修订版 2026-07-28](#mcp-client-runtimes) 连接的 HTTP、stdio 或 claude.ai 连接器服务器。设置 [`MCP_SDK_GENERATION=v1` 或 `MCP_PROTOCOL_NEGOTIATION=legacy`](https://code.claude.com/docs/zh-CN/env-vars) 会排除这种情况

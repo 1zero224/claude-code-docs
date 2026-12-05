@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overvie
 description: 将 Claude 安全地连接到运行在您私有网络中的 MCP 服务器，无需开放入站端口或将服务暴露到公共互联网。
 featureMetadata:
   status: research-preview
-  betaHeader: mcp-client-2026-09-15, mcp-client-2025-11-20
+  betaHeader: mcp-client-2026-09-15
   zdr:
     eligibility: not-eligible
     note: 研究预览。MCP 隧道安全页面介绍了数据流边界和子处理方详情。

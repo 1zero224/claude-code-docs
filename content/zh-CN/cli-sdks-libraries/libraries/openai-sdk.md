@@ -175,7 +175,7 @@ featureMetadata:
   ```
 
   <CodeGroupItem language="PHP">
-    OpenAI 没有官方的 PHP SDK。要在 PHP 中使用 Claude，请改用 [Anthropic PHP SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/php)。
+    OpenAI 没有官方的 PHP SDK。要在 PHP 中使用 Claude，请改用 Anthropic [PHP SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/php)。
   </CodeGroupItem>
 
   ```ruby Ruby
@@ -293,7 +293,7 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
   ```
 
   <CodeGroupItem language="PHP">
-    OpenAI 没有官方的 PHP SDK。要在 PHP 中使用 Claude，请改用 [Anthropic PHP SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/php)。
+    OpenAI 没有官方的 PHP SDK。要在 PHP 中使用 Claude，请改用 Anthropic [PHP SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/php)。
   </CodeGroupItem>
 
   ```ruby Ruby

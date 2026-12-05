@@ -66,7 +66,7 @@ featureMetadata:
   ```
 
   ```bash CLI
-  # 在发送第一个事件之前打开流：只有之后的事件才会被传递。
+  # Open the stream before you send the first event: only later events are delivered.
   ant beta:sessions:events stream --session-id "$SESSION_ID"
   ```
 

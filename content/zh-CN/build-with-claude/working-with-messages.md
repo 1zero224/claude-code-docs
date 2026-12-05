@@ -55,7 +55,6 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -194,7 +193,6 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -381,7 +379,6 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -569,7 +566,6 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -807,8 +803,6 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
 
 <CodeGroup>
   ```bash cURL
-  #!/bin/sh
-
   # 选项 1：base64 编码的图像
   IMAGE_BASE64=$(curl "https://platform.claude.com/docs/images/vision-example.jpg" | base64 | tr -d '\n')
 

@@ -44,6 +44,11 @@ The sample is collected at a capped rate—a fixed maximum number of sessions pe
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 3, 2026
+### Containing AI agents with honeytokens
+We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
+Claude Enterprise
+(opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -57,8 +62,4 @@ Claude Enterprise
 ArticleNov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
-(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
-ArticleNov 9, 2026
-### Claude can design electronic prototypes from start to finish
-We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
-(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)

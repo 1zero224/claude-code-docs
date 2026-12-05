@@ -723,7 +723,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 <CodeGroup>
   ```bash cURL
   # 获取文件元数据
-  curl "https://api.anthropic.com/v1/files/$FILE_ID" \
+  curl "https://api.anthropic.com/v1/files/file_011CNha8iCJcU1wXNR6q4V8w" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
 
@@ -733,7 +733,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
     -H "anthropic-version: 2026-10-21"
 
   # 删除文件
-  curl -X DELETE "https://api.anthropic.com/v1/files/$FILE_ID" \
+  curl -X DELETE "https://api.anthropic.com/v1/files/file_011CNha8iCJcU1wXNR6q4V8w" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```

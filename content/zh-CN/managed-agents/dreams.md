@@ -311,7 +311,7 @@ featureMetadata:
 
 <CodeGroup>
   ```bash cURL
-  # $output_store_id 是已完成梦境的 memory_store 输出的 memory_store_id
+  # 获取已完成的梦境，然后将 output_store_id 设为其 outputs 中的 memory_store_id
   curl -s https://api.anthropic.com/v1/sessions \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -327,7 +327,7 @@ featureMetadata:
   ```
 
   ```bash CLI
-  # $output_store_id 是已完成梦境的 memory_store 输出的 memory_store_id
+  # 获取已完成的梦境，然后将 output_store_id 设为其 outputs 中的 memory_store_id
   ant beta:sessions create <<YAML
   agent: $agent_id
   environment_id: $environment_id

@@ -22,7 +22,7 @@ This guide builds one mod from an empty folder, **Token Weather**, a live foreca
 
 [Video: Token Weather's band as the context window fills: Clear at 18%, Showers at 67%, Storm at 81%](https://claude.dev/media/1ee841af92c8762c69891048acf16f04442067349d5ae9715970324039765ca0.mp4) — A one-line terminal band cycling through three forecasts, a yellow sun for Clear, a blue umbrella for Showers and a pink lightning bolt for Storm, each with its token count out of 200k and a small bar chart of recent turns.
 
-**Claude Code 2.1.287 or later.** Mods are on by default, so there's nothing to turn on. The API can change between releases. Each time Claude Code loads a mod, it writes the type declarations for your build into the mod's `.claude-plugin/types/` folder, and those are the authority for your version.
+**Claude Code 2.1.287 or later.** Mods are on by default, so there's nothing to turn on. Each time Claude Code loads a mod, it writes the type declarations for your build into the mod's `.claude-plugin/types/` folder, and those are the authority for your version.
 
 ## How a mod works
 

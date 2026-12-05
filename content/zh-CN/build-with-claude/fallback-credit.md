@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit
 description: 当您在另一个模型上重试被拒绝的请求时，避免重复支付提示缓存费用。
 featureMetadata:
   status: beta
-  betaHeader: fallback-credit-2026-07-01, server-side-fallback-2026-07-01, fallback-credit-2026-06-01
+  betaHeader: fallback-credit-2026-07-01
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2

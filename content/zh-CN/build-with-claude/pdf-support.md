@@ -622,12 +622,16 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```
 
   ```php PHP
+  use Anthropic\Client;
+  use Anthropic\Messages\Model;
+  use GuzzleHttp\Client as GuzzleClient;
+
   $client = new Client();
 
   // 首先，加载 PDF 并进行编码
   $pdf_url = 'https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf';
-  $pdf_bytes = file_get_contents($pdf_url)
-      ?: throw new \RuntimeException('Could not fetch the PDF.');
+  // 需要 Guzzle：composer require guzzlehttp/guzzle
+  $pdf_bytes = (new GuzzleClient())->get($pdf_url)->getBody()->getContents();
   $pdf_data = base64_encode($pdf_bytes);
 
   // 替代方案：从本地文件加载
@@ -668,7 +672,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   # 首先，加载 PDF 并进行编码
   pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
-  pdf_bytes = URI.open(pdf_url, "rb", &:read)
+  pdf_bytes = URI.parse(pdf_url).open("rb", &:read)
   pdf_data = [pdf_bytes].pack("m0") # Encode as base64 without newlines
 
   # 替代方案：从本地文件加载
@@ -1310,12 +1314,16 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```
 
   ```php PHP
+  use Anthropic\Client;
+  use Anthropic\Messages\Model;
+  use GuzzleHttp\Client as GuzzleClient;
+
   $client = new Client();
 
   // 加载 PDF 并进行编码
   $pdf_url = 'https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf';
-  $pdf_bytes = file_get_contents($pdf_url)
-      ?: throw new \RuntimeException('Could not fetch the PDF.');
+  // 需要 Guzzle：composer require guzzlehttp/guzzle
+  $pdf_bytes = (new GuzzleClient())->get($pdf_url)->getBody()->getContents();
   $pdf_data = base64_encode($pdf_bytes);
 
   $message = $client->messages->create(
@@ -1351,7 +1359,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
 
   # 加载并编码 PDF
   pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
-  pdf_bytes = URI.open(pdf_url, "rb", &:read)
+  pdf_bytes = URI.parse(pdf_url).open("rb", &:read)
   pdf_data = [pdf_bytes].pack("m0") # Encode as base64 without newlines
 
   anthropic = Anthropic::Client.new
@@ -1832,12 +1840,16 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```
 
   ```php PHP
+  use Anthropic\Client;
+  use Anthropic\Messages\Model;
+  use GuzzleHttp\Client as GuzzleClient;
+
   $client = new Client();
 
   // 加载 PDF 并进行编码
   $pdf_url = 'https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf';
-  $pdf_bytes = file_get_contents($pdf_url)
-      ?: throw new \RuntimeException('Could not fetch the PDF.');
+  // 需要 Guzzle：composer require guzzlehttp/guzzle
+  $pdf_bytes = (new GuzzleClient())->get($pdf_url)->getBody()->getContents();
   $pdf_data = base64_encode($pdf_bytes);
 
   $batch = $client->messages->batches->create(
@@ -1903,9 +1915,9 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```ruby Ruby
   require "open-uri"
 
-  # 加载 PDF 并进行编码
+  # 加载并编码 PDF
   pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
-  pdf_bytes = URI.open(pdf_url, "rb", &:read)
+  pdf_bytes = URI.parse(pdf_url).open("rb", &:read)
   pdf_data = [pdf_bytes].pack("m0") # Encode as base64 without newlines
 
   anthropic = Anthropic::Client.new

@@ -87,7 +87,6 @@ featureMetadata:
   curl -fsSL https://api.anthropic.com/v1/files \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: managed-agents-2026-04-01" \
     -F file=@/tmp/rubric.md
   ```
 
@@ -327,7 +326,10 @@ featureMetadata:
     }'
 
   # 定义结果：SESSION_ID 是创建响应中返回的 ID
-  # 代理在收到该事件后开始工作
+  # 智能体收到该事件后即开始工作
+  # 对于已上传的评分标准，请在 rubric 对象中将 type 设为 file，并将其 content
+  # 字段替换为 file_id 字段，该字段保存上传响应中返回的 ID。
+  # max_iterations 为可选项。默认值为 3，最大值为 20。
   curl -fsSL "https://api.anthropic.com/v1/sessions/$SESSION_ID/events" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -342,8 +344,6 @@ featureMetadata:
         }
       ]
     }'
-  # 或："rubric": {"type": "file", "file_id": "'"$RUBRIC_ID"'"}
-  # "max_iterations" 为可选项；默认 3，最大 20
   ```
 
   ```bash CLI
@@ -719,7 +719,7 @@ featureMetadata:
 <CodeGroup>
   ```bash cURL
   # 列出此会话生成的文件
-  # scope_id 过滤需要 managed-agents 测试版
+  # scope_id 过滤需要 managed-agents beta
   curl -fsSL "https://api.anthropic.com/v1/files?scope_id=$SESSION_ID" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -729,7 +729,6 @@ featureMetadata:
   curl -fsSL "https://api.anthropic.com/v1/files/$FILE_ID/content" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: managed-agents-2026-04-01" \
     -o /tmp/output.txt
   ```
 

@@ -6,6 +6,6 @@
 
 2. 使用切换开关更改您组织的**评分聊天**设置：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796365800&amp;signature=12dac79d7332ecf8cfb3e95e74fdf96e4958c9cab7d645c3916a33e1d6719ec0&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yEfFq3E085gFtEpvcTEfnaBzy1p1iSgVoBb%0ApCfRBQg1%2FBI6pc8nuSs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796481900&amp;signature=173ef63ed03b1f17933d6d4e4b092d242d5b569e9e5c147c6b8c75b5645febfc&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yEYGKnF085gFtEpvcTeqxAZKgrNUdPv81kv%0AKTliL%2F%2FEoscd4pSwCPo%3D%0A)
 
 有关 Anthropic 如何收集、使用和存储反馈数据的更多信息，请访问我们的隐私中心：**[您保存我的组织数据多长时间？](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)**

@@ -689,7 +689,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 <Where method="console" label="Claude Console">
 
-存储桶通过测试后，请为每个应使用它的工作区选择它。请在工作区承载需要存储到您存储桶中的流量之前执行此操作，因为[更改不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。如果您的组织有 Legacy Zero Data Retention (ZDR) 安排，请在创建工作区时选择 **Enterprise Frontier Safeguards** 卡片和您的存储桶。<Where cloud="aws" label="Claude Platform on AWS">请按照[在 Claude Platform on AWS 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws)中的 Legacy ZDR 步骤操作。</Where>
+存储桶通过测试后，请为每个应使用它的工作区选择它。请在工作区承载需要存储到您存储桶中的流量之前执行此操作，因为[更改不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。<Where cloud="aws" label="Claude Platform on AWS">如果您的组织有 Legacy Zero Data Retention (ZDR) 安排，请使用新工作区，并在创建时选择 **Enterprise Frontier Safeguards** 卡片和您的存储桶。请按照[在 Claude Platform on AWS 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws#before-you-begin)中的 Legacy ZDR 步骤操作。</Where>
 
 </Where>
 
@@ -715,7 +715,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 将您的存储桶附加到每个应使用它的工作区。附加操作会告诉 Anthropic 将该工作区的密封的安全数据存储在您的存储桶中。
 
-在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，请勿将您的存储桶附加到数据保留处于关闭状态的工作区。请改为[创建已附加您存储桶的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-create-workspace-attached)。
+如果该工作区使用的是 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，具体见[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中的说明。
 
 <Warning>
   在发送此请求之前，请确认您的密钥或令牌属于将使用此存储桶的各个工作区所在的组织。第一个成功的附加请求会[将您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)、其名称、其 KMS 密钥和其 IAM 角色与该组织关联。请将此视为永久性的。
@@ -934,11 +934,11 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 #### 创建已附加您存储桶的工作区
 
-要创建一个已附加您存储桶的工作区，请将相同的 `inference_data_privacy` 设置发送到 `POST /v1/organizations/workspaces`。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在具有 Legacy ZDR 安排的组织中，新工作区的数据保留可能处于关闭状态。如果数据保留已关闭，在您将其开启之前，不会有任何内容发送到您的存储桶。要开启数据保留，请在 Claude Console 中打开该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面，点击 **Finish switching**，然后点击 **Accept**。工作区从点击 **Accept** 时开始保留密封的安全数据，因此请先留出时间让附加生效。在第一个新对象到达满 10 分钟之前，只发送测试请求。
+要创建一个已附加您存储桶的工作区，请将相同的 `inference_data_privacy` 设置发送到 `POST /v1/organizations/workspaces`。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在具有 Legacy ZDR 安排的组织中，请改为在 Claude Console 中创建工作区，具体见[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中的说明。
 
 如果该创建请求返回 `approval_required`、`grant_required`、`authorization_check_unavailable`、`human_review_on_with_external_storage` 或 `transcripts_storage_required`，则不会创建该工作区。
 
-针对选定工作区的批准无法涵盖尚不存在的工作区。如果在具有 Legacy ZDR 安排的组织中创建请求返回 `grant_required`，请勿在不附加您存储桶的情况下创建工作区。请联系您的 Anthropic 客户团队。在其他任何组织中，请在不带 `inference_data_privacy` 的情况下创建工作区，请您的 Anthropic 客户团队为该工作区办理批准，然后按照[将您的存储桶附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)中的说明附加您的存储桶。
+针对选定工作区的批准无法涵盖尚不存在的工作区。如果创建请求返回 `grant_required`，请在不带 `inference_data_privacy` 的情况下创建工作区，请您的 Anthropic 客户团队为该工作区办理批准，然后按照[将您的存储桶附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)中的说明附加您的存储桶。
 
 </Where>
 
@@ -963,7 +963,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 更改不会立即生效。在等待期间，即使设置成功，以下情况也属正常：
 
 * **等待。** 当没有存储桶的工作区开始使用您的存储桶时，更改通常在 10 分钟内生效，但也可能需要更长时间。<Where cloud="claude" label="Claude Platform">如果对该工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>
-* **没有新对象。** 在更改生效之前，来自该工作区请求的密封的安全数据可能会进入 Anthropic 管理的存储，`slab/` 或 `safeguards-data/slab/` 下可能不会出现新对象。
+* **没有新对象。** 在更改生效之前，`slab/` 或 `safeguards-data/slab/` 下可能不会出现新对象，来自该工作区请求的密封的安全数据可能会进入 Anthropic 管理的存储。<Where cloud="claude" label="Claude Platform">一个例外是使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary) 且首次获得存储桶的现有工作区。在更改生效之前，Anthropic 保留的该工作区数据不会多于 Legacy ZDR 下保留的数据。</Where>
 * **显示 Active 状态但没有对象。** 在更改生效之前，您的存储桶可能已在 **Storage destinations** 中显示为 **Active**，因此 **Active** 并不意味着对象正在到达。
 * **Anthropic Human Review。** 如果更改同时关闭了 Anthropic Human Review，这最多可能需要 2 小时。在此之前，Anthropic 的审查团队可能仍会审查该工作区的数据。
 
@@ -1856,13 +1856,13 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 
 <Where method="console" label="Claude Console">
 
-存储桶通过测试后，请为每个应使用它的工作区选择该存储桶。如果您的组织有 Legacy Zero Data Retention (ZDR) 安排，请在创建工作区时选择 **Enterprise Frontier Safeguards** 卡片和您的存储桶。
+存储桶通过测试后，请为每个应使用它的工作区选择该存储桶。<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">如果您的组织有 Legacy Zero Data Retention (ZDR) 安排，请使用新工作区，并在创建时选择 **Enterprise Frontier Safeguards** 卡片和您的存储桶。</Where>
 
 </Where>
 
 <Where method="api" label="Admin API">
 
-存储桶激活后，请将其附加到每个应使用它的工作区。在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，请勿将您的存储桶附加到数据保留处于关闭状态的工作区。请创建已附加您存储桶的工作区：使用[将您的存储桶附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-attach)中的 `inference_data_privacy` 设置发送 `POST /v1/organizations/workspaces`。如果新工作区的数据保留处于关闭状态，在您将其开启之前，不会有任何内容发送到您的存储桶。要开启数据保留，请在 Claude Console 中打开该工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面，点击 **Finish switching**，然后点击 **Accept**。工作区从点击 **Accept** 时开始保留密封的安全数据，因此请先留出时间让附加生效。在第一个新对象到达满 10 分钟之前，只发送测试请求。如果该创建请求返回 `grant_required`，请勿在不附加您存储桶的情况下创建工作区。请联系您的 Anthropic 客户团队。
+存储桶激活后，请将其附加到每个应使用它的工作区。如果某个工作区使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，如[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中所述。
 
 </Where>
 
@@ -1883,7 +1883,12 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 <Warning>
   在以下情况下，请在<Where method="console" label="Claude Console">选择</Where> <Where method="api" label="Admin API">附加</Where>存储桶之前先与您的 Anthropic 客户团队沟通：
 
+  <Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">
+
   * **您的组织使用 Legacy Zero Data Retention。**&#x5BC6;封的安全数据[一开始可能会进入 Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)。
+
+  </Where>
+
   * **您想使用多个存储桶或大量工作区。**&#x41;nthropic 对两者的数量都有限制。一旦超出限制，数据不会到达您的存储桶，Claude Console 也不会显示错误。
 </Warning>
 
@@ -2128,7 +2133,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 
 ### 确认对象已到达
 
-在该工作区承载需要存储在您存储桶中的流量之前，请确认新对象已到达。然后再等待 10 分钟，因为 Anthropic 的服务器不会同时获取该更改。在此之前，请只发送测试请求，因为该工作区的密封的安全数据可能会进入 Anthropic 管理的存储。如果另一个工作区已在向此存储桶发送数据，新对象并不能表明此更改已生效，因此请在发送真实流量之前咨询您的 Anthropic 客户团队。
+在该工作区承载需要存储在您存储桶中的流量之前，请确认新对象已到达。然后再等待 10 分钟，因为 Anthropic 的服务器不会同时获取该更改。在此之前，请只发送测试请求，因为该工作区的密封的安全数据可能会进入 Anthropic 管理的存储。<Where cloud="claude" label="Claude Platform">一个例外是使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary) 且首次获得存储桶的现有工作区。在更改生效之前，Anthropic 保留的该工作区数据不会多于 Legacy ZDR 下保留的数据。</Where>如果另一个工作区已在向此存储桶发送数据，新对象并不能表明此更改已生效，因此请在发送真实流量之前咨询您的 Anthropic 客户团队。
 
 向该工作区发送不含敏感数据的测试请求。<Where cloud="claude" label="Claude Platform">请使用该工作区的凭据。如果对该工作区的 Messages API 请求返回代码为 `storage_not_ready` 的 503 错误，请在一分钟后重试。</Where>然后，使用 apply 命令中的 `bucket_name` 和 `organization_id` 列出 `slab/`：
 
@@ -2273,7 +2278,7 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
 1. 将每个工作区从存储桶上移走。在每个工作区的[数据保留](https://platform.claude.com/data-controls/retention)页面上，在 **Sealed Safety Data storage** 下选择另一个存储桶。或者，选择 **Anthropic managed** 卡片，或（如果列出）**Legacy ZDR** 卡片。请在选择另一个存储桶之前与您的 Anthropic 客户团队沟通。如果 **Safety Case and Transcript storage** 仍显示此存储桶，请同时更改该设置。然后保存。
 
    * **如果您无法选择 Anthropic managed 卡片，**&#x8BF7;先更改您组织的[新工作区策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)。
-   * 任一卡片都会使工作区退出 EFS，并且 **Anthropic managed** 卡片可能会[重新开启 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。要在选择 **Legacy ZDR** 之后再次使用 EFS，请在 **Enterprise Frontier Safeguards** 卡片上创建一个新工作区。
+   * 常见问题中的[术语表](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)介绍了每张卡片。任一卡片都会使工作区退出 EFS，并且 **Anthropic managed** 卡片可能会[重新开启 Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。<Where cloud="claude" label="Claude Platform">要在选择 **Legacy ZDR** 之后再次使用 EFS，请参阅[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。</Where> <Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">要在选择 **Legacy ZDR** 之后再次使用 EFS，请在 **Enterprise Frontier Safeguards** 卡片上创建一个新工作区。</Where>
 
 </Where>
 
@@ -2283,7 +2288,7 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
 
    如果[您组织的策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)要求使用客户自有存储或要求关闭 Anthropic Human Review，请先更改该策略。否则，分离操作可能会返回 `workspace_policy_violation`。
 
-   将每个指定您存储桶的存储字段设置为 `internal` 类型：`safeguards_storage`、`transcripts_storage`，或在一个请求中同时设置两者。示例只设置了 `safeguards_storage`，因此如果 `transcripts_storage` 也指定了您的存储桶，请将其添加到请求中。当 `safeguards_storage` 设置为 `internal` 时，该工作区会使用 Anthropic 管理的存储并退出 Enterprise Frontier Safeguards。当两个字段都设置为 `internal` 时，您的存储桶将不再从该工作区接收对话记录或 Safety Case 文件。
+   将每个指定您存储桶的存储字段设置为 `internal` 类型：`safeguards_storage`、`transcripts_storage`，或在一个请求中同时设置两者。示例只设置了 `safeguards_storage`，因此如果 `transcripts_storage` 也指定了您的存储桶，请将其添加到请求中。当 `safeguards_storage` 设置为 `internal` 时，该工作区会退出 Enterprise Frontier Safeguards。更改生效后，其新的密封的安全数据会进入 Anthropic 管理的存储，除非该工作区恢复使用 Legacy ZDR。当两个字段都设置为 `internal` 时，您的存储桶将不再从该工作区接收对话记录或 Safety Case 文件。
 
    示例还将 `human_review` 设置为 `enabled` 类型，因为 Anthropic 可能会拒绝使 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) 保持关闭的分离请求：
 

@@ -4,10 +4,10 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/cmek
 description: 使用您在自己的云中持有的密钥来加密 Claude 存储的数据。
 ---
 
-向 Claude Code 询问此功能
+向 Claude 询问此功能
 
 ```text
-/claude-api 向我介绍客户管理的加密密钥
+阅读 https://platform.claude.com/docs/zh-CN/manage-claude/cmek 并解释客户管理的加密密钥
 ```
 
 借助 “customer-managed encryption keys”（客户管理的加密密钥），即 CMEK，您可以在自己的 AWS KMS、Google Cloud KMS 或 Azure Key Vault 中创建密钥。Anthropic 使用该密钥对某些静态数据进行加密。您的密钥始终由您控制，因此您可以轮换它、审计其使用情况，以及移除 Anthropic 对您密钥的访问权限。

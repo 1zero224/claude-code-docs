@@ -8,7 +8,7 @@ description: 构建 AI 安全服务器，用于接收已签名的推理钩子请
   推理钩子仅面向 Claude Enterprise 组织提供。
 </Note>
 
-推理钩子集成是一个 AI 安全服务器：一个由 Anthropic 调用的 HTTPS 服务。对于每个受管控的请求，您的服务器会收到一个携带对话记录的已签名 `POST`，并以允许或拒绝的 “verdict”（裁决）作为响应。本页记录了构建该服务器所需的协议：请求和裁决的模式、签名验证以及运行契约。
+推理钩子集成是一个 AI 安全服务器：一个由 Anthropic 调用的 HTTPS 服务。对于每个受管控的请求，您的服务器会收到一个携带对话记录的已签名 `POST`，并以允许或拒绝的 “verdict”（裁决）作为响应。开启[文件检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks)后，它会以相同方式接收文件帧。本页记录了构建该服务器所需的协议：请求和裁决的模式、签名验证以及运行契约。
 
 要启用推理钩子并将其指向您的端点，请参阅[配置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)。要了解推理钩子是什么以及何时使用它们，请参阅[推理钩子概述](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks)。
 
@@ -158,7 +158,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `User-Agent` | `anthropic-dlp/1` |
 | `Accept-Encoding` | `identity` |
 
-共有两种 hook 事件，通过顶层 `type` 字段加以区分。prompt 帧会在每个受管控的推理请求开始推理之前发送一次。在开启了 **Validate tool calls（验证工具调用）** 的组织中，当模型响应包含工具调用时，会在任何工具调用运行之前发送 tool call 帧。无论哪种情况，Anthropic 都会等待，直到您的 AI 安全服务器作出响应或裁决超时。
+共有三种 hook 事件，通过顶层 `type` 字段加以区分。prompt 帧会在每个受管控的推理请求开始推理之前发送一次。在开启了 **Validate tool calls（验证工具调用）** 的组织中，当模型响应包含工具调用时，会在任何工具调用运行之前发送 tool call 帧。在开启了 **Check files** 的组织中，对于文件检查所覆盖的文件，会在该文件被存储之前发送 [file 帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)。在每种情况下，Anthropic 都会等待，直到您的 AI 安全服务器作出响应或裁决超时。一个组织可能接收某些帧而不接收其他帧，因此不要假设您会收到每一种帧。
 
 ## 提示帧
 
@@ -166,7 +166,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 | 字段 | 类型 | 描述 |
 | ----- | ----- | ----- |
-| `type` | string | 钩子事件：`"prompt"` 或 `"tool_call"`（请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)）。请妥善处理无法识别的值（请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。 |
+| `type` | string | 钩子事件：`"prompt"`、`"tool_call"`（请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)）或 `"file"`（请参阅[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)）。请妥善处理无法识别的值（请参阅[向前兼容性](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#forward-compatibility)）。 |
 | `request_id` | string | 每个帧的不透明标识符，用于关联。等于 `webhook-id` 标头。 |
 | `tenant_id` | string 或 null | 请求所属组织的不透明标识符。 |
 | `actor` | object | 请求所归属的主体，按 `type` 区分（`"user"` 是目前发送的唯一值）：`id`（带标签的标识符，对于同一账户在各请求之间保持稳定）和 `email_address`（如可用）。`id` 和 `email_address` 都可以为 null。 |
@@ -224,7 +224,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `text` | `text`：文本内容。 |
 | `tool_use` | `id`：对应工具结果所引用的标识符。`tool_name`：工具的名称。`input`：模型传递给工具的参数。`tool_info`：仅出现在工具调用帧中（其他地方省略，绝不为 `null`），是一个说明由谁运行或提供该工具的对象；请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)。 |
 | `tool_result` | `content`：工具的文本输出，各部分以换行符连接；图像等二进制部分会被占位标记替换，且绝不会发送原始字节。`is_error`：工具调用是否失败。`tool_name`：工具的名称，以便策略可以根据工具身份进行判断，而无需交叉引用先前的块。`tool_use_id`：匹配的 `tool_use` 块的 `id`。 |
-| `attachment` | `file_name`：原始文件名或路径。`media_type`：附件的媒体类型。`size_bytes`：原始文件的大小。`text`：附件的文本内容（如可用），例如提取的文档文本、音频转录或链接元数据。绝不会发送原始附件字节。 |
+| `attachment` | `file_name`：原始文件名或路径。`media_type`：附件的媒体类型。`size_bytes`：原始文件的大小。`text`：附件的文本内容（如可用），例如提取的文档文本、音频转录或链接元数据。prompt 帧绝不包含原始附件字节。 |
 
 除 `type`、`text` 块的 `text` 以及 `tool_result` 块的 `content` 和 `is_error` 之外，当值未知时，上述任何字段都可能为 `null`；例如，图像会以 `attachment` 块的形式到达，其 `file_name` 和 `text` 均为 `null`。
 
@@ -232,7 +232,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 ### 对话记录包含的内容
 
-对话记录是最终用户所看到的对话，截至推理时刻：对话文本、工具调用及其结果、提取的附件文本以及先前的轮次。它绝不包含系统提示、工具定义、Anthropic 内部上下文、Claude 的隐藏推理或原始文件字节。
+对话记录是最终用户所看到的对话，截至推理时刻：对话文本、工具调用及其结果、提取的附件文本以及先前的轮次。它绝不包含系统提示、工具定义、Anthropic 内部上下文、Claude 的隐藏推理或原始文件字节。只有[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)可以包含文件的字节。如果 Claude 只获得附件的文件路径，则对话记录仅包含工具从该文件返回的文本。
 
 如果某一轮次的每个块都被排除，则该轮次会被完全省略，因此不要假设 user 和 assistant 严格交替。
 
@@ -310,6 +310,131 @@ MCP 服务器上某个工具的 `tool_use` 块示例：
 * **为不匹配任何规则的调用选择裁决。** 请预料到会出现您未见过的名称。
 * **根据您自己的流量检查您的规则。** 记录您收到的 `tool_name` 和 `tool_info` 值，并定期审查它们。
 
+## 文件帧
+
+当成员上传[文件检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks)所覆盖的文件时，Anthropic 会在该文件被存储或到达 Claude 之前发送一个文件帧。该帧发送到与其他帧相同的端点，具有相同的标头和签名，并由一个裁决决定该次上传。文件检查处于 beta 阶段，只有开启了**Check files**的组织才会收到文件帧。**测试连接**不会发送文件帧。
+
+它与提示帧有以下不同：
+
+* `type` 为 `"file"`。
+* 它有一个 `file` 对象，没有 `messages` 或 `model`。
+* `session_id` 是应用程序发送的对话标识符，在没有会话的情况下为 `null`。它不能证明该对话存在或属于该成员，因此不要基于它制定规则。
+
+`file` 对象具有以下字段：
+
+| 字段 | 类型 | 描述 |
+| ----- | ----- | ----- |
+| `file_name` | string | 调用方提供的名称，或上传路径代为设置的名称。较长的名称可能会被截断，通常会保留扩展名，因此不要依赖扩展名之前的最后几个字符。 |
+| `media_type` | string | 尽力而为：尽可能从文件的字节中读取，否则为调用方声明的类型。当两者都无法给出类型时为 `application/octet-stream`。 |
+| `size_bytes` | integer 或 null | 文件的大小。它可能是调用方报告的值；当 Anthropic 在发送该帧时不知道大小时为 `null`。 |
+| `sensitivity_labels` | object | Anthropic 查找标签时发现的内容。始终存在。请参阅[敏感度标签](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#file-frame-sensitivity-labels)。 |
+| `content` | object | 文件本身，或其未被发送的原因。始终存在。请参阅[文件内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#file-frame-content)。 |
+
+**Send file content**关闭时的请求正文示例：
+
+```json
+{
+  "type": "file",
+  "request_id": "req_def456",
+  "tenant_id": "11111111-1111-1111-1111-111111111111",
+  "session_id": "22222222-2222-2222-2222-222222222222",
+  "actor": {
+    "type": "user",
+    "id": "user_01AbCdEfGhIjKlMnOpQrStUv",
+    "email_address": "alice@example.com"
+  },
+  "source": {
+    "application": "claude-ai"
+  },
+  "metadata": {},
+  "file": {
+    "file_name": "q2-report.docx",
+    "media_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "size_bytes": 48213,
+    "sensitivity_labels": {
+      "type": "found",
+      "labels": [
+        {
+          "type": "mip",
+          "label_id": "33333333-3333-3333-3333-333333333333",
+          "entra_tenant_id": "44444444-4444-4444-4444-444444444444"
+        }
+      ]
+    },
+    "content": {
+      "type": "not_sent",
+      "reason": "not_enabled"
+    }
+  }
+}
+```
+
+### Microsoft Purview 敏感度标签（MIP 标签）
+
+`sensitivity_labels` 的 `type` 为 `found`、`unreadable`、`not_applicable` 或 `not_checked`。`found` 会添加 `labels`，即一个包含 0 到 16 个标签的列表。`unreadable` 和 `not_checked` 会添加 `reason`。
+
+| `type` | 含义 | `reason` 值 |
+| ----- | ----- | ----- |
+| `found` | `labels` 列出最多 16 个标签，没有固定顺序。空列表表示 Anthropic 未找到任何标签。 | 无 `reason` 字段 |
+| `unreadable` | 该文件可以包含标签，但由于文件本身的原因，Anthropic 无法读取标签。 | `encrypted`、`legacy_binary`、`damaged`、`too_large` 或 `null` |
+| `not_applicable` | Anthropic 不会从此类文件（例如图像或文本文件）中读取标签。 | 无 `reason` 字段 |
+| `not_checked` | Anthropic 没有读取标签，或读取未完成。 | `time_limit`、`failed`、`not_supported` 或 `null` |
+
+每个 `reason` 的含义如下：
+
+| 原因 | 含义 |
+| ----- | ----- |
+| `encrypted` | 文件已加密或受权限保护。并非每个此类文件都会给出此原因。 |
+| `legacy_binary` | 文件采用较旧的二进制 Office 格式，且无法读取任何标签。具有可读标签的旧文件会得到 `found`。 |
+| `damaged` | 文件已损坏。 |
+| `too_large` | 文件的标签数据或保存它的结构超出了读取所允许的范围。这与您的文件大小限制无关。 |
+| `time_limit` | 读取超时。Anthropic 会等待标签 1 秒。 |
+| `failed` | 读取失败、Anthropic 跳过了读取，或 Anthropic 无法依赖其结果。 |
+| `not_supported` | 上传路径不读取标签。 |
+| `null` | 没有其他原因适用。 |
+
+[在不发送文件内容的情况下检查 Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)说明了在规则中需要考虑的事项。
+
+`type` 为 `mip` 的标签具有以下字段：
+
+| 字段 | 类型 | 描述 |
+| ----- | ----- | ----- |
+| `type` | string | `"mip"`，即 Microsoft Purview 信息保护标签。 |
+| `label_id` | string | 标签的 GUID，小写，不带花括号。 |
+| `entra_tenant_id` | string 或 null | 标签所指定租户的 GUID，格式相同。当它并未以 GUID 形式恰好指定一个租户时为 `null`。 |
+
+### 文件内容
+
+`content` 为以下之一：
+
+| `type` | 字段 |
+| ----- | ----- |
+| `base64` | `data`：上传路径所接收到的完整文件，采用 base64 编码（RFC 4648 第 4 节，带填充）。 |
+| `not_sent` | `reason`：如果上传路径不发送内容则为 `not_supported`，如果您的组织未开启内容发送则为 `not_enabled`，如果两者都不适用则为 `null`。 |
+
+`sensitivity_labels` 不取决于 `content` 是否包含文件。对于 `not_sent`，请根据帧的其余部分，按您自己的策略作出决定。要仅根据标签作出决定，请参阅[在不发送文件内容的情况下检查 Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)。
+
+### 请求大小
+
+任何类型的帧都绝不会超过 64 MiB。在所有者开启**Send file content**之前，您的服务器必须能够接受最大达到该限制的请求体。否则，所有者必须调低**Largest file size (MB)**，使文件帧保持在您的服务器可接受的范围内。带有内容的帧比文件大约大三分之一，因此在默认大小限制为 30 MiB 的情况下，它可能达到约 40 MiB。调低该限制不会使提示帧变小。请求不会被压缩。不带内容的文件帧很小。
+
+许多服务器的默认限制要低得多，如[对话记录包含的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#what-the-transcript-contains)所述。被拒绝的文件帧属于 [webhook 失败](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#webhook-failures)，因此在**允许请求**模式下，该文件会在未经检查的情况下继续进行，而您的服务器返回的 HTTP `413` 与其他任何失败一样都是失败。在影子模式之外，这些失败会计入[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#circuit-breaker)，而一旦触发，提示检查也会停止。
+
+### 将文件帧视为不可信
+
+* 调用方可以选择 `file_name`，并且可以影响 `media_type` 和 `size_bytes`。它们都不一定与文件相符。Anthropic 也可能清理或缩短 `file_name`。
+* `data` 中的文件是调用方发送的内容，未经检查。它可能格式错误，或被构造为危害解析器。
+* `sensitivity_labels` 报告的是文件自身所声明的内容。标签只是文件中的文本，因此任何能够编辑该文件的人都可以更改或删除标签。
+* `actor`、`file_name` 和 `content` 可能包含个人数据。请勿将它们写入通用日志。
+
+### 帧与文件
+
+不要将帧数当作文件数。同一个文件可能多次到达您的服务器，分别位于不同的帧中，每个帧都有自己的 `request_id` 和自己的裁决。例如，成员在聊天或项目中附加的一个文档可能产生两个帧，且没有任何信息将它们关联起来。同一文件的新一次上传也是一个新帧。请仅根据帧所包含的内容作出每个裁决，以便同一文件得到相同的结果。
+
+当一次上传替换已存储的文件时，`file_name` 是已存储文件的名称，而 `file` 的其余部分描述的是新文件。帧中没有任何信息可以区分替换与新上传。
+
+并非每个文件都会到达您的服务器。Anthropic 可能会在不发送帧的情况下拒绝文件（例如超过您大小限制的文件），也可能在没有帧的情况下让文件继续进行（例如文件检查未覆盖的文件）。如果 Anthropic 需要发送内容但无法读取该文件，它不会发送帧，而由您的**失败处理**设置决定该文件的处理方式。
+
 ## 返回裁决
 
 对于两种结果，均以 HTTP 200 和 JSON 裁决正文响应；由 `action` 字段区分。要允许请求：
@@ -332,8 +457,8 @@ MCP 服务器上某个工具的 `tool_use` 块示例：
 
 | 字段 | 约束 | 语义 |
 | ----- | ----- | ----- |
-| `action` | `"allow"` 或 `"deny"`；必填 | `allow` 让推理继续进行；`deny` 拒绝它。 |
-| `deny_reason` | string 或 null；最多 500 个字符，更长的值会被截断 | 当 `action` 为 `deny` 时向最终用户显示；在 `allow` 时被忽略。 |
+| `action` | `"allow"` 或 `"deny"`；必填 | `allow` 让推理或文件继续进行；`deny` 拒绝推理或文件。 |
+| `deny_reason` | string 或 null；最多 500 个字符，更长的值会被截断 | 当 `action` 为 `deny` 时向最终用户显示，但在文件帧上可能无法传达给他们；在 `allow` 时被忽略。 |
 | `reference_id` | string 或 null；最多 50 个字符，取自 `[A-Za-z0-9._:/-]` | 您自己为此次评估设定的标识符。它会记录在该拒绝的 `inference_hooks_request_denied` [合规活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中，且绝不会向最终用户显示。请保持其不透明：不包含请求内容，也不包含个人数据。 |
 
 拒绝绝不会因格式问题而被丢弃：超长的 `deny_reason` 会被截断，格式错误的 `reference_id` 会被静默丢弃，而 `action` 仍会被执行。
@@ -346,6 +471,8 @@ MCP 服务器上某个工具的 `tool_use` 块示例：
 Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的。不会跟随重定向，Cookie 会被忽略。裁决体中的未知字段会被忽略，因此您可以在此处记录的字段之外返回更丰富的对象。
 
 工具调用帧使用相同的裁决体，本节中的每条规则都原样适用于它。`allow` 允许工具调用运行，响应继续；`deny` 会阻止所有工具调用，并以与被拒绝的提示相同的错误结束响应，其中包括您的 `deny_reason`。在第一个工具调用之前已经传递的文本不会被撤回。
+
+文件帧也使用相同的裁决体。`allow` 允许文件继续进行。`deny` 拒绝该次上传：Anthropic 不会存储该文件，也不会将该副本传递给 Claude。拒绝可能无法阻止应用程序自行读取并随消息发送的文本；请参阅[文件检查不覆盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#what-a-file-check-doesnt-cover)。与其他帧不同，`deny_reason` 可能无法传达给成员；请参阅[文件检查的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#how-a-file-check-works)。
 
 ## 验证签名
 
@@ -743,27 +870,27 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
 
 ### 超时和重试
 
-您的管理员可以将裁决超时设置在 1 到 10,000 毫秒之间（默认为 5,000 毫秒）。该时间预算涵盖整个交换过程：连接、TLS 握手、请求和响应。相同的超时也适用于工具调用帧。
+您的管理员可以将裁决超时设置在 1 到 10,000 毫秒之间（默认为 5,000 毫秒）。该时间预算涵盖整个交换过程：连接、TLS 握手、请求和响应。相同的超时也适用于工具调用帧。文件帧有自己的超时设置，即**File verdict timeout (ms)**：同样为 1 到 10,000 毫秒，默认为 10,000 毫秒。它也涵盖帧的发送，因此在慢速链路上，大型帧可能会超时。
 
 Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100 毫秒。重试共享相同的超时预算，并携带相同的 `webhook-id` 和相同的签名。一旦您的 AI 安全服务器已响应，该交换绝不会被重试。
 
 ### Webhook 失败
 
-超时、非 200 状态码（包括重定向）、无法解析或过大的响应体以及无法访问的端点都属于 webhook 失败。webhook 失败绝不会变成拒绝；相反，您组织的[失败处理](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)设置将决定受影响的请求是被阻止，还是在未经检查的情况下继续进行。
+超时、非 200 状态码（包括重定向）、无法解析或过大的响应体以及无法访问的端点都属于 webhook 失败。webhook 失败绝不会变成拒绝；相反，您组织的[失败处理](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration)设置将决定受影响的请求或文件是被阻止，还是在未经检查的情况下继续进行。
 
 ### 熔断器
 
 可归因于您的 AI 安全服务器的持续 webhook 失败会触发 “circuit breaker”（熔断器），从而停止强制执行：Anthropic 停止联系您的服务器，并对每个请求应用失败处理。
 
-从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试请求（`source.application` 为 `config-test`）。该请求与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。所有者可以随时重新开启**强制执行裁定**。所有者的配置更改会停止自动检查；请参阅[配置推理钩子中的断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
+从触发后 3 分钟开始，Anthropic 会检查您的服务器是否已恢复。大约每分钟最多一次，它会向您的服务器发送与**测试连接**相同的合成测试提示（`source.application` 为 `config-test`）。该提示与其他请求一样经过签名，且不包含任何用户内容。请正常响应它。有效的裁决（允许或拒绝）会重置熔断器并恢复强制执行；webhook 失败则会使熔断器保持触发状态，检查将继续进行。即使您的服务器只处理文件，也要响应该提示。所有者可以随时重新开启**强制执行裁定**。所有者的配置更改会停止自动检查；请参阅[配置推理钩子中的断路器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#circuit-breaker)。
 
-提示帧和工具调用帧共享一个熔断器，两者中任一方的失败都会计入其中。
+提示帧、工具调用帧和文件帧共享一个熔断器，其中任一方的失败都会计入其中。因此，失败的文件帧可能会停止所有检查，包括对提示和工具调用的检查。来自**测试连接**的测试提示不计入其中。
 
 每次触发都会在[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中记录为一个 `inference_hooks_circuit_breaker_tripped` 活动，每次触发对应一个活动。在熔断器处于触发状态期间，不会记录任何针对单个请求的推理钩子活动，因此触发活动是活动源中关于触发时段的唯一记录。
 
 ### 延迟
 
-强制执行会将您的 AI 安全服务器的往返时间添加到您组织中每个受管控请求的 “latency”（延迟）中。开启 **Validate tool calls** 后，产生工具调用帧的响应也会等待其裁决，在影子模式下同样如此。请保持裁决快速，并在向大型组织推出之前对您的服务器进行负载测试。
+强制执行会将您的 AI 安全服务器的往返时间添加到您组织中每个受管控请求的 “latency”（延迟）中。开启 **Validate tool calls** 后，产生工具调用帧的响应也会等待其裁决，在影子模式下同样如此。开启文件检查后，每次受检查的上传也会等待其裁决，在影子模式下同样如此。请保持裁决快速，并在向大型组织推出之前对您的服务器进行负载测试。
 
 ### 源 IP 地址
 
@@ -778,11 +905,16 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 * 新的 `source.application` 值。
 * 新的 `actor.type` 值。`actor` 是按 `type` 区分的联合类型，`"user"` 是目前发送的唯一种类；未来的种类仅保证 `type` 存在。
 * `type` 无法识别的内容块。
+* `type` 无法识别的 `sensitivity_labels` 或 `content` 对象。请将前者视为 `not_checked`，将后者视为 `not_sent`。
+* `type` 无法识别的标签。只有 `type` 保证存在。
+* 您无法识别的 `reason` 值。请将其视为 `null`。
 * `role` 不是 `user` 或 `assistant` 的消息，后续修订可能会添加此类消息。
 
 绝不要因为无法识别的块类型或字段而拒绝请求；读取您已知的字段并跳过其余部分。
 
 新事件类型的帧是您的服务器无法通过跳过字段来处理的新增内容：该请求仍然需要裁决。当顶级 `type` 是您无法识别的值时，请返回允许裁决而不是错误状态码；错误响应属于 [webhook 失败](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#webhook-failures)，而持续的失败会触发[熔断器](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#circuit-breaker)。
+
+允许未知帧的服务器在您为文件帧添加规则之前会允许所有文件，因此请在所有者开启**Check files**之前更新您的服务器。
 
 ## 设计您的集成
 

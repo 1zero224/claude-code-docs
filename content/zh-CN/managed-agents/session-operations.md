@@ -299,7 +299,7 @@ featureMetadata:
 
   ```bash CLI
   # --format raw 返回一个包含 prev_page 和 next_page 游标的
-  # 分页封装；默认输出会自动分页且仅输出会话。
+  # 分页封装。默认输出会自动分页且仅输出会话。
   ant beta:sessions list --agent-id "$AGENT_ID" --limit 1 --format raw
   # 将 next_page 作为 --page 传回以获取下一页，或传回 prev_page 以返回上一页。
   ```

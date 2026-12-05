@@ -392,7 +392,11 @@ API 对 ID 的处理方式如下：
 
 ### 如果工作区附加了用户配置文件
 
-一旦工作区附加了用户配置文件，通过该工作区发出的每个推理请求都必须携带该用户配置文件的 ID。API 会拒绝携带其他 ID 或不带 ID 的请求。您可以通过在[创建工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/create)或[更新工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/update)中设置 `user_profile_id` 来附加用户配置文件。只有删除用户配置文件才能清除该附加关系。
+一旦工作区附加了用户配置文件，通过该工作区发出的每个推理请求都必须携带该用户配置文件的 ID。API 会拒绝携带其他 ID 或不带 ID 的请求。
+
+要[删除该用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#delete-a-profile)，您必须先归档该工作区，而归档操作无法撤销。请参阅[如果用户配置文件附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-user-profile-is-attached-to-a-workspace)。
+
+您可以通过在[创建工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/create)或[更新工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/update)中设置 `user_profile_id` 来附加用户配置文件。
 
 ### 如果请求返回 `400`
 

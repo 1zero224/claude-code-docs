@@ -6,7 +6,7 @@
 
 Claude Code 是一个编码工具，让您可以将复杂的编码任务委托给 Claude，同时保持透明度和控制权。它包含在 Claude Desktop 中，您也可以在终端或支持的 IDE 中运行它。
 
-Claude Code 包含在每个 Team 计划席位中。高级席位为工作量较重的团队成员提供更多使用量。对于 Enterprise 计划，Claude Code 包含在新的和自助 Enterprise 计划的单个 Enterprise 席位中。在较旧的 Enterprise 计划中，Claude Code 可在 Chat + Claude Code 席位（基于使用量计费）和高级席位（基于席位计费）上使用。
+Claude Code 包含在每个 Team 计划席位中。高级席位为工作量较重的团队成员提供更多使用量。对于 Enterprise 计划，Claude Code 包含在新的和自助 Enterprise 计划的单个 Enterprise 席位中。在较旧的 Enterprise 计划中，Claude Code 可在 Chat + Claude Code 席位（基于使用量的计费）和高级席位（基于席位的计费）上使用。
 
 使用 Team 或 Enterprise 计划，您可以通过一个订阅访问网页版、桌面版和移动应用中的 Claude，以及 Claude Code。
 
@@ -28,7 +28,7 @@ Claude Code 包含在每个 Team 计划席位中。高级席位为工作量较�
 
 **注意：**在符合 HIPAA 的 Enterprise 计划中，主所有者将 HIPAA 配置应用于 Claude Code（本地模式）和 Cowork（本地模式）后，您的业务关联协议 (BAA) 涵盖终端中的 Claude Code 和 Claude Desktop 的代码选项卡。如果没有该配置或 Claude Code 的零数据保留 (ZDR)，Claude Code 包含在您的席位中，可用但不在您的 BAA 保护范围内。请勿将其用于受保护的健康信息 (PHI)。请参阅 **[在符合 HIPAA 的 Enterprise 计划中使用 Claude Code（本地模式）和 Cowork（本地模式）](https://support.claude.com/en/articles/17318731)**。
 
-如果您的组织使用较旧的 Enterprise 计划，具有 Chat 和 Chat + Claude Code 席位，或标准和高级席位，您需要确保拥有包含 Claude Code 的席位类型。所有者可以在 **[组织设置 > 组织](https://claude.ai/admin-settings/organization)** 中购买或重新分配 **Chat + Claude Code / 高级席位**。有关详细信息，请参阅 **[在 Enterprise 计划中购买和管理席位](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans)**。
+如果您的组织使用较旧的 Enterprise 计划，具有 Chat 和 Chat + Claude Code 席位，或标准和高级席位，您需要确保拥有包含 Claude Code 的席位类型。所有者可以在 **[组织设置 > 组织和访问](https://claude.ai/admin-settings/organization)** 中购买或重新分配 **Chat + Claude Code / 高级席位**。有关详细信息，请参阅 **[在 Enterprise 计划中购买和管理席位](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans)**。
 
 ### 步骤 2：打开 Claude Code
 
@@ -44,7 +44,7 @@ Claude Code 包含在每个 Team 计划席位中。高级席位为工作量较�
 
 2. 在设置或首次使用时出现提示时，选择登录方法。
 
-  1. 如果您已通过其他账户登录到 Claude Code，请运行 /login 以选择不同的登录方法。
+  1. 如果您已通过其他账户登录 Claude Code，请运行 /login 以选择不同的登录方法。
 
 3. 选择 “Claude account with subscription” 以被路由到 OAuth 提示。
 

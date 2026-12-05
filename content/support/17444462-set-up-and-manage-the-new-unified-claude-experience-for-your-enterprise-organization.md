@@ -62,7 +62,7 @@ The new unified Claude experience isn't available yet for organizations that use
 
 This turns on the new unified Claude experience for members with the User, Admin, Owner or Primary Owner role. Members on a custom role get it only if their role also includes Chat and Cowork unified.
 
-Scheduled tasks and session history will continue working after the change. You don’t need to update or recreate anything. Scheduled tasks in the cloud may wait for approval or finish without tools on Needs approval. Turning off **Cowork** for a role or your organization is a separate change that affects tasks on members' computers. See **[Before you begin](#h_9d88aaf702)** above.
+Scheduled tasks and session history will continue working after the change. You don’t need to update or recreate anything. Scheduled tasks in the cloud may wait for approval or finish without tools on Needs approval. Scheduled tasks on a member's computer, other than Claude Code routines, do the same once Claude Desktop is up to date. Turning off **Cowork** for a role or your organization is a separate change that affects tasks on members' computers. See **[Before you begin](#h_9d88aaf702)** above.
 
 ### If you haven't changed this setting
 
@@ -197,11 +197,11 @@ The new unified Claude experience gets its own line in your reports. When a memb
 
 **A page of its own.** Admins who can view analytics will find a Chat and Cowork unified page under Apps. It shows daily active users.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719814921/59cd7abb6c99192d741223dd2016/f2fadd45-8cb0-49db-a9a2-c8f367f29c91?expires=1796385600&amp;signature=713ed0db6f0bfe5a4cc8a8f47f13ef29c9be322f6a309a0ad8fd1a21768c01a5&amp;req=dicmH8F%2FmYhdWPMW3nq%2BgbJHOpVrm9TTHL6gL%2F%2BcHiOcBr7JCnYqjBPWsAXE%0AM4Z%2FqPtS%2BjPz2lBXaFFpfWdpnx8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719814921/59cd7abb6c99192d741223dd2016/f2fadd45-8cb0-49db-a9a2-c8f367f29c91?expires=1796515200&amp;signature=40a59ada390f404d0a1b7c02b3c439ee51e11852fd716801f58e5425b21cac72&amp;req=dicmH8F%2FmYhdWPMW3nq%2BgbJHOpVrm9LaHLqgL%2F%2BcHiNAcVDL%2FEzZ09BU9nrQ%0A4XvoWMe56vgQ0rnw4cBLsTIM5OM%3D%0A)
 
 **Across the dashboard.** You can pick "Chat and Cowork unified" in the Active users, Active members, Total spend, and Spend by model charts. The See all members table on the Overview page has a "Messages in Chat and Cowork unified" column. The Top connectors and Top skills cards don't include it yet.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719816289/17e3ba22d470c32e8df9b3c20251/385c6be9-7019-451d-85f8-025a6e12a34c?expires=1796385600&amp;signature=1e25da360891fa5ac2e9a9ca01e2c00883f331d2459578e180a1b2e7a1949548&amp;req=dicmH8F%2Fm4NXUPMW3nq%2BgTeAtlvnJqO%2Bb%2BTv3uEHtAUW51faNOsHmSjDFHmf%0AcsY8omwH2IJvL%2FRofjsR%2BV6CzLM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2719816289/17e3ba22d470c32e8df9b3c20251/385c6be9-7019-451d-85f8-025a6e12a34c?expires=1796515200&amp;signature=7d00c8ec28c8bcc839ac80f31c387c17557ac5e44e980b01474dbc9ffd87365a&amp;req=dicmH8F%2Fm4NXUPMW3nq%2BgTeAtlvnJqW3b%2BDv3uEHtAWffCbTA%2FgL8Sj5Z1gW%0AGWgE3hOTMqd3qugZrET6LSQy0uU%3D%0A)
 
 **Who sees it.** The page appears for every organization that can turn on the new unified Claude experience, whether or not it is on yet.
 

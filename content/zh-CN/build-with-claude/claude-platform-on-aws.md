@@ -166,8 +166,9 @@ aws iam get-outbound-web-identity-federation-info
 设置 `ANTHROPIC_AWS_WORKSPACE_ID` 和 `AWS_REGION` 环境变量，以便 SDK 客户端自动读取它们：
 
 ```bash CLI
+# 将这些值替换为您的工作区 ID 及其所在的 AWS 区域
 export ANTHROPIC_AWS_WORKSPACE_ID='wrkspc_01AbCdEf23GhIj'
-export AWS_REGION='us-west-2'  # Your workspace's AWS region
+export AWS_REGION='us-west-2'
 ```
 
 请在创建客户端时传递 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java: `.region()`; csharp: `AwsClientOptions.AwsRegion`)，或设置 `AWS_REGION`。支持所有 AWS 商业区域。有关客户端如何查找区域，请参阅[区域解析](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#region-resolution)。

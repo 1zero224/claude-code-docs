@@ -28,11 +28,11 @@ Claude for Google Workspace 目前以测试版形式提供给 Pro、Max、Ultra�
 
 2. 打开 Google Docs、Sheets 或 Slides 文件，然后转到扩展程序 > Claude > “打开 Claude”：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2707281468/abc0497defca04936c9a4b97d147/8b17d05f-3fb1-4e49-8d1f-65364ac3f496?expires=1796450400&amp;signature=2e114f003a3b6868aaf8ae9c05cd9e3b714a088fd56e82cb261f1ac5ea008865&amp;req=dicnEct2nIVZUfMW3nq%2Bga5262q7kH%2F60wRwNypvUDhniF97mixoU1rbhGBn%0AgZzJQDmov%2BWHFVwOPD3b30rcHqs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2707281468/abc0497defca04936c9a4b97d147/8b17d05f-3fb1-4e49-8d1f-65364ac3f496?expires=1796481900&amp;signature=db51ead38f450b621a2d9cedd6417a814910ef9e39e45018aea76b3dfb0f8263&amp;req=dicnEct2nIVZUfMW1HO4zRwmJTpoXOVGaAKM49NdBLOtr4rNe6jHswDm2ion%0AOQvd%0A)
 
 3. 第一次时，Google 会要求您允许 Claude 所需的权限。查看权限并点击“允许”：
 
-  ![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2854959233/47cda48ba103288448e3c34f8275/google-permissions.png?expires=1796365800&amp;signature=3afbad9636fe657f1920a021d2fc31366f1f1e191f6d7bbe00cce558ac405420&amp;req=digiEsB7lINcWvMW1HO4zTz87mbKQrbvTn79PVVuT3vqx%2F1ZMvpisckXuTtX%0AIpNs%0A)
+  ![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2854959233/47cda48ba103288448e3c34f8275/google-permissions.png?expires=1796481900&amp;signature=7af5a9d9e47bfdbb16016894c74c4982a34a0e271de44871a49077ff7d1e44fe&amp;req=digiEsB7lINcWvMW1HO4zTz87mbNTLLuTn79PVVuT3tDVU0GxpMrbaxbTAIf%0AVxpP%0A)
 
 4. 在侧边栏中使用您的 Claude 账户登录，并可选择启用您的连接器。
 

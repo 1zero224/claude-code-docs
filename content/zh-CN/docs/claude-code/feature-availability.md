@@ -55,7 +55,7 @@ Claude Code CLI 和所有本地运行的功能在每个提供商上的工作方�
 * [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md)：Team 和 Enterprise 套餐
 * [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)
 * [Chrome 扩展](https://code.claude.com/docs/zh-CN/chrome.md)
-* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)：Pro、Max 和 Ultra 套餐
+* [Computer use](https://code.claude.com/docs/zh-CN/computer-use.md)
 * [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)：Pro、Max、Ultra、Team 和 Enterprise 套餐
 * [Voice dictation](https://code.claude.com/docs/zh-CN/voice-dictation.md)
 * [`/access` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)
@@ -347,7 +347,7 @@ Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [Channels](https://code.claude.com/docs/zh-CN/channels.md) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
 | [来自 MCP 服务器的 Skills](https://code.claude.com/docs/zh-CN/mcp.md#requirements-for-skills-from-mcp-servers) | ✓ | ✓ | ✓ | Admin-enabled | Admin-enabled |
-| Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Computer use（[CLI](https://code.claude.com/docs/zh-CN/computer-use.md)） | ✓ | ✓ | ✓ | Owner-enabled | Owner-enabled |
 | Dispatch ([Desktop](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch)) | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 | 不向新用户开放 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
 | [PR Steward](https://code.claude.com/docs/zh-CN/pr-steward.md) | ✗ | ✗ | ✗ | ✓ | ✓ |
