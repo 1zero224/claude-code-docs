@@ -35,6 +35,11 @@ ArticleDec 3, 2026
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
+ArticleDec 3, 2026
+### Understanding the business value of Claude Code
+We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
+Claude Code
+](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -43,8 +48,4 @@ Claude Platform
 ArticleNov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
-(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
-ArticleNov 9, 2026
-### Claude can design electronic prototypes from start to finish
-We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
-(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)

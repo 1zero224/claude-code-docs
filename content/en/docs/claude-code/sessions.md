@@ -46,7 +46,7 @@ When the conversation you resume with `claude --resume` or `/resume` belongs to 
 
 When Claude Code loads a conversation from its transcript, the resumed session restores the conversation along with the state saved in it:
 
-* Conversation history: the messages, tool calls, and results. If the session was [compacted](https://code.claude.com/docs/en/context-window.md#what-survives-compaction), the conversation opens at a `Conversation compacted` row. Claude continues with the last compaction's summary, the messages that compaction left unsummarized, and every message since. The messages that the last compaction summarized aren't loaded again.
+* Conversation history: the messages, tool calls, and results. If the session was [compacted](https://code.claude.com/docs/en/context-window.md#what-survives-compaction), Claude continues with the last compaction's summary, the messages that compaction left unsummarized, and every message since.
 * Model: with `claude --resume` or `--continue`, the session continues on the model it was using, except in the cases in [Which model a resumed session uses](https://code.claude.com/docs/en/model-config.md#which-model-a-resumed-session-uses).
 * Permission mode: if you resume from a terminal with `claude --continue`, `claude --resume <session-id>`, or `claude --resume <name>` when the name matches one session, without `-p`, Claude Code restores the permission mode the session was in, except in the cases in [permission mode on resume](#permission-mode-on-resume), which also covers the session picker, `/resume`, and resuming with `claude -p`. Pass `--permission-mode` or `--dangerously-skip-permissions` to override the restored mode.
 * Active goal: a [goal](https://code.claude.com/docs/en/goal.md#resume-with-an-active-goal) that was still active when the session ended carries over.
@@ -126,6 +126,11 @@ Claude Code stores sessions per project directory. By default the session picker
 * Sessions started elsewhere that added the current directory with `/add-dir`
 
 Use `Ctrl+W` to widen to all worktrees of the repository or `Ctrl+A` to widen to every project on this machine.
+
+If you start an interactive session inside another one, such as in a terminal window that Claude opened, you won't see it in the picker in terminals you opened yourself. `claude --continue` skips it there too.
+
+* **To resume the session**: run `claude --resume <session-id>` with the ID from its [transcript file](#where-transcripts-are-stored) name. If the session [wasn't saved](https://code.claude.com/docs/en/errors.md#transcript-saving-is-off-child-session-marker), you can't resume it.
+* **To see your next session in the picker**: set [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/en/env-vars) when you start it. Sessions in a tmux server that Claude started already appear in the picker.
 
 #### `/loop`, `-p`, Agent SDK, and background sessions
 

@@ -1,6 +1,8 @@
 # Understanding the business value of Claude Code
 We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
   -
+Category[Insights](https://claude.com/resources/insights)
+  -
 ProductClaude Code
   -
 DateDecember 3, 2026
@@ -32,18 +34,16 @@ ArticleDec 3, 2026
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleDec 2, 2026
-### New ways to build with Claude on AWS
-Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give customers more choice in how they build agents and where they deploy Claude.
-Claude Managed Agents
-](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleDec 2, 2026
-### Run Claude on premises via AWS AI Factories
-Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
+ArticleNov 25, 2026
+### Migrating our Messages API to Rust
+How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
+ArticleNov 13, 2026
+### Building strong safety evaluations
+Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
+ArticleNov 9, 2026
+### Claude can design electronic prototypes from start to finish
+We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
+(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)

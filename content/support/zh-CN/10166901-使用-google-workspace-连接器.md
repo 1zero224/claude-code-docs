@@ -16,7 +16,7 @@ Claude 可以在 Claude 网页版和 Claude Desktop 上，在聊天旁边的窗�
 
 - **起草格式正确且包含上下文的电子邮件**
 
-- **从 Gmail 发送、回复和转发电子邮件**。默认情况下，在非自动模式下，Claude 会在执行这些操作之前请求您的批准。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
+- **从 Gmail 发送、回复和转发电子邮件**。默认情况下，在非自动模式下，Claude 会在执行这些操作之前请求您的批准。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
 
 - **访问电子邮件元数据**，包括附件元数据
 
@@ -42,7 +42,7 @@ Claude 可以在 Claude 网页版和 Claude Desktop 上，在聊天旁边的窗�
 
 - **从您的 Drive 中搜索和检索 Google Docs**
 
-- **在 Google Drive 中共享、移动和删除文件**。默认情况下，在非自动模式下，Claude 会在执行这些操作之前请求您的批准。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
+- **在 Google Drive 中共享、移动和删除文件**。Claude 只能更改它创建的文件。共享、移动或删除任何其他文件会失败，包括您自己的文件，因此请在 Google Drive 中进行这些更改。默认情况下，在非自动模式下，Claude 会在执行这些操作之前请求您的批准。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
 
 - **查找文件元数据**并直接预览，无需先搜索。
 
@@ -54,7 +54,7 @@ Claude 可以在 Claude 网页版和 Claude Desktop 上，在聊天旁边的窗�
 
 - **通过粘贴 URL 或从最近的文档中选择，直接将 Google Docs 添加到聊天和项目**
 
-- **查看文件权限**并**列出对您的 Drive 的最近更改**。
+- **查看文件权限**并**列出 Drive 的最近更改**。
 
 - **将 Claude 生成的文件直接保存到您的 Drive**（需要启用**[代码执行和文件创建](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude#h_1c99382190)**）。
 
@@ -74,9 +74,9 @@ Claude 可以在 Claude 网页版和 Claude Desktop 上，在聊天旁边的窗�
 
 ## 如何使用连接器
 
-向 Claude 提出需要访问您的 Gmail、日历或 Drive 的问题。Claude 会自动检测所需的工具并使用它们来响应。默认情况下，在非自动模式下，Claude 代表您采取的每项操作都需要您的明确批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，这些操作可以在不询问您的情况下运行，除非自动检查将其标记为有风险或您的组织需要批准。该检查可能会遗漏有风险的操作。要自己批准它们，请使用手动模式或将工具的权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许某些操作在不每次都询问的情况下运行。
+向 Claude 提出需要访问您的 Gmail、日历或 Drive 的问题。Claude 会自动检测所需的工具并使用它们来响应。默认情况下，在非自动模式下，Claude 代表您采取的每项操作都需要您的明确批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，这些操作可以在不询问您的情况下运行，除非自动检查将其标记为有风险或您的组织需要批准。该检查可能会遗漏有风险的操作。要自己批准它们，请使用手动模式或将工具的权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划上，所有者决定成员是否可以允许某些操作在不每次询问的情况下运行。
 
-Claude 的回复包含引用，指示哪些电子邮件、日历事件或文档被用作来源，并在可用时提供指向原始内容的链接。您可以提出后续问题以深入了解任何来源。
+Claude 的回复包括引用，指示哪些电子邮件、日历事件或文档被用作来源，并在可用时提供指向原始内容的链接。您可以提出后续问题以深入了解任何来源。
 
 ### 将 Google Drive 文件添加到聊天
 
@@ -92,7 +92,7 @@ Claude 的回复包含引用，指示哪些电子邮件、日历事件或文档�
 
 ### 将 Google Drive 文件添加到项目
 
-Google Drive 连接器仅在添加到私有项目中的**文件**时可用。此选项将对共享项目禁用。
+Google Drive 连接器仅在添加到私有项目中的**文件**时可用。此选项对于共享项目将被禁用。
 
 1. 打开您的项目并找到**文件**部分。
 
@@ -132,7 +132,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 2. 悬停在“连接器”上。
 
-3. 单独打开或关闭连接器。
+3. 打开或关闭单个连接器。
 
 ---
 
@@ -140,7 +140,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - 使用这些连接器之前，您必须直接使用Google账户进行身份验证。
 
-- 在Team和Enterprise计划上，所有者或主要所有者必须在账户级别启用连接器，然后个人用户才能进行身份验证。
+- 在团队和企业计划中，所有者或主要所有者必须在账户级别启用连接器，然后个人用户才能进行身份验证。
 
 - Claude只能访问您已连接的Google账户的Gmail、日历和Drive数据。
 
@@ -160,7 +160,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 ### 关于Gmail权限的说明
 
-在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在自动模式之外，默认情况下仅在您明确批准时才这样做。在Team和Enterprise计划上，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
+在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在自动模式之外，默认情况下仅在您明确批准时才这样做。在团队和企业计划中，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
 
 ---
 
@@ -176,7 +176,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - 复杂查询可能需要多个API调用。
 
-- 速率限制按Google的API配额应用。
+- 速率限制适用于Google的API配额。
 
 - 大型邮箱的性能可能会有所不同。
 
@@ -198,11 +198,11 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 5. 下次在聊天中使用Google Workspace功能时，您将被重定向到Google进行重新身份验证。
 
-如果您仍然遇到问题，请从您的Google账户设置中断开连接，地址为[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击设置，然后选择“删除所有连接”。
+如果您仍然遇到问题，请从您的Google账户设置中断开连接，地址为[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击设置，然后选择“删除所有连接”。不要删除您用来使用Google登录Claude的单独条目。
 
 ### Google Workspace管理员配置
 
-如果您的组织使用Google Workspace且连接器不工作（您可能会看到消息*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
+如果您的组织使用Google Workspace且连接器不工作（您可能会看到*“Claude无法完成Google Drive连接。请重试”*、较旧的*“Google Drive授权失败”*消息、*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*或`access_not_configured`），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
 
 1. 转到**[admin.google.com](https://admin.google.com)**
 
@@ -238,7 +238,7 @@ Claude 可以看到 Google Docs 中的评论和建议，但看不到图像。
 
 ### 我如何让 Claude 创建 Google 文件而不是本地文件？
 
-按名称请求 Google 文档、Google 表格或 Google 幻灯片，或粘贴现有 Google 文件的链接。如果您请求文档时未提及 Google，Claude 将创建一个您可以下载的文件。
+按名称请求 Google 文档、Google 表格或 Google 幻灯片，或粘贴现有 Google 文件的链接。如果您请求文档但未提及 Google，Claude 将创建一个您可以下载的文件。
 
 ### Claude 编辑文件时我可以编辑它吗？
 
@@ -250,7 +250,7 @@ Claude 可以看到 Google Docs 中的评论和建议，但看不到图像。
 
 ### Claude 可以代表我发送电子邮件吗？
 
-可以。Claude 可以从 Gmail 发送、回复和转发电子邮件，在自动模式外，默认在执行这些操作前请求您的批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，除非自动检查将其标记为风险或您的组织要求批准，否则这些操作可以在不询问您的情况下运行。该检查可能会遗漏风险操作。要自己批准它们，请使用手动模式或将工具权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划中，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
+可以。Claude 可以从 Gmail 发送、回复和转发电子邮件，在非自动模式下，默认在执行这些操作前请求您的批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，这些操作可以在不询问您的情况下运行，除非自动检查将其标记为风险操作或您的组织要求批准。该检查可能会遗漏风险操作。要自己批准它们，请使用手动模式或将工具权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划中，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
 
 ### 我可以选择不使用这些连接器吗？
 

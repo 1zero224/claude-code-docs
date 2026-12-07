@@ -74,7 +74,7 @@ Copy
 ```
 Every edit is local, permissioned, and reversible. By default, Claude Code requests permission before modifying files to ensure you maintain complete control over your codebase.
 ### Validate fixes with tests
-Claude Code generates and runs tests verifying the bug is resolved and surrounding behavior remains stable:
+Claude Code [generates and runs tests verifying the bug is resolved](https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills) and surrounding behavior remains stable:
   - Write a test that reproduces this bug
   - Generate integration tests for this fix
   - Run the test suite and show me what changed
@@ -87,7 +87,7 @@ Copy
 Generates descriptive commit messages, crafts clear PR descriptions, links changes and tests.
 ## Choose your debugging approach
 **Claude.ai**: Ideal for quick error analysis, hypothesis generation, and understanding stack traces. Free web interface accessible from any browser, desktop, or mobile device. No setup required.
-**Claude Code**: Built for autonomous debugging across large codebases. Handles multi-file investigations, and implements fixes. Requires npm installation and Claude API or Claude subscription.
+**Claude Code**: Built for [autonomous debugging across large codebases](https://claude.com/resources/articles/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start). Handles multi-file investigations, and implements fixes. Requires npm installation and Claude API or Claude subscription.
 ## Real results: Ramp's faster incident resolution
 Ramp uses Claude Code to accelerate delivery across hundreds of services.
 Results:
@@ -106,6 +106,11 @@ Once installed, describe the issue you're facing and partner with Claude to anal
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 7, 2026
+### How Anthropic's engineers turn ideas into AI agents
+The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
+Claude Platform
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -120,9 +125,4 @@ ArticleNov 17, 2026
 ### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
 How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
 Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)[
-ArticleNov 16, 2026
-### How the Claude Code team thinks about verification
-How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
-Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)
+(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)

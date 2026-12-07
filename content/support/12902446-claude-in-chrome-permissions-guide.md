@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1796481900&amp;signature=2eeac1642d76173ac2924df388c06186827d960c8e5b3f1bea3c3ede5126f8e4&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMRJ9IO%2BgN0ADj5oqFCIGBqhDeGiLx3Dn5fb%0A7UOk%2FtK4NpECtMR%2FFAc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1796664600&amp;signature=1d2c4bd774a230db714480071b5f6f081c32df1e55a7ce1cb7dbc56355317042&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMRL%2BoaxgN0ADj5oqFDLDYbrzxr3qnW1r2Iw%0Awo6nPcfk6xXHeKirk7I%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1796481900&amp;signature=70dcf9344c2ae530802bc1adcfe961bb77da072996dc060cb1c9071837f0c4de&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2B0gC3l7A4lHPBihAWigkzFJnE8FPfy92CJ%0Alx5NNp%2FlljgsKlxoLoE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1796664600&amp;signature=10bdaaae319afbaae1c7c9621b07a81927984e9097d62086dba02e78b4b77c68&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2B2jijq7A4lHPBihAU1HdKhd0R3s3826V8O%0AL4eh9x81%2FoPzhs%2BeqnA%3D%0A)
 
 ### Permission options
 

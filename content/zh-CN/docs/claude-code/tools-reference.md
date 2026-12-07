@@ -369,7 +369,7 @@ Grep 遵守 `.gitignore`，因此被 gitignore 的文件会被跳过。要搜索
 
 Claude Code 在检查搜索 `path` 是否存在之前决定 Grep 调用的权限。它仍然对 [工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories) 之外的缺失 `path` 运行读取权限检查，因此路径的权限提示并不意味着该路径存在。
 
-## LSP tool behavior
+## LSP 工具行为
 
 LSP tool 从运行的语言服务器为 Claude 提供代码智能。在每次文件编辑后，它会自动报告类型错误和警告，以便 Claude 可以在没有单独构建步骤的情况下修复问题。Claude 也可以直接调用它来导航代码：
 

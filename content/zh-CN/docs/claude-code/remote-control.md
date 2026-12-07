@@ -414,7 +414,7 @@ claude mcp login "claude.ai Slack" --no-browser
 
 ## 故障排除
 
-### "Remote Control disconnected" or "Can't reach"
+### "Remote Control disconnected" 或 "Can't reach"
 
 在 [claude.ai/code](https://claude.ai/code) 或 Desktop 应用中，**Remote Control disconnected** 或 **Can't reach** 消息表示您的浏览器或应用与您计算机上的 Claude Code 失去了联系。这两条消息都无法告诉您 Claude 或您正在查看的子代理是否仍在您的计算机上工作。在该计算机上，检查 Claude Code 所处的状态，并按照相应的步骤重新连接：
 

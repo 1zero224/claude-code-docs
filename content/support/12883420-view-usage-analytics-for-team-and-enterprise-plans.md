@@ -22,7 +22,7 @@ This page includes the following analytics:
 
 - Sessions in Cowork
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1796481900&amp;signature=9febe59419efc6620b7cf70231b32d01f761ba34dad4b2e782e4fc625fbc24ad&amp;req=diUmE8F3mIhZX%2FMW1HO4zZL6wKB2k4R4ExEG4dCAGDaenMA07K7%2FmlquF52O%0Awdb0bpSYRoCJIVNNsk8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1796664600&amp;signature=10ef91a3f990d5c06687c4f762a22f662225be1744cf1f72cb1bbcb86b08dbf9&amp;req=diUmE8F3mIhZX%2FMW1HO4zZL6wKB0nYF3ExEG4dCAGDbJxUh3GM1xPpmPGycj%0A0iYI3i8im9iK%2Ft215Yc%3D%0A)
 
 ### Who’s using Claude?
 
@@ -34,7 +34,7 @@ This page includes the following analytics:
 
 Use the dropdown on the **Active members and assigned seats** chart to filter by product, including Claude Design.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1796481900&amp;signature=d27923069b6d2e457d70c3bf82ae59b94196cb45e351270e584911f3aa148f9d&amp;req=diUmE8F3m4JaWPMW1HO4zYEqezGtSpGmYqPRsgaNdTwD2WL%2BdHZf%2Bh63opfX%0A%2BDC%2Fe4BtibvHAz0CohU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1796664600&amp;signature=2fd449b3fa5e3088a5c61de06d16cd435d0deb1f28a10df239be83b0eacc4ae9&amp;req=diUmE8F3m4JaWPMW1HO4zYEqezGvRJSpYqPRsgaNdTzZXrq0a2l%2B4Kf1d12d%0AojLRuvAs9x%2B9UlVQxYA%3D%0A)
 
 ### How are they using Claude?
 
@@ -48,9 +48,9 @@ Use the dropdown on the **Active members and assigned seats** chart to filter by
 
 - How agentic is their work? (beta)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1796481900&amp;signature=c054ab0710cbb075793c12611d680d6905b922904fad6d1bf42034aea6a50756&amp;req=diUvFcF5mIZeWvMW1HO4zciS3K7tkr9iDFD6TO7tG4h7UhRSGBFq3l75QZMB%0AKgUkfJ7IhuRzVYszpRY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1796664600&amp;signature=21243cf05b231c49feb86ae3a0b6e7ff489a1334f7cf2b52065bb8e4bfa87f78&amp;req=diUvFcF5mIZeWvMW1HO4zciS3K7vnLptDFD6TO7tG4h%2Fo86azWYEcRJZaBkg%0A2WnFVH1TV0WFa0S4xlA%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1796481900&amp;signature=79a11470a3d93413bc71f9be0541f3c5a7cc591e435e87084ee05e097b05ebe7&amp;req=diUmE8F3m4RZWvMW1HO4zR%2BID4Fqtfb%2BLS3kobW3ZgQIdr3XYQiq9SPCs4yv%0AUWdp3Rsf%2FTD60xPWggE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1796664600&amp;signature=081d5c30c5e6e8fc7fe44623beeb52834338fa06ce30ccc130f4f788f779167b&amp;req=diUmE8F3m4RZWvMW1HO4zR%2BID4Fou%2FPxLS3kobW3ZgSZlXb0S7zW8upDYOe8%0A3POJAaGPC7DMta%2BdXRc%3D%0A)
 
 ### What are the results?
 
@@ -66,7 +66,7 @@ Use the dropdown on the **Active members and assigned seats** chart to filter by
 
 - Estimated time saved
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1796481900&amp;signature=e14d572fdd7bde59f4ccd967c2e5348e801b4d57c154f068fc6d4b5ee28dab53&amp;req=diUmE8F3m4hbWvMW1HO4zfJThSI7od1PiovaLYNN7Rno7OrIImRPtPdotEoI%0A3PGvgGNUSizdOhScslY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1796664600&amp;signature=7aeb475496bc69f78ecebe42cbc002d1ecb24b3289393b9eeca54d866b626eb0&amp;req=diUmE8F3m4hbWvMW1HO4zfJThSI5r9hAiovaLYNN7RnrLj%2BsKWoI8N7xT7jg%0A5aNpklRVIvzaP%2BF7gfE%3D%0A)
 
 ### How much is Claude costing?
 
@@ -82,9 +82,9 @@ This section includes the following analytics:
 
 - Spend by model (month-to-date, quarter-to-date, year-to-date, 1 year)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1796481900&amp;signature=7b906749a750c9c360ed0363f9c49c2c07fd48b860f71048044996303193e93a&amp;req=diUmE8F3m4hbW%2FMW1HO4zYE%2BQtgG5DDUWbBLGZ4vBJUDxKNsFLmr72L%2BTKL7%0A8UZSpyLsGVTxD8aikzA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1796664600&amp;signature=f5899e0d1b9588e95e129f5a236d1d5a23f68e0fa1f192b855d6f37fa4f17647&amp;req=diUmE8F3m4hbW%2FMW1HO4zYE%2BQtgE6jXbWbBLGZ4vBJXo2QbFHiuUXzKrDFZX%0AcMqx2qbdsW6j%2BfZz64o%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1796481900&amp;signature=efcc66a9edf63e4e54a0c0a7c20e5e92de32169ec71425e7f2494d179045d906&amp;req=diUmE8F3m4hbWPMW1HO4zTz0N%2BwGL8hZC%2BtvTPa1I7GRDDu3dN8jwi55CIwG%0A5PZfjfEi45C2yWjyMMg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1796664600&amp;signature=a4f6079610c79181a8e80d65ddf8e8928bdcf860b761b5c9e3f308982038b202&amp;req=diUmE8F3m4hbWPMW1HO4zTz0N%2BwEIc1WC%2BtvTPa1I7EDKxmsbJVIXRSHpNsK%0Auy1pNzypk65hvmJKsYs%3D%0A)
 
 **Note:** For a view of how spend limits are affecting your organization, you can also check the **Blocked by a spend limit** section at the top of **[Organization settings > Usage](https://claude.ai/admin-settings/usage)**. **Blocked by a spend limit** is built for usage-based Enterprise plans. Orgs without usage-based seats only see how many members are blocked or near their limit right now. Learn more about **[monitoring usage and spend on Enterprise plans](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan#h_ae17ec8236)**.
 
@@ -164,7 +164,7 @@ Navigate to **[Analytics > Claude Chat](https://claude.ai/analytics/usage)** to 
 
 **Note:** These metrics cover classic projects only. Activity in the new version counts toward the product it bills to, without a per-project breakdown in the dashboard.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1796481900&amp;signature=84727d321529f86ce6ac2cab37b713da70abf1545d331882c97ec4cc84862797&amp;req=diUmE8F3lYZWWvMW1HO4zbhc8PuYaeUoTcfMEUwBBiW1Krz5d1oIpnfpyUYm%0AST%2FQ8GqaYK449BWoiqg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1796664600&amp;signature=311a24f0ce6ecf7616d0c078bf45502768ba7fba4944b830b95e1d88993502f4&amp;req=diUmE8F3lYZWWvMW1HO4zbhc8PuaZ%2BAnTcfMEUwBBiWhVldo4cmslrfo2a8e%0A9rAQX1yLDK1McoYslWA%3D%0A)
 
 ### Projects
 
@@ -176,7 +176,7 @@ Navigate to **[Analytics > Claude Chat](https://claude.ai/analytics/usage)** to 
 
 - Top members by project usage
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1796481900&amp;signature=56690d0f4c61a51cc4170866fbfed30e237b4973a6f24c31297b5f915d53c1b7&amp;req=diUmE8F3lIdeWfMW1HO4zWhGoDqdkyKrExu5cYiHHN%2BE0OHHwCG6l686rqUr%0AGjzn2W0tbvC2PqC0XfE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1796664600&amp;signature=4532f094d93aba25dd60efc5f89de3b0e8bbebfdfa931756741ebf7bb6bda165&amp;req=diUmE8F3lIdeWfMW1HO4zWhGoDqfnSekExu5cYiHHN8KP%2FDGTm3heBQQ7TiJ%0Ay8Jq3HDO6SA6Mj8uywg%3D%0A)
 
 ### Artifacts
 
@@ -186,7 +186,7 @@ Navigate to **[Analytics > Claude Chat](https://claude.ai/analytics/usage)** to 
 
 - Top 10 users by artifacts generated (month-to-date, quarter-to-date, year-to-date, 1 year)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1796481900&amp;signature=637ab4dc6c2341058f8f2f39be63806f958843b7585e301328896b559d7f82a7&amp;req=diUmE8F3lIlcUfMW1HO4zcSk47zWdu%2FJjHDogqK0V%2BwsZHJsPxdckeyx06fO%0ALhXMwcuBA1qexoPtCpo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1796664600&amp;signature=be0ae9dbf80913f4e009e073e0642afac1047263439008e70db328db4141b3a3&amp;req=diUmE8F3lIlcUfMW1HO4zcSk47zUeOrGjHDogqK0V%2BzSiPELSFj66j982ESO%0A3UAKxR0rK35%2FlQdj2bk%3D%0A)
 
 ---
 
@@ -282,7 +282,7 @@ Navigate to **[Analytics > Cowork](https://claude.ai/analytics/cowork)** to view
 
 - Daily, weekly, and monthly active Cowork users
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1796481900&amp;signature=0eed0b0d868d8ad430b3d6a975c9af56a16f96e2baa2dd32962ff20b6f4e5da2&amp;req=diUmE8B%2BnIVXUPMW1HO4zX7WE461VUChFSi1Z3SzLLvWXnCDTeuQQ4gP4UWd%0A0IdYTXZ1xpHhvfrrchU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1796664600&amp;signature=3633321a694171fb45fc9711483a11236934fba055f03c65b543646300c3685b&amp;req=diUmE8B%2BnIVXUPMW1HO4zX7WE463W0WuFSi1Z3SzLLv1GEBOY822pQRqhTWR%0Aa6adG7GGUbDbRidPcJY%3D%0A)
 
 **Note:** Cowork analytics are available alongside Chat and Claude Code data in the **[Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api)**.
 

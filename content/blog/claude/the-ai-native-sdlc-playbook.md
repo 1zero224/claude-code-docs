@@ -512,7 +512,7 @@ Copy
           "matcher": "Bash",
           "hooks": [
             { "type": "command",
-              "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/production-gate.sh" }
+              "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/production-gate.sh" }
           ]
         }
       ]
@@ -524,7 +524,11 @@ Copy
 ```
 #!/bin/bash
 # Production deploys require a named release authorization
-cmd=$(jq -r '.tool_input.command' < /dev/stdin)
+shopt -s nocasematch
+if ! cmd=$(jq -er '.tool_input.command'); then
+   echo "The release gate couldn't read the command. Is jq installed?" >&2
+   exit 2
+fi
 if [[ "$cmd" == *"deploy"* && "$cmd" == *"production"* ]]; then
    if [ -z "$RELEASE_APPROVAL" ]; then
      echo "Production deploys need a release authorization." >&2
@@ -533,6 +537,7 @@ if [[ "$cmd" == *"deploy"* && "$cmd" == *"production"* ]]; then
 fi
 exit 0
 ```
+Make the script executable: `chmod +x .claude/hooks/production-gate.sh`. A hook in project settings doesn’t run if Claude starts in a subfolder, so put any gate that must always hold in managed settings. This gate only checks Bash commands, so deploy tools that Claude calls over MCP need a gate of their own.
 #### Governance considerations
 Hooks are the approval gates. The gate condition is enforced every time, for everyone. Allow and block decisions are logged with a timestamp. The gate also defines what counts as approval, whether that's an approved change ticket or the release manager's sign-off.
 Worked example
@@ -545,7 +550,7 @@ What each line buys, in control terms
 `sandbox` closes the gap permissions cannot. A tool-level deny on WebFetch doesn't stop a shell command reaching the network; the OS-level domain allowlist blocks egress outright.
 `failIfUnavailable` and `allowUnsandboxedCommands` make the sandbox a gate: Claude Code refuses to start when the sandbox cannot initialize, and a command that fails inside the sandbox cannot be retried outside it.
 `credentials` closes the gap the deny rules leave open. `permissions.deny` governs Claude's file tools, but a sandboxed shell command could still read `~/.ssh` or `~/.aws/credentials` by default; this block denies those reads and strips the named secrets from the environment of every sandboxed command.
-`allowManagedHooksOnly` means the approval gates from this play are the only hooks that run; nothing local can add to or replace them.
+`allowManagedHooksOnly` means only managed hooks, Agent SDK hooks and hooks from plugins that managed settings force-enable run; hooks in user, project, and local settings are blocked, including the .claude/settings.json example above. To keep this play’s approval gate enforced, define it in the managed file’s own hooks block.
 `disableSideloadFlags` and `strictKnownMarketplaces` mean every skill, agent, hook and MCP server on an engineer's machine arrived through the organization's approved plugin marketplace, never from a home directory.
 `allowManagedMcpServersOnly` makes the agent's tool surface an allowlist owned by the platform team.
 `requiredMinimumVersion` refuses to start on a version below the approved floor, so the controls are enforced by a build the organization has actually assessed.
@@ -683,6 +688,11 @@ Thanks to Jim Blackhurst, Will Steuk, and Jamal Arif for their contributions to 
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+ArticleDec 7, 2026
+### How Anthropic's engineers turn ideas into AI agents
+The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
+Claude Platform
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -697,9 +707,4 @@ ArticleNov 17, 2026
 ### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
 How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
 Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)[
-ArticleNov 16, 2026
-### How the Claude Code team thinks about verification
-How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
-Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)
+(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)

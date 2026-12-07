@@ -36,11 +36,13 @@
 | `Connection lost while your computer was asleep` | [自动重试](#automatic-retries) |
 | `The model's tool call could not be parsed (retry also failed).` | [自动重试](#automatic-retries) |
 | `<model> is temporarily unavailable, so auto mode cannot determine the safety of...` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
+| `The request to <model> failed with HTTP <status>, so auto mode cannot determine the safety of...` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Auto mode could not evaluate this action and is blocking it for safety` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Not run · auto mode's check had no usable answer` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Auto mode classifier transcript exceeded context window` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `Agent aborted: auto mode classifier request refused by the safety safeguard` | [服务器错误](#auto-mode-cannot-determine-the-safety-of-an-action) |
 | `The server-side auto mode classifier gave no verdict` | [服务器错误](#the-server-returned-no-safety-verdict) |
+| `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [使会话符合条件](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` 还会阻止什么](https://code.claude.com/docs/zh-CN/settings-reference#what-else-denyinsteadofprompting-stops) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [服务器错误](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [服务器错误](#the-server-returned-no-safety-verdict) |
@@ -95,6 +97,7 @@
 | `Remote Control didn't finish connecting` | [启动 Remote Control 会话](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-remote-control-session) |
 | `Remote Control is disabled by your organization's policy` | [Troubleshoot Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#remote-control-is-disabled-by-your-organizations-policy) |
 | `Remote Control was turned off by your organization's policy` | [Troubleshoot Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#remote-control-was-turned-off-by-your-organizations-policy) |
+| `Didn't start session <id>` 后跟 `(its folder was picked on claude.ai)`，或以 `Couldn't start —` 开头并提及所选文件夹的会话标题 | 如果消息或标题指明了修复方法，请照做。否则，请在不选择子文件夹的情况下启动新会话。 |
 | `Session failed: working folder not found:` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#working-folder-not-found) |
 | `The program file this Remote Control started from is gone` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
 | `Session failed: program not found:` | [Remote Control 故障排除](https://code.claude.com/docs/zh-CN/remote-control.md#program-file-is-gone) |
@@ -203,6 +206,7 @@
 | `Context limit reached · /clear to continue` | [请求错误](#prompt-is-too-long) |
 | `Could not compact` | 运行消息中指明的命令。如果未指明任何命令，请修复其显示的所有错误，然后运行 `/compact`。 |
 | `capability_rejected: prompt_too_long`，出现在 Claude apps gateway 会话中 | [请求错误](#prompt-is-too-long) |
+| VS Code 中的 `Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.` | 检查 Claude 的回答是否涵盖了您消息中要求的所有内容。 |
 | `upstream rejected the request` / `request too large for this upstream`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
 | `upstream rate limit exceeded`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
 | `all upstreams failed (N attempted)`，出现在 Claude apps gateway 会话中 | [上游错误消息](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#upstream-error-messages) |
@@ -417,7 +421,10 @@
 | `no prompt.submit in flight carries an attachment under that id` | 在 `e.attachments` 列出了您所传 `id` 的那个 `prompt.submit` hook 内部调用 `$.prompt.media`。在[适用于您构建版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中查找 `$.prompt.media`。 |
 | `Error: No such tool available: <tool name>` | [工具错误](#no-such-tool-available) |
 | `MCP server "<name>" connection closed before the tool call was answered` | [工具错误](#connection-closed-before-the-tool-call-was-answered) |
+| `No file was sent: the first time that Claude Code sends a file to a connector` | [批准发送到连接器的文件](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector) |
+| `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors` | [向连接器发送文件](https://code.claude.com/docs/zh-CN/mcp.md#send-files-to-a-connector) |
 | `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools` | [工具错误](#mcp-server-is-disabled) |
+| `Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list` | 如果消息指明了修复方法，请照做。有关 Team 和 Enterprise 的要求，请参见[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)。 |
 | `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.` | [工具错误](#mcp-tool-call-timed-out-with-the-servers-question-unanswered) |
 | `The server's response is not a valid MCP response, so it was not read` | 重试之前，请检查该请求是否已执行。将此错误报告给 MCP 服务器的作者。 |
 | `Permission prompt tool returned an invalid result` | [工具错误](#permission-prompt-tool-returned-an-invalid-result) |
@@ -525,6 +532,7 @@
 | `Dictation error: The speech service refused the connection` / `Dictation error: The connection to the speech service was lost` / `Dictation error: Couldn’t connect to the speech service`（在 VS Code 中） | 从命令面板运行 **Claude Code: Show Logs**，然后搜索 `Speech-to-text`。 |
 | `The last request was refused`（在 VS Code 登录屏幕上） | 选择 **Cancel**，然后在此表中查找该对话的错误。 |
 | `Plan not copied: The new session starts without a plan file.`（在 VS Code 中） | 如果需要该计划，请让 Claude 在新会话中重新编写。 |
+| VS Code 中的 `Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set` | 在 [claude.ai/code](https://claude.ai/code) 打开您的云端会话。 |
 | `A message is still queued` / `A /clear is still queued`（在 VS Code 中回退代码时） | 停止 Claude，然后按照消息的其余部分操作。 |
 | `Couldn’t load the diff view or code colors`（在 VS Code 中） | 点击某个 diff 重试，或重新加载窗口。 |
 | `Settings file is empty, and another program may still be writing it: <path>`（在 VS Code 中） | 请在一分钟后重试。如果该消息反复出现，请在文件中写入 `{}`。 |
@@ -851,8 +859,6 @@ API Error: The response stream was malformed. The response above may be incomple
 在交互式会话中，工具调用下方会显示一行暗色的 `Not run · auto mode's check had no usable answer`，而不是此消息。这一行也可以替代表明[服务器未给出判决](#the-server-returned-no-safety-verdict)的消息，或者在远程会话之外，替代以 `Auto mode could not evaluate` 开头的消息。按 `Ctrl+O` 可在[会话记录查看器](https://code.claude.com/docs/zh-CN/interactive-mode.md#transcript-viewer)中阅读其消息。在 v2.1.296 之前，该消息以红色错误的形式显示。
 
 当 Claude Code 可以确定故障类别时，它在 `temporarily unavailable` 后的括号中指出该类别，例如 `<model> is temporarily unavailable (rate-limited), so auto mode cannot determine the safety of <tool> right now`。类别为 `(rate-limited)`、`(overloaded)`、`(server error)`、`(timed out)` 和 `(connection failed)`。如果 `(timed out)` 或 `(connection failed)` 重复出现，请检查您的连接；请参阅[无法连接到 API](#unable-to-connect-to-api)。在 v2.1.229 之前，消息从不指出类别，读作 `Wait briefly and then try this action again`。
-
-当没有类别适用时，消息出现时括号中没有类别；多个故障会产生该形式。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 上，包括 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)，当您的 AWS 账户无法调用消息中指出的模型时，它也会出现，该故障在每次重试时重复，直到您的账户被授予访问该模型的权限。
 
 **应该做什么：**
 
@@ -3231,7 +3237,7 @@ Send feedback with /feedback or learn more: https://www.anthropic.com/legal/aup
 
 消息命名拒绝的模型，或当没有记录模型时命名 `Claude`。
 
-检查评估完整对话，而不仅仅是您的最新提示词，因此在同一会话中发送新消息通常会重新触发相同的拒绝。使用 `--continue` 或 `--resume` 退出并重新打开会话后也是如此，因为磁盘上的会话记录仍然包含触发内容。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，此消息也涵盖模型的安全措施标记为网络安全主题的请求。请参阅[安全措施标记了网络安全主题](#safety-measures-flagged-a-cybersecurity-topic)。
+只要被标记的内容仍在对话中，您在发送下一条消息时就可能看到相同的拒绝，包括使用 `--continue` 或 `--resume` 重新打开会话之后。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 和 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上，此消息还涵盖被模型安全措施标记为网络安全主题的请求。请参阅[安全措施标记了网络安全主题](#safety-measures-flagged-a-cybersecurity-topic)。
 
 在 v2.1.219 之前，消息读取 `Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). Please double press esc to edit your last message or start a new session for Claude Code to assist with a different task.`
 
@@ -6154,21 +6160,18 @@ Transcript saving is off — CLAUDE_CODE_SKIP_PROMPT_HISTORY is set · --resume 
 
 ### 因为继承了 CLAUDE\_CODE\_CHILD\_SESSION 标记所以记录保存已关闭
 
-Claude Code 在它生成的子进程中设置 [`CLAUDE_CODE_CHILD_SESSION`](https://code.claude.com/docs/zh-CN/env-vars)，并将继承它的交互式会话视为嵌套的：Claude Code 不会为其保存任何记录，因此 Claude 本身启动的会话不会填充您的 `--resume` 列表。此通知意味着您的当前会话继承了该标记：
+当您在另一个已关闭保存功能的会话（例如 [`claude -p --no-session-persistence`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 运行）内部启动交互式会话时，您可能会在新会话中看到此通知：
 
 ```text theme={null}
 Transcript saving is off — inherited CLAUDE_CODE_CHILD_SESSION marker · restart with CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1 to keep future transcripts
 ```
 
-当您从另一个 Claude Code 会话内部运行 `claude` 时，该通知是预期的；当标记通过长期存在的中介（例如终端、`screen` 会话或 Claude Code 会话最初启动的启动器）泄露时，它会发出误分类信号。
-
-在 tmux 内，Claude Code 检测到通过 tmux 服务器全局环境到达的标记，并继续保存，因此在这种情况下不会出现此通知。
-
 **应该怎么做：**
 
-* 如果您有意从另一个 Claude Code 会话内部启动了此会话，无需采取任何操作
-* 如果这是顶级会话，请退出并使用设置的 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars) 重新启动。保存从重新启动时开始应用，因此在此之前发送的消息不会被保存。
-* 要修复从同一终端或启动器的未来启动，请从其环境中删除 `CLAUDE_CODE_CHILD_SESSION`
+* 要保留此对话的副本，请在会话中输入 [`/export`](https://code.claude.com/docs/zh-CN/commands)
+* 要保存您的下一个会话，请退出，然后在设置了 [`CLAUDE_CODE_FORCE_SESSION_PERSISTENCE=1`](https://code.claude.com/docs/zh-CN/env-vars) 的情况下从 shell 启动 `claude`
+
+在 v2.1.337 之前，Claude Code 不会保存您在另一个会话内部启动的交互式会话。
 
 ## 配置警告
 

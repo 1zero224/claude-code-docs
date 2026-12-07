@@ -49,6 +49,11 @@ ArticleDec 3, 2026
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
+ArticleDec 3, 2026
+### Understanding the business value of Claude Code
+We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
+Claude Code
+](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
 ArticleNov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
@@ -58,8 +63,4 @@ ArticleNov 23, 2026
 ### KPMG's Todd Lohr on AI when your data is also your clients' data
 Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
 Claude Enterprise
-](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)[
-ArticleNov 13, 2026
-### Building strong safety evaluations
-Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
-(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)
+](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)

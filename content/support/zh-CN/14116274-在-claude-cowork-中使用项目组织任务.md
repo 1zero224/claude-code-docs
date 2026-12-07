@@ -18,23 +18,23 @@ Claude Cowork 在桌面版上适用于所有付费计划（Pro、Max、Ultra、T
 
 在左侧导航面板中找到**项目**，然后点击“+”按钮查看创建项目的三种不同方式：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183720240/6f6ef438913391703598d86d606c/CleanShot+2026-03-20+at+09_11_43.png?expires=1796481900&amp;signature=b3b371430d285db1d16ccf13076edf1f634a8f059829842a8d1fddcb3892419e&amp;req=diEvFc58nYNbWfMW1HO4zcOgigO%2B2Sl8ZwSvwegvtgz4SKGO4zpFe8Ufriea%0Aq6tDr5GWxvF3tOZlXxk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183720240/6f6ef438913391703598d86d606c/CleanShot+2026-03-20+at+09_11_43.png?expires=1796664600&amp;signature=e1073d3da51d9576304a05908f06f668918ee4cb34a5d90b47e7c5c70814e804&amp;req=diEvFc58nYNbWfMW1HO4zcOgigO81yxzZwSvwegvtgzWVrG6L8%2FHhvw0t0O9%0AAjklBT3BMWfT4uHeFm0%3D%0A)
 
 ### 从头开始
 
 选择“从头开始”允许你设置一个包含说明和文件的新文件夹：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177090014/07832b50003cf7fd3b4e9c7c448b/3385d9b8-c3e7-42b9-ae3f-4d213baa53a7?expires=1796481900&amp;signature=f7058f2ba0d57927e339124e4bfe97d2d10bd9a3befc08a3f0bec97db639d755&amp;req=diEgEcl3nYFeXfMW1HO4zZCoQotBRnSfvb0suCMAnj1fbndjLx%2F3hXObuSX0%0Ae1zbIDLzaimepID889g%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177090014/07832b50003cf7fd3b4e9c7c448b/3385d9b8-c3e7-42b9-ae3f-4d213baa53a7?expires=1796664600&amp;signature=90bc8c9581f59b7f3318db6531cad294f83c91cc064739896fe4b76c9d3a4000&amp;req=diEgEcl3nYFeXfMW1HO4zZCoQotDSHGQvb0suCMAnj1uWyey5MeGI3KdwW00%0A6quowsXa4i%2BgujpUbp0%3D%0A)
 
 ### 从 Claude 项目导入
 
 选择“从项目导入”后，你会看到一个“在聊天中搜索项目…”字段：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183717962/acdc11bcc825ae76a13f508365bc/CleanShot+2026-03-20+at+09_12_08.png?expires=1796481900&amp;signature=d7ccc9353d52974e74310d087de7016a431647844766782f61427f6ae36fc72d&amp;req=diEvFc5%2FmohZW%2FMW1HO4zQQ7UWVZwpkWjggUT7FIJz9XJlLlIjbSyFqorlhp%0AjsB%2BJbEzt06ITbfhiZw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183717962/acdc11bcc825ae76a13f508365bc/CleanShot+2026-03-20+at+09_12_08.png?expires=1796664600&amp;signature=434c8b12167c89f8099ae926f1954e4e26bc1bf08a2cb508ed18699adae9050c&amp;req=diEvFc5%2FmohZW%2FMW1HO4zQQ7UWVbzJwZjggUT7FIJz%2FlXrciUcZKCF2ZIL%2By%0AevZx%2BXYkFxThpSQ%2FnuI%3D%0A)
 
 点击该字段会显示一个下拉菜单，显示你最近的项目，但你也可以使用它搜索所有项目。选择聊天项目后（不支持批量上传），你可以为新的 Cowork 项目命名并选择在计算机上的保存位置：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183727973/7a25430123d9e13e7c3cdd411f70/CleanShot+2026-03-20+at+09_13_41.png?expires=1796481900&amp;signature=e02c756e4e39eb24adc026432f68b3baf02cb26b5c9cf20c826eba574accba02&amp;req=diEvFc58mohYWvMW1HO4zU%2FKAyVC9CLFI7f%2FdY0VL6heBjdiiQqAi%2F7HymGD%0ALKm57n4t8jPMIM8JRCI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2183727973/7a25430123d9e13e7c3cdd411f70/CleanShot+2026-03-20+at+09_13_41.png?expires=1796664600&amp;signature=cb3a8df3cf77ba7e7e8dc121feb94e0fc072dc312230a31c0a5af263a75753bf&amp;req=diEvFc58mohYWvMW1HO4zU%2FKAyVA%2BifKI7f%2FdY0VL6i3yOWn4b7FCpqumr%2BO%0AHx%2Bgnaee9uOoKjPvAgk%3D%0A)
 
 点击“创建”将从现有 Claude 项目转移文件和说明，并创建新的 Cowork 项目。
 
@@ -42,11 +42,11 @@ Claude Cowork 在桌面版上适用于所有付费计划（Pro、Max、Ultra、T
 
 如果选择“使用现有文件夹”，系统会提示你选择一个文件作为新 Cowork 项目的上下文：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087935/2f0052dae601d0b7fecdc029e1c3/2e3ca9e7-23b1-436e-bbdb-edcd31c41f15?expires=1796481900&amp;signature=d163531643e1596165ba6820ba5835ddbecc288485ce80b2d531d3d2878cd75b&amp;req=diEgEcl2mohcXPMW1HO4zejrnjDSHSJWuv8e2Xj2xOUMcqHYGDYH5LDcsphN%0Aocm4KAc1%2BRMSVKK8DDM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087935/2f0052dae601d0b7fecdc029e1c3/2e3ca9e7-23b1-436e-bbdb-edcd31c41f15?expires=1796664600&amp;signature=b9c8ba6c24de12d09278f3950d3f9c1817e398121100f78dafa306950efcb8b9&amp;req=diEgEcl2mohcXPMW1HO4zejrnjDQEydZuv8e2Xj2xOWw4Pf32yc%2BBLiztORI%0ALew5rwpb%2BFSxN5hsaVY%3D%0A)
 
 选择文件夹后，你可以为新的 Cowork 项目命名、选择在计算机上的保存位置、添加说明和附加任何其他文件。点击“创建”开始使用你的新项目：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087937/f59dbe3fc28448a9597ea097cb4d/96a59acb-4054-4b4b-a208-751f9711f535?expires=1796481900&amp;signature=9ebe5cc63d60a0ba7fc45d0f43f3593fae292f0f911e7c937ea24cdcd773cb57&amp;req=diEgEcl2mohcXvMW1HO4zUq4VuWwi6MzMfnqHouW6MI5iDbm%2BreQiPriIzqX%0As907x7dWr5cBD1aEtP4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2177087937/f59dbe3fc28448a9597ea097cb4d/96a59acb-4054-4b4b-a208-751f9711f535?expires=1796664600&amp;signature=6b5fc6921bf6e2b77d2465de691741ae9b491d312a5c78ce4c51c901bed1a037&amp;req=diEgEcl2mohcXvMW1HO4zUq4VuWyhaY8MfnqHouW6MKN%2BflLrOmn8dJAXGsp%0AmwRBL%2FdX13H2q4vxK28%3D%0A)
 
 ---
 

@@ -2,7 +2,7 @@
 
 When you navigate to the **[Claude Console](https://platform.claude.com)**, you will see two different options for logging in to your Console account.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1935026646/d90d1613a3dbe763fef5abb96e3c/image.png?expires=1796481900&amp;signature=a6b3839ec4ceccb2121a2bbb38121adf186e6ca3a8c9fd55d513fe898ef07ec4&amp;req=dSkkE8l8m4dbX%2FMW1HO4zcrI5o%2FoqIEE8vUNcPt4%2B72Gj5xyyWwtJPAxa7x5%0ATSTqZ5s72jv8Hq8FAZU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1935026646/d90d1613a3dbe763fef5abb96e3c/image.png?expires=1796664600&amp;signature=98efc85dda3d400943dc7d93a0739f7eebcf7ac165232a0fae38eb9b486817a1&amp;req=dSkkE8l8m4dbX%2FMW1HO4zcrI5o%2FqpoQL8vUNcPt4%2B71lbbH0Z6WnemWwNIK4%0A%2BHnpujBeSO6tpPAQb6I%3D%0A)
 
 ## Continue with Google
 
@@ -59,6 +59,8 @@ If you're a member of multiple Console organizations tied to the same email addr
 2. Select the desired account.
 
 3. Look for the check mark indicating the active account.
+
+This menu lists Console organizations. If you’re looking for a Team or Enterprise organization, go to claude.ai.
 
 ### I don't want to use "Continue with Google" to log in anymore; how can I revoke access to my Google account?
 

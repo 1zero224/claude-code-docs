@@ -128,7 +128,7 @@ When Claude is working on a task in Cowork:
 
 - **Parallel work:** For complex tasks, Claude may coordinate multiple sub-agents working simultaneously.
 
-- **Deletion protection:** When using Cowork, Claude requires your explicit permission before permanently deleting any files. You will see a permission prompt and will need to select "Allow" before Claude is allowed to perform deletion tasks.
+- **Deletion protection:** By default, Claude asks for your permission before permanently deleting files in folders you've connected from your computer. You'll see a permission prompt and must select "Allow." Claude doesn't ask before deleting the files a task keeps for itself, in the cloud or on your computer.
 
 Tasks can run for extended periods depending on complexity. You can monitor progress or step away and return when Claude finishes.
 
@@ -198,7 +198,7 @@ To set global instructions:
 
 3. Type your instructions in the text box and click "Save":
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1796481900&amp;signature=3b19792551c0e52344717bc66757deb58383749ad3d7035d1c18b64f46e9600b&amp;req=diUlE8B8m4lYXfMW1HO4zcDl697oPlC58iWjaktE940rklroTV7wV6bePKVO%0AYChMMjJOd%2BhRZTGUkQk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1796664600&amp;signature=fdcc4ae5418546a7e1551d03d1c7f34a84defc4218b71c5bfecf9e88fe8a1f92&amp;req=diUlE8B8m4lYXfMW1HO4zcDl697qMFW28iWjaktE942JZLLlo%2BYonWp9er7g%0AMghoPyTh7WzHW98L3wg%3D%0A)
 
 ### Folder instructions
 

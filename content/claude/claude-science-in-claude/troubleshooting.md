@@ -56,6 +56,16 @@ To let Claude reach a site that no plugin covers, on a Pro, Max, or Ultra plan l
 
 Then ask again. If Claude still can't reach the site, wait a few minutes and start a new chat. Network settings in the Claude Science desktop app don't apply in Claude by themselves.
 
+## When your server, lab machine, or cluster doesn't connect
+
+Try these fixes for [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster):
+
+* **The machine isn't in the list, or stops responding**: run the **Add compute** command on it again.
+* **Claude says the chat can't use the machine**: start a new chat on [claude.ai](https://claude.ai) in your browser.
+* **You need `sudo` and don't have it**: ask the machine's admin to run the line shown in the terminal. It installs bubblewrap, which sandboxes Claude's code. Then run the **Add compute** command again.
+* **The machine is behind a firewall**: allow outbound HTTPS to `api.anthropic.com`, `platform.claude.com`, `claude.ai`, and `downloads.claude.ai`. To install packages, also allow `pypi.org`, `files.pythonhosted.org`, `conda.anaconda.org`, `github.com`, and `*.githubusercontent.com`.
+* **Your cluster doesn't let programs keep running on the login node**: start a job with `srun --pty bash -l`, and run the command there. The compute node needs internet access, and the connection ends when the job does.
+
 ## When a figure or table doesn't open
 
 If a figure, table, or other preview stays blank or won't open, your network, VPN, or security software may be blocking `www.claudeusercontent.com`, which Claude uses to show previews. Ask your IT team to allow it, or try another network.

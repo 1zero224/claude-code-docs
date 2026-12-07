@@ -48,7 +48,7 @@ for specific instructions.
 
 Custom desktop extensions uploads allow Team and Enterprise plans to leverage organization-specific workflows that aren’t available in the public directory. After creating a custom desktop extension, Owners and Primary Owners can navigate to **Settings > Desktop app**, select "Manage" next to **Extensions** (or **Settings > Extensions** in the older Settings layout), and click "Advanced settings" to access the **Extension Developer** section:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1681607607/ba6e379d2769d190f0970a0adaed/AD_4nXd4aZkqjJFpiXMPF28Pih7HmSJ9pPsnoWAfVgiLdFRFiTkO92YtXteIjvDHaPl7T0tjfpRTBOlyrMbQ_aciCNDgfIuEvV3szmKvt72x5O51DMSClXOYWk1JIRIzylwkj3joXqZcLw?expires=1796481900&amp;signature=927c1c3b0c32bc65ddb21d82fc98e9c7253a98e2eaab3d79aa734dda5f747e51&amp;req=dSYvF89%2BmodfXvMW1HO4zWbPxUZ7Pzw7Hn9K2IaIG2KKmV%2Bo2EpTSfQ0z8M9%0AoyOSq1v8dFberxTozas%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1681607607/ba6e379d2769d190f0970a0adaed/AD_4nXd4aZkqjJFpiXMPF28Pih7HmSJ9pPsnoWAfVgiLdFRFiTkO92YtXteIjvDHaPl7T0tjfpRTBOlyrMbQ_aciCNDgfIuEvV3szmKvt72x5O51DMSClXOYWk1JIRIzylwkj3joXqZcLw?expires=1796664600&amp;signature=e10855e9f112d5d848deee829ede862199ffe962c06b4a0ecc140ba3a1ccb1dc&amp;req=dSYvF89%2BmodfXvMW1HO4zWbPxUZ5MTk0Hn9K2IaIG2LarUk3fo2ZU7%2FFKDtr%0AL3chwWoTENzl%2BlrfVsI%3D%0A)
 
 Click “Install Extension…” and select the .mcpb file. Follow the prompts to install and configure your custom desktop extension. For more in-depth information, please refer to our [desktop extension developer documentation](https://github.com/anthropics/mcpb).
 
@@ -97,6 +97,8 @@ For controlling desktop extensions through system policies, please refer to our 
 ### How do I check if my MCP servers are properly connected in Claude Desktop?
 
 Click the "+" button on bottom the chat box within Claude Desktop, then select "Connectors." This will show you connected MCP servers and their tools. Alternatively, go to the **Local MCP servers** section of the Extensions page (**Settings > Desktop app**, then "Manage" next to **Extensions**), or to **Settings > Developer**, under **This computer**, in the older Settings layout, to see connection status and look at the logs for any MCP servers.
+
+Log files are in `~/Library/Logs/Claude` on macOS and `%LOCALAPPDATA%\Claude\logs` on Windows. `mcp.log` covers connections, and `mcp-server-NAME.log` holds each server’s errors.
 
 ### How do I convert my existing MCP server to a desktop extension?
 

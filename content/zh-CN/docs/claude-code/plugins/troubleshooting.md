@@ -70,7 +70,7 @@ claude
 * 运行 `claude`，然后在 Claude Code 提示符处键入 `/plugin`
 * 在 PowerShell 中运行 `claude plugin install <plugin>@<marketplace>` 而不启动会话
 
-### `claude: command not found` after `claude plugin ...`
+### 运行 `claude plugin ...` 后出现 `claude: command not found`
 
 您在 shell 中运行了 `claude plugin install ...`，shell 根本找不到 `claude`。在 Windows 上，消息是 `'claude' is not recognized as the name of a cmdlet` 或 `'claude' is not recognized as an internal or external command`。
 

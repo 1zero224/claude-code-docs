@@ -210,7 +210,7 @@ For the full walkthrough of your options, deadlines, and what happens to your su
 
 You may have both a personal account and an organization account tied to the same email address. You can switch between them by clicking your initials or name in the lower left corner of the screen.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2312193347/712f763fc290b2488c103849f20c/0c135a6f-3442-4ee1-9ab7-98673f03ef6e?expires=1796481900&amp;signature=61d77c28027ddb8adde9f711ab1a27b71b9e1d1da6d853b7ea4836baf7dc0f21&amp;req=diMmFMh3noJbXvMW1HO4zXhPnNYywB5oufhmlOXMdYY5M7DEyoh%2BVKnZ3BDR%0AA7VUK1NNB0yWBHskG6o%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2312193347/712f763fc290b2488c103849f20c/0c135a6f-3442-4ee1-9ab7-98673f03ef6e?expires=1796664600&amp;signature=02f0a3471225edbda54a4c285eb73210e911e6795d204ed93a17c1378814e92e&amp;req=diMmFMh3noJbXvMW1HO4zXhPnNYwzhtnufhmlOXMdYZdJojLj1kkzq0PP5KK%0At3dkCjZgbKKdIHeMipk%3D%0A)
 
 A blue checkmark shows which account you're currently using. Click the other account to switch to it and access its separate chats and projects.
 
