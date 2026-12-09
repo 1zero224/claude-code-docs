@@ -12,6 +12,21 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 9 日
+
+* 您现在可以使用 Admin API 读取和替换您的 Claude Console 或 Claude Enterprise（claude.ai）组织的 IP 允许列表。此功能目前处于 beta 阶段。有关凭据、beta 标头和限制，请参阅[使用 Admin API 管理 IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)。
+* 具有 `read:compliance_org_data` 作用域的 Compliance Access Key 现在可以通过 Admin API 的连接器 API 读取您组织的连接器和连接器请求。连接器 API 目前面向 Claude Enterprise 组织提供 beta 版本。[Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) 会记录 Enterprise Admin API 密钥执行的批准、拒绝和禁止操作。请参阅[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
+* Compliance API 的 [Activity Feed（活动源）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)现在会显示成员上传到聊天或项目中的文件的 Microsoft Purview 敏感度标签（MIP 标签）。文件元数据和聊天消息端点也可以返回聊天中文件的标签。标签功能面向 Claude Enterprise 组织以 beta 形式提供。请参阅 [Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#sensitivity-labels)。
+* Security posture 已面向 Claude Enterprise 组织结束 beta 阶段。请参阅 [Compliance API 中的 Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview)。
+* 您现在可以在自托管 Claude Managed Agents 中[暂停智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent)。一个请求即可中断该智能体正在运行的会话，并在您取消暂停该智能体之前拒绝新的工作。暂停期间部分工作可能会继续进行。
+* 作为智能体身份功能的一部分，我们已在自托管 Claude Managed Agents 中以 beta 形式添加了 [workload authorization grants（工作负载授权许可）](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)。您的服务器可以为每个智能体获取 OAuth 访问令牌，以代替您自行提供的令牌。这样，智能体就可以调用受授权服务器保护的 MCP 服务器。
+
+### 2026 年 12 月 8 日
+
+* [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management) 已结束 beta 阶段。一旦您的父组织完成注册并包含 Claude Enterprise 组织，您就可以在 admin.claude.com 创建适用于其所有组织的 Admin API 密钥。从 claude.ai 和 Claude Console 新创建的 Admin API 密钥仅覆盖一个组织。现有密钥保留其访问权限。请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
+* 限定于单个组织的 Compliance API 密钥现在可以读取 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）中的更多内容。它们会返回登录、退出登录以及对父组织安全设置的更改。此变更将逐步推送到各父组织。父组织的密钥返回的活动与之前相同。单个页面包含的活动数量可能少于 `limit`，因此请持续翻页，直到 `has_more` 为 `false`。请参阅[复制到各个组织的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-copied-to-each-organization)。
+* 作为 agent identity（智能体身份）的一部分，我们已在 Claude API 上为 Claude Managed Agents 推出了 beta 版[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/workload-authorization-grants)。智能体可以以其自身身份调用受 OAuth 保护的 MCP 服务器，您无需存储任何密钥。如需使用，请[申请访问权限](https://claude.com/form/workload-authorization-grants)。
+
 ### 2026 年 12 月 4 日
 
 * 推理钩子的[文件检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks)功能现已面向 Claude Enterprise 组织推出 beta 版。您的 AI 安全服务器可以在成员于 claude.ai 上传的部分文件被存储之前，允许或拒绝这些文件。
@@ -210,6 +225,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * 我们推出了 **Claude Sonnet 5.5**（`claude-sonnet-5-5`）。它可在 Claude API、[Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上使用。有关其上下文窗口、输出限制和价格，请参阅 [Claude Sonnet 5.5 模型页面](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)。
 * 为 Claude Sonnet 5 编写的代码在 Claude Sonnet 5.5 上可能会在五个方面出错。要关闭预先思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。强制 “tool use”（工具使用）（`tool_choice` 类型 `any` 和 `tool`）会返回 400 错误。思考块与模型和对话绑定。在 Claude API 和 Google Cloud 上，不再接受早期的 `computer_20251124` 计算机使用工具。Advisor 工具拒绝将 Claude Opus 4.8、Claude Opus 4.7 和 Claude Sonnet 5 作为顾问。有关每项变更，请参阅 [Claude Sonnet 5.5 的新变化](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)；有关变更前后的请求对比，请参阅 [Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide)。有关特定于模型的提示模式，请参阅[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)。
 * Claude Sonnet 5.5 生成的思考块仅在生成它们的账户或与其关联的账户中有效。当其他账户发送这些块之一时，API 会在模型看到之前丢弃该块，并且请求会成功。来自较早模型的块不受影响。请参阅[思考块仅限于生成它们的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的 Activity Feed（活动源）现在会在 Anthropic 从[旧版记忆体验](https://support.claude.com/en/articles/11817273)批量迁移过程中产生的记忆活动上记录 `system_actor`。该 actor 的 `service` 为 `memory-migration`。这些记忆活动过去使用的是代表记忆所属用户的 `user_actor`。此项变更并未重新标记已记录的活动。请参阅[了解 Activity 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#understand-the-activity-object)。
 
 ### 2026 年 9 月 24 日
 

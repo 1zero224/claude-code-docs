@@ -122,9 +122,12 @@ type AnthropicBeta =
   | "message-threads-2026-08-12"
   | "analytics-usage-cost-2026-08-24"
   | "experimental-claude-tag-2026-10-21"
+  | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
+  | "ce-connectors-2026-09-16"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
+  | "platform-efs-attestation-2026-11-05"
   | "user-profiles-billing-2026-10-01"
   /** @deprecated This value is no longer needed. Remove it from your requests. */
   | "message-batches-2024-09-24"
@@ -383,11 +386,6 @@ type Model =
   | "claude-sonnet-4-6"
   | "claude-haiku-4-5"
   | "claude-haiku-4-5-20251001"
-  /**
-   * New class of intelligence, strongest in coding and cybersecurity
-   * @deprecated Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-   */
-  | "claude-mythos-preview"
   /**
    * Powerful intelligence for long-running agents and coding
    * @deprecated Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -684,7 +682,7 @@ interface BetaRedactedThinkingBlock {
 interface BetaToolUseBlock {
   type: "tool_use";
   id: string; // pattern: ^[a-zA-Z0-9_-]+$
-  input: Record<string, unknown>;
+  input: unknown;
   name: string; // minLength: 1
   caller?: BetaDirectCaller | BetaServerToolCaller | BetaServerToolCaller20260120;
   /** For a toolset member tool_use, the toolset family. */
@@ -694,7 +692,7 @@ interface BetaToolUseBlock {
 interface BetaServerToolUseBlock {
   type: "server_tool_use";
   id: string; // pattern: ^srvtoolu_[a-zA-Z0-9_]+$
-  input: Record<string, unknown>;
+  input: unknown;
   /** - `"advisor"`: beta header: advisor-tool-2026-03-01 */
   name: "advisor" | "web_search" | "web_fetch" | "code_execution" | "bash_code_execution" | "text_editor_code_execution" | "tool_search_tool_regex" | "tool_search_tool_bm25";
   caller?: BetaDirectCaller | BetaServerToolCaller | BetaServerToolCaller20260120;
@@ -747,7 +745,7 @@ interface BetaToolSearchToolResultBlock {
 interface BetaMCPToolUseBlock {
   type: "mcp_tool_use";
   id: string; // pattern: ^[a-zA-Z0-9_-]+$
-  input: Record<string, unknown>;
+  input: unknown;
   /** The name of the MCP tool */
   name: string;
   /** The name of the MCP server */

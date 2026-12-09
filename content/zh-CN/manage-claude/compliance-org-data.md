@@ -11,16 +11,16 @@ description: 通过 Compliance API 枚举您的父组织下的各个组织（及
 <Check>
   **所需作用域：** Compliance Access Key 上的 `read:compliance_org_data`。用户、用户偏好和群组成员端点则需要 `read:compliance_user_data`。
 
-  唯一被接受的密钥类型是在 claude.ai 中创建的 Compliance Access Key（`sk-ant-api01-...`）。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access) 以配置一个。使用 Admin API 密钥（`sk-ant-admin01-...`）进行身份验证的调用会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
+  唯一被接受的密钥类型是在 claude.ai 中，或在您的父组织已加入 Centralized Management 时于 [admin.claude.com](https://admin.claude.com) 创建的 Compliance Access Key（`sk-ant-api01-...`）。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access) 以配置一个。使用 Admin API 密钥（`sk-ant-admin01-...`）进行身份验证的调用会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 </Check>
 
 本页上的端点公开了 Claude Enterprise 组织的目录侧信息：其关联组织、每个组织中的用户、每个组织上定义的角色，以及其"role-based access control"（基于角色的访问控制），即 RBAC 群组或"System for Cross-domain Identity Management"（跨域身份管理系统），即 SCIM 配置的群组及其成员。您可以使用它们为 eDiscovery 用户列表提供初始数据、构建报告仪表板，以及将群组成员资格与外部记录系统进行核对。覆盖父组织的 Compliance Access Key 会返回其下每个关联组织的数据，因此单个密钥即可访问整个组织树。[有效设置端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#get-effective-organization-settings)是对目录的补充：它返回某一组织实际生效的数据隐私、安全和功能设置。
 
 ## 列出组织
 
-[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)端点返回密钥所绑定的父组织下的每个组织。
+[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)端点返回该密钥所覆盖的每个组织。
 
-以下调用列出您的父组织下的每个组织。响应是一个按 `created_at` 升序排序的组织记录 `data` 数组，外加用于分页的 `has_more` 和 `next_page`。当 `has_more` 为 `true` 时，请在下一次请求中将返回的 `next_page` 令牌原样作为 `page` 查询参数传回。有关 `limit` 和 `page` 参数的默认值和范围，请参阅 API 参考中的[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)。
+响应是一个按 `created_at` 升序排序的组织记录 `data` 数组，外加用于分页的 `has_more` 和 `next_page`。当 `has_more` 为 `true` 时，请在下一次请求中将返回的 `next_page` 令牌原样作为 `page` 查询参数传回。有关 `limit` 和 `page` 参数的默认值和范围，请参阅 API 参考中的[列出组织](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/list)。
 
 ```bash cURL
 curl --fail-with-body -sS \
@@ -298,7 +298,7 @@ curl --fail-with-body -sS \
 
 每一行都携带 `name`、`type` 和 `value`；`type` 字段（`boolean`、`integer`、`string_list`、`provisioning_mode` 或 `data_retention`）告诉您 `value` 的结构。设置名称的完整列表以及每种类型的 `value` 模式，请参阅 API 参考中的[获取有效组织设置](https://platform.claude.com/docs/zh-CN/api/compliance/organizations/settings/retrieve)。
 
-`api_keys` 数组列出为您的父组织配置的所有 Compliance Access Key，因此无论您查询哪个关联组织，返回的列表都相同。每个条目包含密钥的 `type`（`compliance_api_key`）、`id`、`name`、`scopes`、`is_active` 标志、`created_at` 和 `expires_at` 时间戳，以及 `created_by_id`（创建该密钥的用户 ID，或 `null`）。密钥的秘密值永远不会被返回。已停用的密钥也会包含在内，其值为 `is_active: false`，以便您审查以前拥有访问权限的密钥；仅带有已停用的 `read:compliance_org_settings` 作用域的密钥也仍保留在列表中，以便于审计和清理，尽管该作用域已不再授予访问权限。
+`api_keys` 数组列出为您的父组织配置的所有 Compliance Access Key，因此无论您查询哪个关联组织，返回的列表都相同。例外情况是仅限于一个组织的密钥，它只列出该组织的密钥。每个条目包含密钥的 `type`（`compliance_api_key`）、`id`、`name`、`scopes`、`is_active` 标志、`created_at` 和 `expires_at` 时间戳，以及 `created_by_id`（创建该密钥的用户 ID，或 `null`）。密钥的秘密值永远不会被返回。已停用的密钥也会包含在内，其值为 `is_active: false`，以便您审查以前拥有访问权限的密钥；仅带有已停用的 `read:compliance_org_settings` 作用域的密钥也仍保留在列表中，以便于审计和清理，尽管该作用域已不再授予访问权限。
 
 顶层的 `organization_id` 是组织的裸 UUID：与组织列表中的 `uuid` 值相同，而不是 `organization_id` 在活动源、聊天和项目记录上所携带的带 `org_` 前缀的形式（请参阅[组织标识符表](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organizations)）。
 
@@ -319,9 +319,42 @@ curl --fail-with-body -sS \
 * 列出插件的安装设置及其共享
 * 列出插件市场和检索某个市场
 
-请在每个请求中发送 `anthropic-beta: ce-plugins-2026-09-01` 标头；如果没有该标头，这些端点会返回 404 Not Found（请参阅插件 API 的[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）。每次调用读取一个组织。覆盖父组织的密钥会读取创建该密钥时所在的关联组织。要[读取其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)，请传入 `organization_id` 查询参数（关联组织的 UUID 或其带 `org_` 前缀的 ID）。仅限于一个组织的密钥只能读取该组织。这些调用计入 Admin API 的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)，而不是 Compliance API 的速率限制。
+请在每个请求中发送 `anthropic-beta: ce-plugins-2026-09-01` 标头；如果没有该标头，这些端点会返回 404 Not Found（请参阅插件 API 的[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）。每次调用读取一个组织。覆盖父组织的密钥会读取创建该密钥时所在的关联组织。要[读取其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)，请传入 `organization_id` 查询参数（关联组织的 UUID 或其带 `org_` 前缀的 ID）。仅限于一个组织的密钥只能读取该组织。没有自身所属组织的密钥必须始终传入 `organization_id`。这些调用计入 Admin API 的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)，而不是 Compliance API 的速率限制。
 
 创建或更改插件、其安装设置或市场设置需要带有 `write:plugins` 的 Admin API 密钥。在读取调用中，只有下载成员个人市场中插件的文件才会记录[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)事件（`claude_plugin_archive_accessed`）。有关每个端点、请求示例以及 [API 记录的事件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#activity-feed-events)，请参阅[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)指南。
+
+## 读取连接器和连接器请求
+
+您组织的连接器及其成员对连接器的请求属于 Admin API 的连接器 API，而不是 Compliance API。带有 `read:compliance_org_data` 的 Compliance Access Key 可以直接调用连接器 API 的读取端点。连接器 API 目前面向 Claude Enterprise 组织处于 beta 阶段，且不适用于已启用 HIPAA 就绪的组织。
+
+下表中的每个路径都以 `/v1/organizations` 开头：
+
+| 端点 | 返回内容 |
+| ----- | ----- |
+| `GET /connectors`<br />`GET /connectors/{connector_id}` | 您组织的连接器，包括 Anthropic 添加的任何连接器。每个连接器都会显示其是否已开启、限制了哪些工具，以及由谁添加。 |
+| `GET /connectors/{connector_id}/rbac_roles` | 每个自定义角色在某一连接器上允许的操作。 |
+| `GET /connector_requests`<br />`GET /connector_requests/{directory_connector_id}` | 当前成员所请求的每个连接器各对应一个条目，包含其状态（`pending`、`approved` 或 `denied`）以及由谁做出决定。 |
+| `GET /connector_requests/{directory_connector_id}/requesters` | 当前成员每次提出请求各对应一个条目。 |
+| `GET /connector_request_blocks`<br />`GET /connector_request_blocks/{directory_connector_id}` | 您的组织已禁止请求的连接器。 |
+
+凡是条目中指明某个成员的地方，都会携带其用户 ID、姓名和电子邮件地址。`{connector_id}` 是连接器的 `id`，`{directory_connector_id}` 是请求或禁止项的 `directory_connector.id`。
+
+请在每个请求中发送 `anthropic-beta: ce-connectors-2026-09-16` 标头；如果没有该标头，这些端点会返回 404 Not Found。`organization_id` 查询参数的用法与[插件和插件市场](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces)相同。
+
+### 活动源中的连接器请求活动
+
+Compliance Access Key 无法批准或拒绝请求，也无法设置或移除禁止项。这些写入操作需要带有[连接器请求写入作用域](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#connectors-api)的 Enterprise Admin API 密钥。[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会在该密钥所属的组织中记录这些操作，并将该密钥记为 `api_actor`。读取操作不会记录任何活动，未产生任何更改的写入操作也不会记录。要读取活动源，密钥需要 `read:compliance_activities` 或 `read:org_audit`。
+
+| 活动 | 记录时机 |
+| ----- | ----- |
+| `admin_request_created` | 成员在 claude.ai 中请求某个连接器。操作者为该成员，`request_type` 为 `enable_connector`，且该活动不会指明连接器。 |
+| `admin_connector_request_resolved` | 某个密钥批准了请求（`decision` 为 `approved`），或某个密钥或所有者拒绝了请求（`decision` 为 `dismissed`）。`resolved_count` 是该决定所答复的等待中成员的数量。 |
+| `mcp_server_created` | 某个密钥的批准添加了该连接器，或所有者在 claude.ai 中添加了它。所有者以这种方式批准请求，通常只会记录此活动。 |
+
+请留意 `admin_connector_request_resolved` 中的两点：
+
+* **禁止项：** 该活动不会说明禁止项是被设置还是被移除。设置禁止项会记录 `dismissed`。单独移除禁止项会记录 `approved`，且 `resolved_count` 为 `0`。
+* **ID：** 其 `mcp_server_id` 标识请求所针对的目录连接器。它不是连接器的 `id`，并且对于在 claude.ai 中做出的决定，它可能是较旧的标识符。
 
 ## 后续步骤
 

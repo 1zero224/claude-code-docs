@@ -27,6 +27,36 @@ description: 在 Claude 对其采取行动之前，将受管控的提示和工�
 
 <Frame>
   ![流程图：提示、工具调用和工具结果均由 AI security server（AI 安全服务器）检查；响应则不检查](https://platform.claude.com/docs/zh-CN/images/inference-hooks-flow-2.svg)
+
+  * 被钩子拦截的流程（高亮显示）
+  * 高亮的流程在 Claude 推理使用它们之前，会先由您的安全服务器检查。
+  * 图例
+    * 高亮：被钩子拦截。发送到 AI 服务器进行验证。
+    * 灰色：目前未被钩子拦截。
+  * 组件
+    * 应用 / Harness Cowork
+    * Claude 推理
+      * 由 Anthropic 托管
+    * MCP 连接器
+      * O365
+  * 步骤（按顺序）
+    * 1
+      * 提示
+      * “查找我明天的日程”
+      * 被钩子拦截：从应用 / Harness 到 Claude 推理
+    * 2 工具调用
+      * “查看日程”
+      * 新增
+      * 需要工具调用设置
+      * 被钩子拦截：从 Claude 推理到 MCP 连接器
+    * 3
+      * 工具结果
+      * “返回会议”
+      * 被钩子拦截：从 MCP 连接器到 Claude 推理
+    * 4
+      * 响应
+      * “明天的日程”
+      * 目前未被钩子拦截：从 Claude 推理到应用 / Harness
 </Frame>
 
 裁决是一个小型 JSON 对象：`{"action": "allow"}` 允许请求继续，而拒绝则携带面向用户的原因。有关完整的裁决架构，请参阅[返回裁决](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#return-a-verdict)。
@@ -72,6 +102,8 @@ description: 在 Claude 对其采取行动之前，将受管控的提示和工�
 
 * 提示帧可以包含附件的元数据和提取的文本，不包含原始文件或图像字节。因此，提示检查不会检查仅含图像的内容，例如文档的屏幕截图。
 * 文件检查并不涵盖每一次上传，也不涵盖内容到达 Claude 的每一种方式；请参阅[文件检查不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#what-a-file-check-doesnt-cover)。
+* 对话记录可能只包含 Claude 以文本形式读取的文档部分。
+* 系统提示永远不会被发送。用户在消息之外提供的内容，例如已保存的偏好设置、项目说明、项目文档或所选代码，可能不会被检查。
 * 裁决只有允许或拒绝。不支持重写或编辑（脱敏）提示。
 * Claude Platform 组织（通过 Platform 进行 API 访问）不在适用范围内。
 

@@ -1169,12 +1169,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
         - `const ModelClaudeHaiku4_5_20251001 Model = "claude-haiku-4-5-20251001"`
 
-        - `const ModelClaudeMythosPreview Model = "claude-mythos-preview"`
-
-          **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-          New class of intelligence, strongest in coding and cybersecurity
-
         - `const ModelClaudeOpus4_5 Model = "claude-opus-4-5"`
 
           **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -3225,6 +3219,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The request's Workspace has Human Review turned off, and this operation is not available there. Use a Workspace with Human Review on.
 
+- `ErrorCodeLinkedBillingRequired` (HTTP status 403, error code `linked_billing_required`)
+
+  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+
 - `ErrorCodeEnforcedSpendLimitReached` (HTTP status 429, error code `enforced_spend_limit_reached`)
 
   The organization has crossed the monthly API usage threshold of its API tier.
@@ -4980,12 +4978,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
           - `const ModelClaudeHaiku4_5_20251001 Model = "claude-haiku-4-5-20251001"`
 
-          - `const ModelClaudeMythosPreview Model = "claude-mythos-preview"`
-
-            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            New class of intelligence, strongest in coding and cybersecurity
-
           - `const ModelClaudeOpus4_5 Model = "claude-opus-4-5"`
 
             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -6642,12 +6634,6 @@ func main() {
 
           - `const ModelClaudeHaiku4_5_20251001 Model = "claude-haiku-4-5-20251001"`
 
-          - `const ModelClaudeMythosPreview Model = "claude-mythos-preview"`
-
-            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-            New class of intelligence, strongest in coding and cybersecurity
-
           - `const ModelClaudeOpus4_5 Model = "claude-opus-4-5"`
 
             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -8000,12 +7986,6 @@ func main() {
 
         - `const ModelClaudeHaiku4_5_20251001 Model = "claude-haiku-4-5-20251001"`
 
-        - `const ModelClaudeMythosPreview Model = "claude-mythos-preview"`
-
-          **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-          New class of intelligence, strongest in coding and cybersecurity
-
         - `const ModelClaudeOpus4_5 Model = "claude-opus-4-5"`
 
           **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -9309,12 +9289,6 @@ func main() {
       - `const ModelClaudeHaiku4_5 Model = "claude-haiku-4-5"`
 
       - `const ModelClaudeHaiku4_5_20251001 Model = "claude-haiku-4-5-20251001"`
-
-      - `const ModelClaudeMythosPreview Model = "claude-mythos-preview"`
-
-        **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-        New class of intelligence, strongest in coding and cybersecurity
 
       - `const ModelClaudeOpus4_5 Model = "claude-opus-4-5"`
 

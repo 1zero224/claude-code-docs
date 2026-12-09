@@ -6,7 +6,7 @@ Learn how to create shareable links to your chats with Claude. While chats are a
 
 To share a chat:
 
-1. Click "Share" in the upper right corner of your chat. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
+1. Click "Share" in the upper right corner of your chat. If you don't see it, click the three-dot menu "···" next to the chat's title and select "Share session" or "Share chat."
 
 2. Click the "Share" button in the pop out to create a shareable link.
 
@@ -30,7 +30,7 @@ If Claude used your linked accounts in Personal Finance, the snapshot shows your
 
 To unshare a chat:
 
-1. Click "Share" in the upper right corner of your chat. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
+1. Click "Share" in the upper right corner of your chat. If you don't see it, click the three-dot menu "···" next to the chat's title and select "Share session" or "Share chat."
 
 2. Click the visibility dropdown.
 
@@ -40,12 +40,12 @@ To unshare a chat:
 
 Users on Free, Pro, Max, or Ultra plans can review a log of shared chats by navigating to **[Settings > Privacy](https://claude.ai/settings/data-privacy-controls)**. Find the **Privacy settings** section and click “Manage” next to **Shared chats:**
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1921669913/7cc7be48cfc7a18f9f469d6cd83c/CleanShot+2026-01-08+at+10_20_43%402x.png?expires=1796664600&amp;signature=4c6105695ac40627ff05603103c1a9872dfd2c8c67732c25b158804159f54980&amp;req=dSklF894lIheWvMW1HO4zWn5HjUbZEFtc9cNIYuX0GHwP9k7HczBTW0oHFwE%0Aw6IjJUgWk5Ulomo77Ig%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1921669913/7cc7be48cfc7a18f9f469d6cd83c/CleanShot+2026-01-08+at+10_20_43%402x.png?expires=1796844600&amp;signature=1c6e8785d0e92e1c71377269c1ef8ff450654b29e811608cb538b6eeabc13f0b&amp;req=dSklF894lIheWvMW1HO4zWn5HjUVZkFtc9cNIYuX0GEgVKWQ1PX7w1NMnycw%0AoKPBzCnhPISBpu0yJMs%3D%0A)
 
 This will open a **Shared chats** modal listing the title, date shared, and link to each chat, allowing you to easily review and access all your previously-shared content. From here, you also have the option to click “Unshare” next to each listed chat to revoke access to the last snapshot you shared:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243810/e6fe1d262597446c7fe21dff9f10/AD_4nXdW-GhByF8uKV7fCq9lTbkVB91FglSL6TSyXAOUk_MLcTV9YsEMBMkm9rgm1oXqv0k3sJh1JhlzZP6tHVkKbDJJ71pDRRtM3aVNG64MDuKDIzgmknh-XDZdNa7biTsTdwGoPr5GRg?expires=1796664600&amp;signature=bdf09f96f382188e81f4bdbd7847b021b25e601da36af5ad01e899164dad29da&amp;req=dSYlEst6noleWfMW1HO4ze44eSFnkhY4guvTv9woD7bM5ItBO3iiZRRDQQ%2FD%0ARrE7A6SJn1YDhnqvP88%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243810/e6fe1d262597446c7fe21dff9f10/AD_4nXdW-GhByF8uKV7fCq9lTbkVB91FglSL6TSyXAOUk_MLcTV9YsEMBMkm9rgm1oXqv0k3sJh1JhlzZP6tHVkKbDJJ71pDRRtM3aVNG64MDuKDIzgmknh-XDZdNa7biTsTdwGoPr5GRg?expires=1796844600&amp;signature=4ed8bfd4f1e2b24d324f31045a6e4cbd1c5231475f6eb7b79bf0c85c8369c147&amp;req=dSYlEst6noleWfMW1HO4ze44eSFpkBY4guvTv9woD7YS9n9KE9pBOSjxSr%2Bj%0AAkITyac5QfY3qqdqskQ%3D%0A)
 
 If you don’t have any shared chat snapshots, the **Shared chats** modal will show “No shared content found”:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243808/b025db8e598f0c88fb16d83d48d5/AD_4nXeUwCKnmFzzrjMHhfr5By4zk5pJlkEn3wbJ8-aNfu13Yl99IjBywpqPx9G07QRzpH1EwRY7uG7Q9m9fib98Gql1cIV7XwUCTzEgBNu79Ey8tCOS5CEVmwveIcEOxJ4fonBhe3g9MA?expires=1796664600&amp;signature=d964ed24e5922735a3043602354a9731a7bcc2f49c64ca6dd28bd6dcb7a95bab&amp;req=dSYlEst6nolfUfMW1HO4zdaFnMNyh423DeZsm0Gz1HtvRMRW%2Bp1m2LHISq1E%0A11AcpklaGSsCENEG9KU%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1624243808/b025db8e598f0c88fb16d83d48d5/AD_4nXeUwCKnmFzzrjMHhfr5By4zk5pJlkEn3wbJ8-aNfu13Yl99IjBywpqPx9G07QRzpH1EwRY7uG7Q9m9fib98Gql1cIV7XwUCTzEgBNu79Ey8tCOS5CEVmwveIcEOxJ4fonBhe3g9MA?expires=1796844600&amp;signature=c1d5d00e56e1e028c75c0554accf46cafb5ff16a75c496719858ead211ff11ec&amp;req=dSYlEst6nolfUfMW1HO4zdaFnMN8hY23DeZsm0Gz1Hsuunwcu5FnBgQ1sEni%0AMvPe5rOC2fPd5nluPME%3D%0A)

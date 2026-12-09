@@ -1,18 +1,18 @@
 # How Curative is building a national provider network with agents on Claude
 Curative’s deal-making agent negotiates 2,000+ provider contracts a week.
   -
-Category[Best practices](https://claude.com/resources/best-practices)
+Category [Best practices](https://claude.com/resources/best-practices)
   -
-ProductClaude Platform, Claude Code
+Product Claude Platform, Claude Code
   -
-AuthorsCamy Pearson, Michael Segner
+Authors Camy Pearson, Michael Segner
   -
-DateNovember 10, 2026
+Date November 10, 2026
   -
-Reading time10 min
+Reading time 10 min
   -
 ShareCopy link
-*In our series, **How startups build with Claude**, we highlight how startups are transforming their industries with AI. In this article, we share how Curative built a hierarchy of agents on Claude to sign provider contracts about 50 times faster than its team did in 2025.*
+*In our series, [**How startups build with Claude**](https://claude.com/resources/collections/how-startups-build-with-claude), we highlight how startups are transforming their industries with AI. In this article, we share how Curative built a hierarchy of agents on Claude to sign provider contracts about 50 times faster than its team did in 2025.*
 The quick pitchNameCurativeFounded2020; launched its health plan in 2022FoundersFred Turner (CEO), Isaac Turner (CTO), Tami Wilson-Ciranna (President)StackClaude Platform, Claude Code, bespoke claims systemGrowth[$150M Series B at a $1.275B valuation. 165,000+ members and 1,200+ employers](https://www.businesswire.com/news/home/20251202857803/en/Curative-Raises-$150-Million-in-Series-B-Funding-to-Redefine-the-Future-of-Health-Insurance) (Dec 2025). 23,000 provider contracts signed with Gwen. 2,000 to 2,400 new contracts a week, up from 2,100 in all of 2025.
 [Curative](https://curative.com/) sells health insurance to employers, with $0 copays and $0 deductibles for in-network care once members complete a Baseline Visit. Curative didn’t start out in insurance. It started as a lab startup and ended up processing 10% of all US COVID-19 tests according to their internal estimates. As a result, they started working with nearly every insurer in the country.
 Its British founders, used to a system where patients don’t pay for care, saw inefficiencies and set out to build a payer focused on prevention. They realized they had significantly underestimated how hard building a national network would be.
@@ -58,23 +58,23 @@ Best practices from the Curative teamHow much authority should an agent start wi
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)[
-ArticleNov 17, 2026
-### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
-How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
-Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

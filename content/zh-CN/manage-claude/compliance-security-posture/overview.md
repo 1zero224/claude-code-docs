@@ -24,6 +24,10 @@ claude.ai **组织设置**中的 **Security posture** 页面会将您组织的 C
 * 要验证已存储的事件，请参阅[将已存储的 Security posture 事件与当前结果进行核对](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/check-events-against-results)。
 * 如果端点与页面不一致，请参阅[声明在响应中的显示方式](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#how-an-attestation-shows-in-the-response)。
 
+要了解谁可以查看 Security posture 页面、在该页面上进行声明，或者将其关闭和开启，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
+
+如果 Security posture 页面因声明的备注而拒绝保存该声明，请参阅 [Security posture 页面上被拒绝的保存](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves)。
+
 要了解这些数据，请继续阅读。
 
 ## Security posture 评估的内容
@@ -49,6 +53,8 @@ Security posture 会评估一系列控制项，并为每个控制项给出一个
 * “未通过”（`control_failed`）：该控制项未落实。
 
 有权进行声明的人员在页面上进行声明。API 可以读取声明，但无法创建声明。当有人进行声明时，页面可以提出一个问题，有时会要求作答。页面会将回答作为该声明的备注随声明存储，最多 2,000 个字符（请参阅[有人进行声明时 Anthropic 存储的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-anthropic-stores-when-someone-attests)）。活动源中的活动从不包含该备注，也不会显示存在备注。端点也不返回备注。
+
+要了解谁可以进行声明，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
 
 当有人保存声明时，Security posture 会为该声明设置一个结束日期，即保存后的第 90 天。如果此人选择在不设结束日期的情况下保存该声明，则该声明没有结束日期。
 
@@ -91,8 +97,6 @@ Security posture 会评估一系列控制项，并为每个控制项给出一个
 
 ## 可用性
 
-Security posture 处于 beta 阶段。
-
 **如果您的组织使用 Claude Enterprise、Security posture 对其可用，并且其父组织已启用 Compliance API，** 活动源就会为其记录声明活动，端点也会返回您的组织的结果。
 
 您还需要具有相应作用域的 Compliance Access Key。这些页面假定您已阅读[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)和[查询活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。
@@ -100,6 +104,8 @@ Security posture 处于 beta 阶段。
 **如果您的组织使用其他套餐，或者是 Claude Console 组织，** 活动源不记录该组织的 Security posture 活动，端点也会返回 404。
 
 **如果针对您的组织，Security posture 页面已被关闭，** 端点就会对您的组织返回 404，直到该页面被开启。即使使用父组织的密钥，也会收到该 404。
+
+要了解谁可以开启 Security posture 页面，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
 
 对于某些组织，即使满足全部三个条件且该页面未被关闭，端点也会返回 404。
 
@@ -113,7 +119,7 @@ Security posture 处于 beta 阶段。
 
 ## 有人进行声明时 Anthropic 存储的内容
 
-Anthropic 为每个控制项存储一条声明，包括其值、做出声明的时间、结束日期（如有）以及进行声明的人员的账户等内容。再次进行声明会替换该声明，除非保存被拒绝，如本节后文所述的情况。
+Anthropic 为每个控制项存储一条声明，包括其值、做出声明的时间、结束日期（如有）以及进行声明的人员的账户等内容。再次进行声明会替换该声明，除非保存被拒绝（请参阅 [Security posture 页面上被拒绝的保存](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves)）。
 
 在声明到达其结束日期或[自动终止](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-ends-an-attestation)之后，Anthropic 会继续存储该声明，直到有人撤销该声明或 Anthropic 在删除该组织时一并删除该声明。如果进行声明的人员的账户被删除，Anthropic 会继续存储该声明，但该声明将不再注明由谁进行了声明。活动源中由此人引起的任何活动仍会注明此人。撤销或替换声明不会从活动源中移除任何内容（请参阅[谁可以看到声明者](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#who-can-see-who-attested)）。
 
@@ -123,11 +129,6 @@ Anthropic 为每个控制项存储一条声明，包括其值、做出声明的�
 
 某些组织由于其数据处理设置（例如 CMEK 或 ZDR）而无法随声明保存备注。对于这些组织，Security posture 页面在有人进行声明时不会显示备注框，也不会要求作答。
 
-如果某个组织在这些设置对其生效之前已保存了备注，该备注会继续随其声明一起存储。Security posture 页面不会显示该备注。其声明带有该备注的控制项的处理方式如下：
-
-* 页面会拒绝再次保存该声明，无论是使用其他值，还是为续期而使用相同的值，但本列表最后一项所述情况除外。活动源不会为被拒绝的保存记录任何活动。
-* 被拒绝的保存会使该声明保持原样。如果该声明有结束日期，被拒绝的续期不会变更该日期，因此该声明会在该日期到达时终止。在结束日期到达之后，页面仍会拒绝再次保存该声明，直到有人撤销该声明。请参阅[什么会终止声明](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-ends-an-attestation)。
-* 撤销该声明会删除该备注，且删除后无法恢复。此后，上述拒绝不再适用。
-* 在某些情况下，页面不会拒绝保存。此时，再次进行声明可能会在不先显示该备注的情况下将其删除。
+如果某个组织在这些设置对其生效之前已保存了备注，该备注会继续随其声明一起存储。Security posture 页面不会显示该备注，再次保存该声明可能会被拒绝，也可能会在不显示该备注的情况下将其删除。请参阅[如果您的组织无法看到该备注](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves#if-your-organization-cannot-see-the-comment)。
 
 在 Security posture 对某个组织不可用期间，Anthropic 会继续存储该组织的声明和备注。在此期间，任何人都无法在 Security posture 页面上查看或撤销它们。

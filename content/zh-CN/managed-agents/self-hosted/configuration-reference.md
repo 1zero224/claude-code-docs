@@ -14,14 +14,33 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 服务器从一个 YAML 文件读取其设置，并从其环境读取其凭据。
 
-* **Docker Compose：** 该文件是解压后归档中与 `docker-compose.yml` 位于同一目录的 `compose.config.yaml`。编辑该文件，然后在该目录中运行 `docker compose restart cma-server`。
-* **Kubernetes：** 该文件是服务器 Helm chart 的 `server.config` 值。在您的 values 文件中编辑它，运行 `helm upgrade`，然后使用 `kubectl -n cma-server rollout restart deployment -l anthropic.com/role=server` 重启服务器。请参阅[在 Kubernetes 上部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes)。
+* **Docker Compose：** 该文件是解压后归档中与 `docker-compose.yml` 位于同一目录的 `compose.config.yaml`。
+* **Kubernetes：** 该文件是服务器 Helm chart 的 `server.config` 值。在您的 values 文件中编辑它。请参阅[在 Kubernetes 上部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes)。
 
 如果服务器拒绝自托管页面中所示的某项设置，请[升级服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)。归档顶层的 `cma-server.example.yaml` 为常用键提供了注释。
 
 凭据从不放在该文件中。服务器从环境变量中读取凭据，或从您的云平台附加到主机的身份中读取。
 
+### 使设置文件的更改生效
+
+编辑该文件后，请重启您的服务器并检查它们是否已启动：
+
+<Tabs>
+  <Tab title="Docker Compose">
+    1. 在存放该文件的目录中，运行 `docker compose restart cma-server`。
+    2. 检查 `docker compose ps cma-server` 是否显示 `healthy`。即使服务器无法启动，重启也会成功。
+  </Tab>
+
+  <Tab title="Kubernetes">
+    1. 请使用已安装版本的归档，而不是更新版本的归档。除非您的 values 设置了 `image.tag` 或 `image.reference`，否则该 chart 会部署其自身版本的镜像。因此，更新版本的归档可能会在没有[升级自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade) 所要求的备份的情况下升级您的服务器和数据库。Helm 还可能会丢弃您遗漏的任何 values 文件或 `--set` 值。在归档的顶层目录中，运行 `helm upgrade cma-server kubernetes/server/chart --namespace cma-server --wait`，并带上您的服务器当前使用的每个 values 文件和 `--set` 值。
+    2. 使用 `kubectl -n cma-server rollout restart deployment -l anthropic.com/role=server` 重启服务器。
+    3. 请使用 `kubectl -n cma-server rollout status deployment -l anthropic.com/role=server --timeout=5m` 检查结果，并立即修复任何失败。如果新服务器无法启动，旧服务器只会在重启之前保留旧设置。
+  </Tab>
+</Tabs>
+
 ### 将凭据传递给 Compose 栈
+
+除非某个页面要求这样做，否则不要为属于设置文件的设置设置变量。如果该文件依赖于该设置，`docker compose up` 可能会失败并导致服务器停止运行。
 
 在 Compose 栈中，服务器容器仅接收 `docker-compose.yml` 中 `cma-server` 服务的 `environment:` 列表里的变量。要传递其他变量：
 
@@ -207,9 +226,9 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `agent_identity.key_secret`<br />`CMA_AGENT_IDENTITY__KEY_SECRET` | 无 | 在您的密钥管理器中保存 PEM 私钥的密钥名称，不含 `secret_store.prefix`。 |
 | `agent_identity.kms_key.provider`<br />`CMA_AGENT_IDENTITY__KMS_KEY__PROVIDER` | 无 | 保存签名密钥的密钥管理服务，`aws_kms` 或 `gcp_kms`。 |
 | `agent_identity.kms_key.key`<br />`CMA_AGENT_IDENTITY__KMS_KEY__KEY` | 无 | 使用 `kms_key.provider` 时必需。对于 `aws_kms` 为密钥的 ARN，对于 `gcp_kms` 为某个密钥版本的资源名称。 |
-| `agent_identity.published_key_files`<br />`CMA_AGENT_IDENTITY__PUBLISHED_KEY_FILES` | 无 | 密钥集中额外 PEM 公钥的路径。服务器会发布这些密钥，但从不使用它们进行签名。轮换签名密钥时请使用此设置。 |
+| `agent_identity.published_key_files`<br />`CMA_AGENT_IDENTITY__PUBLISHED_KEY_FILES` | 无 | 密钥集中额外 PEM 公钥的路径。列出某个密钥并不会使服务器使用它进行签名。只有在您将该列表提供给 `export-issuer` 并再次发布其文件之后，该列表才会到达您的 Web 主机。[轮换签名密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#set-up-the-issuer)时请使用此设置。 |
 | `agent_identity.token_lifetime`<br />`CMA_AGENT_IDENTITY__TOKEN_LIFETIME` | `5m` | 从令牌的 `iat` 声明到其 `exp` 声明的时间。已发送的令牌在其 `exp` 之前保持有效。最小值为 `limits.mcp_call_timeout` 加 `1m`，最大值为 `15m`。 |
-| `agent_identity.jwks_uri`<br />`CMA_AGENT_IDENTITY__JWKS_URI` | `<issuer>/.well-known/jwks.json` | 颁发者的发现文档为密钥集提供的 URL。仅当您将密钥集托管在颁发者 URL 之外的位置时才设置此项。 |
+| `agent_identity.jwks_uri`<br />`CMA_AGENT_IDENTITY__JWKS_URI` | `<issuer>/.well-known/jwks.json` | 颁发者的发现文档为密钥集提供的 URL。仅当您将密钥集托管在颁发者 URL 之外的位置时才设置此项。也请将它提供给 `export-issuer`。每次更改密钥后，请在提供您密钥的每个 URL 处更新密钥集。 |
 | `agent_identity.direct.audiences`<br />仅文件 | 无 | 可以获得令牌的接收方。每个条目包含一个 `audience` URL 和 `urls`，即该接收方的 MCP 服务器的 URL 前缀。 |
 | `agent_identity.actor.enabled`<br />`CMA_AGENT_IDENTITY__ACTOR__ENABLED` | `true` | 服务器是否将 `actor_sub` 和 `actor_iss` 声明添加到工具调用的令牌中。`actor_sub` 是创建会话的调用者的主体。`actor_iss` 是调用者登录所通过的 `auth.issuers` 条目的 `issuer_url`。这两个声明都不表示调用者批准了该调用。 |
 
@@ -236,6 +255,19 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `mcp.allowed_hostnames`<br />`CMA_MCP__ALLOWED_HOSTNAMES` | 无 | 服务器可以连接的 MCP 服务器的确切主机名。如果未设置，服务器不连接任何 MCP 服务器。 |
 | `mcp.private_hostnames`<br />仅文件 | 无 | `mcp.allowed_hostnames` 中可以解析为私有地址的主机名。 |
 | `mcp.max_result_bytes`<br />`CMA_MCP__MAX_RESULT_BYTES` | `102400` (100 KiB) | 模型可以看到的单个 MCP 工具结果的最大字节数。最小值为 `1024`。 |
+
+## 工作负载授权许可设置
+
+要设置授权许可，请参阅[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)。它们还需要[智能体身份设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#agent-identity)以及 [`mcp.allowed_hostnames`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#mcp-servers) 中的条目。
+
+仅文件设置 `agent_identity.wag.authorization_servers` 列出了要向其请求智能体访问令牌的 OAuth 授权服务器。没有此设置时，您的服务器不接受任何新的 `wag` 类型 vault 凭据，并且使用已存储的此类凭据的调用会失败。每个条目包含以下字段：
+
+| 字段 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `issuer` | 无 | 必需。授权服务器元数据中的确切颁发者 URL。 |
+| `urls` | 无 | 必需。它所保护的 MCP 服务器的 URL 前缀。前缀在相同的协议、主机和端口上按完整路径段匹配。不带路径的前缀涵盖所有路径。 |
+| `client_id` | 无 | OAuth 客户端 ID，如果授权服务器需要已注册的客户端。智能体身份签名密钥对客户端进行身份验证，因此没有客户端密钥。 |
+| `allowed_step_up_scopes` | 无 | 超出凭据作用域、MCP 服务器可以通过 `insufficient_scope` 错误请求的值的列表。如果授权服务器允许，该条目下的任何 MCP 服务器随后都可以在无需任何人批准的情况下将这些值添加到任何智能体的令牌中。 |
 
 ## Git 仓库
 
@@ -281,7 +313,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `limits.max_live_subagent_threads`<br />`CMA_LIMITS__MAX_LIVE_SUBAGENT_THREADS` | `25` | 单个会话同时可持有的最大子智能体线程数。线程在被归档或终止之前都会计入，因此空闲线程也会计入。达到上限时，智能体无法再启动其他子智能体。最小值为 `1`，最大值为 `4000`。 |
 | `scheduler.max_concurrent_turns`<br />`CMA_SCHEDULER__MAX_CONCURRENT_TURNS` | `64` | 仅限 `store.backend: postgres`。单个服务器同时运行的最大轮次数。最小值为 `1`。服务器会额外保留仅供子智能体轮次使用的槽位。其数量为此值的四分之一，且至少为 `4`。使用默认值时，单个服务器可以运行 64 个轮次外加 16 个子智能体轮次。 |
 | `scheduler.claim_poll_interval`<br />`CMA_SCHEDULER__CLAIM_POLL_INTERVAL` | `1s` | 仅限 `store.backend: postgres`。有空闲轮次槽位的服务器在数据库中查找等待中工作的频率。最小值为 `50ms`。 |
-| `scheduler.sandbox_claim`<br />`CMA_SCHEDULER__SANDBOX_CLAIM` | `immediate` | 工作进程可以启动会话沙箱的时机。`immediate` 表示会话一经创建即可启动，因此首次工具调用的等待时间最短。`tool_call` 表示在会话首次进行需要沙箱的工具调用时启动，因此不进行此类调用的会话不会使用沙箱。 |
+| `scheduler.sandbox_claim`<br />`CMA_SCHEDULER__SANDBOX_CLAIM` | `immediate` | worker 可以启动会话沙箱的时机。`immediate` 表示会话一经创建即可启动，因此首次工具调用的等待时间最短。`tool_call` 表示在会话首次进行需要沙箱的工具调用时启动，因此不进行此类调用的会话不会使用沙箱。 |
 | `limits.model_call_timeout`<br />`CMA_LIMITS__MODEL_CALL_TIMEOUT` | `20m` | 单次模型调用（包括重试）在服务器取消之前可以运行的时长。 |
 | `limits.stream_idle_timeout`<br />`CMA_LIMITS__STREAM_IDLE_TIMEOUT` | `5m` | 模型调用的响应在服务器放弃该次尝试之前可以不传递任何内容的时长。 |
 | `limits.mcp_call_timeout`<br />`CMA_LIMITS__MCP_CALL_TIMEOUT` | `4m` | 单次 MCP 工具调用在服务器放弃之前可以运行的时长。 |

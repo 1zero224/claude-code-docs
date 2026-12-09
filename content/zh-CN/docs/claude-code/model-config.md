@@ -687,9 +687,15 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 运行安全分类器，最常�
 Claude Code 按此顺序解析会话的 effort 级别，采用首先适用的：
 
 1. [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
+
 2. 您在会话中选择的级别，例如通过 `/effort`、`/model` 选择器或 [`applyFlagSettings()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#applyflagsettings)
+
 3. 使用 `--effort` 启动
+
 4. 您的设置：您为模型保存的级别或 [`effortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#effortlevel) 键，在 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 中说明它们之间和跨设置文件的优先级
+
+   如果 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 启用了 [**Always start with the default model and effort level**](https://claude.ai/admin-settings/models) 设置，则其设置的任何默认级别都会覆盖用户、项目和本地设置中的级别。该级别仅适用于[组织默认模型](#organization-default-model)。
+
 5. 模型的默认 effort：Fable 5.2、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 默认为 `medium`，Opus 4.7 默认为 `xhigh`。[effort 级别表](#adjust-effort-level)中的其他模型默认为 `high`。如果您的组织为其[组织默认模型](#organization-default-model)设置了默认 effort 级别，则当您运行该模型时，该级别即为默认值。
 
 自动模型回退后适用的级别，请参阅[回退后的 effort 级别](#effort-level-after-a-fallback)。关于子代理和队友，请参阅[子代理和队友的 effort 级别](#effort-level-of-subagents-and-teammates)。
@@ -698,7 +704,7 @@ Claude Code 按此顺序解析会话的 effort 级别，采用首先适用的：
 
 当您在机器上的交互式会话中设置 `low`、`medium`、`high` 或 `xhigh` 时，您通过如何确认它来选择它持续多长时间：
 
-* 在 `/effort` 滑块或 `/model` 选择器中使用 `Enter`，或在 `/effort` 后键入的级别：将级别保存为您的默认值并在后续会话中应用它
+* 在 `/effort` 滑块或 `/model` 选择器中使用 `Enter`，或在 `/effort` 后键入的级别：将级别保存为您的默认值
 * 在 `/effort` 滑块或 `/model` 选择器中的 `s`：仅将级别应用于此会话。需要 Claude Code v2.1.257 或更高版本
 
 Claude Code 在用户设置中的 [`modelSettings`](https://code.claude.com/docs/zh-CN/settings-reference#modelsettings) 键下按模型保存级别，因此每个模型保持其自己的保存级别。
@@ -926,6 +932,17 @@ Claude Code 无法检测网关或其后面的服务器强制的更低限制。�
 
 无论您以哪种方式设置窗口，Claude Code 都会将其限制在模型的上下文窗口内。
 
+#### 为云端会话保存自动压缩窗口
+
+要为您的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)设置自动压缩窗口，请在终端、VS Code、[Desktop 应用](https://code.claude.com/docs/zh-CN/desktop.md)或 claude.ai/code 会话中运行带大小的 [`/autocompact`](#set-the-auto-compact-window)。如果您使用 claude.ai 订阅登录，Claude Code 会将该大小保存到您的账户中，用于当前模型。
+
+请在[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md)之外、未设置 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 环境变量的会话中运行该命令。在终端或 VS Code 中，请使用 Claude Code v2.1.340 或更高版本，并启用[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。要清除当前模型已保存的大小，请运行 `/autocompact auto`。
+
+云端会话是否使用保存到您账户中的大小取决于会话类型：
+
+* **您启动的大多数云端会话，例如从 claude.ai/code 启动的会话**：这些会话使用保存到您账户中的大小，除非该大小被覆盖，例如在仓库的 `.claude/settings.json` 中，或通过[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 变量
+* **[项目线程](https://code.claude.com/docs/zh-CN/claude-projects.md)、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)和[自托管会话](https://code.claude.com/docs/zh-CN/self-hosted-environments)**：这些会话不使用保存到您账户中的大小
+
 #### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 的值和警告
 
 如果警告中引用了您的 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 值，则表示您的会话并未按您设置的方式使用该值。要消除该警告，请设置一个数字，例如 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`。在 Claude Code v2.1.304 或更高版本上，您也可以用 `k` 表示千、用 `M` 表示百万来书写该数字，例如 `200k` 或 `1M`。
@@ -971,7 +988,7 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 
   如果运行 Desktop 应用的计算机尚无托管设置，还需将 [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) 设置为 `"merge"`，以便 [Desktop 自身的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)仍然适用。如果 Windows 上的 Desktop 用户在 WSL 中工作，还需[允许 WSL 会话](https://code.claude.com/docs/zh-CN/admin-setup.md#wsl-sessions-in-claude-code-desktop)，Desktop 会在托管设备上将其关闭。
 
-* **在云端会话中使用完整的 1M**：为当前[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)运行 `/autocompact 1M`。对于某个仓库上的后续会话，将相同的 `modelSettings` 条目提交到其 `.claude/settings.json`。或者将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` 添加到您云环境的[变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，这适用于所有模型。[项目的线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)会保留自己的窗口。
+* **在云端会话中使用完整的 1M**：在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#manage-context)中运行 `/autocompact 1M`。请参阅[该命令何时还会为后续云端会话保存该大小](#save-a-window-for-cloud-sessions)。对于某个仓库上的后续会话，将相同的 `modelSettings` 条目提交到其 `.claude/settings.json`。您也可以将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=1000000` 添加到您云环境的[变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，这适用于所有模型。[项目的线程](https://code.claude.com/docs/zh-CN/claude-projects.md#choose-models-and-let-claude-manage-context)会保留自己的窗口。
 
 * **为所有模型或在脚本中设置大小**：请参阅[设置自动压缩窗口](#set-the-auto-compact-window)。
 
@@ -989,7 +1006,9 @@ This session is on auto, which now autocompacts near 400k tokens instead of 1m t
 | 仅为当前模型选择 **Apply** | 该模型切换到 `auto`。其他模型保留其已保存的大小；如果它们原本处于 `auto`，则会保存为 1M。 |
 | **Keep** | 您保存的大小保持不变，`/model` 选择器中原本处于 `auto` 的模型会保存为 1M。当您切换到之后发布的模型版本时，您没有为其保存的大小。 |
 
-如果您关闭该提示，不会更改任何设置，因此处于 `auto` 的模型会在接近 400K 时进行压缩。在云端会话中，您的回答仅在该会话中有效。要稍后更改您的回答，请为您正在使用的模型运行 `/autocompact 1M` 或 `/autocompact auto`。
+如果您关闭该提示，不会更改任何设置，因此处于 `auto` 的模型会在接近 400K 时进行压缩。要稍后更改您的回答，请为您正在使用的模型运行 `/autocompact 1M` 或 `/autocompact auto`。
+
+如果您使用 claude.ai 订阅登录，您的 **Apply** 或 **Keep** 回答可以沿用到您的云端会话。如果新的云端会话没有遵循您的回答，请[为云端会话保存或清除自动压缩窗口](#save-a-window-for-cloud-sessions)。
 
 #### 默认情况下超过 400K 的会话
 

@@ -128,4 +128,5 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | ↳ [预构建的自托管 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers) | `ant` CLI 以及 Python、TypeScript 和 Go SDK 中的 worker，用于从自托管环境中认领会话并运行其工具调用。 |
 | [会话查看器](https://platform.claude.com/docs/zh-CN/managed-agents/session-observability) | Claude Console 中的会话查看器以及每个会话的用量汇总，用于查看智能体做了什么以及用了多少。 |
 | [保管库](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 存放各用户第三方服务凭据的存储，您只需注册一次，并在创建会话时通过 ID 引用。 |
+| ↳ [工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/workload-authorization-grants) | 短期有效的签名许可，让智能体能够以自身身份调用受 OAuth 保护的 MCP 服务器，您无需存储任何密钥。 |
 | [Webhook](https://platform.claude.com/docs/zh-CN/managed-agents/webhooks) | 当您的 Managed Agents 资源中发生事件（例如会话状态变化）时，向您的 HTTPS 端点发送的通知。 |

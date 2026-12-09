@@ -95,7 +95,7 @@ Claude Code 从会话的[主工作目录](https://code.claude.com/docs/zh-CN/per
 
 ### 检查组织强制执行的内容
 
-如果您的组织管理 Claude Code，某些设置已由组织为您决定，您在自己的文件中放入的任何内容都无法更改它们。要查看是哪些设置，请运行 `/status`：`Setting sources` 行会列出适用于您的托管来源。托管设置在这台机器上 Claude Code 运行的任何位置都会生效；[开发人员可以更改的内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)介绍了本地管理员权限以及 Claude Code 以外的工具。
+如果您的组织管理 Claude Code，某些设置已由组织为您决定，您在自己的文件中放入的任何内容都无法更改它们。要查看是哪些设置，请运行 `/status`：`Setting sources` 行会列出适用于您的托管来源。[开发人员可以更改的内容](https://code.claude.com/docs/zh-CN/managed-settings.md#what-a-developer-can-change)介绍了本地管理员权限以及 Claude Code 以外的工具。
 
 托管设置通过托管设置页面上介绍的[交付机制](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)送达您，最常见的是：
 
@@ -324,13 +324,14 @@ Settings precedence, highest first: managed settings, command line, project loca
 | 键 | Claude Code 采用的值 | 说明 |
 | :- | :- | :- |
 | [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) | 任何作用域中的 `true` | 即使托管来源设置为 `false` 也会采用 |
+| [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) | 任何作用域中的 `true` | 即使托管来源设置为 `false` 也会采用。需要 Claude Code v2.1.339 或更高版本 |
 | [`enableArtifact`](https://code.claude.com/docs/zh-CN/settings-reference#enableartifact) | 任何作用域中的 `false`，以及任何作用域中的 `disableArtifact: true` | 即使托管来源设置为 `true` 也会采用；一旦禁用，任何设置都无法重新启用 [Artifact 工具](https://code.claude.com/docs/zh-CN/artifacts.md#disable-artifacts)。需要 Claude Code v2.1.242 或更高版本 |
 | [`isolatePeerMachines`](https://code.claude.com/docs/zh-CN/settings-reference#isolatepeermachines) | 任何作用域中的 `true` | 即使托管来源设置为 `false` 也会采用 |
 | [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) | 任何作用域中的 `true` | 即使托管来源设置为 `false` 也会采用。需要 Claude Code v2.1.257 或更高版本 |
 | [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories) | 任何作用域中的 `true` | 即使托管来源设置为 `false` 也会采用。需要 Claude Code v2.1.314 或更高版本 |
 | [`permissions.denyInsteadOfPrompting`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-denyinsteadofprompting) | `~/.claude/settings.json` 或 `--settings` 中的 `true` | 即使托管来源设置为 `false` 也会采用。需要 Claude Code v2.1.319 或更高版本 |
 | [`autoMode.classifyAllShell`](https://code.claude.com/docs/zh-CN/settings-reference#automode-classifyallshell) | `~/.claude/settings.json` 或 `--settings` 中的 `true` | 即使托管来源设置为 `false` 也会采用 |
-| [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) | `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使托管来源设置为 `true` 也会采用；项目或本地设置中的 `true` 会被忽略 |
+| [`remoteControlAtStartup`](https://code.claude.com/docs/zh-CN/settings-reference#remotecontrolatstartup) | `.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使托管来源设置为 `true` 也会采用；项目或本地设置中的 `true` 会被忽略。对于服务器托管的 `true`，请参阅[为所有会话启用 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#enable-remote-control-for-all-sessions) |
 | [`crossSessionInbound`](https://code.claude.com/docs/zh-CN/settings-reference#crosssessioninbound) | `.claude/settings.json` 或 `.claude/settings.local.json` 中更严格的值，严格程度依次为 `accept` \< `hold` \< `refuse` | 优先于托管、`--settings` 和用户设置中的值；项目或本地设置中不更严格的值会被忽略 |
 | [`useAutoModeDuringPlan`](https://code.claude.com/docs/zh-CN/settings-reference#useautomodeduringplan) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略。对于启动时省略的文件，请参阅[该键的条目](https://code.claude.com/docs/zh-CN/settings-reference.md#useautomodeduringplan) |
 | [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) | 任何托管来源、`--settings`、`~/.claude/settings.json` 或 `.claude/settings.local.json` 中的 `false` | 即使最终采用的托管来源设置为 `true` 也会采用；`.claude/settings.json` 中的 `false` 会被忽略 |

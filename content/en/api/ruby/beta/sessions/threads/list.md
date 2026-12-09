@@ -5,6 +5,8 @@ url: https://platform.claude.com/docs/en/api/ruby/beta/sessions/threads/list
 
 # List Session Threads
 
+See the [Amazon Bedrock version](/docs/en/api/ruby/beta/bedrock/sessions/threads/list.md) of this page.
+
 `beta.sessions.threads.list(session_id, **kwargs) -> PageCursor<BetaManagedAgentsSessionThread>`
 
 **GET** `/v1/sessions/{session_id}/threads`
@@ -137,11 +139,17 @@ List Session Threads
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 

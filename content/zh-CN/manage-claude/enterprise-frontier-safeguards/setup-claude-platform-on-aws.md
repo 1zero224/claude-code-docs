@@ -24,6 +24,12 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 如果您的组织有 Legacy Zero Data Retention（ZDR）安排，请为 EFS 使用一个新工作区，并在创建该工作区时选择 **Enterprise Frontier Safeguards** 卡片。在 Claude Console 中，对于使用 **Legacy ZDR** 的现有工作区，您无法选择该卡片。
 
+<Warning>
+  EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+</Warning>
+
+对于涉及 PHI 的工作负载，请使用一个已开启 HIPAA 就绪的单独组织。
+
 然后，查看哪些步骤可以撤消，以及每个步骤还会改变什么。只有[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的。
 
 | 步骤 | 能否撤消？ | 还会改变什么 |
@@ -169,6 +175,8 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
   <Step title="保存">
     保存时，Claude Console 会为该工作区关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。使用 EFS 时，Anthropic Human Review 始终处于关闭状态。该更改生效后，[Anthropic 的一个小型专业团队](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#who-at-anthropic-can-access-your-data)将不再审查该工作区的新提示和响应。从那时起，审查 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases) 将由您的团队负责。
+
+    开启 EFS 还会为该工作区开启 [Access Transparency](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)（访问透明度），除非它已处于开启状态。您无法关闭 Access Transparency。如果 Compliance API 处于关闭状态，Access Transparency 将无法开启，Anthropic 会拒绝此次保存。
   </Step>
 </Steps>
 

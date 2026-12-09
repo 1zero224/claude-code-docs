@@ -76,8 +76,8 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.17.0")
-        implementation("com.anthropic:anthropic-java-foundry:3.17.0")
+        implementation("com.anthropic:anthropic-java:3.18.0")
+        implementation("com.anthropic:anthropic-java-foundry:3.18.0")
         ```
       </Tab>
 
@@ -86,12 +86,12 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.17.0</version>
+            <version>3.18.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-foundry</artifactId>
-            <version>3.17.0</version>
+            <version>3.18.0</version>
         </dependency>
         ```
       </Tab>

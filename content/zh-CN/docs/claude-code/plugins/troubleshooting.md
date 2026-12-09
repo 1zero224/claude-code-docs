@@ -39,8 +39,6 @@
 * **VS Code 扩展**：使用 [安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin) 下的 **VS Code** 选项卡
 * **您有权访问的终端**：运行 `claude` 并在那里键入 `/plugin`，或在您的 shell 中运行 `claude plugin install <plugin>@<marketplace>` 而不启动会话
 
-当终端安装成功时，`/plugin` 会打印一个以 `✓ Installed <plugin>.` 开头的安装摘要，`claude plugin install` 会打印 `Installed plugin: <plugin>@<marketplace>`。
-
 ### `zsh: no such file or directory: /plugin`
 
 您在 shell 提示符处键入了 `/plugin ...`，shell 报告不存在名为 `/plugin` 的文件。Bash 报告 `bash: /plugin: No such file or directory`。
@@ -57,7 +55,7 @@ claude
 /plugin install <plugin>@<marketplace>
 ```
 
-成功的安装会打印一个以 `✓ Installed <plugin>.` 开头的摘要。如果安装本身随后失败，其消息在 [添加市场](#add-a-marketplace) 或 [安装插件](#install-a-plugin) 下。
+如果安装失败，请在 [添加市场](#add-a-marketplace) 或 [安装插件](#install-a-plugin) 下查找相应消息。
 
 要从 shell 安装而不启动会话，请改为运行 `claude plugin install <plugin>@<marketplace>`。
 
@@ -126,10 +124,11 @@ claude
 
 ### `Marketplace "<name>" not found`
 
-您在会话中运行了 `/plugin install`，Claude Code 报告它没有该名称的市场。两种形式的命令会到达此消息：
+您在会话中运行了 `/plugin install`，Claude Code 报告它没有该名称的市场。以下这些形式的命令都可能出现此消息：
 
 * **`/plugin install <plugin>@<name>`**：安装行，通常是某人发送给您的，命名了您未添加的市场。本条目的其余部分涵盖了查找和添加它。
-* **`/plugin install <source>` 带有路径、URL 或 `owner/repo`**：此形式报告消息而不是安装，即使对于您已添加的源也是如此。要在一个命令中从源安装，请参阅 [添加市场并在一个命令中安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。
+* **`/plugin install <git address>`，例如 `owner/repo`**：在 Claude 空闲时[键入该命令](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)，并省略 `https://` 地址中的任何用户名。如果您粘贴整个命令或从历史记录中调出该命令，就会看到此消息。在 v2.1.337 之前，键入该命令时也会看到此消息。对于这些版本，请参阅 [添加市场并在一个命令中安装](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace-and-install-in-one-command)。
+* **`/plugin install <path>`**：指定插件名称，并[使用 `--marketplace` 传递路径](https://code.claude.com/docs/zh-CN/plugins/install#add-a-marketplace-and-install-in-one-command)。
 
 如果名称以 `claudeai-` 开头，市场托管在 claude.ai 上，您可以从 shell 中使用 `claude plugin marketplace add --claudeai <name>` 按名称添加它。请参阅 [从 claude.ai 添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-from-claude-ai)。
 
@@ -386,8 +385,6 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 ```text theme={null}
 /plugin install <name>@<marketplace>
 ```
-
-当安装成功时，您会在会话中看到 `✓ Installed <plugin>.`。
 
 如果您不知道哪个市场列出了插件，请运行 `/plugin marketplace list` 查看您拥有的市场，并在 `/plugin` 中浏览 **Discover** 查找插件名称。
 
@@ -1052,8 +1049,8 @@ skill 从插件根目录的 `skills/` 加载，command 从插件根目录的 `co
 
 安装时是否询问这些值取决于运行安装的位置：
 
-* **在会话中运行 `/plugin install`，或使用 `/plugin` 中的 Discover 选项卡**：对话框是此交互式安装的一部分
-* **VS Code 扩展的 Manage plugins 对话框**：在安装后以表单形式询问未设置的选项。在 v2.1.285 之前，在此处安装不会显示选项表单，因此请在终端会话中使用 `/plugin configure <plugin>@<marketplace>` 设置这些值
+* **在会话中运行 `/plugin install <plugin>`，或使用 `/plugin` 中的 Discover 选项卡**：对话框是此交互式安装的一部分
+* **VS Code 扩展的 Manage plugins 对话框**：安装插件后，会以表单形式询问标记为 `required` 且没有 `default` 值的未设置选项。要设置其他选项，请点击插件所在行上的齿轮图标。在 v2.1.285 之前，在此处安装不会显示选项表单，因此请在终端会话中使用 `/plugin configure <plugin>@<marketplace>` 设置这些值
 * **在 shell 中运行 `claude plugin install`**：从不提示输入 `userConfig` 值。它会保存您传递的任何 `--config KEY=VALUE` 值，当仍有选项未设置时，它会打印 `N userConfig options not yet set — run /plugin configure <plugin>@<marketplace> in Claude Code, or pass --config KEY=VALUE.` 当任何未设置的选项为必需项时，`not yet set` 后面会跟上 `(M required)`。
 
 如果您从 shell 安装，请使用 `--config` 传递值，每个选项一个标志：
@@ -1076,7 +1073,7 @@ claude plugin install my-plugin@my-marketplace --config api_url=https://example.
 
 验证器读取您指定路径处的清单：插件目录为 `.claude-plugin/plugin.json`，市场目录为 `.claude-plugin/marketplace.json`，同时包含两者的目录则两者都读取。对于市场，它会在条目自身清单中的问题前加上条目索引，例如 `plugins[1] plugin.json → json: ...`。在 v2.1.289 之前，Claude Code 仅将同时包含两者的目录作为市场进行验证。
 
-下表涵盖会导致验证停止的消息，以及两个警告 `No frontmatter block found` 和 `Unknown field '<key>'`，这两个警告仅在传递 `--strict` 时才会导致验证停止。其他警告（例如缺少描述）未列出。
+下表列出了 `claude plugin validate` 打印的部分消息，其中包括 `No frontmatter block found` 和 `Unknown field '<key>'`，这两个警告仅在传递 `--strict` 时才会导致验证失败：
 
 | 消息 | 原因 | 修复 |
 | :- | :- | :- |

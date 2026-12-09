@@ -1,11 +1,11 @@
 # Behind the model launch: What customers discovered testing Claude Opus 4.6 early
 Inside the tight window between pre-production access and public launch, when customers race to test what a new Claude model can really do.
   -
-Category[Perspectives](https://claude.com/resources/perspectives)
+Category [Perspectives](https://claude.com/resources/perspectives)
   -
-DateFebruary 9, 2026
+Date February 9, 2026
   -
-Reading time8 min
+Reading time 8 min
   -
 ShareCopy link
 Before a [new Claude model goes live](https://www.anthropic.com/news/claude-opus-4-6), a small group of customers gets access days before the rest of the world. They work with pre-production research models, test them against real workloads to figure out what the model is great at, where it breaks, and whether it's ready to ship to their own users the moment Anthropic launches it publicly. Their honest assessments — what works *and* what doesn't — directly shape the version of the model Anthropic ultimately ships.
@@ -43,21 +43,21 @@ Of course not all of the feedback was glowing, and that's the point. Early teste
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleNov 23, 2026
+Article Nov 23, 2026
 ### KPMG's Todd Lohr on AI when your data is also your clients' data
 Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
 Claude Enterprise
 ](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)[
-ArticleOct 22, 2026
+Article Oct 22, 2026
 ### Building agents: When to fold subagents into your main agent loop
 When building agents in Claude Platform, using fewer subagents in favor of progressively disclosed context and tools can improve quality while reducing cost and latency. Here’s when and how to migrate.
 Claude Platform
 ](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop)[
-ArticleOct 13, 2026
+Article Oct 13, 2026
 ### Uber's CISO on building an insider threat program for AI
 Uber's CISO, Philip Martin, on the importance of monitoring and observability for AI agents, and how Uber's open-source tooling works alongside Enterprise Frontier Safeguards.
 ](https://claude.com/resources/articles/uber-s-ciso-on-building-an-insider-threat-program-for-ai)[
-ArticleOct 8, 2026
+Article Oct 8, 2026
 ### How Block orchestrates Claude Fable across thousands of pull requests
 Bradley Axen, Head of AI Capabilities at Block, on how his team evaluates new large language models, how Claude Fable 5 orchestrates company-wide code migrations, and why safeguards are a critical part of deploying frontier intelligence responsibly, at scale.
 Claude Enterprise

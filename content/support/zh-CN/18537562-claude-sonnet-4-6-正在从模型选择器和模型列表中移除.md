@@ -1,18 +1,18 @@
 # Claude Sonnet 4.6 正在从模型选择器和模型列表中移除
 
-我们正在从 Claude 的模型选择器和某些计划中 Claude Code 的模型列表中移除 Claude Sonnet 4.6。我们建议使用 Claude Sonnet 5.5 作为替代方案。本文说明了将发生的变化和时间、Sonnet 4.6 保持可用的位置，以及您现有聊天和 Claude Code 会话会发生什么。
+我们从 Claude 的模型选择器中移除了 Claude Sonnet 4.6，并且正在从某些计划的 Claude Code 模型列表中移除它。我们建议使用 Claude Sonnet 5.5 作为替代方案。本文说明了将发生的变化及其时间、Sonnet 4.6 保持可用的位置，以及您现有聊天和 Claude Code 会话会发生什么。
 
-Sonnet 4.6 将从免费、专业、最大和超级计划中的聊天和 Claude Cowork 的模型选择器中移除，包括在 Claude Desktop 和 Claude Mobile 中。它也将从专业、最大和超级计划中 Claude Code 的模型列表中移除。
+Sonnet 4.6 已从免费、专业、最大和超级计划的聊天和 Claude Cowork 中的模型选择器中移除，包括在 Claude Desktop 和 Claude Mobile 中。它也将从专业、最大和超级计划的 Claude Code 模型列表中移除。
 
-## 将发生什么变化以及何时发生
+## 变化内容及时间
 
 ### 在 Claude 中
 
-在 2026 年 12 月 8 日之前，您仍然可以在 Claude 的模型选择器中选择 Sonnet 4.6。从 12 月 8 日开始，Sonnet 4.6 不再出现在模型选择器中。
+自 2026 年 12 月 8 日起，您无法再在 Claude 的模型选择器中选择 Sonnet 4.6。
 
 ### 在 Claude Code 中
 
-在 2026 年 12 月 17 日之前，您仍然可以在 Claude Code 的模型列表中选择 Sonnet 4.6。从 12 月 17 日开始，Sonnet 4.6 不再出现在模型列表中。
+在 2026 年 12 月 17 日之前，您仍可以在 Claude Code 的模型列表中选择 Sonnet 4.6。从 12 月 17 日开始，Sonnet 4.6 不再出现在模型列表中。
 
 ## Sonnet 4.6 保持可用的位置
 
@@ -22,11 +22,11 @@ Sonnet 4.6 将从免费、专业、最大和超级计划中的聊天和 Claude C
 
 - Claude Platform (API)
 
-## 您在 Claude 中现有聊天会发生什么
+## 您在 Claude 中现有聊天发生了什么
 
-您的 Sonnet 4.6 聊天保留在您的账户中，不会删除任何内容。从 2026 年 12 月 8 日开始，当您继续聊天时，聊天将开始转移到 Sonnet 5.5 或您的默认模型。并非每个聊天、任务或计划任务都会自动切换，因此我们建议在 12 月 8 日之前在每个聊天中选择 Sonnet 5.5。您可以随时切换到其他模型。
+您的 Sonnet 4.6 聊天仍在您的账户中，没有任何内容被删除。自 2026 年 12 月 8 日起，当您继续聊天时，聊天会转移到 Sonnet 5.5 或您的默认模型。并非每个聊天、任务或计划任务都会自动切换，因此我们建议在每个聊天中选择 Sonnet 5.5。您可以随时切换到其他模型。
 
-要保留聊天副本，您可以随时导出数据。详细了解**[导出 Claude 数据](https://support.claude.com/en/articles/9450526)**。
+要保留聊天副本，您可以随时导出数据。详细了解**[导出您的 Claude 数据](https://support.claude.com/en/articles/9450526)**。
 
 ## Claude Code 中会发生什么
 

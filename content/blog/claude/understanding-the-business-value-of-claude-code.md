@@ -1,13 +1,13 @@
 # Understanding the business value of Claude Code
 We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
   -
-Category[Insights](https://claude.com/resources/insights)
+Category [Insights](https://claude.com/resources/insights)
   -
-ProductClaude Code
+Product Claude Code
   -
-DateDecember 3, 2026
+Date December 3, 2026
   -
-Reading time4 min
+Reading time 4 min
   -
 ShareCopy link
 As software engineering organizations increasingly adopt coding agents like Claude Code to accelerate and modernize the software development life cycle, leaders need to understand where these tools add value and how to measure it.
@@ -29,21 +29,21 @@ We hope you find this study useful as a reference point for your own evaluations
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
 (opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 13, 2026
+Article Nov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
 (opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
-ArticleNov 9, 2026
+Article Nov 9, 2026
 ### Claude can design electronic prototypes from start to finish
 We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
 (opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)

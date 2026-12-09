@@ -60,7 +60,7 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
   </Step>
 </Steps>
 
-访问透明度在组织级别启用，涵盖所有工作区。目前不支持按工作区单独注册。
+当 Anthropic 为您的组织启用访问透明度时，它涵盖所有工作区。
 
 ### 使用客户管理密钥时的访问透明度
 
@@ -255,10 +255,6 @@ JSON 消息示例：
 
   <Accordion title="我如何知道 anthropic_access 事件指的是哪个请求？">
     使用 `resource_details.id` 字段。它包含与 [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 在每个响应体的 `id` 字段中返回的相同消息 ID（`msg_...`）。为使其发挥作用，请在您自己的系统中记录 `id`，并附上您的内部元数据，例如产生该请求的应用程序、终端用户或对话。当事件到达时，将其 `resource_details.id` 与您的日志进行关联，即可准确识别被查看的是哪个请求。
-  </Accordion>
-
-  <Accordion title="我可以为单个工作区启用访问透明度吗？">
-    访问透明度在组织级别启用，涵盖所有工作区。
   </Accordion>
 
   <Accordion title="访问透明度与 CMEK 有何关系？">

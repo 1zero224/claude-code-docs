@@ -39,7 +39,7 @@ Compliance API 将会话分为两个端点系列：
 | 在 Slack 中启动的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话，在 Anthropic 托管环境中于云端运行，或在自托管的运行器池上运行 | 远程会话端点 | `claude_tag` |
 | [新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话（项目的对话及其线程） | 远程会话端点 | `claude_projects` |
 
-对 Cowork 会话（本地和远程）、Claude Code 会话和 Claude for Microsoft 365 会话的覆盖已稳定。对表中所有其他产品的覆盖处于 beta 阶段。
+对 Cowork 会话（本地和远程）、Claude Code 会话和 Claude for Microsoft 365 会话的覆盖为稳定版本。对表中所有其他产品的覆盖处于 beta 阶段。
 
 单独的 `office_agents` 并不能说明会话来自哪个应用，它可能来自 Claude for Microsoft 365 或 Google 加载项。请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)下的 `product_surface` 说明。
 

@@ -76,6 +76,8 @@ featureMetadata:
 
 <Frame>
   ![时序图：客户在 auth.claude.com 进行批准，然后您的后端获取连接和 OAuth 令牌](https://platform.claude.com/docs/zh-CN/images/linked-billing-link-flow.svg)
+
+  三个参与方并排排列：客户的浏览器、您的后端和 auth.claude.com，时间自上而下推进。步骤 1：您的后端创建一次用户配置文件并存储其 ID。步骤 2：用户点击关联按钮，浏览器将点击发送到您的后端。您的后端向 auth.claude.com 发送推送授权请求，获取 request\_uri，并将浏览器重定向到批准页面。在浏览器中，用户登录 auth.claude.com，选择组织并批准。步骤 3：auth.claude.com 将浏览器重定向回来并附带授权码，浏览器将授权码传递给您的后端。您的后端检查 state 和 iss，在授权码交换中将授权码发送到 auth.claude.com，获取连接 ID 和 OAuth 令牌，并将其存储。
 </Frame>
 
 ### 创建用户配置文件

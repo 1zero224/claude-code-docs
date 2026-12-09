@@ -127,8 +127,8 @@ API 参考列出了"列出模型"端点的参数和完整响应。
 无论您是希望将 Claude 集成到应用程序中的开发者，还是希望亲身体验 AI 强大功能的用户，以下资源都能为您提供帮助。
 
 <CardGroup cols={3}>
-  <Card title="Claude 简介" icon="check" href="https://platform.claude.com/docs/zh-CN/intro">
-    探索 Claude 的能力和开发流程。
+  <Card title="开始使用 Claude 构建" icon="check" href="https://platform.claude.com/docs/zh-CN/home">
+    选择模型，选择构建方式，并安装 SDK。
   </Card>
 
   <Card title="快速入门" icon="lightning" href="https://platform.claude.com/docs/zh-CN/get-started">

@@ -77,6 +77,37 @@ Claude 可能会花费更多输出令牌来重新推导它已无法读取的推�
 
 <Frame>
   ![更改之后的四个请求：第一个被拒绝；后三个丢弃旧的思考并保留每个新块](https://platform.claude.com/docs/zh-CN/images/preserved-thinking-drop-block-loss.svg)
+
+  * 四个请求
+    * 请求 1
+      * 请求 1 中的思考，已更改
+        * 思考 1
+        * 思考 2
+      * 400 错误
+    * 使用 drop\_block
+    * 请求 2
+      * 请求 2 中的思考
+        * 思考 1，已略去
+        * 思考 2，已略去
+        * 思考 3，新
+    * 请求 3
+      * 请求 3 中的思考
+        * 思考 1，已略去
+        * 思考 2，已略去
+        * 思考 3，已保留
+        * 思考 4，新
+    * 请求 4
+      * 请求 4 中的思考
+        * 思考 1，已略去
+        * 思考 2，已略去
+        * 思考 3，已保留
+        * 思考 4，已保留
+        * 思考 5，新
+  * 图例
+    * 思考，已略去
+    * 思考，已保留
+    * 新
+    * 您的代码所做的更改
 </Frame>
 
 使用 `"drop_block"` 可以让现有对话在包含您正在修复的更改时继续进行，也可用于计划内的丢弃，例如[在您自己的摘要之后](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#own-summary)。不要一直开启它来掩盖您的代码持续进行的更改。一旦无效块已不在历史记录中，您就可以[停止发送它](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost-details)。

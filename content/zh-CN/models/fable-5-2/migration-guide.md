@@ -43,7 +43,7 @@ Claude Fable 5.2 可在 Claude API、[Amazon Bedrock（`bedrock-runtime`）](htt
 
 ## 从 Claude Fable 5.1 迁移到 Claude Fable 5.2
 
-迁移基本上可以直接替换。API 接口、始终开启的自适应思考、强制工具选择限制、拒绝处理、`stop_details` 类别以及数据保留要求都与 Claude Fable 5.1 一致。Claude Fable 5.2 成本更低：每百万输入令牌 8 美元，每百万输出令牌 40 美元，而 Claude Fable 5.1 分别为 10 美元和 50 美元。有四项变更可能会破坏您的代码。未通过用于捕获对早期轮次编辑的 [“prefix check”（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会返回 400 错误（请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块。早期的 computer use 工具 `computer_20251124` 在除 Amazon Bedrock 之外的所有平台上都会返回 400 错误。使用 Advisor 工具时，Claude Fable 5.2 “executor”（执行器）只接受 Claude Fable 5.2 或 Claude Mythos 5.2 作为其顾问。
+迁移基本上可以直接替换。API 接口、始终开启的自适应思考、强制工具选择限制以及数据保留要求都与 Claude Fable 5.1 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。Claude Fable 5.2 成本更低：每百万输入令牌 8 美元，每百万输出令牌 40 美元，而 Claude Fable 5.1 分别为 10 美元和 50 美元。有四项变更可能会破坏您的代码。未通过用于捕获对早期轮次编辑的 [“prefix check”（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会返回 400 错误（请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块。早期的 computer use 工具 `computer_20251124` 在除 Amazon Bedrock 之外的所有平台上都会返回 400 错误。使用 Advisor 工具时，Claude Fable 5.2 “executor”（执行器）只接受 Claude Fable 5.2 或 Claude Mythos 5.2 作为其顾问。
 
 ### 更新您的模型名称
 
@@ -161,7 +161,7 @@ model = "claude-fable-5-2"  # After
 
 3. **Claude Opus 5.5 无法读取 Claude Fable 5.2 的思考块：**&#x4ECE; Claude Fable 5.2 切换到 Claude Opus 5.5 的对话会保留其文本和工具调用，但切换后的轮次将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收之前丢弃这些块，请求会成功，被丢弃的块不会计费。预计切换后第一个轮次的成本和延迟会更高。反方向上，在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取 Claude Opus 5.5 的思考块，因此从 `claude-opus-5-5` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。
 
-4. **安全分类器和回退：**&#x43;laude Fable 5.2 运行的安全分类器涵盖与 Claude Fable 5.1 相同的 `stop_details` 类别。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别，而不仅仅是您在 Claude Opus 5.5 上见过的类别。要在另一个模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，它会在 Anthropic 针对该类别推荐的模型上重试，或者构建您自己的重试逻辑。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。Claude Fable 5.2 允许的回退目标是 Claude Opus 4.8（`claude-opus-4-8`）和 Claude Opus 5（`claude-opus-5`）。服务器端回退不会重试因 `"reasoning_extraction"` 而被拒绝的请求。该拒绝会直接返回给您。回退模型不会收到 Claude Fable 5.2 的思考块。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
+4. **安全分类器和回退：**&#x43;laude Fable 5.2 运行的安全分类器涵盖 Claude Fable 5.1 的所有 `stop_details` 类别。它还可能返回 `"cryptanalysis"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别，而不仅仅是您在 Claude Opus 5.5 上见过的类别。要在另一个模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，它会在 Anthropic 针对该类别推荐的模型上重试，或者构建您自己的重试逻辑。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关 Claude Fable 5.2 允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。使用 `fallbacks: "default"` 时，API 不会重试因 `"reasoning_extraction"` 而被拒绝的请求，而是将其返回给您。回退模型不会收到 Claude Fable 5.2 的思考块。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 
 5. **定价：**&#x43;laude Fable 5.2 的价格为每百万输入令牌 8 美元、每百万输出令牌 40 美元，而 Claude Opus 5.5 分别为 4 美元和 20 美元。两个模型的提示缓存读取均为每百万令牌 0.20 美元。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
@@ -200,7 +200,7 @@ model = "claude-fable-5-2"  # After
 
 ## 从 Claude Fable 5 迁移到 Claude Fable 5.2
 
-API 接口、上下文窗口和输出限制、分词器、始终开启的自适应思考以及拒绝处理都与 Claude Fable 5 一致。以下部分变更也适用于从 Claude Mythos 5 迁移到 Claude Mythos 5.2 的情况。有关具体是哪些变更，请参阅[从 Claude Mythos 5 迁移到 Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2)。
+API 接口、上下文窗口和输出限制、分词器以及始终开启的自适应思考都与 Claude Fable 5 一致。Claude Fable 5.2 还可能返回 `"cryptanalysis"` [拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。以下部分变更也适用于从 Claude Mythos 5 迁移到 Claude Mythos 5.2 的情况。有关具体是哪些变更，请参阅[从 Claude Mythos 5 迁移到 Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2)。
 
 ### 更新您的模型名称
 
@@ -317,7 +317,7 @@ model = "claude-fable-5-2"  # After
 
 6. **使用 computer use 工具集代替 `computer_20251124`：** Claude Opus 5 在配合其 beta 标头时接受较早的 `computer_20251124` 工具。Claude Fable 5.2 在除 Amazon Bedrock 以外的所有平台上都会对其返回 400 错误。请参阅[使用 computer use 工具集代替 `computer_20251124`](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-computer-use)。
 
-7. **安全分类器与回退：** Claude Fable 5.2 的安全分类器涵盖的 `stop_details` 类别比 Claude Opus 5 的分类器更广泛。请预期会出现额外的 `stop_details.category` 值，例如 `"bio"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别。若要在其他模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，或构建您自己的重试机制。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关允许的回退目标，请参阅[拒绝、回退与计费](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#refusals-fallback-and-billing)。
+7. **安全分类器与回退：** Claude Fable 5.2 的安全分类器涵盖的 `stop_details` 类别比 Claude Opus 5 的分类器更广泛。请预期会出现额外的 `stop_details.category` 值，例如 `"bio"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别。若要在其他模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，或构建您自己的重试机制。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
 
 8. **定价：** Claude Fable 5.2 的费用为每百万输入令牌 $8 USD、每百万输出令牌 $40 USD，而 Claude Opus 5 为 $5 USD 和 $25 USD。提示缓存读取为每百万令牌 $0.20 USD，相比之下为 $0.50 USD。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 

@@ -98,9 +98,7 @@ Message Batches API 是一种强大且经济高效的方式，用于异步处理
 | `fallbacks`（[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)） | 服务器端回退不适用于批次。要重试被拒绝的请求，请参阅 [Message Batches 中的拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusals-in-message-batches)。 |
 | `max_tokens: 0` | 请参阅[批处理限制](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#batch-limitations)。 |
 
-<Tip>
-  由于批次处理可能需要超过 5 分钟，在处理具有共享上下文的批次时，请考虑将 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)与"prompt caching"（提示缓存）结合使用，以获得更好的缓存命中率。
-</Tip>
+由于批次处理可能需要超过 5 分钟，在处理具有共享上下文的批次时，请考虑将 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)与"prompt caching"（提示缓存）结合使用，以获得更好的缓存命中率。
 
 ## 定价
 

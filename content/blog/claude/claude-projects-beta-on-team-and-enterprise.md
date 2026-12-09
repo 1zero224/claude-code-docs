@@ -1,11 +1,11 @@
 # Claude projects are now in beta on Team and Enterprise plans
 Start one conversation, and Claude runs the work in parallel threads.
   -
-Category[Product updates](https://claude.com/resources/product-updates)
+Category [Product updates](https://claude.com/resources/product-updates)
   -
-DateNovember 30, 2026
+Date November 30, 2026
   -
-Reading time5 min
+Reading time 5 min
   -
 ShareCopy link
 We're bringing the [redesigned projects experience (opens in new tab)](https://claude.com/resources/articles/projects-redesigned) to Team and Enterprise plans. Each project gives you one conversation for work that would otherwise take several chats, from research and documents to code.
@@ -25,30 +25,28 @@ A project fits any job you'd otherwise split across several chats. A few ways to
   - **Work through a migration:** ask Claude to move an app off a deprecated library, and it splits the work into threads that follow the project's instructions, while new bugs go into the same conversation.
 ## What admins control
 Projects aren't available to some organizations, including those with the HIPAA-ready configuration, zero data retention (Claude Code included), customer-managed encryption keys, some custom data retention settings, or access through a third-party provider, such as Amazon Bedrock.
-As the Project coordinator setting rolls out, Owners can turn on projects in [Organization settings > Projects (opens in new tab)](https://claude.ai/admin-settings/projects). For eligible Team organizations, projects start turning on by default December 9 unless an Owner selects *Keep disabled*. On Enterprise, projects stay off until an Owner turns them on.
+As the Project coordinator setting rolls out, Owners can turn on projects in [Organization settings > Projects (opens in new tab)](https://claude.ai/admin-settings/projects).
 A project uses plan limits faster than a single chat does. Use is billed by where the project was created (as Cowork from the Chat tab or as Claude Code from the Code tab), and prices don't change on either plan. On Enterprise, project tags (in beta), like cost codes, can be added to new projects by the member who created them, with some limits, and projects upgraded after November 30 keep their tags.
 ## Getting started
 Once an Owner [turns projects on (opens in new tab)](https://claude.ai/admin-settings/projects) for your organization, open Projects in the sidebar on the web or in the Claude desktop or mobile app, and select New project. The [Projects documentation (opens in new tab)](https://code.claude.com/docs/en/claude-projects) covers setup and limits.
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleDec 2, 2026
-### Run Claude on premises via AWS AI Factories
-Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
-Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
-ArticleNov 30, 2026
-### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
-Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
-Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)[
-ArticleNov 24, 2026
-### Turn artifacts into Mac and Windows apps
-Open the artifacts you use every day like any other app, and let them do more on your computer
+Article Dec 9, 2026
+### Find and build on artifacts your coworkers share
+A new Explore page helps your team find what coworkers share, plus a public page for ideas
 Claude apps
-](https://claude.com/resources/articles/install-as-app)
+](https://claude.com/resources/articles/explore-artifacts)[
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)

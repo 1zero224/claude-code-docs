@@ -1,38 +1,38 @@
 # 开始使用 Claude Sheets
 
-Claude Sheets 是内置于 Claude 的电子表格。您可以要求创建跟踪器、预算或模型，Claude 会构建一个工作表，您、您的团队和 Claude 都可以一起编辑。本指南涵盖创建表格、与 Claude 一起在其中工作、导入和导出数据以及共享表格。
+Claude Sheets 是内置于 Claude 的电子表格。请求创建跟踪器、预算或模型，Claude 会构建一个工作表，您、您的团队和 Claude 可以一起编辑。本指南涵盖创建表格、与 Claude 一起在其中工作、导入和导出数据以及共享表格。
 
 Claude Sheets 在 Pro、Max、Ultra、Team 和 Enterprise 计划中以测试版形式提供。在 Team 计划中默认启用。在 Enterprise 计划中，默认关闭，直到在**[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中启用。
 
 ## Claude Sheets 的工作原理
 
-表格是您和 Claude 在同一单元格中编辑的工件。Claude 可以添加标签页、编写跨标签页的公式、应用格式和条件格式，以及添加下拉菜单、复选框和图表。公式保留在单元格中，因此您可以查看和检查每个数字的计算方式。
+表格是您和 Claude 在同一单元格中编辑的工件。Claude 可以添加选项卡、编写跨选项卡工作的公式、应用格式和条件格式，以及添加下拉菜单、复选框和图表。公式保留在单元格中，因此您可以查看和检查每个数字的计算方式。
 
-当 Claude 更改表格时，每次编辑都会在显示时突出显示，因此您可以看到发生了什么变化。当其他人在表格中时，您都在同一时间在同一单元格中工作。
+当 Claude 更改表格时，每次编辑都会在进行时突出显示，因此您可以看到发生了什么变化。当其他人在表格中时，你们都在同一时间在同一单元格中工作。
 
-您创建的每个表格都保存在**工件**标签中。了解更多关于**[工件及其使用方法](https://support.claude.com/en/articles/17153992)**。
+您创建的每个表格都保存在**工件**选项卡中。了解更多关于**[工件及其使用方法](https://support.claude.com/en/articles/17153992)**。
 
 ## Claude Sheets 与 Claude for Excel 的区别
 
 Claude Sheets 将电子表格放在 Claude 中。Claude for Excel 和 Claude for Google Workspace 将 Claude 引入您已在这些应用中保存的文件。
 
-使用 Claude Sheets 创建您和您的团队与 Claude 一起构建和更新的跟踪器、预算、计划和模型。如果您的文件必须保留在 Excel 或 Google Sheets 中，请在那里使用 Claude for Excel 或 Claude for Google Workspace。您也可以将文件导入到 Claude Sheets 中，并将其导出为 .xlsx。
+使用 Claude Sheets 创建您和您的团队与 Claude 一起构建和更新的跟踪器、预算、计划和模型。如果您的文件必须保留在 Excel 或 Google Sheets 中，请在那里使用 Claude for Excel 或 Claude for Google Workspace。您也可以将文件导入 Claude Sheets，并将其导出为 .xlsx。
 
 ## 创建表格
 
 ### 从聊天中
 
-在任何聊天中向 Claude 要求一个表格。例如：
+在任何聊天中向 Claude 请求表格。例如：
 
 - “构建一个包含所有者、日期和状态的活动跟踪器。”
 
 - “按团队和季度制作招聘预算。”
 
-- “根据这些交易预测下一季度，并标记有风险的项目。”
+- “根据这些交易预测下一季度，并标记有风险的交易。”
 
-### 从工件标签中
+### 从工件选项卡
 
-1. 转到**工件**标签。
+1. 转到**工件**选项卡。如果您使用新界面，请打开“库”并单击“新建”。
 
 2. 选择“表格”磁贴。
 
@@ -44,7 +44,7 @@ Claude Sheets 将电子表格放在 Claude 中。Claude for Excel 和 Claude for
 
 ## 在您的表格中工作
 
-- **询问 Claude：**要求进行更改，例如“添加预算剩余列”或“突出显示任何逾期项目。”
+- **询问 Claude：**请求更改，例如“添加预算剩余列”或“突出显示任何逾期项目。”
 
 - **询问范围：**选择单元格并询问 Claude 相关问题，例如“为什么这个总数比上个月高？”
 
@@ -60,7 +60,7 @@ Claude Sheets 将电子表格放在 Claude 中。Claude for Excel 和 Claude for
 
 - **筛选：**右键单击表格中的单元格并选择“筛选。”您可以为自己或为表格的所有用户筛选。
 
-- **查找和替换：**按 Ctrl+H（Mac 上为 Cmd+Shift+H）在当前标签页或选定单元格中查找和替换文本。公式结果、下拉菜单和复选框无法通过此方式更改。
+- **查找和替换：**按 Ctrl+H（Mac 上为 Cmd+Shift+H）在当前选项卡或选定单元格中查找和替换文本。公式结果、下拉菜单和复选框无法通过此方式更改。
 
 - **图表：**选择包含数字的单元格，然后在工具栏中选择“插入图表”，或右键单击并选择“制作图表。”选择图表类型将其添加到您的表格中。
 
@@ -80,11 +80,11 @@ Claude Sheets 将电子表格放在 Claude 中。Claude for Excel 和 Claude for
 
 - **键盘快捷键：**选中单元格后，按 Ctrl+/（Mac 上为 Cmd+/）查看完整列表。
 
-## 从表格内部询问 Claude
+## 从表格内询问 Claude
 
 如果您可以编辑表格，则无需为每次更改都使用聊天：
 
-- **用简单语言编写公式：**在单元格中输入 =，描述您想要的内容，然后选择“编写此公式。”看到结果后，选择“保留”或“放弃”。对于简单的内容，例如“=sum B2 to B5，”公式可能会立即出现，您可以选择它。
+- **用简单语言编写公式：**在单元格中输入 = 并描述您想要的内容，然后选择“编写此公式。”看到结果后，选择“保留”或“放弃”。对于简单的内容，例如“=sum B2 to B5，”公式可能会立即出现，您可以选择它。
 
 - **修复错误：**选择显示错误的单元格，然后选择“使用 Claude 修复。”看到修复后，选择“保留”或“放弃”。如果您看到“要求 Claude 修复”，它会打开聊天。
 
@@ -120,7 +120,7 @@ Claude 完成后，卡片会显示 Claude 更新的内容。如果显示“撤�
 
 ## 共享表格
 
-表格默认仅对您私密。要共享一个，请打开它并单击“共享。”您与之共享且具有“可编辑”访问权限的人可以与您和 Claude 一起处理它。来自组织外部的人员无法添加评论。使用“任何拥有链接的人，”表格仅对登录到 Claude 的人打开，他们只能查看它。了解更多关于**[共享工件](https://support.claude.com/en/articles/9547008)**。
+表格默认仅对您私密。要共享表格，请打开它并单击“共享。”您与之共享且具有“可编辑”访问权限的人可以与您和 Claude 一起处理它。来自组织外部的人员无法添加评论。使用“任何拥有链接的人，”表格仅对登录 Claude 的人打开，他们只能查看它。了解更多关于**[共享工件](https://support.claude.com/en/articles/9547008)**。
 
 ## 使用情况
 
@@ -130,7 +130,7 @@ Claude Sheets 计入您计划的使用限制，就像您与 Claude 的其他工�
 
 本部分适用于 Team 和 Enterprise 计划中的所有者和主要所有者。
 
-在**[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中的**模板**下启用或禁用 Claude Sheets。在 Team 计划中默认启用，在 Enterprise 计划中默认禁用。工件也必须为您的组织启用。在 Enterprise 计划中，一旦启用 Claude Sheets，自定义角色可以将其限制为特定组。在**[Team 和 Enterprise 计划的工件管理员指南](https://support.claude.com/en/articles/16994751)**中了解更多。
+在**[组织设置 > 工件](https://claude.ai/admin-settings/artifacts)**中的**模板**下启用或禁用 Claude Sheets。在 Team 计划中默认启用，在 Enterprise 计划中默认禁用。工件也必须为您的组织启用。在 Enterprise 计划中，启用 Claude Sheets 后，自定义角色可以将其限制为特定组。在**[Team 和 Enterprise 计划的工件管理员指南](https://support.claude.com/en/articles/16994751)**中了解更多。
 
 ## 当前限制
 
@@ -148,4 +148,4 @@ Claude Sheets 处于测试阶段，涵盖常见的电子表格工作。我们会
 
 - **平台：**Web、桌面、Claude for iOS 和 Claude for Android。
 
-- **数据控制：**Claude Sheets 是测试版产品。它尚不适用于具有 HIPAA 就绪配置或 Claude Code 零数据保留的组织。表格不受零数据保留保护。
+- **数据控制：**Claude Sheets 是测试版产品。它尚不适用于具有 HIPAA 就绪配置的组织。在具有 Claude Code 零数据保留 (ZDR) 的组织中，Claude Sheets 在聊天和协作中可用，不受零数据保留保护。它在 Claude Code 中不可用。

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "What the last full run could see outside sources.json. Written by the fetcher so a new source arrives as a diff a human reviews, not as a line in an Actions log nobody reads. Stable facts only: a change here is always news. `path_prefixes` records content formats by URL path, and `review` lists uncovered surfaces.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-09",
   "domains": {
     "anthropic.com": {
       "status": "frozen",
@@ -130,7 +130,7 @@
           "serves_html": true
         },
         "/legal/": {
-          "url_count": 29,
+          "url_count": 31,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -165,7 +165,7 @@
           "serves_html": true
         },
         "/research/": {
-          "url_count": 229,
+          "url_count": 233,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -228,7 +228,7 @@
           "serves_html": true
         },
         "/docs/": {
-          "url_count": 5125,
+          "url_count": 5427,
           "serves_markdown": true,
           "serves_html": true
         },
@@ -334,62 +334,62 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/de/": {
-          "url_count": 409,
-          "serves_markdown": true,
-          "serves_html": true
-        },
-        "/en/": {
           "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
+        "/en/": {
+          "url_count": 414,
+          "serves_markdown": true,
+          "serves_html": true
+        },
         "/es/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/id/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/it/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 408,
+          "url_count": 411,
           "serves_markdown": true,
           "serves_html": true
         },
         "/pt/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/ru/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 409,
+          "url_count": 412,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -457,7 +457,7 @@
       "serves_markdown": true,
       "path_prefixes": {
         "/docs/": {
-          "url_count": 299,
+          "url_count": 308,
           "serves_markdown": true,
           "serves_html": true
         }
@@ -475,7 +475,7 @@
           "serves_html": true
         },
         "/blog/": {
-          "url_count": 21,
+          "url_count": 23,
           "serves_markdown": true,
           "serves_html": false
         },
@@ -513,7 +513,7 @@
           "serves_html": true
         },
         "/courses/": {
-          "url_count": 515,
+          "url_count": 556,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -523,7 +523,7 @@
           "serves_html": true
         },
         "/tutorials/": {
-          "url_count": 146,
+          "url_count": 147,
           "serves_markdown": false,
           "serves_html": true
         },
@@ -543,37 +543,37 @@
           "serves_html": true
         },
         "/de/": {
-          "url_count": 811,
+          "url_count": 815,
           "serves_markdown": false,
           "serves_html": true
         },
         "/es/": {
-          "url_count": 811,
+          "url_count": 815,
           "serves_markdown": false,
           "serves_html": true
         },
         "/fr/": {
-          "url_count": 811,
+          "url_count": 816,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ja/": {
-          "url_count": 811,
+          "url_count": 814,
           "serves_markdown": false,
           "serves_html": true
         },
         "/ko/": {
-          "url_count": 811,
+          "url_count": 816,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-CN/": {
-          "url_count": 811,
+          "url_count": 814,
           "serves_markdown": false,
           "serves_html": true
         },
         "/zh-TW/": {
-          "url_count": 811,
+          "url_count": 816,
           "serves_markdown": false,
           "serves_html": true
         }
@@ -672,6 +672,7 @@
       "anthropics/maestro",
       "anthropics/mockturtle",
       "anthropics/model-cards",
+      "anthropics/multi-agent-political-economy",
       "anthropics/mythos-5-incident-transcript",
       "anthropics/nix-eval-jobs",
       "anthropics/oncall-kit",

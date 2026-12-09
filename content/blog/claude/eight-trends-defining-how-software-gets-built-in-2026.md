@@ -1,13 +1,13 @@
 # Eight trends defining how software gets built in 2026
 How is AI changing the way software gets built—and what should engineering leaders expect in 2026? We analyzed the patterns emerging across the industry.
   -
-Category[Insights](https://claude.com/resources/insights)
+Category [Insights](https://claude.com/resources/insights)
   -
-ProductClaude Code
+Product Claude Code
   -
-DateJanuary 21, 2026
+Date January 21, 2026
   -
-Reading time4 min
+Reading time 4 min
   -
 ShareCopy link
 Coding agents are now collaborators.
@@ -31,22 +31,22 @@ Read the full **2026 Agentic Coding Trends Report** [here](https://resources.ant
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Understanding the business value of Claude Code
 We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
 Claude Code
 ](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
 (opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 13, 2026
+Article Nov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
 (opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)

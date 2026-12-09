@@ -1,13 +1,13 @@
 # More ways to work with Claude: Sheets, Whiteboards, and Interactive Connectors
 *Work at the speed of thought*
   -
-Category[Product updates](https://claude.com/resources/product-updates)
+Category [Product updates](https://claude.com/resources/product-updates)
   -
-ProductClaude apps
+Product Claude apps
   -
-DateNovember 10, 2026
+Date November 10, 2026
   -
-Reading time5 min
+Reading time 5 min
   -
 ShareCopy link
 We've seen Claude Code change how developers work. Engineers went from manually coding line by line, to describing ideas and reviewing what Claude built. It reconnected them with the joy of building. Our goal is to bring that magic to every team, and today we're expanding what Claude makes possible. We're introducing new artifact types with **Claude Sheets,** **Claude Whiteboards**, and **Claude Data**. We're also making it easier to work in your most-used apps with an upgrade to **interactive connectors**. **Claude Meetings** is coming soon.
@@ -72,22 +72,21 @@ Modern work is set up around software, but Claude works around you. It knows you
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleDec 2, 2026
-### Run Claude on premises via AWS AI Factories
-Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
-Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
-ArticleNov 30, 2026
-### Claude projects are now in beta on Team and Enterprise plans
-Start one conversation, and Claude runs the work in parallel threads.
-](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)[
-ArticleNov 30, 2026
-### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
-Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
-Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)
+Article Dec 9, 2026
+### Find and build on artifacts your coworkers share
+A new Explore page helps your team find what coworkers share, plus a public page for ideas
+Claude apps
+](https://claude.com/resources/articles/explore-artifacts)[
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)

@@ -12,7 +12,7 @@ description: 将模型调用从您自托管的 Claude Managed Agents 服务器�
 
 1. 将本页中您的提供商对应部分的示例放入服务器的[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中。
 2. 按照同一部分所示，向服务器提供该提供商的凭据。
-3. 按照[设置的存放位置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)所示重启服务器。在 Docker Compose 上，如果第 2 步更改了 `.env` 或 `docker-compose.yml`，请改为运行 `docker compose up -d`，因为重启不会重新读取它们。
+3. [重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。在 Docker Compose 上，如果第 2 步更改了 `.env` 或 `docker-compose.yml`，请改为运行 `docker compose up -d`，因为重启不会重新读取它们。
 4. [检查提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#check-the-provider)。
 
 `inference.provider` 设置可取以下值：
@@ -36,7 +36,7 @@ description: 将模型调用从您自托管的 Claude Managed Agents 服务器�
 云提供商的凭据如何到达服务器取决于您的安装方式：
 
 * **Docker Compose：** [将每个变量和文件传递给服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#pass-a-credential-to-the-compose-stack)。
-* **Kubernetes：** 服务器 chart 不传递任何 AWS、Google Cloud 或 Azure 变量，因此请使用您云平台的工作负载身份。创建一个带有您云平台工作负载身份注解的服务账号，并将 `server.serviceAccountName` 设置为其名称。该注解在 chart 的 `values.yaml` 中有说明。在 Azure Kubernetes Service 上，还需设置 `server.azureWorkloadIdentity: true`。
+* **Kubernetes：** 服务器 chart 不传递任何 AWS、Google Cloud 或 Azure 变量，因此请使用您云平台的工作负载身份。创建一个带有您云平台工作负载身份注解的服务账号，并将 `server.serviceAccountName` 设置为其名称。该注解在 chart 的 `values.yaml` 中有说明。在 Azure Kubernetes Service 上，还需将 `server.azureWorkloadIdentity` 设置为 `true`。
 
 ## Amazon Bedrock
 
@@ -54,7 +54,7 @@ inference:
 在账户中启用您使用的模型。服务器用于签名的 AWS 身份需要以下权限：
 
 * 对您使用的模型和推理配置文件拥有 `bedrock:InvokeModel` 和 `bedrock:InvokeModelWithResponseStream` 权限。
-* 对资源 `*` 拥有 `bedrock:ListFoundationModels` 和 `bedrock:ListInferenceProfiles` 权限。服务器会读取 Amazon Bedrock 的模型列表，以便智能体可以使用比您服务器版本更新的模型。要跳过此项，请设置 `inference.list_models: false`。
+* 对资源 `*` 拥有 `bedrock:ListFoundationModels` 和 `bedrock:ListInferenceProfiles` 权限。服务器会读取 Amazon Bedrock 的模型列表，以便智能体可以使用比您服务器版本更新的模型。要跳过此项，请将 `inference.list_models` 设置为 `false`。
 
 默认情况下，服务器会在每个模型 ID 前加上 `us.anthropic.`，这指定了一个 “cross-region inference profile”（跨区域推理配置文件）。要使用其他系列的配置文件，请取消注释 `model_id_prefix`。
 
@@ -102,11 +102,11 @@ inference:
 首先确认您的 “model gateway”（模型网关）接受哪种请求：
 
 * **与 Claude API 相同的请求，使用一个长期凭据：** 保留默认提供商。将 `ANTHROPIC_BASE_URL` 设置为网关的地址，并将 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN` 设置为网关所需的凭据。
-* **与 Claude API 相同的请求，但使用短期令牌、在其他标头中传递的凭据或其自己的模型 ID：** 设置 `inference.provider: gateway` 并使用 `format: anthropic-messages`。
-* **Amazon Bedrock 的 InvokeModel 格式：** 设置 `inference.provider: gateway` 并使用 `format: bedrock-invoke`。
-* **Claude Models on Google Cloud (Google managed) 的 `rawPredict` 格式：** 设置 `inference.provider: gateway` 并使用 `format: vertex-raw-predict`。
+* **与 Claude API 相同的请求，但使用短期令牌、在其他标头中传递的凭据或其自己的模型 ID：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `anthropic-messages`。
+* **Amazon Bedrock 的 InvokeModel 格式：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `bedrock-invoke`。
+* **Claude Models on Google Cloud (Google managed) 的 `rawPredict` 格式：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `vertex-raw-predict`。
 
-此示例设置 `inference.provider: gateway` 并使用 `format: bedrock-invoke`，适用于接受一个长期密钥的网关。将密钥放入环境变量中，并填写变量名称，切勿填写其值：
+此示例将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `bedrock-invoke`，适用于接受一个长期密钥的网关。将密钥放入环境变量中，并填写变量名称，切勿填写其值：
 
 ```yaml
 inference:
@@ -246,7 +246,7 @@ inference:
 
 ## 检查提供商
 
-更改设置并重启服务器后，在服务器日志中查找以下这一行。它表示服务器已找到该提供商的凭据：
+更改设置并[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)后，在服务器日志中查找以下这一行。它表示服务器已找到该提供商的凭据：
 
 ```text wrap
 level=INFO msg="upstream credential resolved" provider=bedrock
@@ -254,4 +254,4 @@ level=INFO msg="upstream credential resolved" provider=bedrock
 
 这一行并不能证明您的账户已启用某个模型。缺失的模型会在首次使用它的轮次中以 `session.error` 的形式出现。
 
-您在 `ANTHROPIC_BASE_URL` 中指定的网关可能会拒绝[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)字段或标头。如果每个轮次都因此失败，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中设置 `inference.model_fallback: false`。
+您在 `ANTHROPIC_BASE_URL` 中指定的网关可能会拒绝[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)字段或标头。如果每个轮次都因此失败，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中将 `inference.model_fallback` 设置为 `false`。

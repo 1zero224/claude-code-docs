@@ -1,15 +1,15 @@
 # Coding sessions are longer and use more context. Claude Opus 5.5 is built with that in mind.
 Our latest Opus model is priced and trained to optimize costs for how developers code now.
   -
-Category[Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives), [Insights](https://claude.com/resources/insights)
+Category [Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives), [Insights](https://claude.com/resources/insights)
   -
-ProductClaude Code, Claude Enterprise
+Product Claude Code, Claude Enterprise
   -
-AuthorMichael Segner
+Author Michael Segner
   -
-DateSeptember 24, 2026
+Date September 24, 2026
   -
-Reading time6 min
+Reading time 6 min
   -
 ShareCopy link
 We estimate Claude Opus 5.5 [costs about 40% less](https://www.anthropic.com/claude-opus-5-5) to run than Opus 5 for typical workloads billed by token. For developers, exactly *how *those savings stack up matters.
@@ -48,23 +48,23 @@ Point Opus 5.5 at the open-ended, context-heavy work where those habits compound
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
-(opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleDec 3, 2026
-### Understanding the business value of Claude Code
-We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
-Claude Code
-](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
-ArticleNov 25, 2026
-### Migrating our Messages API to Rust
-How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+(opens in new tab)](https://www.anthropic.com/research/honeytokens)

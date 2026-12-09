@@ -1,13 +1,13 @@
 # Preparing your security program for AI-accelerated offense
 AI is changing the speed at which vulnerabilities are found and exploited. We're publishing an initial set of recommendations to shore up your defenses based on our own findings and security practices.
   -
-Category[Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives)
+Category [Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives)
   -
-ProductClaude Enterprise
+Product Claude Enterprise
   -
-DateApril 10, 2026
+Date April 10, 2026
   -
-Reading time25 min
+Reading time 25 min
   -
 ShareCopy link
 Earlier this week, we announced Project Glasswing—our urgent attempt to put the strong cybersecurity capabilities of our newest frontier model, Claude Mythos Preview, to use for defensive purposes. In the [announcement](https://www.anthropic.com/glasswing)—and the [accompanying technical blog post](https://red.anthropic.com/2026/mythos-preview/)—we described how AI models are rapidly reducing the required resources, time, and skill required to find and exploit vulnerabilities in software.
@@ -105,23 +105,23 @@ This article was written by members of Anthropic’s Security Engineering and Re
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
-### KPMG's Todd Lohr on AI when your data is also your clients' data
-Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
-Claude Enterprise
-](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)[
-ArticleNov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

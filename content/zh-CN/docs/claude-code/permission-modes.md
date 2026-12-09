@@ -378,16 +378,18 @@ claude --permission-mode plan
 * **已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话**：需要 Claude Code v2.1.280 或更高版本
 * **Anthropic 托管环境中的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)**：无论您的计划如何，当您在选择了 **Cloud** 的情况下从网页、移动应用或桌面应用启动该会话时。由[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)启动的会话会随 Anthropic 逐步推出而请求服务器审查。
 
-当服务器审查这些操作时，由服务器的裁决决定结果。此外还有另外两种可能的结果：
+当服务器审查这些操作时，由服务器的裁决决定结果。也可能出现其他结果：
 
 * **服务器不审查该会话**：响应完成但没有审查结果，或服务器答复它不审查此会话。最常见的原因是 LLM 网关或代理丢弃了审查请求或结果，以及平台、区域或凭据尚不支持服务器端检查。
 
   Claude Code 可以回退到其自身的分类器请求。在这些请求需要计费的账户上，请参阅[自动模式分类器请求费用](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)。
-* **服务器未对某个操作给出裁决**：Claude Code 会拒绝该操作，而不是在未经审查的情况下运行它。在任何连接上，当响应在审查结果到达前结束，或结果以 Claude Code 无法读取的形式到达时，都会发生这种情况。截断响应或改写结果的 LLM 网关或代理可能导致上述任一情况。在直接连接到 Anthropic API 时，当服务器对该操作的检查失败（例如超时）时也会发生这种情况。[服务器未返回安全裁决](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)介绍了拒绝消息、拒绝反复发生时的情况以及处理方法。
+* **服务器未对某个操作给出裁决**：Claude Code 会拒绝该操作，而不是在未经审查的情况下运行它。在任何连接上，当响应在审查结果到达前结束，或结果以 Claude Code 无法读取的形式到达时，都会发生这种情况。截断响应或使结果无法读取的 LLM 网关或代理可能导致上述任一情况。在直接连接到 Anthropic API 时，当服务器对该操作的检查失败（例如超时）时也会发生这种情况。[服务器未返回安全裁决](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)介绍了拒绝消息、拒绝反复发生时的情况以及处理方法。
 
   如果 [hook](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse-updatedinput-in-auto-mode) 或 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 在服务器审查之后更改了操作的输入，Claude Code 可能会在没有裁决的情况下拒绝该操作。在直接连接到 Anthropic API 的交互式终端和 VS Code 会话中，拒绝消息的文本包含 `a hook changed this call's input after auto mode reviewed it`。[其错误条目](https://code.claude.com/docs/zh-CN/errors.md#hook-changed-input-after-review)介绍了处理方法。
 
-要跳过请求服务器审查并始终使用 Claude Code 自身的分类器请求，请设置 [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](https://code.claude.com/docs/zh-CN/env-vars)。在直接连接到 Anthropic API 时，该变量需要 Claude Code v2.1.281 或更高版本。在这种连接上将其设置为 `1`，会在尚未启用服务器审查的会话中启用它，除非您同时设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。如果您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 且未设置 `CLAUDE_CODE_AUTO_MODE_SERVER`，Claude Code 也会停止请求服务器审查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中描述的情况除外。
+如果您的网关或代理阻碍了服务器审查，请让其运维人员[透传审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。在您的网关修复之前，如果自动模式拒绝了操作，请[切换到 Manual 模式](#switch-permission-modes)。在无法向您显示提示的会话（例如 `-p` 运行）中，还请为您希望 Claude 执行的操作添加[允许规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。
+
+如果您设置了 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 且未设置 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars)，Claude Code 会停止请求服务器审查，[禁用预发布功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)中描述的情况除外。在直接连接到 Anthropic API 时，设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1` 会在尚未启用服务器审查的会话中启用它，除非 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` 使其保持关闭。在直接连接上，`CLAUDE_CODE_AUTO_MODE_SERVER` 变量需要 Claude Code v2.1.281 或更高版本。
 
 ### 默认分类器模型
 
@@ -529,18 +531,9 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 
 推送到您正在处理的仓库的任何分支，以及创建与您的请求相符的 Pull Request，都会在无提示的情况下运行，除非该推送或 Pull Request 属于[阻止列表](#what-the-classifier-blocks-by-default)中的情况，例如密钥或敏感数据离开仓库，或 Pull Request 针对的是其他仓库或组织。如果要在保持自动模式的同时，要求在这些命令执行前进行人工确认，请添加 `permissions.ask` 规则，这些规则按[命令的书写形式](https://code.claude.com/docs/zh-CN/permissions.md#bash-rule-limits)进行匹配：请参阅[常见边界](https://code.claude.com/docs/zh-CN/auto-mode-config.md#common-boundaries)。
 
-### 首次读取工作目录之外的内容
+### 读取工作目录之外的内容
 
-当 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 关闭时，在自动模式下，除[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)之外的文件读取无需提示即可运行，包括读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的内容。当 Claude 首次对工作目录之外的路径使用 Read、Grep 或 Glob 工具时，Claude Code 会询问是否允许该读取。
-
-在 `-p` 运行、Agent SDK 会话、后台会话、VS Code 聊天面板或桌面应用中不会出现该提示。在这些情况下，读取会照常运行。
-
-无论您如何回答，Claude 都会继续工作：
-
-* **是，并继续允许读取工作目录之外的任何内容**：读取会运行，之后对工作目录之外内容的读取照常运行，并且 Claude Code 会记录您的回答，使该提示不再出现
-* **否，并从现在起阻止读取工作目录之外的内容**：读取会被拒绝，并且 Claude Code 会在您的用户设置中将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`，这会使文件工具在本会话及之后的每个会话、每种权限模式中拒绝此类读取。要解除该阻止，请从设置了该项的每个[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)中移除该设置，然后重启每个正在运行的会话。如果只需在本会话中放开某一个目录，请使用 `/add-dir`。
-* **否，下次再询问**：读取会被拒绝，下一次读取工作目录之外的内容时会再次提示
-* **是，但下次再询问**：读取会运行，不会保存任何内容，下一次读取工作目录之外的内容时会再次提示
+在自动模式下，默认情况下 Claude 会在无提示的情况下读取[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的文件，但[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)上的文件除外。要让 Claude 的文件工具拒绝读取工作目录之外的内容，请将 [`permissions.blockReadsOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockreadsoutsideworkingdirectories) 设置为 `true`。
 
 ### 您在对话中声明的边界
 
@@ -601,7 +594,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >    * 如果[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)将某次写入解析到受保护路径，而 Claude 请求的路径本身不受保护，则该写入会向您显示提示
 >    * 从[网络路径](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)读取时，即使匹配了允许规则，也会向您显示提示
 >    * 对于从您的计算机向 Google Drive、Gmail 和 Microsoft 365 以外的每个连接器进行的首次[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#approve-files-sent-to-a-connector)，即使匹配了允许规则，您也会看到权限提示
-> 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入以及会显示[首次读取提示](#first-read-outside-the-working-directories)的读取除外。
+> 2. 只读操作以及在工作目录中的文件编辑会被自动批准，但对[受保护路径](#protected-paths)的写入除外。
 >    * 在启用了[服务器端分类器审查](#server-side-classifier-review)的会话中，文件编辑、只读 shell 命令和[沙箱化](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)的 shell 命令会等待该审查，如果被标记则会被阻止
 >    * 工作目录内的写入如果被[符号链接检查](https://code.claude.com/docs/zh-CN/permissions.md#symlinks)解析到工作目录之外的位置，会向您显示提示
 >    * 当 Claude 读取[他人创建的 Artifact](https://code.claude.com/docs/zh-CN/artifacts.md#read-an-artifact-shared-with-you) 时，适用该部分列出的批准情况
@@ -657,7 +650,7 @@ Claude Code v2.1.261 及更高版本还会默认阻止以下操作：
 >
 > 在 Enterprise 计划中，[Claude Code 自身的分类器请求](#server-side-classifier-review)会计入您的 token 用量。在使用 Claude API、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)、Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry 的账户上，它们同样会计入。每个请求都会发送部分会话记录以及待执行的操作，从而在执行前增加一次往返。
 >
-> 沙箱化的网络访问不会为每个连接增加分类器请求。分类器会在一次审查中将[命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断，Claude Code 会根据获批的列表检查每个连接，而无需再次调用分类器。
+> 分类器会在一次审查中将[沙箱化命令所指明的主机](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)与命令一起判断。随后，Claude Code 会根据获批的主机检查该命令的连接，而无需再次调用分类器。
 
 ## 使用 dontAsk 模式仅允许预先批准的工具
 

@@ -6,7 +6,7 @@ Sharing with specific people is available on all plans (Free, Pro, Max, Ultra, T
 
 ## Invite people to a chat
 
-1. Open the chat and click "Share" in the upper right corner. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
+1. Open the chat and click "Share" in the upper right corner. If you don't see it, click the three-dot menu "···" next to the chat's title and select "Share session" or "Share chat."
 
 2. Under **People with access**, enter one or more email addresses.
 
@@ -30,9 +30,9 @@ They don't see:
 
 - Files you attached to the chat (unless sharing was done within your organization)
 
-- Raw data from connectors or MCP tool calls, only Claude's final responses
+- Raw data from connectors or MCP tool calls
 
-Shared chats are view only. Recipients can't continue the chat, copy it to their account, or download files from it.
+Shared chats are view only. Recipients can't continue the chat, copy it to their account, or download files from it. On Team and Enterprise plans, members of your organization can download files that Claude created.
 
 ## If the person doesn't have a Claude account
 
@@ -50,7 +50,7 @@ A few things to know:
 
 To remove someone:
 
-1. Click "Share" on the chat. If you don't see it, click the arrow next to the chat's title and select "Share session" or "Share chat."
+1. Click "Share" on the chat. If you don't see it, click the three-dot menu "···" next to the chat's title and select "Share session" or "Share chat."
 
 2. Under **People with access**, find the person and remove them.
 
@@ -87,6 +87,8 @@ Admins control chat sharing in **[Organization settings > Data and privacy](http
 ## Open a chat someone shared with you
 
 Click the link in the invite email and sign in with the email address the invite was sent to. If you see "You need access," check which account you're signed into. The page shows your current account so you can switch if needed.
+
+---
 
 ## Frequently asked questions
 

@@ -73,7 +73,14 @@ description: 为自托管 Claude Managed Agents 服务器上的控制台设置�
 
 ## 关闭控制台
 
-服务器默认提供控制台。要关闭它，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中设置 `console.serve: false`，然后重启服务器。之后服务器将停止提供控制台。智能体和会话仍可通过 API 继续工作。
+服务器默认提供控制台。要关闭它，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)的 `console` 部分中添加 `serve: false`；如果文件中没有该部分，请添加该部分：
+
+```yaml
+console:
+  serve: false
+```
+
+然后，[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。服务器将停止提供控制台，但智能体和会话仍可通过 API 继续工作。
 
 ## 后续步骤
 

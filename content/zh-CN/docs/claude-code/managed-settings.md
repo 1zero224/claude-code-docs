@@ -100,7 +100,7 @@ Jamf、Iru、Intune 和组策略的入门模板在[MDM 示例存储库](https://
 
 密钥在任何地方都是相同的，但每个机制以不同的位置和形状存储它们：
 
-* **服务器托管**：Anthropic 的服务器或您的网关持有策略。Claude Code 保留一个本地缓存，该缓存[可以在启动时应用](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)，并[在每次成功获取时被替换](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。
+* **服务器托管**：Anthropic 的服务器或您的网关持有策略。Claude Code 保留一个本地缓存，该缓存[可以在启动时应用](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)。
 * **macOS 配置文件**：`com.anthropic.claudecode` 托管首选项域。使用与 `managed-settings.json` 相同的顶级密钥，嵌套设置为字典，列表为 plist 数组。
 * **Windows HKLM 注册表**：JSON 作为 `HKLM\SOFTWARE\Policies\ClaudeCode` 下名为 `Settings` 的 `REG_SZ` 或 `REG_EXPAND_SZ` 值。
 * **基于文件**：`managed-settings.json`、可选的 `managed-settings.d/` 目录和 `managed-mcp.json` 在系统目录中：macOS 上的 `/Library/Application Support/ClaudeCode/`、Linux 和 WSL 上的 `/etc/claude-code/`，以及 Windows 上的 `C:\Program Files\ClaudeCode\`。Claude Code 不读取旧版 Windows 路径 `C:\ProgramData\ClaudeCode\managed-settings.json`。
@@ -301,7 +301,7 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 托管设置还有以下限制：
 
 * **本地管理员权限**：作为机器上的管理员的开发人员可以编辑托管源本身，这就是为什么 MDM 工具可以按计划重新部署配置文件或文件，以及为什么 HKLM 注册表和 macOS 托管首选项域存在。
-* **服务器管理的缓存**：服务器管理的设置来自 Anthropic 的服务器，对本地缓存的编辑 [仅持续到下一次成功获取](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。
+* **服务器管理的缓存**：开发人员对本地缓存的编辑 [可能在启动时生效](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-considerations)。
 * **其他工具**：托管设置仅绑定 Claude Code。从另一个工具调用 API 的开发人员不在它们下。
 * **允许规则和允许列表**：开发人员可以向 `permissions.allow` 和 `allowedMcpServers` 等列表 [添加条目](https://code.claude.com/docs/zh-CN/settings.md#lists-merge-instead-of-overriding)，因此在列表有对应的 [`allowManaged*Only` 键](#managed-only-settings) 时请部署该键。使用 [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) 时，还需将您依赖的拒绝规则和询问规则也移入托管设置。
 
@@ -451,7 +451,7 @@ Claude Code 仅从托管源读取以下密钥；将它们放在用户或项目�
 | [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) | Claude Code 是仅应用最高优先级托管源还是[组合它们中的每一个](#compose-every-managed-source) |
 | [`parentSettingsBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#parentsettingsbehavior) | 主机提供的父设置是否在托管策略下合并 |
 | [`pluginSuggestionMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#pluginsuggestionmarketplaces) | Claude Code 可以在终端中向用户建议其插件的市场 |
-| [`pluginTrustMessage`](https://code.claude.com/docs/zh-CN/settings-reference#plugintrustmessage) | 附加到安装前显示的插件信任警告的自定义消息 |
+| [`pluginTrustMessage`](https://code.claude.com/docs/zh-CN/settings-reference#plugintrustmessage) | 附加到插件信任警告的自定义消息 |
 | [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) | 在启动时计算托管设置的可执行文件；请参阅[使用策略助手计算托管设置](https://code.claude.com/docs/zh-CN/settings-reference.md#policyhelper) |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) | 当 `true` 时，仅尊重来自托管设置的 `filesystem.allowRead` 路径。`denyRead` 仍然从所有源合并 |
 | [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) | 仅尊重托管 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则；阻止其他域而不提示 |

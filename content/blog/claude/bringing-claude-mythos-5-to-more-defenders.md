@@ -1,10 +1,10 @@
 # Bringing the cybersecurity capabilities of Claude Mythos 5 to more defenders
   -
-Category[Product updates](https://claude.com/resources/product-updates)
+Category [Product updates](https://claude.com/resources/product-updates)
   -
-DateAugust 21, 2026
+Date August 21, 2026
   -
-Reading time10 min
+Reading time 10 min
   -
 ShareCopy link
 *We're sharing an update on our efforts to help more teams use frontier capabilities for cyber defense. [Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5) is now available in [Claude Security](https://claude.com/product/claude-security), and coming soon to partners' cyber defense tools. We're also launching a $35M fund to help secure open-source software and sharing plans to expand our [Cyber Verification Program](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude-opus-and-sonnet).*
@@ -43,22 +43,21 @@ These initiatives are a continuation of our efforts to make the defensive capabi
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleDec 2, 2026
-### Run Claude on premises via AWS AI Factories
-Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
-Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
-ArticleNov 30, 2026
-### Claude projects are now in beta on Team and Enterprise plans
-Start one conversation, and Claude runs the work in parallel threads.
-](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)[
-ArticleNov 30, 2026
-### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
-Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
-Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)[
+Article Dec 8, 2026
+### Bringing QuickBooks Financial Platform into Claude
+Intuit’s QuickBooks and Accountant Suite plugins let businesses and accountants manage their books in Claude and review changes before they're saved.
+Claude
+](https://claude.com/resources/articles/intuit-quickbooks-in-claude)

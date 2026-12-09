@@ -5,6 +5,8 @@ url: https://platform.claude.com/docs/en/api/typescript/beta/memory_stores
 
 # Memory Stores
 
+See the [Amazon Bedrock version](/docs/en/api/typescript/beta/bedrock/memory_stores.md) of this page.
+
 ## Create a Memory Store
 
 - Signature: `client.beta.memoryStores.create(params: MemoryStoreCreateParams, options?: RequestOptions): BetaManagedAgentsMemoryStore`
@@ -135,9 +137,12 @@ type AnthropicBeta =
   | "message-threads-2026-08-12"
   | "analytics-usage-cost-2026-08-24"
   | "experimental-claude-tag-2026-10-21"
+  | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
+  | "ce-connectors-2026-09-16"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
+  | "platform-efs-attestation-2026-11-05"
   | "user-profiles-billing-2026-10-01"
   /** @deprecated This value is no longer needed. Remove it from your requests. */
   | "message-batches-2024-09-24"

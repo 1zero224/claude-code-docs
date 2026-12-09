@@ -72,7 +72,7 @@ Boris Cherny, who created Claude Code, has called giving Claude a way to verify 
 
 Every pull request gets a Claude review before a person looks. It reads the diff against the whole repo and the PR's stated intent, and asks: does the change solve its problem, fit the system, or break something else?
 
-On a bug fix, it looks for the root cause. The public version, [Code Review for Claude Code](https://code.claude.com/docs/en/code-review), is now generally available on Team and Enterprise plans, and `/code-review` runs a lighter version locally.
+On a bug fix, it looks for the root cause. The public version, [Code Review](https://claude.com/product/code-review) for Claude Code, is now generally available on Team and Enterprise plans, and `/code-review` runs a lighter version locally.
 
 When we [launched the research preview](https://claude.com/resources/articles/code-review), the share of internal PRs getting substantive review comments went from 16% to 54%. Most PRs over 1,000 lines get findings, and most small ones come back clean. Admins set each repo to Quick, Standard, or Deep. Deep is worth it where one missed bug costs more than the extra review time.
 

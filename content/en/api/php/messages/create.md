@@ -441,6 +441,18 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
 
+- `InferenceGeoRequiredException` (HTTP status 400, error code `inference_geo_required`)
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+- `MediaDownloadFailedException` (HTTP status 400, error code `media_download_failed`)
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+- `MediaProcessingFailedException` (HTTP status 400, error code `media_processing_failed`)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `OrganizationOnHoldException` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -456,6 +468,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `RequestBodyEncodingUnsupportedException` (HTTP status 400, error code `request_body_encoding_unsupported`)
 
   The request's `Content-Encoding` is not supported.
+
+- `RequestJSONValuesLimitExceededException` (HTTP status 400, error code `request_json_values_limit_exceeded`)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `ThreadAlreadyContinuedException` (HTTP status 400, error code `thread_already_continued`)
 
@@ -492,6 +508,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `LinkedOrganizationSpendLimitReachedException` (HTTP status 402, error code `linked_organization_spend_limit_reached`)
 
   The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
+
+- `LinkedBillingRequiredException` (HTTP status 403, error code `linked_billing_required`)
+
+  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `UserProfileBillingNotAuthorizedException` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -531,7 +551,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `StorageNotReadyException` (HTTP status 503, error code `storage_not_ready`)
 
-  This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
 
 - `CompactionUnavailableException` (HTTP status 529, error code `compaction_unavailable`)
 
@@ -593,7 +613,16 @@ $message = $client->messages->create(
     [
       'inputSchema' => [
         'type' => 'object',
-        'properties' => ['location' => 'bar', 'unit' => 'bar'],
+        'properties' => [
+          'location' => [
+            'description' => 'The city and state, e.g. San Francisco, CA',
+            'type' => 'string',
+          ],
+          'unit' => [
+            'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+            'type' => 'string',
+          ],
+        ],
         'required' => ['location'],
       ],
       'name' => 'name',
@@ -665,4 +694,89 @@ var_dump($message);
     "speed": "standard"
   }
 }
+```
+
+## Example (Amazon Bedrock)
+
+```php
+<?php
+
+require_once dirname(__DIR__) . '/vendor/autoload.php';
+
+use Anthropic\Bedrock;
+
+$client = new Bedrock\MantleClient();
+
+$message = $client->messages->create(
+  maxTokens: 1024,
+  messages: [['content' => 'Hello, world', 'role' => 'user']],
+  model: 'anthropic.claude-opus-5-5',
+  cacheControl: ['type' => 'ephemeral', 'ttl' => '5m'],
+  container: [
+    'id' => 'id',
+    'skills' => [
+      ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest']
+    ],
+  ],
+  diagnostics: ['previousMessageID' => 'previous_message_id'],
+  inferenceGeo: 'inference_geo',
+  metadata: ['userID' => '13803d75-b4b5-4c3e-b2a2-6f21399b021b'],
+  outputConfig: [
+    'effort' => 'low',
+    'format' => ['schema' => ['foo' => 'bar'], 'type' => 'json_schema'],
+  ],
+  serviceTier: 'auto',
+  speed: 'standard',
+  stopSequences: ['string'],
+  system: [
+    [
+      'text' => 'Today\'s date is 2024-06-01.',
+      'type' => 'text',
+      'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+      'citations' => [
+        [
+          'citedText' => 'The grass is green. The sky is blue.',
+          'documentIndex' => 0,
+          'documentTitle' => 'x',
+          'endCharIndex' => 0,
+          'startCharIndex' => 0,
+          'type' => 'char_location',
+        ],
+      ],
+    ],
+  ],
+  thinking: ['type' => 'adaptive', 'display' => 'summarized'],
+  toolChoice: ['type' => 'auto', 'disableParallelToolUse' => true],
+  tools: [
+    [
+      'inputSchema' => [
+        'type' => 'object',
+        'properties' => [
+          'location' => [
+            'description' => 'The city and state, e.g. San Francisco, CA',
+            'type' => 'string',
+          ],
+          'unit' => [
+            'description' => 'Unit for the output - one of (celsius, fahrenheit)',
+            'type' => 'string',
+          ],
+        ],
+        'required' => ['location'],
+      ],
+      'name' => 'name',
+      'allowedCallers' => ['direct'],
+      'cacheControl' => ['type' => 'ephemeral', 'ttl' => '5m'],
+      'deferLoading' => true,
+      'description' => 'Get the current weather in a given location',
+      'eagerInputStreaming' => true,
+      'inputExamples' => [['foo' => 'bar']],
+      'strict' => true,
+      'type' => 'custom',
+    ],
+  ],
+  userProfileID: 'anthropic-user-profile-id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
+);
+
+var_dump($message);
 ```

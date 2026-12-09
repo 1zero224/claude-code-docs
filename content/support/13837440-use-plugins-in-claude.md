@@ -1,6 +1,6 @@
 # Use plugins in Claude
 
-Plugins are available to all paid plans (Pro, Max, Ultra, Team, Enterprise).
+Plugins are available on all plans.
 
 Plugins customize how Claude works for your role, team, and company. Each plugin bundles skills, connectors, and sub-agents into a single package, so you get a ready-to-go setup from your first conversation instead of configuring each piece yourself.
 
@@ -34,7 +34,7 @@ To stop plugins from syncing, set `syncClaudeAiPlugins` to `false` in your Claud
 
 ## Browse available plugins
 
-Claude includes a growing library of plugins for common knowledge work—including sales, finance, legal, marketing, HR, engineering, design, operations, data analysis, and more. Each one comes pre-configured with the skills and connectors relevant to that function. Some plugins, like Salesforce in Claude, are built by partners and bundle a partner's own connectors and skills.
+Claude includes a growing library of plugins for common knowledge work—including sales, finance, legal, marketing, HR, engineering, design, operations, data analysis, and more. Each one comes pre-configured with the skills and connectors relevant to that function. Some plugins, like Salesforce in Claude and Intuit QuickBooks in Claude, are built by partners and bundle a partner's own connectors and skills.
 
 We also provide **Plugin Create**, a plugin that helps you build custom plugins from scratch.
 
@@ -54,11 +54,11 @@ For the full collection of Anthropic-built plugins, visit **[GitHub](https://git
 
 4. Select the plugin you want, then click "Add."
 
-In Cowork, open the "Cowork" tab first, then open **Customize**.
+If your message box shows "Chat" and "Cowork" options and you want to use Cowork, open the "Cowork" tab first, then open **Customize**. In the new Claude experience, open **Customize** directly.
 
 You can also upload a custom plugin file if you built one yourself. On Team and Enterprise plans, a colleague can share a plugin with you directly instead of sending you the file. See **[Use a plugin shared with you](#h_ef985546b4)** below. Plugins you add in Claude on the web or in Claude Desktop are saved to your account, not to your computer, so they follow you to chat, Cowork, and Claude Code.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2100409211/fc01614dde1a616fa31ffaa9cb04/47bacf5b-a810-45b5-a468-9769f1a58ef8?expires=1796664600&amp;signature=01689824b23116749a88697db2f80b168917bc2be7a671106e36c4d95c2fe0ea&amp;req=diEnFs1%2BlINeWPMW1HO4zZF3IxPbNfFTxakFVfq5WwyuAMicaisPtMfE%2BRbe%0AxveuK3Kjl3nr7TlOTOM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2100409211/fc01614dde1a616fa31ffaa9cb04/47bacf5b-a810-45b5-a468-9769f1a58ef8?expires=1796844600&amp;signature=f2edae68236d23757b5660a9b48e812b18bea0e5e4445f8284bfa26fed0da5f8&amp;req=diEnFs1%2BlINeWPMW1HO4zZF3IxPVN%2FFTxakFVfq5WwxxBRDcvPnkshVlf%2BEh%0AAz1wQ8BGcE2ONcIksOo%3D%0A)
 
 If you're on the Enterprise plan and your organization has skill scanning turned on, plugins are checked for malicious content when they're installed or updated. A plugin with malicious content is blocked, and one that may carry risk shows a caution banner. Learn more about **[skill and plugin scanning](https://support.claude.com/en/articles/15927065)**.
 
@@ -68,7 +68,7 @@ If you're on the Enterprise plan and your organization has skill scanning turned
 
 Each plugin you add brings skills and commands you can use while working with Claude. Type "/" or click the "+" button to see the available skills from your plugins, in chat and in Cowork. In Cowork, you can also run a plugin's command by typing `/plugin-name:command`. Click any skill to see its details.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2157396844/4a790e10f5b88df770783df1d7e9/image.png?expires=1796664600&amp;signature=ef2c06446408bf09dc76926f748f36c72d33d2bc05aba5932a5181fe21de22de&amp;req=diEiEcp3m4lbXfMW1HO4zf4NBfD6hUSSmKUxugP2BQtB0mqmd5wUVAdF%2FRPN%0ALCEx6MfP2JDSXRP%2BHn4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2157396844/4a790e10f5b88df770783df1d7e9/image.png?expires=1796844600&amp;signature=4fceeb3437be4f846d244e838d3d4fb5bdc5377b19f23b28837c16b676d9ce3c&amp;req=diEiEcp3m4lbXfMW1HO4zf4NBfD0h0SSmKUxugP2BQuvnqg3d8%2FrtfjKJdlL%0ANkBgBVdJjxhFpgNi538%3D%0A)
 
 ---
 

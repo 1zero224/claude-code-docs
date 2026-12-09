@@ -14,7 +14,7 @@ We focused on four journeys that make up 95% of user activity. At the 75th perce
 
 *Figure: Thirteen before-and-after timings at the 75th percentile of real users, measured on August 13 and August 27, grouped by journey: launching the app (claude.ai fresh load 3,085 to 550 ms, 5.6x faster; desktop cold start 6,310 to 3,328 ms, 1.9x), starting a conversation (1.5x to 2.4x faster), loading a conversation (2.1x to 3.5x, with a Cowork cloud session going from 2,566 to 728 ms), and sending a message (2.2x to 19x, with Cowork going from 928 to 48 ms). Thirteen measurements across four journeys, before and after: 3.1x faster on average (geometric mean).*
 
-We used [Claude Tag](https://claude.com/product/tag) (beta), running an internal research model roughly comparable to Opus 5.5. Claude found bottlenecks, built benchmarks, shipped improvements, and watched every deploy. We steered by setting goals, making tradeoffs, and approving every change. With that approach, we merged more than three thousand changes without a single customer-facing incident or rollback. This post covers what we shipped, how we measured it, and the loop we built with Claude to do it safely.
+We used [Claude Tag](https://claude.com/product/tag), running an internal research model roughly comparable to Opus 5.5. Claude found bottlenecks, built benchmarks, shipped improvements, and watched every deploy. We steered by setting goals, making tradeoffs, and approving every change. With that approach, we merged more than three thousand changes without a single customer-facing incident or rollback. This post covers what we shipped, how we measured it, and the loop we built with Claude to do it safely.
 
 ## The brief
 

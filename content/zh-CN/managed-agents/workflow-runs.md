@@ -46,20 +46,45 @@ featureMetadata:
 
 <Frame>
   ![工作流运行的层级：运行本身、它的两个阶段，以及每个阶段中的智能体线程。结果从一个阶段传递到下一个阶段。](https://platform.claude.com/docs/zh-CN/images/workflow-anatomy.svg)
+
+  * 谁来完成工作
+    * 主线程上的智能体
+    * 工作流运行
+      * 服务器在后台运行工作流
+      * 运行的阶段
+        * 阶段：Read the contracts
+          * 此阶段中的智能体线程
+            * 智能体线程
+            * 智能体线程
+            * 智能体线程
+          * 智能体同时工作
+        * 阶段：Reconcile the findings
+          * 此阶段中的智能体线程
+            * 智能体线程
+          * 一个智能体处理这些结果
+          * 程序在此选择运行什么，并且可以重复某个步骤
+  * 按顺序发生的事情
+    * 智能体编写一个工作流（一个程序）并启动一次运行
+      * 从智能体到工作流运行
+    * 程序将结果传递下去
+      * 从第一阶段到第二阶段
+    * 在第二阶段内，程序可以重复某个步骤
+    * 运行结束后，智能体读取运行所做的工作
+      * 从工作流运行到智能体
 </Frame>
 
 该图展示了一个示例。智能体编写的每个工作流都有自己的阶段和智能体。一次运行包含以下层级：
 
-* **工作流运行：**&#x670D;务器在后台以一次工作流运行的形式运行工作流。一个会话可以同时有多个处于打开状态的运行。
+* **工作流运行：** 服务器在后台以一次工作流运行的形式运行工作流。一个会话可以同时有多个处于打开状态的运行。
 * **阶段：** 工作流可以将其工作划分为多个阶段。阶段是运行中一个具名的环节，例如"阅读合同"。您可以通过阶段事件跟踪运行的进度。
 * **智能体线程：** 在一个阶段中，程序运行智能体。每个智能体在自己的[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)中，基于程序编写的提示进行工作。运行中的智能体可以是内联智能体（由程序自行定义）。它也可以是[预定义智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#predefined-and-inline-agents)（由您在 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中列出）。有关每个线程显示的内容，请参阅[运行的线程](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#a-runs-threads)。
 
 程序可以执行以下操作：
 
-* **同时运行多个智能体：**&#x7A0B;序可以同时运行许多智能体，这称为"fanning out"（扇出）。在图中，三个智能体在第一阶段阅读合同。
-* **将结果从一个智能体传递给另一个智能体：**&#x6BCF;个智能体将其结果返回给程序。程序可以将该结果传递给另一个智能体。在图中，第二阶段的智能体处理前三个智能体返回的内容。同一运行的各个智能体还会在会话的沙箱中处理相同的文件。
-* **自行执行下一步：**&#x667A;能体的结果会返回给程序，而不是返回给会话所运行的智能体。程序决定接下来运行哪些智能体，并编写它们的提示。
-* **重复与选择：**&#x5728;一个阶段内，程序可以重复工作，并根据智能体返回的内容选择下一步。例如，它可以让草稿不断修订，直到审阅通过或用完设定的轮数。在图中，程序可以在第二阶段内重复某个步骤。
+* **同时运行多个智能体：** 程序可以同时运行许多智能体，这称为"fanning out"（扇出）。在图中，三个智能体在第一阶段阅读合同。
+* **将结果从一个智能体传递给另一个智能体：** 每个智能体将其结果返回给程序。程序可以将该结果传递给另一个智能体。在图中，第二阶段的智能体处理前三个智能体返回的内容。同一运行的各个智能体还会在会话的沙箱中处理相同的文件。
+* **自行执行下一步：** 智能体的结果会返回给程序，而不是返回给会话所运行的智能体。程序决定接下来运行哪些智能体，并编写它们的提示。
+* **重复与选择：** 在一个阶段内，程序可以重复工作，并根据智能体返回的内容选择下一步。例如，它可以让草稿不断修订，直到审阅通过或用完设定的轮数。在图中，程序可以在第二阶段内重复某个步骤。
 * **处理失败的智能体：** 当其中一个智能体失败时，服务器通常会在一个新线程上再运行该智能体一次，同时该运行的其他智能体继续工作。如果再次失败，程序可以处理该失败，或者让它结束运行。如果程序处理了失败，运行仍可能以 `completed` 结束，因此请告诉会话所运行的智能体报告哪些内容失败了。
 
 运行结束后，会话所运行的智能体会获得一个轮次来读取运行所做的工作。然后它可以回答您，或启动另一个运行。[运行事件](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#run-events)列出了该轮次延后到来或不会到来的情况。
@@ -72,6 +97,8 @@ featureMetadata:
 
 <Frame>
   ![工作流运行状态：running（运行中）、idle（空闲）和 ended（已结束），以及使运行从一个状态转换到另一个状态的因素。](https://platform.claude.com/docs/zh-CN/images/workflow-run-states.svg)
+
+  当智能体启动运行时，运行以运行中状态开始；当智能体在达到预算后启动运行时，运行以空闲状态开始。达到预算时，正在运行的运行转为空闲；提高或移除预算时，空闲的运行转回运行中。当工作流完成、智能体停止运行、运行失败、其生命周期到期或会话被归档时，正在运行的运行转为已结束。空闲的运行也可能结束，例如智能体停止它或会话被归档时。
 </Frame>
 
 运行以运行中或空闲状态开始。例如，达到预算会暂停正在运行的运行，使其变为空闲。随后提高或移除预算会使其再次运行，除非中断也暂停了它。当其工作流完成、智能体停止它、它失败、其生命周期到期或会话被归档时，正在运行的运行会结束。空闲的运行也可能结束，例如当智能体停止它或会话被归档时。
@@ -161,7 +188,7 @@ featureMetadata:
 * **分组：** 运行的线程带有该运行的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)，宣告该线程的 `session.thread_created` 事件也是如此。其他线程以及宣告它们的 `session.thread_created` 事件的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 设置为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
 * **智能体：** `agent` (csharp, go: `Agent`) 显示线程所运行的智能体。对于您在 `multiagent` (csharp, go: `Multiagent`) 中 [`workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)中列出的智能体，`agent` (csharp, go: `Agent`) 包含该智能体的 `id` (csharp, go: `ID`) 和 `version` (csharp, go: `Version`)。您列出的子智能体的线程也会显示它们。对于工作流定义的智能体（内联智能体），`agent` (csharp, go: `Agent`) 的 `type` 为 `inline`，且没有 `id` (csharp, go: `ID`) 或 `version` (csharp, go: `Version`)。它使用工作流编写的系统提示，而不是会话智能体的系统提示。它还带有工作流为其指定的名称和描述。如果工作流未指定名称，服务器会分配一个。它使用会话智能体（即会话所运行的智能体）的模型。它的工具、MCP 服务器和技能是会话智能体的子集。它会获得全部这些内容，但 API 不保证这一点。它的工具保留各自的权限策略。
 * **线程共享的内容：** 运行的线程在会话的沙箱中工作，因此每个线程都处理相同的文件。这包括会话挂载的记忆存储中的文件。工作流定义的智能体使用会话为其 MCP 服务器解析的凭据来使用这些服务器。每个线程都有自己的对话历史。
-* **事件：**&#x8FD0;行线程的 `session.thread_created`、`session.thread_status_running`、`session.thread_status_idle` 和 `session.thread_status_terminated` 事件也会到达主事件流（请参阅[运行事件](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#run-events)）。其消息事件保留在它自己的流上。服务器发送其线程 webhook 的方式与任何子线程相同。关于线程自身的流记录了什么，请参阅[会话线程事件](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#session-thread-events)。
+* **事件：** 运行线程的 `session.thread_created`、`session.thread_status_running`、`session.thread_status_idle` 和 `session.thread_status_terminated` 事件也会到达主事件流（请参阅[运行事件](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#run-events)）。其消息事件保留在它自己的流上。服务器发送其线程 webhook 的方式与任何子线程相同。关于线程自身的流记录了什么，请参阅[会话线程事件](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#session-thread-events)。
 * **阶段：** 没有任何事件或字段说明线程在哪个阶段工作，并且同一运行的线程可能具有相同的 `agent_name` (java, php: `agentName`; csharp, go: `AgentName`)。请通过运行的阶段事件跟踪其进度，并通过 `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`) 区分其线程。
 * **归档：** 服务器最迟在运行结束时归档每个线程。一旦线程返回其结果或运行不再需要它，服务器可以更早地归档它。如果此时线程仍在运行或正在等待您的客户端，服务器会先停止它。已归档的线程仍保留在线程列表中，状态为 `terminated`。您无需自行归档运行的线程。
 * **工具：** 运行可能会为同一项工作创建多个线程，因此请确保您的智能体调用的工具可以安全地被调用两次。
@@ -181,9 +208,9 @@ featureMetadata:
 1. 您看到创建的每个运行都有其 `workflow_run.status_ended`。
 2. 在此之后，一个 `session.status_idle` 到达，其 `stop_reason` (java, php: `stopReason`; csharp, go: `StopReason`) 为 `end_turn`，并且它不是由您自己的请求（例如中断）引起的。在您中断之后，只计算在您下一个 `user.message` 或 `user.define_outcome` 之后到来的空闲。
 
-* **已暂停的运行：**&#x5DF2;暂停的运行不会使会话保持 `running`，因此会话可能在运行仍打开时变为空闲。例如，在达到预算时，会话以 `budget_reached` 变为空闲。在运行结束之前，工作并未完成。
-* **另一个运行：**&#x667A;能体在读取结果时可以启动新的运行，因此请再次检查。
-* **结果：**&#x5982;果您[定义了结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)，则在运行打开期间（无论处于运行中还是空闲状态）不会开始评估。智能体读取运行结果的那个轮次可以开始评估。
+* **已暂停的运行：** 已暂停的运行不会使会话保持 `running`，因此会话可能在运行仍打开时变为空闲。例如，在达到预算时，会话以 `budget_reached` 变为空闲。在运行结束之前，工作并未完成。
+* **另一个运行：** 智能体在读取结果时可以启动新的运行，因此请再次检查。
+* **结果：** 如果您[定义了结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)，则在运行打开期间（无论处于运行中还是空闲状态）不会开始评估。智能体读取运行结果的那个轮次可以开始评估。
 * **`retries_exhausted`：** 智能体的轮次因错误而失败：重试次数已用完，或者该错误无法重试，例如计费失败。当此空闲到来时，某个运行可能仍在运行。如果某个运行已结束而智能体尚未读取其结果，服务器会在没有您输入的情况下启动一个新轮次。会话会再次变为 `running`，因此请等待下一次空闲。如果会话保持空闲，请读取在它之前到来的 `session.error` 并修复原因。然后发送一个 `user.message`，或自行读取每个运行的 `result` (csharp, go: `Result`)。
 
 ## 跟踪运行
@@ -192,7 +219,7 @@ featureMetadata:
 
 * **跟踪每个运行**，从其 `workflow_run.created` 到其 `workflow_run.status_ended`，并在每个阶段开始时打印该阶段。
 
-* **回答自定义工具调用**，在每个 `agent.custom_tool_use` 到达时进行回答，因为运行的线程可能在会话保持 `running` 时等待您的客户端。如果您的智能体的工具[要求确认](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)，请添加一个分支，回答每个 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 为 `ask` 的 `agent.tool_use` 或 `agent.mcp_tool_use`。示例中没有这样的分支，因为允许每个调用的分支会把 `always_ask` 变成始终允许。
+* **回答自定义工具调用**：在每个 `agent.custom_tool_use` 到达时进行回答。运行的线程可能在会话保持 `running` 时等待您的客户端。如果您的智能体的工具[要求确认](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)，请添加一个分支，回答每个 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 为 `ask` 的 `agent.tool_use` 或 `agent.mcp_tool_use`。示例中没有这样的分支，因为允许每个调用的分支会使 `always_ask` 的行为如同 `always_allow`。
 
 * **停止**：当[工作完成](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#know-when-the-work-is-done)时停止：没有打开的运行，并且会话以 `end_turn` 变为空闲。在以下情况下它也会停止：
 
@@ -785,9 +812,9 @@ featureMetadata:
 发送不带 `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`) 或带有主线程 ID 的 [`user.interrupt`](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#interrupt-the-agent)。它会停止智能体的轮次。它不会结束任何运行。会话的运行可能会暂停或继续运行，而它们的事件可能不会显示是哪一种。已暂停运行的生命周期会继续流逝，因此运行可能在暂停期间以 `timeout_error` 结束。
 
 * **等待中的工具调用：** 中断后，运行线程的工具调用可能仍在等待您的客户端。请逐一回答。要取消要求确认的调用，请拒绝它。要取消自定义工具调用，请发送一个结果，将 `is_error` (java, php: `isError`; csharp, go: `IsError`) 设置为 `true`，并在 `content` (csharp, go: `Content`) 中提供说明原因的文本。当会话以 `requires_action` 处于 `idle` 状态时，`user.message` 会返回 400，因此请先回答这些调用。
-* **停止运行：**&#x53D1;送一条 `user.message`，要求智能体停止其运行。已停止的运行以 `result` (csharp, go: `Result`) `{"type": "stopped"}` 结束。当会话以 `budget_reached` 处于 `idle` 状态时，在您提高或移除预算之前，`user.message` 会返回 400。提高或移除预算还会恢复因预算而暂停的运行，除非这些运行也因该中断而暂停。
-* **继续运行：**&#x53D1;送一条 `user.message`，要求智能体继续其运行。中断后，运行可能会等待这条消息。如果会话以 `budget_reached` 处于 `idle` 状态，请先提高或移除预算。
-* **运行结果：**&#x5728;中断后结束的运行仍会发送 `workflow_run.status_ended`。
+* **停止运行：** 发送一条 `user.message`，要求智能体停止其运行。已停止的运行以 `result` (csharp, go: `Result`) `{"type": "stopped"}` 结束。当会话以 `budget_reached` 处于 `idle` 状态时，在您提高或移除预算之前，`user.message` 会返回 400。提高或移除预算还会恢复因预算而暂停的运行，除非这些运行也因该中断而暂停。
+* **继续运行：** 发送一条 `user.message`，要求智能体继续其运行。中断后，运行可能会等待这条消息。如果会话以 `budget_reached` 处于 `idle` 状态，请先提高或移除预算。
+* **运行结果：** 在中断后结束的运行仍会发送 `workflow_run.status_ended`。
 
 ## 运行处于打开状态时
 

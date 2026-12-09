@@ -8,6 +8,18 @@ description: 为您的 LLM 应用定义可衡量的成功标准，并构建评�
 
 <Frame>
   ![提示工程流程图：test cases（测试用例）、preliminary prompt（初步提示）、iterative testing and refinement（迭代测试与优化）、final validation（最终验证）、ship（发布）](https://platform.claude.com/docs/zh-CN/images/how-to-prompt-eng.svg)
+
+  * 步骤（按顺序）
+    * 编写测试用例
+      * 注意
+        * 不要忘记边缘案例！
+    * 设计初步提示
+    * 用测试用例测试提示
+    * 优化提示
+      * 此步骤与上一步骤循环重复
+      * 评估！
+    * 用保留评估集测试
+    * 发布完善的提示
 </Frame>
 
 ## 定义您的成功标准

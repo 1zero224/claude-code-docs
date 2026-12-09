@@ -58,6 +58,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
 
     ```bash
     cat > .env <<EOF
+    CMA_PG_USER=cma_server
     CMA_PG_PASSWORD=$(openssl rand -hex 32)
     ANTHROPIC_API_KEY=sk-ant-...
     CMA_SERVER__API_KEY=$(openssl rand -hex 32)
@@ -66,7 +67,7 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
     chmod 600 .env
     ```
 
-    在编辑器中打开 `.env`，并将 `sk-ant-...` 替换为您的 Claude API 密钥。该代码块会生成其余内容：数据库密码、您的应用程序发送的服务器 API 密钥，以及用于加密服务器所存储机密信息的密钥。
+    在编辑器中打开 `.env`，并将 `sk-ant-...` 替换为您的开发者 API 密钥。`CMA_PG_USER` 指定数据库的角色名称，没有它栈将无法启动。该代码块会生成其余内容：数据库密码、您的应用程序发送的服务器 API 密钥，以及用于加密服务器所存储机密信息的密钥。
   </Step>
 
   <Step title="启动容器">

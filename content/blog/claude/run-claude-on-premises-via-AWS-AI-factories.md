@@ -1,13 +1,13 @@
 # Run Claude on premises via AWS AI Factories
 Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
   -
-Category[Product updates](https://claude.com/resources/product-updates)
+Category [Product updates](https://claude.com/resources/product-updates)
   -
-ProductClaude Platform
+Product Claude Platform
   -
-DateDecember 2, 2026
+Date December 2, 2026
   -
-Reading time3 min
+Reading time 3 min
   -
 ShareCopy link
 Claude via AWS AI Factories is now available, allowing enterprises to run Claude in their own data center, on a dedicated deployment that AWS builds and operates.* With AWS AI Factories, customers provide the data center space, power, and cooling, and AWS holds the deployment to the same security and operational standards as any AWS Region. Claude is served through Amazon Bedrock inside the AWS AI Factory, with inference running entirely on AI infrastructure in the customer's own data center, so inputs and outputs stay on premises.
@@ -29,22 +29,21 @@ Claude via AWS AI Factories is available in approved geographies. Contact your A
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleNov 30, 2026
-### Claude projects are now in beta on Team and Enterprise plans
-Start one conversation, and Claude runs the work in parallel threads.
-](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)[
-ArticleNov 30, 2026
-### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
-Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
-Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)[
-ArticleNov 24, 2026
-### Turn artifacts into Mac and Windows apps
-Open the artifacts you use every day like any other app, and let them do more on your computer
+Article Dec 9, 2026
+### Find and build on artifacts your coworkers share
+A new Explore page helps your team find what coworkers share, plus a public page for ideas
 Claude apps
-](https://claude.com/resources/articles/install-as-app)
+](https://claude.com/resources/articles/explore-artifacts)[
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)

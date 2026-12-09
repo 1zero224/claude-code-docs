@@ -54,7 +54,7 @@ echo "$server"
   </Step>
 
   <Step title="在 values 文件中设置新版本">
-    如果某个 values 文件设置了 `image.tag`，请将其改为新版本号。
+    如果某个 values 文件设置了 `image.tag`，请将其改为新版本号。如果它在服务器 chart 中设置了 `image.reference`，或在沙箱 chart 中设置了 `image.references`，请将其指向新版本的镜像。
   </Step>
 
   <Step title="停止所有服务器（如果升级需要）">
@@ -76,6 +76,8 @@ echo "$server"
     在进行次要或主要升级之前，或者如果您停止了服务器，请执行此操作。如果旧发布版本无法在已更改的 schema 上运行，此备份就是唯一的回退途径。
 
     请使用与您的数据库服务器相同 PostgreSQL 主版本的 `pg_dump`。对于 `<role>` 和 `<database>`，请使用 `cma-server-values.yaml` 中 `database.url` 的 `user` 和 `dbname` 值。`pg_dump` 会提示输入该角色的密码。
+
+    如果已有较早的备份使用了 `-o` 之后的名称，请另选一个名称，因为 `age` 会覆盖该文件。
 
     ```bash
     set -o pipefail
@@ -112,7 +114,7 @@ echo "$server"
 
 <Steps>
   <Step title="备份数据库">
-    在进行次要或主要升级之前，请在旧发布版本的 Compose 目录中执行此操作：
+    除补丁升级外，每次升级之前都请执行此操作。如果已有较早的备份使用了 `-o` 之后的名称，请另选一个名称，因为 `age` 会覆盖该文件。请在旧发布版本的 Compose 目录中运行以下命令：
 
     ```bash
     set -o pipefail
@@ -193,11 +195,13 @@ sh "$releases/<archive>/compose/keep-names.sh" && cp .env "$releases/<archive>/c
 
 ## 回滚
 
+使用 “workload authorization grants”（工作负载授权许可）时，回滚可能会移除 `wag` 凭据，并恢复您已移除的访问权限。请在回滚之前、期间和之后按照[如果您回滚升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants#if-you-roll-back-an-upgrade)中的说明操作。
+
 本节中的 `kubectl` 命令使用[在 Kubernetes 上升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#upgrade-on-kubernetes)中的 `$server` 变量。在回滚之前，请查看[如果升级失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-upgrade-fails)。然后根据升级类型进行回滚：
 
 * **补丁升级之后：** [重新部署旧发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#deploy-the-old-release-again)。两个发布版本使用相同的 schema。
 
-* **次要升级或主要升级之后：** 打开新归档中的 `CHANGELOG.md`。阅读您要回退到的发布版本之后的每个发布版本的章节。
+* **次要升级或主要升级之后：** 打开新归档中的 `CHANGELOG.md`。阅读您要回退到的发布版本之后的每个发布版本的章节。在运行第一条命令之前，还请阅读这些章节中给出或指向的回退或恢复步骤。请按照本页面的步骤操作，并执行本页面缺少的每个步骤，例如停止 dispatcher 或在已恢复的数据库上重新设置权限。
 
   * 如果某个章节说明旧发布版本无法在已迁移的数据库上启动，请恢复备份。
   * 否则，请重新部署旧发布版本。如果这一步因 `cannot downgrade` 而失败，请恢复备份。
@@ -208,17 +212,29 @@ sh "$releases/<archive>/compose/keep-names.sh" && cp .env "$releases/<archive>/c
 
 ### 重新部署旧发布版本
 
-* **Kubernetes：** 进入旧归档的顶层目录。使用该发布版本当时的 values 文件，运行[在 Kubernetes 上升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#upgrade-on-kubernetes)中的两条 `helm upgrade` 命令。例如，如果您为升级添加了 `earlierNames`，请将其移除。仅在第一条命令成功后才运行第二条命令。
-* **Docker Compose：** 在新发布版本的 Compose 目录中运行 `docker compose down`，然后在旧发布版本的 Compose 目录中运行 `docker compose up --build -d`。
+<Tabs>
+  <Tab title="Kubernetes">
+    在旧发布版本的沙箱 values 文件中，将 `dispatcher.retentionDays` 设为 `0`，并保持该设置，直到新发布版本再次运行。否则，回退可能会删除新发布版本保留的会话文件。
 
-如果旧发布版本无法在已更改的 schema 上运行，日志会显示 `cannot downgrade`：
+    进入旧归档的顶层目录。使用该发布版本当时的 values 文件，运行[在 Kubernetes 上升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#upgrade-on-kubernetes)中的两条 `helm upgrade` 命令。例如，如果您为升级添加了 `earlierNames`，请将其移除。仅在第一条命令成功后才运行第二条命令。
 
-* **Kubernetes：** 迁移 Job 会失败，服务器保持原样。[如果升级失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-upgrade-fails)说明了如何读取该 Job 的日志。
-* **Docker Compose：** 服务器不会启动。使用 `docker compose logs migrate` 读取日志。
+    如果旧发布版本无法在已更改的 schema 上运行，日志会显示 `cannot downgrade`。迁移 Job 会失败，服务器保持原样。[如果升级失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-upgrade-fails)说明了如何读取该 Job 的日志。
+  </Tab>
 
-在 Docker Compose 上，`docker compose logs` 的输出可能会改为显示 `stored value is encrypted but no encryption key is configured`。这种情况下，旧发布版本的 `.env` 中没有 `CMA_STORE__CREDENTIALS_ENCRYPTION_KEY` 这一行。请从新发布版本的 `.env` 中复制该行，然后再次运行 `docker compose up --build -d`。
+  <Tab title="Docker Compose">
+    在两个发布版本的 Compose 目录的 `.env` 文件中都设置 `CMA_SANDBOX_WORKSPACE_KEEP=0`，并保持该设置，直到新发布版本再次运行。在您的 shell 中取消设置该变量。否则，回退可能会删除新发布版本保留的会话文件。
+
+    在新发布版本的 Compose 目录中运行 `docker compose down`，然后在旧发布版本的 Compose 目录中运行 `docker compose up --build -d`。
+
+    如果旧发布版本无法在已更改的 schema 上运行，日志会显示 `cannot downgrade`，并且服务器不会启动。使用 `docker compose logs migrate` 读取日志。
+
+    `docker compose logs` 的输出可能会改为显示 `stored value is encrypted but no encryption key is configured`。这种情况下，旧发布版本的 `.env` 中没有 `CMA_STORE__CREDENTIALS_ENCRYPTION_KEY` 这一行。请从新发布版本的 `.env` 中复制该行，然后再次运行 `docker compose up --build -d`。
+  </Tab>
+</Tabs>
 
 ### 在 Kubernetes 上恢复备份
+
+如果某个暂停请求或强制停止可能比备份更新（即使是由风险检测触发的暂停），请先阅读[在数据库恢复期间保留暂停](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/keep-a-pause-through-a-database-restore)。它会改变这些步骤的顺序。
 
 您的数据库服务器需要有容纳数据库第二个副本的空间。对于 `<role>` 和 `<database>`，请使用 `cma-server-values.yaml` 中 `database.url` 的 `user` 和 `dbname` 值。
 
@@ -259,7 +275,7 @@ sh "$releases/<archive>/compose/keep-names.sh" && cp .env "$releases/<archive>/c
   </Step>
 
   <Step title="部署旧发布版本">
-    按照[重新部署旧发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#deploy-the-old-release-again)中的 Kubernetes 条目操作。第一条命令还会恢复服务器数量。如果该命令失败，但 `kubectl -n cma-server get pods` 显示旧服务器已就绪，请参阅[如果密钥检查失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-key-check-fails)。
+    按照[重新部署旧发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#deploy-the-old-release-again)中的 Kubernetes 选项卡操作。第一条命令还会恢复服务器数量。如果该命令失败，但 `kubectl -n cma-server get pods` 显示旧服务器已就绪，请参阅[如果密钥检查失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-key-check-fails)。
   </Step>
 
   <Step title="删除您搁置的数据库">
@@ -278,6 +294,8 @@ sh "$releases/<archive>/compose/keep-names.sh" && cp .env "$releases/<archive>/c
 如果日志显示了该行，请使用 `kubectl -n cma delete secret cma-environment` 删除该 Secret，然后再次运行第一条命令。该命令会使用新密钥重新创建该 Secret。然后运行第二条命令。
 
 ### 在 Docker Compose 上恢复备份
+
+如果某个暂停请求或强制停止可能比备份更新（即使是由风险检测触发的暂停），请先阅读[在数据库恢复期间保留暂停](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/keep-a-pause-through-a-database-restore)。它会改变这些步骤的顺序。
 
 <Steps>
   <Step title="仅启动数据库">
@@ -310,7 +328,9 @@ sh "$releases/<archive>/compose/keep-names.sh" && cp .env "$releases/<archive>/c
   </Step>
 
   <Step title="启动旧发布版本">
-    运行 `docker compose up --build -d`。
+    首先，按照[重新部署旧发布版本](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#deploy-the-old-release-again)中 Docker Compose 选项卡的说明设置 `CMA_SANDBOX_WORKSPACE_KEEP=0`。否则，栈会从备份时起计算会话的空闲时间，并可能删除此后运行过的会话的文件。
+
+    然后，运行 `docker compose up --build -d`。
   </Step>
 
   <Step title="删除您搁置的数据库">
@@ -355,9 +375,46 @@ echo "$ANTHROPIC_API_KEY" | ./cma-server-admin list-keys \
 
 在 Kubernetes 上，检查每个沙箱 values 文件（例如 `cma-values.yaml`）是否设置了 `egress.mode`。要保留沙箱对公共互联网的访问，请在 `egress` 下添加 `mode: publicInternet`。如果某个文件未设置模式，chart 会应用其默认模式 `closed`。随后，沙箱 chart 的 `helm upgrade` 命令会停止并报出 `egress.mode is closed and egress.closed.hosts is empty` 之类的错误，且不做任何更改。
 
-同样检查这些文件中的 `sandbox.idleTimeout`。如果某个文件未设置该项，会话的 pod 会在智能体的回合结束约 5 分钟后被移除。智能体留下仍在运行的进程会随 pod 一起停止。默认情况下，`/workspace` 中的文件会保留。要将 pod 保留 30 分钟，请在 `sandbox` 下添加 `idleTimeout: 30m`。
+同样检查这些文件中的 `sandbox.idleTimeout`。如果某个文件未设置该项，会话的 pod 会在智能体的轮次结束约 5 分钟后被移除。智能体留下仍在运行的进程会随 pod 一起停止。默认情况下，`/workspace` 中的文件会保留。要将 pod 保留 30 分钟，请在 `sandbox` 下添加 `idleTimeout: 30m`。
 
 检查设置文件中是否有 `inference.attribution`，以及服务器环境中是否有 `CMA_INFERENCE__ATTRIBUTION`。如果找到，请删除该行。您要升级到的发布版本没有此设置，只要设置了其中任一项，其服务器就不会启动。
+
+新发布版本会拒绝以下设置。对于其中某些设置，迁移会成功，但新服务器不会启动。升级之前，请在您当前运行的发布版本中修复这些设置：
+
+* **Admin 角色：** 如果设置了 `default_role: admin`，或为组 `*` 或 `?*` 之类的模式设置了 `admin` 角色，服务器不会启动。失去 `admin` 的调用方需要一个[较低的角色](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#what-each-role-can-do)才能保留任何访问权限，并且他们将不再能看到他人创建的智能体和会话。
+
+* **共享身份提供商：** 对于某些所有客户共用同一个 `issuer_url` 的提供商（例如 Google 或 GitHub Actions），如果设置了任何 `default_role`，服务器不会启动。对于这些提供商，服务器还会拒绝针对组 `*` 或 `?*` 之类模式的任何角色。服务器不会检查其他此类提供商，因此也请为它们移除这些设置。应改为设置什么取决于提供商：
+
+  * **Google：** 其令牌不携带任何组，因此请设置 `groups_claim: sub`，并将每个调用方的 `sub`（加引号）列为 `roles` 下的一个 `group`。不要基于 `email` 进行匹配。
+  * **其他提供商：** 请参阅[新发布版本归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)中有关单点登录的部分。
+
+* **密钥管理器：** 如果与 [secret manager](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#secret-manager)（密钥管理器）之间存在 `http://` 连接，即使是通过 `AWS_ENDPOINT_URL` 之类的变量建立的连接，服务器也不会启动。
+
+* **单点登录颁发者：** 如果某个 [`issuer_url` 设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)以 `http://` 开头，服务器不会启动。请按照此列表之后的步骤操作。
+
+* **服务器 API 密钥：** 如果该密钥仍是占位符 `<pick-a-strong-server-api-key>`，服务器不会启动。在 Docker Compose 上，请先使用 `docker compose logs --no-color > incident.log` 保存日志，因为重启会删除这些日志。请将该密钥替换为 `openssl rand -hex 32` 的输出。同时重启所有服务器（在 Docker Compose 上，运行 `docker compose up -d`），然后将新密钥提供给每个客户端。任何人都可能使用过该占位符，因此还请按照[您的发布版本归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)中针对服务器 API 密钥泄露的步骤操作。
+
+* **其他数据库连接：** 如果 `store.control_database_url` 或 `store.listen_database_url` 连接到的数据库不是 `store.database_url` 中的数据库，服务器不会启动。请将它们指向[同一个数据库](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#database)。
+
+* **连接字符串：** 如果 `postgres://` 或 `postgresql://` URL 中 `?` 之后的部分更改了其之前的用户、密码、主机、端口或数据库，服务器和迁移会拒绝该 URL。请将每一项只设置一次，设为 `?` 之后的值，即实际使用的值。
+
+* **连接池程序：** 迁移会拒绝处于事务模式的连接池程序，且不做任何更改。请将 `store.migrate_database_url`（或服务器 chart 中的 `migrate.database.url`）指向数据库本身。
+
+对于角色和密钥管理器，新发布版本的 `CHANGELOG.md` 说明了需要更改的内容。此列表并不完整，因此还请查看该文件，了解该发布版本拒绝的其他设置。
+
+使用[模拟登录提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/quickstart#try-the-console-on-your-server)的临时栈在使用新发布版本的 `docker-compose.oidc.yml` 时仍可启动。对于任何其他 `http://` 颁发者，请在升级之前执行以下步骤：
+
+1. 确认提供商保持不变，并在 [`subject_claim` 设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)所指定的声明中为每个调用方提供与之前相同的 subject。如果不是，请不要执行这些步骤，因为它们可能会让某个调用方继承他人创建的内容。请参阅[新发布版本归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)中有关单点登录和智能体身份的部分。
+2. 在每条引用旧 URL 的规则中添加该颁发者新的 `https://` URL。否则，该规则将不再匹配；对于拒绝规则，不会有任何错误报告。请检查基于智能体令牌的 [`actor_iss` 声明](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#agent-identity)的规则，以及基于[回调请求](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#short-lived-tokens)中 `principal.issuer` 的规则。还请检查基于您通过 `from: creator_issuer` 设置的请求标头的规则。如果您运行自己的策略引擎，也请检查其规则和授权。
+3. 将 `issuer_url` 与您的提供商签发的 `iss` 声明一起更改，因为在两者匹配之前，服务器会拒绝令牌。请保留[颁发者条目的 `name`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#single-sign-on)，否则具有 `developer` 或 `user` 角色的调用方将无法访问他们创建的内容。
+
+如果某个客户端使用[单点登录](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#single-sign-on)令牌打开事件流，请检查它是否会使用新令牌重新连接并[列出会话的事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#list-past-events)。新发布版本会在令牌过期一分钟后结束此类事件流，即使正处于某个轮次中间，并且不会事先发送任何事件。没有任何服务器设置可以改变这一点。
+
+如果您的某个[技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills)位于多智能体会话的多个智能体上，请在升级之前为每个智能体上的该技能设置相同的 `version` (csharp, go: `Version`) 值。否则，创建此类会话会返回以 `Skill version conflict` 开头的 `400` 错误。`latest` 与固定版本不匹配，即使是最新的固定版本也不匹配。协调者会保留其列出的子智能体版本，因此在您更新某个子智能体后，请将其新版本写入该列表。
+
+如果您使用[智能体身份](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#agent-identity)，请在升级之前检查每个接收方的规则。在新发布版本中，令牌的 `sub` 声明以 `/issuers/<tenant>/agent/<agent-id>` 结尾，而不是 `/<tenant>/agents/<agent-id>`。在这两种形式中，`<tenant>` 都是您当前令牌中紧接在 `/agents/` 之前的路径段，通常为 `default`。基于一种形式的规则不会匹配另一种形式。这样一来，允许规则将不再放行该智能体；拒绝规则将不再拒绝它，且不会有任何错误报告。请将每条此类规则改为基于不会变化的 `agent_id` 声明，或同时匹配两种形式。如果某个接收方信任多个颁发者，还请在每条规则中匹配 `iss`。
+
+令牌还新增了一个 `nbf` 声明，其值比 `iat` 早 15 秒，因此请让接收方从 `iat` 开始计算令牌的有效期。在每台服务器都运行新发布版本并且您排除了回滚的可能之前，请在每条基于 `sub` 的规则中保留两种形式，并且不要要求 `nbf`。
 
 当 Claude API 是您的推理提供商时，升级后每次模型调用都会携带其会话的 ID，以及该会话的智能体和环境的 ID。请参阅[服务器向其推理提供商发送的内容](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#what-the-server-sends-to-its-inference-provider)。
 

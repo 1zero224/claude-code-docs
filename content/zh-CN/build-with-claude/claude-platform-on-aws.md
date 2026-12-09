@@ -313,8 +313,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.17.0")
-        implementation("com.anthropic:anthropic-java-aws:3.17.0")
+        implementation("com.anthropic:anthropic-java:3.18.0")
+        implementation("com.anthropic:anthropic-java-aws:3.18.0")
         ```
       </Tab>
 
@@ -323,12 +323,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.17.0</version>
+            <version>3.18.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.17.0</version>
+            <version>3.18.0</version>
         </dependency>
         ```
       </Tab>
@@ -637,6 +637,7 @@ HIPAA 就绪适用于您的整个组织，为其他 Anthropic 组织启用的 HI
 * **OpenAI 兼容 API 端点：** 在 Claude Platform on AWS 上不可用。
 * **MCP 隧道：** 仅支持通过公共互联网公开的 MCP 服务器。
 * **Linked billing（beta）：** [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) 在 Claude Platform on AWS 上不可用。
+* **工作负载授权许可（beta）：** [工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/workload-authorization-grants)在 Claude Platform on AWS 上不可用。
 
 ## 数据驻留
 

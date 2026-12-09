@@ -1,20 +1,20 @@
 # Claude Cowork and chat are now one Claude
 You don’t have to choose where a task goes. Claude does more of the work.
   -
-Category[Product updates](https://claude.com/resources/product-updates)
+Category [Product updates](https://claude.com/resources/product-updates)
   -
-ProductClaude apps, Claude Cowork
+Product Claude apps, Claude Cowork
   -
-DateSeptember 16, 2026
+Date September 16, 2026
   -
-Reading time4 min
+Reading time 4 min
   -
 ShareCopy link
 Starting today, Claude Cowork and chat are merging into one Claude. Bring a quick question, or hand over a report due at noon, and Claude takes it from there, even after you’ve closed your laptop. It’s rolling out on Pro, Max, and Ultra plans over the next few weeks, with more plans to follow.
 What Claude makes doesn’t need its own place either. [Claude Docs and Claude Slides](https://claude.com/resources/articles/dashboards-and-motion) are new today, and [Claude Design (opens in new tab)](https://claude.com/product/design) now works inside your conversations too. Ask for a document, and you and Claude write it together. Ask for a presentation, and Claude drafts the slides. You can edit directly, present straight from Claude, or download as PowerPoint or PDF. All three are in beta on paid plans, and Enterprise admins choose when to turn them on. If you use Claude Design on its own, it keeps working as before.
 We built Cowork as a separate place for bigger work, and Design for visual work. People used both, and told us the frustrating part was deciding where a task belonged. What they’d started in one also didn’t carry into the other. So we stopped making you choose. Claude can now figure out what a task needs, so what Cowork and Design can do is available from any conversation, with the context, skills, and connectors you already have.
 “I could have Claude pull up [my legal research database], and it would pull all the cases, read them, figure out which other cases I might need, download them, and store them in a folder for my personal review.”
-Andrew KellerSenior Economist
+Andrew Keller Senior Economist
 ## What it looks like
 A weekly report is due at noon. Before you head out, you ask Claude what moved in the pipeline last week, then add: “Write it the way we always do, flag anything that slipped, and put the highlights in five slides for the leadership meeting.” If something’s unclear, Claude asks. You can check progress from your phone on the way to the office. By the time you’re at your desk, the report is waiting as a doc with notes from your teammate, and the slides are ready to open, adjust, and download as PowerPoint. Both came out of the same conversation, so the slides already match the report. You fix a line yourself, leave a comment for Claude on a slide, and share it. Schedule it for every Monday, and Claude starts on the report without being asked.
 Anything you make with Claude Design, Slides, or Docs lives at one shareable link you can open on your phone. You can select an element and move it, or tell Claude what you want changed.
@@ -28,22 +28,21 @@ The full list of capabilities is in the [Help Center](https://support.claude.com
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)[
-ArticleDec 2, 2026
-### Run Claude on premises via AWS AI Factories
-Access Claude’s family of models in your own data center, on infrastructure built and operated by AWS.
-Claude Platform
-](https://claude.com/resources/articles/run-claude-on-premises-via-AWS-AI-factories)[
-ArticleNov 30, 2026
-### Claude projects are now in beta on Team and Enterprise plans
-Start one conversation, and Claude runs the work in parallel threads.
-](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise)[
-ArticleNov 30, 2026
-### Verified U.S. public sector cyber defenders can now find and fix hidden vulnerabilities with Claude Mythos in AWS GovCloud
-Verified U.S. public sector security teams can now use Claude Mythos 5.2, Opus 5.5, and Sonnet 5.5 for cyber defense, available in AWS GovCloud (US).
-Claude Platform
-](https://claude.com/resources/articles/claude-mythos-5-2-in-aws-govcloud)
+Article Dec 9, 2026
+### Find and build on artifacts your coworkers share
+A new Explore page helps your team find what coworkers share, plus a public page for ideas
+Claude apps
+](https://claude.com/resources/articles/explore-artifacts)[
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)

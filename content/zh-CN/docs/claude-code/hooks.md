@@ -98,7 +98,13 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 > ```bash theme={null}
 > #!/bin/bash
 > # .claude/hooks/block-rm.sh
-> COMMAND=$(jq -r '.tool_input.command')
+>
+> # 如果 jq 无法读取输入，则拒绝该工具调用。
+> # 缺失的命令会变为空字符串，因此脚本不做任何决定。
+> COMMAND=$(jq -er '.tool_input.command // ""') || {
+>   echo '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
 >
 > if echo "$COMMAND" | grep -q 'rm -rf'; then
 >   jq -n '{
@@ -109,7 +115,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >     }
 >   }'
 > else
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 无决定；适用正常的权限流程
 > fi
 > ```
 >
@@ -163,7 +169,15 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >
 > ```powershell theme={null}
 > # .claude/hooks/block-rm.ps1
-> $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+>
+> # 如果 PowerShell 无法读取输入，则拒绝该工具调用。
+> $callInput = $null
+> try { $callInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $callInput) {
+>   '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Hook could not read its input"}}'
+>   exit 0
+> }
+>
 > $command = $callInput.tool_input.command
 >
 > if ($command -match 'rm -rf|Remove-Item.*-Recurse') {
@@ -175,7 +189,7 @@ Claude Code 在会话期间的特定点运行 hooks。当事件触发且匹配�
 >     }
 >   } | ConvertTo-Json
 > } else {
->   exit 0  # no decision; normal permission flow applies
+>   exit 0  # 无决定；适用正常的权限流程
 > }
 > ```
 
@@ -755,7 +769,7 @@ Hook 事件接收这些字段作为 JSON，除了每个 [hook 事件](#hook-even
 | 字段 | 描述 |
 | :- | :- |
 | `session_id` | 当前会话标识符 |
-| `prompt_id` | 标识当前正在处理的用户提示词的 UUID。与 [OpenTelemetry 事件上的 `prompt.id` 属性](https://code.claude.com/docs/zh-CN/monitoring-usage#event-correlation-attributes)匹配，因此您可以将 hook 输出与单个提示词的遥测关联起来。在第一个用户输入之前不存在 |
+| `prompt_id` | 标识当前正在处理的用户提示词的 UUID。与 [OpenTelemetry 事件上的 `prompt.id` 属性](https://code.claude.com/docs/zh-CN/monitoring-usage#event-correlation-attributes)匹配，因此您可以将 hook 输出与遥测关联起来。在第一个用户输入之前不存在 |
 | `transcript_path` | 对话 JSON 的路径。会话记录文件异步写入，可能滞后于内存中的对话，因此当 hook 触发时，它可能还不包括当前轮次的最新消息。需要当前轮次最终助手文本的 hook 应在 [Stop](#stop) 和 [SubagentStop](#subagentstop) 上使用 `last_assistant_message`，而不是读取会话记录 |
 | `cwd` | 调用 hook 时的当前工作目录 |
 | `scratchpad_dir` | 会话的 [scratchpad 目录](https://code.claude.com/docs/zh-CN/claude-directory.md#session-scratchpad-directory)的路径，Claude 在其中保存临时工作文件。当会话没有 scratchpad 或 temp 目录不可用时不存在。需要 Claude Code v2.1.257 或更高版本 |
@@ -857,13 +871,16 @@ Claude 从不看到以 0 退出的 hook 的 stderr。要在 `PreToolUse` 等事�
 * **其他通过 schema 验证的 JSON**：Claude Code 仍读取 [JSON 输出](#json-output)字段。即使 `permissionDecision` 为 `"allow"`，也不会放行操作。在 `Elicitation` 和 `ElicitationResult` 上，以 2 退出的 hook 的 `hookSpecificOutput` 被忽略。
 * **未通过 schema 验证的 JSON**：hook 仍然阻止。Claude Code 使用您的 stderr 作为阻止原因，并在调试日志中记录验证失败。
 
-此脚本通过退出 2 阻止 `rm` 命令，并将所有其他命令留给正常权限流程：
+此脚本通过退出 2 阻止以 `rm` 开头的命令以及任何无法用 `jq` 读取的输入，并将所有其他命令留给正常权限流程：
 
 ```bash theme={null}
 #!/bin/bash
 # 从 stdin 读取 JSON 输入，检查命令
 input=$(cat)
-command=$(jq -r '.tool_input.command' <<<"$input")
+
+# 如果 jq 无法读取输入，则以 2 退出。
+# 缺失的命令会变为空字符串，因此脚本不做任何决策。
+command=$(jq -er '.tool_input.command // ""' <<<"$input") || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
 if [[ "$command" == rm* ]]; then
   echo "Blocked: rm commands are not allowed" >&2
@@ -3572,11 +3589,17 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 
 当 Claude Code 无法确定目标的规范名称时（例如只有您的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)知道的自定义模型 ID），它会运行所有 PreModelSwitch hook，而不考虑匹配器。因此，执行阻止的 hook 应检查其输入中的 `to_model`，而不是仅依赖匹配器。
 
-将匹配器写成精确名称、以 `|` 分隔的列表（例如 `claude-opus-4-6|claude-opus-5`）或正则表达式（例如 `.*opus.*`）。此示例使用精确名称匹配器，同时检查 hook 输入中的 `to_model`，因此它会以退出码 2 退出来拒绝切换到 Opus 4.6，并放行其他任何目标：
+请使用以下形式之一编写匹配器：
+
+* 精确名称
+* 以 `|` 分隔的列表，例如 `claude-opus-4-6|claude-opus-5`
+* 正则表达式，例如 `.*opus.*`
+
+此示例使用精确名称匹配器，同时检查 hook 输入中的 `to_model`，因此它会通过以退出码 2 退出来拒绝切换到包含 `opus-4-6` 的模型 ID：
 
 > [tab] macOS/Linux
 >
-> 该命令使用 `jq` 检查 `to_model`：
+> 该命令使用 `jq` 读取 `to_model`，如果 `jq` 无法读取输入，则阻止切换：
 >
 > ```json theme={null}
 > {
@@ -3587,7 +3610,7 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 >         "hooks": [
 >           {
 >             "type": "command",
->             "command": "jq -e '.to_model | test(\"opus-4-6\")' > /dev/null && { echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2; }; exit 0"
+>             "command": "TO_MODEL=$(jq -er '.to_model // \"\"') || { echo \"Blocked: can't read hook input\" >&2; exit 2; }; case \"$TO_MODEL\" in *opus-4-6*) echo 'Opus 4.6 is retired for this project. Use a newer model.' >&2; exit 2;; esac"
 >           }
 >         ]
 >       }
@@ -3628,7 +3651,14 @@ Claude Code 将匹配器与会话要切换到的模型的规范名称进行比�
 > 将此脚本保存到项目中的 `.claude/hooks/block-opus-46.ps1`：
 >
 > ```powershell theme={null}
-> $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+> # 如果 PowerShell 无法读取输入，则以 2 退出。
+> $hookInput = $null
+> try { $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json -ErrorAction Stop } catch {}
+> if ($null -eq $hookInput) {
+>   [Console]::Error.WriteLine("Blocked: can't read hook input")
+>   exit 2
+> }
+>
 > if ($hookInput.to_model -match 'opus-4-6') {
 >   [Console]::Error.WriteLine('Opus 4.6 is retired for this project. Use a newer model.')
 >   exit 2
@@ -3903,14 +3933,20 @@ Elicitation hook 可以代替用户回答请求、拒绝或取消请求，或将
 
 当多个 hook 匹配同一请求时，其中一个的拒绝会覆盖另一个的 `accept` 或 `cancel`。
 
-此脚本拒绝 URL 模式的请求，并将表单请求交给对话框处理：
+此脚本会拒绝 URL 模式的请求以及任何它无法读取的请求，并将表单请求留给对话框处理：
 
 ```bash theme={null}
 #!/bin/bash
-if [ "$(jq -r '.mode')" = "url" ]; then
+# 如果 jq 无法读取输入，则以 2 退出。
+# 缺失的 mode 会变为空字符串，因此脚本会将请求留给对话框处理。
+MODE=$(jq -er '.mode // ""') || exit 2
+
+if [ "$MODE" = "url" ]; then
   exit 2
 fi
 ```
+
+使用此脚本之前，请先安装 `jq`。没有它，该脚本会拒绝收到的每个请求。
 
 用户和服务器都看不到您的 hook 拒绝的原因，因为 Claude Code 不会显示您的 stderr 或 `reason`。
 

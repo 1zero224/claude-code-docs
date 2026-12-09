@@ -196,6 +196,8 @@ Once Claude has used your linked accounts in Personal Finance in a chat, it's de
 
 - Enterprise data retention policies apply to chat search and incognito chats.
 
+- On Team and Enterprise plans, if memory is on, Claude may use it to pick artifacts for you on Explore. Learn more in **[Use Explore to find and make your own artifacts](https://support.claude.com/en/articles/18944521)**.
+
 **Important:** If your organization has set a custom data retention period that covers chats, it also applies to your memory, except project memory, while the new unified Claude experience is on for your organization. A memory entry that hasn’t been updated for longer than that period is deleted, and parts of an entry can be removed while the rest stays. This includes entries saved before the period was set, and it still applies while your memory is paused. Project memory is deleted when the project is deleted. As with chat, we may retain content flagged by our trust and safety systems or as required by law.
 
 ---
@@ -292,7 +294,7 @@ When Claude searches your previous chats, you will see this reflected in your cu
 
 Yes, navigate to **Settings > Your Claude** (or **Settings > Capabilities** in the older Settings layout) and find the **Memory** section. Switch the toggle next to “Search and reference chats” off:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730889/3fafbf5ecaa0ae31d7d84a66229b/c25536c1-7433-4b94-a5e9-cd5acf97a4fd?expires=1796664600&amp;signature=17593098bf7c69cb4bdf552351ccfbfb252290416420f9c254b082b1e69c90c5&amp;req=dScmH859nYlXUPMW1HO4zRzXHlk2JTXEJG68qZhl7807E7fKp4ssrSBj4e9Z%0AciaQKFFvTSaYwKgZz8Y%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730889/3fafbf5ecaa0ae31d7d84a66229b/c25536c1-7433-4b94-a5e9-cd5acf97a4fd?expires=1796968800&amp;signature=b75b11566a5d937693286afc5b6c07c04bde2ca528ebe56c99e57901a961ac09&amp;req=dScmH859nYlXUPMW3nq%2BgZWAenTxzXa6TxiiEHajSEQrnv0Fo%2B1xK00TIYMk%0AOG0QVQgp0CACKb73l4kOZ2xMA7M%3D%0A)
 
 ### Can I exclude a specific past chat from searches?
 
@@ -300,7 +302,7 @@ Incognito chats are available to all Claude users (Free, Pro, Max, Ultra, Team, 
 
 When starting a new chat with Claude outside of a project, you'll see a ghost icon in the upper right corner of your screen:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730893/9549b21954e0070ceb6b85231fd5/88e59234-6fc2-4229-84fe-733b33efff26?expires=1796664600&amp;signature=a2f900656d87fad14297e54c734bf5f7347114508bcb2d61309b7541a880e819&amp;req=dScmH859nYlWWvMW1HO4za54saVqOoK9XDpzhlKsgjPSF52QCCBMdz8OBhQk%0ADgtmmGrN26BIDngu9nI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730893/9549b21954e0070ceb6b85231fd5/88e59234-6fc2-4229-84fe-733b33efff26?expires=1796968800&amp;signature=6e379624dc748a1c28a700931a0abd07c1641808504cb3a7d2b8ea3a65dc70ce&amp;req=dScmH859nYlWWvMW3nq%2Bgf44pcp8rOT0PGV1mzkyUm3o1a2YLbPcoGm9q7Yg%0ABP89sGdBmqJ1%2BOsHW2wUWk3oNa4%3D%0A)
 
 Clicking the ghost icon will open an incognito chat, creating a temporary conversation that isn’t saved to your chat history. Claude won’t pull information from incognito chats when searching previous conversations.
 
@@ -332,7 +334,7 @@ Each project has its own separate memory space and dedicated project summary, so
 
 You can toggle Claude's memory on by navigating to **Settings > Your Claude** (or **Settings > Capabilities** in the older Settings layout):
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730892/62f9f2b68d675a8e33393f06024f/89198978-192f-4c52-915d-5294b16f3fe1?expires=1796664600&amp;signature=9ee165ab332262c4df2883ff25d7d7a674c5708e2dcdee0536185445bb7b2396&amp;req=dScmH859nYlWW%2FMW1HO4zTD5McfgceBDBq9N9dRTKYefdcQPyqlQrpYtjnfN%0AKdwDL1bN0dGBNBCJnro%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1719730892/62f9f2b68d675a8e33393f06024f/89198978-192f-4c52-915d-5294b16f3fe1?expires=1796968800&amp;signature=a4c6443750ae975412e2d7981f5d308185d1b53d24dffa0af987f6c3958b7f6b&amp;req=dScmH859nYlWW%2FMW3nq%2BgRexfslT0ns%2BXmfBdWCMNKMHt3H55lZr8C0ALSyi%0Alj3XbqYbxgjNVq%2FFeEdkQyE%2FiCY%3D%0A)
 
 If you want to disable Claude’s memory, click the toggle to see two options:
 

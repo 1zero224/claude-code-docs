@@ -6,6 +6,8 @@ As a Primary Owner or Owner of a Team or Enterprise plan, you can manage the abi
 
 2. Use the toggle to change the **Rate chats** setting for your organization:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796664600&amp;signature=209e59ee2fdf4a86e356c364b4bb1a96edd49bb6a280a33c6d8ea51debcd408e&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yEaFqzK085gFtEpvcTqDUmrd55oyKLA3KZD%0AM%2BF3dxjZb%2B0P9BUMQ%2Bg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1796968800&amp;signature=d1737267c86bef8ac8be2950ef0739238f3a53a0baacc413edd6f3a4b13e2072&amp;req=diAiHst3n4dfWvMW3nq%2BgSu2ewPnj6O8N7Ozr7s26uDMWi28GuMzebNPx17d%0Ai%2Bs%2FPjl33%2BWkhGa%2FFUS0etq%2Bi58%3D%0A)
+
+This setting also covers ratings on picks in Explore. When it's off, users can still hide a pick, but their ratings aren't sent to Anthropic.
 
 More information on how Anthropic collects, uses, and stores feedback data can be found in our Privacy Center: **[How long do you store my organization’s data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)**

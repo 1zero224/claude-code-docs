@@ -237,7 +237,7 @@ API key has expired.
 **修复：** 按如下方式处理每条消息：
 
 * 对于 `API key is invalid.`，请将客户端发送的值与创建密钥时您存储的密钥值进行比较。完整的密钥值只显示一次，因此如果您存储的副本有误，请创建新密钥。
-* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）中重新启用。已删除的密钥无法恢复，因此请创建新密钥。
+* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）中重新启用。如果您的父组织已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，则由父组织所有者在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上重新启用适用于所有组织的密钥。已删除的密钥无法恢复，因此请创建新密钥。
 * 对于 `API key has expired.`，请创建新密钥。
 
 要将您的集成切换到新密钥，请参阅[管理和轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#manage-and-rotate-keys)。
@@ -486,7 +486,7 @@ organization `91012d09-e48b-438e-a489-1bebfd8fa6f9` not found in this organizati
 
 **原因：** `GET /v1/compliance/organizations/{organization_id}/settings` 在以下三种情况下返回此 404：
 
-* `organization_id` 不是您的父组织所关联的组织之一。
+* `organization_id` 不是您的密钥所涵盖的组织之一。
 * `organization_id` 不是有效的 UUID。
 * 您的父组织未启用设置端点。
 
@@ -546,7 +546,7 @@ anthropic-ratelimit-requests-reset: 2026-04-21T14:38:25Z
 
 **修复：** 等待 `retry-after` 响应头中的秒数，然后重试。如果该响应头不存在（例如被中间层剥离），请回退到指数退避（从 1 秒开始，加倍直至 60 秒）。不要在 429 时推进您的分页游标：失败的请求未返回任何数据，因此上一个成功页面的游标仍然正确。
 
-身份验证失败的请求（缺失或无法识别的密钥，或使用 Claude API 密钥而非 Compliance Access Key 或 Admin API 密钥）会在速率限制器之前被拒绝，不消耗配额。缺少端点所需作用域的有效密钥会在返回 403 之前消耗一个配额单位。在 Security posture 上，作用域会在速率限制之前检查，因此该 403 不消耗配额。该端点还有其自身的更低限制，与共享限制一样以您的父组织为键。在该端点上，通过共享限制的请求也会计入该端点自身的限制，因此被该端点自身限制拒绝的请求仍然已占用共享限制中的一次请求。该端点的 `anthropic-ratelimit-requests-*` 响应标头描述拒绝该请求的限制，否则描述剩余请求较少的那个限制。因 Security posture 对所请求的组织不可用、针对该组织 Security posture 页面已被关闭或该端点不为该组织提供服务而返回的 404 会同时计入两个限制。
+身份验证失败的请求（缺失或无法识别的密钥，或使用 Claude API 密钥而非 Compliance Access Key 或 Admin API 密钥）会在速率限制器之前被拒绝，不消耗配额。缺少端点所需作用域的有效密钥会在返回 403 之前消耗一个配额单位。在 Security posture 上，作用域会在速率限制之前检查，因此该 403 不消耗配额。该端点还有其自身的更低限制，与共享限制一样以您的父组织为键。在该端点上，通过共享限制的请求也会计入该端点自身的限制，因此被该端点自身限制拒绝的请求仍然已占用共享限制中的一次请求。该端点的 `anthropic-ratelimit-requests-*` 响应头描述拒绝该请求的限制，否则描述剩余请求较少的那个限制。因 Security posture 对所请求的组织不可用、针对该组织 Security posture 页面已被关闭或该端点不为该组织提供服务而返回的 404 会同时计入两个限制。
 
 [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)仅计入共享限制。[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)在共享限制之上还有第二个请求预算，与共享限制一样以您的父组织为键。来自该预算的 429 带有一个始终为 `1` 的 `retry-after` 响应头（这是最短等待时间，而不是实际的重置时间）；该响应上的任何 `anthropic-ratelimit-*` 响应头描述的是共享限制而不是此预算，因此如果 429 重复出现，请使用指数退避。有一种 429 并非来自任何请求预算：[服务器正忙于读取大型记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#server-busy-reading-large-transcripts)，只有本地会话消息端点会返回它。
 

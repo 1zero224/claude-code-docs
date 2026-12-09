@@ -5,6 +5,8 @@ url: https://platform.claude.com/docs/en/api/cli/beta/memory_stores/memories/ret
 
 # Retrieve a Memory
 
+See the [Amazon Bedrock version](/docs/en/api/cli/beta/bedrock/memory_stores/memories/retrieve.md) of this page.
+
 `$ ant beta:memory-stores:memories retrieve`
 
 **GET** `/v1/memory_stores/{memory_store_id}/memories/{memory_id}`
@@ -131,11 +133,17 @@ Retrieve a Memory
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
   - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
 
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 

@@ -251,8 +251,6 @@ agent view 打开时，当本地后台会话开始需要您的输入、完成或
 
 [`/btw` overlay](https://code.claude.com/docs/zh-CN/interactive-mode#side-questions-with-%2Fbtw) 打开时，`←` 也可以分离。需要 Claude Code v2.1.257 或更高版本。仍在回答中的旁支问题会在您离开期间继续运行。下次附加时，overlay 会重新打开并显示该问题或其答案。
 
-在 Windows 上，如果您在附加后约半秒内按 `←`，Claude Code 会显示 `Ambiguous ←, press again to detach`，因为在这段时间内终端可能会重新传递附加之前的按键。再按一次 `←` 即可分离。
-
 `Ctrl+Z` 也会分离，但会返回到您开始的地方：如果您从 agent view 附加则返回 agent view，如果您运行的是 `claude attach` 则返回 shell。当对话框获得焦点且不响应 `←` 时，请使用 `Ctrl+Z`。
 
 附加时 `Ctrl+C` 保持其标准中断行为：它会取消正在进行的回复或 `!` shell 命令，而不是分离。在空提示符上按两次 `Ctrl+C` 会分离。
@@ -912,11 +910,9 @@ Claude 会看到此通知并自行回复。如果阅读 Claude 的回复后您�
 * 在 48 小时内，会话显示为失败。附加或回复它，它会从其保存的对话重新启动。要继续被中断的工作，请向它发送一条回复，要求它继续。
 * 超过 48 小时，例如机器关闭数天后，会话显示为已停止，并显示 `ended while the background service was off`。
 
-  在该行上按 `Enter`，页脚会显示 `Press Enter again to resume this session (it ended while the background service was off), or ctrl+x to remove it.` 在同一行上再次按 `Enter` 来恢复其保存的对话。回复或 `claude attach <id>` 会在没有该页脚提示的情况下恢复它。
+  要恢复该会话保存的对话，请在该行上按 `Enter`，然后在页脚提示 `resume this session` 时再次按 `Enter`。您也可以回复该会话或运行 `claude attach <id>`。
 
 当[会话记录清理](https://code.claude.com/docs/zh-CN/settings-reference.md#cleanupperioddays)删除了已停止会话的保存对话时，Claude Code 拒绝打开该行：消息说没有可恢复的内容。`claude rm <id>` 会删除该行（除非 [Claude Code 拒绝删除](#what-deleting-a-session-removes)），`claude respawn <id>` 再次运行其原始提示词。请参阅[此会话的保存对话不再在磁盘上](https://code.claude.com/docs/zh-CN/errors.md#this-sessions-saved-conversation-is-no-longer-on-disk)。
-
-会话在睡眠中被保留，主管在唤醒时重新连接到它们。
 
 ### 打开会话说对话已经打开
 
@@ -932,7 +928,7 @@ Claude Code 保存您在被拒绝的尝试中输入的回复（以 `!` 或 `/` �
 当您打开一个[从另一个对话后台处理](#from-inside-a-session)的会话，且该会话在运行自己的轮次之前就已停止时，Claude Code 会恢复那个对话。如果 Claude Code 找不到该对话，则会拒绝打开该会话：
 
 * `claude attach` 打印 `This session has no saved transcript`。
-* Agent 视图在列表下方显示 `Press Enter again to restart this session fresh`。
+* Agent 视图在会话列表下方显示 `restart this session fresh` 提示。
 
 在同一行上再次按 `Enter` 来使用空对话重新启动会话，或从 shell 运行 `claude respawn <id>`。
 

@@ -60,7 +60,7 @@ curl --fail-with-body -sS \
 
 您可以按组织、执行者、活动类型进行筛选，也可以使用点分子参数 `created_at.gte`、`.gt`、`.lte` 和 `.lt` 按 `created_at` 时间窗口进行筛选。有关每个参数的类型和可接受的值，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
 
-可重复参数使用数组方括号查询语法：对每个值分别传递一次 `activity_types[]=...`、`actor_ids[]=...` 或 `organization_ids[]=...`。按 `organization_ids[]` 筛选的请求不会返回[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)。
+可重复参数使用数组方括号查询语法：对每个值分别传递一次 `activity_types[]=...`、`actor_ids[]=...` 或 `organization_ids[]=...`。按 `organization_ids[]` 筛选的请求不会返回[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)。要读取某个组织的登录和退出登录活动，请使用仅限于该组织的密钥；请参阅[复制到各个组织的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-copied-to-each-organization)。
 
 ```bash cURL
 curl --fail-with-body -sS -G \
@@ -89,13 +89,13 @@ Compliance API 根据端点系列使用两种分页方案：
 
 文件不分页：它们按 ID 单独检索。
 
-“Pagination cursor”（分页游标）和 “page token”（页面令牌）是不透明字符串：请原样传回。它们的内部格式并不稳定，解析它们的做法可能会在没有通知的情况下失效。每个请求中只能设置 `after_id` 或 `before_id` 其中之一，两种方案都会返回 `has_more`，以便您知道何时停止。会话端点（本地和远程）是例外：它们返回 `next_page` 但不返回 `has_more`，因此请在 `next_page` 为 `null` 时停止。
+“Pagination cursor”（分页游标）和 “page token”（页面令牌）是不透明字符串：请原样传回。它们的内部格式并不稳定，解析它们的做法会在没有通知的情况下失效。每个请求中只能设置 `after_id` 或 `before_id` 其中之一，两种方案都会返回 `has_more`，以便您知道何时停止。会话端点（本地和远程）是例外：它们返回 `next_page` 但不返回 `has_more`，因此请在 `next_page` 为 `null` 时停止。
 
 要分页浏览活动：
 
 * 将响应中的 `last_id` 作为 `after_id` 传递，以按结果顺序前进到下一页。由于活动按从新到旧排序，下一页包含更早的条目。
 * 将 `first_id` 作为 `before_id` 传递，以返回上一页。
-* 当 `has_more` 为 `false` 时停止。
+* 当 `has_more` 为 `false` 时停止。在 `has_more` 为 `true` 时，一页中的活动数量也可能少于 `limit`。
 
 游标参数决定翻页方向；端点的排序顺序决定时间方向。在这里，同一个 `after_id` 参数会获取更早的活动。聊天按从旧到新排序；有关其游标语义，请参阅[检索和删除聊天、文件和项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data)。
 
@@ -149,7 +149,7 @@ persist(cursor)
 | ----- | ----- | ----- |
 | `id` | string | 活动的唯一标识符。 |
 | `created_at` | RFC 3339 string | 活动发生的时间。 |
-| `organization_id` | string 或 null | 活动发生所在的组织；对于不与组织关联的事件（例如[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)），则为 `null`。 |
+| `organization_id` | string 或 null | 活动发生所在的组织；对于不与组织关联的事件（例如[属于账户的活动](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-that-belong-to-an-account)），则为 `null`。对于[活动的副本](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-copied-to-each-organization)，则为该副本被复制到的组织。 |
 | `organization_uuid` | string 或 null | 范围与 `organization_id` 相同，以 UUID 形式表示。 |
 | `actor` | Actor 联合类型 | 执行该活动的人员或实体。请参阅下面的 actor 表。 |
 | `type` | string | 活动类型，例如 `claude_chat_created`。 |
@@ -167,7 +167,9 @@ persist(cursor)
 | `system_actor` | 由 Anthropic 系统执行的自动后台处理，不涉及用户或客户凭据。 | `service`（可为 null；在已知时为执行该操作的自动化进程的名称） |
 | `scim_directory_sync_actor` | 身份提供商（例如 Okta、Microsoft Entra ID 或 JumpCloud）通过 SCIM 目录同步推送了更改。 | `workos_event_id`、`directory_id`、`idp_connection_type`（可为 null；例如 `OktaSCIMV2`、`AzureSCIMV2`） |
 
-`user_actor` 活动并不总是意味着该用户执行了操作。Anthropic 代表用户运行的进程（例如记忆迁移）目前可能会以该用户的 `user_actor` 身份出现，而不是 `system_actor`。`ip_address` 为 `0.0.0.0` 并不能区分这些情况：`platform_memory_store_created`、`platform_memory_created`、`platform_memory_updated` 和 `platform_memory_deleted` 目前无论由谁执行，都会显示该值。
+`user_actor` 活动并不总是意味着该用户执行了操作。Anthropic 代表用户运行的进程可能会以该用户的 `user_actor` 身份出现，而不是 `system_actor`。
+
+在记忆活动 `platform_memory_store_created`、`platform_memory_created`、`platform_memory_updated` 和 `platform_memory_deleted` 上，`ip_address` 为 `0.0.0.0` 表示未记录客户端地址。该值并不能表明是用户还是 Anthropic 执行了操作。
 
 `claude_*_viewed` 活动表示某个 Claude 应用加载了内容，而不是某个人查看了该内容。诸如 `claude_chat_viewed`、`claude_file_viewed` 和 `claude_project_viewed` 之类的类型，会在 Claude 应用每次从 Anthropic 的服务器加载聊天、文件或项目时被记录。重复加载不会去重。网页版、桌面版和移动版应用会在不同时刻加载内容，有时在后台加载，并且可能在不加载的情况下显示缓存副本。因此，这些活动的计数因平台而异，并且与发送的消息数或查看的屏幕数并不对应。
 
@@ -182,6 +184,29 @@ persist(cursor)
 <Note>
   **构建向前兼容的处理程序。** 对无法识别的 `type` 和 `actor.type` 值直接透传，并忽略处理程序未预期的字段，这样在新的活动类型 发布时，您的集成仍能继续正常工作。
 </Note>
+
+## 复制到各个组织的活动
+
+登录、退出登录以及部分设置更改会为您的[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)记录一次。活动源还会为该活动适用的每个关联组织记录一份副本。[仅限于一个组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)可读取其所在组织的副本。
+
+活动源仅复制以下活动类型：
+
+| 活动 | 类型 | 获得副本的关联组织 |
+| ----- | ----- | ----- |
+| 登录或退出登录 | `sso_login_succeeded`、`magic_link_login_succeeded`、`social_login_succeeded`、`user_logged_out` | 该成员所属的组织 |
+| 登录失败 | `sso_login_failed`、`magic_link_login_failed` | 使用该电子邮件地址的成员所属的组织 |
+| 安全设置更改 | `org_sso_toggled`、`org_domain_sso_enforcement_updated`、`org_connector_domain_guard_updated`、`org_compliance_api_settings_updated` | 该设置适用的每个组织 |
+
+如果某项设置是从某个组织的设置页面更改的，则该组织拥有的是原始活动，而不是副本。
+
+您使用的密钥决定请求是否返回副本：
+
+* **单个组织的密钥：** 请求返回该组织的副本。
+* **父组织的密钥：** 请求永远不会返回副本，即使按 `organization_ids[]` 筛选也是如此。要读取原始活动，请省略该筛选条件。
+
+副本拥有自己的 `id`，其 `organization_id` 是该副本被复制到的组织。
+
+活动源不会回填副本。2026 年 12 月之前的活动没有副本。
 
 ## 属于账户的活动
 
@@ -199,7 +224,7 @@ persist(cursor)
 
 在 2026 年 11 月 13 日 UTC 时间约 17:00 之前，活动源也可能为其他域名下的成员记录这些活动。这些活动会保留在活动源中。
 
-只有[父组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)才会返回这些活动。没有父组织的组织不会收到这些活动。
+只有[父组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)才会返回这些活动。没有父组织的组织不会收到这些活动。单个关联组织的密钥则会返回[登录和退出登录活动的副本](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#activities-copied-to-each-organization)。
 
 要为其他域名下的成员记录这些活动，请验证这些域名。
 
@@ -208,6 +233,10 @@ persist(cursor)
 </Warning>
 
 要验证域名，请按照[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso) 中的 **Verify your domain(s)** 步骤操作。每个子域名单独计算：验证 `example.com` 并不涵盖 `eu.example.com`。记录从您验证域名时开始，活动源不会回填更早的活动。对于您无法验证其域名的成员（例如 `gmail.com`），活动源不会记录这些活动。
+
+## Microsoft Purview 敏感度标签（MIP 标签）
+
+活动源会显示成员上传到聊天或项目中的文件的敏感度标签。请参阅 [Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#sensitivity-labels)。
 
 ## 后续步骤
 

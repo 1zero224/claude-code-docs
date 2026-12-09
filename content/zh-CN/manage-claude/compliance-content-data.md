@@ -26,7 +26,7 @@ description: 通过 Compliance API 访问 claude.ai 组织的聊天内容、文�
 
 统一 Claude 体验中的聊天与其他聊天一样由这些端点返回：在云端会话中继续进行的聊天会作为一个聊天返回。Claude 在其中完成的工作会出现在每条消息的 `content` 中，表现为 `tool_use` 块（工具的 `name` 和 `input`）和 `tool_result` 块（其输出，通过 `tool_use_id` 匹配）。有关例外情况，请参阅[聊天消息不返回的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。
 
-聊天列表端点默认采用整个组织范围：省略 `user_ids[]` 即可包含您父组织下的所有聊天。添加 `order_by=updated_at` 可按最后更新时间排序。这种组合是导出聊天并保持导出内容最新的推荐方式，因为只需一个分页循环即可获取所有用户的新聊天、有新消息的聊天以及在 claude.ai 中被删除的聊天，而无需先枚举用户。以下请求列出自指定日期以来更新过的聊天。
+聊天列表端点默认采用整个组织范围：省略 `user_ids[]` 即可包含您的密钥所涵盖的所有聊天。添加 `order_by=updated_at` 可按最后更新时间排序。这种组合是导出聊天并保持导出内容最新的推荐方式，因为只需一个分页循环即可获取所有用户的新聊天、有新消息的聊天以及在 claude.ai 中被删除的聊天，而无需先枚举用户。以下请求列出自指定日期以来更新过的聊天。
 
 ```bash cURL
 curl --fail-with-body -sS -G \
@@ -225,7 +225,59 @@ curl --fail-with-body -sS \
 
 与文件内容端点不同，artifact 内容端点返回一个 JSON 对象。请传入助手消息 `artifacts` 数组中某个条目的 `version_id`，而不是 artifact 的稳定 `id`；artifact 的每个新版本都有自己的 `version_id`。响应的 `content` 字段恰好包含该版本的文本，其 `title` 和 `artifact_type` 字段描述该 artifact。[获取 artifact 元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/artifacts/retrieve)基于该文本的 UTF-8 编码计算 `size_bytes` 和 `md5`，因此请将它们与 `content` 值进行比较，而不是与整个响应正文比较。
 
-Claude Docs 文档通过[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 单独列出，其 `artifact_type` 设置为 `claude_docs`。文档的 `versions` 列表为空，其 `published_version_id` 为 `null`。要下载文档的当前文本，请调用 `GET /v1/compliance/apps/code/artifacts/{artifact_id}/content?multi_file_format=zip`。它会返回一个 ZIP 归档，其中每个包含文本的标签页对应一个 Word（.docx）文件。不包括评论、上传的文件和编辑历史。通过 Compliance API 下载 Claude Docs 目前处于 beta 阶段。
+Claude Docs 文档通过[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 单独列出，其 `artifact_type` 设置为 `claude_docs`。文档的 `versions` 列表为空，其 `published_version_id` 为 `null`。要下载文档的当前文本，请调用 `GET /v1/compliance/apps/code/artifacts/{artifact_id}/content?multi_file_format=zip`。它会返回一个 ZIP 归档，其中每个包含文本的标签页对应一个 Word（.docx）文件。不包括评论、上传的文件和编辑历史。通过 Compliance API 下载 Claude Docs 处于 beta 阶段。
+
+### Microsoft Purview 敏感度标签（MIP 标签）
+
+Compliance API 中的以下位置可以返回文件在上传时所带有的敏感度标签：
+
+* [获取文件元数据](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/retrieve)，适用于聊天中的文件
+* [获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)的 `files` 条目
+* [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中的 `claude_file_uploaded`、`claude_project_file_uploaded` 和 `claude_project_document_uploaded` 活动
+
+组织使用 Microsoft Purview Information Protection 为文件分配[敏感度标签](https://learn.microsoft.com/purview/sensitivity-labels)（MIP 标签），例如 Confidential。Compliance API 会显示成员上传到聊天或项目中的 Word、Excel、PowerPoint 和 PDF 文件的 “sensitivity labels”（敏感度标签）。Anthropic 从文件中读取这些标签，因此无需在 Microsoft Purview 中进行任何设置。
+
+标签以 beta 形式面向 Claude Enterprise 组织提供，无需开启任何选项。部分组织（例如使用支持 HIPAA 的 Enterprise 计划或启用零数据保留的组织）无法获得这些标签。
+
+某些仅以文本形式到达 Claude 的内容在这些位置没有标签。例如连接器文本，以及 claude.ai 上项目中的 Word 和 PowerPoint 文件或关闭了代码执行的聊天中的此类文件。
+
+每个位置都可能包含以下字段：
+
+```json
+{
+  "purview_sensitivity_labels": {
+    "type": "found",
+    "labels": [
+      {
+        "label_id": "1e5447a7-0548-4856-b1af-4c253c3ad016",
+        "entra_tenant_id": "f44a5b26-9898-45b5-9cf1-e62a1a758d3c",
+        "set_at": "2026-09-30T14:02:11Z",
+        "has_protection": false
+      }
+    ]
+  }
+}
+```
+
+`type` 字段表明 Anthropic 是否读取了标签：
+
+| `type` | 含义 |
+| ----- | ----- |
+| `found` | `labels` 列出 Anthropic 找到的最多 16 个标签。该列表可能为空或不完整。 |
+| `unreadable` | Anthropic 无法读取标签，例如来自已损坏、受密码保护或旧格式的 Office 文件。 |
+| `not_applicable` | Anthropic 不会从此类文件（例如图像）中读取标签。 |
+| `not_checked` | Anthropic 未读取标签，例如文件超过 30 MiB，或读取未完成。 |
+| 无此字段，或为 `null` | Anthropic 未记录任何结果。原因包括组织无法获得标签、上传发生在标签功能开启之前，以及某些添加文件的方式。 |
+
+将不在此表中的 `type` 视为 `not_checked`。
+
+在文件元数据和聊天消息中，对于项目文件，该字段始终不存在或为 `null`。没有该字段的文件仍可能带有标签，活动源可能会显示该标签。
+
+`label_id`（标签的 GUID）始终存在。其他字段可能为 null 或缺失。任何可以编辑该文件的人都可以更改或删除这些值。
+
+Compliance API 不返回标签名称。要将 GUID 映射到名称，请[在 Microsoft Purview 中列出您的标签](https://learn.microsoft.com/purview/create-sensitivity-labels)。
+
+要按标签允许或拒绝上传，请参阅[推理钩子中的标签检查](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)。
 
 ## 检索项目和附件
 

@@ -46,7 +46,7 @@ Claude Enterprise 组织无法使用这些端点，这些组织通过 Analytics 
 | 用量和成本 API（旧版），即本页面介绍的 API | Admin API 密钥或其他 Admin API 凭证 | 不可用 |
 | [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics) 的成本和用量端点（旧版） | 不可用 | Analytics API 密钥 |
 
-Claude Enterprise 父组织不会出现在 Claude Console 中，也不携带 Admin API 密钥，因此对它们而言，Analytics API 密钥是访问此数据的唯一途径。借助处于 beta 阶段的 Centralized Management，在父组织级别创建的具有 `read:analytics` 范围的 API 密钥还可以通过用量和成本分析 API，在一份报告中读取该父组织下各子组织的用量和成本；请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 了解如何创建每种密钥类型以及 Claude Enterprise 成本数据适用于哪些计划。
+Claude Enterprise 父组织不会出现在 Claude Console 中，也不携带 Admin API 密钥，因此对它们而言，Analytics API 密钥是访问此数据的唯一途径。借助 Centralized Management，在父组织级别创建的具有 `read:analytics` 范围的 API 密钥还可以通过用量和成本分析 API，在一份报告中跨该父组织的子组织读取用量和成本；请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。请参阅[分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 了解如何创建每种密钥类型以及 Claude Enterprise 成本数据适用于哪些计划。
 
 ## 合作伙伴解决方案
 

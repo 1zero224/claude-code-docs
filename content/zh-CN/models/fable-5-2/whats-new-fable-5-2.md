@@ -57,7 +57,7 @@ Claude Fable 5.2 和 Claude Mythos 5.2 共享以下规格：
 每个思考块都会记录生成它的模型，而一个模型只能读取它自己的块以及部分其他模型的块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 和 Claude Mythos 5.2 可以读取彼此的思考块。在这些平台上，它们还可以读取来自 Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5、Claude Fable 5 和 Claude Mythos 5 的块。它们也能读取来自[更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的块。没有任何其他模型能读取它们的块。
 
 * **从上述模型之一切换到 Claude Fable 5.2 或 Claude Mythos 5.2** 时，对话的推理会保留在 Claude API 和 Claude Models on Google Cloud (Google managed) 上。在 Claude Fable 5.2 和 Claude Mythos 5.2 之间切换也是如此。
-* **从 Claude Fable 5.2 或 Claude Mythos 5.2 切换到任何其他模型**，会在该模型运行的轮次中丢失它们的推理内容。这包括 Claude Opus 5.5、Claude Fable 5.1、Claude Mythos 5.1，以及 Claude Fable 5.2 的回退模型（Claude Opus 4.8 和 Claude Opus 5）。
+* **从 Claude Fable 5.2 或 Claude Mythos 5.2 切换到任何其他模型**，会在该模型运行的轮次中丢失它们的推理内容。这包括 Claude Opus 5.5、Claude Fable 5.1、Claude Mythos 5.1，以及 Claude Fable 5.2 的[回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
 
 当请求携带当前模型无法读取的块时，API 会在模型接收之前丢弃该块。请求会成功，被丢弃的块不计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，响应会在 `input_transformations` 中列出该丢弃。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
@@ -115,7 +115,7 @@ Claude Fable 5.2 的一些行为无需任何代码更改就会显现。迁移提
 Claude Fable 5.2 运行安全分类器，[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)中的所有内容均适用。
 
 * **拒绝：** 被拒绝的请求会返回 HTTP 200，带有 `stop_reason: "refusal"` 以及一个指明所触发策略领域的 [`stop_details`](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response) 对象。
-* **回退：** 您可以使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)、[SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或您自己的重试逻辑，在其他模型上重试被拒绝的请求。服务端回退在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段。使用服务端回退时，`fallbacks: "default"` 会在 Anthropic 为该类别推荐的模型上重试被拒绝的请求。对于没有推荐回退模型的类别（例如 `reasoning_extraction`），拒绝结果维持不变。Claude Fable 5.2 允许的回退目标是 Claude Opus 4.8 和 Claude Opus 5。
+* **回退：** 您可以使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)、[SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或您自己的重试逻辑，在其他模型上重试被拒绝的请求。服务端回退在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段。使用服务端回退时，`fallbacks: "default"` 会在 Anthropic 为该类别推荐的模型上重试被拒绝的请求。对于没有推荐回退模型的类别（例如 `reasoning_extraction`），拒绝结果维持不变。有关 Claude Fable 5.2 允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
 * **计费：** 在产生任何输出之前到达的拒绝是否计费取决于其拒绝类别，并且无论如何都会计入您的速率限制。请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会退还切换模型产生的提示缓存成本。
 
 ## 定价

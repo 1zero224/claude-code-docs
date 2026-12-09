@@ -883,6 +883,29 @@ Here are the functions available in JSONSchema format:
 
 <Frame>
   ![三种 tool\_choice 选项的示意图：auto（调用工具或返回纯文本响应）、any（调用其中一个工具）和 tool（调用指定名称的工具）](https://platform.claude.com/docs/zh-CN/images/tool_choice.svg)
+
+  * 工具选择
+  * tool\_choice 选项
+    * \{"type": "auto"}
+      * Claude 从中选择一项
+        * get\_order\_info
+        * send\_email
+        * create\_invoice
+        * 不调用工具直接回答
+    * \{"type": "any"}
+      * Claude 必须调用其中一个工具
+        * get\_order\_info
+        * send\_email
+        * create\_invoice
+      * 不允许
+        * 不调用工具直接回答
+    * \{"type": "tool", "name": "send\_email"}
+      * Claude 必须调用此工具
+        * send\_email
+      * 不允许
+        * get\_order\_info
+        * create\_invoice
+        * 不调用工具直接回答
 </Frame>
 
 当 `tool_choice` 为 `any` 或 `tool` 时，API 会让 Claude 的响应以工具调用开始。因此，Claude 不会在 `tool_use` 内容块之前输出自然语言响应或解释，即使您要求它这样做。

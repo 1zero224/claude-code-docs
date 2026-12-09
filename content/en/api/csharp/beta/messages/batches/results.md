@@ -119,11 +119,17 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `ExperimentalClaudeTag2026_10_21("experimental-claude-tag-2026-10-21")`
 
+    - `AdminIPAllowlist2026_10_22("admin-ip-allowlist-2026-10-22")`
+
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
+
+    - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
+    - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -2891,12 +2897,6 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                           - `ClaudeHaiku4_5("claude-haiku-4-5")`
 
                           - `ClaudeHaiku4_5_20251001("claude-haiku-4-5-20251001")`
-
-                          - `ClaudeMythosPreview("claude-mythos-preview")`
-
-                            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            New class of intelligence, strongest in coding and cybersecurity
 
                           - `ClaudeOpus4_5("claude-opus-4-5")`
 

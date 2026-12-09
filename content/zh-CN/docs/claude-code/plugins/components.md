@@ -458,6 +458,13 @@ LSP 服务器为 Claude 提供诊断和代码导航。如果 [官方代码智能
 
 Claude Code 断开超过任一限制或向 stdout 写入非协议输出的服务器，并将断开连接计为 `restartOnCrash` 和 `maxRestarts` 的崩溃。当你使用 `--debug` 运行时，Claude Code 将命名原因的错误写入调试日志。
 
+#### 配置启动缓慢的语言服务器
+
+如果您的语言服务器启动缓慢，请在服务器的 [`.lsp.json` 或 `lspServers` 条目](https://code.claude.com/docs/zh-CN/plugins/manifest-reference#lspservers) 中省略 `startupTimeout`，并将 `requestTimeout` 设置为高于服务器响应 initialize 请求所需的时间。如果您未设置 `requestTimeout`，请求会在 `60000` 毫秒后超时。启动缓慢的结果取决于您是否设置了 `startupTimeout`：
+
+* **未设置**：请求会等待服务器。如果服务器启动所需时间超过 `requestTimeout`，在其就绪之前，Claude 的 [LSP 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#lsp-tool-behavior) 调用会立即返回 `is still starting` 错误。
+* **已设置**：如果服务器未在 `startupTimeout` 内启动，正在等待的请求会失败，Claude Code 会停止该服务器。Claude Code 会在下一个请求时重启它，最多重启 `maxRestarts` 次，默认为三次。如果最后一次重启也超时，或者您将 `restartOnCrash` 设置为 `false`，服务器会保持停止状态，直到您运行 `/reload-plugins`。
+
 ### 可执行文件
 
 插件根目录中 `bin/` 中的文件在启用插件时位于 Bash 工具的 shell 的 `PATH` 上，所以 Claude 可以将它们作为裸命令运行。Claude 在 [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) 之外使用 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool) 运行的命令也能在其 `PATH` 上找到它们，而在沙箱中运行的 PowerShell 命令则不能。添加一个可执行脚本：
@@ -595,7 +602,7 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 要在任何时间打开相同的对话框，用户运行 `/plugin configure <plugin>@<marketplace>`。
 
-VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)在安装后作为表单请求未设置的选项，插件行上的齿轮图标再次打开包含每个选项的表单。
+用户从 VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
 
 `claude plugin install` shell 命令从不提示 `userConfig` 值。要从 shell 设置值，在安装时将每个值作为 `--config KEY=VALUE` 传递，或之后将 JSON 对象管道传输到 [`claude plugin configure --values-stdin`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-configure)。
 

@@ -14,7 +14,7 @@ featureMetadata:
 
 ## 工作原理
 
-组织管理员或所有者在设置中设置 IP 范围列表。此范围列表涵盖您的整个组织。对于每个受覆盖的请求，Anthropic 会将请求的公共 IP 地址与您的列表进行比较，如果该地址不被允许，则会拒绝该请求。
+组织管理员或所有者在设置中设置 IP 范围列表。此范围列表涵盖您的整个组织。对于每个受覆盖的请求，Anthropic 会将请求的公共 IP 地址与您的列表进行比较，如果该地址不被允许，则会拒绝该请求。 要从您自己的系统更改该列表，请参阅[使用 Admin API 管理 IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)。
 
 * 从列表之外的地址向[受覆盖端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#where-the-allowlist-applies)发出的 **API 请求**会被拒绝。例如，Messages API 会返回 403 `permission_error`，消息为 `Your IP address isn't in this organization's allowed range.`
 * 从不被允许的地址连接的**人员**会看到一个标题为 **Your current network can’t access this organization** 的页面。组织管理员也会被阻止，但您可以选择[为管理员保留一条返回途径](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist#avoid-locking-yourself-out)以避免被锁在外面，在这种情况下，他们只能访问允许列表设置。
@@ -59,7 +59,14 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
 ## 限制
 
 * **Claude Platform：**&#x5141;许列表覆盖的是对 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 端点的请求，而不是智能体本身。它不适用于 Claude Managed Agents 运行时中的任何网络活动。允许列表不适用于 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/overview) 或 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)。
-* **Claude Enterprise：**&#x43;laude Design、Claude in Slack 和 Claude Academy 不在覆盖范围内。如果用户被阻止时 Claude 正在聊天中处理任务，该任务最多可以继续运行 24 小时。用户无法从列表之外打开或控制该聊天。
+
+* **Claude Enterprise：**&#x5141;许列表存在以下限制：
+
+  * Claude Design、Claude in Slack 和 Claude Academy 不在覆盖范围内。
+  * 如果用户被阻止时 Claude 正在聊天中处理任务，该任务最多可以继续运行 24 小时。用户无法从列表之外打开或控制该聊天。
+  * 被阻止用户的云端定时任务会继续按计划或在 GitHub 事件触发时启动运行，且没有时间限制。这适用于 Cowork 和统一 Claude 体验中的计划任务，以及 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)。用户无法从列表之外在 Claude 应用中打开或更改这些计划任务。
+  * 要停止某个用户的新运行，请将该用户从组织中移除，或撤销授予其计划任务权限的任何自定义角色。要停止所有成员的新运行，所有者可以在 [claude.ai > 组织设置 > 功能](https://claude.ai/admin-settings/capabilities)中关闭**远程会话**下的**计划任务**设置。属于 Claude in Slack 的计划任务可以继续运行。
+
 * **密钥有效期：**&#x5141;许列表限制的是密钥可以在哪里使用，但不限制可以使用多长时间。在 Claude Platform 组织中，请将[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)时间设置得较短，或改用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)，它使用短期令牌而不是密钥。这比单独使用允许列表更安全。在 Claude Enterprise 组织中，Enterprise Admin API 密钥不会过期。
 
 ## 开启允许列表

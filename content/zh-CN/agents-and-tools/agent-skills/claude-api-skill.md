@@ -28,6 +28,7 @@ description: 一个开源的 Agent Skill，为 Claude 提供最新的 API 参考
 * **提示缓存：** 前缀稳定性设计、断点放置以及静默失效因素审查
 * **模型迁移：** 迁移到更新 Claude 模型的分步指导（包括 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-5)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-claude-sonnet-5)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide) 和 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide) 上的破坏性变更和行为变化）
 * **保留思考迁移：** 查找、衡量并修复导致 `thinking` 块失效的历史编辑，可通过 `/claude-api preserved-thinking-migration` 子命令使用
+* **用户配置文件设置：** 修改您的代码，为通过您的产品使用 Claude 的终端客户[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)，可通过最新版本 Claude Code 捆绑技能的 `/claude-api user-profiles` 子命令使用
 * **当前模型信息：** 模型 ID、上下文窗口大小和定价
 * **常见陷阱：** 关于在与 API 集成时避免常见错误的详细指南
 

@@ -1,18 +1,18 @@
 # How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
   -
-Category[Best practices](https://claude.com/resources/best-practices)
+Category [Best practices](https://claude.com/resources/best-practices)
   -
-ProductClaude Platform
+Product Claude Platform
   -
-AuthorAbby Sticha
+Author Abby Sticha
   -
-DateDecember 7, 2026
+Date December 7, 2026
   -
-Reading time28 min
+Reading time 28 min
   -
 ShareCopy link
-*In our Notes from the Field series, Anthropic forward deployed engineers and technical deployment leads share best practices from real customer deployments. In this article, we share the process* *we run with customers to take a single agent from an idea to production. Our goal is to enable* *enterprises to run this process* *with their own technical and business teams.*
+*In our [Notes from the Field](https://claude.com/resources/collections/notes-from-the-field) series, Anthropic forward deployed engineers and technical deployment leads share best practices from real customer deployments. In this article, we share the process* *we run with customers to take a single agent from an idea to production. Our goal is to enable* *enterprises to run this process* *with their own technical and business teams.*
 Today, an enterprise team can build a working agent prototype in days. In our experience, getting that prototype into production takes much longer, especially in regulated industries, and most of that time goes to the work around the agent rather than the agent itself. For example, the working team needs:
   - Access to the systems the agent reads from and writes to;
   - Time from subject matter experts to review whether its outputs are right; and
@@ -106,7 +106,7 @@ Next, we design the agent platform, which includes the MCP servers that connect 
 On a first build, we typically design these platform components alongside the use case, because they are hard to get right in the abstract. After that, the platform should carry over, so each new agent in the same business unit builds on it rather than redesigning it.
 Pro tip
 Designing a centralized agent platform, such as a shared agent runtime and MCP gateway, lets agent-building teams significantly reduce the time they spend on this step. In our experience, one platform per enterprise or business unit works well; a new platform for each use case does not.
-**MCP servers.** We decide how each tool in the architecture connects to the company's systems, which in practice means designing the MCP servers. List the reads and writes each step needs, group them into servers (usually one per source system), and design tools around the agent's tasks rather than mirroring every API endpoint. [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) goes deeper on tool design.
+**MCP servers.** We decide how each tool in the architecture connects to the company's systems, which in practice means [designing the MCP servers](https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp). List the reads and writes each step needs, group them into servers (usually one per source system), and design tools around the agent's tasks rather than mirroring every API endpoint. [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) goes deeper on tool design.
 **Agent runtime.** The agent runtime is the sandboxed environment where the agent runs and its tools execute, and its design must account for isolation, credential handling, and network access. [Securely deploying AI agents](https://code.claude.com/docs/en/agent-sdk/secure-deployment) goes deeper on sandboxing options.
 **Supporting infrastructure.** Alongside the runtime, the platform must cover container lifecycle management, session state storage, and observability. Investing time in setting up these components early will reduce time spent on production setup later.
 The runtime and infrastructure can be hosted by Anthropic (see [Claude Managed Agents](https://www.anthropic.com/engineering/managed-agents) in public beta), a third-party provider, or inside your own infrastructure (see [Self-hosted Claude Managed Agents](https://platform.claude.com/docs/en/managed-agents/self-hosted), which keeps the managed harness while the agent runs on premises).
@@ -130,7 +130,7 @@ A team building agents typically runs the build in five steps:
   - Run the agent in production shadow mode alongside the team that does the work today.
 In practice, the steps overlap, as we keep adding to the evals and [hillclimbing](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) through production shadow mode, but we find it useful to start them in this order.
 ### 06 Build the agent prototype
-Here we build the day zero prototype, using the SOP and the ARD as the basis of the first agent spec. The prototype brings together the agent's core building blocks: the system prompt, the skills that capture how the work is done, the tools it uses to reach company systems, and the knowledge it draws on. These are the same pieces the team will refine during hillclimbing.
+Here we build the day zero prototype, using the SOP and the ARD as the basis of the first agent spec. The prototype brings together the agent's core building blocks: the system prompt, [the skills that capture how the work is done](https://claude.com/resources/articles/building-agents-with-skills-equipping-agents-for-specialized-work), the tools it uses to reach company systems, and the knowledge it draws on. These are the same pieces the team will refine during hillclimbing.
 Pro tip
 SMEs give feedback on a prototype much faster than on a written spec, and the sponsor sees progress early.
 Once the SMEs have reacted to the demo, we build the first working version of the agent on the chosen runtime.
@@ -225,23 +225,23 @@ Written by Abby Sticha, with contributions from Giorgio Demarchi, Alex Paris, Ga
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleNov 25, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
 (opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
+Article Nov 23, 2026
 ### The enterprise guide to securing coding agents
 How security and technical leaders can understand and bound risk as they scale Claude Code
 Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)[
-ArticleNov 17, 2026
-### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
-How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
-Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)[
-ArticleNov 16, 2026
-### How the Claude Code team thinks about verification
-How end-to-end, property and differential tests let coding agents verify their work with evidence, and what the Claude Code team does to keep its verifiers honest.
-Claude Code
-(opens in new tab)](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)
+](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)

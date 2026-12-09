@@ -1,11 +1,11 @@
 # How enterprises are building AI agents in 2026
 How are organizations deploying AI agents today—and what's in store for tomorrow? We surveyed over 500 technical leaders across industries to find out.
   -
-Category[Insights](https://claude.com/resources/insights)
+Category [Insights](https://claude.com/resources/insights)
   -
-DateDecember 9, 2025
+Date December 9, 2025
   -
-Reading time5 min
+Reading time 5 min
   -
 ShareCopy link
 AI agents have moved from experimental to an essential part of an organization’s tech stack. But how are enterprises actually using them?
@@ -30,22 +30,22 @@ We're also finding that while coding has been the proving ground for AI agents, 
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleDec 3, 2026
+Article Dec 3, 2026
 ### Understanding the business value of Claude Code
 We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
 Claude Code
 ](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
 (opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 13, 2026
+Article Nov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
 (opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)

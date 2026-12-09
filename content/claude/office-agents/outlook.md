@@ -313,7 +313,8 @@ until it expires.
 
 To use Claude for Outlook, upgrade your plan. Then sign in again from the
 Claude pane: select "Start over" if the code expired, "Continue in browser" if
-your code still shows, or "Log in".
+your code still shows, or "Log in". In new Outlook on Windows,
+"Continue in browser" reads "Continue in a new window".
 
 If you also belong to an organization on a Team or Enterprise plan, you do
 not need to upgrade. On the page in your browser, select "Try a different
@@ -745,9 +746,7 @@ toward the 25.
 To stop being asked on this device, select "Always allow mailbox search" on
 the approval card, or turn on the "Always allow mailbox search" switch in
 Settings. Selecting the button on the card turns on the same switch, so you
-can check it or turn it off in Settings later. When the add-in detects that a
-different Claude account or Microsoft 365 account has signed in on the device,
-it turns the switch off, and Claude asks before mailbox searches again.
+can check it or turn it off in Settings later.
 
 While that switch is on, Claude also reads the subject, sender, date, and a
 short preview of up to five emails in your mailbox that involve or mention
@@ -761,25 +760,22 @@ can send mail, messages, or invites. Claude asks for your approval before
 each connector action, unless you selected the "Always allow" button for that
 connector, such as "Always allow Microsoft 365 tools", on its approval card.
 
-When the add-in detects that a different Claude account or Microsoft 365
-account has signed in on the device, it also makes these changes:
-
-* It clears every connector's "Always allow" choice.
-* It clears the "Always allow on this device" choice for
-  [working across your Office apps](#work-across-m365-apps).
-* It sets the permission mode back to "Ask before edits".
-
-The add-in cannot detect every change of person, for example when Office does
-not report who is signed in. The switch, the "Always allow" choices, and the
-permission mode then stay for the next person. Do not rely on signing out to
-clear them. To keep these approvals from applying to the next person, take
-these steps before someone else uses the device:
+The add-in saves the "Always allow mailbox search" switch, the "Always allow"
+choices, and the permission mode on the device, not with your account. They
+stay for the next person who uses the add-in there, even under a different
+Claude account or Microsoft 365 account. Signing out does not clear them. To
+keep these approvals from applying to the next person, take these steps before
+someone else uses the device:
 
 * Turn off the "Always allow mailbox search" switch in Settings. That clears
   mailbox search only.
 * Select "Ask before edits" in the permission mode menu, in the row with the +
-  button at the message box. If the menu is hidden, Claude already asks before
-  edits.
+  button at the message box. If the menu is hidden, your
+  [administrator's settings](https://claude.com/docs/office-agents/third-party-platforms.md#admin-feature-controls)
+  keep Claude asking before edits, but a mode chosen earlier on the device
+  stays saved. It applies again for anyone those settings don't cover, or
+  after your administrator removes them. Deleting the add-in's data on the
+  device clears it.
 * Switch off each connector that you allowed. Select the + button at the
   message box, then "Connectors". The add-in then stops offering that
   connector's tools to Claude on this device, but it keeps the connector's
@@ -787,16 +783,16 @@ these steps before someone else uses the device:
   to that connector. The choice applies again when someone switches the
   connector back on.
 * If you selected "Always allow on this device" on the card that asks to let
-  Claude work across your open Office apps, turn off "Let Claude work across
-  files" in Settings. Claude asks again after someone turns the setting back
-  on.
+  Claude [work across your open Office apps](#work-across-m365-apps), turn off
+  "Let Claude work across files" in Settings. Claude asks again after someone
+  turns the setting back on.
 
-No setting in the add-in clears a connector's "Always allow" choice. Apart
-from a change of person that the add-in detects, the choice is removed when
-the add-in's data on the device is deleted, for example when you or an
-administrator clear the Office add-in cache on Windows. That also deletes chat
-history, memory notes, uploaded skills, connector registrations, and settings,
-for every Claude for M365 add-in that uses the same storage. See
+No setting in the add-in clears a connector's "Always allow" choice. Deleting
+the add-in's data on the device removes the choice, and a saved permission mode
+with it, for example when you or an administrator clear the Office add-in cache
+on Windows. That also deletes chat history, memory notes, uploaded skills,
+connector registrations, and settings, for every Claude for M365 add-in that
+uses the same storage. See
 [Data retention](https://claude.com/docs/office-agents/data-storage.md#data-retention).
 
 Some approval cards have no "Always allow" button, and Claude asks every

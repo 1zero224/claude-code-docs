@@ -19,9 +19,9 @@ A **connector** is a link between Claude and an external service. The service, y
 > * **The Microsoft 365 connector**: see [Set up the Microsoft 365 connector](https://claude.com/docs/government/connectors/microsoft-365.md)
 > * **Plugins**: see [Manage plugins and connectors](https://claude.com/docs/government/config/plugins-and-connectors.md)
 
-<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/gD-HYL0vu0KeXwJ7/images/government/videos/admin-07-connectors-and-plugins-v2.mp4?fit=max&auto=format&n=gD-HYL0vu0KeXwJ7&q=85&s=866ea1837528556e88cc16614105dc19" aria-label="Video walkthrough: Connectors and plugins" />
+<video controls preload="metadata" playsInline src="https://mintcdn.com/claude-ai/nKeXNVz8Bsg_XxoP/images/government/videos/admin-07-connectors-and-plugins-v3.mp4?fit=max&auto=format&n=nKeXNVz8Bsg_XxoP&q=85&s=27443705664550620b0e1e4c196d223f" aria-label="Video walkthrough: Connectors and plugins" />
 
-Video: Connectors and plugins (2 min 8 s). Narrated with an AI-generated voice, with on-screen captions.
+Video: Connectors and plugins (1 min 45 s). Narrated with an AI-generated voice, with on-screen captions.
 
 [Transcript](https://claude.com/docs/government/video-walkthroughs.md#connectors-and-plugins)
 
@@ -47,7 +47,7 @@ Go to **Settings > Config**, open the **Connectors** card, and click **Add conne
 * **Server URL** is the address of the server's MCP endpoint. It must begin with `https://`. Enter the address the server answers on, not one that redirects to it. Claude Desktop [connects to it directly from each member's device](https://claude.com/docs/government/security/security-and-data-handling.md#connectors), so the server, and its sign-in provider if it uses OAuth, must be reachable from those devices. You do not need to ask Anthropic to allow either address.
 * **Transport** selects how Claude talks to the server. Choose HTTP or SSE to match what your server supports.
 * **Authentication** selects how Claude proves who it is to the server:
-  * **None** is for a server that needs no sign-in: it sends no credentials. If the server asks for sign-in anyway, Claude Desktop [lets each member sign in](https://claude.com/docs/third-party/claude-desktop/extensions.md#oauth-sign-in).
+  * **None** is for a server that needs no sign-in. If the server asks for sign-in anyway, Claude Desktop [lets each member sign in](https://claude.com/docs/third-party/claude-desktop/extensions.md#oauth-sign-in).
   * **Header (shared secret)** sends a fixed header (for example, an authorization token) with every request; the value is stored securely and shown as `••••` after you save, and each member's app receives it.
   * **OAuth (members sign in)** has each member sign in on first use, and their tokens stay on their own machine. Choose it when the server's sign-in provider lets apps register themselves (dynamic client registration).
   * **OAuth (pre-registered app)** also has each member sign in, through an app you register with the server's sign-in provider ahead of time. Choose it when the provider has you create an app and copy its client ID.

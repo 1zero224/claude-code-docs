@@ -43,8 +43,8 @@ description: 让用户和服务使用来自您的身份提供商的令牌调用�
     有关其他字段，请参阅[签发方条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#issuer-entries)。如果您的提供商是 Microsoft Entra ID，另请参阅 [Microsoft Entra ID](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#microsoft-entra-id)。
   </Step>
 
-  <Step title="重启服务器并检查登录">
-    重启服务器。调用方在任何接受服务器 API 密钥的路由上，以 `Authorization: Bearer <token>` 的形式发送令牌。
+  <Step title="重启您的服务器并检查登录">
+    [重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。调用方在任何接受服务器 API 密钥的路由上，以 `Authorization: Bearer <token>` 的形式发送令牌。
 
     对于每个经令牌验证的请求，服务器都会记录 `auth=oidc`、签发方的 `name` 以及调用方的主体（`sub=`）。
   </Step>
@@ -94,7 +94,7 @@ Entra ID 在两个方面与其他提供商不同。这两项设置都放在签�
   </Step>
 
   <Step title="将应用程序添加到签发方条目">
-    在签发方条目中添加 `login_client_id` 和 `login_scopes`，然后重启服务器：
+    在签发方条目中添加 `login_client_id` 和 `login_scopes`：
 
     ```yaml
     login_client_id: 0oa1b2c3d4e5f6g7h8i9
@@ -102,6 +102,8 @@ Entra ID 在两个方面与其他提供商不同。这两项设置都放在签�
     ```
 
     `login_scopes` 列出您的提供商签发 `aud` 声明位于签发方条目 `audiences` 列表中的令牌所需的作用域。
+
+    然后，[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
   </Step>
 
   <Step title="登录">

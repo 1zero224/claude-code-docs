@@ -147,6 +147,58 @@ Skills 在代码执行环境中运行，Claude 在其中拥有文件系统访问
 
 <Frame>
   ![Agent Skills 架构，展示 Skills 如何与智能体的配置和虚拟机集成](https://platform.claude.com/docs/zh-CN/images/agent-skills-architecture.svg)
+
+  * 智能体 + Skills + 计算机
+  * 智能体配置
+    * 核心系统提示
+    * 已配备的 Skills
+      * bigquery
+      * docx
+      * nda-review
+      * pdf
+      * pptx
+      * 以及更多
+      * xlsx
+    * 已配备的 MCP 服务器
+      * MCP 服务器 1
+      * MCP 服务器 2
+      * MCP 服务器 3
+    * 已配备的 MCP 服务器连接到远程 MCP 服务器
+  * 远程 MCP 服务器（位于互联网上的其他位置）
+    * MCP 服务器 1
+    * MCP 服务器 2
+    * MCP 服务器 3
+  * 使用计算机
+  * 从智能体配置到智能体虚拟机
+  * 智能体虚拟机
+    * Bash
+    * Python
+    * Nodejs
+    * Skill 目录的内容存在于智能体计算机的文件系统中
+      * 描述后面的 Skill 目录
+      * 文件系统
+        * skills/bigquery/
+          * skills/bigquery/ 的内容
+            * SKILL.md
+            * datasources.md
+            * rules.md
+        * skills/docx/
+          * skills/docx/ 的内容
+            * SKILL.md
+            * ooxml/
+              * skills/docx/ooxml/ 的内容
+                * spec.md
+                * editing.md
+        * skills/nda-review/
+          * skills/nda-review/ 的内容
+            * SKILL.md
+        * skills/pdf/
+          * skills/pdf/ 的内容
+            * SKILL.md
+            * forms.md
+            * reference.md
+            * extract\_fields.py
+        * 以及更多
 </Frame>
 
 **Claude 如何访问 Skill 内容：**
@@ -171,6 +223,35 @@ Skills 在代码执行环境中运行，Claude 在其中拥有文件系统访问
 
 <Frame>
   ![Skills 加载到上下文窗口：Skill 元数据和内容的渐进式加载](https://platform.claude.com/docs/zh-CN/images/agent-skills-context-window.svg)
+
+  * Skills 与上下文窗口
+  * 上下文窗口，从上到下
+    * 系统提示
+      * \<...contents of the agent’s core system prompt...>
+      * 每个 Skill 的简短片段附加到系统提示中
+        * 描述后面的 Skill 片段
+        * Skills
+          * bigquery
+          * docx
+          * nda-review
+          * pdf
+          * pptx
+          * 以及更多
+          * xlsx
+    * 对话，按顺序
+      * 来自用户的初始消息
+        * 描述后面的消息
+        * User: Fill out this PDF based on what you know about me
+        * Attached: /mnt/uploads/order\_form.pdf
+      * Claude 决定通过读取 PDF Skill 来“触发”它
+        * 描述后面的消息
+        * Claude: Certainly! I’ll use the PDF Skill to help
+        * Tool use: Bash (”cat /mnt/skills/pdf/SKILL.md”)
+      * Tool result: \{stdout: “...contents of the SKILL.md file...”}
+      * Claude 决定沿着 SKILL.md 中的引用读取 forms.md 文件
+        * 描述后面的工具使用
+        * Tool use: Bash (”cat /mnt/skills/pdf/forms.md”)
+      * Tool result: \{stdout: “...contents of the forms.md file...”}
 </Frame>
 
 ## Skills 的适用范围

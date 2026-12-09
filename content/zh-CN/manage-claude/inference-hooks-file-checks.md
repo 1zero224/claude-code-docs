@@ -15,7 +15,7 @@ description: 在成员于 claude.ai 上传的文件被存储之前，使用您�
 当**Check files**和**强制执行裁定**都开启时，在影子模式之外且在逐步发布百分比范围内，受覆盖的上传会经历以下步骤：
 
 1. 成员在 claude.ai 上附加一个文件。
-2. 如果文件超过您组织的[大小限制](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-file-checks#what-a-file-check-doesnt-cover)，Anthropic 会拒绝它。不会发送任何帧。
+2. 如果文件超过您组织的[大小限制](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)，Anthropic 默认会拒绝它。不会发送任何文件帧。
 3. Anthropic 读取文件的[敏感度标签](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#check-labels-only)。
 4. Anthropic 将一个[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)发送到您的 AI 安全服务器。仅当**Send file content**开启时，该帧才包含整个文件。上传会等待。
 5. 您的服务器在您设置的**File verdict timeout (ms)** 内返回裁决。
@@ -32,13 +32,13 @@ config:
 ---
 flowchart LR
   accTitle: How a file check works
-  accDescr: A member attaches a file. A file over the size limit is refused. Otherwise Anthropic reads its labels and sends a file frame to your server, which returns a verdict that allows or denies the upload.
+  accDescr: A member attaches a file. A file over the size limit gets no check and is refused by default. Otherwise, Anthropic reads its labels and sends a file frame to your server, which returns a verdict that allows or denies the upload.
   s1["1. A member attaches a file"] --> s2["2. Anthropic checks the size limit"]
   s2 --> s3["3. Anthropic reads the labels"]
   s3 --> s4["4. Anthropic sends a file frame, with content only if configured"]
   s4 --> s5["5. Your server returns a verdict"]
   s5 --> s6["6. Allow: proceeds. Deny: refused"]
-  s2 --> refused["Over the limit: refused, no frame sent"]
+  s2 --> refused["Over the limit: refused by default, no file frame sent"]
 ```
 
 这些步骤展示的是您的服务器作出响应时的情况。如果服务器未响应，则由**失败处理**决定会发生什么；请参阅[设置推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#set-up-inference-hooks)。文件检查与提示检查使用相同的端点、签名密钥和**失败处理**设置。[影子模式](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#shadow-mode)、逐步发布百分比和 **Limit by role** 同样适用于文件检查。
@@ -63,7 +63,7 @@ flowchart LR
 文件检查覆盖 claude.ai 上的部分上传，但它并非严格的边界。它并不覆盖每个 Claude 产品，也不覆盖内容到达 Claude 的每一种方式。以下内容不会被检查，或不总是被检查：
 
 * **聊天和项目以外的产品和界面。** Claude Code、Cowork、云端会话（包括以云端会话形式继续的聊天）、[新版项目](https://support.claude.com/en/articles/9517075)、Files API、Claude Tag 和 Claude in Chrome。
-* **大文件。** 在影子模式下或逐步发布百分比之外，超过您大小限制的受覆盖文件不会被拒绝，并且您的服务器不会收到该文件的帧。
+* **大文件。** 超过您大小限制的受覆盖文件不会产生文件帧，并且在影子模式下、逐步发布百分比之外或在[**Allow with no check**](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#choose-what-to-check)设置下，Anthropic 不会拒绝该文件。
 * **并非由成员在 claude.ai 上传的内容。** Claude 通过连接器获取或发送的文件，或从已关联的计算机移动的文件。从已连接的来源（例如 Google Drive）同步的文本。来自 Slack、Microsoft Teams、Discord 或电子邮件的文件，以及会议内容。
 * **应用以文本形式发送的文件。** 应用可以自行读取纯文本文件或代码文件，并将其文本随消息一起发送，在统一 Claude 体验中通常就是这样。粘贴的文本和语音文本也以同样方式发送。这些文本不会受到文件检查，并且可能在您的服务器作出响应之前就被存储。只有提示检查能够看到它，而对于较长的文本，提示检查可能只能看到一部分，或者什么也看不到，因此请保持**Check prompts and tool calls**开启。如果应用还上传了一份副本，拒绝该副本可能无法阻止该文本。
 

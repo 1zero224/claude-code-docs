@@ -31,6 +31,21 @@ const messageTokensCount = await client.messages.countTokens({
 console.log(messageTokensCount.input_tokens);
 ```
 
+## Example request (Amazon Bedrock)
+
+```ts
+import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+
+const client = new AnthropicBedrockMantle();
+
+const messageTokensCount = await client.messages.countTokens({
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "anthropic.claude-opus-5-5"
+});
+
+console.log(messageTokensCount.input_tokens);
+```
+
 ## Example response (200)
 
 ```json
@@ -224,6 +239,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The `compaction` block's `tool_changes` differs from what was returned with the block.
 
+- `DocumentTextLimitExceededError` (HTTP status 400, error code `document_text_limit_exceeded`)
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `MediaProcessingFailedError` (HTTP status 400, error code `media_processing_failed`)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `OrganizationOnHoldError` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -239,6 +262,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `RequestBodyEncodingUnsupportedError` (HTTP status 400, error code `request_body_encoding_unsupported`)
 
   The request's `Content-Encoding` is not supported.
+
+- `RequestJSONValuesLimitExceededError` (HTTP status 400, error code `request_json_values_limit_exceeded`)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `ToolNameConflictError` (HTTP status 400, error code `tool_name_conflict`)
 
@@ -298,11 +325,6 @@ type Model =
   | "claude-sonnet-4-6"
   | "claude-haiku-4-5"
   | "claude-haiku-4-5-20251001"
-  /**
-   * New class of intelligence, strongest in coding and cybersecurity
-   * @deprecated Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-   */
-  | "claude-mythos-preview"
   /**
    * Powerful intelligence for long-running agents and coding
    * @deprecated Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -416,7 +438,7 @@ interface RedactedThinkingBlockParam {
 interface ToolUseBlockParam {
   type: "tool_use";
   id: string; // pattern: ^[a-zA-Z0-9_-]+$
-  input: Record<string, unknown>;
+  input: unknown;
   name: string; // minLength: 1, maxLength: 200
   /** Create a cache control breakpoint at this content block. */
   cache_control?: CacheControlEphemeral | null;
@@ -439,7 +461,7 @@ interface ToolResultBlockParam {
 interface ServerToolUseBlockParam {
   type: "server_tool_use";
   id: string; // pattern: ^srvtoolu_[a-zA-Z0-9_]+$
-  input: Record<string, unknown>;
+  input: unknown;
   name: "web_search" | "web_fetch" | "code_execution" | "bash_code_execution" | "text_editor_code_execution" | "tool_search_tool_regex" | "tool_search_tool_bm25";
   /** Create a cache control breakpoint at this content block. */
   cache_control?: CacheControlEphemeral | null;

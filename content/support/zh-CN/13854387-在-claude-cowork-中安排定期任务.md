@@ -4,11 +4,11 @@
 
 ## 可用性
 
-定期任务在所有付费计划（Pro、Max、Ultra、Team 和 Enterprise）上可用，在 Claude Cowork 和新的 Claude 体验中均可使用。
+定期任务在所有付费计划（Pro、Max、Ultra、Team 和 Enterprise）上可用，在 Claude Cowork 和新的 Claude 体验中都可用。
 
 Claude Cowork 在桌面上对所有付费计划（Pro、Max、Ultra、Team 和 Enterprise）可用。在网页和移动设备上，它在 Pro、Max、Ultra 和 Team 计划上可用（Team 上为测试版），在 Enterprise 计划上当所有者启用时可用。
 
-新的 Claude 体验结合了聊天和 Cowork，正在向 Pro、Max 和 Ultra 计划推出。在 Team 和 Enterprise 计划上，当**聊天和 Cowork 统一**打开时可用。如果您的消息框不再显示“聊天”和“Cowork”选项，说明您已拥有新体验，本文中的某些步骤可能看起来不同。详细了解**[Claude Cowork 和聊天是一个 Claude](https://support.claude.com/en/articles/16761823)**。
+新的 Claude 体验结合了聊天和 Cowork，在 Pro、Max 和 Ultra 计划上可用。在 Team 和 Enterprise 计划上，当**聊天和 Cowork 统一**打开时可用。如果您的消息框不再显示“聊天”和“Cowork”选项，说明您已拥有新体验，本文中的某些步骤可能看起来不同。详细了解**[Claude Cowork 和聊天是一个 Claude](https://support.claude.com/en/articles/16761823)**。
 
 ---
 
@@ -50,7 +50,7 @@ Claude Cowork 在桌面上对所有付费计划（Pro、Max、Ultra、Team 和 E
 
 如果您的消息框不显示“聊天”和“Cowork”选项，说明您拥有新的 Claude 体验。从任何对话创建定期任务：
 
-1. 描述任务及其运行频率，例如“每周一上午 9 点，总结我的团队 Slack 频道中上周的消息。”
+1. 描述任务及其运行频率，例如，“每周一上午 9 点，总结我的团队 Slack 频道中上周的消息。”
 
 2. 回答 Claude 提出的关于计划或任务的任何问题。
 
@@ -108,7 +108,7 @@ Claude Cowork 在桌面上对所有付费计划（Pro、Max、Ultra、Team 和 E
 
 - 查看即将进行和过去的运行
 
-- 点击进入单个任务以手动编辑说明、频率或批准模式（在网页和 Claude Desktop 中，如果您的账户有可选择的模式）
+- 点击进入单个任务以手动编辑说明、频率或批准模式（在网页和 Claude Desktop 上，如果您的账户有可选择的模式）
 
 - 暂停定期任务
 

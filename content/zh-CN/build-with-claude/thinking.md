@@ -51,6 +51,30 @@ featureMetadata:
 
 <Frame>
   ![图表：Claude 决定是否预先思考，可能在工具调用之间思考，并在文本之前返回思考块](https://platform.claude.com/docs/zh-CN/images/how-thinking-works.svg)
+
+  * 步骤
+    * API 请求
+    * Claude 评估提示
+      * 然后执行以下两者之一
+        * 进行前置思考
+          * Claude 进行前置思考，然后将摘要提炼到 "thinking" 块中
+        * 跳过前置思考
+          * 不生成 "thinking" 块
+    * 工具使用？
+      * 可能的答案
+        * 是
+          * 工具循环 · 一个助手轮次
+            * Claude 调用工具
+            * 工具结果返回
+            * Claude 评估结果——可能再次思考，并添加 "thinking" 摘要
+              * 然后执行以下两者之一
+                * 更多工具调用
+                  * 返回“Claude 调用工具”
+                * 完成
+                  * 前往“返回一个响应”
+        * 否
+          * 前往“返回一个响应”
+    * 返回一个响应： 一个或多个 "thinking" 块，然后是最终的 "text" 块
 </Frame>
 
 Claude 是否会针对某个请求进行思考，以及思考的深度，取决于您的思考配置和请求的复杂程度。
@@ -568,6 +592,19 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 <Frame>
   ![思考流：块打开，仅当 display 返回文本时增量才携带文本，一个签名增量关闭该块，然后是文本](https://platform.claude.com/docs/zh-CN/images/how-thinking-streams.svg)
+
+  * 流式传输事件
+    * 流打开：message\_start
+    * 思考块打开：content\_block\_start
+      * 然后，视 display 设置而定
+        * display: "summarized"
+          * thinking\_delta 事件流式传输思考摘要
+        * display: "omitted"
+          * 一个空的 thinking\_delta，无思考文本
+    * 到达单个 signature\_delta，然后 content\_block\_stop 关闭该块
+    * 文本块打开：content\_block\_start
+    * text\_delta 事件流式传输响应
+    * 流关闭： 带有停止原因的 message\_delta，然后是 message\_stop
 </Frame>
 
 以下示例使用自适应思考流式传输响应，并在思考和文本增量到达时将其打印出来：
@@ -1196,12 +1233,86 @@ User: [Text response, cache=True]
 
 <Frame>
   ![在剥离之前思考的模型上进行思考：每轮的思考都会生成，但不会带入后续轮次的输入](https://platform.claude.com/docs/zh-CN/images/context-window-thinking.svg)
+
+  * 0 个令牌
+  * 上下文窗口起初为空；每一轮的块从这里向下填充
+  * 轮次
+    * 第 1 轮
+      * 第 1 轮输入
+        * 系统
+        * 用户消息
+      * 第 1 轮输出
+        * 思考
+        * 文本响应
+      * 第 1 轮的输入和文本响应成为第 2 轮输入的一部分；思考块则不会
+    * 第 2 轮
+      * 第 2 轮输入
+        * 系统
+        * 用户消息
+        * 文本响应
+        * 用户消息
+      * 第 2 轮输出
+        * 思考
+        * 文本响应
+      * 第 2 轮的输入和文本响应成为第 3 轮输入的一部分；思考块则不会
+    * 第 3 轮
+      * 第 3 轮输入
+        * 系统
+        * 用户消息
+        * 文本响应
+        * 用户消息
+        * 文本响应
+        * 用户消息
+      * 第 3 轮输出
+        * 思考
+        * 文本响应
+  * 上下文窗口
+  * 1M（或 200k）个令牌
+  * 上下文窗口限制截断了第 3 轮的输出
 </Frame>
 
 第二张图展示了同一机制下的工具使用：在助手轮次期间，思考与其工具结果一起保留在上下文中，然后在下一个用户轮次时移除。
 
 <Frame>
   ![在剥离之前思考的模型上结合工具进行思考：思考与其工具结果一起保留，直到下一个用户轮次](https://platform.claude.com/docs/zh-CN/images/context-window-thinking-tools.svg)
+
+  * 0 个令牌
+  * 上下文窗口起初为空；每一轮的块从这里向下填充
+  * 轮次
+    * 第 1 轮
+      * 第 1 轮输入
+        * 工具
+        * 用户消息
+      * 第 1 轮输出
+        * 思考
+        * 文本响应
+        * 工具使用
+      * 第 1 轮的输入和输出（包括思考块）成为第 2 轮输入的一部分
+    * 第 2 轮
+      * 第 2 轮输入
+        * 工具
+        * 用户消息
+        * 思考
+        * 文本响应
+        * 工具使用
+        * 工具结果
+      * 第 2 轮输出
+        * 文本响应
+      * 第 2 轮的输入和输出（不含思考块）成为第 3 轮输入的一部分
+    * 第 3 轮
+      * 第 3 轮输入
+        * 工具
+        * 用户消息
+        * 文本响应
+        * 工具使用
+        * 工具结果
+        * 文本响应
+        * 用户消息
+      * 第 3 轮输出
+        * 思考
+        * 因截断而没有文本响应
+  * 上下文窗口 1M（或 200k）个令牌
+  * 上下文窗口限制在第 3 轮的思考块期间截断其输出
 </Frame>
 
 使用[令牌计数 API](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) 为您的特定用例获取准确的计数，尤其是包含思考的多轮对话。

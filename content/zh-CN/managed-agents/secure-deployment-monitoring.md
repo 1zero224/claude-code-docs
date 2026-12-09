@@ -57,7 +57,9 @@ featureMetadata:
 | 智能体在会话中执行的操作 | Claude Console 会话查看器 |
 | 超出您授予智能体权限的行为 | 您运行的可选离线审查作业，用于读取每个会话的事件。请参阅[可选：让离线审查器阅读每份会话记录](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#optionally-have-an-offline-reviewer-read-every-transcript) |
 
-要查看会话进入空闲状态的原因，请列出其事件，并将 `types` (curl: `types[]`; cli: `--type`; csharp, go: `Types`) 设置为 `session.status_idle`、`order` (csharp, go: `Order`) 设置为 `desc`、`limit` (csharp, go: `Limit`) 设置为 `1`。该事件名为 `session.status_idle`，而 webhook 名为 `session.status_idled`。如果 `stop_reason.type` 为 `requires_action`，则会话正在等待您处理，`stop_reason.event_ids` 会列出它正在等待的事件。要响应这些事件，请参阅[回答使会话暂停的工具调用](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#answer-tool-calls-that-pause-the-session)。在自托管沙箱中，`agent.tool_use` 事件可能正在等待您的沙箱返回工具结果。当工作流运行处于打开状态时，工具调用可能会在会话保持 `running` 状态的同时等待您的响应。请在每个调用的事件到达时进行响应。请参阅[运行处于打开状态时](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#while-a-run-is-open)。
+要查看会话进入空闲状态的原因，请列出其事件，并将 `types` (curl: `types[]`; cli: `--type`; csharp, go: `Types`) 设置为 `session.status_idle`、`order` (cli: `--order`; csharp, go: `Order`) 设置为 `desc`、`limit` (cli: `--max-items`; csharp, go: `Limit`) 设置为 `1`。该事件名为 `session.status_idle`，而 webhook 名为 `session.status_idled`。如果 `stop_reason.type` 为 `requires_action`，则会话正在等待您处理，`stop_reason.event_ids` 会列出它正在等待的事件。要响应这些事件，请参阅[回答使会话暂停的工具调用](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#answer-tool-calls-that-pause-the-session)。
+
+在自托管沙箱中，`agent.tool_use` 事件可能正在等待您的沙箱返回工具结果。当工作流运行处于打开状态时，工具调用可能会在会话保持 `running` 状态的同时等待您的响应。请在每个调用的事件到达时进行响应。请参阅[运行处于打开状态时](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#while-a-run-is-open)。
 
 您可能会错过 webhook 投递，因此还要按计划列出您的会话并检查空闲的会话。
 

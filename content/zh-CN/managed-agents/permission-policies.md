@@ -722,10 +722,10 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
 使用 `auto` 权限策略时，服务器会在每次调用运行之前对其进行评估。评估会考虑各种上下文，例如工具、调用的输入、智能体之前的调用以及您的意图（即您所请求的内容）。因此，服务器可能会以不同方式处理对同一工具的两次调用。每次调用有以下三种结果之一：
 
 * **调用运行。** 当服务器确定调用是安全的时，工具会像在 `always_allow` 下一样运行。
-* **调用被拒绝。** 当服务器将调用评估为高风险时，工具不会运行。智能体会收到一个错误工具结果，其内容为 `Permission to use {tool_name} has been denied.` 且 `is_error: true`。会话继续运行，您的客户端无法覆盖该拒绝。
-* **调用暂停以等待您的批准。** 当服务器无法做出判定时，会话会像在 `always_ask` 下一样暂停。请参阅[响应确认请求](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#respond-to-confirmation-requests)。
+* **调用被拒绝。** 当服务器将调用评估为高风险时，工具不会运行。智能体会收到一个错误工具结果，其内容为 `Permission to use {tool_name} has been denied.`，且 `is_error` (java, php: `isError`; csharp, go: `IsError`) 设置为 `true`。会话继续运行，您的客户端无法覆盖该拒绝。
+* **调用暂停以等待您的批准。** 当服务器无法做出判定时，会话会暂停，就像在 `always_ask` 下一样。请参阅[响应确认请求](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#respond-to-confirmation-requests)。
 
-要启用 `auto`，请将 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 设置为 `{"type": "auto"}`。它与其他策略放在相同的两个位置：工具集的 [`default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`)](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#set-a-policy-for-a-toolset)（适用于整个工具集），或 [`configs` (csharp, go: `Configs`) 条目](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#override-an-individual-tool-policy)（适用于单个工具）。智能体工具集和 MCP 工具集都接受它。没有任何工具集默认使用 `auto`。
+要启用 `auto`，请将 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 设置为 `{"type": "auto"}`。它与其他策略放在相同的两个位置：[工具集的 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`)](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#set-a-policy-for-a-toolset)（适用于整个工具集），或 [`configs` (csharp, go: `Configs`) 条目](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#override-an-individual-tool-policy)（适用于单个工具）。智能体工具集和 MCP 工具集都接受它。没有任何工具集默认使用 `auto`。
 
 以下示例将 `auto` 设置为智能体工具集和 `github` MCP 工具集的默认值，并将 `bash` 覆盖为 `always_ask`：
 
@@ -1083,7 +1083,10 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
 
 ## 查看每次调用的评估方式
 
-在任何权限策略下，每个 `agent.tool_use` 和 `agent.mcp_tool_use` 事件都带有 `evaluated_permission`，即该调用权限检查的结果：`"allow"`、`"ask"` 或 `"deny"`。大多数事件还带有一个 `evaluation` 对象，其 `type` 指明产生该结果的策略。在 `auto` 下，该对象还会记录服务器的判定，并在结果为 `ask` 或 `deny` 时附带 `reason_code`。
+在任何权限策略下，每个 `agent.tool_use` 和 `agent.mcp_tool_use` 事件都会在两个字段中记录该调用的权限检查：
+
+* **`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)：** 结果，即 `"allow"`、`"ask"` 或 `"deny"`。
+* **`evaluation` (csharp, go: `Evaluation`)：** 一个对象，其 `type` (csharp, go: `Type`) 指明产生该结果的策略。在 `auto` 下，它还会记录服务器的判定，并在结果为 `ask` 或 `deny` 时附带 `reason_code` (java, php: `reasonCode`; csharp, go: `ReasonCode`)。
 
 例如，当 `bash` 处于 `auto` 下且服务器将某个调用评估为高风险时，被拒绝的调用在事件流中显示如下：
 
@@ -1121,7 +1124,7 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
 
 在两种情况下不存在 `evaluation`。当智能体指定了一个在会话中未启用的工具时，服务器会在不评估策略的情况下拒绝该调用：该事件带有 `evaluated_permission: "deny"`，但没有 `evaluation`。在引入 `evaluation` 之前记录的事件也不包含该字段：当 `evaluated_permission` 为 `"allow"` 时，请将其视为 `always_allow`；当其为 `"ask"` 时，请将其视为 `always_ask`。
 
-请确保您的客户端能够容忍无法识别的 `evaluation.type` 或 `reason_code`。`agent.custom_tool_use` 事件不带这两个字段，因为权限策略不约束[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#custom-tools)。
+请确保您的客户端能够容忍其无法识别的 `type` (csharp, go: `Type`)（位于 `evaluation` (csharp, go: `Evaluation`) 中）或 `reason_code` (java, php: `reasonCode`; csharp, go: `ReasonCode`)。`agent.custom_tool_use` 事件不带这两个字段，因为权限策略不约束[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#custom-tools)。
 
 ## 响应确认请求
 

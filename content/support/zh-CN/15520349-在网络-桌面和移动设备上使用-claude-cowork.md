@@ -1,6 +1,6 @@
 # 在网络、桌面和移动设备上使用 Claude Cowork
 
-Claude Cowork 可在桌面、网络、移动设备和 Chrome 侧边栏中的 Claude 上使用。您的会话和文件与您的 Claude 账户关联，可在任何设备上随处访问。本文介绍如何启动 Cowork 会话以及各个平台上的可用功能。
+Claude Cowork 可在桌面、网络、移动设备和 Chrome 侧边栏中的 Claude 上使用。您的会话和文件与您的 Claude 账户关联，可在任何设备上随处使用。本文介绍如何启动 Cowork 会话以及各个平台上的可用功能。
 
 ## 可用性
 
@@ -12,7 +12,7 @@ Claude Cowork 可在付费计划上使用（Pro、Max、Ultra、Team 和 Enterpr
 
 - **Chrome 侧边栏中的 Claude：**所有付费计划。在 Enterprise 计划上，所有者需要在云中启用 Claude in Chrome 和 Cowork。请参阅 **[Claude in Chrome 管理员控制](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls#h_bdb63199e1)**。
 
-新的 Claude 体验将聊天和 Cowork 结合在一起，正在向 Pro、Max 和 Ultra 计划推出。在 Team 和 Enterprise 计划上，当启用 **聊天和 Cowork 统一** 时可用。如果您的消息框不再显示 “聊天” 和 “Cowork” 选项，说明您已拥有新体验，本文中的某些步骤可能看起来不同。详细了解 **[Claude Cowork 和聊天合为一体](https://support.claude.com/en/articles/16761823)**。
+新的 Claude 体验结合了聊天和 Cowork，可在 Pro、Max 和 Ultra 计划上使用。在 Team 和 Enterprise 计划上，当启用**聊天和 Cowork 统一**时可用。如果您的消息框不再显示 “聊天”和 “Cowork” 选项，说明您已使用新体验，本文中的某些步骤可能看起来不同。详细了解 **[Claude Cowork 和聊天合为一体](https://support.claude.com/en/articles/16761823)**。
 
 ---
 
@@ -20,9 +20,9 @@ Claude Cowork 可在付费计划上使用（Pro、Max、Ultra、Team 和 Enterpr
 
 在桌面、网络和移动设备上，聊天和 Cowork 共享一个主页，因此您可以从同一位置启动两者。找到消息框，在左下角选择 “Cowork”，然后描述您的任务。要返回常规对话，选择 “聊天”。
 
-如果您拥有新的 Claude 体验，则没有 “Cowork” 选项可选择。在任何对话中描述您的任务，Claude 会处理其余部分。
+如果您使用新的 Claude 体验，则没有 “Cowork” 选项可选择。在任何对话中描述您的任务，Claude 会接手处理。
 
-Chrome 侧边栏的工作方式不同。打开侧边栏会直接启动 Cowork 会话，无需选择器在聊天和 Cowork 之间切换。
+Chrome 侧边栏的工作方式不同。打开侧边栏会直接启动 Cowork 会话，无需在聊天和 Cowork 之间切换。
 
 - **网络：**转到 **[claude.ai](https://claude.ai)** 并找到 “主页” 标签。
 
@@ -42,9 +42,9 @@ Chrome 侧边栏的工作方式不同。打开侧边栏会直接启动 Cowork �
 
 - 工作在后台继续。关闭您的笔记本电脑，Claude 继续运行。
 
-- 计划任务在没有设备在线的情况下运行。
+- 计划任务无需设备在线即可运行。
 
-- 相同的会话和文件在桌面、网络和移动设备上可用。
+- 相同的会话和文件可在桌面、网络和移动设备上使用。
 
 - 在 Pro、Max 和 Ultra 计划上，新会话在每个平台上都在云中运行。您在 10 月 6 日之前在计算机上启动的任务保留在那里，以便您可以完成它们。
 
@@ -56,15 +56,15 @@ Chrome 侧边栏的工作方式不同。打开侧边栏会直接启动 Cowork �
 
 ## Pro、Max 和 Ultra 计划在 10 月 6 日的变化
 
-2026 年 10 月 6 日，Pro、Max 和 Ultra 计划上的新 Cowork 任务在云中运行。**[设置 > 常规](https://claude.ai/settings/general)** 中的 **仅在您的计算机上** 选项已被移除。如果您仍设置为仅在计算机上运行 Cowork，下次打开桌面应用时您将被移至云，您会看到一条通知。无需设置任何内容，您无法切换回去。
+2026 年 10 月 6 日，Pro、Max 和 Ultra 计划上的新 Cowork 任务在云中运行。**[设置 > 常规](https://claude.ai/settings/general)**中的**仅在您的计算机上**选项已被移除。如果您仍设置为仅在计算机上运行 Cowork，下次打开桌面应用时您将被移至云，您会看到一条通知。无需设置任何内容，您无法切换回去。
 
 您已在计算机上启动的任务保留在那里，您可以继续处理它们直到完成。每个任务都显示一个横幅，说明它仅在此计算机上运行。
 
-您的文件夹保留在您的计算机上。Claude 仅访问您已连接的文件夹（通过桌面应用），且仅在其打开时访问。当任务需要云中的文件时，Claude 仅获取该文件的副本。删除会话时，Claude 获取的副本也会被删除，符合我们的 **[数据保留实践](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)**。您的对话是否用于改进 Claude 遵循 **[设置 > 隐私](https://claude.ai/settings/data-privacy-controls)** 中的 **帮助改进我们的 AI 模型** 设置。
+您的文件夹保留在您的计算机上。Claude 仅访问您通过桌面应用连接的文件夹，且仅在其打开时访问。当任务需要云中的文件时，Claude 仅获取该文件的副本。删除会话时，Claude 获取的副本也会被删除，符合我们的**[数据保留政策](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)**。您的对话是否用于改进 Claude 遵循**[设置 > 隐私](https://claude.ai/settings/data-privacy-controls)**中的**帮助改进我们的 AI 模型**设置。
 
-您在计算机上创建的计划任务会自动移至云。新的计划任务在云中运行。请参阅 **[在 Claude Cowork 中安排定期任务](https://support.claude.com/en/articles/13854387)**。
+您在计算机上创建的计划任务会自动移至云。新的计划任务在云中运行。请参阅**[在 Claude Cowork 中安排定期任务](https://support.claude.com/en/articles/13854387)**。
 
-您在 Dispatch 中创建的仍在计算机上的计划任务在 Dispatch 对您的账户关闭时停止运行。已移至云的任务继续运行，因此在再次设置任务前检查您的计划任务。请参阅 **[从 Claude Cowork 中的任何位置分配任务](https://support.claude.com/en/articles/13947068)**。
+您在 Dispatch 中创建的仍在计算机上的计划任务在 Dispatch 对您的账户关闭时停止运行。已移至云的任务继续运行，因此在再次设置任务前检查您的计划任务。请参阅**[从 Claude Cowork 中的任何位置分配任务](https://support.claude.com/en/articles/13947068)**。
 
 ### 如果您希望任务在计算机上运行
 

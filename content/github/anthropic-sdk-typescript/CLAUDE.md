@@ -47,7 +47,7 @@ The generator writes the rest of this file. Rules about this repository's hand-w
 
 ### Errors
 
-- Credentials, a workspace ID, or a project that can't be resolved from the options and the environment throw `AnthropicError`, and a failed token exchange throws `WorkloadIdentityError`.
+- Credentials, a workspace ID, or a project that can't be resolved from the options and the environment throw `AnthropicError`, and a token exchange that the token endpoint refuses throws `WorkloadIdentityError`. One that loses its connection throws `APIConnectionError`, like any other request.
 - The client rejects more than one of `apiKey`, `authToken`, `credentials`, `config`, and `profile` with a `TypeError`.
 - The fix that error text names can be the beta string or the replacement option.
 - Throw a typed error for content the SDK can't convert, so the caller can catch it (`UnsupportedMCPValueError`). Don't quietly turn it into text.
@@ -120,6 +120,7 @@ These rules don't depend on the language. The SDKs for this API in other languag
 - Write no comment by default. When one is needed, keep it to a line or two that states a non-obvious why. Prefer a clearer name to a comment.
 - Never restate the code, narrate its history, record tracked work, or note what another SDK does.
 - Public API gets a doc comment. Update it, and any Markdown guide that covers the feature, when the behavior changes.
+- Don't add documentation to `README.md`, or links to individual docs pages or to Markdown guides in the repository. Its only documentation link is the one to the docs site, and documentation goes there.
 - Check a claim such as "the API rejects X" against the official API docs before you write it in a comment, an error message, or a PR. A third-party page or a bug report isn't a source.
 
 ### Tests

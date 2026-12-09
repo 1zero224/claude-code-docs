@@ -37,7 +37,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.16.0
+        VERSION=2.17.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -190,7 +190,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
             对于 Linux 环境，请直接下载发布版二进制文件。
 
             ```bash
-            VERSION=2.16.0
+            VERSION=2.17.0
             OS=$(uname -s | tr '[:upper:]' '[:lower:]')
             case $(uname -m) in
               x86_64) ARCH=amd64 ;;
@@ -517,7 +517,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
             }
 
             dependencies {
-                implementation("com.anthropic:anthropic-java:3.17.0")
+                implementation("com.anthropic:anthropic-java:3.18.0")
             }
 
             application {
@@ -543,7 +543,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
                 <dependency>
                   <groupId>com.anthropic</groupId>
                   <artifactId>anthropic-java</artifactId>
-                  <version>3.17.0</version>
+                  <version>3.18.0</version>
                 </dependency>
               </dependencies>
             </project>

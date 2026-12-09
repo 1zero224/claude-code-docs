@@ -1,16 +1,16 @@
 # Using Claude Code: session management and 1M context
 How you manage sessions, context, and compaction in Claude Code shapes your results more than you might expect. Here's a practical guide to making the right call at every turn.
   -
-Category[Best practices](https://claude.com/resources/best-practices)
+Category [Best practices](https://claude.com/resources/best-practices)
   -
-ProductClaude Code
+Product Claude Code
   -
-DateApril 15, 2026
+Date April 15, 2026
   -
-Reading time8 min
+Reading time 8 min
   -
 ShareCopy link
-We released **`/usage`**, a new slash command to help you understand your usage with Claude Code. This feature was informed by a number of conversations with customers.
+We released **`/usage`**, a new slash command to help you [understand your usage with Claude Code](https://claude.com/resources/articles/maximizing-the-value-of-your-claude-code-sessions). This feature was informed by a number of conversations with customers.
 What came up again and again in these calls is that there is a lot of variance in how users manage their sessions, especially with our new update to 1 million context in Claude Code.
 Do you only use one session or two sessions that you keep open in a terminal? Do you start a new session with every prompt? When do you use [compact](https://platform.claude.com/docs/en/build-with-claude/compaction), rewind or [subagents](https://code.claude.com/docs/en/sub-agents)? What causes a bad compact or bad session?
 There’s a surprising amount of detail here that can really shape your experience with [Claude Code](https://claude.com/product/claude-code) and almost all of it comes from [managing your context window](https://code.claude.com/docs/en/how-claude-code-works).
@@ -68,23 +68,23 @@ We look forward to seeing what you build.
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)[
-ArticleNov 17, 2026
-### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
-How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
-Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

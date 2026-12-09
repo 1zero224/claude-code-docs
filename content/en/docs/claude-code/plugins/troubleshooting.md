@@ -39,8 +39,6 @@ Install the plugin from the surface you're on instead:
 * **VS Code extension**: use the **VS Code** tab under [Install a plugin](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin)
 * **A terminal you have access to**: run `claude` and type `/plugin` there, or run `claude plugin install <plugin>@<marketplace>` in your shell without starting a session
 
-When a terminal install works, `/plugin` prints an install summary that starts with `✓ Installed <plugin>.` and `claude plugin install` prints `Installed plugin: <plugin>@<marketplace>`.
-
 ### `zsh: no such file or directory: /plugin`
 
 You typed `/plugin ...` at a shell prompt, and the shell reported that no file named `/plugin` exists. Bash reports `bash: /plugin: No such file or directory`.
@@ -57,7 +55,7 @@ Then, at the Claude Code prompt:
 /plugin install <plugin>@<marketplace>
 ```
 
-A successful install prints a summary that starts with `✓ Installed <plugin>.` If the install itself then fails, its message is under [Add a marketplace](#add-a-marketplace) or [Install a plugin](#install-a-plugin).
+If the install fails, find the message under [Add a marketplace](#add-a-marketplace) or [Install a plugin](#install-a-plugin).
 
 To install from the shell without starting a session, run `claude plugin install <plugin>@<marketplace>` instead.
 
@@ -126,10 +124,11 @@ The same string also appears in the `/plugin` **Errors** tab, the panel's list o
 
 ### `Marketplace "<name>" not found`
 
-You ran `/plugin install` in a session and Claude Code reported that it has no marketplace by that name. Two forms of the command reach this message:
+You ran `/plugin install` in a session and Claude Code reported that it has no marketplace by that name. You can see this message with forms of the command such as these:
 
 * **`/plugin install <plugin>@<name>`**: the install line, often one someone sent you, names a marketplace you haven't added. The rest of this entry covers finding and adding it.
-* **`/plugin install <source>` with a path, URL, or `owner/repo`**: this form reports the message instead of installing, even for a source you've already added. To install from a source in one command, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
+* **`/plugin install <git address>`, such as `owner/repo`**: [type the command](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) while Claude is idle, and omit any username from an `https://` address. You see this message if you paste the whole command or recall it from history. Before v2.1.337, you also saw this message when you typed the command. For those versions, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
+* **`/plugin install <path>`**: name the plugin and [pass the path with `--marketplace`](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command).
 
 If the name starts with `claudeai-`, the marketplace is hosted on claude.ai, and you add it by name from your shell with `claude plugin marketplace add --claudeai <name>`. See [Add a marketplace from claude.ai](https://code.claude.com/docs/en/plugins/install.md#add-from-claude-ai).
 
@@ -386,8 +385,6 @@ Without a marketplace name, `claude plugin install` searches the catalogs it alr
 ```text theme={null}
 /plugin install <name>@<marketplace>
 ```
-
-When the install works, you see `✓ Installed <plugin>.` in a session.
 
 If you don't know which marketplace lists the plugin, run `/plugin marketplace list` for the marketplaces you have, and browse **Discover** in `/plugin` for the plugin name.
 
@@ -1052,8 +1049,8 @@ Your plugin declares `userConfig` options, but no configuration dialog appears w
 
 Whether the install asks for the values depends on where you run it:
 
-* **`/plugin install` in a session, or the Discover tab in `/plugin`**: the dialog is part of this interactive install
-* **The VS Code extension's Manage plugins dialog**: asks for unset options as a form after the install. Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
+* **`/plugin install <plugin>` in a session, or the Discover tab in `/plugin`**: the dialog is part of this interactive install
+* **The VS Code extension's Manage plugins dialog**: after you install the plugin, a form asks for unset options that are marked `required` and have no `default` value. To set the other options, click the gear icon on the plugin's row. Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
 * **`claude plugin install` in your shell**: never prompts for `userConfig` values. It saves any `--config KEY=VALUE` values you pass, and when options remain unset it prints `N userConfig options not yet set — run /plugin configure <plugin>@<marketplace> in Claude Code, or pass --config KEY=VALUE.` When any of the unset options is required, `(M required)` follows `not yet set`.
 
 If you installed from the shell, pass the values with `--config`, one flag per option:

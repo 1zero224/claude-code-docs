@@ -264,12 +264,94 @@ description: Does stuff with files
 
 <Frame>
   ![简单的 SKILL.md 文件，显示 YAML frontmatter 和 markdown 正文](https://platform.claude.com/docs/zh-CN/images/agent-skills-simple-file.svg)
+
+  * 一个简单的 SKILL.md 文件
+  * 文件
+    * pdf/SKILL.md
+    * 文件的各部分，从上到下
+      * YAML Frontmatter
+        * \---
+        * name: PDF Processing
+        * description: Comprehensive PDF toolkit for extracting text and tables, merging/splitting documents, and filling-out forms.
+        * \---
+      * Markdown
+        * \## Overview
+        * This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript
+        * libraries, and detailed examples, see ./reference.md. If you need to fill out a PDF form, read ./forms.md and follow its instructions.
+        * \## Quick Start
+        * \`\`\`python
+        * from pypdf import PdfReader, PdfWriter
+        * \# Read a PDF
+        * reader = PdfReader("document.pdf")
+        * print(f"Pages: \{len(reader.pages)}")
+        * \# Extract text
+        * text = ""
+        * for page in reader.pages:
+        * text += page.extract\_text()
+        * \`\`\`
 </Frame>
 
 随着 Skill 的增长，您可以捆绑 Claude 仅在需要时才加载的其他内容：
 
 <Frame>
   ![捆绑额外的参考文件，例如 reference.md 和 forms.md。](https://platform.claude.com/docs/zh-CN/images/agent-skills-bundling-content.svg)
+
+  * 捆绑其他内容
+  * 文件
+    * pdf/SKILL.md
+      * 文件的各部分，从上到下
+        * YAML Frontmatter
+          * \---
+          * name: PDF Processing
+          * description: Comprehensive PDF toolkit for extracting text and
+          * tables, merging/splitting documents, and filling-out forms.
+          * \---
+        * Markdown
+          * \## Overview
+          * This guide covers essential PDF processing operations using Python
+          * libraries and command-line tools. For advanced features,
+          * JavaScript libraries, and detailed examples, see ./reference.md.
+          * If you need to fill out a PDF form, read ./forms.md and follow its
+          * instructions.
+          * \## Quick Start
+          * \`\`\`python
+          * from pypdf import PdfReader, PdfWriter
+          * \# Read a PDF
+          * reader = PdfReader("document.pdf")
+          * print(f"Pages: \{len(reader.pages)}")
+          * \# Extract text
+          * text = ""
+          * for page in reader.pages:
+          * text += page.extract\_text()
+          * \`\`\`
+          * 高亮显示的路径 ./reference.md 指向文件 pdf/reference.md
+          * 高亮显示的路径 ./forms.md 指向文件 pdf/forms.md
+    * pdf/reference.md
+      * 文件内容
+        * \# PDF Processing Advanced Reference
+        * This document contains advanced PDF processing features,
+        * detailed examples, and additional libraries not covered
+        * in the main skill instructions.
+        * \## pypdfium2 Library (Apache/BSD License)
+        * \### Overview
+        * pypdfium2 is a Python binding for PDFium (Chromium's PDF
+        * library). It's excellent for fast PDF rendering, image
+        * generation, and serves as ...
+    * pdf/forms.md
+      * 文件内容
+        * If you need to fill out a PDF form, first check to see
+        * if the PDF has fillable form fields. Run this script
+        * from this file's directory:
+        * \`python scripts/check\_fillable\_fields \<file.pdf>\`,
+        * and depending on the result go to either the "Fillable
+        * fields" or "Non-fillable fields" and follow those
+        * instructions.
+        * \# Fillable fields
+        * If the PDF has fillable form fields:
+        * \- Run this script from this file's directory:
+        * \`python scripts/extract\_form\_field\_info.py \<input.pdf>
+        * \<fields.json>\`.
+        * ...
 </Frame>
 
 完整的 Skill 目录结构可能如下所示：
@@ -943,6 +1025,41 @@ RETRIES = 5  # Why 5?
 
 <Frame>
   ![将可执行脚本与指令文件捆绑在一起](https://platform.claude.com/docs/zh-CN/images/agent-skills-executable-scripts.svg)
+
+  * 捆绑可执行脚本
+  * 文件
+    * pdf/forms.md
+      * 文件内容
+        * If you need to fill out a PDF form, first check
+        * to see if the PDF has fillable form fields.
+        * Run this script from this file's directory:
+        * \`python scripts/check\_fillable\_fields \<file.pdf>\`,
+        * and depending on the result go to either the
+        * "Fillable fields"
+        * or "Non-fillable fields" and follow those
+        * instructions.
+        * \# Fillable fields If the PDF has fillable form
+        * fields:
+        * \- Run this script from this file's directory:
+        * \`python ./extract\_fields.py
+        * \<input.pdf> \<fields.json>\`.
+        * ...
+      * 高亮显示的路径 ./extract\_fields.py 指向文件 pdf/extract\_fields.py
+    * pdf/extract\_fields.py
+      * 文件内容
+        * from pypdf import PdfReader
+        * def write\_field\_info(pdf\_path: str, output\_path: str):
+        * """Extract form fields from PDF and store as JSON."""
+        * reader = PdfReader(pdf\_path)
+        * fields = get\_fields(reader)
+        * with open(output\_path, "w") as f:
+        * json.dump(fields, f)
+        * \# ... omitted ...
+        * if \_\_name\_\_ == "\_\_main\_\_":
+        * if len(sys.argv) != 3:
+        * print(f"Usage: python \{sys.argv\[0]} \<pdf\_path> \<output\_json\_path>")
+        * sys.exit(1)
+        * write\_field\_info(sys.argv\[1], sys.argv\[2])
 </Frame>
 
 上图展示了可执行脚本如何与指令文件协同工作。指令文件（`forms.md`）引用了脚本，Claude 可以运行该脚本而无需将其内容加载到上下文中。

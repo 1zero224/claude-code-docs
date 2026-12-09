@@ -34,7 +34,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
   </Accordion>
 
   <Accordion title="我是否必须为整个组织开启 EFS？">
-    不需要。在 Claude Platform 上，获得 EFS 访问权限不会为任何工作区开启 EFS。为某个工作区选择 EFS 也不会改变您的其他工作区。访问透明度是一个例外：一旦开启，它将对您的整个组织生效，并且您无法将其关闭。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。如果您的组织有 Legacy ZDR 安排，使用 **Legacy ZDR** 的工作区会保持不变，直到您按照[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace) 中所述迁移它们。在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上，请改为创建一个新工作区，并在创建时选择 **Enterprise Frontier Safeguards**。
+    不需要。在 Claude Platform 上，获得 EFS 访问权限不会为任何工作区开启 EFS。为某个工作区选择 EFS 也不会改变您的其他工作区。在 Claude Platform 和 Claude Models on Google Cloud (Anthropic managed) 上，访问透明度是一个例外：它会对您的整个组织开启。您无法将其关闭。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。如果您的组织有 Legacy ZDR 安排，使用 **Legacy ZDR** 的工作区会保持不变，直到您按照[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace) 中所述迁移它们。在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上，请改为创建一个新工作区，并在创建时选择 **Enterprise Frontier Safeguards**。
 
     从使用 **Legacy ZDR** 的工作区向[需要 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型发送的请求会失败，并返回 400 错误，除非 Anthropic 已授权您的组织在 Legacy ZDR 下使用该模型。请改从使用 EFS 或 Anthropic 管理的存储的工作区发送这些请求。
   </Accordion>
@@ -43,6 +43,14 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
     EFS 涵盖在为 EFS 配置的工作区中对 Messages API 发出的请求，无论使用哪个模型。它不涵盖 Claude Platform 功能为其自身用途而存储的数据，即使这些数据处于某个 Messages API 请求之中也是如此，例如代码执行容器、Files API 上传的文件、Batch API 结果以及 Claude Managed Agents 会话。关于每项功能，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。
 
     EFS 从配置生效之时起适用。在此之前写入的数据会保留在其原写入位置，直至过期。
+  </Accordion>
+
+  <Accordion title="我可以向使用 EFS 的工作区发送受保护的健康信息（PHI）吗？">
+    不可以。
+
+    EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+
+    关于在何处运行涉及 PHI 的工作负载，请参阅[规划您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#plan-your-setup)。
   </Accordion>
 
   <Accordion title="EFS 是否支持 Batch API？">
@@ -126,7 +134,7 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
 
 ## Claude Platform on AWS 上的 EFS
 
-要在 Claude Platform on AWS 上设置 EFS，请按照[在 Claude Platform on AWS 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws) 进行操作。客户管理的加密密钥已通过 AWS KMS 在该平台上可用。
+要在 Claude Platform on AWS 上设置 EFS，请按照[在 Claude Platform on AWS 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-claude-platform-on-aws) 进行操作。客户管理的加密密钥已通过 AWS KMS 在该平台上可用。访问透明度一次为一个工作区开启。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。
 
 ## Claude Models on Google Cloud (Anthropic managed) 上的 EFS
 

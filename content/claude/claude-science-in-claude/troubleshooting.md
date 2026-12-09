@@ -20,7 +20,7 @@ Try these on a computer:
 * On a Pro, Max, or Ultra plan, go to [claude.ai/science](https://claude.ai/science). In the Claude desktop app, you can also go to **Settings > Capabilities > Claude Science**.
 * Check that you're signed in to the account you want.
 
-Claude Science in Claude is in beta, and isn't available to some Enterprise organizations yet. It needs a paid Claude plan. On Team and Enterprise plans, an Owner turns it on for your organization, so ask an Owner whether it's on and whether **Artifacts** is on too.
+Claude Science in Claude is in beta, and isn't available to some Team and Enterprise organizations yet. It needs a paid Claude plan. On Team and Enterprise plans, an Owner turns it on for your organization, so ask an Owner whether it's on and whether **Artifacts** is on too.
 
 ## When adding the plugins doesn't work
 
@@ -38,7 +38,7 @@ Claude decides when to use the plugins. If it answers without them, try these:
 * Name Claude Science in your message, such as "Use Claude Science to compare these two groups."
 * If you added the **Claude Science** plugin, ask for it in a new chat. If you see **Science** when you select **+** in the message box, select it before you send your first message.
 * Start a new chat that isn't Incognito. In an Incognito chat, Claude can't create files or run code. Do the same if Claude says that some of Claude Science isn't available in the chat.
-* In a project that has threads, Claude can't currently run analyses with Claude Science. Start a new chat outside the project. To see which kind of project you have, see [What are projects?](https://support.claude.com/en/articles/9517075)
+* Claude Science doesn't work in the [new version of projects (beta)](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e) yet. We're working on it. For now, start a new chat outside the project.
 * On a Pro, Max, or Ultra plan, check that **Create and edit files** is on in **Settings > Capabilities**. In some accounts, it's called **Code execution and file creation**. On Team and Enterprise plans, an Owner controls this setting.
 
 ## When Claude can't reach a website or database
@@ -50,17 +50,21 @@ On a Pro, Max, or Ultra plan, also check both of these in **Settings > Capabilit
 * **Use the internet while making files** (in some accounts, **Allow network egress**) is on.
 * **Allow plugin-listed web requests** is on.
 
-On Team and Enterprise plans, an Owner controls these settings.
+On Team and Enterprise plans, ask an Owner to check that the **Allow network egress** and **Allow plugin-listed web requests** toggles are on in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities). Searching scientific databases and other websites may not be available for your organization.
 
 To let Claude reach a site that no plugin covers, on a Pro, Max, or Ultra plan look for allowed websites or allowed domains in **Settings > Capabilities**. On Team and Enterprise plans, ask an Owner.
 
 Then ask again. If Claude still can't reach the site, wait a few minutes and start a new chat. Network settings in the Claude Science desktop app don't apply in Claude by themselves.
 
+## When a service needs an API key
+
+Saved credentials, like API keys and passwords, aren't available in Claude Science in Claude yet. Some services let you sign in through a connector instead.
+
 ## When your server, lab machine, or cluster doesn't connect
 
 Try these fixes for [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster):
 
-* **The machine isn't in the list, or stops responding**: run the **Add compute** command on it again.
+* **The machine isn't in the list, or stops responding**: run the **Add compute** command on it again. Check that you signed in there with the same Claude account and organization.
 * **Claude says the chat can't use the machine**: start a new chat on [claude.ai](https://claude.ai) in your browser.
 * **You need `sudo` and don't have it**: ask the machine's admin to run the line shown in the terminal. It installs bubblewrap, which sandboxes Claude's code. Then run the **Add compute** command again.
 * **The machine is behind a firewall**: allow outbound HTTPS to `api.anthropic.com`, `platform.claude.com`, `claude.ai`, and `downloads.claude.ai`. To install packages, also allow `pypi.org`, `files.pythonhosted.org`, `conda.anaconda.org`, `github.com`, and `*.githubusercontent.com`.
@@ -68,11 +72,13 @@ Try these fixes for [your own compute](https://claude.com/docs/claude-science-in
 
 ## When a figure or table doesn't open
 
-If a figure, table, or other preview stays blank or won't open, your network, VPN, or security software may be blocking `www.claudeusercontent.com`, which Claude uses to show previews. Ask your IT team to allow it, or try another network.
+If a figure, table, or other preview stays blank or won't open, your network, VPN, or security software may be blocking `*.claudeusercontent.com`, which Claude uses to show previews. Ask your IT team to allow it, or try another network.
 
 ## When Claude asks for approval often
 
 Use the permission setting in the message box to change how independently Claude works. With **Auto**, Claude keeps working without stopping to ask about each step, and automated safety checks run before it takes most actions. **Manual** asks before Claude uses new tools or opens new sites. If your message box shows separate **Chat** and **Cowork** options, you don't have this setting yet. [Claude Cowork and chat are one Claude](https://support.claude.com/en/articles/16761823) explains it.
+
+If you have a custom role on an Enterprise plan and a connector's approval prompt doesn't offer **Always allow**, ask an Owner to set that connector to **Always allow** for your role in [**Organization settings > Roles**](https://claude.ai/admin-settings/roles).
 
 ## When a message is flagged
 

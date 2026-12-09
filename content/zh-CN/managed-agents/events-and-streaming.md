@@ -66,7 +66,7 @@ featureMetadata:
   ```
 
   ```bash CLI
-  # Open the stream before you send the first event: only later events are delivered.
+  # 在发送第一个事件之前打开流：只有之后的事件才会被传递。
   ant beta:sessions:events stream --session-id "$SESSION_ID"
   ```
 
@@ -676,7 +676,7 @@ featureMetadata:
 
 ## 回答使会话暂停的工具调用
 
-当智能体调用[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)时，以及当某个工具调用在[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)下需要您确认时，会话会暂停。这两种暂停都遵循相同的顺序：
+当智能体调用[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)或某个工具调用在[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)下需要您确认时，会话会暂停。这两种暂停都遵循相同的顺序：
 
 1. 会话以 `agent.custom_tool_use`、`agent.tool_use` 或 `agent.mcp_tool_use` 事件的形式发出工具调用。
 2. 会话以一个 `stop_reason.type` 为 `requires_action` 的 `session.status_idle` 事件暂停。阻塞事件的 ID 位于 `stop_reason.event_ids` 数组中。
@@ -1090,7 +1090,7 @@ featureMetadata:
   ```
 </CodeGroup>
 
-上面的示例在会话进入空闲状态后批准每个调用。如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，工具调用可能会在会话保持 `running` 时等待您的确认。不要等待空闲事件：当 `agent.tool_use` 或 `agent.mcp_tool_use` 事件到达且其 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated) 为 `ask` 时，就回答它。[跟踪运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#follow-a-run)中的示例以这种方式回答自定义工具调用，其简介部分说明了如何添加确认。
+上面的示例在会话进入空闲状态后批准每个调用。如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，工具调用可能会在会话保持 `running` 时等待您的确认。不要等待空闲事件：当 `agent.tool_use` 或 `agent.mcp_tool_use` 事件到达且其 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 时，就回答它。[跟踪运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#follow-a-run)中的示例以这种方式回答自定义工具调用，其简介部分说明了如何添加确认。
 
 ## 恢复空闲会话
 
@@ -1766,7 +1766,7 @@ featureMetadata:
 
 ### 工具调用待处理时的系统消息
 
-当会话以 `requires_action` 停止原因处于空闲状态时，`system.message` 必须在同一请求中跟在工具结果事件之后。如果单独发送或与 `user.message` 一起发送，在待处理的工具事件解决之前，它都会被拒绝。
+当会话以 `requires_action` 停止原因处于空闲状态时，`system.message` 必须在同一请求中跟在工具结果事件之后。如果您单独发送它或与 `user.message` 一起发送，在您解决待处理的工具事件之前，API 都会拒绝它。
 
 ## 后续步骤
 

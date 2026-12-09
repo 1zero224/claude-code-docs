@@ -1,15 +1,15 @@
 # Building always-on agents
 Always-on agents run indefinitely, deciding how and when to act across many sessions. This guide walks through their core primitives and how they fit together.
   -
-Category[Best practices](https://claude.com/resources/best-practices)
+Category [Best practices](https://claude.com/resources/best-practices)
   -
-ProductClaude Platform
+Product Claude Platform
   -
-AuthorWilliam Hu
+Author William Hu
   -
-DateNovember 13, 2026
+Date November 13, 2026
   -
-Reading time14 min
+Reading time 14 min
   -
 ShareCopy link
 Over the past few months, we’ve seen a resurgence of always-on agents.
@@ -24,7 +24,7 @@ In reality, the agent spends most of its time asleep, waking up periodically to 
 ## The core primitives
 The surrounding architecture of an always-on agent has five core primitives: an event inbox, timers, memory, permissions, and an outbox.
 Ways to build
-You can custom build these using the Messages API or Agent SDK, or use Claude Managed Agents (beta) to run the loop and access hosted components for scheduling, memory, and permissions.
+You can custom build these using the Messages API or [Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk), or use Claude Managed Agents (beta) to run the loop and access hosted components for scheduling, memory, and permissions.
 The first option provides you the most flexibility, but also the most ownership, over the agent infrastructure. The second option can accelerate your build, but you may still need to build some pieces yourself. The article below assumes a custom build. We walk through the Claude Managed Agents approach at the end.
 Let’s take a look at each component.
 ### Event inbox
@@ -74,7 +74,7 @@ If a session becomes too long, you can either [compact the older messages](https
 Permissions are where always-on agents carry the most risk. A run [holds the user’s access](https://claude.com/resources/articles/agent-identity-access-model) and, by design, operates unattended. For each tool call, the agent needs to decide whether to proceed on its own, block it, or wait for approval.
 The components for permissions are the same ones other agents use:
   - **Credential store:** Always-on agents often need sensitive user credentials like passwords or access tokens to be useful. The [recommended pattern](https://code.claude.com/docs/en/agent-sdk/secure-deployment#credential-management) is a proxy outside the agent’s environment that adds credentials to outgoing requests. The agent sends requests without credentials, and the proxy injects the real credentials before forwarding.
-  - **Auto mode:** An always-on agent should be able to work without constant user input. We’ve already tackled a version of this problem with [auto mode](https://www.anthropic.com/research/claude-code-auto-mode) in Claude Code. Auto mode uses [classifiers to review higher-risk actions](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#chapter-3) and block the ones they identify as dangerous so Claude can find a safer approach. User review, however, is still necessary for the most important decisions.
+  - **Auto mode:** An always-on agent should be able to [work without constant user input](https://claude.com/resources/articles/auto-mode-in-production). We’ve already tackled a version of this problem with [auto mode](https://www.anthropic.com/research/claude-code-auto-mode) in Claude Code. Auto mode uses [classifiers to review higher-risk actions](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#chapter-3) and block the ones they identify as dangerous so Claude can find a safer approach. User review, however, is still necessary for the most important decisions.
   - **Deferred tool calls:** In Claude Code, [a hook can defer a tool call](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later) and wait for additional input from the user. The same pattern applies to always-on agents, which may need clarification or approval before taking certain actions. When a call is deferred, the run ends and the session is saved mid-call. The request is shown to the user (e.g., through an interactive card built with [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)), and their answer comes back as an event in the inbox. That event starts a new run, which resumes the saved session with the user’s input. While the deferred call waits for a response, the worker can pick up other events, so the agent isn’t blocked.
 ### Outbox
 With most AI agents, the response is streamed to the user as it’s generated, so they can follow along as Claude reasons through the problem, calls tools, and writes its answer.
@@ -111,23 +111,23 @@ To get started, see [how to build a scheduled agent with Claude Managed Agents](
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)[
-ArticleNov 17, 2026
-### Using a "chaos loop" to harden the Claude Docs launch: 60 server errors across billions of requests
-How Claude spent two weeks load testing a staging cluster, breaking the Claude Docs service on purpose and fixing what fell over before launch, and what made the service legible enough for Claude to close the loop.
-Claude CodeClaude apps
-(opens in new tab)](https://claude.dev/blog/chaos-loop-claude-docs-launch/)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

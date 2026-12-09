@@ -32,6 +32,22 @@ const message = await client.messages.create({
 console.log(message.id);
 ```
 
+## Example request (Amazon Bedrock)
+
+```ts
+import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+
+const client = new AnthropicBedrockMantle();
+
+const message = await client.messages.create({
+  max_tokens: 1024,
+  messages: [{ content: "Hello, world", role: "user" }],
+  model: "anthropic.claude-opus-5-5"
+});
+
+console.log(message.id);
+```
+
 ## Example response (200)
 
 ```json
@@ -378,6 +394,18 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The longest side of one or more images in the request exceeds the image size limit. Scale each image in `paths` so that neither side exceeds `max_side_length_pixels`, or remove it, then retry.
 
+- `InferenceGeoRequiredError` (HTTP status 400, error code `inference_geo_required`)
+
+  The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
+
+- `MediaDownloadFailedError` (HTTP status 400, error code `media_download_failed`)
+
+  One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
+
+- `MediaProcessingFailedError` (HTTP status 400, error code `media_processing_failed`)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `OrganizationOnHoldError` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -393,6 +421,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `RequestBodyEncodingUnsupportedError` (HTTP status 400, error code `request_body_encoding_unsupported`)
 
   The request's `Content-Encoding` is not supported.
+
+- `RequestJSONValuesLimitExceededError` (HTTP status 400, error code `request_json_values_limit_exceeded`)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `ThreadAlreadyContinuedError` (HTTP status 400, error code `thread_already_continued`)
 
@@ -429,6 +461,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `LinkedOrganizationSpendLimitReachedError` (HTTP status 402, error code `linked_organization_spend_limit_reached`)
 
   The organization linked to the request's user profile has reached a spend limit that it set, or lacks credit for the request. The response does not say which applies.
+
+- `LinkedBillingRequiredError` (HTTP status 403, error code `linked_billing_required`)
+
+  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `UserProfileBillingNotAuthorizedError` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -468,7 +504,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `StorageNotReadyError` (HTTP status 503, error code `storage_not_ready`)
 
-  This workspace isn't ready yet: it's still being connected to its storage. Try again in a minute.
+  This workspace's storage isn't ready. Try again in a minute. If it still isn't ready after 10 minutes, check its status under Storage destinations in the Claude Console, then contact your Anthropic account team.
 
 - `CompactionUnavailableError` (HTTP status 529, error code `compaction_unavailable`)
 
@@ -512,11 +548,6 @@ type Model =
   | "claude-sonnet-4-6"
   | "claude-haiku-4-5"
   | "claude-haiku-4-5-20251001"
-  /**
-   * New class of intelligence, strongest in coding and cybersecurity
-   * @deprecated Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-   */
-  | "claude-mythos-preview"
   /**
    * Powerful intelligence for long-running agents and coding
    * @deprecated Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -731,7 +762,7 @@ interface RedactedThinkingBlockParam {
 interface ToolUseBlockParam {
   type: "tool_use";
   id: string; // pattern: ^[a-zA-Z0-9_-]+$
-  input: Record<string, unknown>;
+  input: unknown;
   name: string; // minLength: 1, maxLength: 200
   /** Create a cache control breakpoint at this content block. */
   cache_control?: CacheControlEphemeral | null;
@@ -754,7 +785,7 @@ interface ToolResultBlockParam {
 interface ServerToolUseBlockParam {
   type: "server_tool_use";
   id: string; // pattern: ^srvtoolu_[a-zA-Z0-9_]+$
-  input: Record<string, unknown>;
+  input: unknown;
   name: "web_search" | "web_fetch" | "code_execution" | "bash_code_execution" | "text_editor_code_execution" | "tool_search_tool_regex" | "tool_search_tool_bm25";
   /** Create a cache control breakpoint at this content block. */
   cache_control?: CacheControlEphemeral | null;
@@ -1250,7 +1281,7 @@ interface ToolUseBlock {
   type: "tool_use";
   id: string; // pattern: ^[a-zA-Z0-9_-]+$
   caller: DirectCaller | ServerToolCaller | ServerToolCaller20260120; // default: {"type":"direct"}
-  input: Record<string, unknown>;
+  input: unknown;
   name: string; // minLength: 1
   /** For a toolset member tool_use, the toolset family. */
   toolset_name?: string | null; // minLength: 1, maxLength: 64, pattern: ^[a-zA-Z0-9_-]+$
@@ -1260,7 +1291,7 @@ interface ServerToolUseBlock {
   type: "server_tool_use";
   id: string; // pattern: ^srvtoolu_[a-zA-Z0-9_]+$
   caller: DirectCaller | ServerToolCaller | ServerToolCaller20260120; // default: {"type":"direct"}
-  input: Record<string, unknown>;
+  input: unknown;
   name: "web_search" | "web_fetch" | "code_execution" | "bash_code_execution" | "text_editor_code_execution" | "tool_search_tool_regex" | "tool_search_tool_bm25";
 }
 

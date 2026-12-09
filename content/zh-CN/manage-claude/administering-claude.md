@@ -17,6 +17,8 @@ description: 了解您拥有哪种 Claude 组织、其各部分如何协同运�
 
 ![使用 Claude Enterprise 时，父组织包含关联组织。Claude Console 组织包含工作区。](https://platform.claude.com/docs/zh-CN/images/admin-organization-structure.svg)
 
+外框是父组织，它随 Claude Enterprise 提供，单点登录在此设置。它包含两个框：一个是 Claude Enterprise 组织，包含成员、聊天、项目和文件；另一个是 Claude Console 组织，包含成员、服务账户和开发者 API 密钥。Claude Console 组织又包含两个框：默认工作区，包含文件、批处理和限制；以及其他工作区，包含成员、文件、批处理和限制。
+
 在云平台上，由您的云账户的访问控制（例如 “identity and access management”（身份和访问管理），即 IAM）决定谁可以使用 Claude。请参阅您所用平台的页面，这些页面列在 API 概述页面的 [Claude API 与云平台](https://platform.claude.com/docs/zh-CN/api/overview#claude-api-vs-cloud-platforms)部分中。
 
 ## 在 Claude Console 组织中

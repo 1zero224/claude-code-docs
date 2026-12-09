@@ -9,10 +9,10 @@ description: 为您的组织启用 Compliance API，然后创建 Compliance Acce
 </Note>
 
 <Check>
-  **所需角色：** 组织管理员（Claude Console），或主要所有者或组织所有者（claude.ai）。
+  **所需角色：** 组织管理员（Claude Console），或主要所有者或组织所有者（claude.ai），或父组织所有者（admin.claude.com）。
 </Check>
 
-Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品。主要所有者和组织所有者在 claude.ai 中创建 “Compliance Access Key”（合规访问密钥）；这些密钥可解锁完整的 Compliance API，但 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的部分功能除外。主要所有者的密钥可以覆盖父组织下的每个组织；组织所有者的密钥仅覆盖其自己的组织。组织管理员在 Claude Console 中创建 “Admin API key”（管理 API 密钥）；这些密钥仅解锁 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）。例外是 Safety Cases API：在该 API 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。
+Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品。主要所有者和组织所有者在 claude.ai 中创建 “Compliance Access Key”（合规访问密钥）；这些密钥可解锁完整的 Compliance API，但 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的部分功能除外。新密钥仅覆盖一个组织，除非它是在 admin.claude.com 创建的。组织管理员在 Claude Console 中创建 “Admin API key”（管理 API 密钥）；这些密钥仅解锁 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）。例外是 Safety Cases API：在该 API 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。
 
 ## 您需要哪种密钥？
 
@@ -40,14 +40,14 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
 接受 EFS 和 Enterprise Data Controls 条款会为您的组织开启 Compliance API。
 
 <Warning>
-  具有 `read:compliance_user_data` 的 Compliance Access Key 可以读取每个关联组织中的每个聊天、 文件、项目和会话记录，包括主要所有者未曾看过的内容。具有 `delete:compliance_user_data` 的密钥可以永久删除聊天、文件、 项目和代码工件。请像对待生产数据库凭据一样对待 Compliance Access Key： 将它们存储在密钥管理器中，切勿存储在源代码控制或 SIEM 转发器配置中。请以同样的方式对待 Admin API 密钥：在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Admin API 密钥可以读取被标记消息的提示和响应。
+  具有 `read:compliance_user_data` 的 Compliance Access Key 可以读取该密钥覆盖的每个组织中的每个聊天、 文件、项目和会话记录，包括主要所有者未曾看过的内容。具有 `delete:compliance_user_data` 的密钥可以永久删除聊天、文件、 项目和代码工件。请像对待生产数据库凭据一样对待 Compliance Access Key： 将它们存储在密钥管理器中，切勿存储在源代码控制或 SIEM 转发器配置中。请以同样的方式对待 Admin API 密钥：在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Admin API 密钥可以读取被标记消息的提示和响应。
 </Warning>
 
 <Steps>
   <Step title="启用 Compliance API">
     在何处启用 Compliance API 取决于您的组织的设置方式：
 
-    * **Claude Enterprise 组织：**&#x4E3B;要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API。启用操作在父组织级别进行，并会级联应用到每个关联的组织，包括 claude.ai 和 Claude Console 组织。
+    * **Claude Enterprise 组织：**&#x4E3B;要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API。如果您的父组织已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，则改为由父组织所有者在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上启用它。启用操作在父组织级别进行，并会级联应用到每个关联的组织，包括 claude.ai 和 Claude Console 组织。
     * **独立 Claude Console 组织：** 组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上打开 **Compliance API** 开关。符合条件的组织可以自助启用，且更改会立即生效。如果该页面显示"页面未找到"错误，或未显示 **Compliance API** 部分，可能有三种原因。您可能没有管理员角色。您的组织可能已关联到父组织。或者您的组织可能不符合自助启用的条件。对于关联组织，Compliance API 改为从父组织启用。如果您不确定属于哪种原因，请联系您的客户团队或 [Anthropic 支持](https://support.claude.com)。
     * **关联到父组织的 Claude Console 组织：** 在 Claude Console 中无需打开任何设置。请让管理您父组织的人员启用 Compliance API，或联系您的客户团队。
     * **Claude Platform on AWS 组织：** 使用管理员角色，[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console)。然后，在[合规](https://platform.claude.com/data-controls/compliance)页面上打开 **Compliance API** 开关。您也可以使用 AWS 凭据调用[更新合规设置](https://platform.claude.com/docs/zh-CN/api/organization/compliance_settings/update)。无论采用哪种方式，您的 IAM 主体都需要对 `Resource: "*"` 具有 `UpdateComplianceSettings` 操作权限。
@@ -67,12 +67,12 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
   <Step title="确定密钥的范围">
     密钥的访问权限在创建时设定。请确定密钥覆盖哪些组织：
 
-    * **父组织**的密钥可以访问父组织下的每个组织。
+    * **父组织**的密钥可以访问父组织下的每个组织。要创建此类密钥，请按照 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)操作，而不是按照后续步骤操作。
     * **单个组织**的密钥只能访问该组织。
   </Step>
 
   <Step title="使用匹配的角色登录">
-    登录 claude.ai。组织的主要所有者可以创建任一范围的密钥。组织所有者只能创建限定于其自己组织的密钥。
+    登录 claude.ai。组织的主要所有者或组织所有者可以创建该密钥。
 
     如果下一步中的 **API** 页面不可见，或者您创建密钥时合规范围不可用，可能有两种原因。要么您的角色无法创建 Compliance Access Key，要么您的组织未启用 Compliance API（请返回第一步）。
   </Step>
@@ -91,7 +91,7 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
     | `delete:compliance_user_data` | 删除用户聊天、文件、项目和代码工件。 |
     | `read:compliance_org_data` | 读取组织元数据（名称、类型、角色和群组）以及父组织下各组织当前生效的设置。还可读取组织的 [Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference)：其大多数安全控制项的当前结果，以及响应中包含的声明。用户列表和群组成员资格需要 `read:compliance_user_data`。 |
 
-    借助插件 API，`read:compliance_org_data` 还可以通过 Admin API 读取您组织的插件和插件市场清单，包括成员的个人插件及其文件。该清单可识别成员：它包含拥有或创建插件的每个成员的用户 ID，或插件被单独共享给的每个成员的用户 ID，以及插件创建者仍为成员时的电子邮件地址；请参阅[读取插件和插件市场](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces)。
+    通过 Admin API，`read:compliance_org_data` 还可以读取您组织的插件和插件市场，包括成员的个人插件及其文件。它还可以读取您组织的连接器以及成员的连接器请求（beta 版）。这些读取可识别成员：它们包含用户 ID，部分还包含姓名和电子邮件地址。请参阅[读取插件和插件市场](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces)和[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
 
     选择您的集成所需的最小范围集：
 
@@ -158,7 +158,7 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 
 要在不中断服务的情况下轮换密钥：
 
-1. 创建一个具有相同范围的新密钥。在 Safety Cases API 对您的组织可用期间，新的 Admin API 密钥还会获得该 API 的范围。
+1. 创建一个具有相同范围的新密钥。要替换同时读取其他组织的密钥，请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。在 Safety Cases API 对您的组织可用期间，新的 Admin API 密钥还会获得该 API 的范围。
 2. 更新您的集成以使用新密钥。
 3. 验证集成使用新密钥能够成功运行。
 4. 删除旧密钥。

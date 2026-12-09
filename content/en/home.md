@@ -13,8 +13,8 @@ description: Build with Claude models through the Messages API or Claude Managed
     Quickstart
   </HomeQuickChip>
 
-  <HomeQuickChip icon="CodeBrackets" href="https://platform.claude.com/docs/en/api/overview">
-    API reference
+  <HomeQuickChip icon="Key" href="https://platform.claude.com/keys/api-keys">
+    Get API key
   </HomeQuickChip>
 
   <HomePrompt icon="Agent" title="Automate work" short="Automate" project="/claude-api in this project, add an agent that triages our support queue nightly. Ask me what you need to know first." fresh="/claude-api build an agent that triages our support queue nightly. Start a new project for it." explain="Explain how I’d use the Claude API to build an agent that triages our support queue nightly" />
@@ -161,7 +161,7 @@ description: Build with Claude models through the Messages API or Claude Managed
   * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
 
   ```kotlin
-  implementation("com.anthropic:anthropic-java:3.17.0")
+  implementation("com.anthropic:anthropic-java:3.18.0")
   ```
 
   ```java Java
@@ -295,7 +295,7 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   ## Use Claude on your cloud
 
-  Use Claude through the cloud account and billing you already have.
+  Keep the account and billing you already have.
 
   * [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock): Operated by AWS, inside the AWS security boundary.
   * [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws): Operated by Anthropic and billed through AWS Marketplace.
@@ -312,11 +312,11 @@ description: Build with Claude models through the Messages API or Claude Managed
 
   ## What’s new
 
-  * December 4, 2026: [File checks for Inference hooks](https://platform.claude.com/docs/en/release-notes/overview#inference-hooks-file-checks) — File checks for Inference hooks are in beta for Claude Enterprise organizations.
-  * December 3, 2026: [Terraform provider](https://platform.claude.com/docs/en/release-notes/overview#terraform-provider) — We’ve launched the Terraform provider in beta, so you can manage Claude Platform resources as code.
-  * December 1, 2026: [Claude Managed Agents for Amazon Bedrock](https://platform.claude.com/docs/en/release-notes/overview#claude-managed-agents-for-amazon-bedrock) — We’ve launched Claude Managed Agents in beta on Amazon Bedrock.
-  * November 30, 2026: [The new projects experience in the Claude Enterprise Analytics API](https://platform.claude.com/docs/en/release-notes/overview#analytics-api-new-projects-experience) — The Claude Enterprise Analytics API now reports daily usage of the new projects experience, in beta for Claude Enterprise organizations, at GET /v1/organizations/analytics/projects.
-  * November 30, 2026: [Claude Sonnet 4.5 retirement](https://platform.claude.com/docs/en/release-notes/overview#claude-sonnet-4-5-retirement) — We’ve retired the Claude Sonnet 4.5 model (claude-sonnet-4-5-20250929 and claude-sonnet-4-5) on the Claude API.
+  * December 9, 2026: [Admin API IP allowlist](https://platform.claude.com/docs/en/release-notes/overview#admin-api-ip-allowlist) — You can now read and replace the IP allowlist of your Claude Console or Claude Enterprise (claude.ai) organization with the Admin API.
+  * December 9, 2026: [Connectors and connector requests for Compliance Access Keys](https://platform.claude.com/docs/en/release-notes/overview#compliance-api-connector-requests) — A Compliance Access Key with the read:compliance\_org\_data scope can now read your organization’s connectors and connector requests through the Admin API’s Connectors API.
+  * December 9, 2026: [Sensitivity labels in the Compliance API](https://platform.claude.com/docs/en/release-notes/overview#compliance-api-sensitivity-labels) — The Compliance API Activity Feed now shows the Microsoft Purview sensitivity labels (MIP labels) of files that members upload to a chat or project.
+  * December 9, 2026: [Security posture out of beta](https://platform.claude.com/docs/en/release-notes/overview#security-posture-out-of-beta) — Security posture is out of beta for Claude Enterprise organizations.
+  * December 9, 2026: [Pausing agents in self-hosted Claude Managed Agents](https://platform.claude.com/docs/en/release-notes/overview#self-hosted-pause-an-agent) — You can now pause an agent in self-hosted Claude Managed Agents.
 
   [Release notes](https://platform.claude.com/docs/en/release-notes/overview)
 

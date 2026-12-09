@@ -5,6 +5,8 @@ url: https://platform.claude.com/docs/en/api/ruby/beta/agents
 
 # Agents
 
+See the [Amazon Bedrock version](/docs/en/api/ruby/beta/bedrock/agents.md) of this page.
+
 ## Create Agent
 
 `beta.agents.create(**kwargs) -> BetaManagedAgentsAgent`
@@ -1059,11 +1061,17 @@ Create Agent
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -2110,11 +2118,17 @@ List Agents
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -3147,11 +3161,17 @@ Get Agent
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -5125,11 +5145,17 @@ Update Agent
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -6151,11 +6177,17 @@ Archive Agent
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 
@@ -13573,11 +13605,17 @@ List Agent Versions
 
   - `:"experimental-claude-tag-2026-10-21"`
 
+  - `:"admin-ip-allowlist-2026-10-22"`
+
   - `:"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `:"ce-connectors-2026-09-16"`
 
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
+
+  - `:"platform-efs-attestation-2026-11-05"`
 
   - `:"user-profiles-billing-2026-10-01"`
 

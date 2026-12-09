@@ -6,16 +6,22 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 
 如果您通过云平台使用 Claude，用户配置文件的设置方式取决于该平台。平台决定了由哪个组织持有您的用户配置文件、您需要先将什么关联到该组织，以及每个请求在何处携带用户配置文件的 ID。要了解用户配置文件的作用以及您是否需要它们，请参阅[用户配置文件的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/how-user-profiles-work)。要了解为谁创建用户配置文件以及如何创建用户配置文件，请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)。
 
+要让 Claude Code 将用户配置文件添加到您的代码中，请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)中的 `/claude-api user-profiles` 子命令。它编写的代码会将每个用户配置文件 ID 放在本页所述的位置，但该子命令不会为您关联账户、项目或组织。
+
 ## 哪个组织持有您的用户配置文件
 
 在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，您需要在另一个平台上的 Anthropic 组织中创建用户配置文件。该平台通常是 Claude API。该组织的凭据仅用于管理用户配置文件，您发送给 Claude 的请求仍使用您云平台的凭据。每个平台的章节都会说明哪些组织可用。
 
+在这三个平台上，如果您还在 Claude API 上为终端客户提供服务，请在 Claude API 上为他们提供服务的组织中创建所有用户配置文件。不要为每个平台新建组织来创建用户配置文件。如果您有单独的用于您自己使用量的组织，也请勿在其中创建用户配置文件。这样，每个终端客户在 Claude API 和这些平台上都只有一个用户配置文件和一个 ID。
+
 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，两种[访问类型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#decide-who-gets-a-profile)均可使用：`application` 或 `passthrough`。
+
+在将任何内容关联到组织之前，请谨慎选择该组织，因为您无法自行取消关联账户或项目。有关关联的限制，请参阅[如果您需要迁移或添加关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-need-to-move-or-add-a-link)。
 
 ## 如果您使用 Amazon Bedrock
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 Amazon Bedrock 发送携带用户配置文件 ID 的请求的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。仅用于您自己的使用量的账户无需关联。
+* **需要先关联什么：** 每个向 Amazon Bedrock 发送携带用户配置文件 ID 的请求的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织，然后再从该账户发送用户配置文件 ID。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些账户。仅用于您自己的使用量的账户无需关联。
 * **ID 放在哪里：** 放在请求体顶层的 `user_profile_id` 字段中，而不是 `anthropic-user-profile-id` 标头中。请仅在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)中发送它。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
 
 ### 可以携带用户配置文件 ID 的请求
@@ -26,13 +32,15 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 * Claude Sonnet 4.6
 * Claude Haiku 4.5
 
-对于任何其他模型的请求，请不要包含该 ID，因为携带该 ID 的请求可能会以 `400` 失败。Amazon Bedrock 批量推理作业中也请不要包含该 ID。
+对于任何其他模型的请求，请不要包含该 ID，因为携带该 ID 的请求可能会以 `400` 失败。如果某个 SDK 客户端会在其发送的每个请求上设置该 ID，请通过另一个不设置该 ID 的客户端发送其他模型的请求。Amazon Bedrock 批量推理作业中也请不要包含该 ID。
 
 不带 ID 的请求不会归属到任何终端客户。
 
 用户配置文件不适用于 `Converse` API。请改用 `InvokeModel` 或 `bedrock-mantle` 端点。
 
 ### 在请求体中发送 ID
+
+Amazon Bedrock 不会读取 `anthropic-user-profile-id` 标头，因此仅在标头中携带 ID 的请求不会被归属。请勿依赖错误来发现这一问题。
 
 以下展示了 ID 在 `bedrock-mantle` 请求体中的位置。对于 `bedrock-runtime` 请求体，请参阅下方列表中的最后两项。
 
@@ -70,17 +78,19 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 ## 如果您使用 Claude Models on Google Cloud (Google managed)
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 发送携带用户配置文件 ID 的请求的 Google Cloud 项目。请将每个项目关联到您用于创建用户配置文件的组织。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。仅用于您自己的使用量的项目无需关联。
+* **需要先关联什么：** 每个向 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 发送携带用户配置文件 ID 的请求的 Google Cloud 项目。请将每个项目关联到您用于创建用户配置文件的组织，然后再从该项目发送用户配置文件 ID。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些项目。仅用于您自己的使用量的项目无需关联。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，而不是请求体中。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
 
 使用 SDK 时，请使用[适用于 Claude Models on Google Cloud (Google managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#install-an-sdk-for-accessing-vertex-ai)的最新版本，您可以通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`) 创建它。在其[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会发送该标头。
 
+新的用户配置文件可能需要一分钟或更长时间才能同步到 Claude Models on Google Cloud (Google managed)，因此请在终端客户注册时创建它，而不是在其首次请求之前才创建。
+
 ## 如果您使用 Microsoft Foundry
 
-以下详细信息适用于[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 部署。
+以下详细信息适用于[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 部署。如果您的部署托管在 Azure 上，请在发送用户配置文件 ID 之前联系您的客户团队。
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中。`/v1/user_profiles` 端点在 Microsoft Foundry 上不可用。
-* **需要先关联什么：** 持有您 Foundry 资源的组织。该组织必须关联到您用于创建用户配置文件的组织。如需申请关联，请联系您的客户团队。
+* **需要先关联什么：** 持有您 Foundry 资源的组织。该组织必须关联到您用于创建用户配置文件的组织。如需申请关联，请联系您的客户团队。请向他们提供您用于创建用户配置文件的组织的 ID 以及您 Foundry 资源的 Azure 租户 ID。然后，等待他们确认关联。
 * **ID 放在哪里：** 关联建立后，放在 `anthropic-user-profile-id` 标头中。在此之前，携带您 Claude API 组织中用户配置文件 ID 的请求会返回 `400`。
 
 ## 规则和特殊情况
@@ -95,8 +105,12 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
 使用较早版本时，请通过 `extra_body` (ruby: `request_options: {extra_body: {...}}`; typescript: `body`; php: `extraBodyParams`; java: `.putAdditionalBodyProperty()`; go: `option.WithJSONSet()`; csharp: `MessageCreateParams.FromRawUnchecked()`) 将 `user_profile_id` 添加到[接受该 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)的请求体中。请保持请求体的其余部分不变，因为 SDK 会根据请求体中的 `model` 以及（如果您使用流式传输）`stream: true` 构建 URL。在 TypeScript 和 C# SDK 中，该选项会替换整个请求体，因此请将请求的每个字段连同 `user_profile_id` 一起包含在内。
 
+### 如果您需要迁移或添加关联
+
+关联操作在 Anthropic 的 [Verification Portal](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project) 中进行，它会拒绝已关联到其他组织的账户或项目，并限制您可以关联的数量。如需迁移某个账户或项目，或关联更多账户或项目，请联系您的客户团队。
+
 ### 各平台如何检查 ID
 
 某些平台会对每个请求检查该 ID。有关是哪些平台以及它们返回什么，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 
-Claude Models on Google Cloud (Google managed) 会以 `400` 拒绝格式错误的 ID。Amazon Bedrock 在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上也是如此。两者都会接受任何格式正确的 ID。在这两个平台上，成功的响应并不能确认该 ID 与您的某个用户配置文件匹配。
+Claude Models on Google Cloud (Google managed) 会以 `400` 拒绝格式错误的 ID。Amazon Bedrock 在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上也是如此。在这两个平台上，成功的响应并不能确认该 ID 与您的某个用户配置文件匹配。请仅发送您所创建的用户配置文件的 ID，并且仅从您已关联的账户和项目发送。

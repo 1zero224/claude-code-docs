@@ -24,6 +24,12 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 首先，决定哪些[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)使用 Enterprise Frontier Safeguards。在 Claude Platform 上，EFS 涵盖[工作区中对每个模型的每个请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview#workspace-scope)。如需仅对部分流量使用 EFS，请使用单独的工作区。Default Workspace（默认工作区）无法使用 EFS。
 
+<Warning>
+  EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+</Warning>
+
+如果您的 BAA 覆盖范围依赖于 [Legacy Zero Data Retention（ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)安排，请继续为处理 PHI 的工作负载使用 Legacy ZDR 工作区。否则，请为这些工作负载使用一个已开启 HIPAA 就绪的单独组织。要查看您的 BAA 涵盖哪些内容，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
+
 然后，查看哪些步骤可以撤消，以及每个步骤还会改变什么。只有[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的。
 
 | 步骤 | 能否撤消？ | 还会改变什么 |
@@ -133,7 +139,9 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
     要为已有的工作区选择该卡片，请在[数据保留](https://platform.claude.com/data-controls/retention)页面顶部从**组织**切换到该工作区。您无法为 Default Workspace（默认工作区）选择 **Enterprise Frontier Safeguards**，因为它始终遵循您组织的数据保留设置。
 
-    然后，选择 **Enterprise Frontier Safeguards** 卡片。如果 Claude Console 将该卡片标记为 **Ineligible**，该标记的工具提示会说明原因以及您该怎么做。
+    如果该工作区处理 PHI，请不要将其迁移到 EFS。EFS 不是符合 HIPAA 条件的服务。您与 Anthropic 签订的 BAA 不涵盖 EFS（请参阅[规划您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#plan-your-setup)）。
+
+    否则，选择 **Enterprise Frontier Safeguards** 卡片。如果 Claude Console 将该卡片标记为 **Ineligible**，该标记的工具提示会说明原因以及您该怎么做。
   </Step>
 
   <Step title="选择您的存储">

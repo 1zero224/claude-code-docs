@@ -8,7 +8,7 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
   如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。如果您所属的 Claude Console 组织已获得访问权限，请[登录 Claude Console](https://platform.claude.com)并切换到该组织。然后重新加载此页面。
 </Note>
 
-使用[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted)时，您负责运维该服务器、其数据库，以及工作器在其中运行智能体 shell 和文件工具的沙箱。本页面解答安全审查中会提出的问题。服务器的推理提供商是负责响应其模型调用的服务。只有当该提供商是 Claude API 时，服务器才会连接到 Anthropic。Anthropic 无法远程访问服务器或其日志。
+使用[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted)时，您负责运维该服务器、其数据库，以及 worker 在其中运行智能体 shell 和文件工具的沙箱。本页面解答安全审查中会提出的问题。服务器的推理提供商是负责响应其模型调用的服务。只有当该提供商是 Claude API 时，服务器才会连接到 Anthropic。Anthropic 无法远程访问服务器或其日志。
 
 ## 哪些内容会离开您的网络
 
@@ -21,6 +21,8 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
 * 为模型调用签发服务器凭据的服务（如果它从某项服务获取该凭据）
 * 云提供商用于列出模型的服务（如果您的推理提供商在单独服务上列出其模型）
 * 您允许的 MCP 服务器
+* 您为 [workload authorization grants（工作负载授权许可）](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)列出的 OAuth 授权服务器
+* 这些服务器指定的令牌端点，位于 `mcp.allowed_hostnames` 中的主机上
 * 您允许的 Git 主机，用于会话所使用的代码仓库
 * OpenTelemetry 收集器（如果您配置了）
 * 您为单点登录列出的身份提供商（如果您配置了）
@@ -34,9 +36,9 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
 
 要检查服务器的流量，请将您的出口代理或防火墙日志与此列表进行比对。服务器发往 Claude API 的请求会携带 `User-Agent` 标头。请参阅[标明服务器软件的字段](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#fields-that-name-the-server-software)。
 
-### 工作器可以访问的内容
+### worker 可以访问的内容
 
-目标列表仅涵盖服务器。如果您运行[出口网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)，它会连接到您为其列出的主机，并向这些主机发送您为其存储的凭据值。工作器是独立的。工作器拥有您为其运行所在的容器、虚拟机或其他沙箱所允许的任何网络访问权限。智能体通过该工作器运行的每条命令都拥有相同的网络访问权限。
+目标列表仅涵盖服务器。如果您运行[出口网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)，它会连接到您为其列出的主机，并向这些主机发送您为它们存储的凭据值。worker 是独立的。worker 拥有您为其运行所在的容器、虚拟机或其他沙箱所允许的任何网络访问权限。智能体通过该 worker 运行的每条命令都拥有相同的网络访问权限。
 
 ### 服务器向其推理提供商发送的内容
 
@@ -77,7 +79,7 @@ ID 不包含任何名称或内容，但确实编码了您的服务器创建它�
 
 您的日志管道、收集器和追踪后端决定日志、追踪和指标的保留时长。服务器不保留任何日志文件，也不存储任何追踪或指标。
 
-服务器将其他所有内容（例如智能体、会话和会话历史记录）存储在您的数据库中。如果您未设置数据库（这是默认情况），服务器会将这些数据保存在内存中，重启后数据将被清除。如果您配置了密钥管理器，服务器会将每个新的[保管库凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)的密钥保存在该密钥管理器中，而不是数据库中。服务器之前存储的密钥仍保留在数据库中。
+服务器将其他所有内容（例如智能体、会话和会话历史记录）存储在您的数据库中。如果您未设置数据库（这是默认情况），服务器会将这些数据保存在内存中，重启后数据将被清除。如果您配置了密钥管理器，服务器会将每个新的 [vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)的密钥保存在该密钥管理器中，而不是数据库中。服务器之前存储的密钥仍保留在数据库中。服务器还会保留每条模型回复的记录，默认保留 45 天，即使您删除了会话也是如此。管理员可以使用该记录查找某条回复背后的会话和人员。该记录不包含任何对话内容。它包含 ID，以及（启用单点登录时）人员的标识符，这些标识符可能是电子邮件地址。将 `store.model_request_retention_days` 设置为 `0` 会停止生成这些记录，并将其从您的数据库中永久删除，通常在最后一次重启后 2 小时内完成。备份会保留其副本。没有这些记录，服务器就无法找到某条回复背后的会话。较早的版本在使用该设置时会无法启动，因此请先[将每台服务器升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)到最新版本。然后，设置该值并[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
 
 会话及其历史记录会一直保留在您的数据库中，直到您将其删除。服务器不会因会话的存在时长而删除会话，无论该会话是否已归档。通过 API 删除会话会从您的数据库中移除该会话及其历史记录，但服务器会保留该会话的 ID。会话正在运行时，服务器可以拒绝删除操作。删除操作不会影响其他位置的副本，例如数据库备份、导出的日志和追踪，或智能体写入[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)的内容。在 Kubernetes 上，删除操作后该会话的 `/workspace` 卷可能仍会保留，如[释放会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume)中所述。
 
@@ -88,9 +90,15 @@ ID 不包含任何名称或内容，但确实编码了您的服务器创建它�
 * **由 Anthropic 运行：**&#x7531; Anthropic 存储会话记录。使用[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)时，您仅托管沙箱，其余部分由 Anthropic 运行。
 * **由您通过自托管 Managed Agents 运行：**&#x7531;您自己存储会话记录。
 
+### 授权许可和访问令牌
+
+[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)标识的是智能体，而不是用户。它携带智能体的 ID、租户 ID 和工作区 ID。在有关授权许可的页面所描述的设置中，租户 ID 和工作区 ID 始终为 `default`。授权许可还携带在 `wag` vault 凭据上设置的任何作用域和授权服务器租户（`aud_tenant`）。
+
+MCP 服务器可以将访问令牌写入回答（例如工具结果）中，而您的 Managed Agents 服务器并不总是会将其移除。留在回答中的令牌会加入会话历史记录。随后它会到达您的推理提供商、worker、您的数据库及其备份，以及任何能够读取该会话的人。
+
 ## 谁可以访问服务器
 
-Anthropic 无法远程访问服务器或其日志。您的应用程序和工作器连接到服务器。服务器从不连接到工作器。
+Anthropic 无法远程访问服务器或其日志。您的应用程序和 worker 连接到服务器。服务器从不连接到 worker。
 
 ### 服务器接受的凭据
 
@@ -98,7 +106,7 @@ Anthropic 无法远程访问服务器或其日志。您的应用程序和工作�
 
 * 由您设置或创建的凭据
 * 由您的身份提供商签发的凭据
-* 由服务器自身生成的凭据，例如服务器随每项工作交给工作器的令牌
+* 由服务器自身生成的凭据，例如服务器随每项工作交给 worker 的令牌
 
 ### 服务器的监听位置
 
@@ -120,12 +128,12 @@ Docker Compose 栈在 Docker 主机的环回地址 `127.0.0.1` 上发布端口 8
 
 ## 多租户
 
-每个部署以单一信任级别为一个租户（tenant）提供服务。同一部署中的环境无法将信任级别相互隔离。服务器 API 密钥可以访问每个环境。每个拥有角色的调用方都可以在每个环境中运行会话，并可访问该环境的工作器所能访问的任何网络和文件。
+每个部署以单一信任级别为一个租户（tenant）提供服务。同一部署中的环境不会将信任级别相互隔离。服务器 API 密钥可以访问每个环境。每个拥有角色的调用方都可以在每个环境中运行会话，并可访问该环境的 worker 所能访问的任何网络和文件。
 
 | 要隔离的对象 | 操作方法 |
 | ----- | ----- |
-| 租户 | 为每个租户提供其自己的部署，包括其自己的数据库、服务器 API 密钥和工作器。 |
-| 不同信任级别的工作负载 | 为每个信任级别提供其自己的部署，并按照租户的方式进行设置。例如可信代码与不可信代码，或者访问仅部分调用方可以使用的系统的工作器。 |
+| 租户 | 为每个租户提供其自己的部署，包括其自己的数据库、服务器 API 密钥和 worker。 |
+| 不同信任级别的工作负载 | 为每个信任级别提供其自己的部署，并按照租户的方式进行设置。例如可信代码与不可信代码，或者访问仅部分调用方可以使用的系统的 worker。 |
 | 同一部署中的调用方 | 启用[单点登录](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#single-sign-on)，将组映射到 `developer` 或 `user` 角色，并将服务器 API 密钥仅留给管理员使用。[各角色可执行的操作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#what-each-role-can-do)说明了这些调用方可以看到的内容。 |
 
 ### 密钥管理器、单点登录和模型网关

@@ -1,10 +1,10 @@
 ---
 title: 用户配置文件的工作原理
 url: https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/how-user-profiles-work
-description: 用户配置文件告诉 Anthropic 向 Claude 发出的请求是为您的哪位客户发出的。了解其重要性以及您何时需要用户配置文件。
+description: 用户配置文件让 Anthropic 能够将您客户的流量与您的流量区分开来，也能将不同客户的流量彼此区分开来，且无需任何身份识别信息。了解您何时需要用户配置文件。
 ---
 
-“User profile”（用户配置文件）告诉 Anthropic 向 Claude 发出的请求是为您的哪位客户发出的，无论该客户是个人还是公司。当您的客户（"终端客户"）通过您的产品或平台使用 Claude 时，这一点很重要，因为他们的请求会归入您的组织。为每位终端客户创建一个用户配置文件后，安全限制或封禁就可以仅作用于该终端客户，而不是您的整个组织。
+“User profile”（用户配置文件）让 Anthropic 能够将某位客户的请求与您的请求以及其他客户的请求区分开来，无论该客户是个人还是公司。当您的客户（"终端客户"）通过您的产品或平台使用 Claude 时，这一点很重要，因为他们的请求会归入您的组织。为每位终端客户创建一个用户配置文件后，安全限制或封禁就可以仅作用于一个用户配置文件，而不是您的整个组织。创建和使用用户配置文件不需要终端客户的身份识别信息。
 
 ## 工作原理
 
@@ -22,19 +22,10 @@ description: 用户配置文件告诉 Anthropic 向 Claude 发出的请求是为
 
 Anthropic 根据[隐私政策](https://www.anthropic.com/legal/privacy)处理用户配置文件。[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)说明了 Anthropic 保留用户配置文件数据的时长。
 
-发送多少信息由您决定。例如，此 [`POST /v1/user_profiles`](https://platform.claude.com/docs/zh-CN/api/user_profiles/create) 请求仅发送终端客户的名称：
+发送多少信息由您决定，因为每个字段都是可选的。[`POST /v1/user_profiles`](https://platform.claude.com/docs/zh-CN/api/user_profiles/create) 请求甚至可以发送一个空 JSON 对象 `{}`。如果没有 `access_type`，该请求会创建一个 [`application` 用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#decide-who-gets-a-profile)，即面向使用您产品的终端客户的类型。更完整的请求会添加其他详细信息：
 
 ```json
 {
-  "name": "Ana García"
-}
-```
-
-每个字段都是可选的，因此您也可以改为发送一个空 JSON 对象 `{}`。如果没有 `access_type`，该请求会为使用您产品的终端客户创建一个 [`application` 用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#decide-who-gets-a-profile)。更完整的请求会添加其他详细信息：
-
-```json
-{
-  "name": "Ana García",
   "external_user_details": {
     "entity_type": "individual",
     "country": "ES",
@@ -49,8 +40,22 @@ Anthropic 根据[隐私政策](https://www.anthropic.com/legal/privacy)处理用
 }
 ```
 
-每个请求都会返回带有 `uprof_` ID 的用户配置文件，如[示例响应](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#send-the-create-request)所示。有关这些字段的规则，请参阅[向 Anthropic 提供哪些终端客户信息](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#what-to-tell-anthropic-about-an-end-customer)。
+任一请求都会返回带有 `uprof_` ID 的用户配置文件，如[示例响应](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#send-the-create-request)所示。有关这些字段的规则，请参阅[用户配置文件可以包含的详细信息](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#what-to-tell-anthropic-about-an-end-customer)。
 
 ## 何时使用
 
-如果您运营平台或网关，或转售 API 访问权限，请使用用户配置文件。您为终端客户发送的请求都会归入您的组织。您自己的使用量不需要用户配置文件。
+如果您在产品或服务中向公司外部的人员提供 Claude，那么用户配置文件就适合您。这也适用于网关、路由器和转售商。
+
+是否需要用户配置文件取决于请求是为谁发出的：
+
+| 请求 | 用户配置文件 |
+| ----- | ----- |
+| 为通过您的平台使用 Anthropic 计划（例如 Cyber Verification Program）的终端客户发出 | 必需 |
+| 为您的其他终端客户发出 | 如果 Anthropic 已告知您，您的平台必须使用用户配置文件，则为必需 |
+| 为您自己的使用量发出 | 不需要 |
+
+终端客户获得的 Anthropic 计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）批准属于他们自己，而不属于您的平台。要了解该批准可能如何通过您的平台生效，请参阅[向终端客户发送 Verification Portal 链接](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal)。
+
+如果 Anthropic 尚未告知您的平台需要用户配置文件，或者您不确定产品的某个部分是否需要，请咨询您的客户团队。如果您没有客户团队，请咨询 [Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+
+终端用户是指您公司以外使用您的产品或服务的人员。如果您的终端用户无法向模型发送提示，请在创建任何用户配置文件之前咨询您的客户团队。

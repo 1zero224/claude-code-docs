@@ -1,26 +1,36 @@
 ---
 title: 创建用户配置文件并归属请求
 url: https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests
-description: 为每个终端客户创建用户配置文件，并在为其发出的每个请求中发送该用户配置文件的 ID。这样，安全限制或封禁就可以仅作用于该终端客户。
+description: 为每个终端客户创建用户配置文件，并在为其发出的每个请求中发送该用户配置文件的 ID。这样，安全限制或封禁就可以仅作用于该用户配置文件。
 ---
 
-用户配置文件用于告知 Anthropic 每个 API 请求是为您的哪位终端客户发出的。这样，安全执行措施（例如限制或封禁）就可以仅作用于某一位终端客户，而不是您的整个组织。如果您不确定是否需要用户配置文件，请参阅[用户配置文件的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/how-user-profiles-work)。
+用户配置文件让 Anthropic 能够将每个终端客户的 API 流量与您自己的使用量以及您其他终端客户的流量区分开来。这样，安全执行措施（例如限制或封禁）就可以仅作用于某一个用户配置文件，而不是您的整个组织。您无需向 Anthropic 提供有关终端客户的身份识别信息，即可创建或使用用户配置文件。如果您不确定是否需要用户配置文件，请参阅[用户配置文件的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/how-user-profiles-work)。
 
-在为终端客户提供服务的代码中，您需使用 `POST /v1/user_profiles` 为每个终端客户创建用户配置文件。您保存返回的不透明 `uprof_` ID，并在您为其发出的每个请求中发送该 ID。
+在为终端客户提供服务的代码中，您需使用 `POST /v1/user_profiles` 为每个终端客户创建用户配置文件。您保存返回的不透明 `uprof_` ID，并在您为其发出的每个请求中发送该 ID。然后，您再检查他们的请求是否携带了该 ID。
 
 如果您通过云平台使用 Claude，则由该平台决定哪个组织持有您的用户配置文件以及您如何发送用户配置文件 ID。在创建第一个用户配置文件之前，请阅读[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)。
+
+您无需自己编写代码，而是可以使用 Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/claude-api-skill) 的 `user-profiles` 子命令。它会在您批准其计划后编辑您的代码，并在发送 API 请求以测试更改之前征求您的同意。请让一位工程师审查新代码。在您开启该子命令在其最终报告中指明的设置之前，这些代码不会发送 ID。
+
+当您准备好[开始之前](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#before-you-begin)中列出的内容后，请运行 `claude update`。然后，在构建您请求的代码仓库中，于 Claude Code 内运行该子命令：
+
+让 Claude Code 将用户配置文件添加到您的代码中
+
+```text
+/claude-api user-profiles
+```
 
 ## 开始之前
 
 您需要准备以下内容：
 
-* **一个用于终端客户流量的组织：** 请将其与用于您自己使用量的组织分开。在同一组织中使用不同的工作区是不够的。只有用于终端客户流量的组织需要用户配置文件。要在 Claude API 上创建另一个组织，请参阅[在 Claude Console 中创建和管理工作区](https://support.claude.com/en/articles/9796807)中的"How to create a new organization"（如何创建新组织）。
+* **一个用于终端客户流量的组织：** 您需要在为终端客户提供服务的组织中创建用户配置文件。要了解您自己的使用量是否需要单独的组织，请咨询您的客户团队；如果您没有客户团队，请咨询 [Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
 * **该组织的凭据：** 要创建和管理用户配置文件，请使用具有 `workspace:developer` 范围的"workload identity federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)）或 OAuth 令牌，或者使用开发者 API 密钥。工作负载身份联合令牌是一种短期有效的 Anthropic 令牌，您可以用自己的身份提供商颁发的令牌换取它。凭据还需要具有[开发者或更高级别的角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#which-role-a-credential-needs)。对于个人，需要在组织中具有该角色，因为工作区角色是不够的。要发送用户配置文件 ID，该组织中任何可以调用 Messages API 的凭据都可以使用。您不需要 Admin API 密钥。
 * **对于托管在 Anthropic 上的 Microsoft Foundry 部署，需要一个已关联的组织：** 持有您 Foundry 资源的组织必须关联到持有您用户配置文件的组织。在此之前，您的 Foundry 请求无法携带这些用户配置文件 ID。请参阅[如果您使用 Microsoft Foundry](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。
 
 ## 确定为谁创建用户配置文件
 
-每个终端客户对应一个用户配置文件，因此一家公司只对应一个用户配置文件，而不是为公司中的每个人分别创建。在您为该公司中任何人发出的每个请求中，都发送该用户配置文件的 ID。如果还要告知 Anthropic 请求来自哪个人，请参阅[识别公司内的某一个人](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#identify-individual-users-within-a-company)。
+每个终端客户对应一个用户配置文件，因此一家公司只对应一个用户配置文件，而不是为公司中的每个人分别创建。在您为该公司中任何人发出的每个请求中，都发送该用户配置文件的 ID。如果还要让 Anthropic 区分来自同一公司中不同人员的请求，请参阅[识别公司内的某一个人](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#identify-individual-users-within-a-company)。
 
 您设置的 `access_type` 取决于终端客户是使用您的产品，还是从您这里购买 API 访问权限（例如通过您的网关）：
 
@@ -39,7 +49,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
 如果您已有尚未创建用户配置文件的终端客户，请参阅[注册现有客户群](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#register-existing-end-customers)。
 
-### 向 Anthropic 提供哪些终端客户信息
+### 用户配置文件可以包含的详细信息
 
 所有字段都是可选的，但对于从您这里购买 API 访问权限的终端客户，需要将 `access_type` 设置为 `passthrough`。除 `access_type` 外，您还可以发送 `name`、`metadata`，以及 `external_user_details` 中的以下字段：`entity_type`、`country`、`reference_id`、`onboarded_at`、`account_status`、`name_hash` 和 `email_hash`。有关每个字段的类型、格式和长度限制，请参阅[创建用户配置文件](https://platform.claude.com/docs/zh-CN/api/user_profiles/create)参考文档。
 
@@ -65,7 +75,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
 <CodeGroup>
   <CodeGroupItem>
-    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)令牌。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
+    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如[工作负载身份联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
 
     ```bash cURL
     curl https://api.anthropic.com/v1/user_profiles \
@@ -73,7 +83,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
       -H "anthropic-version: 2026-10-21" \
       -H "content-type: application/json" \
       -d '{
-        "name": "Acme Analytics, Inc.",
         "access_type": "passthrough",
         "external_user_details": {
           "reference_id": "cust-8f2a1c",
@@ -85,7 +94,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   ```bash CLI
   ant user-profiles create \
-    --name "Acme Analytics, Inc." \
     --access-type passthrough \
     --external-user-details '{reference_id: cust-8f2a1c, country: US}'
   ```
@@ -94,7 +102,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client = anthropic.Anthropic()
 
   profile = client.user_profiles.create(
-      name="Acme Analytics, Inc.",
       access_type="passthrough",
       external_user_details={"reference_id": "cust-8f2a1c", "country": "US"},
   )
@@ -106,7 +113,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   const client = new Anthropic();
 
   const profile = await client.userProfiles.create({
-    name: "Acme Analytics, Inc.",
     access_type: "passthrough",
     external_user_details: { reference_id: "cust-8f2a1c", country: "US" }
   });
@@ -119,7 +125,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   var profile = await client.UserProfiles.Create(new()
   {
-      Name = "Acme Analytics, Inc.",
       AccessType = UserProfileAccessType.Passthrough,
       ExternalUserDetails = new()
       {
@@ -135,7 +140,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client := anthropic.NewClient()
 
   profile, err := client.UserProfiles.New(context.Background(), anthropic.UserProfileNewParams{
-  	Name:       anthropic.String("Acme Analytics, Inc."),
   	AccessType: anthropic.UserProfileAccessTypePassthrough,
   	ExternalUserDetails: anthropic.UserProfileExternalUserDetailsParams{
   		ReferenceID: anthropic.String("cust-8f2a1c"),
@@ -158,7 +162,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = UserProfileCreateParams.builder()
-          .name("Acme Analytics, Inc.")
           .accessType(UserProfileAccessType.PASSTHROUGH)
           .externalUserDetails(UserProfileExternalUserDetailsParams.builder()
               .referenceId("cust-8f2a1c")
@@ -176,7 +179,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   $client = new Client();
 
   $profile = $client->userProfiles->create(
-      name: 'Acme Analytics, Inc.',
       accessType: 'passthrough',
       externalUserDetails: ['referenceID' => 'cust-8f2a1c', 'country' => 'US'],
   );
@@ -188,7 +190,6 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   client = Anthropic::Client.new
 
   profile = client.user_profiles.create(
-    name: "Acme Analytics, Inc.",
     access_type: :passthrough,
     external_user_details: { reference_id: "cust-8f2a1c", country: "US" }
   )
@@ -203,7 +204,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 {
   "type": "user_profile",
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "name": "Acme Analytics, Inc.",
+  "name": null,
   "access_type": "passthrough",
   "external_user_details": {
     "reference_id": "cust-8f2a1c",
@@ -230,15 +231,17 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 以下字段由 Anthropic 自行设置，因此请勿在您的请求中包含它们：
 
 * `programs`：终端客户在 API 报告的每个 Anthropic 计划（例如 Cyber Verification Program）中的状态。归属不会使用此字段。有关其取值的含义，请参阅[用户配置文件的计划状态](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#after-the-end-customer-links-the-profile)。
-* `enforcement_status` 和 `enforcement_actions`：Anthropic 针对该终端客户施加且处于开启状态的限制或封禁。请参阅[检查 Anthropic 是否已限制或封禁某个用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)。
+* `enforcement_status` 和 `enforcement_actions`：Anthropic 针对该用户配置文件施加且处于开启状态的限制或封禁。请参阅[检查 Anthropic 是否已限制或封禁某个用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)。
 
 ### 注册现有客户群
 
-一个组织可以拥有任意数量的用户配置文件，但用户配置文件的创建受"rate limit"（速率限制）约束。在批量注册现有客户群之前，请联系您的 Anthropic 客户团队。
+一个组织可以拥有任意数量的用户配置文件，但用户配置文件的创建受"rate limit"（速率限制）约束。如果超出限制，API 会返回带有 `retry-after` 标头的 `429` 错误。在批量注册现有客户群之前，请联系您的 Anthropic 客户团队，他们可以为此提高限制。
 
 ## 归属每个请求
 
 在您为终端客户发出的每个请求中，都请在 `anthropic-user-profile-id` 标头中发送用户配置文件的 `uprof_` ID，而不是您为该终端客户使用的 ID。当您设置 `user_profile_id` (java: `.userProfileId()`; php: `userProfileID`; csharp, go: `UserProfileID`; cli: `--user-profile-id`) 时，SDK 和 [`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 会为您添加该标头。
+
+请从您自己关于已登录终端客户的记录中获取 ID，切勿从其客户端发送的值中获取。否则，一个终端客户可能会以另一个终端客户的用户配置文件发送请求。请在一个共享位置设置该 ID，例如您的网关或 API 客户端封装。
 
 <CodeGroup>
   ```bash cURL
@@ -369,20 +372,35 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   ```
 </CodeGroup>
 
-在[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)、[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 和 [OpenAI SDK 兼容性](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)请求中，以相同方式发送该标头。批处理的标头适用于其中的每个请求，因此[每个批处理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-send-a-batch)中只应放入一个终端客户的请求。
+在[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)、[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 和 [OpenAI SDK 兼容性](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)请求中，以相同方式发送该标头。在 `/v1/chat/completions` 上，API 会忽略请求体中的 `user_profile_id`，因此在那里也请使用该标头。批处理的标头适用于其中的每个请求，因此[每个批处理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-send-a-batch)中只应放入一个终端客户的请求。
 
-在 Amazon Bedrock 上，ID 改为放在请求体中，并且仅适用于[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。要了解在每个云平台上 ID 应放在哪里，请参阅[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)。
+在 Amazon Bedrock 上，ID 改为放在请求体中，并且仅适用于[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。要了解在每个云平台上 ID 应放在哪里，请参阅[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)。要从 Claude Agent SDK 或 Claude Code 发送该 ID，请参阅[如果您使用 Claude Agent SDK 或 Claude Code](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-the-agent-sdk-or-claude-code)。[Claude Managed Agents 会话会忽略该 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-claude-managed-agents)。
 
 API 对 ID 的处理方式如下：
 
-* **没有 ID：** Anthropic 会将该请求计为您自己的使用量。
+* **没有 ID：** 该请求不会归属到任何终端客户。
 * **格式错误或无法识别的 ID：** Claude API 会以 `400` 拒绝该请求。请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 
 要将某个用户配置文件的请求计费到该客户自己的 Claude 组织，请参阅 [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing)。
 
 ### 识别公司内的某一个人
 
-公司的用户配置文件标识的是该公司，而不是发出请求的个人。如果请求来自您能够识别的某一个人，还请在 Messages 请求中将 [`metadata.user_id`](https://platform.claude.com/docs/zh-CN/api/messages/create) 设置为该人的标识符。此字段位于请求自身的 `metadata` 对象中，而不是用户配置文件的 `metadata` 字段中。该标识符是可选的。
+公司的用户配置文件代表的是该公司，而不是发出请求的个人。如果请求来自您能够识别的某一个人，还请在 Messages 请求中将 [`metadata.user_id`](https://platform.claude.com/docs/zh-CN/api/messages/create) 设置为该人的标识符。此字段位于请求自身的 `metadata` 对象中，而不是用户配置文件的 `metadata` 字段中。该标识符是可选的。
+
+## 检查您的终端客户请求是否携带用户配置文件 ID
+
+成功的响应并不能证明用户配置文件 ID 已到达 API，因为响应不会重复该 ID。您遗漏的代码路径可能会漏掉该 ID，代理或网关也可能会丢弃该标头。
+
+在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上，您可以通过用量报告衡量 Anthropic 实际收到的内容。调用[用量端点](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#usage-endpoint)，设置 `group_by[]=user_profile_id` 和 `limit=1000`，不设置 `time_bucket_width`，并使用一个较短的近期时间范围，例如一天。[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 处于 beta 阶段，因此请查看其页面，了解需要发送的 beta 标头和凭据。
+
+该报告为每个有用量的用户配置文件提供一行。另外还有一行的 `user_profile_id` 为 `null`，涵盖未指定任何用户配置文件的用量。请逐页获取整个报告，然后将该行的 `requests` 与所有行的总数进行比较。在信任结果之前，请参阅[如果您使用用量报告进行衡量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-measure-with-the-usage-report)。
+
+您还可以通过以下不需要用量报告的方式进行检查：
+
+* **在您自己的日志中计数：** 为每个请求记录 ID，然后统计未携带 ID 发出的终端客户请求数量。不过，您的日志显示的是您发送的内容，而不是实际到达的内容。
+* **测试每个代码路径：** 发送一个带有格式错误 ID（例如 `not-a-profile`）的请求，再发送一个带有真实 ID 的相同请求。如果第一个返回 `400` 而第二个成功，则说明 API 在该路径上读取了 ID。如果第一个成功，则说明没有读取。
+* **抽查单个请求：** 在 Claude API 上，在 Claude Console 的 [**Logs（日志）**](https://platform.claude.com/messages/logs)页面中打开一个请求。如果该请求携带了用户配置文件 ID，则会将该 ID 显示为 **User profile（用户配置文件）**。该页面列出最近 30 天的 Messages API 请求，但不包括批处理、Claude Code、Claude Agent SDK 或 Claude Managed Agents 请求。
+* **寻求确认：** 向您的客户团队询问您的终端客户请求中有多大比例携带了用户配置文件 ID。
 
 ## 规则和特殊情况
 
@@ -403,11 +421,29 @@ API 对 ID 的处理方式如下：
 Claude API 和 Claude Platform on AWS 会对每个请求检查该 ID。Claude Models on Google Cloud (Anthropic managed) 和[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 Microsoft Foundry 部署也是如此。如果检查失败，它们会返回类型为 `invalid_request_error` 的 `400` 错误。检查可能失败的情况包括：
 
 * ID 格式错误。
-* 在 Microsoft Foundry 之外，请求来自一个组织，而用户配置文件由另一个组织创建。即使两个组织都属于您（例如一个在 Claude API 上，一个在 Claude Platform on AWS 上），也可能发生这种情况。为避免这种情况，请在同一组织中创建用户配置文件并发送其 ID。
+* 在 Microsoft Foundry 之外，请求来自一个组织，而用户配置文件由另一个组织创建。即使两个组织都属于您（例如一个在 Claude API 上，一个在 Claude Platform on AWS 上），也可能发生这种情况。只有创建用户配置文件的组织以及与其共享用户配置文件的组织才能发送该用户配置文件的 ID。
 * 在托管在 Anthropic 上的 Microsoft Foundry 部署中，[持有您 Foundry 资源的组织未关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)到创建该用户配置文件的组织。
 
-对于 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock，请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
+对于 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock，请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。您的客户团队可以将您的某个组织设置为与另一个组织共享其用户配置文件。
 
 ### 如果您发送批处理
 
 除非工作区[附加了用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-workspace-has-a-profile-attached)，否则创建消息批处理时只检查 ID 的格式。如果格式正确的 ID 无法通过[其余检查](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)，批处理仍会被创建。其中的每个请求随后都会失败，返回包含 `invalid_request_error` 的 `errored` 结果。
+
+### 如果创建调用超时
+
+由于 SDK 可能会重试超时的请求，一次创建调用可能会为您留下两个用户配置文件。请仅存储和发送响应返回的 ID。另一个用户配置文件是无害的，您可以将其删除。
+
+### 如果您使用用量报告进行衡量
+
+* **`null` 行中的其他用量：** 该行还会统计不属于请求的用量，例如代码执行容器时间。要将其区分出来，请同时按 `product` 分组，并忽略 `product` 为 `null` 的行。
+* **时间范围：** 较长的时间范围可能会导致请求超时，并且还会统计您开始发送用户配置文件 ID 之前的流量。
+* **延迟：** 数据通常在 4 小时内出现，最长可能需要 24 小时。请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)。
+
+### 如果您使用 Claude Managed Agents
+
+[Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 会话会忽略用户配置文件 ID 标头，因此其用量不会归属到终端客户。如果您使用它们为终端客户提供服务，请联系您的客户团队。
+
+### 如果您使用 Claude Agent SDK 或 Claude Code
+
+在 Claude Agent SDK 或 Claude Code 发出的请求中将 `anthropic-user-profile-id` 添加为[自定义标头](https://code.claude.com/docs/en/env-vars)。自定义标头作用于整个进程，因此请为每个终端客户运行单独的进程。请使用来自创建该用户配置文件的组织的凭据，而不是 claude.ai 登录。在 Amazon Bedrock 上，请改为联系您的客户团队。

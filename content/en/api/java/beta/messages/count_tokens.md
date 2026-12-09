@@ -115,11 +115,17 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
     - `EXPERIMENTAL_CLAUDE_TAG_2026_10_21("experimental-claude-tag-2026-10-21")`
 
+    - `ADMIN_IP_ALLOWLIST_2026_10_22("admin-ip-allowlist-2026-10-22")`
+
     - `CE_CLAUDE_CODE_MANAGED_SETTINGS_2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
+
+    - `CE_CONNECTORS_2026_09_16("ce-connectors-2026-09-16")`
 
     - `EFS_2026_10_01("efs-2026-10-01")`
 
     - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
+
+    - `PLATFORM_EFS_ATTESTATION_2026_11_05("platform-efs-attestation-2026-11-05")`
 
     - `USER_PROFILES_BILLING_2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -3202,12 +3208,6 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                           - `CLAUDE_HAIKU_4_5_20251001("claude-haiku-4-5-20251001")`
 
-                          - `CLAUDE_MYTHOS_PREVIEW("claude-mythos-preview")`
-
-                            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            New class of intelligence, strongest in coding and cybersecurity
-
                           - `CLAUDE_OPUS_4_5("claude-opus-4-5")`
 
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -3838,11 +3838,9 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `Optional<BetaJsonOutputFormat> outputFormat`
 
-    **Deprecated**
+    **Deprecated**: Use `output_config.format` instead. This parameter will be removed in a future release.
 
-    Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=java)
-
-    A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+    A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=java)
 
 ## Returns
 
@@ -3896,6 +3894,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The `compaction` block's `tool_changes` differs from what was returned with the block.
 
+- `DocumentTextLimitExceededException` (HTTP status 400, error code `document_text_limit_exceeded`)
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `MediaProcessingFailedException` (HTTP status 400, error code `media_processing_failed`)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `OrganizationOnHoldException` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -3911,6 +3917,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `RequestBodyEncodingUnsupportedException` (HTTP status 400, error code `request_body_encoding_unsupported`)
 
   The request's `Content-Encoding` is not supported.
+
+- `RequestJsonValuesLimitExceededException` (HTTP status 400, error code `request_json_values_limit_exceeded`)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `ToolNameConflictException` (HTTP status 400, error code `tool_name_conflict`)
 
@@ -3966,5 +3976,34 @@ public final class Main {
     "original_input_tokens": 0
   },
   "input_tokens": 2095
+}
+```
+
+## Example (Amazon Bedrock)
+
+```java
+package com.anthropic.example;
+
+import com.anthropic.bedrock.backends.BedrockMantleBackend;
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.models.beta.messages.BetaMessageTokensCount;
+import com.anthropic.models.beta.messages.MessageCountTokensParams;
+import com.anthropic.models.messages.Model;
+
+public final class Main {
+    private Main() {}
+
+    public static void main(String[] args) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+            .backend(BedrockMantleBackend.fromEnv())
+            .build();
+
+        MessageCountTokensParams params = MessageCountTokensParams.builder()
+            .addUserMessage("Hello, world")
+            .model(Model.of("anthropic.claude-opus-5-5"))
+            .build();
+        BetaMessageTokensCount betaMessageTokensCount = client.beta().messages().countTokens(params);
+    }
 }
 ```

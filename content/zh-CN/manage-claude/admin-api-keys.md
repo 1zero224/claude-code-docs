@@ -76,6 +76,8 @@ Console Admin API 密钥管理创建它的 Claude Console 组织。该密钥没�
 | [Claude Code 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-code-analytics-api) | 报告 Claude Code 生产力 |
 | [Compliance API 活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) | 读取组织范围的活动事件 |
 
+Console Admin API 密钥还可以通过处于 beta 阶段的端点读取和替换 IP 允许列表。请参阅[使用 Admin API 管理 IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)。
+
 在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的密钥，也可以访问该 API。
 
 ## 获取具有 `org:admin` 作用域的访问令牌
@@ -100,7 +102,7 @@ Console Admin API 密钥管理创建它的 Claude Console 组织。该密钥没�
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.16.0
+    VERSION=2.17.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -199,10 +201,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 ### 密钥访问权限
 
-当您在 claude.ai 中选择 Compliance API 作用域时，密钥表单可能会显示**密钥访问权限**选项：
-
-* **仅限此组织：**&#x8BE5;密钥用于您的组织。此选项默认选中。
-* **所有组织：**&#x8BE5;密钥的 Compliance API 作用域可访问所有关联的组织。只有主要所有者可以选择此选项。此后该密钥只能包含 Compliance API、群组和审计作用域。
+您在 claude.ai 中创建的密钥仅用于您的组织。若需要可在您的父组织下所有组织中使用的密钥，请参阅[Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 
 ### 在 claude.ai 中创建密钥
 
@@ -216,11 +215,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   </Step>
 
   <Step title="为密钥命名并选择其作用域">
-    点击**创建密钥**并为密钥命名。如果该密钥需要 Compliance API 作用域，请先选择它们。
-
-    如果出现**密钥访问权限**，请选择该密钥可访问的组织。请参阅[密钥访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#key-access)。
-
-    然后，选择其他任何作用域。
+    点击**创建密钥**，为密钥命名，并选择其作用域。
   </Step>
 
   <Step title="创建密钥">
@@ -232,11 +227,22 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   </Step>
 </Steps>
 
+## Centralized Management 下的密钥
+
+若要创建可在您的父组织下所有组织中使用的密钥，您的父组织必须已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，并且包含一个 Claude Enterprise 组织。否则，请在每个组织中分别创建密钥。来自 claude.ai 或 Claude Console 且可在所有组织中使用的现有密钥将保留该访问权限。
+
+在 admin.claude.com 中**身份与访问**下的 [API 密钥页面](https://admin.claude.com/api-keys)上创建和删除这些密钥。您所需的角色取决于密钥的作用域：
+
+* **Compliance API 作用域：**&#x7236;组织所有者
+* **仅群组作用域：**&#x7236;组织所有者或管理员
+
+如果该密钥用于替换具有 `read:org_audit` 作用域的密钥，请改为选择 `read:compliance_activities`、`read:compliance_user_data`、`read:compliance_org_data` 和 `read:rbac_groups`。若要读取成员、邀请或自定义角色，还需在每个组织中创建一个 `read:members` 密钥。
+
 ## 为父组织创建密钥
 
-父组织级别的 `read:analytics` 密钥仅在使用 Centralized Management 时可用，该功能目前处于 beta 阶段。父组织还需要至少有一个使用 Claude Enterprise 计划的组织。
+父组织级别的 `read:analytics` 密钥仅在使用 Centralized Management 时可用。父组织还需要至少有一个使用 Claude Enterprise 计划的组织。
 
-父组织所有者或管理员在 admin.claude.com 中**身份与访问**下的 [API 密钥](https://admin.claude.com/api-keys) 页面上创建密钥。点击**创建密钥**，为密钥命名，并选择 `read:analytics` 作用域，以[报告整个父组织的用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。
+父组织所有者或管理员在 admin.claude.com 中**身份与访问**下的 [API 密钥](https://admin.claude.com/api-keys) 页面上创建密钥。点击**创建密钥**，为密钥命名，并选择 `read:analytics` 作用域，以[跨父组织报告用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。
 
 ## 使用密钥或访问令牌
 
@@ -248,7 +254,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 Enterprise Admin API 密钥不会过期。若要替换任一类型的密钥，请按照以下步骤操作：
 
-1. **创建新密钥。**&#x6309;照本页中适用于您的组织类型的步骤操作。
+1. **创建新密钥。**&#x6309;照本页中适用于您的组织类型的步骤操作。若要替换同时读取其他组织的密钥，请参阅[Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 
 2. **将您的程序切换到新密钥。**&#x68C0;查其调用是否成功。
 

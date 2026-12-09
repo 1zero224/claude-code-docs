@@ -21,12 +21,13 @@ Admin API 是位于 `https://api.anthropic.com/v1/organizations/` 下的一组�
 
 | 端点 | Claude Console（Claude Platform） | Claude Enterprise（claude.ai） |
 | ----- | ----- | ----- |
-| [成员](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#members)和[邀请](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#invites) | 可用；请参阅 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 页面 | 可用（本页） |
+| [成员](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#members)和[邀请](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#invites) | 可用（请参阅 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 页面） | 可用（本页） |
 | [群组](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups) | 不可用 | 可用（本页） |
 | [自定义角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles) | 不可用 | 可用，只读（本页） |
 | [插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)和 [Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) | 不可用 | 以 beta 形式提供 |
+| [IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api) | 以 beta 形式提供 | 以 beta 形式提供 |
 | [支出限额](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api) | 不可用 | 可用 |
-| 用量和成本报告 | 可用；请参阅[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)以及 [Claude Enterprise 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 提供 |
+| 用量和成本报告 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 提供 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)以及 [Claude Enterprise 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 提供 |
 | [工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)、[API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#api-keys)、[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)以及 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 页面上的其他端点 | 可用 | 不可用 |
 
 成员和邀请对两种组织类型使用相同的端点；本页记录它们在 Claude Enterprise 中的行为，包括 Claude Enterprise 的[组织角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#organization-roles)。群组和自定义角色端点仅适用于 Claude Enterprise。
@@ -205,7 +206,7 @@ API 在创建邀请和更新角色时只能分配 `user` 和 `managed` 角色。
 
 ### 群组和角色
 
-群组将成员与自定义角色关联起来（即 “role-based access control”（基于角色的访问控制），也就是端点路径和作用域名称中的 `rbac`）。群组归您的父组织及其下的每个组织所有，而不是归某个单一组织所有。因此，群组作用域（`read:rbac_groups` 和 `write:rbac_groups`）需要适用于所有关联组织的密钥。每个群组都带有一个 `source_type`：在 claude.ai 中创建的群组为 `direct`，由您的身份提供商预配的群组为 `scim`。群组的 `role_ids` 字段列出了附加到该群组的自定义角色的 ID。请使用[自定义角色端点](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles)将其解析为名称和权限。每个组织都有自己的角色目录，但群组在您的父组织范围内共享。因此，获取属于您父组织下其他组织的角色时，您的密钥会收到 404。当角色数据暂时不可用时，`role_ids` 字段为 `null`（而不是 `[]`），因此请重试，以区分降级读取与没有角色的群组。
+群组将成员与自定义角色关联起来（即 “role-based access control”（基于角色的访问控制），也就是端点路径和作用域名称中的 `rbac`）。群组归您的父组织及其下的每个组织所有，而不是归某个单一组织所有。单个组织的密钥可以持有群组作用域（`read:rbac_groups` 和 `write:rbac_groups`），并可访问该组织可用的群组。适用于所有组织的密钥可访问所有群组。每个群组都带有一个 `source_type`：在 claude.ai 中创建的群组为 `direct`，由您的身份提供商预配的群组为 `scim`。群组的 `role_ids` 字段列出了附加到该群组的自定义角色的 ID。请使用[自定义角色端点](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles)将其解析为名称和权限。每个组织都有自己的角色目录，但群组在您的父组织范围内共享。因此，获取属于您父组织下其他组织的角色时，您的密钥会收到 404。当角色数据暂时不可用时，`role_ids` 字段为 `null`（而不是 `[]`），因此请重试，以区分降级读取与没有角色的群组。
 
 ## 版本控制
 
@@ -753,7 +754,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
 
 该请求不会结束以下任何内容：
 
-* **API 密钥**：它们会继续有效，包括该用户创建的 Admin API 密钥。若要停用 Enterprise Admin API 密钥，请在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分将其删除。
+* **API 密钥**：它们会继续有效，包括该用户创建的 Admin API 密钥。若要停用 Enterprise Admin API 密钥，请在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分将其删除。如果该密钥未在此处列出，请在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)将其删除。
 * **其他组织的 OAuth 令牌**：若要结束这些令牌，请在每个组织中使用该组织的密钥发送请求。该用户在每个组织中的 `id` 都相同。签发给该用户账户而非某个组织的 OAuth 令牌也会继续有效，且此请求无法结束它们。
 * **Claude Code 云端会话和例程**：在 Anthropic 基础设施上运行的会话，或在您的某个[自托管环境](https://code.claude.com/docs/en/self-hosted-environments)中运行的会话会继续运行。在您发送请求时正在进行的工作，或在请求后不久开始的工作，可能会失败，但会话会继续运行。该用户按计划或根据 GitHub 事件运行的[例程](https://code.claude.com/docs/en/routines)会继续启动新会话。**在所有设备上退出登录**操作同样不会停止这些内容。
 * **与 Cowork 关联的计算机**：它们会保持关联。
@@ -2692,7 +2693,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
 
 该密钥会继续有效。Admin API 密钥归组织所有，而不是归个人用户所有，并且在 claude.ai 中创建的密钥不会过期。将创建者从组织中移除或通过您的身份提供商取消其预配，会终止其本人的访问权限，但不会影响其创建的密钥。降低其角色也不会改变这些密钥：每个密钥都会保持有效并保留其原始作用域。
 
-任何持有密钥副本的人仍然可以使用该密钥的密钥值。当您为创建过 Admin API 密钥的人员办理离职时，请按照[替换 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#replace-an-admin-api-key)中的说明创建替代密钥，并将您的集成切换到这些密钥。然后在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分删除旧密钥。
+任何持有密钥副本的人仍然可以使用该密钥的密钥值。当您为创建过 Admin API 密钥的人员办理离职时，请按照[替换 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#replace-an-admin-api-key)中的说明创建替代密钥，并将您的集成切换到这些密钥。然后在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分或在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上删除旧密钥。
 
 ## 另请参阅
 

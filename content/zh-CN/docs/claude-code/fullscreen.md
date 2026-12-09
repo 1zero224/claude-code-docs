@@ -107,9 +107,9 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。
 * **用鼠标滚轮滚动**以在对话中移动。
 
-选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"选择时复制"。
+选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"Copy on select"。
 
-关闭"选择时复制"后，按 `Ctrl+Shift+c` 手动复制。在支持 kitty 键盘协议的终端上，例如 kitty、WezTerm、Ghostty 和 iTerm2，`Cmd+c` 也有效。如果您有活动选择，`Ctrl+c` 会复制而不是取消。
+关闭"Copy on select"后，按 `Ctrl+Shift+c` 手动复制。在支持 kitty 键盘协议的终端上，例如 kitty、WezTerm、Ghostty 和 iTerm2，`Cmd+c` 也有效。如果您有活动选择，`Ctrl+c` 会复制而不是取消。
 
 选择活动时，按住 `Shift` 并按箭头键从键盘扩展它。`Shift+↑` 和 `Shift+↓` 在选择到达顶部或底部边缘时滚动视口。`Shift+Home` 和 `Shift+End` 扩展到当前行的开始或结束。
 

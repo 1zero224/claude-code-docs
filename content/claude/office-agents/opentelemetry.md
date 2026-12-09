@@ -299,13 +299,15 @@ settings are available:
 | `otlp_headers` | Optional authentication headers in OpenTelemetry `key1=value1,key2=value2` format |
 
 The add-in reads these settings when it loads and when a user signs in,
-and waits up to five seconds for the answer. Traces and diagnostic logs
-sent before the answer arrives go to Anthropic's collector through the
-allowlist filter, which strips prompt and tool content, and not to
-yours. After a read fails, traces and diagnostic logs go the same way,
-and none to your collector, until a later read succeeds, which is
-usually when the add-in next loads. Only a collector set in the Claude
-admin console is read this way.
+and waits up to 15 seconds for the answer. If a read fails, the add-in
+tries up to three more times over the next two minutes. Only a collector
+set in the Claude admin console is read this way.
+
+Traces and diagnostic logs sent before an answer arrives go to
+Anthropic's collector through the allowlist filter, which strips prompt
+and tool content, and not to yours. If all four reads fail, traces and
+diagnostic logs go the same way, and none to your collector, until a
+later read succeeds, which is usually when the add-in next loads.
 
 ### Direct-provider deployments
 
@@ -326,7 +328,10 @@ response overrides the manifest parameter. If `entra_sso=1` is set and
 the add-in signs in through your own Entra app registration, you can also
 deliver these keys as ID token claims, as
 [Per-user configuration](https://claude.com/docs/office-agents/third-party-platforms.md#per-user-configuration)
-describes.
+describes. Leave `otlp_headers` out of the claims when it holds a credential,
+because
+[other users can likely read extension attributes](https://claude.com/docs/office-agents/third-party-platforms.md#keep-credentials-out-of-extension-attributes).
+Deliver it through a bootstrap endpoint instead.
 
 **Manifest URL parameter.** Append the keys to the taskpane URL in your
 custom manifest, with `otlp_headers` after `#` so the credential stays out of [server request logs](https://claude.com/docs/office-agents/third-party-platforms.md#keep-credentials-out-of-the-manifest-url-query-string).

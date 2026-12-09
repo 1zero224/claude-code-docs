@@ -76,7 +76,6 @@ featureMetadata:
 
 如果您通过云平台使用 Managed Agents，您的 worker 将使用该平台的凭据进行身份验证，而不是使用环境服务密钥。请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
 
-在 Claude Models on Google Cloud (Anthropic managed) 上，请采取以下预防措施：
+在 Claude Models on Google Cloud (Anthropic managed) 上，请将不受信任的工作负载彼此分开。worker 的 IAM 角色适用于该 Google Cloud 项目中的每个工作区。该项目中的单独工作区并不会限制 worker 可以访问的范围。请为每个不受信任的工作负载使用单独的项目。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
 
-* **将不受信任的工作负载彼此分开：** worker 的 IAM 角色适用于该 Google Cloud 项目中的每个工作区。该项目中的单独工作区并不会限制 worker 可以访问的范围。请为每个不受信任的工作负载使用单独的项目。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
-* **保护 worker 的凭据：** 请在无法访问 worker 的 Google Cloud 凭据或云元数据服务器的位置运行工具调用。
+在 Claude Models on Google Cloud (Anthropic managed) 上，还请在无法访问 worker 的 Google Cloud 凭据或云元数据服务器的位置运行工具调用。

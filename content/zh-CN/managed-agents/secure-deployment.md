@@ -76,7 +76,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 * **网络：** [限制网络](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-the-network)适用于云环境。对于自托管沙箱，请在您自己的防火墙中对其流量设置同等的限制。您的防火墙不会限制智能体声明的 MCP 服务器，因此请审查这些服务器，以及您的应用程序为会话设置的任何服务器。
 * **Web 工具：** Web 工具在 Anthropic 的服务器上运行，因此您的防火墙不会限制它们。请使用它们的域名列表来限制它们。请参阅[限制网页搜索和网页抓取](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#restrict-web-search-and-web-fetch)。
-* **凭据：** 自托管沙箱尚不支持环境变量凭据。
+* **凭据：** 自托管沙箱不支持环境变量凭据。
 * **隔离和加固：** 这两项都由您负责。请参阅[安全模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security)。
 
 这两种选项都不会改变 Managed Agents 的合规覆盖范围，也不会改变其保留会话历史的时长。请参阅[监控会话并查看保留策略](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring#monitor-sessions-and-review-retention)。
@@ -232,7 +232,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 | 设置 | 向沙箱中的代码开放的内容 | 推荐 |
 | ----- | ----- | ----- |
-| `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) | 您列出的主机，可用于任何请求 | 仅限智能体需要的主机，包括您运营或信任的每个 MCP 服务器的主机 |
+| `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) | 您列出的主机，可用于任何请求，但 [Go 的模块服务](https://platform.claude.com/docs/zh-CN/managed-agents/environments#go-modules)除外 | 仅限智能体需要的主机，包括您运营或信任的每个 MCP 服务器的主机 |
 | `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) | [包管理器主机](https://platform.claude.com/docs/zh-CN/managed-agents/environments#package-manager-hosts)。其中包括 `github.com`、`gitlab.com` 和 `bitbucket.org` 上的每个仓库和路径，任何人都可以在这些地方发布内容，沙箱中的代码也可以向这些地方上传文件 | `false`，除非环境的 `packages` (csharp, go: `Packages`) 设置列出了软件包，这种情况需要设为 `true`。如果智能体在运行时安装软件包，请改为在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中仅列出它需要的注册表主机 |
 | `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) | 不开放任何主机。Managed Agents 从 Anthropic 的服务器连接到 MCP 服务器 | `false`，并在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中列出您运营或信任的每个 MCP 服务器的主机 |
 
@@ -241,8 +241,10 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 保持 `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) 关闭（这是默认设置），并在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中列出您运营或信任的每个 MCP 服务器的主机。您列出的每个主机也会向沙箱中的代码开放。在 `allow_mcp_servers` (java: `allowMcpServers`; php: `allowMCPServers`; csharp: `AllowMcpServers`; go: `AllowMCPServers`) 关闭的情况下，如果某个 MCP 服务器的主机未被列出，会话创建时的检查会拒绝该请求。请参阅[在会话创建时提供身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#provide-authentication-at-session-creation)。当会话更新更改 `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) 时，也会运行相同的检查。
 
 <Warning>
-  环境是按主机授予网络访问权限的，而不是按操作授予的。沙箱可以向允许的主机发送任何请求，包括 `git push` 和发布软件包等上传操作。它还可以使用命令提供的任何凭据，即使是有人隐藏在智能体所读取文本中的凭据。
+  “Prompt injection”（提示注入）可能会利用沙箱能够访问的任何主机将文件从沙箱中复制出去。
 </Warning>
+
+环境是按主机授予网络访问权限的，而不是按操作授予的。沙箱可以向允许的主机发送上传内容，例如 `git push` 和发布软件包。它可以使用命令提供的任何凭据，即使是有人隐藏在智能体所读取文本中的凭据。请参阅[允许的主机的风险](https://platform.claude.com/docs/zh-CN/managed-agents/environments#risks-of-allowed-hosts)。
 
 为 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 选择主机时，请遵循以下两条规则：
 
@@ -343,7 +345,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 [为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set)中的工具集应用了这些策略。
 
-[`auto` 策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)允许服务器允许调用、拒绝调用或将其暂停以等待审批。在长时间运行中，人工无法审批每个调用，因此改由服务器检查每个调用。请将 `auto` 与受限网络、权限范围窄的密钥、预算以及空闲会话告警搭配使用。`auto` 不是人工检查点，因此如果必须由人工在工具调用运行前进行审查，请在该工具上配置 `always_ask`。
+[`auto` 策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)允许服务器运行调用、拒绝调用或将其暂停以等待审批。在长时间运行中，人工无法审批每个调用，因此改由服务器检查每个调用。请将 `auto` 与受限网络、权限范围窄的密钥、预算以及空闲会话告警搭配使用。`auto` 不是人工检查点，因此如果必须由人工在工具调用运行前进行审查，请在该工具上使用 `always_ask`。
 
 `auto` 会将 `user.message` 事件中的文本以及 `user.define_outcome` 事件中的描述视为您的指令，包括您转发的最终用户文本。
 
@@ -815,7 +817,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 | ----- | ----- | ----- |
 | 工单、电子邮件或上传内容 | 带有凭据的 `bash` | 用只做一件事的自定义工具替换 `bash`。如果智能体必须保留 `bash`，请使用 `always_ask` 审批每个调用 |
 | 网页或搜索结果 | 写入文件或更改记录 | 关闭 Web 工具，或将其限制为您运营或信任的站点 |
-| MCP 结果或仓库文件 | 会写入的 MCP 工具 | 将 MCP 工具集保持为 `always_ask`，并仅启用智能体需要的工具 |
+| MCP 结果或仓库文件 | 会写入的 MCP 工具 | 将 MCP 工具集保持为 `always_ask`。仅启用智能体需要的工具 |
 | 已挂载的 GitHub 仓库 | 任何工具 | 仅挂载您信任的仓库。拥有 `read` 的智能体会将仓库 `.claude/skills` 目录中的技能作为智能体指令加载，且没有审查步骤。请参阅[从 GitHub 仓库加载技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills#load-skills-from-a-github-repository) |
 | 任何不受信任的输入 | 写入[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory#attach-a-memory-store-to-a-session) | 除非智能体必须写入，否则以 `read_only` 方式附加存储。默认值为 `read_write`，之后的会话会将已保存的文本作为受信任的记忆读取 |
 

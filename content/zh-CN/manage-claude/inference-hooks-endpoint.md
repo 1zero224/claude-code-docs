@@ -158,7 +158,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `User-Agent` | `anthropic-dlp/1` |
 | `Accept-Encoding` | `identity` |
 
-共有三种 hook 事件，通过顶层 `type` 字段加以区分。prompt 帧会在每个受管控的推理请求开始推理之前发送一次。在开启了 **Validate tool calls（验证工具调用）** 的组织中，当模型响应包含工具调用时，会在任何工具调用运行之前发送 tool call 帧。在开启了 **Check files** 的组织中，对于文件检查所覆盖的文件，会在该文件被存储之前发送 [file 帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)。在每种情况下，Anthropic 都会等待，直到您的 AI 安全服务器作出响应或裁决超时。一个组织可能接收某些帧而不接收其他帧，因此不要假设您会收到每一种帧。
+共有三种 hook 事件，通过顶层 `type` 字段加以区分。提示帧会在每个受管控的推理请求开始推理之前发送一次。在开启了 **Validate tool calls（验证工具调用）** 的组织中，当模型响应包含工具调用时，会在任何工具调用运行之前发送工具调用帧。在开启了 **Check files** 的组织中，对于文件检查所覆盖的文件，会在该文件被存储之前发送[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)。在每种情况下，Anthropic 都会等待，直到您的 AI 安全服务器作出响应或裁决超时。一个组织可能接收某些帧而不接收其他帧，因此不要假设您会收到每一种帧。
 
 ## 提示帧
 
@@ -171,7 +171,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `tenant_id` | string 或 null | 请求所属组织的不透明标识符。 |
 | `actor` | object | 请求所归属的主体，按 `type` 区分（`"user"` 是目前发送的唯一值）：`id`（带标签的标识符，对于同一账户在各请求之间保持稳定）和 `email_address`（如可用）。`id` 和 `email_address` 都可以为 null。 |
 | `source` | object | 发起请求的应用程序：`application`（请参阅 [Source 值](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#source-values)）。 |
-| `messages` | array | 截至推理时刻的对话记录。请参阅[内容块](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#content-blocks)。 |
+| `messages` | array | 截至当前模型调用的对话记录。请参阅[内容块](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#content-blocks)。 |
 | `session_id` | string 或 null | 不透明的对话标识符（如存在）。不要解析它。对于 Claude Code，它是一个尽力而为的、由客户端声明的会话标识符。 |
 | `model` | string 或 null | 此请求的公开模型标识符（如可用）。 |
 | `metadata` | object | 保留的扩展映射，键和值均为字符串，目前发送为空。不要对其有任何要求，并容忍它的缺失、它的存在以及出现的任何键。 |
@@ -203,9 +203,9 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
         },
         {
           "type": "attachment",
-          "file_name": "q2-report.pdf",
-          "media_type": "application/pdf",
-          "size_bytes": 48213,
+          "file_name": "q2-report.txt",
+          "media_type": "text/plain",
+          "size_bytes": null,
           "text": "Q2 revenue grew 14% quarter over quarter..."
         }
       ]
@@ -224,7 +224,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 | `text` | `text`：文本内容。 |
 | `tool_use` | `id`：对应工具结果所引用的标识符。`tool_name`：工具的名称。`input`：模型传递给工具的参数。`tool_info`：仅出现在工具调用帧中（其他地方省略，绝不为 `null`），是一个说明由谁运行或提供该工具的对象；请参阅[工具调用帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-tool-call-frame)。 |
 | `tool_result` | `content`：工具的文本输出，各部分以换行符连接；图像等二进制部分会被占位标记替换，且绝不会发送原始字节。`is_error`：工具调用是否失败。`tool_name`：工具的名称，以便策略可以根据工具身份进行判断，而无需交叉引用先前的块。`tool_use_id`：匹配的 `tool_use` 块的 `id`。 |
-| `attachment` | `file_name`：原始文件名或路径。`media_type`：附件的媒体类型。`size_bytes`：原始文件的大小。`text`：附件的文本内容（如可用），例如提取的文档文本、音频转录或链接元数据。prompt 帧绝不包含原始附件字节。 |
+| `attachment` | `file_name`：原始文件名或路径。`media_type`：附件的媒体类型。`size_bytes`：原始文件的大小。`text`：附件的文本内容（如可用），例如提取的文档文本、音频转录或链接元数据。提示帧绝不包含原始附件字节。 |
 
 除 `type`、`text` 块的 `text` 以及 `tool_result` 块的 `content` 和 `is_error` 之外，当值未知时，上述任何字段都可能为 `null`；例如，图像会以 `attachment` 块的形式到达，其 `file_name` 和 `text` 均为 `null`。
 
@@ -232,7 +232,9 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 ### 对话记录包含的内容
 
-对话记录是最终用户所看到的对话，截至推理时刻：对话文本、工具调用及其结果、提取的附件文本以及先前的轮次。它绝不包含系统提示、工具定义、Anthropic 内部上下文、Claude 的隐藏推理或原始文件字节。只有[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)可以包含文件的字节。如果 Claude 只获得附件的文件路径，则对话记录仅包含工具从该文件返回的文本。
+对话记录是截至当前模型调用的对话：消息文本、工具调用及其结果、提取的附件文本以及先前的轮次。它绝不包含系统提示、工具定义、Claude 的隐藏推理或原始文件字节。只有[文件帧](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-endpoint#the-file-frame)可以包含文件的字节。如果 Claude 只获得附件的文件路径，则对话记录仅包含工具从该文件返回的文本。
+
+文档文本可能出现在 `attachment`、`text` 或 `tool_result` 块中，因此请检查全部三种块。关于不会发送的内容，请参阅[推理钩子的当前限制](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks#current-limitations)。
 
 如果某一轮次的每个块都被排除，则该轮次会被完全省略，因此不要假设 user 和 assistant 严格交替。
 
@@ -258,7 +260,7 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 在设置了 `session_id` 的情况下，它在两种帧上是相同的。工具调用帧有自己的 `request_id`，与提示帧的一样是不透明的。
 
-该帧包含每个调用的参数，而不是其结果。只有当结果在后续提示帧的 `tool_result` 块中被发回给 Claude 时，结果才会到达您的服务器。某些结果会被占位标记替换。
+该帧包含每个调用的参数，而不是其结果。只有当结果在后续提示帧中被发回给 Claude 时，结果才会到达您的服务器，通常位于 `tool_result` 块中。在 Claude Code 和 Cowork 中，在 Claude 处理其他事情时到达的结果可能改为出现在 `user` 消息的 `text` 块中。某些结果会被占位标记替换或被省略。
 
 ### `tool_info` 告诉您什么
 
@@ -302,7 +304,7 @@ MCP 服务器上某个工具的 `tool_use` 块示例：
 
 ### 编写持续有效的规则
 
-协议定义了本页上的字段，但并未定义给定工具会附带哪些值。工具的 `tool_name`、`input` 字段和 `tool_info` 值可能因 Claude 产品和对话而异，并且可能随时间变化。以下做法可以让您的规则持续有效：
+协议定义了本页上的字段。它并未定义给定工具会附带哪些值。工具的 `tool_name`、`input` 字段和 `tool_info` 值可能因 Claude 产品和对话而异，并且可能随时间变化。以下做法可以让您的规则持续有效：
 
 * **扫描整个 `input` 以查找敏感内容。** 无论工具如何标注，这都有效。
 * **只要任一值匹配就拒绝。** 需要多个值同时匹配的规则，会在其中某个值不同或缺失时放行该调用。
@@ -900,7 +902,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 该协议在不破坏正确编写的服务器的前提下演进。您的服务器必须忽略：
 
-* 帧中任何位置的未知字段。
+* 帧中任何位置的未知字段。`input` 中的工具参数不是协议字段，因此扫描时不要跳过它们。
 * `metadata` 中未知的键。
 * 新的 `source.application` 值。
 * 新的 `actor.type` 值。`actor` 是按 `type` 区分的联合类型，`"user"` 是目前发送的唯一种类；未来的种类仅保证 `type` 存在。

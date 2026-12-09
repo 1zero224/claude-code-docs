@@ -29,7 +29,14 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 
 这两个作用域都作用于您组织中的每个项目，包括私有项目。
 
-项目标签目前处于 beta 阶段。Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)一文说明了哪些组织可以使用它们，并介绍了如何通过 Admin API 设置标签。
+项目标签目前处于 beta 阶段。Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)一文说明了哪些组织可以使用它们。该文还介绍了如何通过 Admin API 设置标签。
+
+### Admin API IP 允许列表
+
+* `read:ip_allowlist`：读取您组织的 IP 允许列表。
+* `write:ip_allowlist`：读取和替换您组织的 IP 允许列表。
+
+[IP 允许列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)目前处于 beta 阶段。
 
 ### 插件 API
 
@@ -37,6 +44,13 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 * `write:plugins`：上传插件和版本、选择向成员提供哪个版本、删除插件（包括成员的个人插件），以及更改安装设置。
 
 有关每个作用域允许的操作及其可读取哪些组织的更多信息，请参阅[插件 API 作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
+
+### 连接器 API
+
+* `read:connectors`：读取您组织的连接器、每个自定义角色对这些连接器允许的操作、成员的连接器请求，以及禁止项。
+* `write:connector_requests`：批准和拒绝连接器请求；设置和移除禁止项。
+
+连接器 API 目前处于 beta 阶段。有关其读取端点返回的内容，请参阅[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
 
 ### Claude Tag API
 
@@ -97,6 +111,7 @@ Claude Tag 是在 Slack 中作为团队成员工作的 Claude。"Access bundle"�
   * 有效设置
   * [Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference)
   * 每个插件 API `GET` 端点
+  * 每个[连接器 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests) `GET` 端点（beta）
 
 有关这些作用域涵盖的端点，请参阅 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
 
@@ -107,6 +122,8 @@ Claude Tag 是在 Slack 中作为团队成员工作的 Claude。"Access bundle"�
   * Admin API 用户管理的每个读取端点
   * Compliance API 的每个读取端点
   * 每个插件 API `GET` 端点
+  * 每个[连接器 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests) `GET` 端点（beta）
+  * [IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)读取端点（beta）
 
 在启用了 Compliance API 的情况下，此作用域可读取成员的聊天、文件、项目、Artifacts 和会话记录。
 
@@ -114,8 +131,8 @@ Claude Tag 是在 Slack 中作为团队成员工作的 Claude。"Access bundle"�
 
 ## 可组合使用或有限制的作用域
 
-* **来自多个 API 的作用域：**&#x4E00;个密钥可以包含来自多个 API 的作用域，例如 `read:analytics` 和 `read:spend_limits`。设置为**所有组织**的密钥只能包含 Compliance API、群组和审计作用域。请参阅"Admin API 密钥和令牌"页面上的[密钥访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#key-access)。
-* **写入和删除作用域：**&#x672C;页上的写入和删除作用域不涵盖读取端点。若要同时调用读取端点，还需选择相应的读取作用域，例如将 `read:plugins` 与 `write:plugins` 一起选择。
+* **来自多个 API 的作用域：** 一个密钥可以包含来自多个 API 的作用域，例如 `read:analytics` 和 `read:spend_limits`。
+* **写入和删除作用域：**&#x672C;页上的写入和删除作用域不涵盖读取端点（`write:ip_allowlist` 除外）。若要同时调用读取端点，还需选择相应的读取作用域，例如将 `read:plugins` 与 `write:plugins` 一起选择。
 * **`managed` 角色：**&#x82E5;要在角色变更或邀请中分配 [`managed` 角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#organization-roles)，请同时选择 `write:members` 和 `write:rbac_groups`。同样这一对作用域也可在邀请中分配群组。
 * **Security posture 声明：**&#x62E5;有 `read:org_audit`，或同时拥有 `read:compliance_user_data` 和 `read:compliance_org_data` 时，在端点为该组织返回该信息的情况下，密钥还可读取谁作出了 [Security posture 声明](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#who-attested-and-comments)。
 
@@ -123,6 +140,6 @@ Claude Tag 是在 Slack 中作为团队成员工作的 Claude。"Access bundle"�
 
 大多数作用域仅作用于您创建密钥时所在的组织。Claude Enterprise 组织通常隶属于一个[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/administering-claude#which-organization-you-have)，父组织可以包含多个关联组织。具有 Compliance API、群组或审计作用域的密钥可以访问更多组织：
 
-* **Compliance API 作用域：**&#x5982;果密钥表单提供**所有组织**选项，当您选择该选项时，这些作用域可访问所有关联组织。"Admin API 密钥和令牌"页面介绍了[密钥访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#key-access)。
+* **Compliance API 作用域：**&#x5BF9;于新密钥，仅当您在 admin.claude.com 创建时，这些作用域才可访问所有关联组织。请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 * **群组作用域（`read:rbac_groups` 和 `write:rbac_groups`）：**&#x8FD9;些作用域作用于群组。群组属于父组织，并由其关联组织共享。有关哪些密钥可以包含这些作用域，请参阅"用户管理"页面上的[群组和角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups-and-roles)。
-* **审计作用域（`read:org_audit`）：**&#x53EA;有主要所有者可以创建具有此作用域的密钥。根据父组织的不同，该密钥可访问所有关联组织，或仅访问您创建密钥时所在的组织，密钥表单会显示具体是哪一种。可访问所有关联组织的密钥可以读取每个关联组织的 Compliance API，以及任何有权访问插件 API 的关联组织的插件 API。请参阅插件 API 页面上的[读取同一父组织下的其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)。
+* **审计作用域（`read:org_audit`）：**&#x53EA;有主要所有者可以创建具有此作用域的密钥。新密钥仅可访问您创建密钥时所在的组织。可访问所有关联组织的密钥可以读取每个关联组织的 Compliance API，以及任何有权访问插件 API 的关联组织的插件 API。请参阅插件 API 页面上的[读取同一父组织下的其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)。

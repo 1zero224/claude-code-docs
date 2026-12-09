@@ -12,7 +12,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
 
 <AccordionGroup>
   <Accordion title="谁可以启用 Compliance API？">
-    对于 Claude Enterprise 组织，由主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API，启用状态会从父组织级联到每个关联组织。对于符合条件的独立 Claude Console 组织（没有父组织的组织），由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上启用。关联到父组织的 Claude Console 组织不能自行启用 Compliance API；它由父组织启用。有关步骤，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+    对于 Claude Enterprise 组织，由主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API，启用状态会从父组织级联到每个关联组织。对于符合条件的独立 Claude Console 组织（没有父组织的组织），由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上启用。关联到父组织的 Claude Console 组织不能自行启用 Compliance API；它由父组织启用。在 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management) 下，改由父组织所有者在 admin.claude.com 中启用。有关步骤，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
   </Accordion>
 
   <Accordion title="在 Claude Console 中启用 Compliance API 后，我可以将其关闭吗？">
@@ -32,7 +32,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
 
     要调用 Compliance API，您需要改为创建以下两种密钥类型之一：
 
-    * **如需完整的 Compliance API 访问权限（[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)以及聊天、文件、项目、会话、用户、组织元数据和组织设置），**&#x7531;父组织的主要所有者（或组织所有者，用于仅限其自身组织的密钥）在 claude.ai 中创建 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)（合规访问密钥）。
+    * **如需完整的 Compliance API 访问权限（[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)以及聊天、文件、项目、会话、用户、组织元数据和组织设置），**&#x7531;主要所有者或组织所有者在 claude.ai 中创建 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)（合规访问密钥）。
     * **如需活动源和 Safety Cases API 访问权限，**&#x7531;您的 Claude Console 组织中的组织管理员在 Claude Console 中创建 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。该组织必须已启用 Compliance API，并且管理员必须在 Compliance API 处于启用状态时创建 Admin API 密钥，该密钥才会携带 `read:compliance_activities` 作用域。如果管理员在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建该密钥，该密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。您无法排除此访问权限，因此请限制可以创建和持有密钥的人员。
   </Accordion>
 
@@ -54,7 +54,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
     }
     ```
 
-    要访问内容端点，您的父组织的主要所有者（或组织所有者，仅限其自身组织）必须[创建 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并携带 `read:compliance_user_data`（删除操作还需 `delete:compliance_user_data`），或者为组织、角色、组和有效设置端点携带 `read:compliance_org_data`。独立的 Claude Console 组织（即没有父组织的组织）无法创建 Compliance Access Key，因此无法使用内容端点。有关完整的按端点分类的目录，请参阅[处理 Compliance API 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
+    要访问内容端点，请[创建 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并携带 `read:compliance_user_data`（删除操作还需 `delete:compliance_user_data`），或者为组织、角色、组和有效设置端点携带 `read:compliance_org_data`。独立的 Claude Console 组织（即没有父组织的组织）无法创建 Compliance Access Key，因此无法使用内容端点。有关完整的按端点分类的目录，请参阅[处理 Compliance API 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
   </Accordion>
 </AccordionGroup>
 
@@ -75,20 +75,20 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
     会，但有一些例外。有两个端点系列会返回这些会话：
 
     * **本地会话：** [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)返回用户在使用其 Claude Enterprise 账户登录期间，在其计算机上或 Claude 加载项中运行的 Cowork、Claude Code 及其他会话。
-    * **远程会话：**[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)返回在云端运行的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话。它们还会返回[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话。
+    * **远程会话：** [远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)返回在云端运行的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话。它们还会返回[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的会话。
 
     这两个系列都使用您现有的带有 `read:compliance_user_data` 的 Compliance Access Key。
 
     这两个系列都不返回 [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)，除非它们属于新版项目体验中的项目。有关每个系列所涵盖的产品以及两者都不返回的其他会话，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 
-    本地和远程会话端点对于 Cowork、Claude Code 和 Claude for Microsoft 365 会话已是稳定版本。对 Claude Science、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验 中会话的覆盖目前处于 beta 阶段。
+    本地和远程会话端点对于 Cowork、Claude Code 和 Claude for Microsoft 365 会话为稳定版本。对 Claude Science、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验中会话的覆盖处于 beta 阶段。
   </Accordion>
 
   <Accordion title="在云端运行的计划任务会出现在 Compliance API 中吗？">
     这取决于产品：
 
     * **Cowork：** 任务的运行以[远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)的形式出现，其所有者与该任务相同。会话的 `scheduled_task_id` 字段标识启动该会话的那次运行所属的任务。
-    * **Claude Code：**[云端定时任务](https://code.claude.com/docs/zh-CN/routines)的每次运行都属于 Claude Code 云端会话，因此会话端点不会将其返回，除非该运行发生在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的对话或线程中。
+    * **Claude Code：** [云端定时任务](https://code.claude.com/docs/zh-CN/routines)的每次运行都属于 Claude Code 云端会话，因此会话端点不会将其返回，除非该运行发生在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的对话或线程中。
 
     请参阅[计划任务的限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#limits-for-scheduled-tasks)。
   </Accordion>

@@ -163,7 +163,7 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
 
 支持两类凭证：
 
-* **MCP 凭证**（`mcp_oauth`、`static_bearer`）：每个凭证以 `mcp_server_url` (java: `mcpServerUrl`; php: `mcpServerURL`; csharp: `McpServerUrl`; go: `MCPServerURL`) 为键。当代理在会话运行时连接到该 URL 的服务器时，令牌会被自动注入。
+* **MCP 凭证**（`mcp_oauth`、`static_bearer`、`wag`）：每个凭证以 `mcp_server_url` (java: `mcpServerUrl`; php: `mcpServerURL`; csharp: `McpServerUrl`; go: `MCPServerURL`) 为键。当代理在会话运行时连接到该 URL 的服务器时，令牌会被自动注入。使用 `wag` 时，您无需存储任何令牌，智能体会以其自身身份（而非以用户身份）调用受 OAuth 保护的服务器。要进行设置，请参阅[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/workload-authorization-grants)。
 * **环境变量**（`environment_variable`）：每个凭证以 `secret_name` (java, php: `secretName`; csharp, go: `SecretName`)（环境变量名称）为键，并以不透明占位符的形式存储在沙箱中。当代理发起出站请求时，不透明占位符会在出口处被替换为真实的密钥。代理永远看不到密钥值。对于任何通过环境变量进行身份验证的服务（例如 CLI、SDK 或直接 API 调用），都可以使用此方式。
 
 您提供的实际凭证值（`token` (csharp, go: `Token`)、`access_token` (java, php: `accessToken`; csharp, go: `AccessToken`)、`refresh_token` (java, php: `refreshToken`; csharp, go: `RefreshToken`)、`client_secret` (java, php: `clientSecret`; csharp, go: `ClientSecret`)、`secret_value` (java, php: `secretValue`; csharp, go: `SecretValue`)）被视为敏感的只写字段，永远不会在 API 响应中返回。

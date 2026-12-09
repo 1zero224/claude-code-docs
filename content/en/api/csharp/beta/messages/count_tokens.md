@@ -3048,12 +3048,6 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                           - `ClaudeHaiku4_5_20251001("claude-haiku-4-5-20251001")`
 
-                          - `ClaudeMythosPreview("claude-mythos-preview")`
-
-                            **Deprecated**: Will reach end-of-life on June 30, 2026. Please migrate to claude-mythos-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
-
-                            New class of intelligence, strongest in coding and cybersecurity
-
                           - `ClaudeOpus4_5("claude-opus-4-5")`
 
                             **Deprecated**: Will reach end-of-life on January 22, 2027. Please migrate to claude-opus-5-5. Visit https://docs.anthropic.com/en/docs/resources/model-deprecations for more information.
@@ -3778,11 +3772,17 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
     - `ExperimentalClaudeTag2026_10_21("experimental-claude-tag-2026-10-21")`
 
+    - `AdminIPAllowlist2026_10_22("admin-ip-allowlist-2026-10-22")`
+
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
+
+    - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
+    - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
 
     - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
 
@@ -3838,11 +3838,9 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
   - `BetaJsonOutputFormat? outputFormat`
 
-    **Deprecated**
+    **Deprecated**: Use `output_config.format` instead. This parameter will be removed in a future release.
 
-    Deprecated: Use `output_config.format` instead. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=csharp)
-
-    A schema to specify Claude's output format in responses. This parameter will be removed in a future release.
+    A schema to specify Claude's output format in responses. `output_config.format` replaces this parameter. See [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs?sdk_languages=csharp)
 
 ## Returns
 
@@ -3896,6 +3894,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The `compaction` block's `tool_changes` differs from what was returned with the block.
 
+- `AnthropicDocumentTextLimitExceededException` (HTTP status 400, error code `document_text_limit_exceeded`)
+
+  The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `AnthropicMediaProcessingFailedException` (HTTP status 400, error code `media_processing_failed`)
+
+  The content of one or more images or documents in the request is corrupt, is not the kind of file that the block takes, or cannot be rendered. Replace or remove each block in `paths`, then retry. Token counting stops at the first PDF that fails, and then lists only that block.
+
 - `AnthropicOrganizationOnHoldException` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
@@ -3911,6 +3917,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `AnthropicRequestBodyEncodingUnsupportedException` (HTTP status 400, error code `request_body_encoding_unsupported`)
 
   The request's `Content-Encoding` is not supported.
+
+- `AnthropicRequestJsonValuesLimitExceededException` (HTTP status 400, error code `request_json_values_limit_exceeded`)
+
+  The request body holds more JSON values than the limit. Each string, number, boolean, null, array and object counts, at any depth; object keys do not. Send a request with fewer values.
 
 - `AnthropicToolNameConflictException` (HTTP status 400, error code `tool_name_conflict`)
 
@@ -3962,4 +3972,28 @@ Console.WriteLine(betaMessageTokensCount);
   },
   "input_tokens": 2095
 }
+```
+
+## Example (Amazon Bedrock)
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Messages;
+
+using Anthropic.Bedrock;
+
+var client = new AnthropicBedrockMantleClient();
+
+MessageCountTokensParams parameters = new()
+{
+    Messages =
+    [
+        new BetaUserMessageParam("Hello, world")
+    ],
+    Model = "anthropic.claude-opus-5-5",
+};
+
+var betaMessageTokensCount = await client.Beta.Messages.CountTokens(parameters);
+
+Console.WriteLine(betaMessageTokensCount);
 ```

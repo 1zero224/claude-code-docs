@@ -68,11 +68,21 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 ### HIPAA 就绪不涵盖的范围
 
 * **Claude 消费者产品：** Claude Free、Pro、Max 和 Ultra 计划。
+
 * **Claude Console：** 通过 Claude Console 界面的使用（支持从 Console 设置中启用 HIPAA 就绪；通过 Console 处理 PHI 不在涵盖范围内）。
+
 * **合作伙伴运营的平台：** Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock。请参阅这些平台的合规文档。
+
 * **第三方集成：** 由连接到您应用的外部工具或服务处理的数据。
+
 * **Claude Code：** Claude Code 不在 HIPAA 就绪涵盖范围内。
+
+* **[Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS）：**
+
+  EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+
 * **Beta 功能：** 处于 beta 阶段的功能通常不在 BAA 涵盖范围内，除非在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中明确列为符合资格。
+
 * **被标记的内容和法律保全：** 请参阅[无论何种安排都适用的保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#retention-regardless-of-arrangement)。
 
 ### PHI 处理指南

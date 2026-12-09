@@ -1,13 +1,13 @@
 # Cowork and plugins for finance
 New plugins built for how finance actually works, plus cross-app workflows that move with you from Excel to PowerPoint to final deliverable.
   -
-Category[Product updates](https://claude.com/resources/product-updates), [Best practices](https://claude.com/resources/best-practices), [Insights](https://claude.com/resources/insights)
+Category [Product updates](https://claude.com/resources/product-updates), [Best practices](https://claude.com/resources/best-practices), [Insights](https://claude.com/resources/insights)
   -
-ProductClaude Enterprise
+Product Claude Enterprise
   -
-DateFebruary 24, 2026
+Date February 24, 2026
   -
-Reading time6 min
+Reading time 6 min
   -
 ShareCopy link
 Today we’re announcing updates to [Cowork](https://claude.com/product/cowork), including [new plugins](https://claude.com/resources/articles/cowork-plugins), so teams across the enterprise can mold Claude to how they want to work. As part of this, we're continuing to build on [recent updates](https://claude.com/resources/articles/opus-4-6-finance) to expand what Claude can do for financial services.
@@ -44,23 +44,21 @@ To get started with Claude working across Excel and PowerPoint, download the add
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
-### How Anthropic's engineers turn ideas into AI agents
-The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
-Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleDec 3, 2026
-### Containing AI agents with honeytokens
-We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
-Claude Enterprise
-(opens in new tab)](https://www.anthropic.com/research/honeytokens)[
-ArticleDec 3, 2026
-### Understanding the business value of Claude Code
-We share findings from the IDC study, sponsored by Anthropic, of how four enterprises use Claude Code across the software development life cycle and the value they have realized.
-Claude Code
-](https://claude.com/resources/articles/understanding-the-business-value-of-claude-code)[
-ArticleDec 2, 2026
-### Claude Managed Agents for Amazon Bedrock is now available in public preview
-Build and deploy agents with Claude under the AWS governance controls you already use on Bedrock.
-Claude Managed Agents
-](https://claude.com/resources/articles/claude-managed-agents-for-amazon-bedrock)
+Article Dec 9, 2026
+### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Claude Enterprise Claude apps
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
+Article Dec 8, 2026
+### Claude Tag is now generally available in Slack
+Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
+Claude Tag
+](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
+Article Dec 8, 2026
+### Workload Authorization Grant: an open standard for secure agent access
+Claude Managed Agents Claude Tag
+](https://claude.com/resources/articles/workload-authorization-grant)[
+Article Dec 8, 2026
+### Bringing QuickBooks Financial Platform into Claude
+Intuit’s QuickBooks and Accountant Suite plugins let businesses and accountants manage their books in Claude and review changes before they're saved.
+Claude
+](https://claude.com/resources/articles/intuit-quickbooks-in-claude)

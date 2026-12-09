@@ -67,13 +67,13 @@ MCP 服务器可以根据您的需求以多种方式进行配置：
 HTTP 服务器是连接远程 MCP 服务器的推荐选项。这是基于云的服务中支持最广泛的传输方式。
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add --transport http <name> <url>
 
-# Real example: Connect to Notion
+# 实际示例：连接到 Notion
 claude mcp add --transport http notion https://mcp.notion.com/mcp
 
-# Example with Bearer token
+# 使用 Bearer 令牌的示例
 claude mcp add --transport http secure-api https://api.example.com/mcp \
   --header "Authorization: Bearer your-token"
 ```
@@ -99,13 +99,13 @@ claude mcp add --transport http secure-api https://api.example.com/mcp \
 在更早的版本上，或者要直接通过 SSE 连接，请改为传递 `--transport sse`：
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add --transport sse <name> <url>
 
-# Real example: Connect to Asana
+# 实际示例：连接到 Asana
 claude mcp add --transport sse asana https://mcp.asana.com/sse
 
-# Example with authentication header
+# 使用身份验证标头的示例
 claude mcp add --transport sse private-api https://api.company.com/sse \
   --header "X-API-Key: your-key-here"
 ```
@@ -119,10 +119,10 @@ Claude Code 会在所启动服务器的环境中将 `CLAUDE_PROJECT_DIR` 设置�
 此变量设置在服务器的环境中，而不是 Claude Code 自身的环境中，因此在项目作用域的 `.mcp.json` 条目，或 `~/.claude.json` 中本地或用户作用域服务器条目的 `command` 或 `args` 中通过 `${VAR}` 展开引用它时，需要提供默认值，例如 `${CLAUDE_PROJECT_DIR:-.}`。插件提供的 MCP 配置会直接替换 `${CLAUDE_PROJECT_DIR}`，不需要默认值。
 
 ```bash theme={null}
-# Basic syntax
+# 基本语法
 claude mcp add [options] <name> -- <command> [args...]
 
-# Real example: Add Airtable server
+# 实际示例：添加 Airtable 服务器
 claude mcp add --env AIRTABLE_API_KEY=YOUR_KEY --transport stdio airtable \
   -- npx -y airtable-mcp-server
 ```
@@ -227,16 +227,16 @@ claude mcp add-json example '{"command":"npx","args":["-y","<MCP_SERVER_PACKAGE>
 配置完成后，您可以使用以下命令管理 MCP 服务器：
 
 ```bash theme={null}
-# List all configured servers
+# 列出所有已配置的服务器
 claude mcp list
 
-# Get details for a specific server
+# 获取特定服务器的详细信息
 claude mcp get notion
 
-# Remove a server
+# 移除服务器
 claude mcp remove notion
 
-# (within Claude Code) Check server status
+# （在 Claude Code 中）检查服务器状态
 /mcp
 ```
 
@@ -819,7 +819,7 @@ Claude Code 接受省略 `createdAt`、`lastUpdatedAt` 或 `ttlMs`，或将 `pol
 
 `claude mcp get` 会隐藏为插件的 stdio 或 WebSocket 服务器配置的值，因为它们可能携带凭据：
 
-* **stdio 服务器**：它会打印 `Command: stdio`、一个空的 `Args:` 行，并将每个环境变量打印为 `NAME=[REDACTED]`
+* **stdio 服务器**：它会打印 `Command: stdio`，并将每个环境变量打印为 `NAME=[REDACTED]`
 * **WebSocket 服务器**：它会打印 `URL: ws`，并将每个标头打印为 `<name>: [REDACTED]`，而 `claude mcp list` 会显示 `ws` 来代替 URL
 
 要查看插件配置了什么，请[在磁盘上找到插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-plugins-on-disk)并阅读其 `.mcp.json` 或 `plugin.json`。
@@ -1977,7 +1977,7 @@ MCP Apps UI 资源是指具有 `ui://` URI 或 `text/html;profile=mcp-app` 媒�
 
 当 Claude 在默认的[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下加载 MCP skill 时，您不会看到确认提示。分类器会在不读取 skill 内容的情况下决定是否加载该 skill。在 Manual 或 `acceptEdits` 模式下，您会看到确认提示。选择 **Allow this version** 可跳过确认提示和分类器，直到服务器更改该 skill 的文件为止。要在终端中撤销该批准，请在 `/permissions` 中删除对应的规则。
 
-如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)，或连接器设置为 [**Restrict to Ask**](#restrict-mcp-skills-for-organizations)，则 Claude 每次都需要您的批准，包括在自动模式和 `bypassPermissions` 模式下。在计划模式下，即使是您已允许的版本也会显示确认提示，除非您的终端会话[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅 [MCP skill 的支持范围](#where-mcp-skills-are-supported)。
+如果设置了 [ask 规则](#block-a-servers-skills-or-ask-first)，或连接器设置为 [**Restrict to Always ask**](#restrict-mcp-skills-for-organizations)，则 Claude 每次都需要您的批准，包括在自动模式和 `bypassPermissions` 模式下。在计划模式下，即使是您已允许的版本也会显示确认提示，除非您的终端会话[可以使用 bypass](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。在输入框中键入 skill 的命令不需要批准。关于 Remote Control，请参阅 [MCP skill 的支持范围](#where-mcp-skills-are-supported)。
 
 #### 为服务器的 skill 设置规则
 
@@ -2018,7 +2018,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 #### MCP skill 的支持范围
 
-您可以在终端中（包括在 JetBrains IDE 中）以及在 Desktop 应用中启动的本地会话中使用 MCP skill。在 VS Code 扩展中，该功能正在逐步推出，无需任何设置即可开启。当您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 控制交互式终端会话时，请让 Claude 使用 skill，而不是发送其命令。
+您可以在终端中（包括在 JetBrains IDE 中）以及在 Desktop 应用中启动的本地会话中使用 MCP skill。在 VS Code 扩展中，该功能正在逐步推出，无需任何设置即可开启。
 
 您还需要使用 Fable 模型，或 Claude Opus 4.8、Sonnet 5、Haiku 5.5 或更高版本，并直接连接到 Anthropic，同时开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您的环境符合以下任一情况，则不支持 MCP skill：
 
@@ -2026,6 +2026,8 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 * **Desktop 应用中的服务器**：连接器、Desktop 扩展以及来自 [`claude_desktop_config.json`](https://code.claude.com/docs/zh-CN/desktop#mcp-servers-from-the-claude-desktop-chat-app) 的服务器
 * **连接**：云提供商、自定义的 `ANTHROPIC_BASE_URL`、`apiKeyHelper` 以及 `ANTHROPIC_AUTH_TOKEN`
 * **合规设置**：启用了 [HIPAA](https://code.claude.com/docs/zh-CN/hipaa-setup.md) 或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)等设置的组织。对于连接器，这还包括[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)。
+
+要从手机或浏览器使用 MCP skill，请通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接到交互式终端会话，然后让 Claude 使用该 skill。在 Claude Code v2.1.332 或更高版本中，您也可以发送该 skill 的命令。您发送的命令与 Claude 加载的 skill 需要相同的[批准](#approvals-for-mcp-skills)。
 
 ### MCP skill 的限制
 
@@ -2050,7 +2052,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 
 要限制某个连接器的 skill，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中打开该连接器，并更改 **Default restriction for unconfigured tools**：
 
-* **Restrict to Ask**：Claude 每次加载 skill 时都需要批准
+* **Restrict to Always ask**：Claude 每次加载 skill 时都需要批准
 * **Restrict to Blocked**：不加载任何 skill，包括键入的命令
 
 无论选择哪种方式，您也会同时限制该连接器中没有单独设置限制的工具。[按工具控制](#organization-controls-on-connector-tools)不适用于 skill。
@@ -2075,6 +2077,7 @@ Anthropic 不会扫描来自其他连接器或服务器的 skill，包括通过 
 | `scan cannot take it` 或 `scan stopped this version` | 告知服务器所有者 |
 | 连接器显示工具但不显示 skill | 询问其提供方是否向 Claude Code 提供 skill。在测试期间，Anthropic 会为部分连接器关闭 skill，任何设置都无法更改这一点。 |
 | 已连接服务器的 `/mcp` 页面上没有 **Protocol** 行 | 确认该服务器通过 HTTP 或 stdio 支持 [MCP 修订版](#mcp-client-runtimes) 2026-07-28 或更高版本。如果 stdio 服务器启动时间超过 3 秒，请将其命令从 `npx` 更改为已安装的程序，然后选择 **Reconnect**。 |
+| 在 v2.1.331 上，已连接服务器的 `/mcp` 页面上有 **Protocol** 行，但没有 **View skills** 选项 | 更新到 Claude Code v2.1.332 或更高版本。某些服务器不会向更早的版本列出 skill。 |
 
 ## 使用 MCP 工具搜索进行扩展
 
@@ -2238,7 +2241,7 @@ MCP 服务器可以公开提示，这些提示在 Claude Code 中作为命令可
 
 **3. 执行带有参数的提示**
 
-许多提示接受参数。在命令后面用空格分隔传递它们。Claude Code 在空格处分割参数，因此每个参数是单个令牌：
+在命令后面传递提示的参数，以空格分隔：
 
 ```text wrap theme={null}
 /mcp__github__pr_review 456

@@ -17,7 +17,7 @@ description: 了解哪些功能仅自托管 Claude Managed Agents 具备、哪�
 | 可选择推理提供商 | 服务器可以将模型调用发送到云提供商或您自己的模型网关，而不是 Claude API。 | [推理提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider) |
 | 单点登录 | 用户使用来自您的 OpenID Connect 身份提供商的令牌调用服务器。服务器根据令牌中的组为每个调用方分配角色。服务器 API 密钥仍然有效。 | [单点登录](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#single-sign-on) |
 | 您自己的密钥管理器 | 服务器可以将每个新 vault 凭据的密钥存储在您的密钥管理器中，而不是存储在其自身的数据库中。 | [密钥管理器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#secret-manager) |
-| 智能体身份 | 服务器可以对一个短期令牌进行签名，并在智能体调用 MCP 服务器时随调用一起发送。MCP 服务器或网关会根据您发布的公钥校验该令牌。 | [智能体身份](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#agent-identity) |
+| 智能体令牌 | 服务器可以对一个短期令牌进行签名，并在智能体调用 MCP 服务器时随调用一起发送。MCP 服务器或网关会根据您发布的公钥校验该令牌。 | [智能体身份](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#agent-identity) |
 
 ## 不可用的功能
 
@@ -26,7 +26,8 @@ description: 了解哪些功能仅自托管 Claude Managed Agents 具备、哪�
 | [云环境](https://platform.claude.com/docs/zh-CN/managed-agents/environments) | 仅存在 `self_hosted` 环境。请求云环境会返回 `400` 错误。 | 为每个环境[部署自托管 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers)。 |
 | Claude API 的其余部分，例如 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 和 Models API | 服务器不提供这些 API。SDK 对 `/v1/messages` 和 `/v1/models` 的调用会返回 `404` 错误。 | 从不指向您服务器的客户端将这些请求发送到 Claude API 或您的提供商。 |
 | [文件会话资源](https://platform.claude.com/docs/zh-CN/managed-agents/files)以及 Files API | 服务器会拒绝 `file` 资源，并且 `/v1/files` 不存在。`memory_store` 资源可以正常使用。 | 将文件放入 worker 的工作目录中。请参阅[在会话中传入和传出数据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#move-data-in-and-out-of-a-session)。要向模型展示图像或 PDF，请在消息中以 `base64` 形式发送。 |
-| [`mcp_oauth` vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 服务器会在您创建这些凭据时拒绝它们，因为它没有用于刷新令牌的 OAuth 流程。 | 将令牌存储为 `static_bearer` 凭据。在旧令牌过期之前，使用新令牌更新该凭据。 |
+| [`mcp_oauth` vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 服务器会在您创建这些凭据时拒绝它们，因为它没有用于刷新令牌的 OAuth 流程。 | 将令牌存储为 `static_bearer` 凭据。在旧令牌过期之前，使用新令牌更新该凭据。如果希望改由您的服务器获取智能体的 OAuth 访问令牌，请参阅[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)。 |
+| 来自 Anthropic 颁发者的[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/workload-authorization-grants) | Anthropic 的颁发者不会为您的服务器签署授权许可。0.17.0 或更早版本会拒绝 `wag` 凭据类型。 | 让您的服务器为每个智能体签署一个短期令牌。请参阅[智能体身份](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#agent-identity)。 |
 | [预构建的 `docx`、`pdf`、`pptx` 和 `xlsx` 技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills) | 服务器会拒绝声明这些技能的智能体。只有您上传的技能才存在。 | 从[技能仓库](https://github.com/anthropics/skills)下载它们的源代码，并将其作为自定义技能上传。 |
 | [计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments)和[梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams) | 服务器没有这些功能的路由。 | 从您自己的调度程序（例如 cron 作业）启动会话。Dreams 没有替代方案。 |
 | [Webhook](https://platform.claude.com/docs/zh-CN/managed-agents/webhooks) | 服务器不发送 webhook，因此依赖 webhook 启动的 worker 永远不会启动。 | 通过会话的[事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)跟踪会话，或列出其事件。保持 worker 运行，以便它们可以轮询。 |
@@ -42,13 +43,16 @@ description: 了解哪些功能仅自托管 Claude Managed Agents 具备、哪�
 | [多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration) | 智能体只能委派给您列出的子智能体。动态工作流、advisor 以及智能体自行定义的子智能体均不可用。仅当 `multiagent` (csharp, go: `Multiagent`) 块的 `type` 为 `coordinator` 时，服务器才会接受该块。多智能体编排中的示例将 `type` 设置为 `multiagent_20261001`，这会返回 `400` 错误。带有 `advisor` (csharp, go: `Advisor`) 设置的块也会返回 `400` 错误。 | 将 `multiagent` (csharp, go: `Multiagent`) 设置为 `{"type": "coordinator", "agents": [...]}`。在 `agents` (csharp, go: `Agents`) 中列出 1 到 20 个智能体。每个条目采用[预定义智能体的形式](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#predefined-and-inline-agents)之一。 |
 | [GitHub 仓库](https://platform.claude.com/docs/zh-CN/managed-agents/github)会话资源 | 在您于服务器的设置中列出其 Git 主机之前，服务器会拒绝 `github_repository` 资源。服务器不会发现仓库 `.claude/skills` 目录中的技能，因此请将技能附加到智能体。 | 请参阅[Git 仓库需要添加到允许列表](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry)。 |
 | [MCP 服务器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector) | 服务器只连接您在其设置中列出的 MCP 主机。 | 请参阅[MCP 服务器需要添加到允许列表](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry)。 |
+| [MCP 连接失败](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#handle-connection-and-authentication-failures) | 无法连接或登录到某个 MCP 服务器的新会话，可能会一直缺少该服务器的工具。 | 修复问题的原因。如果在下一条消息时工具仍未恢复，请启动一个新会话。 |
+| [归档 vault 或凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#other-operations) | 归档可能会将密钥保留在服务器的数据库或您的密钥管理器中。即使服务器无法从您的密钥管理器中移除该密钥，删除操作也会成功。AWS Secrets Manager 和 Azure Key Vault 会在一段恢复期内保留已删除的密钥。 | 要移除密钥，请删除您归档的内容。如果服务器日志随后显示某次移除失败以及凭据的 ID，请从您的密钥管理器中删除该密钥。 |
 | [Web 工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions) | 在您于服务器的设置中启用之前，`web_search` 和 `web_fetch` 工具处于关闭状态。 | 请参阅[Web 工具需要服务器设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)。 |
 | [`environment_variable` vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 在您启用出口网关（位于您的沙箱和互联网之间的一个代理）之前，服务器会拒绝它们。 | 请参阅[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)。如果没有网关，请通过您自己的工具为沙箱提供所需的 CLI 和 API 凭据。 |
 | 自定义工具结果 | 服务器会将自定义工具结果的完整文本发送给模型。如果结果超出模型 “context window”（上下文窗口），服务器仍会以 `200` 响应，随后会话以 `session.error` 结束。 | 在发送之前，先在客户端中缩短较长的结果。 |
 | MCP 工具结果 | 服务器会截断大于其 `mcp.max_result_bytes` 设置（默认为 100 KiB）的结果。它会告知模型该结果已被截断，其余部分会丢失。托管服务也会截断较长的结果，但对于云沙箱中的会话，可以[将完整结果保存到文件](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#mcp-tool-output-handling)。 | 要更改该限制，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中设置 `mcp.max_result_bytes`。 |
-| 通过 URL 发送的图像和文档 | 服务器接受带有 `url` 来源的 `image` 或 `document` 块，但模型永远看不到它，且不会报错。带有 `file` 来源的 `image` 块也是如此。 | 以 `base64` 形式发送数据，对于文档也可以以 `text` 形式发送。 |
+| 通过 URL 发送的图像和文档 | 服务器接受带有 `url` 来源的 `image` 或 `document` 块，但模型永远看不到它，且不会报错。带有 `file` 来源的 `image` 块也是如此（在 0.17.0 或更早版本上）。更高版本对 `file` 来源会返回 `400` 错误。 | 以 `base64` 形式发送数据，对于文档也可以以 `text` 形式发送。 |
 | `rescheduling` 会话状态 | 与托管服务一样，服务器会重试因临时原因失败的模型调用，并在事件流上报告每次尝试。在两次尝试之间，会话状态保持为 `running`，因此 `statuses[]=rescheduling` 筛选条件不会匹配任何会话。 | 从事件流中读取重试信息。 |
-| 会话元数据（使用模型网关时） | 如果服务器的 `inference.credentials.assertion.forward_metadata` 设置列出了会话元数据键，则添加、删除或更改其中任一键的更新会返回 `400` 错误。 | 请在创建会话时设置这些键。有关该设置，请参阅[短期网关令牌](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#short-lived-gateway-tokens)。 |
+| 会话状态 | 在您的服务器上，管理员或智能体的创建者可以暂停智能体。在暂停期间，对于每个尚未结束的会话，响应中的 `status` (csharp, go: `Status`) 字段是一个对象，而不是字符串。新会话、消息和工具确认会收到 `400` 错误。 | 处理该错误以及状态的两种形式。请参阅[在您的服务器上暂停智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent)。 |
+| 会话元数据（使用模型网关时） | 如果服务器的 `forward_metadata` 设置列出了会话元数据键，则添加、删除或更改其中任一键的更新会返回 `400` 错误。 | 请在创建会话时设置这些键。有关该设置，请参阅[短期网关令牌](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#short-lived-gateway-tokens)。 |
 
 ## 需要服务器设置的功能
 
@@ -133,7 +137,7 @@ web_tools:
 | `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) | `anthropic` | 服务器会拒绝保存设置了该项的智能体。 | 从智能体中移除 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`)。 |
 | 快速模式（`speed: "fast"`） | 取决于提供商以及智能体的模型 | 设置了该项的智能体必须通过两项检查。<br />**保存智能体时：** 服务器的模型目录必须将该智能体的模型列为接受快速模式的模型。否则，服务器会拒绝保存该智能体。<br />**每个轮次：** 如果提供商不为该模型或部署提供快速模式，该轮次会以错误结束。 | 从智能体中移除 `speed` (csharp, go: `Speed`)。请参阅[接受快速模式的模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#models-that-accept-fast-mode)。 |
 
-在 `anthropic` 下，服务器默认会请求 Claude API 的[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。当安全分类器拒绝某个请求时，另一个 Claude 模型（可能是能力较弱的模型）随后可以回答该请求。由 Anthropic 选择模型，并且不会有事件报告这一变化，但读取会话时会显示该模型的 ID。要关闭回退，请设置 `inference.model_fallback: false`。在其他提供商下，此类请求会以拒绝结束当前轮次。
+在 `anthropic` 下，服务器默认会请求 Claude API 的[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。当安全分类器拒绝某个请求时，另一个 Claude 模型（可能是能力较弱的模型）随后可以回答该请求。由 Anthropic 选择模型，并且不会有事件报告这一变化，但读取会话时会显示该模型的 ID。要关闭回退，请将 `inference.model_fallback` 设置为 `false`。在其他提供商下，此类请求会以拒绝结束当前轮次。
 
 您的提供商文档会说明哪些模型和区域支持每项功能。自定义工具、MCP 工具以及由 worker 运行的工具在所有提供商下都相同。
 

@@ -1,15 +1,15 @@
 # The Claude Code guide for startups
 How fast-growing startups use Claude Code to ship—five operating principles drawn from interviews with more than a dozen companies.
   -
-Category[Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives)
+Category [Best practices](https://claude.com/resources/best-practices), [Perspectives](https://claude.com/resources/perspectives)
   -
-ProductClaude Code
+Product Claude Code
   -
-AuthorMichael Segner
+Author Michael Segner
   -
-DateAugust 20, 2026
+Date August 20, 2026
   -
-Reading time16 min
+Reading time 16 min
   -
 ShareCopy link
 Prefer a PDF?
@@ -219,7 +219,7 @@ Claude can't understand what it can't see. Connect it to sources of truth and th
 Create a [company plugin marketplace](https://code.claude.com/docs/en/plugin-marketplaces) so one employee's best practice can be instantly transferred to another via a skill. Use CLAUDE.md files in each subdirectory of your repo for coding conventions specific to that subdirectory that apply every time. Use skills for on-demand procedural workflows.
 Chapter 2: Automate Tedium
 Set up [Code Review](https://code.claude.com/docs/en/code-review) (research preview) on a repo for an automated review pass on PRs.
-Make [Claude Tag](https://claude.com/product/tag) (public beta) part of your CI/CD on-call response and bug triage.
+Make [Claude Tag](https://claude.com/product/tag) part of your CI/CD on-call response and bug triage.
 [Dynamic workflows](https://code.claude.com/docs/en/workflows#orchestrate-subagents-at-scale-with-dynamic-workflows) can be used to fan multiple subagents to analyze large amounts of data in parallel or to conduct an adversarial review of another agent's work.
 Chapter 3: Trust, but verify
 Put what can't change in CLAUDE.md at the root of your repo.
@@ -239,23 +239,23 @@ These insights come from your peers building at the frontier and we hope you fou
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-ArticleDec 7, 2026
+Article Dec 8, 2026
+### Our PRs doubled every 45 days. Here's how code review kept up.
+How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
+Claude Code
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
+Article Dec 8, 2026
+### Unhobbling agent harnesses
+Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
+Claude Platform Claude Code
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
+Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-ArticleNov 25, 2026
+Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-ArticleNov 23, 2026
-### KPMG's Todd Lohr on AI when your data is also your clients' data
-Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
-Claude Enterprise
-](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)[
-ArticleNov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

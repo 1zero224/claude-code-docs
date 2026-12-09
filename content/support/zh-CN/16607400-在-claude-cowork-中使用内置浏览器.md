@@ -6,11 +6,11 @@ Claude Cowork 在 Claude Desktop 应用中内置了浏览器。本文介绍了�
 
 内置浏览器在 Claude Desktop 的 Cowork 中可用，支持 macOS、Windows 和 Linux（测试版），适用于 Pro、Max 和 Ultra 计划，以及 Team 和 Enterprise 计划（除非所有者已将其关闭）。当桌面应用在线时，它也可在网页或移动设备上的 Cowork 中使用。
 
-新的 Claude 体验将聊天和 Cowork 结合在一起，正在向 Pro、Max 和 Ultra 计划推出。在 Team 和 Enterprise 计划中，当**聊天和 Cowork 统一**已启用时可用。如果您的消息框不再显示“聊天”和“Cowork”选项，说明您已拥有新体验，本文中的某些步骤可能看起来不同。详细了解**[Claude Cowork 和聊天合为一体](https://support.claude.com/en/articles/16761823)**。
+新的 Claude 体验将聊天和 Cowork 结合在一起，适用于 Pro、Max 和 Ultra 计划。在 Team 和 Enterprise 计划中，它在启用了**聊天和 Cowork 统一**的地方可用。如果您的消息框不再显示“聊天”和“Cowork”选项，说明您已使用新体验，本文中的某些步骤可能看起来不同。详细了解**[Claude Cowork 和聊天合为一体](https://support.claude.com/en/articles/16761823)**。
 
 ## 内置浏览器的工作原理
 
-当 Cowork 任务涉及网站时，浏览器会在任务旁的侧面板中打开。Claude 会打开网站、阅读页面、点击、输入和填写表单，您可以全程观看，无需切换窗口。任务记录中的链接会在同一面板中打开。
+当 Cowork 任务涉及网站时，浏览器会在任务旁边的侧面板中打开。Claude 会打开网站、阅读页面、点击、输入和填写表单，您可以全程观看，无需切换窗口。任务记录中的链接会在同一面板中打开。
 
 内置浏览器具有与 Chrome 中的 Claude 相同的浏览功能。它不依赖您自己的浏览器，无论您通常使用哪个浏览器都能正常工作。
 
@@ -70,7 +70,7 @@ Claude 为网络任务使用您的首选浏览器，除非您要求它使用另�
 
 如果您选择内置浏览器作为首选浏览器，在网页或移动设备上启动的任务将使用桌面应用中的浏览器，只要应用打开并在线。如果您的首选浏览器是 Chrome 中的 Claude，网页或移动设备上的任务将直接使用该扩展程序；您的会话需要连接到桌面，但应用不必打开。
 
-如果您的首选浏览器不可用，Claude 会告诉您并继续使用另一个。如果您按名称请求特定浏览器且不可用，Claude 会告诉您并在使用另一个之前询问。
+如果您的首选浏览器不可用，Claude 会告诉您并继续使用另一个。如果您按名称请求特定浏览器且不可用，Claude 会告诉您并在使用另一个浏览器前询问。
 
 ---
 
@@ -94,4 +94,4 @@ Claude 为网络任务使用您的首选浏览器，除非您要求它使用另�
 
 ## 在 Team 和 Enterprise 计划中
 
-您的组织所有者控制内置浏览器和 Chrome 中的 Claude 是否可用。如果您看不到内置浏览器，或**首选浏览器**设置缺少选项，请联系您的管理员。有关管理员文档，请参阅**[为 Team 和 Enterprise 计划在 Claude Cowork 中设置浏览器使用](https://support.claude.com/en/articles/16635803)**。
+您组织的所有者控制内置浏览器和 Chrome 中的 Claude 是否可用。如果您看不到内置浏览器，或**首选浏览器**设置缺少选项，请联系您的管理员。有关管理员文档，请参阅**[为 Team 和 Enterprise 计划在 Claude Cowork 中设置浏览器使用](https://support.claude.com/en/articles/16635803)**。

@@ -52,7 +52,7 @@ curl --fail-with-body -sS -G \
   --data-urlencode "limit=5000"
 ```
 
-当响应中 `has_more: true` 时，表示该窗口包含多于一页的活动。您可以在窗口内分页，将响应的 `last_id` 作为下一次请求的 `after_id` 传递（当 `has_more` 为 `false` 时停止），或者选择更小的时间窗口。完整约定请参阅[分页结果](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#paginate-results)。
+当响应中 `has_more: true` 时，表示该窗口可能包含多于一页的活动。您可以在窗口内分页，将响应的 `last_id` 作为下一次请求的 `after_id` 传递（当 `has_more` 为 `false` 时停止），或者选择更小的时间窗口。完整约定请参阅[分页结果](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#paginate-results)。
 
 即使拼接得很干净，在其窗口关闭后才被索引的活动也永远不会出现在后续窗口中。请基于活动 `id` 去重，并且要么将每个新窗口加宽，使其与前一个窗口重叠几分钟，要么运行一个周期性的对账过程，重新查询较早的窗口。
 

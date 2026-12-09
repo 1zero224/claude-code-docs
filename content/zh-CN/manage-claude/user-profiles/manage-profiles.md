@@ -1,10 +1,10 @@
 ---
 title: 管理用户配置文件
 url: https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles
-description: 检查 Anthropic 是否已限制或封禁您的某位终端客户，在终端客户的详细信息发生变化时更新用户配置文件，以及删除用户配置文件。
+description: 检查 Anthropic 是否已限制或封禁某个用户配置文件，在终端客户的详细信息发生变化时更新用户配置文件，以及删除用户配置文件。
 ---
 
-在您[为每个终端客户创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#create-a-profile-for-each-end-customer)之后，您可以检查 Anthropic 是否已限制或封禁其中任何一位。您还可以在终端客户的详细信息发生变化时更新用户配置文件。当终端客户离开或要求您删除其数据时，您可以删除该用户配置文件。
+在您[为每个终端客户创建用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#create-a-profile-for-each-end-customer)之后，您可以检查 Anthropic 是否已限制或封禁这些用户配置文件中的任何一个。您还可以在终端客户的详细信息发生变化时更新用户配置文件。当终端客户离开或要求您删除其数据时，您可以删除该用户配置文件。
 
 ## 开始之前
 
@@ -15,7 +15,7 @@ description: 检查 Anthropic 是否已限制或封禁您的某位终端客户�
 
 ## 检查 Anthropic 是否已限制或封禁某个用户配置文件
 
-Anthropic 可以限制或封禁您的某位终端客户。"enforcement action"（执行措施，简称"措施"）是指对该终端客户的用户配置文件施加的限制或封禁。当某项措施处于开启状态时，Anthropic 会拒绝部分或全部携带该用户配置文件 ID 的推理请求。您其他终端客户的请求不受影响。
+Anthropic 可以限制或封禁您的某个用户配置文件。"enforcement action"（执行措施，简称"措施"）是指对某个用户配置文件施加的限制或封禁。当某项措施处于开启状态时，Anthropic 会拒绝部分或全部携带该用户配置文件 ID 的推理请求。您其他终端客户的请求不受影响。
 
 * **限制**会在其结束之前限制 Anthropic 为该终端客户提供服务的方式，其部分请求可能仍会成功。
 * **封禁**意味着 Anthropic 已在封禁适用的范围内停止为该终端客户提供服务，并且不打算再在该范围内为其提供服务。封禁没有结束日期，终端客户也无法自行解除。
@@ -318,7 +318,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 响应会重复该 ID，并带有 `"type": "user_profile_deleted"`。如果删除操作返回服务器错误，请重试。如果重试返回 `404`，则表示第一次删除已成功。
 
-删除后，用户配置文件端点会对该 ID 返回 `404`。在最多约 10 分钟内，携带已删除 ID 的推理请求仍可能成功。此后，[在每个请求中检查 ID 的平台](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)会以 `400` 拒绝这些请求。Claude Models on Google Cloud (Google managed) 不会查找用户配置文件，因此它仍会接受该 ID。对于[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)，Amazon Bedrock 也是如此。
+删除后，用户配置文件端点会对该 ID 返回 `404`。在最多约 10 分钟内，携带已删除 ID 的推理请求仍可能成功。此后，[在每个请求中检查 ID 的平台](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)会以 `400` 拒绝这些请求。在所有平台上，请停止发送已删除的 ID。
 
 ## 规则和特殊情况
 
@@ -354,7 +354,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 如果响应中既没有 `enforcement_status` 也没有 `enforcement_actions`，请检查请求的 `anthropic-beta` 标头。`user-profiles-2026-09-04` beta 以及任何更早的用户配置文件 beta 都会省略这两个字段，并使 `enforcement_status[]` 列表筛选器返回 `400`。请移除该 beta，但保留其他任何 beta。
 
-使用 SDK 或 CLI 时，请调用 `client.user_profiles` (typescript: `client.userProfiles`; csharp, go: `client.UserProfiles`; java: `client.userProfiles()`; php: `$client->userProfiles`; cli: `ant user-profiles`)，而不是 `client.beta.user_profiles` (typescript: `client.beta.userProfiles`; csharp, go: `client.Beta.UserProfiles`; java: `client.beta().userProfiles()`; php: `$client->beta->userProfiles`; cli: `ant beta:user-profiles`)，因为 beta 命名空间会发送 `user-profiles-2026-08-18` beta。
+使用 SDK 或 CLI 时，请调用 `client.user_profiles` (typescript: `client.userProfiles`; csharp, go: `client.UserProfiles`; java: `client.userProfiles()`; php: `$client->userProfiles`; cli: `ant user-profiles`)，而不是 `client.beta.user_profiles` (typescript: `client.beta.userProfiles`; csharp, go: `client.Beta.UserProfiles`; java: `client.beta().userProfiles()`; php: `$client->beta->userProfiles`; cli: `ant beta:user-profiles`)。beta 命名空间的某些版本会自行在标头中添加用户配置文件 beta。
 
 ### 如果您使用 Claude Platform on AWS
 

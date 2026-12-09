@@ -20,6 +20,8 @@ Claude Platform OAuth 是客户批准您的产品使用其 Claude 组织的方�
 
 <Frame>
   ![时序图：用户在 auth.claude.com 批准您的应用，然后您的后端交换一次性代码](https://platform.claude.com/docs/zh-CN/images/linked-billing-round-trip.svg)
+
+  三个参与方并排排列：客户的浏览器、您的后端和 auth.claude.com，时间自上而下推进。用户点击关联按钮，浏览器将该点击发送到您的后端。您的后端将浏览器重定向到 Claude 的批准页面。在浏览器中，用户登录 auth.claude.com 并批准您的应用。然后，auth.claude.com 将浏览器带着一次性授权码重定向回来，浏览器将该授权码传递给您的后端。您的后端在授权码交换中将该授权码发送到 auth.claude.com，并取回连接 ID 和 OAuth 令牌。
 </Frame>
 
 不具备这两种角色之一的人无法批准：请参阅[您的客户会看到什么](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/what-your-customers-see#approving-the-link)。如果您了解 OAuth，这就是带 PKCE 的授权码流程。

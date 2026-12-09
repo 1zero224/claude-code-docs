@@ -4,10 +4,10 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api
 description: 以编程方式访问您组织的 Claude 活动、聊天、文件、项目、Claude 应用中的会话以及用户，用于合规、审计和治理。
 ---
 
-“Compliance API”（合规 API）让 Claude Enterprise 和 Claude Console 客户能够以编程方式访问其组织的 “Activity Feed”（活动源）。对于 Claude Enterprise 组织，它还涵盖：所有关联组织中的用户、角色和群组目录；每个组织当前生效的设置；claude.ai 组织中的底层聊天、文件和项目；以及 Cowork、Claude Code、Claude Science、Claude for Microsoft 365、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验 中的会话。安全、法务和合规团队使用它来审计活动、检索或删除内容，并将事件输送到下游工具中。
+“Compliance API”（合规 API）让 Claude Enterprise 和 Claude Console 客户能够以编程方式访问其组织的 “Activity Feed”（活动源）。对于 Claude Enterprise 组织，它还涵盖：所有关联组织中的用户、角色和群组目录；每个组织当前生效的设置；claude.ai 组织中的底层聊天、文件和项目；以及 Cowork、Claude Code、Claude Science、Claude for Microsoft 365、适用于 Google Docs、Google Sheets 和 Google Slides 的 Claude 加载项、Claude in Chrome、Claude Tag 以及新版项目体验中的会话。安全、法务和合规团队使用它来审计活动、检索或删除内容，并将事件输送到下游工具中。
 
 <Note>
-  有两种密钥类型可以解锁 Compliance API。**Compliance Access Key**（合规访问密钥，在 claude.ai 中创建）可以访问所有端点（Safety Cases API 的部分功能除外），而 **Admin API key**（管理员 API 密钥，在 Claude Console 中创建）可以访问活动源。在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的 Admin API 密钥也可以访问该 API。有关完整的密钥类型比较，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
+  有两种密钥类型可以解锁 Compliance API。**Compliance Access Key**（合规访问密钥，在 claude.ai 中创建）可以访问所有端点（Safety Cases API 的部分功能除外），而 **Admin API key**（Admin API 密钥，在 Claude Console 中创建）可以访问活动源。在您的组织可以使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 期间创建的 Admin API 密钥也可以访问该 API。有关完整的密钥类型比较，请参阅[您需要哪种密钥？](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)。
 </Note>
 
 以下调用返回您组织中最近的活动事件。任何具有 `read:compliance_activities` 作用域的密钥都可以发起此调用。要创建密钥并授予其该作用域，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。

@@ -54,7 +54,7 @@ Claude Code 是一个编码工具，让您可以直接在终端或支持的 IDE 
 
 您的 Pro、Max 或 Ultra 计划也涵盖支持的 IDE 中的 Claude Code，包括 VS Code、Cursor 和其他 VS Code 分支，以及 JetBrains IDE（如 IntelliJ 和 PyCharm）。使用您在终端中使用的相同 Claude 凭证登录。IDE 使用量计入在 Claude 和 Claude Code 中共享的相同使用限制。
 
-要为您的 IDE 安装和设置扩展，请参阅我们 Claude Code Docs 中的 **[平台和集成](https://code.claude.com/docs/en/platforms)**。
+要安装和设置 IDE 的扩展，请参阅我们 Claude Code Docs 中的 **[平台和集成](https://code.claude.com/docs/en/platforms)**。
 
 ---
 
@@ -64,11 +64,11 @@ Pro 和 Max 计划有五小时的会话限制和每周限制。Ultra 计划有�
 
 Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Claude 和 Claude Code 中共享，意味着两个工具中的所有活动都计入相同的限制。为了帮助您监控使用情况，当您接近任何限制时，您会看到警告消息。
 
-如果在 Claude Code 正在进行响应时达到五小时会话限制，它可能会继续工作一段时间以完成正在进行的步骤，而不是中途停止。发生这种情况时，您会在 Claude Code 中看到 “已达到使用限制·正在完成”。这个完成宽限期很小且有上限，使用量计入您的每周限制。它仅适用于已在进行的响应，不适用于达到限制后发送的新消息。
+如果在 Claude Code 正在进行响应时达到五小时会话限制，它可能会继续工作一段时间以完成正在进行的步骤，而不是中途停止。在这种情况下，您会在 Claude Code 中看到 “已达到使用限制·正在收尾”。这个收尾余量很小且有上限，使用量计入您的每周限制。它仅适用于已在进行中的响应，不适用于达到限制后发送的新消息。
 
-在 Pro 计划上，每个每周使用期最多应用一次。在 Max 计划上，每次达到五小时会话限制时都可以应用，在您的每周限制内。已验证的 Ultra 账户没有五小时限制，因此完成宽限期不适用。如果您的 Ultra 账户有临时限制，完成宽限期的工作方式与 Max 计划相同，直到限制被移除。
+在 Pro 计划上，每个每周使用期间最多应用一次。在 Max 计划上，每次达到五小时会话限制时都可以应用，在您的每周限制内。已验证的 Ultra 账户没有五小时限制，因此收尾余量不适用。如果您的 Ultra 账户有临时限制，收尾余量的工作方式与 Max 计划相同，直到限制被移除。
 
-它正在逐步推出，因此可能还不适用于您的账户。了解更多关于 **[Claude Code 完成宽限期](https://support.claude.com/en/articles/17040437)**。
+它正在逐步推出，因此可能还不适用于您的账户。了解更多关于 **[Claude Code 收尾余量](https://support.claude.com/en/articles/17040437)**。
 
 当您达到使用限制时，您可以根据需要从几个选项中选择：
 
@@ -78,7 +78,7 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 - **[启用使用额度](https://support.claude.com/en/articles/12429409-)**以在达到五小时会话限制或每周限制后继续使用 Pro 计划的 Claude。
 
-- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**以进行密集编码冲刺。
+- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**进行密集编码冲刺。
 
 - 等待您的使用限制重置。
 
@@ -88,7 +88,7 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 - **[启用使用额度](https://support.claude.com/en/articles/12429409-)**以在达到五小时会话限制、一般每周限制或 Fable 的单独每周限制后继续使用 Max 计划的 Claude。
 
-- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**以进行密集编码冲刺。
+- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**进行密集编码冲刺。
 
 - Max 计划附带的每月 API 额度不能在 Claude Code 或 Claude 应用中使用，包括用于使用额度。了解更多关于 **[Max、Ultra 和 Team 计划的每月 API 额度](https://support.claude.com/en/articles/17154008)**。
 
@@ -98,7 +98,7 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 - 启用使用额度以在达到一般每周限制或 Fable 的单独每周限制后继续使用 Ultra 计划的 Claude。
 
-- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**以进行密集编码冲刺。
+- 切换到 Claude Console 账户并 **[购买 API 使用额度](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)**进行密集编码冲刺。
 
 - Ultra 计划附带的每月 API 额度不能在 Claude Code 或 Claude 应用中使用，包括用于使用额度。了解更多关于 **[Max、Ultra 和 Team 计划的每月 API 额度](https://support.claude.com/en/articles/17154008)**。
 
@@ -124,7 +124,7 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 - 使用将按 **[标准 API 费率](https://claude.com/pricing#api)**计费（不同于 Pro/Max/Ultra 计划定价）。
 
-- 如果在您的 Console 账户中启用了自动充值，当余额不足时将自动添加额外额度。
+- 如果在您的 Console 账户中启用了自动充值，当余额不足时，额外的额度将自动添加。
 
 ### 保持在您的计划范围内
 
@@ -140,9 +140,9 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 如果您希望完全防止 API 额度选项出现：
 
-- 在您的终端中运行 claude logout。
+- 在您的终端中运行 `claude auth logout`。
 
-- 运行 claude login 并仅使用您的 Pro、Max 或 Ultra 计划凭证进行身份验证。
+- 运行 `claude auth login` 并仅使用您的 Pro、Max 或 Ultra 计划凭证进行身份验证。
 
 - 避免在登录过程中添加任何 Claude Console 凭证。
 
@@ -156,7 +156,7 @@ Max 和 Ultra 计划还对 Fable 有单独的每周限制。这些限制在 Clau
 
 - 如果您希望避免自动购买额度，请在 Console 中调整这些设置。
 
-- 请记住，自动充值仅在您选择使用 API 额度时适用。
+- 记住，自动充值仅在您选择使用 API 额度时适用。
 
 ## 总结
 

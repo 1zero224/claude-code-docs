@@ -24,6 +24,12 @@ description: 在 Claude Models on Google Cloud (Anthropic managed) 上为工作�
 
 如果您的组织有 Legacy Zero Data Retention（ZDR）安排，请为 EFS 使用一个新工作区，并在创建该工作区时选择 **Enterprise Frontier Safeguards** 卡片。在 Claude Console 中，对于使用 **Legacy ZDR** 的现有工作区，您无法选择该卡片。
 
+<Warning>
+  EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+</Warning>
+
+对于包含 PHI 的工作负载，请使用一个已开启 HIPAA 就绪的单独组织。
+
 最后，请回答以下问题：
 
 <AccordionGroup>

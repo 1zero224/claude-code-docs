@@ -80,9 +80,10 @@ Claude Opus 5.5 运行安全分类器，涵盖生物学、网络安全和推理�
 
 * **生物学：** 生物学安全防护与 Claude Fable 5.1 的相同，而 Claude Opus 5 没有这些安全防护。日常健康和教育类问题不受影响。如果生物学分类器阻止了您组织的生命科学工作，请申请[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 * **网络安全：** 允许在源代码中查找漏洞。不允许高风险的军民两用网络安全活动。如果网络安全分类器阻止了您组织的合法安全工作，请申请 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。
+* **密码学：** 对于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究，一项范围较窄的安全防护可能会返回 `cryptanalysis` 或 `cyber` 拒绝。一些良性的数学研究也可能收到此类拒绝。此安全防护并非旨在拒绝在软件中使用密码技术，但其他安全防护可能仍然适用。Cyber Verification Program 不会解除此安全防护。
 * **推理提取：** 促使模型在回复文本中复现其内部推理的请求可能会以 `reasoning_extraction` 类别被拒绝。如果您的提示要求模型在回复中写出其推理过程，请删除这些指令，设置 `display: "summarized"`，并改为从思考块中读取摘要推理；请参阅[为禁用思考而编写的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#prompts-written-for-thinking-disabled)。您仍然可以要求模型对答案进行简短解释或总结所执行的操作；请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
 
-分类器拒绝会以正常响应的形式返回，其中包含 `stop_reason: "refusal"` 以及一个指明类别的 `stop_details` 对象。您可以让请求在备用模型上自动重试，但 `reasoning_extraction` 拒绝除外，服务器端回退会将此类拒绝直接返回给您而不进行重试；请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。
+分类器拒绝会以正常响应的形式返回，其中包含 `stop_reason: "refusal"` 以及一个指明类别的 `stop_details` 对象。服务器端回退可以替您在另一个模型上重试该请求。该功能在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段。使用 `fallbacks: "default"` 时，它不会重试 `reasoning_extraction` 拒绝，而是将其返回给您。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)。
 
 ## 面向用户的进度更新
 

@@ -208,6 +208,8 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 
 ![Messages 工具运行器 trace（追踪）示例：两个请求，包含客户端和服务器 span（跨度）、模型请求、web\_search 和 get\_weather](https://platform.claude.com/docs/zh-CN/images/opentelemetry-sdk-trace-shape.svg)
 
+一条时间线，每个 span 占一行，并缩进在其父级 span 之下。来自您的代码的根 span answer\_question 持续整个 trace。在其下，来自 SDK 的 anthropic.messages.tool\_runner 运行该时间的大部分，并依次包含三个 span。第一个是来自 SDK 的 anthropic.messages.create CLIENT span，它请求使用工具。它包含一个来自 API 的同名 SERVER span，该 span 依次包含一个 anthropic.model\_request、一个由 API 运行该工具的 anthropic.tool\_use web\_search，以及第二个 anthropic.model\_request。第二个是来自 SDK 的简短 anthropic.custom\_tool\_use get\_weather span，它运行您的工具。第三个是另一个 anthropic.messages.create CLIENT span，用于最终答案，它包含一个带有一个 anthropic.model\_request 的 SERVER span。第三个 span 在 tool\_runner 结束前不久结束。
+
 您应用程序中的 SDK 会发出 [`anthropic.messages.tool_runner`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-tool-runner) span、[`anthropic.custom_tool_use`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use) span 以及每个请求的客户端 span。要获取这些 span，请[设置 SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)。
 
 每个请求的令牌用量会出现在其多个 span 上。要确保每个令牌只计算一次，请参阅[令牌统计](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#count-tokens)。
@@ -231,6 +233,8 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 7. 第二个轮次以工具结果开始（显示为最后一个 `anthropic.session.turn` span）。
 
 ![Managed Agents 会话 trace（追踪）示例：POST /chat、四个会话事件请求、三个轮次、一次 bash 工具使用以及 list\_issues](https://platform.claude.com/docs/zh-CN/images/opentelemetry-trace-shape.svg)
+
+一条时间线，每个 span 占一行，并缩进在其父 span 之下。POST /chat 是来自您的代码的 SERVER span，持续整个 trace。其下是四个请求的 SDK CLIENT span，每个都有一个同名的 API SERVER span 作为其子级，还有一个 SDK 工具 span。anthropic.sessions.events.stream 几乎运行整个 trace，anthropic.sessions.events.list 在开始时短暂运行。随后 anthropic.sessions.events.send 发送一条用户消息。其服务器 span 启动一个 anthropic.session.turn，该轮次在该 span 结束后继续运行，并以停止原因 requires\_action 停止。该轮次依次包含一个 anthropic.model\_request、一个 gen\_ai.tool.name = bash 的 anthropic.tool\_use bash、另一个线程上带有自己的 anthropic.model\_request 的 anthropic.session.turn，以及最后一个 anthropic.model\_request。该轮次之后，SDK span anthropic.custom\_tool\_use list\_issues 运行您的工具，其中包含一个来自您的代码的 list\_issues span。最后，第二个 anthropic.sessions.events.send 发送工具结果。其服务器 span 启动第二个 anthropic.session.turn，该轮次同样在该 span 结束后继续运行，并包含一个较长的 anthropic.model\_request，该请求几乎运行到 trace 结束。
 
 您应用程序中的 SDK 会发出 [`anthropic.custom_tool_use`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use) span 以及每个请求的客户端 span。要获取这些 span，请[设置 SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)。
 

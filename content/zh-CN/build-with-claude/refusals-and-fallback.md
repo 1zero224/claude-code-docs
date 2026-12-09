@@ -35,7 +35,7 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 * [SDK 中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)：封装了所有这些功能的 SDK 辅助工具
 * [回退与计费示例](https://platform.claude.com/cookbook/fable-5-fallback-billing-guide)：一个完整的端到端示例
 
-最简单的设置（在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段）：将 `fallbacks` 设置为 `"default"`，API 就会在 Anthropic 针对该拒绝类别推荐的回退模型上重试被拒绝的请求。对于没有推荐回退模型的类别，拒绝将保持不变。Claude Haiku 5.5 没有服务器端回退，因此对于该模型，请使用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[自行编写重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+最简单的设置在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。将 `fallbacks` 设置为 `"default"`，API 就会在 Anthropic 针对该拒绝类别推荐的回退模型上重试被拒绝的请求。对于没有推荐回退模型的类别，拒绝将保持不变。如果您无权访问推荐的模型，拒绝也将保持不变。Claude Haiku 5.5 没有服务器端回退，因此对于该模型，请使用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[自行编写重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
 
 <CodeGroup>
   ```bash cURL
@@ -202,11 +202,12 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
 | `category` | 含义 | 在产生任何输出之前即计费 |
 | ----- | ----- | ----- |
-| `"cyber"` | 该请求可能助长网络危害，例如恶意软件或漏洞利用开发。良性的网络安全工作也可能触发此类别。 | 否 |
+| `"cyber"` | 该请求可能助长网络危害，例如恶意软件或漏洞利用开发。良性的网络安全工作也可能触发此类别。<br /><br />对于 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5，此类别还可能涵盖旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。良性的数学工作也可能触发它。[Cyber Verification Program](https://support.claude.com/en/articles/14604842) 不会解除这些与密码技术相关的拒绝。 | 否 |
+| `"cryptanalysis"` | 该请求可能有助于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。此类别还涵盖旨在解决该密码技术所依赖的数学问题的研究。良性的数学和网络安全工作也可能触发此类别。这些拒绝也可能改为带有 `"cyber"` 类别，因此请同时处理这两个值。Cyber Verification Program 不会解除这些拒绝。 | 否 |
 | `"bio"` | 该请求可能助长生物危害，例如危险的实验室方法。有益的生命科学工作也可能触发此类别。 | 是 |
 | `"frontier_llm"` | 该请求可能有助于开发竞争性 AI 模型，这受到 [Anthropic 商业条款](https://www.anthropic.com/legal/commercial-terms)的限制。良性的机器学习工作也可能触发此类别。 | 是 |
 | `"reasoning_extraction"` | 该请求要求模型在响应文本中复现其内部推理。若要以结构化形式获取推理，请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。 | 是 |
-| `"general_harms"` | 该请求属于上述四个具名类别之外的使用政策领域。良性工作也可能触发此类别。 | 否 |
+| `"general_harms"` | 该请求属于其他具名类别之外的使用政策领域。良性工作也可能触发此类别。 | 否 |
 
 拒绝可能在任何输出之前到达，也可能在部分输出之后于流式传输中途到达。无论哪种情况，都应将任何部分输出视为不完整并丢弃。
 
@@ -257,7 +258,7 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
 ## 服务端回退
 
-服务端回退在单次 API 调用内重试被拒绝的请求。在默认模式下，当主模型拒绝且该拒绝类别有推荐的回退时，API 会在 Anthropic 针对该类别推荐的模型上运行同一请求。您也可以改为[自行指定最多三个回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#naming-your-own-fallback-models)。无论哪种方式，您都会收到一个指明作答模型的响应，因此您的用户在一次往返中即可获得答案。
+服务端回退在单次 API 调用内重试被拒绝的请求。在默认模式下，当主模型拒绝且该拒绝类别有您有权访问的推荐的回退时，API 会在 Anthropic 针对该类别推荐的模型上运行同一请求。您也可以改为[自行指定最多三个回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#naming-your-own-fallback-models)。无论哪种方式，您都会收到一个指明作答模型的响应，因此您的用户在一次往返中即可获得答案。
 
 <Note>
   服务器端回退在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。在不支持服务器端回退的平台上，请改用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)。[Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 不支持 `fallbacks` 参数（包含该参数的批处理项会以错误结果返回）。Claude Haiku 5.5 没有服务器端回退：使用 `fallbacks: "default"` 时，被拒绝的请求仍保持拒绝，而指定回退模型列表会返回 400 错误。

@@ -223,7 +223,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 读取同一父组织下的其他组织
 
-`read:plugins` 和 `write:plugins` 密钥只能读写创建它们的组织。有些公司有多个 Claude 组织链接在一个父组织下。为所有链接的组织创建的 `read:org_audit` 或 `read:compliance_org_data` 密钥还可以读取任何有权访问此 API 的链接组织。要创建此类密钥，请参阅 Admin API 密钥和令牌页面上的[密钥访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#key-access)。
+`read:plugins` 和 `write:plugins` 密钥只能读写创建它们的组织。有些公司有多个 Claude 组织链接在一个父组织下。为所有链接的组织创建的 `read:org_audit` 或 `read:compliance_org_data` 密钥还可以读取任何有权访问此 API 的链接组织。要创建此类密钥并赋予其 `read:compliance_org_data`，请参阅 Admin API 密钥和令牌页面上的 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 
 要读取某个链接组织，请在本页面上任何 `GET` 端点的 `organization_id` 查询参数中传递其 ID。该 ID 是 claude.ai 设置中显示的组织 UUID（也接受其带 `org_` 前缀的形式）。如果不带该参数，密钥将读取创建它的组织。没有自身组织的密钥必须始终传递 `organization_id`。写入操作不接受 `organization_id`。
 

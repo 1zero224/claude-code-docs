@@ -17,11 +17,42 @@ Enterprise Frontier Safeguards（EFS）是面向使用 [Claude 最强大模型](
 
 <Frame>
   ![EFS、Anthropic managed 与 Legacy ZDR 的比较。在 Anthropic managed 上，Enterprise Data Controls 涵盖审查和密钥。](https://platform.claude.com/docs/zh-CN/images/efs-how-it-works-enterprise-data-controls.svg)
+
+  * 三张卡片
+    * Enterprise Frontier Safeguards
+      * ZDR
+    * Anthropic managed
+      * 默认
+    * Legacy ZDR
+  * 卡片之间的区别
+    * 模型
+      * Claude 最强大模型
+      * Claude 最强大模型
+      * 模型和功能访问受限
+    * 检查方式
+      * 由 Anthropic 运行的自动化安全监控
+      * 由 Anthropic 运行的自动化安全监控
+      * 无自动化安全监控
+    * 密封的安全数据 存储位置
+      * 您的存储桶 位于您的云账户中
+      * Anthropic 管理的存储
+      * 不予保留
+    * 谁来审查 Safety Case
+      * 您的团队
+      * Enterprise Data Controls
+      * Anthropic 的一个小型专业团队 或您的团队
+    * 加密密钥
+      * 您的密钥 （推荐） 或 Anthropic 管理的密钥
+      * Anthropic 管理的密钥 或您的密钥
 </Frame>
 
 Anthropic 不对 EFS 收费，EFS 也不会改变模型行为、API 定价或速率限制。您的云服务提供商会照常就该存储向您收费，包括读取、写入和数据出站传输。
 
 EFS 涵盖在为 EFS 配置的工作区中对 Messages API 的请求，无论使用哪个模型。它不涵盖 Claude Platform 功能为其自身用途而存储的数据，即使是在 Messages API 请求中，例如代码执行容器、Files API 上传的文件、Batch API 结果以及 Claude Managed Agents 会话。请参阅常见问题中的[数据与保留](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#data-and-retention)。
+
+<Warning>
+  EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
+</Warning>
 
 ## 获取访问权限
 

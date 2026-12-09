@@ -194,6 +194,7 @@ Use plain words, and write in clear, understandable full sentences. Do not use a
 Claude Fable 5.2 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回 `stop_reason: "refusal"`，并由 `stop_details.category` 指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)：
 
 * `cyber`：该请求可能促成网络危害，例如恶意软件或漏洞利用开发。
+* `cryptanalysis`：该请求可能有助于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。此类别还涵盖旨在解决该密码技术所依赖的数学问题的研究。
 * `bio`：该请求可能促成生物危害，例如危险的实验室方法。
 * `frontier_llm`：该请求可能有助于开发与之竞争的 AI 模型。
 * `reasoning_extraction`：该请求要求模型在回复文本中重现其内部推理。
@@ -201,6 +202,8 @@ Claude Fable 5.2 运行的安全分类器可能会拒绝请求。被拒绝的请
 * `null`：该拒绝不对应任何已命名的类别。
 
 良性的网络安全和生命科学工作也可能触发 `cyber` 和 `bio` 分类器。如果这阻碍了您组织的正当工作，请参阅 Anthropic 的 [Cyber Verification Program](https://support.claude.com/en/articles/14604842) 和[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 提供与 Claude Fable 5.2 相同的能力，但仅面向通过这些计划验证的组织。
+
+在 Claude Fable 5.2 和 Claude Mythos 5.2 上，对于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究，一项范围较窄的安全防护可能会返回 `cryptanalysis` 或 `cyber` 拒绝。一些良性的数学研究也可能收到此类拒绝。此安全防护并非旨在拒绝在软件中使用密码技术，但其他安全防护可能仍然适用。Cyber Verification Program 不会解除此安全防护。
 
 如果您的提示、技能或工具描述要求模型在回复中写出其推理，请删除这些指令。要查看模型的推理过程，请设置 `display: "summarized"` 并阅读思考块。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
 

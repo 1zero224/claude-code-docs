@@ -124,7 +124,6 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 > * `DISABLE_TELEMETRY`
 > * `DISABLE_ERROR_REPORTING`
 > * `CLAUDE_CODE_TMUX_TRUECOLOR`
-> * `IS_DEMO`
 >
 > 每个变量所在行也会说明其自身的规则。
 
@@ -215,7 +214,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_AUTO_COMPACT_WINDOW` | 将自动压缩窗口（即上下文在压缩前填充到多满）设置为 `100000` 或更多的 token 数。带后缀的值（例如 `200k`）需要 v2.1.304 或更高版本。关于相对于其他窗口设置方式的优先级，请参阅[设置自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#set-the-auto-compact-window) |
 | `CLAUDE_CODE_AUTO_CONNECT_IDE` | 覆盖自动 [IDE 连接](https://code.claude.com/docs/zh-CN/vs-code.md)。默认情况下，在受支持 IDE 的集成终端中启动时，Claude Code 会自动连接。设置为 `false` 可阻止此行为。设置为 `true` 可在自动检测失败时强制尝试连接，例如当 tmux 遮蔽了父终端时。优先于 [`autoConnectIde`](https://code.claude.com/docs/zh-CN/settings-reference#autoconnectide) 全局配置设置 |
 | `CLAUDE_CODE_AUTO_MODE_MODEL` | 设置 Claude Code 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下发送的分类器请求所使用的模型。请使用完整的模型 ID，例如 `claude-sonnet-4-6`。有关 Claude Code 会忽略它的情况，请参阅[选择分类器模型](https://code.claude.com/docs/zh-CN/permission-modes.md#choose-the-classifier-model)。需要 Claude Code v2.1.302 或更高版本 |
-| `CLAUDE_CODE_AUTO_MODE_SERVER` | 控制 Claude Code 是否请求服务器[审查自动模式操作](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。设置为 `0` 可改用 Claude Code 自身的分类器请求。在直接连接到 Anthropic API 时，需要 v2.1.281 或更高版本。链接的章节列出了在未设置该变量时哪些会话会请求服务器，以及从哪个版本开始。需要 Claude Code v2.1.271 或更高版本 |
+| `CLAUDE_CODE_AUTO_MODE_SERVER` | 控制 Claude Code 是否请求服务器[审查自动模式操作](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)。设置为 `0` 可停止请求服务器。在直接连接 Anthropic API 时，需要 v2.1.281 或更高版本。链接的章节列出了在未设置该变量时哪些会话会请求服务器，以及从哪个版本开始。需要 Claude Code v2.1.271 或更高版本 |
 | `CLAUDE_CODE_AUTOMOUNT_ROOTS` | Claude Code 在您工作目录上方的文件夹中查找 `CLAUDE.md`、skill 和 `.mcp.json` 等文件时要跳过的自动挂载根文件夹。当这些查找需要等待您的自动挂载程序时，请设置此项。在 Unix 上用 `:` 分隔多个路径，在 Windows 上用 `;` 分隔，并以不含符号链接的绝对路径给出每个路径。需要 Claude Code v2.1.323 或更高版本 |
 | `CLAUDE_CODE_AWS_CHAIN_RESOLVE_TIMEOUT_MS` | Claude Code 等待 AWS 默认凭据提供程序链生成凭据的时间（毫秒），超时后请求将失败并显示 [`AWS default-chain credential resolve timed out`](https://code.claude.com/docs/zh-CN/errors#aws-default-chain-credential-resolve-timed-out)（默认值：`60000`）。当链中的某个步骤确实需要更长时间时（例如通过 `aws-vault` 等包装器进行带 MFA 的基于浏览器的 SSO 登录），请提高此值。适用于 Amazon Bedrock、[Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 和 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)。请参阅[凭据缓存和解析超时](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#credential-caching-and-resolution-timeout)。需要 Claude Code v2.1.207 或更高版本 |
 | `CLAUDE_CODE_BASH_EDIT_DIFF` | 设置为 `0` 可关闭 [Bash 命令运行期间更改的文件的 diff](https://code.claude.com/docs/zh-CN/hooks.md#bash)，设置为 `1` 可在每种权限模式下记录该 diff。优先于 [`bashEditDiffEnabled`](https://code.claude.com/docs/zh-CN/settings-reference#basheditdiffenabled) 设置。需要 Claude Code v2.1.269 或更高版本 |
@@ -448,9 +447,9 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `CLAUDE_CODE_USE_VERTEX` | 使用 [Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) |
 | `CLAUDE_CODE_WARN_DISK_FREE_GIB` | 设置为 GiB 整数（例如 `10`），当工作目录所在文件系统的可用空间低于该值时，Claude Code 会警告 Claude。该警告是一条说明剩余可用空间的系统提醒。当变量未设置、为 `0` 或不是纯数字时，该提醒处于关闭状态。请在启动 Claude Code 的环境中设置它，因为 Claude Code 会忽略通过设置中的 `env` 块传入的副本。需要 Claude Code v2.1.304 或更高版本 |
 | `CLAUDE_CODE_WARN_MEMORY_FREE_GIB` | 在 Linux 和 WSL 上，设置为 GiB 整数（例如 `4`），当可用内存低于该值时，Claude Code 会警告 Claude。该警告是一条说明可用内存量的系统提醒。当变量未设置、为 `0` 或不是纯数字时，该提醒处于关闭状态。请在启动 Claude Code 的环境中设置它，因为 Claude Code 会忽略通过设置中的 `env` 块传入的副本。需要 Claude Code v2.1.304 或更高版本 |
-| `CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS` | 设置为 [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 缓存每个已获取页面的毫秒数。默认值为 `900000`，即 15 分钟。仅接受纯数字；`0`、小数或任何其他写法都会保留默认值。Claude Code 每次启动时读取一次该值，因此设置中 `env` 块的更改会在您下次启动 `claude` 时生效。需要 Claude Code v2.1.233 或更高版本 |
+| `CLAUDE_CODE_WEBFETCH_CACHE_TTL_MS` | 设置为 [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 缓存每个已获取页面的毫秒数。默认值为 `900000`，即 15 分钟。仅接受纯数字；`0`、小数或任何其他写法都会保留默认值。Claude Code 每次启动时读取一次该值，因此设置的 `env` 块中的更改会在您下次启动 `claude` 时生效 |
 | `CLAUDE_CODE_WEBFETCH_DEADLINE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 等待页面下载完成（包括其跟随的任何重定向）的时间上限（毫秒）。到时仍未完成的下载会以截止时间错误失败。默认值为 `300000`，即五分钟。设置为 `0` 可取消该限制。仅接受纯数字；小数或任何其他写法都会保持默认值。需要 Claude Code v2.1.268 或更高版本 |
-| `CLAUDE_CODE_WEBFETCH_SILENCE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 在没有数据到达的情况下等待的时长上限（毫秒），超过后获取会以 `No data for 30s` 之类的消息失败。设置为 `0` 可关闭此限制。设置为 `0` 或大于 `60000` 的值时，获取仍可能在 60 秒没有数据后超时。需要 Claude Code v2.1.333 或更高版本 |
+| `CLAUDE_CODE_WEBFETCH_SILENCE_MS` | [WebFetch](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-tool-behavior) 在没有数据到达的情况下等待的时间上限（毫秒），超过后获取会以 `No data for 30s` 等消息失败。在 v2.1.336 或更高版本上，默认值为 `30000`。设置为 `0` 可关闭此限制。使用 `0` 或大于 `60000` 的值时，获取仍可能在 60 秒无数据后超时。需要 Claude Code v2.1.333 或更高版本 |
 | `CLAUDE_CODE_WEB_SEARCH_REFILLS_PER_HOUR` | 会话的 [WebSearch 限制](https://code.claude.com/docs/zh-CN/tools-reference.md#session-search-limit)的补充速率，单位为每小时调用次数。在交互式终端会话中默认值为 `100`。在[非交互](https://code.claude.com/docs/zh-CN/headless.md)会话中默认值为 `0`，即关闭补充。仅接受纯数字；任何其他写法都视为未设置。需要 Claude Code v2.1.290 或更高版本 |
 | `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` | 当 `CLAUDE_AUTO_BACKGROUND_TASKS` 设置为 `1` 时，Claude Code 每次提醒 Claude 检查仍在运行的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)之前等待的时长。接受一个或多个以逗号分隔的等待时间，单位为整秒，范围为 `1` 到 `86400`，例如 `600` 或 `600,1800,3600`。每个值是下一次提醒之前的等待时间，最后一个值会重复使用。仅接受纯数字；任何其他值或写法都视为未设置。未设置时不会有提醒。需要 Claude Code v2.1.283 或更高版本 |
 | `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` | 单次[工作流](https://code.claude.com/docs/zh-CN/workflows.md)运行同时执行的 Agent 数量，范围为 `1` 到 `256`。默认情况下，一次运行最多同时执行 16 个 Agent，当 Claude Code 可用的 CPU 较少时数量会更少；排队的 `agent()` 调用会等待空闲槽位。每个正在运行的 Agent 的会话记录都保存在 Claude Code 的内存中，因此值越高，内存使用量越大。仅接受纯数字；超出范围的值和其他写法都会保持默认值。需要 Claude Code v2.1.269 或更高版本 |
@@ -502,7 +501,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `FORCE_PROMPT_CACHING_5M` | 设置为 `1` 可强制使用 5 分钟的提示缓存 TTL，即使原本会应用 1 小时 TTL。覆盖 `CLAUDE_CODE_PROMPT_CACHE_TTL`、`CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL`、`ENABLE_PROMPT_CACHING_1H` 以及 `promptCacheTtl` 和 `subagentPromptCacheTtl` 设置 |
 | `HTTP_PROXY` | 为网络连接指定 HTTP 代理服务器 |
 | `HTTPS_PROXY` | 为网络连接指定 HTTPS 代理服务器 |
-| `IS_DEMO` | 设置为任意非空值（例如 `1`）可启用演示模式：在标题栏和 `/status` 输出中隐藏您的电子邮件和组织名称，并跳过新手引导。与大多数开/关变量不同，**将其设置为 `0` 或 `false` 仍会启用演示模式**；取消设置该变量即可将其关闭。适用于直播或录制会话 |
+| `IS_DEMO` | 设置为 `1` 可启用演示模式：在标题栏和 `/status` 输出中隐藏您的电子邮件地址和组织名称，并跳过新手引导。适用于直播或录制会话的情况 |
 | `MAX_MCP_OUTPUT_TOKENS` | MCP 工具响应中允许的最大 token 数（默认：25000）。当输出超过 10,000 个 token 时，Claude Code 会显示警告。声明了 [`anthropic/maxResultSizeChars`](https://code.claude.com/docs/zh-CN/mcp#raise-the-limit-for-a-specific-tool) 的工具会改为对文本内容使用该字符限制，但这些工具返回的图像内容仍受此变量约束。对于没有该注解的工具，超过 50,000 个字符的成功文本结果无论此变量如何设置都会被[保存到文件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-output-limits-and-warnings) |
 | `MAX_STRUCTURED_OUTPUT_RETRIES` | 在使用 `-p` 标志的非交互模式下，模型响应未能通过 [`--json-schema`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 验证时，Claude Code 允许的尝试次数；达到该次数仍未得到有效输出时，运行失败。当[工作流](https://code.claude.com/docs/zh-CN/workflows.md)子代理的结构化输出验证失败时，同样适用此上限。默认为 5，即一次首次尝试加四次重试 |
 | `MAX_THINKING_TOKENS` | [扩展思考](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)的固定 token 预算。Claude Code 将其上限设为比请求的最大输出 token 数少一个 token，且从不低于 1,024。关于该限制如何设置，请参阅 `CLAUDE_CODE_MAX_OUTPUT_TOKENS`。未设置且思考已启用时，支持[自适应推理](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)的模型会自行选择思考深度，其他模型则使用该上限。在 Anthropic API 上设置为 `0` 可禁用思考，但 Opus 5.5、Sonnet 5.5、Haiku 5.5 和 Fable 模型除外，这些模型无法关闭思考。在[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上，`0` 会改为省略 `thinking` 参数。在 Anthropic API 上关闭思考时，对于 Claude Code 已知[不接受该组合](https://code.claude.com/docs/zh-CN/errors.md#effort-isnt-available-with-thinking-turned-off)的模型（例如 Opus 5），Claude Code 会发送 effort `high` 而不是更高的级别。对于正值，Claude Code 在自适应推理模型上会忽略该数值本身，除非 `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` 关闭了自适应推理 |
@@ -555,7 +554,7 @@ Claude Code 在启动时读取 shell 环境变量，因此对它们的更改在�
 | `VERTEX_REGION_CLAUDE_5_OPUS` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Opus 5 的区域 |
 | `VERTEX_REGION_CLAUDE_5_SONNET` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Sonnet 5 的区域 |
 | `VERTEX_REGION_CLAUDE_FABLE_5` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Fable 5 的区域 |
-| `VERTEX_REGION_CLAUDE_FABLE_5_1` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Fable 5.1 的区域。在 v2.1.257 中添加 |
+| `VERTEX_REGION_CLAUDE_FABLE_5_1` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Fable 5.1 的区域 |
 | `VERTEX_REGION_CLAUDE_FABLE_5_2` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Fable 5.2 的区域。在 v2.1.321 中添加 |
 | `VERTEX_REGION_CLAUDE_HAIKU_4_5` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Haiku 4.5 的区域 |
 | `VERTEX_REGION_CLAUDE_HAIKU_5_5` | 使用 Google Cloud's Agent Platform 时覆盖 Claude Haiku 5.5 的区域。在 v2.1.293 中添加 |
@@ -611,6 +610,7 @@ Claude Code 通过从 Anthropic 获取的功能标志来启用部分功能。在
 * 运行 [`/claude-approvals`](https://code.claude.com/docs/zh-CN/commands)
 * 运行 [`/access`](https://code.claude.com/docs/zh-CN/commands)
 * 将您的 claude.ai 账户中启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)自动同步到终端会话中
+* 从终端或 VS Code [为云端会话保存自动压缩窗口](https://code.claude.com/docs/zh-CN/model-config.md#save-a-window-for-cloud-sessions)
 * 启用 [You should know mod](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions)
 * 在本地会话中通过[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#send-files-to-a-connector)向连接器发送文件
 * 使用 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md#requirements)，但在 Claude Platform on AWS 或 [Claude Models on Google Cloud（由 Anthropic 管理）](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-model-provider)上使用 Claude Code v2.1.300 或更高版本时除外

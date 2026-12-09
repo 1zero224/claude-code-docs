@@ -2,11 +2,11 @@
 
 本文介绍如何查看和导出组织的使用分析。
 
-使用分析可供 Team 计划的所有者和主要所有者，以及 Enterprise 计划的所有者、主要所有者和管理员使用。Enterprise 管理员可以查看除支出外的所有分析。
+使用分析可供 Team 计划所有者和主要所有者，以及 Enterprise 计划所有者、主要所有者和管理员使用。Enterprise 管理员可以查看除支出外的所有分析。
 
-使用分析可帮助您跟踪团队活动、功能采用情况和支出，直接从管理员仪表板进行。您可以监控组织如何使用 Claude，并导出详细报告供自己分析。
+使用分析可帮助您直接从管理员仪表板跟踪团队活动、功能采用情况和支出。您可以监控组织如何使用 Claude，并导出详细报告供自己分析。
 
-主要所有者和所有者可以通过点击左下角的首字母缩写并从菜单中选择 **[分析](https://claude.ai/analytics/overview)**来访问专用分析设置中的分析。此外，Chat、Claude Code、Claude Design 和 Cowork 选项提供特定于产品的分析，Surveys 选项让您可以直接向用户询问他们的体验。
+主要所有者和所有者可以通过单击左下角的首字母缩写并从菜单中选择 **[分析](https://claude.ai/analytics/overview)** 来访问专用分析设置中的分析。此外，Chat、Claude Code、Claude Design 和 Cowork 选项提供特定于产品的分析，Surveys 选项让您可以直接向用户询问他们的体验。
 
 ---
 
@@ -22,7 +22,7 @@
 
 - Cowork 中的会话
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1796664600&amp;signature=10ef91a3f990d5c06687c4f762a22f662225be1744cf1f72cb1bbcb86b08dbf9&amp;req=diUmE8F3mIhZX%2FMW1HO4zZL6wKB0nYF3ExEG4dCAGDbJxUh3GM1xPpmPGycj%0A0iYI3i8im9iK%2Ft215Yc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515895966/9f231a620f47d49e0ee648152189/848c1787-4eaa-4809-8fd2-1dbe2722560f?expires=1796968800&amp;signature=a1c1e94a16a9c7e1376d220e159ecc67a69d7886dbab76a446821dc033a8ce79&amp;req=diUmE8F3mIhZX%2FMW3nq%2BgYho1jMe%2FTb79prnbutdudDkhd2ZjPTa%2FP1CynWn%0AnFIU0Vnb2YOZnk%2BZUYpMSn%2FyW%2FI%3D%0A)
 
 ### 谁在使用 Claude？
 
@@ -32,9 +32,9 @@
 
 - 成员
 
-使用 **活跃成员和已分配的席位**图表上的下拉菜单按产品进行筛选，包括 Claude Design。
+使用 **活跃成员和已分配的席位** 图表上的下拉菜单按产品进行筛选，包括 Claude Design。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1796664600&amp;signature=2fd449b3fa5e3088a5c61de06d16cd435d0deb1f28a10df239be83b0eacc4ae9&amp;req=diUmE8F3m4JaWPMW1HO4zYEqezGvRJSpYqPRsgaNdTzZXrq0a2l%2B4Kf1d12d%0AojLRuvAs9x%2B9UlVQxYA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896351/4d955858e6662c37489cc1470871/457cf159-8c2a-4403-ba22-cb92cb47e459?expires=1796968800&amp;signature=7ce05c7821aed748982c72ba0359661d5e301b0ba34af58273a4ca7f03f65e0c&amp;req=diUmE8F3m4JaWPMW3nq%2BgToBDesfll%2BRX4FFst5AIfbg8%2BDbokjWhKK5DHKn%0AAaIh2vDtTbFBDJ6%2BpLmCnAMhXfM%3D%0A)
 
 ### 他们如何使用 Claude？
 
@@ -48,9 +48,9 @@
 
 - 他们的工作有多大的自主性？(测试版)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1796664600&amp;signature=21243cf05b231c49feb86ae3a0b6e7ff489a1334f7cf2b52065bb8e4bfa87f78&amp;req=diUvFcF5mIZeWvMW1HO4zciS3K7vnLptDFD6TO7tG4h%2Fo86azWYEcRJZaBkg%0A2WnFVH1TV0WFa0S4xlA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2583875713/e3cb3c329f3b643cb9a3809876b3/image.png?expires=1796968800&amp;signature=dbf2add6cc6e0f142d1d4420ad01ad80ea5b225002b6f9230f130bb491690c9c&amp;req=diUvFcF5mIZeWvMW3nq%2BgUj34YQiW04Bq%2BaoYKeXb6V0B9OwK5F612W5DCRh%0ADDlfkPsy46KS5DZAJjqltxbf%2BS8%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1796664600&amp;signature=081d5c30c5e6e8fc7fe44623beeb52834338fa06ce30ccc130f4f788f779167b&amp;req=diUmE8F3m4RZWvMW1HO4zR%2BID4Fou%2FPxLS3kobW3ZgSZlXb0S7zW8upDYOe8%0A3POJAaGPC7DMta%2BdXRc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896563/abf008596ce5501297a609696362/fce5423c-4769-4b73-9a0a-c50f6407ebea?expires=1796968800&amp;signature=95b60ffa1bb706108dc2dfbf1e0f9cfe320f605602d32d668417cf5a7f175431&amp;req=diUmE8F3m4RZWvMW3nq%2BgWrhFYLzwCCttoruqx267GoYKd%2F6RgUoblBSM4Bv%0AoSoCN8BAr37jB1YZINrK8aLfDn8%3D%0A)
 
 ### 结果如何？
 
@@ -66,11 +66,11 @@
 
 - 估计节省的时间
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1796664600&amp;signature=7aeb475496bc69f78ecebe42cbc002d1ecb24b3289393b9eeca54d866b626eb0&amp;req=diUmE8F3m4hbWvMW1HO4zfJThSI5r9hAiovaLYNN7RnrLj%2BsKWoI8N7xT7jg%0A5aNpklRVIvzaP%2BF7gfE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896943/dd415f03afe56ca38308ef987f86/189e8ebc-5594-4f4b-bd84-e3c11c824d5b?expires=1796968800&amp;signature=af05c1be745cd79c08c1de0ee2ae656a67c9292e76bb659828e7a3e294ba53be&amp;req=diUmE8F3m4hbWvMW3nq%2BgfcSmmwrFNKMGTTTEwVFkR2sRjazHGH%2FvyBFyyh5%0A%2BL9VVCyhz5ucEpwRSbKsrsl%2BEPw%3D%0A)
 
 ### Claude 的成本是多少？
 
-**注意：**如果您使用的是 **[基于席位的 Enterprise 计划](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_6a78e30e26)**，仅当您的组织 **[启用了使用额度](https://support.claude.com/en/articles/12005970-)**时，支出报告才会显示。支出数据仅涵盖超额支出——基于席位的配额内的使用不包括在内。
+**注意：**如果您使用的是 **[基于席位的 Enterprise 计划](https://support.claude.com/en/articles/13393991-purchase-and-manage-seats-on-enterprise-plans#h_6a78e30e26)**，仅当您的组织 **[启用了使用额度](https://support.claude.com/en/articles/12005970-)** 时，支出报告才会显示。支出数据仅涵盖超额支出——基于席位的配额内的使用不包括在内。
 
 此部分包括以下分析：
 
@@ -82,11 +82,11 @@
 
 - 按模型的支出（月至今、季度至今、年至今、1 年）
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1796664600&amp;signature=f5899e0d1b9588e95e129f5a236d1d5a23f68e0fa1f192b855d6f37fa4f17647&amp;req=diUmE8F3m4hbW%2FMW1HO4zYE%2BQtgE6jXbWbBLGZ4vBJXo2QbFHiuUXzKrDFZX%0AcMqx2qbdsW6j%2BfZz64o%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896942/b403f2d216fc40b5195911020b8e/446b99f1-3187-4b79-b2be-9f17b1632ff8?expires=1796968800&amp;signature=f34ab0ac1d5c070869c78d47a6bdb71e52258715c1bb6785462a5c7e62187704&amp;req=diUmE8F3m4hbW%2FMW3nq%2Bga0140lP%2B0cqegI43WZywL6SmN9Z6gu9K9zG9Wk%2B%0AX5zNidYMgwE33emKowFQ%2Bjjy1b4%3D%0A)
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1796664600&amp;signature=a4f6079610c79181a8e80d65ddf8e8928bdcf860b761b5c9e3f308982038b202&amp;req=diUmE8F3m4hbWPMW1HO4zTz0N%2BwEIc1WC%2BtvTPa1I7EDKxmsbJVIXRSHpNsK%0Auy1pNzypk65hvmJKsYs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515896941/2239ce38639df339b24d5af1cb50/f829bc2a-ee52-4135-9b13-09ef1b7d66d6?expires=1796968800&amp;signature=194a0819844fabeb1ad0e62a172b8d45892d23416d99a9d4f80341c748e6ba45&amp;req=diUmE8F3m4hbWPMW3nq%2BgfMNhzwNmeJDVUz%2FklfB9rRFJB%2BS6as1eQQn6OeJ%0AS6xhp%2FFIgSxHUa21ID81CRm34Y4%3D%0A)
 
-**注意：**要了解支出限制如何影响您的组织，您也可以查看 **[组织设置 > 使用](https://claude.ai/admin-settings/usage)**顶部的 **被支出限制阻止**部分。**被支出限制阻止**是为基于使用的 Enterprise 计划构建的。没有基于使用的席位的组织只能看到当前有多少成员被阻止或接近其限制。详细了解 **[在 Enterprise 计划上监控使用和支出](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan#h_ae17ec8236)**。
+**注意：**要了解支出限制如何影响您的组织，您也可以查看 **[组织设置 > 使用](https://claude.ai/admin-settings/usage)** 顶部的 **被支出限制阻止** 部分。**被支出限制阻止** 是为基于使用的 Enterprise 计划构建的。没有基于使用的席位的组织只能看到目前有多少成员被阻止或接近其限制。详细了解 **[在 Enterprise 计划上监控使用和支出](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan#h_ae17ec8236)**。
 
 ## 导出支出报告
 
@@ -96,15 +96,15 @@
 
 1. 导航到 **[设置 > 分析](https://claude.ai/analytics/activity)**。
 
-2. 向下滚动到 **Claude 的成本是多少？**部分。
+2. 向下滚动到 **Claude 的成本是多少？** 部分。
 
-3. 点击 “导出支出报告”按钮。
+3. 单击 “导出支出报告” 按钮。
 
 4. 选择时间段：MTD、上个月、过去 90 天或自定义。
 
-5. 如果选择 “自定义，”请选择开始和结束日期。您最多可以回溯 90 天，最新的可用数据来自昨天。
+5. 如果选择 “自定义，” 请选择开始和结束日期。您最多可以回溯 90 天，最新可用数据来自昨天。
 
-6. 点击 “下载。”
+6. 单击 “下载。”
 
 ### 报告中包含什么？
 
@@ -140,7 +140,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
   - 应用任何折扣或额度前的成本（美元）。
 
-分析聊天、分析 API 和从分析仪表板导出的支出报告应与您的发票密切匹配。按项目标签分组的支出可能不匹配。分析 API 的成本和使用端点包括折扣价格和列表价格。
+分析聊天、分析 API 和从分析仪表板导出的支出报告应与您的发票密切匹配。按项目标签分组的支出可能不匹配。分析 API 的成本和使用端点包括折扣价格和原价。
 
 **注意：**之前在 Claude Code 下分组的某些活动（包括代码审查和安全功能）现在显示为单独的行项目。
 
@@ -150,7 +150,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 ## Claude Chat
 
-导航到 **[分析 > Claude Chat](https://claude.ai/analytics/usage)** 以查看您组织的使用情况和活动指标。此页面包括以下分析：
+导航至 **[分析 > Claude Chat](https://claude.ai/analytics/usage)** 以查看您组织的使用情况和活动指标。此页面包括以下分析：
 
 ### 聊天
 
@@ -164,7 +164,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 **注意：**这些指标仅涵盖经典项目。新版本中的活动计入其计费的产品，仪表板中没有按项目的细分。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1796664600&amp;signature=311a24f0ce6ecf7616d0c078bf45502768ba7fba4944b830b95e1d88993502f4&amp;req=diUmE8F3lYZWWvMW1HO4zbhc8PuaZ%2BAnTcfMEUwBBiWhVldo4cmslrfo2a8e%0A9rAQX1yLDK1McoYslWA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515898793/405db0c492da11886c28a2b82731/71a55afc-1cef-4c50-b7e1-86775cb9a168?expires=1796968800&amp;signature=53fceb06d86a8d4b4080ff5c1be26d742ccfaba1517dfcc517994e524d2cb167&amp;req=diUmE8F3lYZWWvMW3nq%2BgZr%2BWvpY50dElfzb5Z6xndMIywhQYTbrhvXX6OTP%0A%2FLpBT7kFDzSaPy4cIslkEo22MXA%3D%0A)
 
 ### 项目
 
@@ -176,33 +176,35 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 项目使用最多的顶级成员
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1796664600&amp;signature=4532f094d93aba25dd60efc5f89de3b0e8bbebfdfa931756741ebf7bb6bda165&amp;req=diUmE8F3lIdeWfMW1HO4zWhGoDqfnSekExu5cYiHHN8KP%2FDGTm3heBQQ7TiJ%0Ay8Jq3HDO6SA6Mj8uywg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899610/91d93108f0767e795fb9e488e882/71607d6d-dff1-4a13-a445-aa1d79850eed?expires=1796968800&amp;signature=ac8331750193ab084b4dfb66fd3910fb5b57a36fa529adccc2435481e852b408&amp;req=diUmE8F3lIdeWfMW3nq%2BgWz8JhV1puUw6LNOboH84xRk8neGmVNhnSX%2BtsKK%0AZooW9kmS7%2FzlhdWu8mkxKPM19B4%3D%0A)
 
-### 工件
+### 制品
 
-- 每天创建的工件数
+- 每天创建的制品数
 
-- 至少拥有 1 个工件的用户百分比
+- 至少拥有 1 个制品的用户百分比
 
-- 生成工件最多的前 10 名用户（本月至今、本季度至今、本年至今、1 年）
+- 生成制品最多的前 10 名用户（本月至今、本季度至今、本年至今、1 年）
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1796664600&amp;signature=be0ae9dbf80913f4e009e073e0642afac1047263439008e70db328db4141b3a3&amp;req=diUmE8F3lIlcUfMW1HO4zcSk47zUeOrGjHDogqK0V%2BzSiPELSFj66j982ESO%0A3UAKxR0rK35%2FlQdj2bk%3D%0A)
+对于 Explore 上制品的浏览和重用，所有者可以在 **组织设置 > 制品** 中查看 **Explore 使用情况**。
+
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515899838/33d737f2357d6e485704669962ae/43faadc3-47da-4a93-bbb7-47a7983e7441?expires=1796968800&amp;signature=b0f4623335d28d2102446aa20c4ba2befd29cd34bcc783083f0b4281a534411e&amp;req=diUmE8F3lIlcUfMW3nq%2BgaSH1QP%2B6zNQBAc5Sacc1oaFFUuOngUfsbVfQsHS%0A%2BRVrcOBVjiQ%2BZhmJ63qaFV4CsBo%3D%0A)
 
 ---
 
 ## Claude Code
 
-导航到 **[分析 > Claude Code](https://claude.ai/analytics/claude-code)** 以查看整个组织中 Claude Code 的使用情况和价值指标。该页面有三个选项卡。
+导航至 **[分析 > Claude Code](https://claude.ai/analytics/claude-code)** 以查看整个组织中 Claude Code 的使用情况和价值指标。该页面有三个选项卡。
 
 ### 生产力
 
-- 使用 Claude Code 的拉取请求
+- 使用 Claude Code 的 PR
 
 - 使用 Claude Code 的代码行数
 
 - 采用
 
-- 每个用户的总拉取请求数
+- 每个用户的总 PR 数
 
 - 拉取请求 / 代码行数
 
@@ -218,9 +220,9 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 已知的 MCP 服务器
 
-- 热门技能
+- 顶级技能
 
-- 热门 MCP 服务器
+- 顶级 MCP 服务器
 
 - 工具使用情况
 
@@ -282,7 +284,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 每日、每周和每月活跃 Cowork 用户
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1796664600&amp;signature=3633321a694171fb45fc9711483a11236934fba055f03c65b543646300c3685b&amp;req=diUmE8B%2BnIVXUPMW1HO4zX7WE463W0WuFSi1Z3SzLLv1GEBOY822pQRqhTWR%0Aa6adG7GGUbDbRidPcJY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2515901489/8005693d55b7fefbfe9233258d39/106c22a0-3f47-47a6-abbd-4788dd70f218?expires=1796968800&amp;signature=7759c690a73036bca69a46536261cbc5e57bc8925681177c47b1dbc488323727&amp;req=diUmE8B%2BnIVXUPMW3nq%2BgeleUtIwvMgVnQ%2BAMRfy5uP78cn9qOZNeXhV4iIt%0Az6g3qwrPpWEzKcG3VNN%2FrS02X7c%3D%0A)
 
 **注意：**Cowork 分析可在**[分析 API](https://platform.claude.com/docs/en/manage-claude/analytics-api)** 中与聊天和 Claude Code 数据一起获得。
 
@@ -296,7 +298,7 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 ## 作为成员查看您自己的使用情况
 
-如果您在企业计划的基于使用量的座位上，您可以在 Claude 网页版或 Claude Desktop 中转到**[设置 > 使用情况](https://claude.ai/settings/usage)** 以查看您自己的使用情况。此页面仅显示您自己的使用情况。
+如果您在企业计划中使用基于使用情况的座位，您可以在 Claude 网页版或 Claude Desktop 中转到**[设置 > 使用情况](https://claude.ai/settings/usage)** 以查看您自己的使用情况。此页面仅显示您自己的使用情况。
 
 您组织的管理员也可能在分析和支出报告中看到您的使用情况。查看您的使用情况不会改变您的限制、计划或账单。
 
@@ -308,42 +310,42 @@ CSV 中的每一行代表特定人员对特定模型的使用情况，支出汇�
 
 - 您本月按产品和模型的请求份额
 
-- 您的技能按估计支出排名
+- 按估计支出排名的您的技能
 
 - 您按产品的每日支出
 
-- 登录到您账户的设备（您可以从那里列出的其他浏览器和应用中注销）
+- 登录到您账户的设备（您可以从列出的其他浏览器和应用中注销）
 
 本月支出和每日支出显示您的使用情况，因为它计入您的支出限制。它们不是账单金额，可能与您组织的发票不同。
 
-**注意：**最近的使用情况可能需要几个小时才能出现在每小时视图中。“按技能支出”部分显示当前月份至昨天，其成本是估计值，不是您的组织被账单的金额。按技能支出和每日支出仅对基于使用量计费的组织显示。如果您的组织已关闭**成员分析**，您将看不到每小时视图或细分。
+**注意：**最近的使用情况可能需要几个小时才能出现在每小时视图中。“按技能支出”部分显示当前月份至昨天，其成本是估计值，不是您的组织被账单的金额。按技能支出和每日支出仅对使用基于使用情况的账单的组织显示。如果您的组织已关闭**成员分析**，您将看不到每小时视图或细分。
 
-**注意：**此视图适用于基于使用量的座位。基于座位的用户和受 FERPA 或 HIPAA 保护的组织中的用户会看到不同的**设置 > 使用情况**页面。
+**注意：**此视图适用于基于使用情况的座位。座位制用户和具有 FERPA 或 HIPAA 保护的组织中的用户会看到不同的**设置 > 使用情况**页面。
 
 ---
 
 ## 打开或关闭个人使用分析
 
-**注意：****成员分析**切换开关适用于基于使用量计费的企业组织。它不会出现在团队计划组织或基于座位的企业组织中。
+**注意：****成员分析**切换可用于使用基于使用情况的账单的企业组织。它不会出现在团队计划组织或基于座位的企业组织中。
 
-所有者、主要所有者和将账单权限设置为“可以管理”的自定义角色可以使用成员分析切换开关来控制成员是否在**设置 > 使用情况**中看到每小时视图和使用情况细分。该设置适用于整个组织。
+所有者、主要所有者和将账单权限设置为“可以管理”的自定义角色可以使用成员分析切换来控制成员是否在**设置 > 使用情况**中看到每小时视图和使用情况细分。该设置适用于整个组织。
 
 要打开或关闭个人使用分析：
 
 1. 导航到**[组织设置 > 使用情况](https://claude.ai/admin-settings/usage)**。
 
-2. 找到**成员分析**切换开关。
+2. 找到**成员分析**切换。
 
 3. 打开或关闭它。
 
-关闭此功能后，用户将无法看到每小时视图、与上周的对比、每日支出，以及他们使用的产品、型号和技能。他们仍然可以看到本月支出、任何支出限制和已登录的设备。
+关闭时，用户将不再看到每小时视图、与上周的对比、每日支出或他们使用的产品、型号和技能。他们仍然可以看到本月的支出、任何支出限制和已登录的设备。
 
-**注意：****成员分析**自 2026 年 7 月 11 日起默认启用。要防止用户看到这些细目，请关闭此设置。
+**注意：****成员分析**自 2026 年 7 月 11 日起默认启用。要防止用户看到这些细分数据，请关闭此设置。
 
 ---
 
 ## 以编程方式访问您的分析数据
 
-如果您使用企业计划，并希望将分析数据导入您自己的仪表板或报告工具，分析 API 可为您提供对分析仪表板中提供的相同使用情况和参与度指标的编程访问权限。要开始使用，请参阅我们的**[分析 API 文档](https://platform.claude.com/docs/en/manage-claude/analytics-api)**。
+如果您使用企业计划，并希望将分析数据导入您自己的仪表板或报告工具，Analytics API 可让您以编程方式访问分析仪表板中提供的相同使用情况和参与度指标。要开始使用，请参阅我们的 **[Analytics API 文档](https://platform.claude.com/docs/en/manage-claude/analytics-api)**。
 
-**重要提示**：只有您组织的主所有者可以从**[组织设置 > API](https://claude.ai/admin-settings/api-access)** 启用分析 API 并创建分析 API 密钥：在 **API** 下，打开分析 API；在**密钥**下，点击“+创建密钥”并选择 `read:analytics` 范围。所有者和管理员在该页面上根本看不到分析 API。这是正常的，不是权限错误——请要求您的主所有者启用它并创建密钥。
+**重要提示**：只有您组织的主所有者可以从 **[组织设置 > API](https://claude.ai/admin-settings/api-access)** 启用 Analytics API 并创建 Analytics API 密钥：在 **API** 下，打开 Analytics API；在 **密钥** 下，点击 “+创建密钥” 并选择 `read:analytics` 范围。所有者和管理员在该页面上根本看不到 Analytics API。这是正常的，不是权限错误——请要求您的主所有者启用它并创建密钥。

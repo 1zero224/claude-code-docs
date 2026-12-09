@@ -6,7 +6,7 @@ description: 向终端客户发送 Verification Portal 链接，使其已获批�
 
 Anthropic 运营着一些计划，为获得批准的组织提供更多访问权限。例如，[Cyber Verification Program](https://support.claude.com/en/articles/14604842) 允许经过验证的安全团队在网络安全防护措施放宽的情况下工作。如果终端客户自己的组织获得批准，他们就可以通过您的平台使用某个计划。由您为其用户配置文件创建一个注册链接，并将其提供给他们。然后，他们在 Verification Portal（验证门户）中将该用户配置文件关联到自己的 Anthropic 组织，组织也是在该门户中申请计划的。在某些云平台上，您还必须[关联您的云账户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。
 
-“User profile”（[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)）用于告知 Anthropic 每个 API 请求是为您的哪位终端客户发出的。您需要在为该终端客户发出的每个请求中发送该用户配置文件的 ID。必须先有用户配置文件，才能为其创建链接。要创建用户配置文件，请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)。
+[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)使 Anthropic 能够将每位终端客户的流量与您自己的流量以及您其他终端客户的流量区分开来。这样，限制或封禁就可以只适用于某一个用户配置文件。您需要在为某个用户配置文件对应的终端客户发出的每个请求中发送该用户配置文件的 ID。必须先有用户配置文件，才能为其创建链接。要创建用户配置文件，请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)。
 
 如果您的终端客户都不需要通过您的平台使用 Anthropic 计划，则可以跳过创建注册链接这一步。如果您的组织未启用创建注册链接的功能，也可以跳过这一步。
 
@@ -194,10 +194,14 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 ## 关联 AWS 账户或 Google Cloud 项目
 
-如果您向 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 发送用户配置文件 ID，您也必须关联您的云账户。在这两个平台上，[适用于用户配置文件的计划](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#after-the-end-customer-links-the-profile)仅对来自已关联的 AWS 账户或 Google Cloud 项目的请求生效。需要关联的内容取决于平台：
+如果您向 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 发送用户配置文件 ID，您也必须关联您的云账户。如果某个账户或项目未关联，Anthropic 就无法将来自该账户或项目的请求中的用户配置文件 ID 与您的用户配置文件对应起来。[适用于用户配置文件的计划](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#after-the-end-customer-links-the-profile)不会对这些请求生效。需要关联的内容取决于平台：
 
 * **Claude Models on Google Cloud (Google managed)：** 关联向该平台发送带有用户配置文件 ID 的请求的每个 Google Cloud 项目。仅用于您自己的使用量的项目无需关联。
 * **Amazon Bedrock：** 关联向该平台发送带有用户配置文件 ID 的请求的每个 AWS 账户。仅用于您自己的使用量的账户无需关联。
+
+<Warning>
+  您无法自行取消关联账户或项目，因此在将任何内容关联到某个组织之前，请谨慎选择该组织。
+</Warning>
 
 关联账户或项目包括以下步骤：
 

@@ -5,6 +5,8 @@ url: https://platform.claude.com/docs/en/api/beta/sessions/list
 
 # List Sessions
 
+See the [Amazon Bedrock version](/docs/en/api/http/beta/bedrock/sessions/list.md) of this page.
+
 **GET** `/v1/sessions`
 
 List Sessions
@@ -75,7 +77,7 @@ List Sessions
 
   Opaque pagination cursor from a previous response.
 
-- `statuses: optional array of "rescheduling" or "running" or "idle" or "terminated"`
+- `"statuses[]": optional array of "rescheduling" or "running" or "idle" or "terminated"`
 
   Filter by session status. Repeat the parameter to match any of multiple statuses.
 
@@ -201,11 +203,17 @@ List Sessions
 
   - `"experimental-claude-tag-2026-10-21"`
 
+  - `"admin-ip-allowlist-2026-10-22"`
+
   - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
 
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
 

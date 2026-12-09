@@ -52,17 +52,17 @@ You can also create and upload your own skills to teach Claude your specific wor
 
 2. Package your skill folder as a ZIP file.
 
-3. Navigate to **[Customize > Skills](https://claude.ai/customize/skills)**.
+3. Click "Plugins" in the sidebar, or go to **[claude.ai/plugins](https://claude.ai/plugins)**.
 
-4. To add custom skills, click the "+" button, then “+ Create skill.”
+4. Click "Add," then select "Upload plugin."
 
-5. Select "Upload a skill.”
+5. Upload the ZIP file containing your skill folder.
 
-6. Upload a ZIP file containing your skill folder.
+Your skill appears under **Your plugins**.
 
-7. Your skill will appear in your skills list and can be toggled on or off.
+If you still see **Customize** in your sidebar, go to **[Customize > Skills](https://claude.ai/customize/skills)**, click the "+" button, click "+ Create skill," then select "Upload a skill."
 
-**Note:** Custom skills you upload aren't visible to colleagues until you share them. Admins can see their names and sharing status, but not their files On Team and Enterprise plans, you can share skills (see **Share a skill** below), or provision skills for your organization. Learn more about **[provisioning skills for your organization](https://support.claude.com/en/articles/13119606-managing-skills-as-an-admin#h_4dea113421)**.
+**Note:** Custom skills you upload aren't visible to colleagues until you share them. Admins can see the skills' names and sharing status. On Enterprise plans, your organization can also download the skills' files with an **[Enterprise Admin API key](https://platform.claude.com/docs/en/manage-claude/admin-api-keys)**. On Team and Enterprise plans, you can share skills (see **Share a skill** below), or provision skills for your organization. Learn more about **[provisioning skills for your organization](https://support.claude.com/en/articles/13119606-managing-skills-as-an-admin#h_4dea113421)**.
 
 ---
 
@@ -132,7 +132,7 @@ You can toggle the skill off again at any time, or delete it from your list enti
 
 ### Install a skill from your organization's directory
 
-1. In Cowork, click **Customize** in the left sidebar, then click the "+" button to open the directory.
+1. In Cowork, click "Customize" (or "Explore" if you have the new look) in the left sidebar, then click the "+" button to open the directory.
 
 2. Click the **Skills** tab.
 
@@ -214,7 +214,7 @@ To remove a custom skill you've uploaded:
 
 4. To delete the custom skill entirely, click the "..." button next to the toggle, then select "Delete":
 
-  ![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2105391273/8359cbf8be20dce0f1cd3fd40e6f/CleanShot-2B2026-02-25-2Bat-2B15_50_16.png?expires=1796663700&amp;signature=c81b965f886a38cd3050695aef4e401f65d77860c77e7c2c9a8fb5eea36e542c&amp;req=diEnE8p3nINYWvMW1HO4zSOgDi0uxOWqH%2BdCnFXB0uiNIS%2F3iGm90mFJ4Aq2%0A2zTe%0A)
+  ![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2105391273/8359cbf8be20dce0f1cd3fd40e6f/CleanShot-2B2026-02-25-2Bat-2B15_50_16.png?expires=1796904000&amp;signature=94cccb9ab885adf766735e81876ddad4900062103e74ee75af820d01818461c7&amp;req=diEnE8p3nINYWvMW3nq%2BgQ%2B4%2F5bohmhMwFET2ztkCRizhvOg48boJ8GpA1dz%0A8f2tWRrUZRuvRdjA8OXXCVScd2o%3D%0A)
 
 5. Click "Delete" in the confirmation prompt.
 
