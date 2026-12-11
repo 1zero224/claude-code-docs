@@ -900,6 +900,12 @@ featureMetadata:
 
 请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)，了解预算的执行方式、哪些内容计入标价成本，以及预算在多智能体会话中的行为。
 
+### 启用异步工具
+
+“Async tools”（异步工具）让智能体在其工具调用运行期间继续工作并响应消息。它们会改变您的客户端回答工具调用的方式，因此请先阅读 [Claude Managed Agents 中的异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)。
+
+要启用异步工具，请在创建会话时将 `async_tools` (java, php: `asyncTools`; csharp, go: `AsyncTools`) 设置为 `{"type": "enabled"}`。
+
 ## 通过保管库进行 MCP 身份验证
 
 如果您的智能体使用需要身份验证的 MCP 工具，请在创建会话时传入 `vault_ids` (java: `vaultIds`; php: `vaultIDs`; csharp: `VaultIds`; go: `VaultIDs`)，以引用包含已存储 OAuth 凭据的保管库（vault）。Anthropic 会代您管理令牌刷新。有关如何创建保管库和注册凭据，请参阅[使用保管库进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)。

@@ -85,13 +85,15 @@ State written to ./claude-lock.json
       "id": "agent_011CYm1BLqPXpQRk5khsSXrs",
       "version": "1",
       "hash": "d23251c8d99b3613a64f3f8d87f5fad4",
-      "remote_hash": "1b771bee5bdbf600a5ad972fdac32d94"
+      "stamp": "1"
     }
   }
 }
 ```
 
-将它与您的文件一起提交。下次运行时（无论是在您的机器上还是在 CI 中），正是通过它找到这些资源而不是重新创建；您也可以从中读取智能体的 ID 来[启动会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)。这两个哈希值分别是上次发送内容和 API 返回内容的指纹。后续运行正是通过它们检测到已编辑的文件，或在这些文件之外被更改的资源。
+将它与您的文件一起提交。下次运行时（无论是在您的机器上还是在 CI 中），正是通过它找到这些资源而不是重新创建；您也可以从中读取智能体的 ID 来[启动会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)。
+
+`hash` 字段是 `ant apply` 上次发送内容的指纹，因此后续运行可以检测到已编辑的文件。为了检测在这些文件之外进行的编辑，该命令会将为智能体或技能记录的版本与当前版本进行比较。对于其他任何资源，它会比较 `stamp` 中记录的 `updated_at` 时间戳。
 
 ## 扩展为项目
 
@@ -267,6 +269,10 @@ You review pull requests for correctness, security, and readability.
 
 如果某个资源在这些文件之外（例如在 Claude Console 中）被编辑、归档或删除，计划末尾会显示 `This plan cannot be applied:` 及原因，随后命令以 `refusing to apply` 退出。传入 `--force` 可覆盖该编辑或创建替代资源。
 
+[暂停或取消暂停部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#managing-deployment-lifecycle)也算作在这些文件之外进行的编辑，其中包括[运行失败后的自动暂停](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#failure-behavior)。在传入 `--force` 以解除拒绝之前，请先确认没有人做过其他更改，因为该标志也会覆盖那些更改。它不会取消暂停该部署。
+
+`ant apply` 也可能拒绝应用一个没有任何人编辑过的部署，因为某些旧版本会将部署响应中的 `async_tools` 字段视为一次编辑。为避免这种情况，请更新到 CLI 2.18.0 或更高版本。从该版本起，如果部署自上次应用以来被暂停或取消暂停，即使是服务器在运行失败后将其暂停，该命令也会拒绝应用。每次遇到这种情况时，请先确认没有人对您的资源做过其他更改，然后仅在该次应用中传入 `--force`。
+
 删除文件后，其资源仍会保留，并显示警告；使用 `--prune` 可移除该资源（将其归档，技能则会被删除）。因此，重命名文件相当于声明一个新资源，旧资源会一直保留，直到您执行清理。
 
 `ant apply` 无法接管您在 Console 中或通过 `ant beta:agents create` 创建的资源。它只管理 lockfile 中记录的资源，因此应用一个描述现有智能体的文件会创建第二个智能体。如果您通过 **Export as code** 从 Console 下载了智能体，下载内容会附带其自己的 `claude-lock.json`，因此应用它会更新您在 Console 中构建的资源。
@@ -278,7 +284,7 @@ You review pull requests for correctness, security, and readability.
 * 合并后，在默认分支上运行 `ant apply --yes .`，并指定项目目录。不带参数的 `ant apply --yes` 只会协调 lockfile 已跟踪的文件，会跳过新添加的文件。
 * 在拉取请求中，运行 `ant apply --dry-run .` 为审查者打印计划。该命令仅供参考，即使计划被阻止也会以 0 退出。
 * 在作业结束时提交更新后的 `claude-lock.json`，即使应用步骤中途失败也要提交，因为部分应用仍会记录已创建的资源。
-* 每次只运行一个应用，因为 lockfile 没有任何锁定机制。
+* 每次只运行一个应用。只有当同一用户在同一台机器上使用同一个 lockfile 运行两次时，`ant apply` 才会阻止第二次运行。
 * 使用 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）而非存储的 API 密钥进行身份验证，所用身份须能访问 `claude-lock.json` 中记录的组织和工作区。如果凭据解析到其他组织或工作区，`ant apply` 会拒绝使用。
 
 此 GitHub Actions 工作流完成了上述所有操作，但拉取请求计划除外。它会在每次推送到 `main` 时执行应用：
@@ -309,7 +315,7 @@ jobs:
           ref: main # the tip of main, so a queued run has the previous run's lockfile commit
       - name: Install the ant CLI
         run: |
-          VERSION=2.17.0
+          VERSION=2.19.0
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_linux_amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin ant
       - name: Fetch GitHub OIDC token

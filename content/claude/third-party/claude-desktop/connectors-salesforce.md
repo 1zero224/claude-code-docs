@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -82,4 +90,4 @@ Devices need git installed to fetch the marketplace, and outbound HTTPS access t
 
 **4. Have users install the plugin and connect**
 
-Each user opens **Plugins** in Claude Desktop and selects **Discover**. In the section that has your marketplace's name, the user clicks the **+** button on the Salesforce plugin to install it. The user then opens **Plugins > Connectors**, clicks **Connect** next to **salesforce-h360**, and signs in to Salesforce in the browser.
+Each user opens **Plugins** in Claude Desktop. In the section that has your marketplace's name, the user selects the Salesforce plugin and clicks **Add** to install it. The user then opens **Plugins > Your plugins > Show all**, clicks **Connect** next to **salesforce-h360**, and signs in to Salesforce in the browser.

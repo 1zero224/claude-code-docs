@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,7 +35,7 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 | 插件市场 | ✅ 支持 | 凭证要求因表面而异。请参阅 [GHES 上的插件市场](#plugin-marketplaces-on-ghes) |
 | 贡献指标 | ❌ 不支持 | 需要托管在 github.com 上的仓库。[分析仪表板](https://code.claude.com/docs/zh-CN/analytics.md) 仍会显示 GHES 仓库中工作的使用指标 |
 | GitHub Actions | ✅ 支持 | 需要手动工作流设置；`/install-github-app` 仅适用于 github.com |
-| GitHub MCP server | ❌ 不支持 | GitHub MCP server 不适用于 GHES 实例 |
+| GitHub MCP 服务器 | ❌ 不支持 | GitHub MCP 服务器不适用于 GHES 实例 |
 
 ## 管理员设置
 
@@ -67,7 +75,7 @@ GitHub Enterprise Server (GHES) 支持让您的组织使用 Claude Code 处理�
 | Checks | 读写 | 发布 Code Review 检查运行 |
 | Actions | 读 | 读取 CI 状态以进行自动修复 |
 | Commit statuses | 读 | 从报告提交状态而非检查运行的提供商读取 CI 状态 |
-| Repository hooks | 读写 | 当在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=marketplaces)（或较新布局中的 **Marketplaces** 页面）中为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
+| Repository hooks | 读写 | 当在 [claude.ai 的 **Organization settings** 中的 **Marketplaces** 标签页或页面](https://claude.ai/admin-settings/skills?tab=marketplaces)上为某个市场开启 **Sync automatically** 设置时，在插件市场仓库上创建 webhook |
 | Merge queues | 读 | 读取合并队列中的提交并接收 `merge_group` 事件 |
 | Metadata | 读 | GitHub 对所有应用的要求 |
 | Organization members | 读 | 与 github.com 上的 Claude GitHub App 保持一致，该应用使用此权限在链接安装时检查连接用户的组织角色 |
@@ -121,13 +129,13 @@ claude --cloud "Add retry logic to the payment webhook handler"
 | :- | :- | :- |
 | Claude Code CLI 和桌面应用 | Claude Code 使用机器现有的 git 凭证克隆市场存储库 | 从其机器对您的 GHES 主机的 Git 访问权限 |
 | 托管设置（`extraKnownMarketplaces`） | Claude Code 注册条目并使用机器现有的 git 凭证克隆存储库 | 从其机器对您的 GHES 主机的 Git 访问权限 |
-| claude.ai 组织插件设置 | 所有者选择 GHES 实例作为源；Anthropic 的后端使用来自 [admin setup](#admin-setup) 的 GitHub App 获取并同步存储库 | 添加后每个用户无需任何操作。添加它的所有者需要连接自己的 GitHub Enterprise 账户作为访问检查，并且 GitHub App 必须安装在市场存储库上 |
+| claude.ai 组织插件设置 | 所有者选择 GHES 实例作为源；Anthropic 的后端使用来自 [管理员设置](#admin-setup) 的 GitHub App 获取并同步存储库 | 添加后每个用户无需任何操作。添加它的所有者需要连接自己的 GitHub Enterprise 账户作为访问检查，并且 GitHub App 必须安装在市场存储库上 |
 | claude.ai 用户设置 | Anthropic 的后端使用提交用户的 GitHub Enterprise 连接获取存储库 | 连接到 Claude 的自己的 GitHub Enterprise 账户 |
-| Cloud sessions | Cloud sessions 在会话沙箱内克隆市场。沙箱只有在会话的存储库位于同一实例上时才能访问您的 GHES 实例，其 git 凭证的范围限于会话的存储库 | 对于 GHES 托管的市场不可靠：与会话存储库不同的主机无法访问，即使是同一实例的安装也可能失败。改用 CLI、托管设置或 claude.ai |
+| 云端会话 | 云端会话在会话沙箱内克隆市场。沙箱只有在会话的存储库位于同一实例上时才能访问您的 GHES 实例，其 git 凭证的范围限于会话的存储库 | 对于 GHES 托管的市场不可靠：与会话存储库不同的主机无法访问，即使是同一实例的安装也可能失败。改用 CLI、托管设置或 claude.ai |
 
 > [!WARNING]
 >
-> 当从用户设置添加市场时，claude.ai 上的 GitHub Enterprise 连接是按用户的。[admin setup](#admin-setup) 将您的 GHES 实例连接到您的组织，但它不连接单个用户账户：每个从自己的设置添加 GHES 市场的用户必须首先连接自己的 GitHub Enterprise 账户，一个用户的连接（包括所有者的）不会覆盖任何其他人。由所有者在组织插件设置中添加的市场不会对用户施加此要求，因为持续的获取使用组织的 GitHub App。添加市场的所有者仍然需要在添加时连接自己的 GitHub Enterprise 账户。
+> 当从用户设置添加市场时，claude.ai 上的 GitHub Enterprise 连接是按用户的。[管理员设置](#admin-setup) 将您的 GHES 实例连接到您的组织，但它不连接单个用户账户：每个从自己的设置添加 GHES 市场的用户必须首先连接自己的 GitHub Enterprise 账户，一个用户的连接（包括所有者的）不会覆盖任何其他人。由所有者在组织插件设置中添加的市场不会对用户施加此要求，因为持续的获取使用组织的 GitHub App。添加市场的所有者仍然需要在添加时连接自己的 GitHub Enterprise 账户。
 
 ### 添加 GHES 市场
 
@@ -209,7 +217,7 @@ Claude Code 在本地安装这些市场：它注册每个条目并使用机器�
 
 ### claude.ai 上的市场添加因 GitHub 访问错误而失败
 
-如果从您的用户设置添加 GHES 市场失败并出现通用错误（如"无法添加市场"），请先检查您的 GitHub Enterprise 连接。这是当您自己的 GitHub Enterprise 账户未连接到 Claude 时出现的情况，即使您的组织的 GHES 实例已配置且其他用户已连接。该对话框不会指向 GitHub Enterprise 连接流程，"浏览"选项卡上的"连接到 GitHub"选项会登录到 github.com，这不会授予对 GHES 存储库的访问权限。
+如果从您的用户设置添加 GHES 市场失败并出现通用错误（如"Marketplace couldn't be added"），请先检查您的 GitHub Enterprise 连接。这是当您自己的 GitHub Enterprise 账户未连接到 Claude 时出现的情况，即使您的组织的 GHES 实例已配置且其他用户已连接。该对话框不会指向 GitHub Enterprise 连接流程，Browse 选项卡上的"Connect to GitHub"选项会登录到 github.com，这不会授予对 GHES 存储库的访问权限。
 
 在以下任一位置连接您的 GitHub Enterprise 账户，然后再次添加市场：
 
@@ -218,7 +226,7 @@ Claude Code 在本地安装这些市场：它注册每个条目并使用机器�
 
 或者，要求 Owner 在组织插件设置中添加市场，这样可以消除每个用户的连接要求。
 
-在其他 claude.ai 界面上，GHES 市场上的"找不到存储库。如果是私有的，需要 GitHub 访问"错误通常表示相同的缺失连接。通过上述路径之一连接您的 GitHub Enterprise 账户，然后重试。
+在其他 claude.ai 界面上，GHES 市场上的"Repository not found. If it's private, GitHub access is required"错误通常表示相同的缺失连接。通过上述路径之一连接您的 GitHub Enterprise 账户，然后重试。
 
 ### GHES 实例无法访问
 
@@ -241,7 +249,7 @@ Claude Code 无法从您的凭据中读取 claude.ai 组织。使用 `/login` �
 
 这些页面更深入地涵盖了本指南中引用的功能：
 
-* [网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云基础设施上运行 Claude Code 会话
+* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：在云基础设施上运行 Claude Code 会话
 * [代码审查](https://code.claude.com/docs/zh-CN/code-review.md)：自动化 PR 审查
 * [插件市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md)：构建和分发插件目录
 * [分析](https://code.claude.com/docs/zh-CN/analytics.md)：跟踪整个组织的 Claude Code 使用情况

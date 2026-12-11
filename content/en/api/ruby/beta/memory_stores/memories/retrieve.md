@@ -141,6 +141,8 @@ Retrieve a Memory
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -266,7 +268,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_managed_agents_memory = anthropic.beta.memory_stores.memories.retrieve("memory_id", memory_store_id: "memory_store_id")
+beta_managed_agents_memory = anthropic.beta.memory_stores.memories.retrieve(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
 
 puts(beta_managed_agents_memory)
 ```

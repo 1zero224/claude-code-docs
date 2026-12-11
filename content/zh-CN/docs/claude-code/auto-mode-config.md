@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -59,7 +67,7 @@
 
 ## 分类器读取配置的位置
 
-分类器读取与 Claude 本身加载的相同 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 内容，因此项目的 CLAUDE.md 中的指令（如"从不强制推送"）会同时引导 Claude 和分类器。从那里开始了解项目约定和行为规则。
+分类器读取启动时加载的 [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 内容。[按需加载](https://code.claude.com/docs/zh-CN/memory.md#how-claude-md-files-load)的文件（例如工作目录子目录中的 CLAUDE.md 或[路径限定规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)）在加载时不会被添加到该内容中。请将"从不强制推送"之类的指令放在项目根目录的 CLAUDE.md 中，以同时引导 Claude 和分类器。
 
 对于跨项目应用的规则，例如受信任的基础设施或组织范围的拒绝规则，请使用 `autoMode` 设置块。分类器从以下范围读取 `autoMode`：
 
@@ -357,11 +365,13 @@ claude auto-mode reset
 
 ## 审查拒绝
 
+如果 Claude 停止，并且您看到针对您确实打算执行的操作显示 `Blocked by auto mode` 的提示，请从该提示中允许该操作，以便 Claude 重试。如果您对 shell 命令选择 **Always allow**，Claude Code 还可以为该确切命令添加一条[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#manage-permissions)。
+
 > [!NOTE]
 >
-> 在桌面应用中，`/permissions` 没有 **Recently blocked** 选项卡。要让 Claude 重试您确实打算执行的操作，请在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)。
+> 在桌面应用中，`/permissions` 没有 **Recently blocked** 选项卡。如果您在应用中没有看到针对您确实打算执行的被阻止操作的提示，请在下一条消息中[指明该操作及其具体细节](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)，让 Claude 重试。
 
-要让 Claude 重试被阻止的操作，请使用 `/permissions` 中的 **Recently blocked** 选项卡：
+如果您在终端中没有看到 `Blocked by auto mode` 提示，或者该提示没有提供允许该操作的方式，请使用 `/permissions` 中的 **Recently blocked** 选项卡：
 
 **1. 打开选项卡**
 
@@ -379,7 +389,7 @@ claude auto-mode reset
 
 按 `Esc` 关闭对话框并应用您的批准。如果您打开 `/permissions` 时 Claude 正在工作，请在 Claude 完成后发送一条消息，让 Claude 重试该操作。否则，无需发送任何内容：Claude 会立即继续，并可能重试该操作。如果没有重试，请在下一条消息中指明该操作，如[您在对话中表达的批准](https://code.claude.com/docs/zh-CN/permission-modes.md#approvals-you-state-in-conversation)中所述。
 
-批准操作不会添加权限规则。在自动模式下，重试的操作会再次经过检查，因此可能再次被阻止。要从现在起放行某个命令，请[添加一个 `allow` 规则](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)。
+在 **Recently blocked** 选项卡上批准操作不会添加权限规则。在自动模式下，重试的操作会再次经过检查，因此可能再次被阻止。要从现在起放行某个命令，请[添加一个 `allow` 规则](#fix-a-denial-with-an-allow-rule-an-environment-entry-or-a-retry)。
 
 如果您不希望 Claude 立即重试，可以批准操作供稍后使用、撤回批准，或关闭对话框并放弃您的批准：
 
@@ -436,7 +446,7 @@ claude auto-mode reset
 
 ## 另请参阅
 
-* [Permission modes](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式、它默认阻止什么，以及哪些会话在其中启动
+* [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是自动模式、它默认阻止什么，以及哪些会话在其中启动
 * [Managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)：在整个组织中部署 `autoMode` 配置
-* [Permissions](https://code.claude.com/docs/zh-CN/permissions.md)：在分类器运行之前应用的允许、询问和拒绝规则
-* [All settings](https://code.claude.com/docs/zh-CN/settings-reference.md#automode)：每个设置键，包括 `autoMode`
+* [权限](https://code.claude.com/docs/zh-CN/permissions.md)：在分类器运行之前应用的允许、询问和拒绝规则
+* [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md#automode)：每个设置键，包括 `autoMode`

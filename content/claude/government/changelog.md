@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -7,6 +15,24 @@
 > Release notes for Claude for Government
 
 For changes to the apps themselves, see the [Claude Desktop changelog](https://claude.com/docs/cowork/changelog.md), its [configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md), and the [Claude Code changelog](https://code.claude.com/docs/en/changelog).
+
+**2026.12.11.2**
+
+* Fixed the connector wizard saying during [tool discovery](https://claude.com/docs/government/connectors/overview.md#tool-discovery) that the sign-in window had closed while you were still signing in.
+
+**2026.12.11.1**
+
+* Added a view of the lines and words that change in [**Organization instructions**](https://claude.com/docs/government/config/settings.md#organization-instructions) on the **Config** page, shown while you edit and in [**Preview impact**](https://claude.com/docs/government/config/overview.md#previewing-impact).
+* Added a warning to [**Preview routing**](https://claude.com/docs/government/tenant-admin/identity-and-access.md#preview-routing) on the tenant portal's **Identity and access** page when an address has no active synced user for provisioning rules to match.
+* Added **Input tokens** and **Output tokens** columns to the tables on the tenant portal's **Analytics** page.
+
+**2026.12.09.1**
+
+* Added the [**Inline visualizations**](https://claude.com/docs/government/config/settings.md#inline-visualizations) setting under **Config > Product availability**, off by default. It lets Claude draw charts, diagrams, and question forms. Claude Desktop 18.57950 and earlier versions don't draw them.
+* Added [**SharePoint lists and page publishing** and **Sharing links**](https://claude.com/docs/government/connectors/microsoft-365.md#optional-tools) to the **Microsoft 365** card under **Config > Integrations**, off by default. Claude Desktop 18.57950 and earlier versions don't have these tools.
+* Changed the Claude for Government service to record the Claude Desktop version, operating system, and installer type that each member runs, and to count them by organization. It also counts the names, but not the values, of any device settings that the app reports.
+* Fixed a new [Admin API key](https://claude.com/docs/government/org-admin/admin-api-keys.md#create-a-key) disappearing when a tenant administrator chose another organization in a second browser tab.
+* Fixed the **Final value** column hiding the setting names under [**Compare config across levels**](https://claude.com/docs/government/config/overview.md#comparing-settings-across-levels) at high zoom, in narrow windows, and with long banner text.
 
 **2026.12.07.1**
 

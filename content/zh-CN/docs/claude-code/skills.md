@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -35,7 +43,7 @@ Claude Code 包含一组捆绑技能，例如 `/doctor`、`/code-review`、`/bat
 >
 > 当 `disableBundledSkills` 打开时，[`/doctor`](https://code.claude.com/docs/zh-CN/commands#all-commands) 设置检查仍然可以输入。要隐藏它，请设置 `DISABLE_DOCTOR_COMMAND` 环境变量或 [`skillOverrides`](#override-skill-visibility-from-settings) 条目 `"doctor": "off"`。
 
-捆绑技能与内置命令一起列在[命令参考](https://code.claude.com/docs/zh-CN/commands.md)中，在"目的"列中标记为**技能**。
+随附 skill 与内置命令一起列在[命令参考](https://code.claude.com/docs/zh-CN/commands.md)中，在"用途"列中标记为 **Skill**。
 
 ### 使用 `/doctor` 检查您的设置
 
@@ -44,7 +52,7 @@ Claude Code 包含一组捆绑技能，例如 `/doctor`、`/code-review`、`/bat
 * **安装健康状况**：重复或残留的安装、`PATH` 问题、无法解析的设置文件，以及您的[发布渠道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)上是否有更新版本可用
 * **扩展**：未使用的 skill、MCP 服务器和插件与其上下文成本的对比，以及缓慢的 [hook](https://code.claude.com/docs/zh-CN/hooks.md)
 * **`CLAUDE.md` 文件**：与已签入文件重复的本地 `CLAUDE.md` 文件、已签入的 [Claude 可以从代码库推导出的 `CLAUDE.md` 内容](https://code.claude.com/docs/zh-CN/memory#my-claude-md-is-too-large)，以及其余始终加载的指导内容，Claude 会提议将其迁移到按需加载的 skill 和嵌套 `CLAUDE.md` 文件中
-* **权限**：提议将[自动模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)设为您的默认权限模式，并[预先批准](https://code.claude.com/docs/zh-CN/permissions.md)您经常拒绝的只读命令
+* **权限**：提议将[自动模式](https://code.claude.com/docs/zh-CN/permissions.md#permission-modes)设为您的默认权限模式，并[预先批准](https://code.claude.com/docs/zh-CN/permissions.md)反复被拒绝的只读命令
 * **用量**：在 Pro、Max、Ultra、Team 或 Enterprise 套餐上，检查 [`/usage` 建议的更改](https://code.claude.com/docs/zh-CN/costs#plan-usage-breakdown)以降低您的套餐用量，基于过去 7 天的数据衡量。Claude 会提议它自己可以进行的更改，并将其余部分作为建议报告，例如供您运行的命令。用量检查需要 Claude Code v2.1.305 或更高版本，并且在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 已连接时，`/doctor` 会跳过该检查。
 
 如需在不启动会话的情况下进行只读安装诊断，请改为在终端中运行 `claude doctor`。
@@ -160,22 +168,22 @@ skills 的保存位置决定了哪些会话会加载它。将其保存在主目�
 
 | 位置 | 路径 | 加载位置 |
 | :- | :- | :- |
-| Enterprise | `.claude/skills/<skill-name>/SKILL.md` 在 [托管设置目录](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) | 您的组织部署它的所有机器上的所有用户 |
-| Personal | `~/.claude/skills/<skill-name>/SKILL.md` | 此机器上的所有项目，但不包括 [Cowork 或云会话](#skills-in-cowork-and-cloud-sessions) |
-| Project | `.claude/skills/<skill-name>/SKILL.md` | 此仓库中的会话。对于项目的云端线程，请查看 [哪些线程会加载它](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。提交它以便您的团队也能获得它 |
-| Nested | `<subdir>/.claude/skills/<skill-name>/SKILL.md` | 在 `<subdir>` 中或其下方启动的会话。在其上方启动的会话会在 Claude 处理该处的文件时加载该 skill。请参阅 [monorepos 和子目录](#discovery-from-parent-and-nested-directories)。对于项目的云端线程，请查看 [哪些线程会加载它](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories) |
-| Additional directory | `.claude/skills/<skill-name>/SKILL.md` 在使用 `--add-dir` 传递的目录中 | 该会话。请参阅 [项目外的目录](#skills-from-additional-directories) |
-| Plugin | `<plugin>/skills/<skill-name>/SKILL.md` | 在 [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) 启用的任何位置，作为 `/plugin-name:skill-name` |
-| claude.ai account | 为您的 claude.ai 账户启用的 skills | Cowork 会话、云会话和使用该账户登录的终端会话。请参阅 [从 claude.ai 同步的 Skills](#how-synced-skills-behave) |
+| 企业 | `.claude/skills/<skill-name>/SKILL.md` 在 [托管设置目录](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) | 您的组织部署它的所有机器上的所有用户 |
+| 个人 | `~/.claude/skills/<skill-name>/SKILL.md` | 此机器上的所有项目，但不包括 [Cowork 或云会话](#skills-in-cowork-and-cloud-sessions) |
+| 项目 | `.claude/skills/<skill-name>/SKILL.md` | 此仓库中的会话。对于项目的云端线程，请查看 [哪些线程会加载它](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories)。提交它以便您的团队也能获得它 |
+| 嵌套 | `<subdir>/.claude/skills/<skill-name>/SKILL.md` | 在 `<subdir>` 中或其下方启动的会话。在其上方启动的会话可以在 Claude 处理该处的文件时加载该 skill。请参阅 [monorepos 和子目录](#discovery-from-parent-and-nested-directories)。对于项目的云端线程，请查看 [哪些线程会加载它](https://code.claude.com/docs/zh-CN/claude-projects.md#what-threads-pick-up-from-your-repositories) |
+| 附加目录 | `.claude/skills/<skill-name>/SKILL.md` 在使用 `--add-dir` 传递的目录中 | 该会话。请参阅 [项目外的目录](#skills-from-additional-directories) |
+| 插件 | `<plugin>/skills/<skill-name>/SKILL.md` | 在 [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md) 启用的任何位置，作为 `/plugin-name:skill-name` |
+| claude.ai 账户 | 为您的 claude.ai 账户启用的 skills | Cowork 会话、云会话和使用该账户登录的终端会话。请参阅 [从 claude.ai 同步的 Skills](#how-synced-skills-behave) |
 
 Skill 文件夹还遵循以下规则：
 
-* **符号链接文件夹**：enterprise、personal 或 project 位置中的 `<skill-name>` 条目可以是指向磁盘上其他位置的目录的符号链接。Claude Code 从目标读取 `SKILL.md` 并加载 skill，即使多个位置指向同一目标也只加载一次。插件 skills [以不同方式处理符号链接](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#share-files-within-a-marketplace-with-symlinks)。
-* **保留名称 `synced`**：不要将 skill 文件夹命名为 `synced`，无论大小写如何。Claude Code 使用 `~/.claude/skills/synced/` 来存放 [从 claude.ai 下载的 skills](#where-synced-skills-load)，并跳过您在 enterprise、personal 和 project 位置中以该名称创作的 skill。
+* **符号链接文件夹**：企业、个人或项目位置中的 `<skill-name>` 条目可以是指向磁盘上其他位置的目录的符号链接。Claude Code 从目标读取 `SKILL.md` 并加载 skill，即使多个位置指向同一目标也只加载一次。插件 skills [以不同方式处理符号链接](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#share-files-within-a-marketplace-with-symlinks)。
+* **保留名称 `synced`**：不要将 skill 文件夹命名为 `synced`，无论大小写如何。Claude Code 使用 `~/.claude/skills/synced/` 来存放 [从 claude.ai 下载的 skills](#where-synced-skills-load)，并跳过您在企业、个人和项目位置中以该名称创作的 skill。
 * **保留名称 `anthropic-skills`**：在插件外，名称为 `anthropic-skills` 或以 `anthropic-skills:` 开头的 skill 文件夹或命令文件不会加载。请参阅 [为同步 skills 保留的名称](#names-reserved-for-synced-skills)。
 * **名称中的字符**：在插件外，当 skill 文件夹的名称包含零宽空格或 `<` 等字符时，它不会加载。请参阅 [skill 名称不能包含的字符](#characters-a-skill-name-cant-hold)。
 * **命令文件**：`.claude/commands/` 中的 Markdown 文件是较旧的格式，仍然有效。它支持相同的 [frontmatter](#frontmatter-reference)，除了 `name` 和 `paths`。要找到您输入以调用它的名称，请参阅 [skill 如何获得其命令名称](#how-a-skill-gets-its-command-name)。对于新工作，更倾向于使用 skill，因为 skills 还支持 [支持文件](#add-supporting-files)。
-* **Skill 文件夹作为插件**：将 `.claude-plugin/plugin.json` 添加到 personal 或 project skill 文件夹，Claude Code 即可将其作为名为 `<name>@skills-dir` 的 [插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#plugins-shared-through-a-repository) 加载，并带有其自己的 Agent、hook 和 MCP 服务器。在项目的 `.claude/skills/` 中，这需要首先接受工作区信任对话框；在这两个位置中，这都要求您的管理员未 [阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)。
+* **Skill 文件夹作为插件**：将 `.claude-plugin/plugin.json` 添加到个人或项目 skill 文件夹，Claude Code 即可将其作为名为 `<name>@skills-dir` 的 [插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#plugins-shared-through-a-repository) 加载，并带有其自己的 Agent、hook 和 MCP 服务器。在项目的 `.claude/skills/` 中，这需要首先接受工作区信任对话框；在这两个位置中，这都要求您的管理员未 [阻止 skills 目录插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings)。
 
 ### 在 monorepos 和子目录中加载 skills
 
@@ -200,11 +208,11 @@ Claude Code 从启动它的目录和每个父目录（直到存储库根目录�
 
 Claude Code 在启动时使用 `--add-dir` 传递的目录中监视 `.claude/skills/`，如 [在会话期间编辑 skill](#live-change-detection) 所述。它不监视添加目录的 `.claude/commands/` 或 `.claude/agents/`，因此在更改该处的文件后重新启动会话。
 
-这些加载取决于 `project` [设置源](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)，默认情况下处于启用状态。[`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 策略、[bare mode](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode) 和 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 各自进一步限制它们，如这些页面所述。请参阅 [其他目录授予文件访问权限，而不是配置](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration) 以获取添加目录加载的完整表格，包括 `CLAUDE.md` 和插件设置。
+这些加载取决于 `project` [设置源](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)，默认情况下处于启用状态。[`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) 策略、[bare mode](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode) 和 [`--safe-mode`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 各自进一步限制它们，如这些页面所述。请参阅 [附加目录授予文件访问权限，而不是配置](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration) 以获取添加目录加载的完整表格，包括 `CLAUDE.md` 和插件设置。
 
 #### 运行已添加目录中的同名 skill
 
-当已添加目录中 skill 的文件夹名称与 enterprise、personal 或 project skill，或较早添加的目录中的 skill 冲突时，该 skill 会获得一个前缀。要运行它，请在 Claude Code 输入框中输入 `/<prefix>:<skill-name>`。`/` 菜单以其带前缀的名称列出该 skill，[skill 如何获得其命令名称](#how-a-skill-gets-its-command-name) 介绍了前缀的来源。该名称需要 Claude Code v2.1.309 或更高版本。
+当已添加目录中 skill 的文件夹名称与企业、个人或项目 skill，或较早添加的目录中的 skill 冲突时，该 skill 会获得一个前缀。要运行它，请在 Claude Code 输入框中输入 `/<prefix>:<skill-name>`。`/` 菜单以其带前缀的名称列出该 skill，[skill 如何获得其命令名称](#how-a-skill-gets-its-command-name) 介绍了前缀的来源。该名称需要 Claude Code v2.1.309 或更高版本。
 
 例如，使用 `--add-dir ../cli`，并且您的项目和 `../cli` 中都有 `verify` skill：
 
@@ -217,13 +225,13 @@ Claude Code 在启动时使用 `--add-dir` 传递的目录中监视 `.claude/ski
 
 | 相同名称在 | 运行哪一个 |
 | :- | :- |
-| Enterprise、personal 和 project 中的两个 | Enterprise 优先于 personal，personal 优先于 project。在 `~/.claude/skills/` 和项目的 `.claude/skills/` 中都有 `deploy` 时，`/deploy` 运行 personal 的 |
+| 企业、个人和项目中的两个 | 企业优先于个人，个人优先于项目。在 `~/.claude/skills/` 和项目的 `.claude/skills/` 中都有 `deploy` 时，`/deploy` 运行个人的 |
 | 这些位置中的任何一个和 [随附 skill](#bundled-skills) | 您的 skill，除非 Claude Code 保留了该名称。项目 `doctor` skill 替换 `/doctor`，别名 `/checkup` 仍然运行随附 skill。要在本地终端会话中确认您的 skill 已加载，请在 `/skills` 中查找它，该列表不包含随附 skill |
 | 这些位置中的任何一个和 [内置命令](https://code.claude.com/docs/zh-CN/commands.md) | 在本地终端会话中，您的 skill 替换内置命令，但不替换其别名。项目 `usage` skill 替换 `/usage`，内置别名 `/cost` 仍然运行内置命令 |
 | Skill 和 `.claude/commands/` 中的文件 | Skill |
 | 您的名为 `ship`、`ship-local` 或 `steward` 的 skill 或命令 | 在 `/ship` 可用的情况下，运行随附的 `/ship` 或 `/steward`。Claude Code [不会加载您的](https://code.claude.com/docs/zh-CN/ship-command-troubleshooting.md#a-custom-%2Fship-or-%2Fsteward-command-stopped-loading) |
 | 项目根 skill 和嵌套 skill | 两者都加载。请参阅 [monorepos 和子目录](#discovery-from-parent-and-nested-directories) |
-| Enterprise、personal 或 project skill 和 [项目外已添加目录](#skills-from-additional-directories) 中的 skill | Enterprise、personal 或 project skill，而已添加目录中的 skill 以带前缀的名称运行。请参阅 [运行已添加目录中的同名 skill](#run-a-same-named-skill-from-an-added-directory) |
+| 企业、个人或项目 skill 和 [项目外已添加目录](#skills-from-additional-directories) 中的 skill | 企业、个人或项目 skill，而已添加目录中的 skill 以带前缀的名称运行。请参阅 [运行已添加目录中的同名 skill](#run-a-same-named-skill-from-an-added-directory) |
 | 项目外的两个 [已添加目录](#skills-from-additional-directories) | 按 `--add-dir` 或 `/add-dir` 的顺序，最先添加的目录中的 skill。另一个以 [带前缀的名称](#run-a-same-named-skill-from-an-added-directory) 运行 |
 | 插件 skill 和上述任何位置的 skill | 两者都加载，因为插件 skills 被命名为 `/plugin-name:skill-name` |
 | 上述任何一个和 [从您的 claude.ai 账户同步的 skill](#how-synced-skills-behave) 的短名称 | 其他 skill 或命令。同步 skill 随后被列出并仅在其完整名称下运行。请参阅 [当同步 skill 名称与另一个命令匹配时](#when-a-synced-skill-name-matches-another-command) |
@@ -258,7 +266,12 @@ Claude Code 从您的账户下载同步 skill，而不是读取您在会话运�
 
 同步永远不会延迟启动，因为 Claude 仅在调用 skill 时等待其下载。因此，短 [非交互式](https://code.claude.com/docs/zh-CN/headless.md) 运行可能在新添加的 skill 下载之前完成，在这种情况下，稍后的会话会下载它。要使非交互式运行下载您的 skill 并在回答提示词之前等待列表，请将 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。在 v2.1.273 之前，终端会话仅在设置了此变量的 `-p` 运行中下载它们。
 
-在不设置 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 的情况下，终端会话要进行同步，必须 [获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching) 并通过 claude.ai `/login` 登录。当 [profile 或联合凭据](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials) 的优先级高于您的登录，或者您设置了 `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` 或 `apiKeyHelper` 时，该自动同步处于关闭状态。无论是否设置 `CLAUDE_CODE_SYNC_SKILLS`，以下终端会话都不会同步：
+在不设置 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 的情况下，终端会话要同步 skill，需要同时满足以下两项：
+
+* 使用您的 claude.ai 账户通过 `/login` 登录
+* [获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。如果您仅设置了会关闭获取功能的 `DISABLE_TELEMETRY` 或 `DO_NOT_TRACK`，在 v2.1.341 或更高版本上仍可同步。如果您还将 `ANTHROPIC_BASE_URL` 指向 Anthropic 以外的主机，则无法同步
+
+在不设置 `CLAUDE_CODE_SYNC_SKILLS` 的情况下，当 [profile 或联合凭据](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials) 的优先级高于您的登录，或者您设置了 `ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN` 或 `apiKeyHelper` 时，终端会话不会同步 skill。无论是否设置 `CLAUDE_CODE_SYNC_SKILLS`，不会同步的终端会话包括：
 
 * 仅有 `CLAUDE_CODE_OAUTH_TOKEN` 而 `~/.claude.json` 中没有账户的会话，或没有 claude.ai 凭据的会话，例如仅有 API 密钥的会话
 * [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话、使用 [第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)（例如 Amazon Bedrock）的会话，或您设置了 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 的会话
@@ -275,7 +288,7 @@ Claude Code 下载同步 skills，从不上传它们。如果您或 Claude 编�
 
 Anthropic 的某些 skills，例如 `pdf` 和 `xlsx`，总是同步。对于其余的，在 claude.ai 上的 skills 设置中打开或关闭 skill 以更改是否同步。
 
-要停止在机器上同步，请在您的用户设置中将 [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) 设置为 `false`。Claude Code 停止下载，下次启动时它会将已同步的 skills 移动到 `~/.claude/skills/.trash/`，不再加载它们。您的组织可以通过在 claude.ai 上关闭 Skills 来为所有人关闭同步。要在保持 Skills 打开的情况下停止同步，它可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中设置相同的密钥。
+要停止在机器上同步，请在您的用户设置中将 [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) 设置为 `false`。Claude Code 停止下载，下次启动时它会将已同步的 skills 移动到 `~/.claude/skills/.trash/`，不再加载它们。您的组织可以通过在 claude.ai 上关闭 Skills 来为所有人关闭同步。要在保持 Skills 打开的情况下停止同步，它可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中设置相同的键。
 
 > [!NOTE]
 >
@@ -354,13 +367,13 @@ Claude Code 监视 skill 目录的文件更改，除了在 [bare 模式](https:/
 
 删除 skill 的方式取决于它来自何处：
 
-* **Personal 或 project skill**：删除 skill 的目录，`~/.claude/skills/<skill-name>/` 或 `.claude/skills/<skill-name>/`。Claude Code [在当前会话中从 `/skills` 中删除它](#live-change-detection)；Claude Code 已从中加载的内容遵循 [skill 内容生命周期](#skill-content-lifecycle)。
-* **Enterprise skill**：管理员从 [托管设置目录](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 内的 `.claude/skills/` 删除 skill 的目录，例如 Linux 上的 `/etc/claude-code/.claude/skills/<skill-name>/`。
-* **Plugin skill**：从 `/plugin` 菜单禁用或卸载提供它的插件，或使用 `/plugin uninstall <plugin-name>@<marketplace-name>`。Claude Code 在 [更改应用](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins) 时或重新启动时卸载插件的 skills。
+* **个人或项目 skill**：删除 skill 的目录，`~/.claude/skills/<skill-name>/` 或 `.claude/skills/<skill-name>/`。Claude Code [在当前会话中从 `/skills` 中删除它](#live-change-detection)；Claude Code 已从中加载的内容遵循 [skill 内容生命周期](#skill-content-lifecycle)。
+* **企业 skill**：管理员从 [托管设置目录](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 内的 `.claude/skills/` 删除 skill 的目录，例如 Linux 上的 `/etc/claude-code/.claude/skills/<skill-name>/`。
+* **插件 skill**：从 `/plugin` 菜单禁用或卸载提供它的插件，或使用 `/plugin uninstall <plugin-name>@<marketplace-name>`。Claude Code 在 [更改应用](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#reload-plugins) 时或重新启动时卸载插件的 skills。
 * **从 claude.ai 同步的 Skill**：在您 [启用它](#skills-in-cowork-and-cloud-sessions) 的同一位置为您的 claude.ai 账户关闭该 skill。Claude Code 在下一次 [同步您的 skills](#where-synced-skills-load) 时从 `~/.claude/skills/synced/` 中删除它。如果您改为手动删除目录，下一次同步会在 skill 在 claude.ai 上保持启用时再次下载它。
-* **Bundled skill**：将 [`disableBundledSkills`](#bundled-skills) 设置为 `true` 以关闭捆绑 skills，或在 [`skillOverrides`](#override-skill-visibility-from-settings) 中将一个 skill 设置为 `"off"` 以隐藏它。
+* **随附 skill**：将 [`disableBundledSkills`](#bundled-skills) 设置为 `true` 以关闭捆绑 skills，或在 [`skillOverrides`](#override-skill-visibility-from-settings) 中将一个 skill 设置为 `"off"` 以隐藏它。
 
-要保留 personal 或 project skill 但阻止 Claude 自动调用它，请在其 frontmatter 中设置 [`disable-model-invocation: true`](#control-who-invokes-a-skill)，或在不想编辑文件时在 [`skillOverrides`](#override-skill-visibility-from-settings) 中设置 `"user-invocable-only"`。
+要保留个人或项目 skill 但阻止 Claude 自动调用它，请在其 frontmatter 中设置 [`disable-model-invocation: true`](#control-who-invokes-a-skill)，或在不想编辑文件时在 [`skillOverrides`](#override-skill-visibility-from-settings) 中设置 `"user-invocable-only"`。
 
 ## 配置 skill
 
@@ -431,7 +444,7 @@ Your skill instructions here...
 | `disable-model-invocation` | 否 | 设置为 `true` 可防止 Claude 自动加载此 skill。适用于您希望通过 `/name` 手动触发的工作流。还会阻止该 skill [预加载到子代理中](https://code.claude.com/docs/zh-CN/sub-agents.md#preload-skills-into-subagents)，并在以该 skill 作为提示词的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)触发时阻止其运行。默认值：`false`。 |
 | `user-invocable` | 否 | 当只有 Claude 应调用该 skill 时设置为 `false`：Claude Code 会将其从 `/` 菜单中隐藏，并且在您输入 `/name` 时不会运行它。适用于用户不应直接调用的背景知识。默认值：`true`。 |
 | `allowed-tools` | 否 | 调用此 skill 后，Claude 无需请求权限即可临时使用的工具。接受以空格或逗号分隔的字符串，或 YAML 列表。请参阅[为 skill 预先批准工具](#pre-approve-tools-for-a-skill)。 |
-| `disallowed-tools` | 否 | 在此 skill 处于活动状态时，从 Claude 可用工具池中移除的工具，例如针对后台循环移除 `AskUserQuestion` 工具。接受以空格或逗号分隔的字符串，或 YAML 列表。在主对话中，当调用该 skill 的轮次结束后，您再发送消息时该限制即被清除。与拒绝规则一样，只要还有其他工具存在，该字段就无法移除 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 工具。 |
+| `disallowed-tools` | 否 | 在此 skill 处于活动状态时，从 Claude 可用工具池中移除的工具，例如针对后台循环移除 `AskUserQuestion` 工具。接受以空格或逗号分隔的字符串，或 YAML 列表。在主对话中，该限制在您或 Claude 调用该 skill 的[轮次](https://code.claude.com/docs/zh-CN/glossary.md#turn)期间生效。与拒绝规则一样，只要还有其他工具存在，该字段就无法移除 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 工具。 |
 | `model` | 否 | 当您[使用 `/name` 运行此 skill](#where-you-write-the-skills-name) 时，该轮次使用的模型。接受 [`/model`](https://code.claude.com/docs/zh-CN/model-config) 的值，或使用 `inherit` 表示当前活动的模型。当由 Claude 运行该 skill 时，会话保留其模型。在计划模式、[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下或[模型限制](https://code.claude.com/docs/zh-CN/model-config.md#restrict-model-selection)之下，也可能出现同样的情况。使用 `context: fork` 时，该值为分叉子代理的[单次调用模型](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)。 |
 | `effort` | 否 | 当前轮次剩余部分的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)。覆盖会话的 effort 级别，但不会覆盖 [`CLAUDE_CODE_EFFORT_LEVEL`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量。使用 `context: fork` 时，该值改为设置分叉子代理的 effort 级别。对于使用其他模型的分叉，请参阅[子代理和队友的 effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#effort-level-of-subagents-and-teammates)。选项：`low`、`medium`、`high`、`xhigh`、`max`；可用级别取决于模型。 |
 | `context` | 否 | 设置为 `fork` 可在分叉的子代理上下文中运行。请参阅[在子代理中运行 skill](#run-skills-in-a-subagent)。 |
@@ -662,7 +675,9 @@ allowed-tools: Bash(git add *) Bash(git commit *) Bash(git status *)
 ---
 ```
 
-要在 skill 处于活动状态时从 Claude 的可用工具池中移除工具，请在 skill 的 `disallowed-tools` 字段中列出这些工具。在主对话中，当调用该 skill 的轮次结束后，您再发送消息时该限制即被清除。与拒绝规则一样，只要还有其他工具存在，该字段就无法移除 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior) 工具。要在所有 skill 和提示词中阻止工具，请在您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)中添加拒绝规则。
+要在 skill 处于活动状态时从 Claude 的可用工具池中移除工具，请在 skill 的 `disallowed-tools` 字段中列出这些工具。在主对话中，该限制在您或 Claude 调用该 skill 的轮次期间生效。
+
+要在所有 skill 和提示词中阻止工具，请在您的[权限设置](https://code.claude.com/docs/zh-CN/permissions.md)中添加拒绝规则。
 
 #### 当托管设置将 hook 限定于插件时
 
@@ -828,7 +843,7 @@ PowerShell 工具对它运行的命令应用相同的超时、后台化和输出
 * **仅托管规则**：如果会话中的 `/status` 将该 skill 列在 `allowed-tools ignored this session` 下，请参阅[仅应用托管权限规则时](#when-only-managed-permission-rules-apply)。
 * **裸仓库文件夹**：当某个文件夹中的 `HEAD` 文件直接与 `refs` 或 `commondir` 并列时，该文件夹看起来就是裸仓库。当工作目录所在位置或其上级中最近的仓库看起来是裸仓库时，对于包含 `git` 或 Claude Code 无法解析的 Bash 命令，Claude Code 会忽略 `allowed-tools`。如果您信任该文件夹，请在会话中使用 [`/permissions`](https://code.claude.com/docs/zh-CN/permissions#manage-permissions) 允许该命令。
 
-在自动模式中，原本需要你批准的命令不会中止调用。技能加载时带有指令，告诉 Claude 首先运行该命令，然后 Claude 自己的调用通过[自动模式的常规检查](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。调用仍然会在[分叉技能](#run-skills-in-a-subagent)中中止，该技能设置 `agent`，以及在 Claude 没有[运行注入命令的 shell 工具](#how-injected-commands-run)的会话中。
+在自动模式中，原本需要你批准的命令不会中止调用。技能加载时带有指令，告诉 Claude 首先运行该命令，然后 Claude 自己的调用要经过[自动模式的常规检查](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。调用仍然会在设置 `agent` 的[分叉技能](#run-skills-in-a-subagent)中中止，以及在 Claude 没有[运行注入命令的 shell 工具](#how-injected-commands-run)的会话中。
 
 `PreToolUse` hook 不会为 skill 加载时运行的注入命令触发。要记录或阻止通过权限检查的注入命令，请使用 [`PreSkillShellCommand` hook](https://code.claude.com/docs/zh-CN/hooks#preskillshellcommand)。
 
@@ -931,14 +946,14 @@ Skill(deploy *)
 | 你的 `deny` 规则名称 | 示例规则 | Claude Code 也会阻止 |
 | :- | :- | :- |
 | 别名 | `Skill(review)` | 捆绑的 `/code-review`，通过其 `/review` 别名 |
-| 不合格的名称 | `Skill(deploy)` | 列为 `apps/web:deploy` 的[嵌套技能](#where-skills-live) |
+| 未限定的名称 | `Skill(deploy)` | 列为 `apps/web:deploy` 的[嵌套技能](#where-skills-live) |
 | [从 claude.ai 同步的技能](#how-synced-skills-behave) | `Skill(anthropic-skills:deploy)` | 当 Claude Desktop 将其作为插件交付给会话时的该技能 |
 | 同步技能的插件形式 | `Skill(deploy:deploy)` | 同步的技能 |
 | [参数形式](https://code.claude.com/docs/zh-CN/permissions.md#match-by-input-parameter)中的技能 | `Skill(skill:deploy)` | 该技能无论 Claude 以哪个名称调用它，包括其别名和显示名称 |
 
-在 v2.1.260 之前，当拒绝规则仅命名不合格的名称时，Claude Code 不会阻止列在其合格名称下的嵌套技能。
+在 v2.1.260 之前，当拒绝规则仅命名未限定的名称时，Claude Code 不会阻止列在其限定名称下的嵌套技能。
 
-Claude Code 仅针对技能自己的名称和 Claude 调用中的名称匹配 `allow` 规则。要在不提示的情况下批准[同步技能](#how-synced-skills-behave)，请在其[保留命名空间](#names-reserved-for-synced-skills)内命名它：
+Claude Code 仅针对技能自己的名称和 Claude 调用中的名称匹配 `allow` 规则。要在不提示的情况下批准[同步技能](#how-synced-skills-behave)，请使用其[保留命名空间](#names-reserved-for-synced-skills)内的名称指定它：
 
 * `Skill(anthropic-skills:pdf)` 批准同步的 `pdf` 技能
 * `Skill(anthropic-skills *)` 批准该命名空间中的每个同步 skill
@@ -1120,6 +1135,6 @@ Claude Code 会将 `description` 和 `when_to_use` 字段中的 `<` 和 `>` 显�
 * **[Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)**：打包和分发 skills 与其他扩展
 * **[Hooks](https://code.claude.com/docs/zh-CN/hooks.md)**：围绕工具事件自动化工作流
 * **[Memory](https://code.claude.com/docs/zh-CN/memory.md)**：管理 CLAUDE.md 文件以获得持久上下文
-* **[Commands](https://code.claude.com/docs/zh-CN/commands.md)**：内置命令和捆绑 skills 的参考
-* **[Permissions](https://code.claude.com/docs/zh-CN/permissions.md)**：控制工具和 skill 访问
+* **[命令](https://code.claude.com/docs/zh-CN/commands.md)**：内置命令和捆绑 skills 的参考
+* **[权限](https://code.claude.com/docs/zh-CN/permissions.md)**：控制工具和 skill 访问
 * **[Claude Tag skills](https://claude.com/docs/claude-tag/admins/skills-repo)**：提交到仓库的项目 skills 在该仓库在 Claude Tag 频道中使用时也会加载

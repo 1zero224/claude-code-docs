@@ -129,6 +129,8 @@ Download a skill version's content as a zip archive.
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -189,11 +191,7 @@ Download a skill version's content as a zip archive.
 using System;
 using Anthropic.Models.Beta.Skills.Versions;
 
-VersionDownloadParams parameters = new()
-{
-    SkillID = "skill_id",
-    Version = "version",
-};
+VersionDownloadParams parameters = new() { SkillID = "skill_id", Version = "version" };
 
 var response = await client.Beta.Skills.Versions.Download(parameters);
 

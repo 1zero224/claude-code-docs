@@ -206,13 +206,16 @@ featureMetadata:
 
 * 函数调用的 `strict` 参数会被忽略，这意味着工具使用的 JSON 不保证遵循所提供的 schema。如需保证 schema 一致性，请使用原生的[带结构化输出的 Claude API](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 * `response_format` 仅接受带有 `strict: true` 的 `json_schema`。设置 `json_object` 或 `text` 的请求会返回 400 错误。
+* 在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，低于 1 的 `temperature` 或 `0.99` 以外的 `top_p` 会返回 400 错误。请省略这两个字段。
+* 在[部分模型](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#simple-fields)上，强制进行工具调用的 `tool_choice`（`"required"` 或指定名称的函数）会返回 400 错误。请改用 `"auto"`。
+* `reasoning_effort` 会被忽略。有关思考如何通过兼容层工作，请参阅[思考支持](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#thinking-support)。
 * 不支持音频和文件输入。包含 `input_audio` 或 `file` 内容部分的请求会返回 400 错误。
 * 不支持提示缓存，但 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 支持提示缓存。
 * 对于通过兼容层发出的请求，API 不会生成 [OpenTelemetry span](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)。如需获取这些 span，请使用原生 Claude API。
 * 系统/开发者消息无论出现在对话中的哪个位置，都会被提升并拼接到顶层 `system` 字段中。如需在对话中途添加系统指令，请在原生 Claude API 中使用[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
 * 根据模型的不同，如果请求将 `temperature` 或 `top_p` 设置为 Claude API 默认值以外的值，则为该请求生成的文本可能不带有[文本水印](https://platform.claude.com/docs/zh-CN/build-with-claude/text-watermark#sampling-settings)。如果您依赖水印，请省略这两个参数。
 
-大多数不受支持的字段会被静默忽略，而不会产生错误。这些内容均在以下各节中有详细说明。
+大多数其他不受支持的字段会被忽略，而不会产生错误。[请求字段](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#request-fields)说明了每个字段的行为。
 
 ### 输出质量注意事项
 

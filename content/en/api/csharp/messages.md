@@ -646,6 +646,16 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             - `bool IsError`
 
+            - `ToolResultBlockParamStatus Status`
+
+              The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+              - `Running("running")`
+
+              - `Completed("completed")`
+
+              - `Failed("failed")`
+
             - `string? ToolsetName`
 
               For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -2821,6 +2831,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         When true, guarantees schema validation on tool names and inputs
 
+    - `class WaitTool20261101`
+
+      The tool that the model calls when it has nothing to do until a running
+      tool call has a result.
+
+      Declare it from the first request of a conversation, so that `tools` does not
+      change midway. A request must declare it once `messages` holds a `tool_result`
+      whose `status` is `running`, or a later result for the same call.
+
+      The API does not wait. After a `wait` call, send your next request when a
+      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+      with a `tool_result` of its own, and send each ready result as a `tool_result`
+      with the `tool_use_id` of the call that it belongs to.
+
+      - `JsonElement Type = "wait_20261101"`
+
+      - `JsonElement Name = "wait"`
+
+        Name of the tool.
+
+        This is how the tool will be called by the model and in `tool_use` blocks.
+
+      - `CacheControlEphemeral? CacheControl`
+
+        Create a cache control breakpoint at this content block.
+
+      - `long MaxWaitSeconds`
+
+        The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+        minimum: 1, maximum: 86400
+
   - `string userProfileID` (header parameter)
 
     The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
@@ -3720,6 +3763,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
+      - `Cryptanalysis("cryptanalysis")`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+
     - `required string? Explanation`
 
       Human-readable explanation of the refusal.
@@ -4178,7 +4225,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `AnthropicLinkedBillingRequiredException` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `AnthropicUserProfileBillingNotAuthorizedException` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -4233,10 +4280,7 @@ using Anthropic.Models.Messages;
 MessageCreateParams parameters = new()
 {
     MaxTokens = 1024,
-    Messages =
-    [
-        new UserMessageParam("Hello, world")
-    ],
+    Messages = [new UserMessageParam("Hello, world")],
     Model = Model.ClaudeOpus5_5,
 };
 
@@ -4311,10 +4355,7 @@ var client = new AnthropicBedrockMantleClient();
 MessageCreateParams parameters = new()
 {
     MaxTokens = 1024,
-    Messages =
-    [
-        new UserMessageParam("Hello, world")
-    ],
+    Messages = [new UserMessageParam("Hello, world")],
     Model = "anthropic.claude-opus-5-5",
 };
 
@@ -4951,6 +4992,16 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
                         maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
             - `bool IsError`
+
+            - `ToolResultBlockParamStatus Status`
+
+              The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+              - `Running("running")`
+
+              - `Completed("completed")`
+
+              - `Failed("failed")`
 
             - `string? ToolsetName`
 
@@ -7093,6 +7144,39 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
         When true, guarantees schema validation on tool names and inputs
 
+    - `class WaitTool20261101`
+
+      The tool that the model calls when it has nothing to do until a running
+      tool call has a result.
+
+      Declare it from the first request of a conversation, so that `tools` does not
+      change midway. A request must declare it once `messages` holds a `tool_result`
+      whose `status` is `running`, or a later result for the same call.
+
+      The API does not wait. After a `wait` call, send your next request when a
+      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+      with a `tool_result` of its own, and send each ready result as a `tool_result`
+      with the `tool_use_id` of the call that it belongs to.
+
+      - `JsonElement Type = "wait_20261101"`
+
+      - `JsonElement Name = "wait"`
+
+        Name of the tool.
+
+        This is how the tool will be called by the model and in `tool_use` blocks.
+
+      - `CacheControlEphemeral? CacheControl`
+
+        Create a cache control breakpoint at this content block.
+
+      - `long MaxWaitSeconds`
+
+        The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+        minimum: 1, maximum: 86400
+
   - `string userProfileID` (header parameter)
 
     The user profile ID to attribute this request to. Use when acting on behalf of a party other than your organization.
@@ -7203,10 +7287,7 @@ using Anthropic.Models.Messages;
 
 MessageCountTokensParams parameters = new()
 {
-    Messages =
-    [
-        new UserMessageParam("Hello, world")
-    ],
+    Messages = [new UserMessageParam("Hello, world")],
     Model = Model.ClaudeOpus5_5,
 };
 
@@ -7235,10 +7316,7 @@ var client = new AnthropicBedrockMantleClient();
 
 MessageCountTokensParams parameters = new()
 {
-    Messages =
-    [
-        new UserMessageParam("Hello, world")
-    ],
+    Messages = [new UserMessageParam("Hello, world")],
     Model = "anthropic.claude-opus-5-5",
 };
 
@@ -7812,6 +7890,16 @@ Console.WriteLine(messageTokensCount);
                     maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
         - `bool IsError`
+
+        - `ToolResultBlockParamStatus Status`
+
+          The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+          - `Running("running")`
+
+          - `Completed("completed")`
+
+          - `Failed("failed")`
 
         - `string? ToolsetName`
 
@@ -9411,7 +9499,7 @@ Console.WriteLine(messageTokensCount);
 
   - `JsonElement ToolsetName = "browser"`
 
-### Browser Javascript Exec Config
+### Browser JavaScript Exec Config
 
 - `class BrowserJavascriptExecConfig`
 
@@ -9425,7 +9513,7 @@ Console.WriteLine(messageTokensCount);
 
     Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-### Browser Javascript Exec Input
+### Browser JavaScript Exec Input
 
 - `class BrowserJavascriptExecInput`
 
@@ -9441,7 +9529,7 @@ Console.WriteLine(messageTokensCount);
 
     Tab to act on. Defaults to the active tab when omitted.
 
-### Browser Javascript Exec Tool Use Block
+### Browser JavaScript Exec Tool Use Block
 
 - `class BrowserJavascriptExecToolUseBlock`
 
@@ -18947,6 +19035,16 @@ Console.WriteLine(messageTokensCount);
 
     - `bool IsError`
 
+    - `ToolResultBlockParamStatus Status`
+
+      The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+      - `Running("running")`
+
+      - `Completed("completed")`
+
+      - `Failed("failed")`
+
     - `string? ToolsetName`
 
       For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -21326,6 +21424,10 @@ Console.WriteLine(messageTokensCount);
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
+      - `Cryptanalysis("cryptanalysis")`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+
     - `required string? Explanation`
 
       Human-readable explanation of the refusal.
@@ -22040,6 +22142,16 @@ Console.WriteLine(messageTokensCount);
                   maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
       - `bool IsError`
+
+      - `ToolResultBlockParamStatus Status`
+
+        The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+        - `Running("running")`
+
+        - `Completed("completed")`
+
+        - `Failed("failed")`
 
       - `string? ToolsetName`
 
@@ -24053,6 +24165,39 @@ Console.WriteLine(messageTokensCount);
 
       When true, guarantees schema validation on tool names and inputs
 
+  - `class WaitTool20261101`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `JsonElement Type = "wait_20261101"`
+
+    - `JsonElement Name = "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `CacheControlEphemeral? CacheControl`
+
+      Create a cache control breakpoint at this content block.
+
+    - `long MaxWaitSeconds`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
+
 ### Message Create Params Container
 
 - `class MessageCreateParamsContainer: union`
@@ -24723,6 +24868,16 @@ Console.WriteLine(messageTokensCount);
                       maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
           - `bool IsError`
+
+          - `ToolResultBlockParamStatus Status`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `Running("running")`
+
+            - `Completed("completed")`
+
+            - `Failed("failed")`
 
           - `string? ToolsetName`
 
@@ -26263,6 +26418,10 @@ Console.WriteLine(messageTokensCount);
 
           The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
+        - `Cryptanalysis("cryptanalysis")`
+
+          The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+
       - `required string? Explanation`
 
         Human-readable explanation of the refusal.
@@ -27250,6 +27409,10 @@ Console.WriteLine(messageTokensCount);
         - `GeneralHarms("general_harms")`
 
           The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+        - `Cryptanalysis("cryptanalysis")`
+
+          The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
       - `required string? Explanation`
 
@@ -28305,6 +28468,10 @@ Console.WriteLine(messageTokensCount);
 
             The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
+          - `Cryptanalysis("cryptanalysis")`
+
+            The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+
         - `required string? Explanation`
 
           Human-readable explanation of the refusal.
@@ -28680,6 +28847,10 @@ Console.WriteLine(messageTokensCount);
     - `GeneralHarms("general_harms")`
 
       The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+    - `Cryptanalysis("cryptanalysis")`
+
+      The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
   - `required string? Explanation`
 
@@ -31059,13 +31230,23 @@ Console.WriteLine(messageTokensCount);
 
   - `bool IsError`
 
+  - `ToolResultBlockParamStatus Status`
+
+    The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+    - `Running("running")`
+
+    - `Completed("completed")`
+
+    - `Failed("failed")`
+
   - `string? ToolsetName`
 
     For a toolset member tool_result, the toolset family of the paired tool_use.
 
     minLength: 1, maxLength: 64, pattern: ^[a-zA-Z0-9_-]+$
 
-### Tool Search Tool Bm25 20251119
+### Tool Search Tool BM25 20251119
 
 - `class ToolSearchToolBm25_20251119`
 
@@ -33144,6 +33325,39 @@ Console.WriteLine(messageTokensCount);
     - `bool Strict`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `class WaitTool20261101`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
+    - `JsonElement Type = "wait_20261101"`
+
+    - `JsonElement Name = "wait"`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `CacheControlEphemeral? CacheControl`
+
+      Create a cache control breakpoint at this content block.
+
+    - `long MaxWaitSeconds`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+      minimum: 1, maximum: 86400
 
 ### Tool Use Block
 
@@ -35540,6 +35754,16 @@ Console.WriteLine(messageTokensCount);
 
         - `bool IsError`
 
+        - `ToolResultBlockParamStatus Status`
+
+          The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+          - `Running("running")`
+
+          - `Completed("completed")`
+
+          - `Failed("failed")`
+
         - `string? ToolsetName`
 
           For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -35950,6 +36174,58 @@ Console.WriteLine(messageTokensCount);
           Create a cache control breakpoint at this content block.
 
   - `JsonElement Role = "user"`
+
+### Wait Tool 20261101
+
+- `class WaitTool20261101`
+
+  The tool that the model calls when it has nothing to do until a running
+  tool call has a result.
+
+  Declare it from the first request of a conversation, so that `tools` does not
+  change midway. A request must declare it once `messages` holds a `tool_result`
+  whose `status` is `running`, or a later result for the same call.
+
+  The API does not wait. After a `wait` call, send your next request when a
+  result is ready, or when any `timeout_seconds` in the `wait` call's input or
+  your `max_wait_seconds` has passed. In that request, answer the `wait` call
+  with a `tool_result` of its own, and send each ready result as a `tool_result`
+  with the `tool_use_id` of the call that it belongs to.
+
+  - `JsonElement Type = "wait_20261101"`
+
+  - `JsonElement Name = "wait"`
+
+    Name of the tool.
+
+    This is how the tool will be called by the model and in `tool_use` blocks.
+
+  - `CacheControlEphemeral? CacheControl`
+
+    Create a cache control breakpoint at this content block.
+
+    - `JsonElement Type = "ephemeral"`
+
+    - `Ttl Ttl`
+
+      The time-to-live for the cache control breakpoint.
+
+      This may be one the following values:
+
+      - `5m`: 5 minutes
+      - `1h`: 1 hour
+
+      Defaults to `5m`. See [prompt caching pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=csharp) for details.
+
+      - `Ttl5m("5m")`
+
+      - `Ttl1h("1h")`
+
+  - `long MaxWaitSeconds`
+
+    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+    minimum: 1, maximum: 86400
 
 ### Web Fetch Block
 
@@ -39228,6 +39504,16 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `bool IsError`
 
+                - `ToolResultBlockParamStatus Status`
+
+                  The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+                  - `Running("running")`
+
+                  - `Completed("completed")`
+
+                  - `Failed("failed")`
+
                 - `string? ToolsetName`
 
                   For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -41649,6 +41935,39 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             When true, guarantees schema validation on tool names and inputs
 
+        - `class WaitTool20261101`
+
+          The tool that the model calls when it has nothing to do until a running
+          tool call has a result.
+
+          Declare it from the first request of a conversation, so that `tools` does not
+          change midway. A request must declare it once `messages` holds a `tool_result`
+          whose `status` is `running`, or a later result for the same call.
+
+          The API does not wait. After a `wait` call, send your next request when a
+          result is ready, or when any `timeout_seconds` in the `wait` call's input or
+          your `max_wait_seconds` has passed. In that request, answer the `wait` call
+          with a `tool_result` of its own, and send each ready result as a `tool_result`
+          with the `tool_use_id` of the call that it belongs to.
+
+          - `JsonElement Type = "wait_20261101"`
+
+          - `JsonElement Name = "wait"`
+
+            Name of the tool.
+
+            This is how the tool will be called by the model and in `tool_use` blocks.
+
+          - `CacheControlEphemeral? CacheControl`
+
+            Create a cache control breakpoint at this content block.
+
+          - `long MaxWaitSeconds`
+
+            The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+            minimum: 1, maximum: 86400
+
   - `string userProfileID` (header parameter)
 
     The user profile ID to attribute the requests in this batch to. Use when acting on behalf of a party other than your organization. Applies to every request in the batch; an individual request whose `user_profile_id` body field conflicts with this header is errored.
@@ -41779,7 +42098,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `AnthropicLinkedBillingRequiredException` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `AnthropicEnforcedSpendLimitReachedException` (HTTP status 429, error code `enforced_spend_limit_reached`)
 
@@ -41791,8 +42110,8 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Messages = Anthropic.Models.Messages;
 using Anthropic.Models.Messages.Batches;
+using Messages = Anthropic.Models.Messages;
 
 BatchCreateParams parameters = new()
 {
@@ -41804,10 +42123,7 @@ BatchCreateParams parameters = new()
             Params = new()
             {
                 MaxTokens = 1024,
-                Messages =
-                [
-                    new Messages::UserMessageParam("Hello, world")
-                ],
+                Messages = [new Messages::UserMessageParam("Hello, world")],
                 Model = Messages::Model.ClaudeOpus5_5,
                 CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
                 Container = new Messages::ContainerParams()
@@ -41823,15 +42139,9 @@ BatchCreateParams parameters = new()
                         },
                     ],
                 },
-                Diagnostics = new()
-                {
-                    PreviousMessageID = "previous_message_id"
-                },
+                Diagnostics = new() { PreviousMessageID = "previous_message_id" },
                 InferenceGeo = "inference_geo",
-                Metadata = new()
-                {
-                    UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b"
-                },
+                Metadata = new() { UserID = "13803d75-b4b5-4c3e-b2a2-6f21399b021b" },
                 OutputConfig = new()
                 {
                     Effort = Messages::Effort.Low,
@@ -41839,19 +42149,15 @@ BatchCreateParams parameters = new()
                     {
                         Schema = new Dictionary<string, JsonElement>()
                         {
-                            { "foo", JsonSerializer.SerializeToElement("bar") }
+                            { "foo", JsonSerializer.SerializeToElement("bar") },
                         },
                     },
                 },
                 ServiceTier = ServiceTier.Auto,
                 Speed = Speed.Standard,
-                StopSequences =
-                [
-                    "string"
-                ],
+                StopSequences = ["string"],
                 Stream = false,
                 System = new(
-
                     [
                         new Messages::TextBlockParam()
                         {
@@ -41873,12 +42179,9 @@ BatchCreateParams parameters = new()
                 ),
                 Thinking = new Messages::ThinkingConfigAdaptive()
                 {
-                    Display = Messages::Display.Summarized
+                    Display = Messages::Display.Summarized,
                 },
-                ToolChoice = new Messages::ToolChoiceAuto()
-                {
-                    DisableParallelToolUse = true
-                },
+                ToolChoice = new Messages::ToolChoiceAuto() { DisableParallelToolUse = true },
                 Tools =
                 [
                     new Messages::Tool()
@@ -41887,33 +42190,33 @@ BatchCreateParams parameters = new()
                         {
                             Properties = new Dictionary<string, JsonElement>()
                             {
-                                { "location", JsonSerializer.Deserialize<JsonElement>(
-                                    """
-                                    {
-                                      "description": "The city and state, e.g. San Francisco, CA",
-                                      "type": "string"
-                                    }
-                                    """
-                                ) },
-                                { "unit", JsonSerializer.Deserialize<JsonElement>(
-                                    """
-                                    {
-                                      "description": "Unit for the output - one of (celsius, fahrenheit)",
-                                      "type": "string"
-                                    }
-                                    """
-                                ) },
+                                {
+                                    "location",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "The city and state, e.g. San Francisco, CA",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
+                                {
+                                    "unit",
+                                    JsonSerializer.Deserialize<JsonElement>(
+                                        """
+                                        {
+                                          "description": "Unit for the output - one of (celsius, fahrenheit)",
+                                          "type": "string"
+                                        }
+                                        """
+                                    )
+                                },
                             },
-                            Required =
-                            [
-                                "location"
-                            ],
+                            Required = ["location"],
                         },
                         Name = "name",
-                        AllowedCallers =
-                        [
-                            Messages::ToolAllowedCaller.Direct
-                        ],
+                        AllowedCallers = [Messages::ToolAllowedCaller.Direct],
                         CacheControl = new() { Ttl = Messages::Ttl.Ttl5m },
                         DeferLoading = true,
                         Description = "Get the current weather in a given location",
@@ -43504,6 +43807,10 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
 
+            - `Cryptanalysis("cryptanalysis")`
+
+              The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
+
           - `required string? Explanation`
 
             Human-readable explanation of the refusal.
@@ -43791,7 +44098,9 @@ using Anthropic.Models.Messages.Batches;
 
 BatchResultsParams parameters = new() { MessageBatchID = "message_batch_id" };
 
-await foreach (var messageBatchIndividualResponse in client.Messages.Batches.ResultsStreaming(parameters))
+await foreach (
+    var messageBatchIndividualResponse in client.Messages.Batches.ResultsStreaming(parameters)
+)
 {
     Console.WriteLine(messageBatchIndividualResponse);
 }

@@ -42,7 +42,7 @@ The organization setting is the ceiling. A role can't grant access to a model th
 
 If any custom role uses the model you’re disabling as its default, you’ll be prompted to change that role’s default before the change can be saved.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1796844600&amp;signature=2d5253e8996b1480d48a69d0b21742a2f622a3815ee4db0cc20a8742999997be&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsI%2FNQlxRAod9uc510lwbdUjzkUv%2FeBYAhrhU%0AMI1HlUO0WodpDskXIDM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1797028200&amp;signature=b6a0c2e0c6007fa14bd1b6e307d5a17977b9c170b92cba9395aea91172b98afd&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsI7FRFBVAod9uc510lwOZdAhF4fz8VJUyLuO%0A1KIBzAI7OwRmEZw0g2M%3D%0A)
 
 ---
 
@@ -76,7 +76,7 @@ If any custom role has an effort cap higher than the new organization cap for th
 
 Only models the role grants access to can be selected as that role’s default model.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1796844600&amp;signature=cfdb1076bbc45f3a341aa7a8d5f17e372430a6ab3539bbc1980853348bb949bb&amp;req=diUmEs93nohdWvMW1HO4zYj9SPML6YW7XsqpNqvyFRIcslY9nV%2FESoePyrxF%0ATRYEBQ2nFOukYNUSWf4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1797028200&amp;signature=67a1e1af73d94dc025f9eff6a363947491d1308917daaabc4ec1dc2e48d2b531&amp;req=diUmEs93nohdWvMW1HO4zYj9SPID74m%2FXsqpNqvyFRLo0fXBOkS8Y%2BmbRvCM%0AKr%2BmxOF85juX6VT%2B3YQ%3D%0A)
 
 ---
 
@@ -94,7 +94,7 @@ Effort limits determine how much computation members on a role can apply per res
 
 5. Click "Save" to save your changes.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1796844600&amp;signature=a641ebe47c922e66814172ba90a44a849f03faa3d1d084c462ac0d104d1e603e&amp;req=diUmEs93nohdXvMW1HO4ze1xBzW0d70fDeA1RkowXUEHKPQoYmXKW8ApfpBu%0ADST1zB874R1PkqMuo4s%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1797028200&amp;signature=f297f18c1a27801a977ebb9303b04852bc548a68e89b53e17ce599d3a91b819d&amp;req=diUmEs93nohdXvMW1HO4ze1xBzS8cbEbDeA1RkowXUEOsidi%2FHIVW3zePRss%0AhGR9gdHZcDfxhPw0Gk0%3D%0A)
 
 Members on the role see only effort levels at or below the cap in their model menu. Note that available effort levels differ depending on the model, and some models don’t support effort level settings at all. For an explanation of each level, see **[Change the model, effort, and thinking settings](https://support.claude.com/en/articles/8664678)**.
 
@@ -140,6 +140,8 @@ Model access settings are enforced across these products:
 | Claude Security                                 | Not yet supported               |
 
 **Note:** Members on Claude Code CLI versions earlier than 2.1.199 still see disabled models and effort levels in the picker, but requests using them are rejected.
+
+**Note:** When Claude Tag works in a Slack channel as your organization's agent, organization-level model access and effort limits apply, but custom role settings don't. A member whose custom roles don't grant a model can still get replies from that model in a channel. In one-to-one direct messages, the member's custom role applies too.
 
 ## Model access and Claude Code managed settings
 

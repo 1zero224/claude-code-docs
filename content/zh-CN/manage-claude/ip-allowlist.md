@@ -65,7 +65,7 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
   * Claude Design、Claude in Slack 和 Claude Academy 不在覆盖范围内。
   * 如果用户被阻止时 Claude 正在聊天中处理任务，该任务最多可以继续运行 24 小时。用户无法从列表之外打开或控制该聊天。
   * 被阻止用户的云端定时任务会继续按计划或在 GitHub 事件触发时启动运行，且没有时间限制。这适用于 Cowork 和统一 Claude 体验中的计划任务，以及 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)。用户无法从列表之外在 Claude 应用中打开或更改这些计划任务。
-  * 要停止某个用户的新运行，请将该用户从组织中移除，或撤销授予其计划任务权限的任何自定义角色。要停止所有成员的新运行，所有者可以在 [claude.ai > 组织设置 > 功能](https://claude.ai/admin-settings/capabilities)中关闭**远程会话**下的**计划任务**设置。属于 Claude in Slack 的计划任务可以继续运行。
+  * 要停止某个用户的新运行，请将该用户从组织中移除，或撤销授予其计划任务权限的任何自定义角色。要停止所有成员的新运行，所有者可以关闭**计划任务**设置。该设置位于 claude.ai 中**组织设置**下[功能设置](https://claude.ai/admin-settings/capabilities)页面的**远程会话**部分。属于 Claude in Slack 的计划任务可以继续运行。
 
 * **密钥有效期：**&#x5141;许列表限制的是密钥可以在哪里使用，但不限制可以使用多长时间。在 Claude Platform 组织中，请将[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)时间设置得较短，或改用[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)，它使用短期令牌而不是密钥。这比单独使用允许列表更安全。在 Claude Enterprise 组织中，Enterprise Admin API 密钥不会过期。
 
@@ -76,7 +76,7 @@ Claude Enterprise 组织有其自己的 IP 允许列表，仅允许从特定 IP 
     前往您组织的设置页面：
 
     * **Claude Platform：**&#x43;laude Console 中的[安全](https://platform.claude.com/settings/security)页面
-    * **Claude Enterprise：**&#x63;laude.ai 中的[组织与访问权限设置](https://claude.ai/admin-settings/organization#ip-allowlist)页面（**组织设置** > **组织与访问权限**）
+    * **Claude Enterprise：**&#x63;laude.ai 中的[组织与访问权限设置](https://claude.ai/admin-settings/organization#ip-allowlist)页面（**组织设置**下的**组织与访问权限**）
 
     打开 **IP 允许列表**开关。在您保存之前，不会有任何更改。
   </Step>

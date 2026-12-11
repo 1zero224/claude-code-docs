@@ -50,7 +50,7 @@ featureMetadata:
     | `user.message` | 包含文本、图像或文档内容的用户消息。 |
     | `user.interrupt` | 在智能体运行时停止它。它不会结束任何[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#interrupt-a-session-with-runs-open)。 |
     | `user.custom_tool_result` | 对智能体发起的自定义工具调用的响应。 |
-    | `user.tool_confirmation` | 当权限策略要求确认时，批准或拒绝智能体或 MCP 工具调用。 |
+    | `user.tool_confirmation` | 当权限策略要求确认时，批准或拒绝智能体、MCP 或自定义工具调用。 |
     | `user.define_outcome` | 定义一个供智能体努力达成的 [outcome（结果）](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)。 |
     | `user.tool_result` | 仅适用于使用 `self_hosted` [环境](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)的会话，您的集成负责提供 `agent_toolset` 结果。SDK 辅助工具和 CLI 会自动完成此操作。 |
   </Tab>
@@ -64,7 +64,7 @@ featureMetadata:
     | `agent.tool_result` | 预构建代理工具的执行结果。 |
     | `agent.mcp_tool_use` | 智能体调用 MCP 服务器工具。携带 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)，并且通常携带 `evaluation` (csharp, go: `Evaluation`)（请参阅[每次调用是如何被评估的](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)）。 |
     | `agent.mcp_tool_result` | MCP 工具的执行结果。 |
-    | `agent.custom_tool_use` | 智能体调用您的某个自定义工具。请以 `user.custom_tool_result` 事件进行响应。 |
+    | `agent.custom_tool_use` | 智能体调用您的某个自定义工具。如果该调用被允许，请以 `user.custom_tool_result` 事件进行响应。 |
     | `agent.thread_context_compacted` | 对话历史已被压缩以适应上下文窗口。 |
     | `agent.thread_message_received` | 在[多智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)会话中，来自另一个线程的消息到达了其流携带此事件的线程。在主线程上，表示某个智能体向会话所运行的智能体发送了报告或问题。 |
     | `agent.thread_message_sent` | 在[多智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)会话中，其流携带此事件的线程向另一个线程发送了消息。在主线程上，表示会话所运行的智能体向另一个智能体发送了任务或后续消息。 |

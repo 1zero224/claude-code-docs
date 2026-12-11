@@ -20,7 +20,7 @@ Anthropic 现在为 Claude API 提供三种数据处理安排：["legacy zero da
 * 只保留功能正常运行在技术上所必需的内容。默认情况下不保留对话内容（您的提示和 Claude 的输出）；例外情况是[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，这些模型要求 30 天保留。
 * 保留的数据会在尽可能短的 “time to live”（生存时间），即 TTL 内被清除，并且 Anthropic 致力于让客户控制数据的保留时长。保留的内容以及适用特定 TTL 时的保留时长，均记录在各功能的页面上。
 
-有几种保留模式不属于本页所述的 Legacy ZDR 和 HIPAA 安排。可通过 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 访问的数据遵循其自身的保留模式。[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会保留数据 6 年。来自 claude.ai 的聊天、文件和项目内容遵循您的组织在 [claude.ai > 组织设置 > 数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)中设置的保留政策，除非用户更早将其删除。[本地会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)来自用户计算机上的会话，例如 Cowork 和 Claude Code 等应用中的会话。这些记录默认存储 6 年；如果您的组织设置了有限的自定义对话保留期（同一个 claude.ai 设置），则按该保留期存储。[远程会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)（云端的 Cowork，以及 Claude Tag）没有默认保留期。请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)。Compliance API 不会捕获已启用 ZDR 的本地会话。对于已启用 HIPAA 就绪的组织，它仅捕获 Cowork 和 Claude Code 本地会话，并将其记录存储 30 天。
+有几种保留模式不属于本页所述的 Legacy ZDR 和 HIPAA 安排。可通过 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 访问的数据遵循其自身的保留模式。[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)会保留数据 6 年。来自 claude.ai 的聊天、文件和项目内容遵循您的组织的保留政策，除非用户更早将其删除。该政策在 claude.ai 中**组织设置**下的[数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)页面上设置。[本地会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)来自用户计算机上的会话，例如 Cowork 和 Claude Code 等应用中的会话。这些记录默认存储 6 年。如果您的组织设置了有限的自定义对话保留期（同一个 claude.ai 设置），则改为按该保留期存储。[远程会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)（云端的 Cowork，以及 Claude Tag）没有默认保留期。请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)。Compliance API 不会捕获已启用 ZDR 的本地会话。对于已启用 HIPAA 就绪的组织，它仅捕获 Cowork 和 Claude Code 本地会话，并将其记录存储 30 天。
 
 ## 旧版零数据保留（Legacy ZDR）
 
@@ -244,6 +244,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
 
 | 功能 | 端点 | 具备 ZDR 资格（Legacy 和 EFS） | 具备 HIPAA 资格 | 详细信息 |
 | :---- | :---- | :---- | :---- | :---- |
+| [异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools) | `/v1/messages` 使用等待工具或 `status: "running"` 工具结果 | 是 | 否 | 不使用消息线程时，异步工具本身不会新增任何存储。在消息线程（不具备 ZDR 资格）上，线程自身的保留规则适用于整个对话，包括正在运行的调用。 |
 | [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool) | `/v1/messages` 使用 `bash` 工具 | 是 | 是 | 在您的环境中运行的客户端工具。 |
 | [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool) | `/v1/messages` 使用 `code_execution` 工具 | 否 | 否 | 容器数据最多保留 30 天。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#data-retention) |
 | [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) | `/v1/messages` 使用 `context_management` | 是 | 否 | 上下文编辑（工具使用清除和思考清除）实时应用。 |

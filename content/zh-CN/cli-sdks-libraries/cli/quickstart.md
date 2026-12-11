@@ -32,7 +32,7 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.17.0
+    VERSION=2.19.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -46,7 +46,7 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
   </Tab>
 
   <Tab title="go install">
-    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.10 或更高版本。
+    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.11 或更高版本。
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -106,7 +106,7 @@ ant messages create \
 }
 ```
 
-响应是完整的 API 对象，由于 stdout 是终端，因此会以美化格式打印。
+响应是完整的 API 对象。
 
 ## Shell 补全
 
@@ -134,9 +134,9 @@ CLI 附带适用于 bash、zsh、fish 和 PowerShell 的补全脚本。为您的
 
   <Tab title="PowerShell">
     ```powershell
-    ant @completion powershell | Out-String | Invoke-Expression
-    # 如需在各会话之间持久保留：
-    # ant @completion powershell >> $PROFILE
+    ant '@completion' pwsh | Out-String | Invoke-Expression
+    # 若要在会话之间保持生效：
+    # ant '@completion' pwsh >> $PROFILE
     ```
   </Tab>
 </Tabs>

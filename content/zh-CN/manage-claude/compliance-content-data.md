@@ -352,15 +352,15 @@ curl --fail-with-body -sS -G \
 ## 删除内容
 
 <Warning>
-  每次成功的删除都是永久且立即生效的。没有恢复窗口。删除并不总是会移除所有相关内容。请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
+  每次成功的删除都是永久性的。没有恢复窗口。删除并不总是会移除所有相关内容。请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
 </Warning>
 
-Compliance API 为聊天、文件、项目文档和整个项目公开了硬删除端点。硬删除的聊天无法恢复，并且此后不再出现在列表响应中。这些端点无法删除[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目或其文件。
+Compliance API 为聊天、文件、项目文档和整个项目提供了删除端点。使用删除聊天端点删除的聊天无法恢复，并且此后不再出现在列表响应中。这些端点无法删除[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目或其文件。
 
 * [删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)：同时删除该聊天的消息以及附加到这些消息的所有文件。
 * [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)：可处理聊天文件和项目文件。
 * [删除项目文档](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/documents/delete)：按 ID 删除单个项目文档。
-* [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)：请参阅[删除项目前先分离聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#detach-chats-before-deleting-a-project)。
+* [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)：对于经典项目，请参阅[删除项目前先分离聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#detach-chats-before-deleting-a-project)。
 
 对于统一 Claude 体验中的聊天，[删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)还会删除为该聊天启动的云端会话。它不会删除由这些会话启动的会话。
 
@@ -370,7 +370,7 @@ Compliance API 为聊天、文件、项目文档和整个项目公开了硬删�
 
 ```bash cURL
 # 警告：此操作将永久删除该聊天及其所有消息，
-# 以及所有附加文件。删除立即生效且无法撤销。此操作
+# 以及所有附加文件。删除后无法撤销。此操作
 # 需要 `delete:compliance_user_data` 权限范围，该范围在创建 Compliance Access Key 时
 # 与 `read:compliance_user_data` 分开授予。
 # 运行此操作前，请确保您已获得明确授权。
@@ -398,7 +398,7 @@ curl --fail-with-body -sS -X DELETE \
 * **代码 artifacts：** 删除聊天不会删除 Claude 在其中创建的代码 artifacts。请使用[删除代码 artifact](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/delete) 删除它们。
 * **云端的文件副本：** [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除聊天的云端会话中该文件的副本。删除聊天会删除为该聊天启动的会话，但不会删除由这些会话启动的会话。
 * **用于代码执行的文件副本：** 对于上传到已开启代码执行的聊天中的文件，[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除该聊天为运行代码而保留的副本。若要删除该副本，请删除使用该文件的每个聊天。
-* **计划任务：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)不会删除项目中的 Cowork 计划任务，并且没有任何 Compliance API 端点可以删除它们。拥有任务的用户可以在 claude.ai 中删除它。
+* **计划任务：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)不会删除经典项目中的 Cowork 计划任务，并且没有任何 Compliance API 端点可以删除它们。拥有任务的用户可以在 claude.ai 中删除它。
 
 聊天被删除后，没有任何端点会按聊天列出剩余的文件。若要删除 Claude 提供给用户的文件：
 
@@ -407,7 +407,7 @@ curl --fail-with-body -sS -X DELETE \
 
 ### 删除项目前先分离聊天
 
-当仍有任何聊天附加到项目时，该项目无法删除。API 会返回 409 及以下正文：
+当仍有任何聊天附加到经典项目时，该项目无法删除。API 会返回 409 及以下正文：
 
 ```json
 {

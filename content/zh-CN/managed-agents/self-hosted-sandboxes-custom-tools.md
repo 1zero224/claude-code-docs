@@ -224,6 +224,8 @@ worker 只响应向其注册的工具。如果您在智能体上声明了某个�
 
 在 Claude Models on Google Cloud (Anthropic managed) 上，您需要[编写自己的 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)，该 worker 使用 Google Cloud 凭据而非环境密钥。让它将每个自定义工具的结果作为 `user.custom_tool_result` 事件发送，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所述。
 
+在[根据每次调用的结果采取行动](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)所列出的 SDK 版本中，SDK worker 会根据每个自定义工具调用的权限结果采取行动。如果您编写自己的 worker，请让它也这样做。
+
 ## 将 MCP 服务器封装为自定义工具
 
 [MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)从 Anthropic 一侧连接到 MCP 服务器。因此，服务器必须公开一个 Anthropic 可以访问的 HTTP 端点，可以是直接访问，也可以通过 [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)访问。
@@ -233,7 +235,7 @@ worker 只响应向其注册的工具。如果您在智能体上声明了某个�
 在运行时，模型会像调用任何其他自定义工具一样调用封装的工具：
 
 1. 智能体发出 `agent.custom_tool_use` 事件。
-2. 位于您沙箱内的 worker 通过其已打开的 MCP 会话，将调用转发到您网络上的服务器。
+2. 位于您沙箱内的 worker 通过其已打开的 MCP 会话，将调用（如果该调用被允许）转发到您网络上的服务器。
 3. worker 将服务器的响应作为 `user.custom_tool_result` 发布。
 
 ### 安装 MCP SDK
@@ -247,6 +249,8 @@ SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agent
 <Steps>
   <Step title="在智能体上声明服务器的工具">
     列出 MCP 服务器的工具，并将每个工具声明为 `custom` 工具。MCP 的 `name`、`description` 和 `inputSchema` 与自定义工具的字段一一对应。如果服务器对其工具列表进行分页，请声明每一页；worker 必须列出相同的页面。
+
+    自定义工具默认为 `always_allow`，而不是 MCP 工具集的默认值 `always_ask`。以下示例未设置 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)，因此请为每个工具添加一个。
 
     <CodeGroup exclude="shell">
       <CodeGroupItem language="cURL">
@@ -899,7 +903,3 @@ MCP 辅助工具会保留服务器的名称和描述，大多数 schema 会原�
 ### 仅封装您运营或信任的服务器
 
 封装工具的名称、描述和结果会像任何其他工具一样进入模型的上下文。它们属于不受信任的输入，可能会影响智能体如何使用其他工具，包括 worker 主机上的 `bash`。请仅声明您希望智能体使用的工具。
-
-### 权限策略不适用
-
-[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#custom-tools)管控的是内置工具集和 MCP 工具集。worker 会运行模型发起的每一个封装工具调用，因此请将任何审批步骤放在您自己的工具代码中。

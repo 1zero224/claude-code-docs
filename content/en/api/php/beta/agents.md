@@ -122,11 +122,11 @@ Create Agent
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
-use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Agents\BetaManagedAgentsModel;
+use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -140,7 +140,7 @@ $betaManagedAgentsAgent = $client->beta->agents->create(
   name: 'My First Agent',
   description: 'A general-purpose starter agent.',
   executionIdentity: [
-    'roleARN' => 'arn:aws:iam::228601553692:role/T', 'type' => 'aws_role'
+    'roleARN' => 'arn:aws:iam::228601553692:role/T', 'type' => 'aws_role',
   ],
   mcpServers: [
     [
@@ -184,7 +184,7 @@ $betaManagedAgentsAgent = $client->beta->agents->create(
         ],
       ],
       'defaultConfig' => [
-        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow']
+        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow'],
       ],
     ],
   ],
@@ -352,10 +352,10 @@ List Agents
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -522,10 +522,10 @@ Get Agent
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -724,11 +724,11 @@ Update Agent
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
-use Anthropic\Beta\AnthropicBeta;
 use Anthropic\Beta\Agents\BetaManagedAgentsModel;
+use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -736,7 +736,7 @@ $betaManagedAgentsAgent = $client->beta->agents->update(
   'agent_011CZkYpogX7uDKUyvBTophP',
   description: 'updated',
   executionIdentity: [
-    'roleARN' => 'arn:aws:iam::228601553692:role/T', 'type' => 'aws_role'
+    'roleARN' => 'arn:aws:iam::228601553692:role/T', 'type' => 'aws_role',
   ],
   mcpServers: [
     [
@@ -771,7 +771,7 @@ $betaManagedAgentsAgent = $client->beta->agents->update(
         ],
       ],
       'defaultConfig' => [
-        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow']
+        'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow'],
       ],
     ],
   ],
@@ -924,10 +924,10 @@ Archive Agent
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -1626,6 +1626,10 @@ var_dump($betaManagedAgentsAgent);
 
   - `string name`
 
+  - `?PermissionPolicy permissionPolicy`
+
+    Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
 ### Beta Managed Agents Custom Tool Input Schema
 
 - `class BetaManagedAgentsCustomToolInputSchema`
@@ -1653,6 +1657,10 @@ var_dump($betaManagedAgentsAgent);
   - `string name`
 
     Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
+
+  - `?PermissionPolicy permissionPolicy`
+
+    Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
 
 ### Beta Managed Agents Edit Tool Config
 
@@ -1710,7 +1718,7 @@ var_dump($betaManagedAgentsAgent);
 
   - `"medium" type`
 
-### Beta Managed Agents Effort Xhigh
+### Beta Managed Agents Effort XHigh
 
 - `class BetaManagedAgentsEffortXhigh`
 
@@ -2925,10 +2933,10 @@ List Agent Versions
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 

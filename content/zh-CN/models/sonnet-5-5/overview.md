@@ -16,7 +16,7 @@ Context window: 1M tokens · Max output: 128K tokens · Input pricing: $2 / MTok
 
 ## 概述
 
-Claude Sonnet 5.5 提供了速度与智能的最佳组合。它专为日常编码、智能体和企业工作负载而构建，例如代码生成、数据分析、内容创作、视觉理解和智能体工具使用。
+Claude Sonnet 5.5 专为范围明确的编码、智能体和企业工作负载而构建。示例包括错误修复、针对性的代码生成、数据分析、内容创作、视觉理解和智能体工具使用。
 
 ## 对比
 

@@ -131,6 +131,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -187,7 +189,13 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `type: "telemetry_destination_deleted"`
 
+  - `telemetry_destination_id: string`
+
+    ID of the deleted destination (`tdst_...`).
+
   - `id: string`
+
+    **Deprecated**: Use `telemetry_destination_id` instead; `id` always has the same value.
 
     ID of the deleted destination (`tdst_...`).
 
@@ -206,6 +214,7 @@ curl https://api.anthropic.com/v1/organizations/telemetry_destinations/$DESTINAT
 ```json
 {
   "id": "id",
+  "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_deleted"
 }
 ```

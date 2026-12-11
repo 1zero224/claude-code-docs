@@ -53,8 +53,8 @@ featureMetadata:
 2. 批准页面没有可提供的组织，此人点击了返回您应用的按钮。以下情况会发生这种情况：
 
    * 此人在任何 Claude 组织中都没有 Admin 或 Billing 角色
-   * 此人唯一的组织就是拥有您应用的那个组织
-   * 您发送的用户配置文件已关联到另一个组织，而此人在该组织中没有 Admin 或 Billing 角色
+   * 您的应用已上线，且此人唯一的组织就是拥有该应用的那个组织
+   * 您发送的用户配置文件已关联到此人无法为其批准的组织，不过您也可能会改为收到 [`user_profile_already_linked`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#user-profile-already-linked)
    * 此人所属的组织全部属于无法关联的类型：请参阅[符合条件的客户](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#eligible-customers)
 
 3. 您应用的 **Who can link** 设置在您组织名称后显示"only"。没有人能够关联这样的应用。在其 **Settings** 选项卡上，选择 **Any Claude user** 并点击 **Save changes**。
@@ -67,18 +67,21 @@ featureMetadata:
 
 每个客户的组织同一时间只能与您的应用建立一个连接，您的每个配置文件也是如此。`error_description` 会说明适用以下两种原因中的哪一种：
 
-1. **该组织已有连接**，通过您的另一个配置文件建立。这是常见原因，`error_description` 以 `This organization already has an active connection` 开头。在您的 [User profiles 页面](https://platform.claude.com/customers/user-profiles)上，查找该客户显示为 **Linked** 的另一个配置文件。Anthropic 不会显示配置文件关联到哪个组织，因此请与客户确认该组织是他们的。
+1. **该组织已有连接**，通过您的另一个配置文件建立。在这种情况下，`error_description` 以 `This organization already has an active connection` 开头。在您的 [User profiles 页面](https://platform.claude.com/customers/user-profiles)上，查找该客户显示为 **Linked** 的另一个配置文件。Anthropic 不会显示配置文件关联到哪个组织，因此请与客户确认所关联的组织是他们的。
 
    * **您找到了它：**&#x901A;过该配置文件向客户计费，或[取消关联该配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#unlink-a-customer)，然后使用被拒绝的配置文件再次引导客户进行批准。
    * **该客户的配置文件都未关联：**&#x6B64;人可能选择了属于您另一位客户的组织。再次引导他们进行批准，并请他们检查所选择的组织。
 
-2. **您发送的配置文件已有连接**，连接到另一个组织。其 `error_description` 以 `This user profile already has an active connection` 开头。请先结束该连接：请参阅[将客户迁移到另一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#move-a-customer-to-another-organization)。
+2. **您发送的配置文件已有连接**，连接到另一个组织。在这种情况下，`error_description` 以 `This user profile already has an active connection` 开头。此人登录的账户可能无法为所关联的组织进行批准。取消关联会停止向该配置文件对应的客户计费，因此请先询问客户是否想要迁移到另一个组织。
+
+   * **客户想要留在当前组织：**&#x4FDD;留该连接。如果您仍需要批准，请让在所关联组织中具有 Admin 或 Billing 角色的人员使用同一配置文件进行批准：请参阅[如果客户再次批准](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#if-a-customer-approves-again)。
+   * **客户想要迁移：**&#x8BF7;按照[将客户迁移到另一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#move-a-customer-to-another-organization)操作。
 
 您无法提前捕获此错误：推送授权请求会成功。
 
 该错误会出现在以下两个位置之一：
 
-* **在您的重定向 URI 上：**&#x5982;果此人返回您的应用，重定向会携带 `error=user_profile_already_linked` 以及您的 `state` 值。`auth.claude.com` 已经要求他们凭此代码联系您。
+* **在您的重定向 URI 上：**&#x5982;果此人返回您的应用，重定向会携带 `error=user_profile_already_linked` 以及您的 `state` 值。对于原因 1，`auth.claude.com` 已经要求他们凭此错误代码联系您。
 * **来自令牌端点：**&#x5982;果连接是在批准之后建立的，授权码交换会返回此错误。
 
 该错误不会指明持有该连接的配置文件。
@@ -144,11 +147,13 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 
 除 Go 外，每个类涵盖其状态下的所有错误。Go 对所有状态只有一个类型 `*anthropic.Error`：请检查其 `StatusCode`。其中一个代码也可能出现在流式回复中：请参阅 [`linked_organization_billing_unavailable`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-billing-unavailable)。
 
-记录每个被拒绝请求的完整 `error.message` 和请求 ID。如需自费为被拒绝的客户提供服务，请将请求[作为由您付费的请求](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#you-pay)重新发送，并在 `billing_policy` 中设置 `bill_to: "self"`。请以您的[操作员服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#service-account)身份发送，而不是使用客户的访问令牌。
+记录每个被拒绝请求的完整 `error.message` 和请求 ID。
+
+如需自费为被拒绝的客户提供服务，请将请求[作为由您付费的请求](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#you-pay)重新发送，并在 `billing_policy` 中设置 `bill_to: "self"`。请以您的[操作员服务账户](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#service-account)身份发送，而不是使用客户的访问令牌。被 Anthropic [限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)的组织无法自行为请求付费。
 
 对于 `402` 或 `403`，在原因持续存在期间，重新发送相同的请求不会有帮助。新连接的最初几秒是个例外：请参阅 [`user_profile_billing_not_authorized`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#user-profile-billing-not-authorized)。
 
-同时符合两个 `403` 代码原因的请求可能会收到其中任一代码，例如，为一个同样未关联的客户使用了错误的凭据。请将这两个代码放在一起处理，如果某个条目的原因无法解释拒绝，请检查另一个条目的原因。
+同时符合 `user_profile_billing_not_authorized` 和 `user_profile_not_billable` 原因的请求可能会收到其中任一代码。例如，为一个同样未关联的客户使用了错误凭据的请求。请将这两个代码放在一起处理，如果某个条目的原因无法解释拒绝，请检查另一个条目的原因。
 
 ### 403 `user_profile_billing_not_authorized`
 
@@ -187,6 +192,20 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
    * **它未设置计费：**&#x65B0;组织可以在设置计费之前进行关联。在此之前，它会收到此错误，而不是余额不足的 `402`。请客户在其 [Billing 页面](https://platform.claude.com/spending/billing)上购买额度，然后再次发送请求。购买可能需要一些时间才能生效，因此如果您仍然收到此错误或 [`linked_organization_spend_limit_reached`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-organization-spend-limit-reached)，请稍后重试。
 
 4. **只有 Anthropic 才能看到的问题。**&#x5BA2;户显示为 **Linked**，且您的请求正确。将被拒绝请求的 ID 发送给 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)，或发送给您的 Anthropic 客户团队（如果有）。
+
+### 403 `linked_billing_required`
+
+将请求[作为由您的客户付费的请求](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#your-customer-pays)发送。
+
+Anthropic 已[将您的组织限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)，因此您无法自行为请求付费。
+
+请按顺序检查以下原因：
+
+1. **请求未向客户计费。**&#x5B83;既没有在 `billing_policy` 中设置 `bill_to: "user_profile"`，也没有使用[客户访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/credential-for-each-customer#call-claude-with-a-token)。
+2. **该用户配置文件关联到拥有您应用的组织。**&#x8BE5;关联仅在应用状态为 **Testing** 时有效。请改为向客户的配置文件计费。
+3. **该用户配置文件的 `access_type` 不是 `passthrough`。**&#x4F7F;用 `"access_type": "passthrough"` 更新该配置文件。此更改可能需要约 10 分钟才能生效。
+
+本页中建议发送由您付费的请求之处，该修复方法对您的组织无效。
 
 ### 402 `linked_organization_spend_limit_reached`
 
@@ -234,7 +253,7 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 
 ### 503 `overloaded_error`
 
-使用退避策略重试。如果响应带有 `retry-after` 标头，请至少等待该时长。Claude API 无法确认是否可以向客户计费，因此它未处理该请求，也未计费。
+使用退避策略重试。如果响应带有 `retry-after` 标头，请至少等待该时长。Claude API 无法确认是否可以向客户计费，因此它未处理该请求，也未计费。如果 Claude API 无法读取您组织的计费设置，未向客户计费的请求会收到此错误。
 
 ### 其他无代码的错误
 
@@ -249,3 +268,5 @@ Claude API 在 Claude 开始回复之前拒绝的请求不会向任何人计费�
 | `400 invalid_request_error` | 请求使用客户的访问令牌并指定了另一个用户配置文件 | 仅指定该客户的配置文件 |
 | `403 permission_error` | 请求在不接受客户访问令牌的端点上使用了该令牌，例如 [Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) | 以您的操作员服务账户身份发送 |
 | `403 permission_error` | Anthropic 不直接向您的组织计费，因此无法代表您向客户计费 | 从直接向 Anthropic 付费的组织向客户计费 |
+
+被 Anthropic [限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)的组织无法使用 Message Batches。创建批处理会返回不带错误代码的 `403 permission_error`。

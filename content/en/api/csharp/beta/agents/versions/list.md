@@ -133,6 +133,8 @@ List Agent Versions
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -959,6 +961,22 @@ List Agent Versions
 
       - `required string Name`
 
+      - `BetaManagedAgentsCustomToolPermissionPolicy PermissionPolicy`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
   - `required DateTimeOffset UpdatedAt`
 
     A timestamp in RFC 3339 format
@@ -977,10 +995,7 @@ List Agent Versions
 using System;
 using Anthropic.Models.Beta.Agents.Versions;
 
-VersionListParams parameters = new()
-{
-    AgentID = "agent_011CZkYpogX7uDKUyvBTophP"
-};
+VersionListParams parameters = new() { AgentID = "agent_011CZkYpogX7uDKUyvBTophP" };
 
 var page = await client.Beta.Agents.Versions.List(parameters);
 await foreach (var item in page.Paginate())

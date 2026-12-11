@@ -46,7 +46,7 @@ description: 在企业规模部署 Agent Skills 的治理、安全审查、评�
 
 ### Skill 内容扫描
 
-Claude Enterprise 组织可以为 claude.ai 和 Claude Cowork 中的自定义 Skills 开启自动安全扫描。该设置为 [claude.ai > 组织设置 > Skills](https://claude.ai/admin-settings/skills) 中的 **Skill 和插件安全扫描**。
+Claude Enterprise 组织可以为 claude.ai 和 Claude Cowork 中的自定义 Skills 开启自动安全扫描。**插件安全扫描**设置位于 claude.ai 中**组织设置**下的[策略设置](https://claude.ai/admin-settings/plugins/policy)页面。
 
 开启该设置后，扫描将应用于成员此后在 claude.ai 或 Cowork 中上传或编辑的 Skills。每次扫描都会检查恶意行为的迹象。这些迹象包括隐藏的代码执行、将您的数据传输到外部服务，以及篡改 Claude 安全防护措施的指令。
 

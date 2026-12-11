@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -76,6 +84,8 @@ You can link a claude.ai project into a Cowork project so Cowork sessions can dr
 Archiving removes the project from your list and deletes its metadata (name, instructions, links, memory). It does not touch the local folders you attached; your files stay exactly where they are on disk.
 
 To archive, open the project's menu in the sidebar and choose **Archive**.
+
+If your organization deploys Claude Desktop with its own model provider, archiving keeps the project's name, instructions, links, and memory. To bring the project back, open the **Archived** tab on the Projects page and choose **Unarchive**.
 
 ## Related
 

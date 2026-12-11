@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -64,7 +72,7 @@ Claude Code 支持 Google Cloud 的 Agent Platform [全局](https://cloud.google
 
 要通过环境变量而不是向导配置 Google Cloud 的 Agent Platform，例如在 CI 或脚本化企业推出中，请按照下面的步骤进行。
 
-### 启用 Agent Platform API
+### 1. 启用 Agent Platform API
 
 在您的 GCP 项目中启用 Google Cloud 的 Agent Platform API。将 `YOUR-PROJECT-ID` 替换为您的 GCP 项目 ID，并在下面的配置步骤中使用：
 
@@ -76,7 +84,7 @@ gcloud config set project YOUR-PROJECT-ID
 gcloud services enable aiplatform.googleapis.com
 ```
 
-### 请求模型访问权限
+### 2. 请求模型访问权限
 
 请求访问 Google Cloud 的 Agent Platform 中的 Claude 模型：
 
@@ -85,7 +93,7 @@ gcloud services enable aiplatform.googleapis.com
 3. 请求访问所需的 Claude 模型（例如，Claude Sonnet 4.6）
 4. 等待批准（可能需要 24-48 小时）
 
-### 配置 GCP 凭证
+### 3. 配置 GCP 凭证
 
 Claude Code 使用标准的 Google Cloud 身份验证。
 
@@ -116,20 +124,20 @@ Claude Code 通过 `gcpAuthRefresh` 设置支持 GCP 的自动凭证刷新。将
 
 Claude Code 向您显示命令的输出，但无法向命令发送交互式输入。这对于基于浏览器的身份验证流程效果很好，其中 CLI 显示 URL，您在浏览器中完成身份验证。如果身份验证未在三分钟内完成，刷新命令将超时。如果您在项目设置（如 `.claude/settings.json`）中设置 `gcpAuthRefresh`，Claude Code 会在与[设置文件中的 hooks 相同的工作区信任规则](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)下运行它，其中包括您从未信任的文件夹中的 `-p` 会话。
 
-### 配置 Claude Code
+### 4. 配置 Claude Code
 
 设置以下环境变量：
 
 ```bash theme={null}
-# Enable Agent Platform integration
+# 启用 Agent Platform 集成
 export CLAUDE_CODE_USE_VERTEX=1
 export CLOUD_ML_REGION=global
 export ANTHROPIC_VERTEX_PROJECT_ID=YOUR-PROJECT-ID
 
-# Optional: Override the Agent Platform endpoint URL for custom endpoints or gateways
+# 可选：为自定义端点或网关覆盖 Agent Platform 端点 URL
 # export ANTHROPIC_VERTEX_BASE_URL=https://aiplatform.googleapis.com
 
-# When CLOUD_ML_REGION=global, override region for models that don't support global endpoints
+# 当 CLOUD_ML_REGION=global 时，为不支持全局端点的模型覆盖区域
 # export VERTEX_REGION_CLAUDE_HAIKU_4_5=us-east5
 # export VERTEX_REGION_CLAUDE_4_6_SONNET=europe-west1
 ```
@@ -152,7 +160,7 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 设置 `ENABLE_TOOL_SEARCH=false` 以在每个模型上禁用工具搜索。
 
-### 固定模型版本
+### 5. 固定模型版本
 
 > [!WARNING]
 >
@@ -160,7 +168,7 @@ Claude Code 根据模型代际在 [MCP 工具搜索](https://code.claude.com/doc
 
 将这些环境变量设置为特定的 Google Cloud 的 Agent Platform 模型 ID。
 
-如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。
+如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Google Cloud 的 Agent Platform 上的 `opus` 别名会解析为 Opus 5.5，如果没有 `ANTHROPIC_DEFAULT_SONNET_MODEL`，`sonnet` 别名会解析为 Sonnet 5.5。如果没有 `ANTHROPIC_DEFAULT_HAIKU_MODEL`，`haiku` 别名会解析为 Haiku 4.5。要使用 Haiku 5.5，请在 v2.1.293 或更高版本上从您的 shell 运行 `claude --model claude-haiku-5-5`。
 
 此示例将每个别名固定到特定版本：
 
@@ -199,7 +207,7 @@ export ANTHROPIC_MODEL='claude-opus-4-8'
 export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 ```
 
-### 验证您的配置
+### 6. 验证您的配置
 
 启动 Claude Code 并运行 `/status` 以确认设置。`API provider` 行显示 `Google Vertex AI`，`GCP project`、`Default region` 和 `Model` 行显示您的项目 ID、区域和解析的模型。如果提供程序行缺失，环境变量未到达该进程。确认它们在您启动 `claude` 的 shell 中已导出，或在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置它们。
 
@@ -274,7 +282,14 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 ## 1M token 上下文窗口
 
-Fable 模型、Sonnet 5 及更高版本以及 Opus 4.7 及更高版本在 Google Cloud 的 Agent Platform 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)运行，无需 `[1m]` 后缀。如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
+以下模型在 Google Cloud 的 Agent Platform 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)运行，无需 `[1m]` 后缀：
+
+* Fable 模型
+* Sonnet 5 及更高版本
+* Haiku 5.5
+* Opus 4.7 及更高版本
+
+如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
 
 Opus 4.6 和 Sonnet 4.6 在您选择其 `[1m]` 变体时可使用 1M 窗口。[设置向导](#sign-in-with-agent-platform)在固定模型时提供 1M 上下文选项。如需改为为手动固定的模型启用它，请在模型 ID 后附加 `[1m]`。有关详细信息，请参阅[为第三方部署固定模型](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)，包括如何在不更改固定的情况下使用 1M 窗口。
 

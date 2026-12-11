@@ -29,14 +29,14 @@ Compliance API 以 [Claude API 错误](https://platform.claude.com/docs/zh-CN/ap
 
 | 状态 | 是否重试？ | 何时 |
 | ----- | ----- | ----- |
-| [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request) | 否 | 修正请求，或者如果消息表明 Compliance API 未启用，则启用它，然后重新发送。如果 `error.details.error_code` 为 `transcript_page_read_limit_exceeded`（消息表明会话记录的某一页太大而无法读取），请不要重新发送相同的请求；[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)说明了应改为如何处理。 |
+| [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request) | 否 | 修正请求，或者如果消息表明 Compliance API 未启用，则启用它，然后重新发送。如果 `error.details.error_code` 为 `transcript_page_read_limit_exceeded`（消息表明会话记录的某一页太大而无法读取），请不要重新发送相同的请求；[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)说明了应改为如何处理。如果该代码为 `api_key_not_restricted_to_organization`，请按照[密钥未限定于该组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#key-not-restricted-to-the-organization)中的说明创建新密钥。 |
 | [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized) | 否 | 密钥无法识别、已被停用或已过期；重新启用或替换密钥，然后重新发送。 |
 | [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden) | 否 | 创建一个带有所缺作用域的密钥或使用正确的密钥类型，然后重新发送。 |
-| [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found) | 通常否 | 如果消息中指明了某个资源，则表示该资源已被删除或从未存在；请将其从您的队列中移除。仅为 `Not found` 的消息表示请求未通过身份验证（或路径不存在），而不是资源已不存在；请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。在 Security posture 端点上，仅为 `Not found` 的消息并不表示请求未通过身份验证；[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。会话端点还有另外两种情况：在本地会话端点上，消息 `Local sessions are not available.`（每次调用都会返回，包括列表调用）表示这些端点当前对您的父组织不可用，而不是会话已不存在；请保留您队列中的 ID，并参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。仍处于 `pending` 状态的远程会话在启动之前，其消息端点会返回 404；请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。 |
+| [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found) | 通常否 | 如果消息中指明了某个资源，则通常表示该资源已被删除或从未存在；请将其从您的队列中移除。有关例外情况，请参阅[含义不同的 404](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found)。 |
 | [409 Conflict](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#409-conflict) | 否 | 请求与资源的当前状态冲突；解决冲突（例如解除子资源的关联），然后重试。 |
 | [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests) | 是，在 `retry-after` 之后 | 等待 `retry-after` 中指定的秒数，然后重试；不要推进您的游标。 |
 | [500 Internal Server Error](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 取决于 `x-should-retry` | 重试前请检查 `x-should-retry` 响应头。 |
-| [502, 503, 504, 529](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 是，使用退避 | 暂时性错误；使用指数退避进行重试。例外：某些本地会话 503 错误并非暂时性的。请参阅[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。`error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503 错误也不是暂时性的。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。Security posture 的 503 错误也可能针对某一个组织反复出现。请参阅[Security posture 结果参考中的错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。 |
+| [502, 503, 504, 529](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) | 是，使用退避 | 这些错误是暂时性的。请使用指数退避进行重试，但当 `x-should-retry` 为 `false` 时不要重试。有关例外情况，请参阅[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)、[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)以及 [Security posture 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。 |
 
 ## 400 Bad Request
 
@@ -52,7 +52,23 @@ Compliance API is not enabled for this organization
 
 **原因：** 密钥有效，但该密钥所属的组织或父组织未启用 Compliance API。在启用该 API 之前，每个端点都会返回此响应；如果管理员关闭了该 API，也会再次返回此响应。
 
+例外情况是[带有 Enterprise Frontier Safeguards 的关联 Claude Console 组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#linked-organizations-with-efs)。当其父组织的 Compliance API 处于关闭状态时，该处列出的端点对其仍可正常使用。
+
 **修复：** 按照[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 启用 Compliance API，然后重新发送请求。
+
+### 密钥未限定于该组织
+
+**类型：** `invalid_request_error`
+
+**错误代码：** `api_key_not_restricted_to_organization`，在 `error.details.error_code` 中返回
+
+```text wrap
+The Compliance API is on for this organization and off for its parent organization, and this key is not restricted to this organization. Create a new key restricted to this organization.
+```
+
+**原因：** 该密钥是在[带有 Enterprise Frontier Safeguards 的关联 Claude Console 组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#linked-organizations-with-efs)中创建的，且创建时间早于 Compliance API 单独为该组织开启之时。此类密钥可以涵盖父组织下的每个组织。
+
+**修复：** 在该组织中[创建一个新的 Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)，然后重新发送请求。新密钥仅限于该组织。
 
 ### 缺少版本请求头或版本请求头无效
 
@@ -174,7 +190,32 @@ The projects in project_ids[] have too many sessions to list by project. Send fe
 
 **原因：** 调用 `GET /v1/compliance/apps/sessions/remote` 时使用了其无法应用的 `project_ids[]` 筛选器。第二个正文表示某个值是经典项目的 ID。该筛选器仅接受新版项目体验中项目的 ID。最后一个正文表示所指定的项目合计包含超过 5,000 个会话。当请求只指定一个项目时，该正文的第二句以 `List without project_ids[]` 开头。
 
-**修复：** 遵循[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)中的规则。对于第二个正文，请不带该筛选器进行列出，并根据每个会话的 `claude_project_id` 进行匹配。对于最后一个正文，请执行相同操作或发送更少的项目。如该章节所述，不带筛选器的列表会遗漏一些较旧的会话。
+**修复：** 遵循[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)中的规则。其中两个正文有各自的修复方法：
+
+* 对于第二个正文，请不带该筛选器进行列出。根据每个会话的 `claude_project_id` 进行匹配。
+* 对于最后一个正文，请执行相同操作，或发送更少的项目。
+
+如该章节所述，不带筛选器的列表会遗漏一些较旧的会话。
+
+### 无效的远程会话排序或筛选器
+
+**类型：** `invalid_request_error`
+
+```text wrap
+order_by=updated_at requires updated_at.gte or updated_at.gt, and allows no other filter except organization_ids[].
+```
+
+```text wrap
+With order_by=updated_at, updated_at.gte or updated_at.gt must be within the last 30 days. To read older sessions, use order_by=created_at.
+```
+
+```text wrap
+updated_at filters require order_by=updated_at, which takes updated_at.gte and updated_at.gt.
+```
+
+**原因：** 调用 `GET /v1/compliance/apps/sessions/remote` 时使用了其 `order_by` 值不允许的筛选器。或者调用时使用了 `order_by=updated_at` 但未提供 `updated_at.gte` 或 `updated_at.gt`，或者首页边界早于 30 天前。
+
+**修复：** 遵循[轮询有新活动的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#poll-for-sessions-with-new-activity)中的规则。要读取较旧的会话，请按默认顺序列出。上限（`updated_at.lt` 和 `updated_at.lte`）不可用。
 
 ### 无效的文件 ID
 
@@ -237,7 +278,7 @@ API key has expired.
 **修复：** 按如下方式处理每条消息：
 
 * 对于 `API key is invalid.`，请将客户端发送的值与创建密钥时您存储的密钥值进行比较。完整的密钥值只显示一次，因此如果您存储的副本有误，请创建新密钥。
-* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）中重新启用。如果您的父组织已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，则由父组织所有者在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上重新启用适用于所有组织的密钥。已删除的密钥无法恢复，因此请创建新密钥。
+* 对于 `API key has been deactivated.`，如果密钥只是被禁用，请重新启用它。Compliance Access Key 在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中重新启用。Console Admin API 密钥在 Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面（`platform.claude.com/keys/admin-keys`）中重新启用。如果您的父组织已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，则由父组织所有者重新启用适用于所有组织的密钥。所有者在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上执行此操作。已删除的密钥无法恢复，因此请创建新密钥。
 * 对于 `API key has expired.`，请创建新密钥。
 
 要将您的集成切换到新密钥，请参阅[管理和轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#manage-and-rotate-keys)。
@@ -327,7 +368,16 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed: ['delete:com
 
 ## 404 Not Found
 
-如果 404 的消息中指明了某个资源或资源类型，则表示路径中的 ID 不存在或已被删除。Compliance API 的删除操作是即时且永久的，因此对先前已知的 ID 返回 404 通常意味着内容已不存在：已通过 Compliance API 删除调用被硬删除、已被保留策略移除，或者（对于文件和 Artifacts）已随其所属聊天被用户在 claude.ai 中删除。消息仅为 `Not found` 的 404 则不同：它表示请求未通过身份验证（或路径不存在），任何端点（包括列表端点）都可能返回此响应；请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。在 Security posture 端点上，仅为 `Not found` 的消息并不表示请求未通过身份验证；[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。会话端点还有另外两种情况。在本地会话端点上，当这些端点对您的父组织不可用时，每次调用（包括列表调用）都会返回另一条 404 消息 `Local sessions are not available.`；该响应与会话 ID 无关，并且可能是暂时的。请参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。在远程会话端点上，仍在预配中的会话（`status` 为 `pending`）尚无会话记录，因此在会话启动之前，其消息端点会返回 404。请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。各修复方法中引用的活动类型字符串（例如 `claude_chat_created`）是可以传递给活动源 `activity_types[]` 筛选器的值；有关所有受支持的值，请参阅[查询合规活动](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
+如果 404 的消息中指明了某个资源或资源类型，则表示路径中的 ID 不存在或已被删除。Compliance API 的删除操作是永久的，因此对先前已知的 ID 返回 404 通常意味着内容已不存在。它已被 Compliance API 删除调用或保留策略移除。对于文件或 Artifact，也可能是用户在 claude.ai 中删除了其所属聊天。
+
+以下 404 含义不同：
+
+* **仅为 `Not found`：** 请求未通过身份验证，或路径不存在。任何端点（包括列表端点）都可能返回此响应。请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。
+* **Security posture 端点返回的仅为 `Not found` 的消息：** 它并不表示请求未通过身份验证。[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。
+* **`Local sessions are not available.`：** 当这些端点对您的父组织不可用时，每次本地会话调用（包括列表调用）都会返回此消息。该响应与会话 ID 无关，并且可能是暂时的。请保留您队列中的 ID，并参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。
+* **`pending` 远程会话的消息端点返回的 404：** 仍在预配中的会话尚无会话记录。在会话启动之前，其消息端点会返回 404。请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。
+
+各修复方法中引用的活动类型字符串（例如 `claude_chat_created`）是可以传递给活动源 `activity_types[]` 筛选器的值。有关所有受支持的值，请参阅[查询合规活动](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
 
 ### 请求未通过身份验证
 
@@ -367,9 +417,15 @@ Chat conversation not found: 'claude_chat_01H5CWunD7RpVJ5bHa8RCkja'
 File not found: 0d3b8f72-6c1e-4a59-b2de-7f4c9a1e5b60
 ```
 
-**原因：** 该文件 ID 在您的密钥可读取的组织中不存在，或者该文件已被删除。在 claude.ai 中删除聊天通常也会删除附加到该聊天的文件，尽管聊天本身仍会出现在列表中。有关例外情况，请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。消息通过文件的底层 UUID 来标识文件，而不是请求中发送的 `claude_file_...` ID。元数据、内容和删除端点都会返回此正文；它同时适用于聊天附件文件（`claude_file_...`）和项目文件。
+**原因：** 该文件 ID 在您的密钥可读取的组织中不存在，或者该文件已被删除。在 claude.ai 中删除聊天通常也会删除附加到该聊天的文件，尽管聊天本身仍会出现在列表中。有关例外情况，请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
 
-**修复：** 与最近的 `claude_file_uploaded` 或 `claude_file_deleted` 活动进行核对。随聊天一起删除的文件没有 `claude_file_deleted` 活动，因此还需检查该聊天的 `claude_chat_deleted` 活动。当您组织的保留策略删除某个聊天时，活动源不会记录 `claude_chat_deleted` 活动。如果文件已被删除，则其二进制内容已不复存在；活动记录会在 6 年的保留期内保留在活动源中。
+该消息通过文件的底层 UUID 来标识文件，而不是请求中发送的 `claude_file_...` ID。对于附加到聊天的文件（`claude_file_...`）和项目文件，元数据、内容和删除端点都会返回此正文。
+
+**修复：** 与最近的 `claude_file_uploaded` 或 `claude_file_deleted` 活动进行核对。
+
+核对时，还需检查该聊天的 `claude_chat_deleted` 活动，因为随聊天一起删除的文件没有 `claude_file_deleted` 活动。当您组织的保留策略删除某个聊天时，活动源不会记录 `claude_chat_deleted` 活动。
+
+如果文件已被删除，则其内容已不复存在。其活动记录会在 6 年的保留期内保留在活动源中。
 
 ### 未找到生成的文件或 Artifact
 
@@ -506,17 +562,17 @@ organization `91012d09-e48b-438e-a489-1bebfd8fa6f9` not found in this organizati
 The "claude_proj_01KGp4eZNug9ri4kE35RSppq" project cannot be deleted as it has chats attached to it. Delete or detach all chats, and try deleting the project again.
 ```
 
-**原因：** 对仍有聊天附加的项目调用了 `DELETE /v1/compliance/apps/projects/{project_id}`。
+**原因：** 对仍有聊天附加的经典项目（`is_coordinated` 为 `false`）调用了 `DELETE /v1/compliance/apps/projects/{project_id}`。
 
 **修复：** 使用 `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` 列出项目的聊天（`project_ids[]` 筛选器需要至少一个 `user_ids[]` 值；请通过[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)枚举 ID），使用 `DELETE /v1/compliance/apps/chats/{claude_chat_id}` 逐一删除，然后重试项目删除。
 
 ## 429 Too Many Requests
 
-对 Compliance API 的请求限制为**每个[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)每分钟 600 个请求**。该限制是一个在父组织下所有密钥（Compliance Access Keys 以及所有关联组织的 Admin API 密钥）之间以及所有 `/v1/compliance/*` 端点之间共享的预算；远程会话端点在此之上还有第二个请求预算，而 Security posture 端点有其自身更低的限制，按每个父组织分别计算。对于没有父组织的独立 Claude Console 组织，相同的预算适用于该组织本身，并在其 Admin API 密钥之间共享。如果您的集成需要更高的限制，请联系您的 Anthropic 代表。
+对 Compliance API 的请求限制为**每个[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)每分钟 600 个请求**。该限制是一个在父组织下所有密钥（Compliance Access Keys 以及所有关联组织的 Admin API 密钥）之间以及所有 `/v1/compliance/*` 端点之间共享的预算。某些请求还会计入每个父组织的另一项限制。远程会话端点还有第二个请求预算，并且其列表对带有 `order_by=updated_at` 的请求有更低的限制。Security posture 端点有其自身更低的限制。对于没有父组织的独立 Claude Console 组织，这 600 个请求的预算适用于该组织本身，并在其 Admin API 密钥之间共享。如果您的集成需要更高的限制，请联系您的 Anthropic 代表。
 
 有一种 429 与众不同：对于非常大的会话，本地会话消息端点可能会返回[服务器正忙于读取大型记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#server-busy-reading-large-transcripts)，这既不是 “rate limit”（速率限制），也不是对您组织的限制。本节末尾的相应条目说明了如何识别它以及应如何处理。
 
-一旦您的 API 密钥通过身份验证，Compliance API 响应就会通过标准的[速率限制响应头](https://platform.claude.com/docs/zh-CN/api/rate-limits#response-headers)报告共享预算（Security posture 响应则可以改为报告该端点自身的限制，如本节后文所述），以便您的客户端可以主动限流，而不是等待 429：
+一旦您的 API 密钥通过身份验证，Compliance API 响应就会报告共享预算，以便您的客户端可以主动限流，而不是等待 429。Security posture 的响应以及带有 `order_by=updated_at` 的远程会话列表的响应则可以改为报告其自身的限制，如本节后文所述。每个响应都使用标准的[速率限制响应头](https://platform.claude.com/docs/zh-CN/api/rate-limits#response-headers)：
 
 * `anthropic-ratelimit-requests-limit` 是每分钟的请求预算。
 * `anthropic-ratelimit-requests-remaining` 是当前窗口中剩余的预算。
@@ -542,13 +598,20 @@ anthropic-ratelimit-requests-reset: 2026-04-21T14:38:25Z
 }
 ```
 
-**原因：** 您的父组织（或独立 Claude Console 组织）在 1 分钟窗口内，跨所有共享其预算的密钥，向 `/v1/compliance/*` 发送了超过 600 个请求，或者耗尽了远程会话端点的第二个请求预算（本节稍后介绍），或者耗尽了 Security posture 端点自身的限额（同样在本节稍后介绍）。
+**原因：** 您的请求耗尽了以下限制之一：
+
+* 共享限制。您的父组织（或独立 Claude Console 组织）在 1 分钟窗口内向 `/v1/compliance/*` 发送了超过 600 个请求。该计数涵盖所有共享其预算的密钥。
+* 远程会话端点的第二个请求预算。
+* 远程会话列表针对 `order_by=updated_at` 的限制。
+* Security posture 端点自身的限额。
+
+本节其余部分介绍第一项之后的各项限制。
 
 **修复：** 等待 `retry-after` 响应头中的秒数，然后重试。如果该响应头不存在（例如被中间层剥离），请回退到指数退避（从 1 秒开始，加倍直至 60 秒）。不要在 429 时推进您的分页游标：失败的请求未返回任何数据，因此上一个成功页面的游标仍然正确。
 
 身份验证失败的请求（缺失或无法识别的密钥，或使用 Claude API 密钥而非 Compliance Access Key 或 Admin API 密钥）会在速率限制器之前被拒绝，不消耗配额。缺少端点所需作用域的有效密钥会在返回 403 之前消耗一个配额单位。在 Security posture 上，作用域会在速率限制之前检查，因此该 403 不消耗配额。该端点还有其自身的更低限制，与共享限制一样以您的父组织为键。在该端点上，通过共享限制的请求也会计入该端点自身的限制，因此被该端点自身限制拒绝的请求仍然已占用共享限制中的一次请求。该端点的 `anthropic-ratelimit-requests-*` 响应头描述拒绝该请求的限制，否则描述剩余请求较少的那个限制。因 Security posture 对所请求的组织不可用、针对该组织 Security posture 页面已被关闭或该端点不为该组织提供服务而返回的 404 会同时计入两个限制。
 
-[本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)仅计入共享限制。[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)在共享限制之上还有第二个请求预算，与共享限制一样以您的父组织为键。来自该预算的 429 带有一个始终为 `1` 的 `retry-after` 响应头（这是最短等待时间，而不是实际的重置时间）；该响应上的任何 `anthropic-ratelimit-*` 响应头描述的是共享限制而不是此预算，因此如果 429 重复出现，请使用指数退避。有一种 429 并非来自任何请求预算：[服务器正忙于读取大型记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#server-busy-reading-large-transcripts)，只有本地会话消息端点会返回它。
+[本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)仅计入共享限制。[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)在共享限制之上还有第二个请求预算，与共享限制一样以您的父组织为键。来自该预算的 429 带有一个始终为 `1` 的 `retry-after` 响应头（这是最短等待时间，而不是实际的重置时间）。该响应上的任何 `anthropic-ratelimit-*` 响应头描述的是共享限制而不是此预算，因此如果 429 重复出现，请使用指数退避。通过共享限制的带有 `order_by=updated_at` 的远程会话列表请求还会计入针对该排序的更低限制。其 `anthropic-ratelimit-requests-*` 响应头描述这两个限制中拒绝该请求的那个，否则描述两者中剩余请求较少的那个。有一种 429 并非来自任何请求预算：[服务器正忙于读取大型记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#server-busy-reading-large-transcripts)，只有本地会话消息端点会返回它。
 
 如果您按计划轮询[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)，请将您的总请求速率（跨所有密钥、关联组织和并发工作进程）控制在共享限制以下。观察 `anthropic-ratelimit-requests-remaining`，以便在达到限制之前减速。有关在窗口轮询和游标驱动摄取之间进行选择，请参阅[设计您的合规集成](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-integration-patterns#choose-a-feed-consumption-pattern)。
 
@@ -570,7 +633,13 @@ Too many large session transcripts are being read at once. This is not a limit o
 
 当故障是确定性的时，来自 Compliance API 的 500 会带有 `x-should-retry: false` 响应头。Anthropic SDK 会自动遵循此响应头。如果您使用的是对每个 5xx 都进行重试的通用 HTTP 重试库，请在 `x-should-retry` 为 `false` 时禁止重试；重试此错误在每次尝试时都会以相同方式失败。
 
-不带 `x-should-retry: false` 标头的 500 是暂时性的：请使用指数退避进行重试（从 1 秒开始，逐次加倍，最长 60 秒）。这同样适用于 502、503、504 和 529 响应。例外情况是接下来介绍的一小部分本地会话 503，它们取决于组织的设置或加密密钥，而非负载。`error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503 也不是暂时性的。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。有关平台范围的重试语义，请参阅 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)。
+不带 `x-should-retry: false` 标头的 500 是暂时性的。请使用指数退避进行重试（从 1 秒开始，逐次加倍，最长 60 秒）。这同样适用于 502、503、504 和 529 响应，但以下 503 除外：
+
+* 一小部分[本地会话 503](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。它们取决于组织的设置或加密密钥，而非负载。
+* `error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。
+* Security posture 的 503，它可能针对某一个组织反复出现。请参阅 [Security posture 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
+
+有关平台范围的重试语义，请参阅 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)。
 
 ### 本地会话暂时不可用
 

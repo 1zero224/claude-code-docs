@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -16,7 +24,7 @@ Claude Code 从 JSON 设置文件（如 `~/.claude/settings.json`）读取设置
 
 > [!NOTE]
 >
-> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[Claude Code on the web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 上的云会话在不同的机器上运行并仅读取其中一些；请参阅[云会话中的设置](#settings-in-cloud-sessions)。
+> 本页涵盖在您的机器上运行的 Claude Code：终端、[VS Code](https://code.claude.com/docs/zh-CN/vs-code.md) 和 [JetBrains](https://code.claude.com/docs/zh-CN/jetbrains.md) 扩展，以及[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)，它们都读取相同的设置文件。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在不同的机器上运行并仅读取其中一些；请参阅[云会话中的设置](#settings-in-cloud-sessions)。
 
 ## 设置文件及其影响范围
 
@@ -115,7 +123,7 @@ Claude Code 的系统提示未发布。要给 Claude 常设指令，使用 [`CLA
 
 ### 使用 /config 菜单
 
-在 Claude Code 内运行 `/config` 并打开**配置**选项卡。它列出了一小组个人选项，如主题、编辑器模式和详细输出，而不是每个设置键。选择一个选项来更改它；Claude Code 为您保存它：
+在 Claude Code 内运行 `/config` 并打开 **Config** 选项卡。它列出了一小组个人选项，如主题、编辑器模式和详细输出，而不是每个设置键。选择一个选项来更改它；Claude Code 为您保存它：
 
 * **大多数选项**：`~/.claude/settings.json`
 * **输出样式**：`.claude/settings.local.json`

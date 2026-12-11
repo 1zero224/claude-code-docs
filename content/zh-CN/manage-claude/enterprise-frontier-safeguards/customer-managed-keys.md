@@ -20,6 +20,8 @@ description: 使用您在自己的密钥管理服务中持有的密钥加密您�
 
 附加您的第一个密钥会为您的整个组织开启 [“Access Transparency”（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)，除非它已经开启。您无法将其关闭。开启 Access Transparency 后，您的组织将无法[直接从浏览器调用 Claude API](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
 
+在 Claude Platform on AWS 上，将密钥附加到工作区只会为该工作区开启 Access Transparency。
+
 密钥会关闭部分功能，并且[附加密钥是永久性的](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)，因此 Anthropic 建议您先阅读客户管理的加密密钥指南中的以下部分：
 
 * [使用密钥会带来哪些变化](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed)：密钥会关闭的功能。

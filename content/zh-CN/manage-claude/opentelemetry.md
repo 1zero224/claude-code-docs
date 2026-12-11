@@ -189,7 +189,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 * **您的可观测性平台可接受更大的有效负载：** 提高或移除限制，以完整保留较长的提示和响应。填满 1M 令牌上下文窗口大约需要 4 MB。
 * **您的可观测性平台或其前面的代理会拒绝较大的请求：** 降低限制。
 
-在 SDK 中，请设置 `traces.max_content_bytes` (typescript, java, php: `traces.maxContentBytes`; csharp: `Traces.MaxContentBytes`; go: `option.WithOpenTelemetryTracesMaxContentBytes()`)。在 Console 中，请在[添加目标](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#add-a-destination)时将**内容模式**设置为**完整内容**，然后在**高级设置**下设置**最大内容大小（MB）**。
+在 SDK 中，请设置 `traces.max_content_bytes` (typescript, java, php: `traces.maxContentBytes`; csharp: `Traces.MaxContentBytes`; go: `option.WithOpenTelemetryTracesMaxContentBytes()`)。在 Console 中，请在[添加目标](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#add-a-destination)时将**Span 内容**设置为**完整内容**，然后在**追踪**部分的**高级**下设置**最大内容大小（MB）**。
 
 ## 示例追踪及其解读方法
 
@@ -238,7 +238,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 
 您应用程序中的 SDK 会发出 [`anthropic.custom_tool_use`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use) span 以及每个请求的客户端 span。要获取这些 span，请[设置 SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)。
 
-一个会话的 span 可能分布在多个 trace 中，例如当您从新的根 trace 发送后续请求时。启用 [multiagent](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)（多智能体）后，一个会话还可以有多个线程。要找到您需要的 span，请按 ID 对它们进行分组。
+一个会话的 span 可能分布在多个 trace 中，例如当您从新的根 trace 发送后续请求时。启用 [multiagent orchestration](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration)（多智能体编排）后，一个会话还可以有多个线程。要找到您需要的 span，请按 ID 对它们进行分组。
 
 * **单个线程：** 按 `gen_ai.conversation.id` 对 span 进行分组，该属性保存会话线程 ID。按开始时间对它们排序，即可将线程作为对话记录阅读。
 * **整个会话及其所有线程：** 跨 trace 按 `anthropic.session.id` 对 span 进行分组。

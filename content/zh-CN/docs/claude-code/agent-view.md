@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -368,7 +376,7 @@ agent view 对会话进行分组，使需要输入的会话位于顶部，`Ready
 
 在 Agent 视图底部的输入框中输入提示词，然后按 `Enter` 启动新的后台会话。会话会根据提示词自动命名；稍后可以使用 `Ctrl+R` 重命名。
 
-自动名称是由 [Haiku 级模型](https://code.claude.com/docs/zh-CN/model-config.md) 生成的简短标签。会话稍后获得的名称也会显示在其行上，包括当您在该会话中 [接受计划](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan) 时会话获得的 [生成的标题](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)。
+自动名称是由 [Haiku 级模型](https://code.claude.com/docs/zh-CN/model-config.md) 生成的简短标签。如果您稍后 [重命名会话](https://code.claude.com/docs/zh-CN/sessions.md#name-your-sessions)，新名称会显示在其行上。
 
 将图像粘贴到提示词中，即可随任务附上屏幕截图或图表。
 
@@ -378,7 +386,7 @@ agent view 对会话进行分组，使需要输入的会话位于顶部，`Ready
 
 | 输入 | 效果 |
 | :- | :- |
-| `<agent-name> <prompt>` | 如果第一个单词与自定义 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) 名称匹配，该子代理将作为会话的主 Agent 运行，使用其 frontmatter 中的配置 |
+| `<agent-name> <prompt>` | 如果第一个单词与自定义 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md) 名称匹配，该子代理将作为会话的主 Agent 运行 |
 | `@<agent-name>` | 在提示词中的任何位置提及自定义子代理，以将其作为主 Agent 运行 |
 | `@<repo>` | 提及一个仓库以在该处运行会话。请参阅 [分派到特定目录](#dispatch-to-a-specific-directory) 了解会列出哪些仓库 |
 | `/<command>` | 建议可作为提示词分派的 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和 [命令](https://code.claude.com/docs/zh-CN/commands.md) |
@@ -831,7 +839,7 @@ Claude Code 将 agent view 中列出的每个会话都视为后台会话，无�
 * **工作中、暂停在权限提示或其他对话框上，或已连接**：进程继续运行。运行中的子代理、工作流或监视器计为工作中，待执行的[会话范围定时任务](https://code.claude.com/docs/zh-CN/scheduled-tasks.md)（例如 `/loop` 唤醒）也同样计为工作中。
 * **已完成或等待您的下一条消息，且未连接约一小时**：监督进程停止该进程以释放资源。以向您提问结束其轮次的会话计为等待您的下一条消息。对话保存在磁盘上，下次您连接或回复时，会话从中断处恢复。使用 `Ctrl+T` 固定会话以保持其进程运行。
 * **在监督进程运行时意外退出**：监督进程可以重新启动该进程。如果通过 `kill` 等方式结束您自己使用 `←` 或 `/background` 后台化的会话，该会话会被标记为已停止，而不是重新启动。如果会话所在行显示 `∙`，请选中它并按 `Enter` 以重新启动该会话。对于以关闭结束的会话，请参阅[会话在关闭后显示为失败或已停止](#sessions-show-as-failed-after-shutdown)。
-* **自动更新后**：监督进程重新启动自身到新版本，并在后台移动空闲会话。工作中、等待您或已连接的会话不会被中断。
+* **自动更新后**：监督进程重新启动自身到新版本，并在后台将空闲会话移到新版本。工作中、等待您或已连接的会话不会被中断。
 * **监督进程本身停止**，例如因为其进程被 Claude Code 外部结束：在 macOS 和 Linux 上，除非新的监督进程在约一分钟内连接，否则您的会话会停止。要启动新的监督进程，请在 shell 中运行 `claude agents`。超过这一分钟后，请参阅[在监督进程停止后保持会话运行](#keep-sessions-running-after-the-supervisor-stops)。
 
 当会话的进程停止或重新启动时，Claude 在其中启动的后台 shell 命令和后台子代理会转移到其下一个进程。动态工作流[仅在 Claude 重新启动它时才会继续](#dynamic-workflows-when-you-background)。运行中的监视器和子代理启动的 shell 命令会随进程停止。如果您删除该会话，它转移的所有内容都会停止。要改为让所有内容随进程一起停止，请将 [`CLAUDE_CODE_DISABLE_BG_EXIT_HANDOFF`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。

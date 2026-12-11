@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,7 +20,7 @@
 
 With the Enterprise Admin Console, Anthropic hosts your organization's [Claude Desktop 3P](https://claude.com/docs/third-party/claude-desktop/overview.md) configuration, and your administrators manage it centrally instead of pushing files to each device. You sign in to the console in a browser and choose your inference provider, the app's settings, and which groups of users get which settings, rather than authoring an [MDM](https://claude.com/docs/third-party/claude-desktop/mdm.md) profile or running a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md). Your users sign in to Claude Desktop with their work account, through your single sign-on if you connect it. The app then downloads the settings that apply to them and sends every model request to your provider.
 
-Prompts, responses, and files go to your inference provider, as they do with MDM or a bootstrap server. Anthropic holds your user list and the settings you save. If you turn on usage analytics, Anthropic also holds token and session counts from your users' apps. Anthropic never holds provider credentials such as API keys or your users' tokens. For more of what Anthropic stores, see [Where your data goes](#where-your-data-goes).
+Prompts, responses, and files go to your inference provider, as they do with MDM or a bootstrap server. Anthropic holds your user list and the settings you save. If you turn on usage analytics, Anthropic also holds token and session counts from your users' apps. Anthropic doesn't hold the tokens from your users' sign-ins to your provider. Don't enter API keys, bearer tokens, or passwords in the console. The console has no field for them, and it refuses to save those that it recognizes. For more of what Anthropic stores, see [Where your data goes](#where-your-data-goes).
 
 ## How it works
 
@@ -28,14 +36,14 @@ These are the main kinds of data in an Enterprise Admin Console deployment, and 
 | - | - |
 | Prompts, model responses, and tool inputs and outputs | **Depends on the provider.** They go to your inference provider, and tool calls go to the connectors you configure. If you configure the [remote Microsoft 365 connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365.md#remote-connector), which Anthropic hosts, the connector's tool inputs and outputs pass through Anthropic's infrastructure. For Microsoft Foundry, Anthropic operates the Claude models and handles conversation data as an independent processor for Microsoft. See [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider) for each provider's data path. |
 | Conversation history, projects, memory, and uploaded files | **No.** They stay on the device. To take them to another device, see [Move a user to a new device](https://claude.com/docs/third-party/claude-desktop/data-storage.md#move-a-user-to-a-new-device). |
-| Credentials for your inference provider and MCP servers, such as API keys, bearer tokens, and secrets | **No**, except the client secret of a Google Desktop-app OAuth client, which Google doesn't treat as confidential. You can enter one for [Google sign-in to your provider](#choose-how-users-authenticate-to-your-provider) or for a [managed MCP server that signs in with Google](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md#where-the-client-secret-goes). Keep every other credential on users' devices. The console refuses to save a credential that it recognizes. |
+| Credentials for your inference provider and MCP servers, such as API keys, bearer tokens, and secrets | **No**, except the client secret of a Google Desktop-app OAuth client, which Google doesn't treat as confidential. You can enter one for [Google sign-in to your provider](#choose-how-users-authenticate-to-your-provider) or for a [managed MCP server that signs in with Google](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md#where-the-client-secret-goes). Keep every other credential on users' devices. The console refuses to save any other credential that it recognizes. |
 | API keys for your Claude organization, which you create under [**Organization settings > API**](https://claude.ai/admin-settings/api-access) | **Yes**, as a hash, not the key itself. Anthropic also stores each key's name and scopes, a hint made of the key's first and last few characters, and who created, disabled, or deleted the key and when. |
 | Plugin and skill content | **No.** It stays in your own repositories or on devices. The console stores marketplace locations and installation settings, not content. |
 | OpenTelemetry export, if you configure a collector | **No.** It goes to your collector only. |
 | User accounts (name and work email), group membership, and administrator roles | **Yes.** Anthropic also stores each request to join your organization and each invitation, including the invited person's email address and role. |
 | Sign-in records: browser sessions, sign-in attempts, and the tokens that Anthropic issues to users' apps at sign-in | **Yes.** Anthropic stores a hash of each session's secret and of each token, not the value itself. A record can include details such as the person's email address, IP address, user agent, location down to the city, sign-in method, and the time. |
 | **Organization settings** other than the Claude Desktop configuration | **Yes.** Anthropic stores settings such as your organization's name and logo, allowed email domains, how people can join, your IP allowlist, session length, your help contact's name and email address, and single sign-on and SCIM connections. |
-| The configuration your administrators save, organization-wide and per group | **Yes.** Anthropic delivers it to users' apps. It contains no credentials other than a Google Desktop-app OAuth client secret, if you enter one. |
+| The configuration your administrators save, organization-wide and per group | **Yes.** Anthropic delivers it to users' apps. The configuration has no field meant for a credential other than a Google Desktop-app OAuth client secret. The configuration also includes each request header value that you save, so [keep secrets out of request headers](#what-you-can-configure). |
 | Your Claude organization's audit logs: events such as Claude sign-ins and sign-outs, invitations, role changes, and group changes | **Yes**, whether or not the [**Compliance API**](#audit-administrator-changes) switch is on. An event can include details such as the names and email addresses of the people involved, and the IP address, device ID, and user agent of the person who acted. To export the logs, see [Export audit logs](#export-audit-logs). |
 | The Compliance API's Activity Feed: events such as Claude sign-ins, role changes, and saves of the Claude Desktop configuration and permission policies | **Yes**, for events that happen while the [**Compliance API**](#audit-administrator-changes) switch is on. Turning the switch off doesn't delete events that Anthropic has already recorded. An event can include details such as the email addresses of the people involved, and the IP address and user agent of the person who acted. |
 | Essential telemetry (crash and error reports) and non-essential telemetry (product analytics) from Claude Desktop | **Yes**, unless you turn them off on the **Telemetry & updates** page. Neither contains prompt or response content. [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md) describes what each category contains. |
@@ -50,7 +58,7 @@ The app contacts `api.anthropic.com` at every launch to check the user's sign-in
 
 The app contacts `claude.ai` when the user signs in. The `claude.ai` sign-in and approval pages load their scripts from `assets-proxy.anthropic.com` and run a browser check from `hcaptcha.com` and `*.hcaptcha.com`. If the two `hcaptcha.com` hosts are blocked, signing in can fail with a message that the browser couldn't be verified, whichever sign-in method your organization uses. Cloudflare can check the browser before a `claude.ai` page loads, and the check loads from `challenges.cloudflare.com`.
 
-`api.anthropic.com`, `claude.ai`, `assets-proxy.anthropic.com`, `hcaptcha.com`, `*.hcaptcha.com`, and `challenges.cloudflare.com` are in addition to the hosts listed on [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md). While usage analytics is on, the app also sends its token and session counts to `api.anthropic.com` every few minutes during use and when it quits, so usage analytics needs no additional firewall entry.
+In addition to the hosts listed on [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md), devices need to reach `api.anthropic.com`, `claude.ai`, `assets-proxy.anthropic.com`, `hcaptcha.com`, `*.hcaptcha.com`, and `challenges.cloudflare.com`. If you use single sign-on, devices also need to reach `api.workos.com` and `sso.claude.com`. While usage analytics is on, the app also sends its token and session counts to `api.anthropic.com` every few minutes during use and when it quits, so usage analytics needs no additional firewall entry.
 
 ## Get set up
 
@@ -96,7 +104,7 @@ If you already deploy Claude Desktop with an MDM profile, a bootstrap server, or
 * **Linux device**: use the `/etc/claude-desktop/managed-settings.json` file
 * **Another source**: write the JSON yourself. Put the keys at the top level, with names exactly as in the [configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration.md).
 
-The console fills in the matching settings and lists anything in the file that it can't store, such as credentials, bootstrap keys, and values that are set automatically from your organization, like the display name. It then shows every change against the saved configuration, and replaces the configuration when you click **Replace configuration**. If the connection in the file can't be stored, for example because it relies on an API key or token in the file, the console keeps your saved connection instead.
+The console fills in the matching settings and lists anything in the file that it can't store, such as static API keys, bearer tokens, bootstrap keys, and values that are set automatically from your organization, like the display name. It then shows every change against the saved configuration, and replaces the configuration when you click **Replace configuration**. Before you click **Replace configuration**, make sure that the file's request headers hold no secret, as described under [What you can configure](#what-you-can-configure). If the connection in the file can't be stored, for example because it relies on an API key or token in the file, the console keeps your saved connection instead.
 
 If the configuration was built in Claude Desktop, check the **Automatically import earlier third-party sessions** switch on the **Capabilities** page after the upload. A configuration built there can mark this switch as off even if nobody turned it off, and the console keeps the value from the file.
 
@@ -116,7 +124,9 @@ From the console you can set the same [configuration keys](https://claude.com/do
 | **Appearance** | Banner text and colors, end-user attribution, and whether the app shows feature announcements and configuration deprecation warnings |
 | **Plugins** | The [plugin marketplaces](#plugin-marketplaces) that users' apps fetch, and how each one installs |
 
-The console refuses API keys, tokens, and secrets anywhere in the configuration, including in request headers and MCP server settings. The one exception is the client secret of a Google Desktop-app OAuth client, for [Google sign-in to your inference provider](#choose-how-users-authenticate-to-your-provider) or a [managed MCP server that signs in with Google](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md#where-the-client-secret-goes), which Google doesn't treat as confidential. Users authenticate to your provider on the device, as described under [Choose how users authenticate to your provider](#choose-how-users-authenticate-to-your-provider).
+The console refuses to save any API key, token, or secret that it recognizes anywhere in the configuration, including in request headers and MCP server settings. However, the console saves the client secret of a Google Desktop-app OAuth client in the settings for [Google sign-in to your inference provider](#choose-how-users-authenticate-to-your-provider) and for a [managed MCP server that signs in with Google](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md#where-the-client-secret-goes), because Google doesn't treat this secret as confidential. Users authenticate to your provider on the device, as described under [Choose how users authenticate to your provider](#choose-how-users-authenticate-to-your-provider).
+
+Use request headers only for routing and tenant values, because the console stores each header value and delivers it to users' apps. To send a secret in a header, use a helper script, which runs on the user's device: the [**Helper script**](https://claude.com/docs/third-party/claude-desktop/credential-helper.md#what-the-helper-must-do) credential kind for model requests, the [**Headers helper script**](#managed-mcp-servers-that-need-authentication) field for a managed MCP server, or the [**OTLP headers helper script**](https://claude.com/docs/third-party/claude-desktop/telemetry.md#collector-endpoint-and-headers) field for your OpenTelemetry collector.
 
 A setting takes effect only on Claude Desktop releases that support it, so a device on an earlier release gets a new restriction only after it updates. The [configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md) lists the release that added each key.
 
@@ -130,7 +140,7 @@ Claude Code in the terminal follows some of these settings after a developer sig
 >
 > Choose an interactive sign-in wherever your provider offers one. It is the recommended credential kind for a deployment managed from the console. Users sign in inside the app with their own accounts, and there is no shared credential to distribute to devices or rotate.
 
-The console never holds a provider credential. The **Credential kind** field on the **Connection** page tells Claude Desktop how each user's device obtains one. It offers the kinds your provider supports:
+The **Credential kind** field on the **Connection** page tells Claude Desktop how each user's device obtains the credential for your provider. The field offers the kinds your provider supports:
 
 * **Interactive sign-in**: in the app
 * **Identity provider sign-in (OIDC)**: for example, for [Amazon Bedrock behind an authenticating proxy](https://claude.com/docs/third-party/claude-desktop/bedrock.md#sign-in-with-your-identity-provider)
@@ -138,7 +148,7 @@ The console never holds a provider credential. The **Credential kind** field on 
 * **Cloud vendor profile**: an AWS profile or Google Cloud credentials file already on the device
 * **Helper script**: a [credential helper](https://claude.com/docs/third-party/claude-desktop/credential-helper.md) on the device
 
-Static API keys and bearer tokens aren't offered, because the console refuses to store them. The same **Connection** settings go to every user, so a credential kind that depends on something present on each device works only if your device management puts it there.
+The **Credential kind** field doesn't offer static API keys or bearer tokens, because the console has no field for them. The same **Connection** settings go to every user, so a credential kind that depends on something present on each device works only if your device management puts it there.
 
 | Provider | Recommended credential kind | Credential fields on the **Connection** page | What users do at first launch |
 | - | - | - | - |
@@ -319,11 +329,11 @@ If your connection uses an interactive sign-in, sign in to your inference provid
 
 **4. Check the result**
 
-The account menu at the bottom of the sidebar shows your organization's name and an **Inference configuration** item marked **Managed by your organization**, and **Settings → Privacy** names your inference provider. On a device whose managed profile sets any key other than [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence), the account menu shows your organization's name without the **Inference configuration** item.
+The account menu at the bottom of the sidebar shows your organization's name and a **Setup** item marked **Managed by your organization**, and **Settings → Privacy** names your inference provider. On a device whose managed profile sets any key other than [app-behavior keys](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence), the account menu shows your organization's name without the **Setup** item.
 
 If something looks wrong, **Help → Troubleshooting → Generate Diagnostic Report** produces a report that shows where the app read its configuration from. You can share it with your Anthropic representative.
 
-Give each user their own computer login. Claude Desktop keeps conversation history for each computer login and organization, not for each Claude account, and **Sign out** doesn't delete it. Members of your organization who share a computer login see each other's conversations. If people must share a login, ask each person to choose **Sign out** from the account menu when they finish, so that the next person signs in with their own Claude account.
+Give each user their own computer login. Claude Desktop keeps conversation history for each computer login and organization, not for each Claude account, and **Log out** doesn't delete it. Members of your organization who share a computer login see each other's conversations. If people must share a login, ask each person to choose **Log out** from the account menu when they finish, so that the next person signs in with their own Claude account.
 
 ### Limit Claude Desktop to your organization
 
@@ -342,8 +352,8 @@ A user's Claude account can belong to your deployment's organization and to othe
 Users who move between organizations see the following:
 
 * **Restart**: each move into or out of your organization restarts the app, because third-party mode runs as a separate app configuration.
-* **Leaving your organization**: the user chooses **Sign out** and signs in to Claude again after the restart. They can instead pick another organization from the account menu, which also restarts the app and asks them to sign in to Claude. If that organization also uses the admin console, the app restarts again after the sign-in and opens it.
-* **Provider sign-in**: if users [sign in to your inference provider](#choose-how-users-authenticate-to-your-provider) in the app, choosing **Sign out** or another organization ends that sign-in. They sign in to the provider again each time they return to your organization, even if both organizations use the same provider. Quitting and reopening the app doesn't end the sign-in by itself.
+* **Leaving your organization**: the user chooses **Log out** and signs in to Claude again after the restart. They can instead pick another organization from the account menu, which also restarts the app and asks them to sign in to Claude. If that organization also uses the admin console, the app restarts again after the sign-in and opens it.
+* **Provider sign-in**: if users [sign in to your inference provider](#choose-how-users-authenticate-to-your-provider) in the app, choosing **Log out** or another organization ends that sign-in. They sign in to the provider again each time they return to your organization, even if both organizations use the same provider. Quitting and reopening the app doesn't end the sign-in by itself.
 
 To remove **Not now**, turn on **Require this organization in Claude Desktop** under **Desktop sign-in** on the **Connection** page. The prompt then appears the next time Claude Desktop starts or the user signs in, and the user can't dismiss it. While they are in your organization, the account menu lists another of their organizations only if that organization has the same setting on. Browsers are not affected.
 
@@ -493,7 +503,7 @@ With Claude Desktop 5.11492.0 or later, users set up these items again. [Earlier
 * **Project folders in Chat**: Claude can't read a migrated project's folder in Chat until the user [adds the folder to the project again](https://claude.com/docs/third-party/claude-desktop/import.md#make-an-imported-project-folder-readable-in-chat)
 * **Model of scheduled tasks, and the permission mode of some**: each task arrives with **Default model**. A task that ran on **Auto** or in bypass permissions mode arrives on **Auto** if its tab offers that mode when the device migrates. Cowork offers it only if [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `true`. Code offers it unless `autoModeEnabled` is `false` or a managed Claude Code setting turns Auto mode off. Any other task arrives without its permission mode. Until the user sets the mode again, a run that needs an approval waits for them.
 * **Sidebar pins of sessions and scheduled tasks**: pin them again
-* **Optional organization plugins that the migration skipped**: install them again from **Plugins > Discover** in Claude Desktop
+* **Optional organization plugins that the migration skipped**: install them again from the marketplace's section of the **Plugins** page in Claude Desktop
 * **Plugins from marketplaces the user added**: add the marketplace and install the plugins again
 * **One-time scheduled tasks that the migration skipped**: create them again
 * **App preferences**: set the model, per-tool permissions, and notifications again
@@ -517,7 +527,7 @@ To prevent the move, or to allow it only for your organization, see [Keep a devi
 
 To move a device to the admin console's configuration:
 
-1. If the profile sets an inference provider or bootstrap keys and the app is open on the profile's configuration, choose **Sign out** from the account menu.
+1. If the profile sets an inference provider or bootstrap keys and the app is open on the profile's configuration, choose **Log out** from the account menu.
 2. If the profile sets an inference provider or bootstrap keys, choose **Or sign in with Claude.ai** on the sign-in screen. If the screen doesn't offer it, one of these settings hides it: [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentmode) set to `3p` in the profile, or [`disableDeploymentModeChooser`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeploymentmodechooser) set to `true` in the profile or in your bootstrap server's response. Remove the setting.
 3. Sign in to your organization.
 4. If the app asks **Which organization do you want to work in?**, choose your organization. Otherwise, restart the app when it asks, as described under [Onboard users](#onboard-users).
@@ -561,7 +571,7 @@ To have Claude Desktop 5.11492.0 or later refuse that sign-in, set `enforceConso
 Before you set `enforceConsoleSignInOrgList`, prepare the list, the values, the devices, and the users:
 
 * **List each organization:** add to `forceLoginOrgUUID` the ID of each Claude Console organization that you allow, in a JSON array with your Claude organization's ID. Your Claude organization's ID doesn't cover a Claude Console organization. To find the ID of a Claude Console organization, go to [**Settings > Organization**](https://platform.claude.com/settings/organization) in Claude Console and copy the **Organization ID**. If the value of `forceLoginOrgUUID` is `[]`, or the app can't read that value, the app then allows no Claude Console organization. If `forceLoginOrgUUID` is unset or blank, `enforceConsoleSignInOrgList` limits nothing.
-* **Write values that the app reads:** a value of `enforceConsoleSignInOrgList` that the app can't read counts as `true`. On Windows, the app [can't see some registry value types](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#value-types-in-a-profile-or-registry-policy), and a key written as one of those value types counts as unset.
+* **Write values that the app reads:** a value of `enforceConsoleSignInOrgList` that the app can't read counts as `true`. On Windows, the app [skips some registry value types](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#value-types-in-a-profile-or-registry-policy). A key written as one of those value types counts as unset, not as `true`, so the app doesn't enforce the list.
 * **Use machine policy or a machine profile:** deliver the whole profile, with both keys in it, as machine policy (`HKLM`) on Windows or as a [machine profile](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) on macOS. On Windows, a user who can write user policy (`HKCU`) can lift a limit that is delivered there.
 * **Update each device:** earlier versions ignore `enforceConsoleSignInOrgList`. On Linux, they treat a key that they don't recognize as an error in [`managed-settings.json`](https://claude.com/docs/third-party/claude-desktop/configuration-format#the-linux-configuration-file), so add the key to a device's file after that device updates.
 * **Tell users what changes:** a user whose device still uses an API key that a version before 3.1623.0 [created at sign-in](https://claude.com/docs/third-party/claude-desktop/claude-api.md#choose-an-authentication-approach) has to sign in again, whatever IDs `forceLoginOrgUUID` lists. With `enforceConsoleSignInOrgList` set to `true`, the app also renews each saved sign-in with Anthropic at each launch, and no session starts if that renewal fails.
@@ -589,7 +599,7 @@ If the value lists only other IDs, or the app can't read it, the app uses only t
 
 ## Remove users or return to MDM
 
-A user returns a device to standard Claude Desktop by choosing **Sign out** from the account menu. The app relaunches signed out. On a device whose managed profile sets an inference provider or bootstrap keys, the sign-in screen also offers **Or sign in with your organization** (or with the provider's name), which restarts the app on the profile's configuration. From Claude Desktop 3.1623.0, if the user quits the app on such a device without signing in again, the next launch shows the profile's sign-in screen. To return to the admin console's configuration, the user chooses **Or sign in with Claude.ai** there.
+A user returns a device to standard Claude Desktop by choosing **Log out** from the account menu. The app relaunches signed out. On a device whose managed profile sets an inference provider or bootstrap keys, the sign-in screen also offers **Or sign in with your organization** (or with the provider's name), which restarts the app on the profile's configuration. From Claude Desktop 3.1623.0, if the user quits the app on such a device without signing in again, the next launch shows the profile's sign-in screen. To return to the admin console's configuration, the user chooses **Or sign in with Claude.ai** there.
 
 When you remove a user from the organization, Anthropic revokes their Claude Desktop sign-in to that organization. A running app isn't interrupted. At its next launch the app can no longer download the organization's configuration. It shows either your organization's sign-in screen, where **Return to Claude.ai sign-in** returns the device to standard Claude Desktop, or a **Restart required** prompt whose **Restart** button does the same.
 

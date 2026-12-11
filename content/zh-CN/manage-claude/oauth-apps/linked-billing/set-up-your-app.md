@@ -61,7 +61,7 @@ featureMetadata:
 
 4. 选中复选框 **I accept Linked Billing Terms on behalf of** 您的组织，然后点击 **Continue**。这些条款即 [Linked Billing Beta Terms](https://www.anthropic.com/legal/linked-billing-terms)。
 
-5. 当对话框要求设置客户端身份验证时，点击 **Skip for now**。Console 会创建应用，您将在下一节中设置客户端身份验证。在此之前，应用页面会警告它无法进行身份验证。
+5. 当对话框要求设置客户端身份验证时，点击 **Skip for now**。在 **API authentication** 界面上，再次点击 **Skip for now**。Console 会创建应用，您将在本页后面填写这两个界面的设置。在此之前，应用页面会提示您接下来需要设置的内容。
 
 6. 复制应用页面顶部的 **Client ID**。它以 `clid_` 开头。发送到 Anthropic 授权服务器 `auth.claude.com` 的每个请求都会携带它，包括将客户引导至批准页面的重定向。客户端 ID 是公开的。
 

@@ -58,6 +58,8 @@ featureMetadata:
 
 `tools` (csharp, go: `Tools`) 或 `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) 更新的语义是完全替换：提供的数组即为新值。若要保留现有条目，请先 `GET` 会话，修改数组，然后再 `POST` 回去。
 
+使用异步工具的会话可能在智能体仅处于等待状态时仍保持 `running`。如果您为了更新智能体而中断该会话，就会结束智能体正在等待的工作。请参阅[中断如何与异步工具配合使用](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#interrupt-the-agent)。
+
 会话必须处于 `idle` 状态才能更新智能体。要在会话运行时更新智能体，请单独发送一个 [`user.interrupt` 事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#interrupt-the-agent)，并等待会话变为 `idle`。如果有[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#while-a-run-is-open)处于打开状态，无论它正在运行还是已暂停，更新都会返回 400 错误，即使会话处于 `idle` 状态也是如此。中断不会结束运行，因此在您中断会话后，更新仍会失败。请发送一条 `user.message` [要求智能体停止其运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#interrupt-a-session-with-runs-open)，或等待所有运行结束。
 
 <CodeGroup>

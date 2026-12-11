@@ -155,6 +155,8 @@ The Models API response can be used to determine which models are available for 
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -233,13 +235,17 @@ The Models API response can be used to determine which models are available for 
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `batch: BetaCapabilitySupport`
+    - `async_tools: BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `supported: boolean`
 
         Whether this capability is supported by the model.
+
+    - `batch: BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `citations: BetaCapabilitySupport`
 
@@ -470,6 +476,9 @@ curl https://api.anthropic.com/v1/models \
         "string"
       ],
       "capabilities": {
+        "async_tools": {
+          "supported": true
+        },
         "batch": {
           "supported": true
         },
@@ -694,6 +703,8 @@ The Models API response can be used to determine information about a specific mo
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -772,13 +783,17 @@ The Models API response can be used to determine information about a specific mo
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `batch: BetaCapabilitySupport`
+    - `async_tools: BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `supported: boolean`
 
         Whether this capability is supported by the model.
+
+    - `batch: BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `citations: BetaCapabilitySupport`
 
@@ -995,6 +1010,9 @@ curl https://api.anthropic.com/v1/models/$MODEL_ID \
     "string"
   ],
   "capabilities": {
+    "async_tools": {
+      "supported": true
+    },
     "batch": {
       "supported": true
     },
@@ -1186,13 +1204,17 @@ curl https://api.anthropic.com/v1/models/$MODEL_ID \
 
   Model capability information.
 
-  - `batch: BetaCapabilitySupport`
+  - `async_tools: BetaCapabilitySupport`
 
-    Whether the model supports the Batch API.
+    Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
     - `supported: boolean`
 
       Whether this capability is supported by the model.
+
+  - `batch: BetaCapabilitySupport`
+
+    Whether the model supports the Batch API.
 
   - `citations: BetaCapabilitySupport`
 
@@ -1342,13 +1364,17 @@ curl https://api.anthropic.com/v1/models/$MODEL_ID \
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `batch: BetaCapabilitySupport`
+    - `async_tools: BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `supported: boolean`
 
         Whether this capability is supported by the model.
+
+    - `batch: BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `citations: BetaCapabilitySupport`
 

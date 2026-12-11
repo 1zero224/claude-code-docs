@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -49,7 +57,7 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 >
 > **Hook 路径不跟随 worktree。** 在 Claude 进入 worktree 后，Claude Code 会在您的 [hooks](https://code.claude.com/docs/zh-CN/hooks.md#reference-scripts-by-path) 中保持 `${CLAUDE_PROJECT_DIR}` 不变，并以不同的方式将 worktree 路径传递给它们：
 >
-> * **`${CLAUDE_PROJECT_DIR}` 保持不变**：它仍然指向会话启动的项目根目录，因此 hook 命令（如 `${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh`）仍然在主检出中运行脚本。
+> * **`${CLAUDE_PROJECT_DIR}` 保持不变**：它仍然指向会话启动时所在的目录，因此 hook 命令（如 `${CLAUDE_PROJECT_DIR}/.claude/hooks/check-style.sh`）仍然在那里运行脚本。
 > * **`cwd` 跟随 Claude**：hook 的[输入 JSON](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields) 中的 `cwd` 字段是 worktree 根目录，当 Claude 运行 `cd` 时它会再次移动。当 hook 需要 worktree 路径时读取它。
 
 #### Claude 没有 `EnterWorktree` 工具
@@ -101,6 +109,10 @@ Worktree 是一个新的检出，因此请在那里初始化您的开发环境�
 >
 > 在 v2.1.212 之前，非交互式恢复停留在启动目录中，`ExitWorktree` 报告没有活跃的 worktree 会话可以退出。
 
+### 在 VS Code 中恢复 worktree 会话
+
+要在 VS Code 扩展中恢复 worktree 会话，请[重新打开对话](https://code.claude.com/docs/zh-CN/vs-code-guide.md#resume-past-conversations)。当您重新打开它，或扩展[在窗口重新加载后重新打开它](https://code.claude.com/docs/zh-CN/vs-code-guide.md#continue-conversations-after-a-reload)时，如果该 worktree 是 Claude Code 在 `.claude/worktrees/` 下创建的且仍然存在，会话将在该 worktree 中恢复。要在新的 VS Code 窗口中打开该 worktree，请点击聊天面板中 worktree 横幅上的 **Open** 或 **Open worktree** 按钮。
+
 ### 会话记录位置
 
 当 Claude 进入或退出 Claude Code 使用 git 创建的 worktree 时，会话记录会随之移动。Claude Code 在会话的新工作目录下记录会话，与 [`/cd`](https://code.claude.com/docs/zh-CN/commands) 的方式相同，因此 `/desktop` 和 `--resume` 会在那里找到它。退出时以相同的方式将其移回。由 [`WorktreeCreate` hook](#non-git-version-control) 创建的 worktree 会在启动目录保留其会话记录。
@@ -115,10 +127,14 @@ Claude Code 应用以下检查：
 
 * **文件编辑**：Claude Code 阻止针对主检出中的路径的 `Edit`、`Write` 或 `NotebookEdit`。要更改主检出中的文件，请自行编辑，或在那里启动交互式会话。
 * **命令工作目录**：Claude Code 阻止其工作目录解析为主检出的 Bash、PowerShell 或 Monitor 命令，或其工作目录它无法验证保持在其外的命令。
-* **Git 重定向**：Claude Code 阻止将 git 重定向到主检出的 Bash 或 Monitor 命令。重定向可以通过 `git -C`、`--git-dir`、`GIT_DIR` 或 `GIT_WORK_TREE` 变量，或在运行 git 之前 `cd` 到主检出来进行。
-* **命令形状**：当 Claude Code 无法从命令文本验证命令运行的任何 git 保持在 worktree 内时，它会阻止 Bash 或 Monitor 命令。例如，当命令名称在运行时计算、语法无法解析，或当诸如 `${!name}` 或 `${ command; }` 之类的扩展可能运行文本中未明确说明的命令时，就会发生这种情况。Claude Code 告诉 Claude 如何重写被拒绝的命令，例如将其分割成普通的单独命令。您无法关闭此检查。
+* **Git 重定向**：当 Claude Code 能够从命令文本判断出该命令将 git 重定向到主检出时，它会阻止该 Bash 或 Monitor 命令。重定向可以通过 `git -C`、`--git-dir`、`GIT_DIR` 或 `GIT_WORK_TREE` 变量，或在运行 git 之前 `cd` 到主检出来进行。
 
-这些检查读取编辑所针对的路径、命令运行所在的目录以及命令的文本。它们都不会跟踪 shell 命令写入了哪些文件，因此，在主检出中写入文件但并未在那里运行 git 的命令（例如 `cp` 或 shell 重定向）不会被这些检查拒绝。Claude Code 会像对待任何其他 shell 命令一样，依据您的[权限](https://code.claude.com/docs/zh-CN/permissions.md)和[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)设置来处理该命令。
+命令仍可能通过以下方式触及主检出：
+
+* **不使用 git**：命令在那里写入文件，例如使用 `cp` 或 shell 重定向
+* **使用 git，但 Claude Code 无法从文本判断 git 在何处运行**：例如在脚本内部，或者命令在运行时才计算出路径
+
+您的[权限](https://code.claude.com/docs/zh-CN/permissions.md)和[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)设置仍适用于这些命令。
 
 检查适用于您启动 Claude Code 的存储库。它们也涵盖链接的 worktree 链接自的主检出。对于 PowerShell 命令，Claude Code 仅应用工作目录检查。
 
@@ -200,7 +216,7 @@ Claude Code 的 worktree 创建默认值涵盖大多数会话：它在 `.claude/
 
 ### 从拉取请求分支
 
-要从特定的拉取请求或合并请求分支，将 `--worktree` 传递以 `#` 为前缀的编号、GitHub 拉取请求 URL 或 GitLab 合并请求 URL，例如 `https://gitlab.com/group/repo/-/merge_requests/123`。Claude Code 从 `origin` 获取该更改的头提交并在 `.claude/worktrees/pr-<number>` 创建 worktree。引用参数以便您的 shell 不会将 `#` 视为注释的开始：
+要从特定的拉取请求或合并请求分支，将 `--worktree` 传递以 `#` 为前缀的编号、GitHub 拉取请求 URL 或 GitLab 合并请求 URL，例如 `https://gitlab.com/group/repo/-/merge_requests/123`。Claude Code 从 `origin` 获取该更改的头提交并在 `.claude/worktrees/pr-<number>` 创建 worktree。给参数加上引号以便您的 shell 不会将 `#` 视为注释的开始：
 
 ```bash theme={null}
 claude --worktree "#1234"
@@ -236,7 +252,11 @@ config/secrets.json
 
 如果与您传递给 `--worktree` 的名称相同的 worktree 已存在，Claude Code 会打开它而不是创建一个新的。如果 Claude Code 因包含 `belongs to a different repository` 或 `is a leftover worktree` 的错误而停止，请参阅[worktree 目录 `belongs to a different repository`](#belongs-to-a-different-repository)。
 
-Claude Code 会在 worktree 原来的顶端重新打开它，或将其重置为仓库的默认分支。重置需要使用默认的 `"fresh"` [基础](#choose-the-base-branch)，并满足以下所有条件：
+> [!WARNING]
+>
+> 如果您使用 `git worktree remove` 删除了某个 worktree，之后又重用其名称，Claude Code 会覆盖 `worktree-<name>` 分支，而不检查是否存在未合并的提交。请先推送或合并这些提交。如果您已经丢失了提交，请让 Claude 使用 `git fsck --no-reflogs` 查找它们。
+
+Claude Code 会在原来的顶端重新打开现有 worktree，或将其重置为仓库的默认分支。该重置需要使用默认的 `"fresh"` [基础](#choose-the-base-branch)，并满足以下所有条件：
 
 * [沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)未在您的会话中限制文件写入，并且 worktree 和主检出的 `.claude` 设置文件均未启用沙箱。
 * worktree 没有 git 报告的未提交更改或未跟踪文件。gitignored 文件不计入在内。
@@ -257,7 +277,7 @@ Worktree 获得自己的文件和分支，但它与主检出共享以下内容�
 
 * **仓库的 `.git` 目录**：worktree 中的 git 命令会写入主仓库共享的 `.git` 目录。启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)后，`git commit` 等命令可以在位于 worktree 根目录的会话中正常工作，而 `--worktree` 正是在该位置启动会话。默认情况下，[如果您在 worktree 的子目录中运行 `claude`，这些命令会因 `index.lock` 错误而失败](https://code.claude.com/docs/zh-CN/sandboxing#git-index-lock)。
 * **插件**：从主检出在[项目作用域](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)安装的插件也会在同一仓库的 worktree 中加载。
-* **权限批准**：在 worktree 会话中为 Bash 命令选择"是，不再询问"会将规则保存到主检出的 `.claude/settings.local.json`。该规则适用于主检出和仓库的每个其他 worktree，并且在 worktree 被删除后仍会保留。
+* **权限批准**：在 worktree 会话中为某个 Bash 命令选择“Yes, and don't ask again”时，该规则会保存到主检出的 `.claude/settings.local.json` 中。该规则适用于主检出以及该仓库的所有其他 worktree，并且在 worktree 被删除后依然保留。
 
   在 Windows 以及 Claude Code [不使用仓库根目录](https://code.claude.com/docs/zh-CN/settings.md#where-claude-code-looks-for-each-file)的其他情况下，规则保留在该 worktree 中。请参阅[批准保存的位置](https://code.claude.com/docs/zh-CN/permissions.md#permission-system)。
 * **未跟踪的 skills、agents 和 commands**：当 worktree 检出在其根目录没有 `.claude/skills` 目录时（例如因为您的 `.claude/skills` 被 gitignored），Claude Code 会在 worktree 会话中加载主检出的[项目 skills](https://code.claude.com/docs/zh-CN/skills.md#where-skills-live)。在具有自己的 `.claude/skills` 目录的 worktree 中，只加载该副本。
@@ -409,9 +429,9 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 | 消息开头 | 发生了什么以及要做什么 |
 | :- | :- |
 | `Your worktree <path> no longer exists` | worktree 目录被删除。会话在当前目录中继续而不隔离，Claude Code 清除 worktree 绑定。无需操作。 |
-| `Could not verify your worktree <path> this time` | Claude Code 无法验证 worktree，通常是由于暂时原因；绑定被保留，会话在当前目录中继续而不隔离。再次恢复以重试；如果它继续发生，在新会话中进入 worktree 并匹配[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下的拒绝消息，它可能命名主检出的元数据而不是 worktree 的。 |
-| `Did not re-enter your worktree <path>` | Claude Code 拒绝 worktree 绑定为不安全；它清除绑定，会话继续而不隔离。消息包括特定的拒绝：在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下匹配它，因为修复对某些拒绝是重新创建，对其他的是路径更改。 |
-| `Could not re-enter your worktree <path>` | Claude Code 无法从您启动的地方为 worktree 担保，最常见的是因为您从其内部启动；绑定被保留。消息的其余部分命名修复；在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下匹配它。 |
+| `Could not verify your worktree <path> this time` | Claude Code 无法验证 worktree，通常是由于暂时原因；绑定被保留，会话在当前目录中继续而不隔离。再次恢复以重试；如果它继续发生，在新会话中进入 worktree，并在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到与拒绝消息匹配的项目，该消息可能命名主检出的元数据而不是 worktree 的。 |
+| `Did not re-enter your worktree <path>` | Claude Code 拒绝 worktree 绑定为不安全；它清除绑定，会话继续而不隔离。消息包括特定的拒绝：请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目，因为修复对某些拒绝是重新创建，对其他的是路径更改。 |
+| `Could not re-enter your worktree <path>` | Claude Code 无法从您启动的地方为 worktree 担保，最常见的是因为您从其内部启动；绑定被保留。消息的其余部分说明了修复方法；请在[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下找到匹配的项目。 |
 
 在[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p`，以及 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/sessions.md) 运行的恢复中，Claude Code 对除了消失的 worktree 之外的每个拒绝停止恢复并显示 stderr 错误，而不是继续而不隔离。
 
@@ -428,7 +448,7 @@ Claude Code 保留被拒绝的目录，因为它可能保留工作。将消息�
 
 拒绝结尾嵌入在每个错误中与交互式通知共享，因此它仍然匹配[Claude Code 拒绝使用 worktree](#claude-code-refuses-to-use-a-worktree) 下的其条目。
 
-在 stream-json 结果中，[`startup_failure_reason`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#startup_failure_reason) 对于 `could not verify worktree` 错误是 `worktree_unverified`，对于 `cannot resume into worktree` 和 `The worktree binding is kept` 错误是 `worktree_resume_refused`。应用程序可以基于它进行分支，而不是匹配错误文本。在 v2.1.274 之前，结果没有携带 `startup_failure_reason` 字段。
+在 stream-json 结果中，[`startup_failure_reason`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#startup_failure_reason) 对于 `could not verify worktree` 错误是 `worktree_unverified`，对于 `cannot resume into worktree` 和 `The worktree binding is kept` 错误是 `worktree_resume_refused`。应用程序可以根据它决定后续处理，而不是匹配错误文本。在 v2.1.274 之前，结果没有携带 `startup_failure_reason` 字段。
 
 ## 另请参阅
 

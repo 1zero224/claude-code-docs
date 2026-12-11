@@ -16,7 +16,7 @@ description: 使用 ant apply 将 API 资源作为文件进行版本控制，在
 
 <Steps>
   <Step title="启动会话">
-    将智能体 ID 和环境 ID 传递给会话创建命令。运行 `ant apply` 后，从 `claude-lock.json` 中读取这些 ID：`resources` 下的每个条目都有一个 `id`，对于[使用 ant apply 以代码形式管理资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/apply)中的项目，相应条目为 `./agents/summarizer.md` 和 `./environments/cloud.yaml`。
+    将智能体 ID 和环境 ID 传递给会话创建命令。运行 `ant apply` 后，从 `claude-lock.json` 中读取这些 ID。`resources` 下的每个条目都以其文件命名（例如 `./agents/summarizer.md`），并且都有一个 `id`。
 
     ```bash
     ant beta:sessions create \
@@ -45,11 +45,13 @@ description: 使用 ant apply 将 API 资源作为文件进行版本控制，在
   </Step>
 
   <Step title="读取对话">
-    智能体回复后，列出事件。`--transform` 会针对列出的每个事件运行，因此该命令会按顺序打印每条消息的文本。`--format auto` 会覆盖列表命令在终端中默认打开的交互式浏览器：
+    智能体回复后，列出该会话的消息。每个 `--type` 指定一种要列出的事件类型。`--transform` 会提取每条消息第一个块的文本，`--raw-output` 则以不带引号的形式打印该文本。`--format auto` 会覆盖列表命令在终端中默认打开的交互式浏览器：
 
     ```bash
     ant beta:sessions:events list \
       --session-id session_01JZCh78XvmxJjiXVy3oSi7K \
+      --type user.message \
+      --type agent.message \
       --transform 'content.0.text' \
       --raw-output \
       --format auto
@@ -61,7 +63,7 @@ description: 使用 ant apply 将 API 资源作为文件进行版本控制，在
     ```
 
     <Tip>
-      要在会话运行时实时观察，请使用 `ant beta:sessions:events stream --session-id session_01JZCh78XvmxJjiXVy3oSi7K --format jsonl`，它会在每个事件到达时将其写入 stdout。如果不指定 `--format`，终端将改为打开交互式浏览器。
+      要在会话运行时实时观察，请使用 `ant beta:sessions:events stream --session-id session_01JZCh78XvmxJjiXVy3oSi7K --format jsonl`，它会在每个事件到达时将其写入 stdout。
     </Tip>
   </Step>
 </Steps>
@@ -82,17 +84,22 @@ ant beta:agents:versions list --agent-id "$FIRST_AGENT" --format jsonl
 
 ### 检查错误
 
-`--transform-error` 和 `--format-error` 标志对错误响应应用相同的过滤。`--raw-output` 不适用于错误，因此请使用 `--format-error yaml` 来获取不带引号的标量。仅提取错误消息：
+当 API 返回错误时，CLI 会打印请求方法、URL 和响应状态，然后打印响应体。所有这些内容都输出到 stderr，并且命令以退出码 1 退出。
+
+`--transform-error` 和 `--format-error` 标志的作用与 `--transform` 和 `--format` 类似，但作用于错误响应。在此示例中，`--transform-error` 将响应精简为其 `error.message` 字段，`--raw-output` 则以不带引号的形式打印该字段：
 
 ```bash
-ant beta:agents retrieve --agent-id bogus \
-  --transform-error error.message --format-error yaml 2>&1
+# 没有智能体使用此 ID，因此 API 会返回错误
+ant beta:agents retrieve --agent-id agent_011CZZVDfwpymJkThABEftc3 \
+  --transform-error error.message --raw-output
 ```
 
 ```text Output wrap
-GET "https://api.anthropic.com/v1/agents/bogus": 404 Not Found
+GET "https://api.anthropic.com/v1/agents/agent_011CZZVDfwpymJkThABEftc3": 404 Not Found
 Agent not found.
 ```
+
+如果 `--transform-error` 没有匹配到任何内容，CLI 会打印完整的响应体。
 
 ## 从 Claude Code 使用 CLI
 

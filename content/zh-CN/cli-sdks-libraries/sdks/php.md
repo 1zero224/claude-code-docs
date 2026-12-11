@@ -7,7 +7,7 @@ description: 安装和配置 Anthropic PHP SDK，使用值对象和构建器模�
 Anthropic PHP 库为任何 PHP 8.1.0+ 应用程序提供了便捷访问 Claude API 的方式。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 PHP 特定的 SDK 功能和配置。
+  本页介绍 PHP SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [PHP API 参考](https://platform.claude.com/docs/zh-CN/api/php)。
 </Info>
 
 ## 安装
@@ -68,6 +68,10 @@ foreach ($stream as $event) {
 流式传输需要一个能够增量返回响应体的 HTTP 客户端。当发现的 PSR-18 客户端是 Guzzle 时，SDK 会自动将其配置为支持流式传输。如果使用缓冲型客户端，`foreach` 循环会在响应完成时一次性产出所有事件，而不是增量产出；如果您观察到这种现象，请安装 Guzzle，或通过 `streamingTransporter` 请求选项提供一个支持流式传输的 PSR-18 客户端：
 
 ```php
+use Anthropic\RequestOptions;
+use GuzzleHttp\Client as GuzzleClient;
+
+$myStreamingClient = new GuzzleClient(['stream' => true]);
 $client = new Client(
     requestOptions: RequestOptions::with(streamingTransporter: $myStreamingClient),
 );
@@ -90,7 +94,7 @@ $client = new Client(
 ```php
 use Anthropic\Messages\Model;
 use Anthropic\RequestOptions;
-// ...
+
 // 为所有请求配置默认值：
 $client = new Client(requestOptions: RequestOptions::with(maxRetries: 0));
 
@@ -102,6 +106,28 @@ $result = $client->messages->create(
     requestOptions: RequestOptions::with(maxRetries: 5),
 );
 ```
+
+## 超时
+
+默认情况下，非流式请求会在 10 分钟后超时。使用 `timeout` 请求选项（以秒为单位）进行配置：
+
+```php
+use Anthropic\Messages\Model;
+use Anthropic\RequestOptions;
+
+// 为所有请求配置默认值：
+$client = new Client(requestOptions: RequestOptions::with(timeout: 20));
+
+// 或者，按请求单独配置：
+$result = $client->messages->create(
+    maxTokens: 1024,
+    messages: [['role' => 'user', 'content' => 'Hello, Claude']],
+    model: Model::CLAUDE_OPUS_5_5,
+    requestOptions: RequestOptions::with(timeout: 60),
+);
+```
+
+默认情况下，已开始的流如果 5 分钟内没有数据，就会失败。要更改该限制，请以相同方式设置 `streamIdleTimeout` 请求选项（以秒为单位）。
 
 ## 分页
 
@@ -136,10 +162,6 @@ foreach ($page->pagingEachItem() as $item) {
 
 您可以向任何端点发送未记录的参数，并读取未记录的响应属性，如下所示：
 
-<Note>
-  同名的 `extra*` 参数会覆盖已记录的参数。
-</Note>
-
 ```php
 <?php
 // ...
@@ -156,6 +178,15 @@ $message = $client->messages->create(
     ),
 );
 ```
+
+请按照 API 中的拼写方式书写键名，例如 `max_tokens`。如果某个请求体键或标头与已记录的参数相匹配，结果取决于所用的选项：
+
+* **`extraBodyParams`：** 额外的值会替换整个参数，包括任何嵌套的值。
+* **`extraHeaders`：** 额外的值会替换该标头，即使是 SDK 默认设置的标头也是如此。
+
+某些标头属于例外情况。例如，如果客户端通过 CLI 登录或工作负载身份联合获取其令牌，SDK 会自行设置 `Authorization`。要发送 beta 功能，请使用 beta 方法的 `betas` 参数，而不是 `anthropic-beta` 标头（请参阅 [Beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)）。
+
+每个查询参数只在一处设置：要么作为已记录的参数，要么在 `extraQueryParams` 中设置。
 
 ### 未记录的请求参数
 
@@ -247,5 +278,5 @@ PHP SDK 还通过 `Anthropic\GoogleCloud\Client` 支持 Claude Models on Google 
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-php)
 * [Packagist](https://packagist.org/packages/anthropic-ai/sdk)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [PHP API 参考](https://platform.claude.com/docs/zh-CN/api/php)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)

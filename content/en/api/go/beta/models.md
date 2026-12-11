@@ -149,6 +149,8 @@ The Models API response can be used to determine which models are available for 
 
     - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
 
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
     - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
@@ -227,13 +229,17 @@ The Models API response can be used to determine which models are available for 
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `Batch BetaCapabilitySupport`
+    - `AsyncTools BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `Supported bool`
 
         Whether this capability is supported by the model.
+
+    - `Batch BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `Citations BetaCapabilitySupport`
 
@@ -467,6 +473,9 @@ func main() {
         "string"
       ],
       "capabilities": {
+        "async_tools": {
+          "supported": true
+        },
         "batch": {
           "supported": true
         },
@@ -685,6 +694,8 @@ The Models API response can be used to determine information about a specific mo
 
     - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
 
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
     - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
@@ -763,13 +774,17 @@ The Models API response can be used to determine information about a specific mo
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `Batch BetaCapabilitySupport`
+    - `AsyncTools BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `Supported bool`
 
         Whether this capability is supported by the model.
+
+    - `Batch BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `Citations BetaCapabilitySupport`
 
@@ -1005,6 +1020,9 @@ func main() {
     "string"
   ],
   "capabilities": {
+    "async_tools": {
+      "supported": true
+    },
     "batch": {
       "supported": true
     },
@@ -1196,13 +1214,17 @@ func main() {
 
   Model capability information.
 
-  - `Batch BetaCapabilitySupport`
+  - `AsyncTools BetaCapabilitySupport`
 
-    Whether the model supports the Batch API.
+    Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
     - `Supported bool`
 
       Whether this capability is supported by the model.
+
+  - `Batch BetaCapabilitySupport`
+
+    Whether the model supports the Batch API.
 
   - `Citations BetaCapabilitySupport`
 
@@ -1352,13 +1374,17 @@ func main() {
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `Batch BetaCapabilitySupport`
+    - `AsyncTools BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `Supported bool`
 
         Whether this capability is supported by the model.
+
+    - `Batch BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `Citations BetaCapabilitySupport`
 

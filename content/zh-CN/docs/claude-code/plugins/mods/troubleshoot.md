@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -157,14 +165,14 @@ Claude 收到的返回内容可能包含 `could not be given to a hook that chec
 
 如果该行包含 `could not be given its argument`，说明您的 hook 没有运行，因此保持其原样即可。如果该行包含 `is not plain data: nesting deeper than 28000 levels`，请减少您的 hook 返回或传递的值中的嵌套层级。
 
-### `no command.run hook answered it`
+### `no command.run hook answered it` 或 `no answer came back`
 
-您运行了 mod 添加的命令，回复命名了 mod 和命令，如 `first-mod registered /tally but no command.run hook answered it`，然后告诉您添加一个 hook。当命令到达链的末尾而没有答案时，Claude Code 会打印该回复，这发生在两种情况下：
+如果您运行了 mod 添加的命令，并看到类似 `first-mod registered /tally but no answer came back` 的回复，请检查以下原因：
 
 * **没有 hook 回答命令**：模块没有 `command.run` hook，hook 的 [filter](https://code.claude.com/docs/zh-CN/plugins/mods/events.md#filter-which-events-a-hook-handles) 命名了不同的命令，或 hook 返回了 `next(e)`
 * **Claude Code 跳过了 hook**：[`hook skipped`](#hook-skipped) 列出了原因。将 `focus: false` 传递给 [`$.ui.open`](https://code.claude.com/docs/zh-CN/plugins/mods/interface#open-a-pane-at-the-right-time) 是到达那里的一种方式。
 
-如果模块已经有回复描述的 hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行命令的 [test](https://code.claude.com/docs/zh-CN/plugins/mods/test.md) 失败，原因相同。
+如果模块已经有针对该命令的 `command.run` hook，请查找命名 `command.run` 的 `hook skipped` 行，它给出了原因。运行该命令的 [test](https://code.claude.com/docs/zh-CN/plugins/mods/test.md) 会以相同的原因失败。
 
 ### `it crashed the hooks worker`
 
@@ -339,7 +347,7 @@ hooks: ui.render (AbovePrompt) refused: a row past the limits of the band; nothi
 要么该应用不绘制该位置或元素，要么该会话属于 VS Code 扩展不为 mod 绘制任何内容的会话。该 mod 的其他 hook 仍会运行。请检查以下原因：
 
 * **该位置或元素在该应用中不会被绘制**：在[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表中查找您的位置，并在[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表中查找您的元素。对于该应用不具备的元素，请在 hook 中检查 `e.surface`，并返回该应用可以绘制的树。
-* **VS Code 扩展版本低于 2.1.299**：从[扩展版本](https://code.claude.com/docs/zh-CN/vs-code.md#install-the-extension) 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
+* **VS Code 扩展版本低于 2.1.299**：从扩展版本 2.1.299 起，聊天面板才会为 mod 进行绘制。请在 VS Code 的扩展视图中检查版本，并在该处更新扩展。
 * **扩展版本低于 2.1.304，且该会话不获取功能标志**：请更新扩展，或改为在 VS Code 的集成终端中运行 `claude`。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上的会话会跳过此获取步骤。对于跳过此步骤的其他会话，例如 [Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)会话，请参阅[需要获取功能标志的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
 
 ## 音频片段无法播放

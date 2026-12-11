@@ -58,6 +58,8 @@ Webhook 事件返回事件的 `type` 和 `id`，而不是完整对象。当您�
     | `session.outcome_evaluation_ended` | 单次迭代的[结果评估](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes)已完成。 |
     | `session.updated` | 会话属性已更改（例如，其名称或配置已更新）。 |
     | `session.deleted` | 会话已被永久删除。已没有可获取的对象，因此请将该事件本身视为最终结果。 |
+
+    使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)时，调用可以在会话保持 `running` 状态的同时等待您的回答，并且 `session.status_idled` 可能不会为其触发。请改为读取事件流，并[在工具调用到达时立即回答](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-run#answer-tool-calls-as-they-arrive)。
   </Tab>
 
   <Tab title="保管库事件">

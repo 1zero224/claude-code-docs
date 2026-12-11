@@ -102,12 +102,16 @@ featureMetadata:
 
 | 状态 | 在此接口上的含义 |
 | ----- | ----- |
-| `400` | 以下情况之一成立。`anthropic-version` 的值为空或不是可用的版本。`organization_id` 格式错误，或在使用父组织密钥时被省略。未启用 Compliance API。查询参数未知。端点自身的某个参数无效 |
-| `401` | 密钥无效、已停用或已过期。请参阅 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized) |
-| `403` | 密钥缺少所需的权限范围 |
-| `404` | 未发送密钥，或密钥不是 Compliance Access Key 或 Admin API 密钥（[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)）。对于有效的密钥，没有其可读取的日志，或所请求的位置不可用 |
-| `429` | 已被限速。这些端点共享 Compliance API 针对每个父组织的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。请遵守 `retry-after` |
-| `503` | 日志暂时不可用。请使用退避策略重试 |
+| `400` | 以下情况之一成立：- `anthropic-version` 的值为空或不是可用的版本。
+- `organization_id` 格式错误，或在使用父组织密钥时被省略。
+- 查询参数未知，或端点自身的某个参数无效。
+- 未启用 Compliance API。
+- 已为您的组织启用 Compliance API，但未为其父组织启用，而密钥覆盖整个父组织。请参阅[密钥未限定于该组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#key-not-restricted-to-the-organization)。 |
+| `401` | 密钥无效、已停用或已过期。请参阅 [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized)。 |
+| `403` | 密钥缺少所需的权限范围。请参阅[作用域不足：活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#insufficient-scope-activity-feed)。 |
+| `404` | 未发送密钥，或密钥不是 Compliance Access Key 或 Console Admin API 密钥。请参阅[请求未通过身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#request-not-authenticated)。如果有效的密钥没有可读取的日志，或所请求的位置不可用，也会收到此错误。 |
+| `429` | 已被限速。这些端点共享 Compliance API 针对每个父组织的速率限制。请遵守 `retry-after`。请参阅 [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests)。 |
+| `503` | 日志暂时不可用。请使用退避策略重试。 |
 
 ### 缓存
 

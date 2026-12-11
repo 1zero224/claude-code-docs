@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -88,7 +96,7 @@ Claude Code 基于 Anthropic 的 API 构建。有关 API 安全控制的详情�
 
 ### 云执行：数据流和依赖关系
 
-使用[网络上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)时，会话默认在 Anthropic 管理的虚拟机中运行，而不是在本地运行。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话在您控制的基础设施上运行；有关哪些内容保留在您的机器上以及哪些内容仍然流向 Anthropic，请参阅[哪些内容保留在您的基础设施上](https://code.claude.com/docs/zh-CN/self-hosted-environments#what-stays-on-your-infrastructure)。在 Anthropic 托管的云会话中：
+[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)默认在 Anthropic 管理的虚拟机中运行，而不是在本地运行。您的组织路由到[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)的会话在您控制的基础设施上运行；有关哪些内容保留在您的机器上以及哪些内容仍然流向 Anthropic，请参阅[哪些内容保留在您的基础设施上](https://code.claude.com/docs/zh-CN/self-hosted-environments#what-stays-on-your-infrastructure)。在 Anthropic 托管的云端会话中：
 
 * **代码和数据存储：**您的存储库被克隆到隔离的 VM。Anthropic 存储会话记录，以便您稍后可以返回该会话。代码和会话数据受您的账户类型的[数据保留](#data-retention)和使用政策约束
 * **凭证：**GitHub 凭证在 Anthropic 的服务器上加密存储，永远不会进入 VM。来自 VM 的 GitHub 流量通过 Anthropic 代理，该代理在服务器端附加凭证
@@ -118,7 +126,7 @@ Claude Code 发送两种操作遥测：使用指标和错误报告。您可以�
 
 ## 按 API 提供商的默认行为
 
-默认情况下，当使用 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时，错误报告、遥测和错误报告被禁用。会话质量调查和 WebFetch 域安全检查是例外，无论提供商如何都会运行。在已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上，使用分析、错误报告和向 Anthropic 的调查评分由网关凭证本身禁用，没有重新启用的设置。您可以通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次选择退出所有非必需的流量，包括调查。此变量不影响 WebFetch 检查或官方插件市场自动安装；每个都有自己的选择退出选项：[settings](https://code.claude.com/docs/zh-CN/settings.md) 中的 `skipWebFetchPreflight` 用于 WebFetch，`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 用于市场。以下是完整的默认行为：
+默认情况下，当使用 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时，错误报告、遥测和 Bug 报告被禁用。会话质量调查和 WebFetch 域安全检查是例外，无论提供商如何都会运行。在已登录的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上，使用分析、错误报告和向 Anthropic 的调查评分由网关凭证本身禁用，没有重新启用的设置。您可以通过设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` 一次选择退出所有非必需的流量，包括调查。此变量不影响 WebFetch 检查或官方插件市场自动安装；每个都有自己的选择退出选项：[settings](https://code.claude.com/docs/zh-CN/settings.md) 中的 `skipWebFetchPreflight` 用于 WebFetch，`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` 用于市场。以下是完整的默认行为：
 
 | 服务 | Claude API | Google Cloud 的 Agent Platform API | Amazon Bedrock API | Microsoft Foundry API | Claude Platform on AWS |
 | - | - | - | - | - | - |
@@ -128,7 +136,7 @@ Claude Code 发送两种操作遥测：使用指标和错误报告。您可以�
 | **会话质量调查** | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 | 默认开启。 `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY=1` 禁用。 |
 | **WebFetch 域安全检查** | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 | 默认开启。 [settings](https://code.claude.com/docs/zh-CN/settings.md) 中 `skipWebFetchPreflight: true` 禁用。 |
 
-所有环境变量都可以检查到 `settings.json`（请参阅 [settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)）。
+所有环境变量都可以提交到 `settings.json`（请参阅 [settings 参考](https://code.claude.com/docs/zh-CN/settings-reference.md)）。
 
 当主机平台设置 `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` 时，Google Cloud 的 Agent Platform、Amazon Bedrock、Microsoft Foundry 和 Claude Platform on AWS 的指标默认开启，并遵循标准的 `DISABLE_TELEMETRY` 选择退出。错误报告和 `/feedback` 报告在这些提供商上仍然默认关闭。
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -192,11 +200,12 @@ Hooks 使用与 `settings.json` 中相同的格式。
 
 服务器管理的设置有以下限制：
 
-* 在 Team 计划中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 计划。
+* 在 Team 计划中，设置统一应用于组织中的所有用户。[组配置](#give-groups-different-settings)需要 Enterprise 计划。在从 Enterprise 转到 Team 之前，请将成员所需的设置复制到您的[组织范围配置](https://claude.ai/admin-settings/claude-code/managed-settings/org-wide)中，然后[切换到组织范围模式](#give-groups-different-settings)以将其应用于所有人。
 * 您无法通过服务器管理的设置分发 [`managed-mcp.json`](https://code.claude.com/docs/zh-CN/managed-mcp) 文件。改为在那里传递 `allowedMcpServers` 和 `deniedMcpServers` 策略键。在 Claude Code v2.1.259 或更高版本上，您还可以通过 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp#provide-servers-through-managed-settings) 提供远程服务器，它仅接受 `http` 和 `sse` 服务器，并且不会像文件那样获得独占控制。
 
   Claude Code 在其[系统路径](https://code.claude.com/docs/zh-CN/managed-mcp.md#exclusive-control-with-managed-mcp-json)处部署的 `managed-mcp.json` 与托管设置层分开读取，因此当服务器管理的设置生效时，该文件仍然适用。
-* 限制于操作系统级别策略源的设置，如 `policyHelper` 和 `wslInheritsWindowsSettings`，不被遵守。改为通过 MDM 或系统 `managed-settings.json` 文件部署它们。在[托管层内的优先级](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)下选择的源是该源时，以这种方式部署的 `policyHelper` 仅运行。
+* 限制于操作系统级别策略源的设置，如 `policyHelper` 和 `wslInheritsWindowsSettings`，不被遵守。改为通过 MDM 或系统 `managed-settings.json` 文件部署它们。仅当在[托管层内的优先级](https://code.claude.com/docs/zh-CN/managed-settings.md#precedence-within-the-managed-tier)下选中的源是其来源时，以这种方式部署的 `policyHelper` 才会运行。
+* 如果您替换了 SCIM 目录，其各组的配置不会沿用到新目录的组，因此请[重新添加它们](#give-groups-different-settings)。
 
 ## 设置分发
 
@@ -226,7 +235,7 @@ Hooks 使用与 `settings.json` 中相同的格式。
   * **与凭据配对的路由**：将路由变量与仅限所选来源的凭据键（例如 `apiKeyHelper` 或 `otelHeadersHelper`）配对的来源，只有在赢得该槽位时才会贡献这些路由变量。
 * **`allowedProviders`**：机器上设置的列表与服务器托管列表按照[其条目的作用域说明](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedproviders)进行组合。需要 Claude Code v2.1.285 或更高版本
 * **第一方登录键**：[`forceLoginOrgUUID`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginorguuid) 以及 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"claudeai"` 和 `"console"` 值。如果您还部署了 MDM 策略或托管设置文件，请在其中以及在 claude.ai 的服务器托管设置中同时设置这些键，直到每个客户端都运行 v2.1.299 或更高版本。有关之后应在何处设置这些键以及哪个来源的值生效，请参阅[哪个托管来源提供登录键](https://code.claude.com/docs/zh-CN/managed-settings.md#which-managed-source-supplies-login-keys)。
-* **[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)**：每个条目的作用域说明都说明了由哪些来源提供该键
+* **[`customHeadersHelper`](https://code.claude.com/docs/zh-CN/settings-reference#customheadershelper)、[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)**：每个条目的作用域说明都说明了由哪些来源提供该键
 * **网关登录键**：Claude Code 从不从服务器托管设置中读取 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 或 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值，因此那里的值既不会生效，也不会遮蔽在 MDM 策略或托管设置文件中设置的值。[`managedSourcesBehavior` 条目](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior)说明了由机器上的哪个管理员来源提供这些键。
 
 #### 当机器的 `apiKeyHelper` 未生效时
@@ -358,7 +367,7 @@ Claude Code 会从缓存的设置中读取服务器下发的值。要在不依�
 
 * **Shell 命令设置**：执行 shell 命令的设置，例如 `apiKeyHelper`、`statusLine` 和 `otelHeadersHelper`
 * **沙箱二进制文件设置**：`sandbox.bwrapPath`、`sandbox.socatPath` 和 `sandbox.ripgrep`。这些设置各自指向一个可执行文件，Claude Code 会运行该可执行文件
-* **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据。在 v2.1.251 之前，Claude Code 无需批准即可应用这些设置
+* **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则或 `"preset": "standard"` 的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据。在 v2.1.251 之前，Claude Code 无需批准即可应用这些设置
 * **自定义环境变量**：需要用户批准的下发 `env` 变量，例如代理和 base-URL 变量；请参阅[环境变量和批准对话框](#environment-variables-and-the-approval-dialog)
 * **Hook 配置**：任何 hook 定义
 
@@ -425,7 +434,7 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 ## 平台可用性
 
-服务器管理的设置需要直接连接到 `api.anthropic.com`。交付还需要会话使用以下凭证之一进行身份验证：
+服务器管理的设置需要连接到 `api.anthropic.com`。交付还需要以下凭据之一：
 
 * Team 或 Enterprise OAuth 登录
 * 通过 `CLAUDE_CODE_OAUTH_TOKEN` 提供的 OAuth 令牌
@@ -439,7 +448,9 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 * **OAuth 令牌**：使用 [`claude setup-token`](https://code.claude.com/docs/zh-CN/authentication#generate-a-long-lived-token) 生成令牌，为您的 Team 或 Enterprise 组织授权该令牌，并在作业环境中将其设置为 `CLAUDE_CODE_OAUTH_TOKEN`。从该环境中删除任何[优先于](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence)该令牌的凭据，例如 `ANTHROPIC_API_KEY`。
 * **端点管理的设置**：将[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)部署到运行该作业的机器上。
 
-在 Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，即使用户使用 Team 或 Enterprise 账户登录，Claude Code 也不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) 涵盖了哪些策略到达用户机器上的 Cowork 会话和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 中的**自定义**添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
+使用[组织服务密钥](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)（不与任何成员绑定）的会话不会接收服务器管理的设置。例如，Slack 频道中的 [Claude Tag 会话](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)不会接收这些设置。
+
+在 Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) 会话中，即使用户使用 Team 或 Enterprise 账户登录，Claude Code 也不会从 claude.ai 管理控制台获取服务器管理的设置。[策略应用的位置和时间](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies) 涵盖了哪些策略到达用户机器上的 Cowork 会话和远程 Cowork 会话。当 Cowork 用户从 claude.ai 上的 git 仓库或从 Cowork 中的 **Customize** 添加市场时，claude.ai 仍会自行应用您的 [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) 和 [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) 列表。[限制如何工作](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) 描述了该检查。
 
 如果您在服务器管理的设置中设置 [`browserExternalPageTools`](https://code.claude.com/docs/zh-CN/settings-reference#browserexternalpagetools) 或 [`disableBrowserExternalNavigation`](https://code.claude.com/docs/zh-CN/settings-reference#disablebrowserexternalnavigation)，您也会[限制桌面应用在 Cowork 和聊天中的内置浏览器](https://code.claude.com/docs/zh-CN/desktop.md#external-browsing-settings-also-apply-to-cowork-and-chat)，因为桌面应用会自行读取这两个键。
 
@@ -486,5 +497,5 @@ Claude Code 同样根据下发的值来决定 [`API_FORCE_IDLE_TIMEOUT`](https:/
 
 * [所有设置](https://code.claude.com/docs/zh-CN/settings-reference.md)：每个设置键
 * [Endpoint-managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms)：由 IT 部门部署到设备的托管设置
-* [Authentication](https://code.claude.com/docs/zh-CN/authentication.md)：设置用户对 Claude Code 的访问
-* [Security](https://code.claude.com/docs/zh-CN/security.md)：安全保障和最佳实践
+* [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)：设置用户对 Claude Code 的访问
+* [安全性](https://code.claude.com/docs/zh-CN/security.md)：安全保障和最佳实践

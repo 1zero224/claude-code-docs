@@ -118,6 +118,8 @@ featureMetadata:
 | `workflow_run.status_ended` | 运行已结束。始终是该运行的最后一个 `workflow_run.*` 事件。包含 `result` (csharp, go: `Result`)。 | 读取 `result` (csharp, go: `Result`)（见下表）。然后智能体会获得一个轮次来读取运行是如何结束的。在达到预算时，或在主线程等待您的客户端时，该轮次会延后到来。中断后，该轮次可能不会到来：请发送一个 `user.message`，或自行读取 `result` (csharp, go: `Result`)。归档或终止后，该轮次不会到来。 |
 | `workflow_run.error` | 服务器报告运行的错误，或它拒绝的启动。以 `error` 结束的运行会在其 `workflow_run.status_ended` 之前收到此事件，带有相同的错误。包含 `error` (csharp, go: `Error`)：一个 `type` (csharp, go: `Type`) 和一个可以安全记录到日志的 `message` (csharp, go: `Message`)。当未创建运行时，`workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。 | 将其记录到日志，不要将其视为运行的结束。如果 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)，则没有运行启动。否则，请继续跟踪该运行，直到其 `workflow_run.status_ended`。 |
 
+借助[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)，智能体可以在某个调用等待您的客户端时读取运行的结束方式。
+
 | `result` | 含义 |
 | ----- | ----- |
 | `{"type": "completed"}` | 工作流已运行完毕。该结果不说明工作是否通过。即使其线程上的工作失败，或某个线程无法创建，运行也可能以 `completed` 结束。要查找失败的工作，请读取每个[运行线程](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#a-runs-threads)的事件。 |
@@ -219,7 +221,7 @@ featureMetadata:
 
 * **跟踪每个运行**，从其 `workflow_run.created` 到其 `workflow_run.status_ended`，并在每个阶段开始时打印该阶段。
 
-* **回答自定义工具调用**：在每个 `agent.custom_tool_use` 到达时进行回答。运行的线程可能在会话保持 `running` 时等待您的客户端。如果您的智能体的工具[要求确认](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)，请添加一个分支，回答每个 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 为 `ask` 的 `agent.tool_use` 或 `agent.mcp_tool_use`。示例中没有这样的分支，因为允许每个调用的分支会使 `always_ask` 的行为如同 `always_allow`。
+* **回答自定义工具调用**：在每个 `agent.custom_tool_use` 到达时进行回答。运行的线程可能在会话保持 `running` 时等待您的客户端。示例只运行被允许的调用。对于 `ask` 调用，它会先发送您的决定，并且仅在您批准该调用时才运行工具。如果您的智能体的内置或 MCP 工具[要求确认](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)，请添加一个分支，回答每个 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 为 `ask` 的 `agent.tool_use` 或 `agent.mcp_tool_use`。示例中没有这样的分支，因为允许每个调用的分支会使 `always_ask` 的行为如同 `always_allow`。
 
 * **停止**：当[工作完成](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#know-when-the-work-is-done)时停止：没有打开的运行，并且会话以 `end_turn` 变为空闲。在以下情况下它也会停止：
 
@@ -227,6 +229,8 @@ featureMetadata:
   * 会话以 `end_turn` 或 `requires_action` 以外的任何停止原因变为空闲，例如 `budget_reached`、`retries_exhausted` 或 `refusal`。示例会打印原因并停止，因此请在您自己的代码中处理这些情况。即使服务器即将自行启动新轮次，它也会在 `retries_exhausted` 时停止。
 
 * **继续等待**：在 `requires_action` 时，以及在运行打开期间的 `end_turn` 时，它会继续等待。
+
+此示例一次处理一个调用，因此在有人批准某个调用时，其他调用会等待。如果该调用在此期间关闭（例如在中断之后，或服务器归档其线程时），示例仍会运行该工具。
 
 <CodeGroup exclude="shell">
   <CodeGroupItem language="cURL">
@@ -241,7 +245,7 @@ featureMetadata:
   open_runs: dict[str, str] = {}  # workflow_run_id -> run name
   phase_names: dict[tuple[str, str], str] = {}  # (run ID, phase ID) -> phase name
 
-  # 先打开流，再发送用户消息
+  # 发送前先打开流。
   with client.beta.sessions.events.stream(session_id) as stream:
       client.beta.sessions.events.send(
           session_id,
@@ -273,33 +277,54 @@ featureMetadata:
                   name = open_runs.pop(event.workflow_run_id, event.workflow_run_id)
                   print(f"Run ended: {name} ({event.result.type})")
               case "agent.custom_tool_use":
-                  # 事件到达时进行应答。运行的线程可能会等待您的
-                  # 客户端，而会话保持运行状态。
-                  result = call_tool(event.name, event.input)
+                  # 到达时即作答。
                   try:
-                      client.beta.sessions.events.send(
-                          session_id,
-                          events=[
-                              {
-                                  "type": "user.custom_tool_result",
-                                  "custom_tool_use_id": event.id,
-                                  "content": [{"type": "text", "text": result}],
-                              },
-                          ],
-                      )
+                      match event.evaluated_permission:
+                          case "allow":
+                              allowed = True
+                          case "ask":
+                              allowed = approved_by_user(event.name, event.input)
+                              client.beta.sessions.events.send(
+                                  session_id,
+                                  events=[
+                                      {
+                                          "type": "user.tool_confirmation",
+                                          "tool_use_id": event.id,
+                                          "result": "allow" if allowed else "deny",
+                                      },
+                                  ],
+                              )
+                          case _:
+                              allowed = False
+                      # 仅运行允许的调用。
+                      if allowed:
+                          result = call_tool(event.name, event.input)
+                          client.beta.sessions.events.send(
+                              session_id,
+                              events=[
+                                  {
+                                      "type": "user.custom_tool_result",
+                                      "custom_tool_use_id": event.id,
+                                      "content": [{"type": "text", "text": result}],
+                                  },
+                              ],
+                          )
                   except anthropic.BadRequestError as error:
-                      # 如果结果来得太晚（在服务器归档该调用的线程之后），
-                      # 服务器会拒绝该结果。请继续跟踪该运行。
+                      # 迟到的结果可能被拒绝。
                       print(f"  Answer to {event.name} refused: {error.message}")
               case "session.status_idle":
-                  # 当所有运行都已结束且智能体已完成其轮次时即完成
-                  if not open_runs and event.stop_reason.type == "end_turn":
-                      break
-                  # 带有 requires_action 的 idle 会等待您的客户端，因此请继续读取。
-                  # 遇到任何其他停止原因时，打印该原因并停止。
-                  if event.stop_reason.type not in ("end_turn", "requires_action"):
-                      print(f"Session idle: {event.stop_reason.type}")
-                      break
+                  stop_reason = event.stop_reason
+                  match stop_reason.type:
+                      case "end_turn":
+                          if not open_runs:
+                              break
+                      # requires_action：继续读取。
+                      case "requires_action":
+                          pass
+                      # 其他任何停止原因：打印后停止。
+                      case _:
+                          print(f"Session idle: {stop_reason.type}")
+                          break
               case "session.status_terminated":
                   break
   ```
@@ -308,7 +333,7 @@ featureMetadata:
   const openRuns = new Map<string, string>(); // workflow_run_id -> run name
   const phaseNames = new Map<string, string>(); // "run ID:phase ID" -> phase name
 
-  // 先打开流，再发送用户消息
+  // 发送前先打开流。
   const stream = await client.beta.sessions.events.stream(sessionId);
   await client.beta.sessions.events.send(sessionId, {
     events: [
@@ -346,22 +371,41 @@ featureMetadata:
         break;
       }
       case "agent.custom_tool_use": {
-        // 事件到达时进行应答。运行的线程可能会等待您的
-        // 客户端，而会话保持运行状态。
-        const result = await callTool(event.name, event.input);
+        // 收到后立即应答。
         try {
-          await client.beta.sessions.events.send(sessionId, {
-            events: [
-              {
-                type: "user.custom_tool_result",
-                custom_tool_use_id: event.id,
-                content: [{ type: "text", text: result }]
-              }
-            ]
-          });
+          let allowed = false;
+          switch (event.evaluated_permission) {
+            case "allow":
+              allowed = true;
+              break;
+            case "ask":
+              allowed = await approvedByUser(event.name, event.input);
+              await client.beta.sessions.events.send(sessionId, {
+                events: [
+                  {
+                    type: "user.tool_confirmation",
+                    tool_use_id: event.id,
+                    result: allowed ? "allow" : "deny"
+                  }
+                ]
+              });
+              break;
+          }
+          // 仅运行允许的调用。
+          if (allowed) {
+            const result = await callTool(event.name, event.input);
+            await client.beta.sessions.events.send(sessionId, {
+              events: [
+                {
+                  type: "user.custom_tool_result",
+                  custom_tool_use_id: event.id,
+                  content: [{ type: "text", text: result }]
+                }
+              ]
+            });
+          }
         } catch (error) {
-          // 如果结果来得太晚（在服务器已归档该调用的线程之后），
-          // 服务器会拒绝该结果。请继续跟踪该运行。
+          // 迟到的结果可能会被拒绝。
           if (!(error instanceof Anthropic.BadRequestError)) {
             throw error;
           }
@@ -369,20 +413,22 @@ featureMetadata:
         }
         break;
       }
-      case "session.status_idle": {
-        // 当所有运行都已结束且智能体已完成其轮次时即完成
-        const reason = event.stop_reason.type;
-        if (openRuns.size === 0 && reason === "end_turn") {
-          break events;
-        }
-        // 带有 requires_action 的 idle 表示正在等待您的客户端，因此请继续读取。
-        // 遇到任何其他停止原因时，打印该原因并停止。
-        if (reason !== "end_turn" && reason !== "requires_action") {
-          console.log(`Session idle: ${reason}`);
-          break events;
+      case "session.status_idle":
+        switch (event.stop_reason.type) {
+          case "end_turn":
+            if (openRuns.size === 0) {
+              break events;
+            }
+            break;
+          // requires_action：继续读取。
+          case "requires_action":
+            break;
+          // 其他任何停止原因：打印后停止。
+          default:
+            console.log(`Session idle: ${event.stop_reason.type}`);
+            break events;
         }
         break;
-      }
       case "session.status_terminated":
         break events;
     }
@@ -393,8 +439,8 @@ featureMetadata:
   var openRuns = new Dictionary<string, string>(); // workflow_run_id -> run name
   var phaseNames = new Dictionary<(string, string), string>(); // (run ID, phase ID) -> phase name
 
-  // 先打开流，再发送用户消息。raw-response 调用
-  // 会立即打开流。普通调用则会等到第一次读取时才打开。
+  // 发送前先打开流。raw-response 调用会立即打开流。
+  // 普通调用会等到第一次读取时才打开。
   using var stream = await client.Beta.Sessions.Events.WithRawResponse.StreamStreaming(sessionId);
   await client.Beta.Sessions.Events.Send(sessionId, new()
   {
@@ -445,40 +491,64 @@ featureMetadata:
       }
       else if (streamEvent.Value is BetaManagedAgentsAgentCustomToolUseEvent toolUse)
       {
-          // 在事件到达时作出应答。运行的线程可能会等待您的
-          // 客户端，而会话保持运行状态。
-          var result = await CallTool(toolUse.Name, toolUse.Input);
+          // 收到后立即应答。
           try
           {
-              await client.Beta.Sessions.Events.Send(sessionId, new()
+              var allowed = false;
+              switch (toolUse.EvaluatedPermission?.Value())
               {
-                  Events =
-                  [
-                      new BetaManagedAgentsUserCustomToolResultEventParams
+                  case BetaManagedAgentsAgentEvaluatedPermission.Allow:
+                      allowed = true;
+                      break;
+                  case BetaManagedAgentsAgentEvaluatedPermission.Ask:
+                      allowed = await ApprovedByUser(toolUse.Name, toolUse.Input);
+                      await client.Beta.Sessions.Events.Send(sessionId, new()
                       {
-                          CustomToolUseID = toolUse.ID,
-                          Content = [new BetaManagedAgentsTextBlock { Text = result }],
-                      },
-                  ],
-              });
+                          Events =
+                          [
+                              new BetaManagedAgentsUserToolConfirmationEventParams
+                              {
+                                  ToolUseID = toolUse.ID,
+                                  Result = allowed
+                                      ? BetaManagedAgentsUserToolConfirmationEventParamsResult.Allow
+                                      : BetaManagedAgentsUserToolConfirmationEventParamsResult.Deny,
+                              },
+                          ],
+                      });
+                      break;
+              }
+              // 仅运行允许的调用。
+              if (allowed)
+              {
+                  var result = await CallTool(toolUse.Name, toolUse.Input);
+                  await client.Beta.Sessions.Events.Send(sessionId, new()
+                  {
+                      Events =
+                      [
+                          new BetaManagedAgentsUserCustomToolResultEventParams
+                          {
+                              CustomToolUseID = toolUse.ID,
+                              Content = [new BetaManagedAgentsTextBlock { Text = result }],
+                          },
+                      ],
+                  });
+              }
           }
           catch (AnthropicBadRequestException error)
           {
-              // 如果结果来得太晚（在服务器归档该调用的线程之后），
-              // 服务器会拒绝该结果。继续跟踪该运行。
+              // 迟到的结果可能会被拒绝。
               Console.WriteLine($"  Answer to {toolUse.Name} refused: {error.Message}");
           }
       }
       else if (streamEvent.Value is BetaManagedAgentsSessionStatusIdleEvent idle)
       {
-          // 当所有运行都已结束且智能体已完成其轮次时即完成
           var finished = idle.StopReason?.Value is BetaManagedAgentsSessionEndTurn;
           if (openRuns.Count == 0 && finished)
           {
               break;
           }
-          // 带有 requires_action 的 idle 状态在等待您的客户端，因此继续读取。
-          // 遇到任何其他停止原因时，将其打印出来并停止。
+          // requires_action：继续读取。
+          // 其他任何停止原因：打印后停止。
           if (!finished && idle.StopReason?.Value is not BetaManagedAgentsSessionRequiresAction)
           {
               var reason = idle.StopReason?.Type.Raw();
@@ -497,7 +567,7 @@ featureMetadata:
   	openRuns := map[string]string{}      // workflow_run_id -> run name
   	phaseNames := map[[2]string]string{} // {run ID, phase ID} -> phase name
 
-  	// 先打开流，再发送用户消息
+  	// 发送前先打开流。
   	stream := client.Beta.Sessions.Events.StreamEvents(ctx, sessionID, anthropic.BetaSessionEventStreamParams{})
   	defer stream.Close()
 
@@ -538,23 +608,45 @@ featureMetadata:
   			delete(openRuns, event.WorkflowRunID)
   			fmt.Printf("Run ended: %s (%s)\n", name, event.Result.Type)
   		case anthropic.BetaManagedAgentsAgentCustomToolUseEvent:
-  			// 事件到达时进行应答。运行的线程可能会等待您的
-  			// 客户端，而会话保持运行状态。
-  			result := callTool(event.Name, event.Input)
-  			if _, err := client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
-  				Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
-  					OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
-  						CustomToolUseID: event.ID,
-  						Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
-  							OfText: &anthropic.BetaManagedAgentsTextBlockParam{
-  								Text: result,
-  							},
-  						}},
-  					},
-  				}},
-  			}); err != nil {
-  				// 如果结果来得太晚（在服务器已归档该调用的线程之后），
-  				// 服务器会拒绝该结果。请继续跟踪该运行。
+  			// 到达时即作答。
+  			var err error
+  			allowed := false
+  			switch event.EvaluatedPermission {
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAllow:
+  				allowed = true
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAsk:
+  				allowed = approvedByUser(event.Name, event.Input)
+  				decision := anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultDeny
+  				if allowed {
+  					decision = anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultAllow
+  				}
+  				_, err = client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserToolConfirmation: &anthropic.BetaManagedAgentsUserToolConfirmationEventParams{
+  							ToolUseID: event.ID,
+  							Result:    decision,
+  						},
+  					}},
+  				})
+  			}
+  			// 仅运行允许的调用。
+  			if allowed && err == nil {
+  				result := callTool(event.Name, event.Input)
+  				_, err = client.Beta.Sessions.Events.Send(ctx, sessionID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
+  							CustomToolUseID: event.ID,
+  							Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
+  								OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+  									Text: result,
+  								},
+  							}},
+  						},
+  					}},
+  				})
+  			}
+  			if err != nil {
+  				// 迟到的结果可能被拒绝。
   				var apiErr *anthropic.Error
   				if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusBadRequest {
   					panic(err)
@@ -562,15 +654,14 @@ featureMetadata:
   				fmt.Printf("  Answer to %s refused: %v\n", event.Name, err)
   			}
   		case anthropic.BetaManagedAgentsSessionStatusIdleEvent:
-  			// 当所有运行都已结束且智能体已完成其轮次时即完成
   			switch event.StopReason.AsAny().(type) {
   			case anthropic.BetaManagedAgentsSessionEndTurn:
   				if len(openRuns) == 0 {
   					break events
   				}
-  			// 带有 requires_action 的 idle 表示正在等待您的客户端，因此请继续读取。
-  			// 遇到任何其他停止原因时，打印该原因并停止。
+  			// requires_action：继续读取。
   			case anthropic.BetaManagedAgentsSessionRequiresAction:
+  			// 其他任何停止原因：打印后停止。
   			default:
   				fmt.Printf("Session idle: %s\n", event.StopReason.Type)
   				break events
@@ -588,7 +679,7 @@ featureMetadata:
   var openRuns = new HashMap<String, String>(); // workflow_run_id -> run name
   var phaseNames = new HashMap<String, String>(); // "run ID:phase ID" -> phase name
 
-  // 先打开流，再发送用户消息
+  // 发送前先打开流。
   try (var stream = client.beta().sessions().events().streamStreaming(sessionId)) {
       client.beta().sessions().events().send(
           sessionId,
@@ -620,43 +711,72 @@ featureMetadata:
                   var name = openRuns.getOrDefault(ended.workflowRunId(), ended.workflowRunId());
                   openRuns.remove(ended.workflowRunId());
                   var result = ended.result();
-                  var outcome = result.isCompleted() ? "completed"
-                      : result.isStopped() ? "stopped"
-                      : result.isError() ? "error"
-                      : "ended";
+                  var outcome = switch (result.type().value()) {
+                      case COMPLETED -> "completed";
+                      case STOPPED -> "stopped";
+                      case ERROR -> "error";
+                      default -> "ended";
+                  };
                   IO.println("Run ended: " + name + " (" + outcome + ")");
               }
               case AGENT_CUSTOM_TOOL_USE -> {
-                  // 事件到达时进行应答。运行的线程可能会等待您的
-                  // 客户端，而会话保持运行状态。
+                  // 到达即应答。
                   var toolUse = event.asAgentCustomToolUse();
-                  var result = callTool(toolUse.name(), toolUse.input());
+                  var permission = toolUse.evaluatedPermission().orElse(null);
+                  if (permission == null) {
+                      continue;
+                  }
                   try {
-                      client.beta().sessions().events().send(
-                          sessionId,
-                          EventSendParams.builder()
-                              .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
-                                  .customToolUseId(toolUse.id())
-                                  .addTextContent(result)
-                                  .build())
-                              .build());
+                      var allowed = false;
+                      switch (permission.value()) {
+                          case ALLOW -> allowed = true;
+                          case ASK -> {
+                              allowed = approvedByUser(toolUse.name(), toolUse.input());
+                              client.beta().sessions().events().send(
+                                  sessionId,
+                                  EventSendParams.builder()
+                                      .addEvent(BetaManagedAgentsUserToolConfirmationEventParams.builder()
+                                          .toolUseId(toolUse.id())
+                                          .result(allowed
+                                              ? BetaManagedAgentsUserToolConfirmationEventParams.Result.ALLOW
+                                              : BetaManagedAgentsUserToolConfirmationEventParams.Result.DENY)
+                                          .build())
+                                      .build());
+                          }
+                          default -> {}
+                      }
+                      // 仅运行允许的调用。
+                      if (allowed) {
+                          var result = callTool(toolUse.name(), toolUse.input());
+                          client.beta().sessions().events().send(
+                              sessionId,
+                              EventSendParams.builder()
+                                  .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
+                                      .customToolUseId(toolUse.id())
+                                      .addTextContent(result)
+                                      .build())
+                                  .build());
+                      }
                   } catch (BadRequestException e) {
-                      // 如果结果来得太晚（在服务器归档该调用的线程之后），
-                      // 服务器会拒绝该结果。请继续跟踪该运行。
+                      // 迟到的结果可能会被拒绝。
                       IO.println("  Answer to " + toolUse.name() + " refused: " + e.getMessage());
                   }
               }
               case SESSION_STATUS_IDLE -> {
-                  // 当所有运行都已结束且智能体已完成其轮次时即完成
                   var stopReason = event.asSessionStatusIdle().stopReason();
-                  if (openRuns.isEmpty() && stopReason.isEndTurn()) {
-                      break events;
-                  }
-                  // 带有 requires_action 的 idle 会等待您的客户端，因此请继续读取。
-                  // 遇到任何其他停止原因时，打印该原因并停止。
-                  if (!stopReason.isEndTurn() && !stopReason.isRequiresAction()) {
-                      IO.println("Session idle: " + stopReason.type().asString());
-                      break events;
+                  switch (stopReason.type().value()) {
+                      case END_TURN -> {
+                          if (openRuns.isEmpty()) {
+                              break events;
+                          }
+                      }
+                      // requires_action：继续读取。
+                      case REQUIRES_ACTION -> {}
+                      // 任何其他停止原因：打印并停止。
+                      default -> {
+                          IO.println("Session idle: " + stopReason.type().asString());
+                          break events;
+                      }
                   }
               }
               case SESSION_STATUS_TERMINATED -> {
@@ -672,7 +792,7 @@ featureMetadata:
   $openRuns = []; // workflow_run_id => run name
   $phaseNames = []; // run ID => [phase ID => phase name]
 
-  // 先打开流，再发送用户消息
+  // 在发送之前先打开流。
   $stream = $client->beta->sessions->events->streamStream($sessionId);
   $client->beta->sessions->events->send(
       $sessionId,
@@ -705,41 +825,64 @@ featureMetadata:
               echo "Run ended: {$name} ({$event->result->type})", PHP_EOL;
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentCustomToolUseEvent:
-              // 事件到达时进行应答。运行的线程可能会等待您的
-              // 客户端，而会话保持运行状态。
-              $result = callTool($event->name, $event->input);
+              // 收到后立即应答。
               try {
-                  $client->beta->sessions->events->send(
-                      $sessionId,
-                      events: [
-                          [
-                              'type' => 'user.custom_tool_result',
-                              'custom_tool_use_id' => $event->id,
-                              'content' => [['type' => 'text', 'text' => $result]],
+                  $allowed = false;
+                  switch ($event->evaluatedPermission ?? null) {
+                      case 'allow':
+                          $allowed = true;
+                          break;
+                      case 'ask':
+                          $allowed = approvedByUser($event->name, $event->input);
+                          $client->beta->sessions->events->send(
+                              $sessionId,
+                              events: [
+                                  [
+                                      'type' => 'user.tool_confirmation',
+                                      'tool_use_id' => $event->id,
+                                      'result' => $allowed ? 'allow' : 'deny',
+                                  ],
+                              ],
+                          );
+                          break;
+                  }
+                  // 仅运行允许的调用。
+                  if ($allowed) {
+                      $result = callTool($event->name, $event->input);
+                      $client->beta->sessions->events->send(
+                          $sessionId,
+                          events: [
+                              [
+                                  'type' => 'user.custom_tool_result',
+                                  'custom_tool_use_id' => $event->id,
+                                  'content' => [['type' => 'text', 'text' => $result]],
+                              ],
                           ],
-                      ],
-                  );
+                      );
+                  }
               } catch (\Anthropic\Core\Exceptions\BadRequestException $error) {
-                  // 如果结果来得太晚（在服务器已归档该调用的线程之后），
-                  // 服务器会拒绝该结果。请继续跟踪该运行。
+                  // 迟到的结果可能会被拒绝。
                   echo "  Answer to {$event->name} refused: {$error->getMessage()}", PHP_EOL;
               }
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionStatusIdleEvent:
-              // 当所有运行均已结束且智能体已完成其轮次时即完成
-              $finished = $event->stopReason->type === 'end_turn';
-              if (!$openRuns && $finished) {
-                  break 2;
-              }
-              // 带有 requires_action 的 idle 表示正在等待您的客户端，因此请继续读取。
-              // 遇到任何其他停止原因时，打印该原因并停止。
-              if (!$finished && $event->stopReason->type !== 'requires_action') {
-                  echo "Session idle: {$event->stopReason->type}", PHP_EOL;
-                  break 2;
+              switch ($event->stopReason->type) {
+                  case 'end_turn':
+                      if (!$openRuns) {
+                          break 3; // Break foreach loop
+                      }
+                      break;
+                  // requires_action：继续读取。
+                  case 'requires_action':
+                      break;
+                  // 任何其他停止原因：打印后停止。
+                  default:
+                      echo "Session idle: {$event->stopReason->type}", PHP_EOL;
+                      break 3; // Break foreach loop
               }
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionStatusTerminatedEvent:
-              break 2;
+              break 2; // Break foreach loop
       }
   }
   $stream->close();
@@ -749,14 +892,14 @@ featureMetadata:
   open_runs = {} # workflow_run_id => run name
   phase_names = {} # [run ID, phase ID] => phase name
 
-  # 先打开流，再发送用户消息
+  # 发送前先打开流。
   stream = client.beta.sessions.events.stream_events(session_id)
 
   client.beta.sessions.events.send_(
     session_id,
     events: [{
       type: "user.message",
-      content: [{type: "text", text: "Which contracts in /contracts have a change-of-control clause?"}]
+      content: [{ type: "text", text: "Which contracts in /contracts have a change-of-control clause?" }]
     }]
   )
 
@@ -773,31 +916,49 @@ featureMetadata:
       name = open_runs.delete(event.workflow_run_id) || event.workflow_run_id
       puts "Run ended: #{name} (#{event.result.type})"
     when Anthropic::Beta::Sessions::BetaManagedAgentsAgentCustomToolUseEvent
-      # 事件到达时进行应答。运行的线程可能会等待您的
-      # 客户端，而会话保持运行状态。
-      result = call_tool.call(event.name, event.input)
+      # 到达时即作答。
       begin
-        client.beta.sessions.events.send_(
-          session_id,
-          events: [{
-            type: "user.custom_tool_result",
-            custom_tool_use_id: event.id,
-            content: [{type: "text", text: result}]
-          }]
-        )
+        allowed = false
+        case event.evaluated_permission
+        when :allow
+          allowed = true
+        when :ask
+          allowed = approved_by_user.call(event.name, event.input)
+          client.beta.sessions.events.send_(
+            session_id,
+            events: [{
+              type: "user.tool_confirmation",
+              tool_use_id: event.id,
+              result: allowed ? "allow" : "deny"
+            }]
+          )
+        end
+        # 仅运行允许的调用。
+        if allowed
+          result = call_tool.call(event.name, event.input)
+          client.beta.sessions.events.send_(
+            session_id,
+            events: [{
+              type: "user.custom_tool_result",
+              custom_tool_use_id: event.id,
+              content: [{ type: "text", text: result }]
+            }]
+          )
+        end
       rescue Anthropic::Errors::BadRequestError => error
-        # 如果结果来得太晚（服务器已归档该调用的线程），
-        # 服务器会拒绝该结果。继续跟踪该运行。
+        # 迟到的结果可能被拒绝。
         puts "  Answer to #{event.name} refused: #{error.message}"
       end
     when Anthropic::Beta::Sessions::BetaManagedAgentsSessionStatusIdleEvent
-      reason = event.stop_reason.type.to_sym
-      # 当所有运行都已结束且智能体已完成其轮次时即完成
-      break if open_runs.empty? && reason == :end_turn
-      # 带有 requires_action 的 idle 正在等待您的客户端，因此请继续读取。
-      # 遇到任何其他停止原因时，打印该原因并停止。
-      unless %i[end_turn requires_action].include?(reason)
-        puts "Session idle: #{reason}"
+      stop_reason = event.stop_reason
+      case stop_reason.type
+      when :end_turn
+        break if open_runs.empty?
+      when :requires_action
+        # requires_action：继续读取。
+      else
+        # 其他任何停止原因：打印后停止。
+        puts "Session idle: #{stop_reason.type}"
         break
       end
     when Anthropic::Beta::Sessions::BetaManagedAgentsSessionStatusTerminatedEvent
@@ -811,7 +972,7 @@ featureMetadata:
 
 发送不带 `session_thread_id` (java: `sessionThreadId`; php: `sessionThreadID`; csharp, go: `SessionThreadID`) 或带有主线程 ID 的 [`user.interrupt`](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#interrupt-the-agent)。它会停止智能体的轮次。它不会结束任何运行。会话的运行可能会暂停或继续运行，而它们的事件可能不会显示是哪一种。已暂停运行的生命周期会继续流逝，因此运行可能在暂停期间以 `timeout_error` 结束。
 
-* **等待中的工具调用：** 中断后，运行线程的工具调用可能仍在等待您的客户端。请逐一回答。要取消要求确认的调用，请拒绝它。要取消自定义工具调用，请发送一个结果，将 `is_error` (java, php: `isError`; csharp, go: `IsError`) 设置为 `true`，并在 `content` (csharp, go: `Content`) 中提供说明原因的文本。当会话以 `requires_action` 处于 `idle` 状态时，`user.message` 会返回 400，因此请先回答这些调用。
+* **等待中的工具调用：** 中断后，运行线程的工具调用可能仍在等待您的客户端。请逐一回答。要取消要求确认的调用，请拒绝它。要取消被允许的自定义工具调用，请发送一个结果，将 `is_error` (java, php: `isError`; csharp, go: `IsError`) 设置为 `true`，并在 `content` (csharp, go: `Content`) 中提供说明原因的文本。当会话以 `requires_action` 处于 `idle` 状态时，`user.message` 会返回 400，因此请先回答这些调用。使用异步工具的会话可以接受该消息：请参阅[在调用打开期间发送消息](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#send-a-message-while-calls-are-open)。
 * **停止运行：** 发送一条 `user.message`，要求智能体停止其运行。已停止的运行以 `result` (csharp, go: `Result`) `{"type": "stopped"}` 结束。当会话以 `budget_reached` 处于 `idle` 状态时，在您提高或移除预算之前，`user.message` 会返回 400。提高或移除预算还会恢复因预算而暂停的运行，除非这些运行也因该中断而暂停。
 * **继续运行：** 发送一条 `user.message`，要求智能体继续其运行。中断后，运行可能会等待这条消息。如果会话以 `budget_reached` 处于 `idle` 状态，请先提高或移除预算。
 * **运行结果：** 在中断后结束的运行仍会发送 `workflow_run.status_ended`。
@@ -875,7 +1036,7 @@ featureMetadata:
 * 如果其 `retry_status.type` 为 `retrying`，则服务器正在重试该请求，线程仍在工作。
 * 如果为 `exhausted`，则线程已失败。如果工作流让该失败结束运行，运行将以 `program_error` 结束，而它不会指明原因。请读取失败线程的事件来查找原因。
 
-服务器还会限制您组织的所有会话每分钟的工作量。达到此限制的线程会停止，并在其自己的流上收到一个消息中指明速率限制的 `session.error`。请等待一分钟，然后再让智能体继续。
+服务器还会限制您组织的所有会话每分钟的工作量。达到此限制的线程会停止，并在其自己的流上收到一个消息中指明速率限制的 `session.error`。请等待一分钟，然后再让智能体继续。使用异步工具时，服务器会改为重试达到此限制的工具调用。请参阅[使用异步工具时脚本如何运行](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules#how-scripts-run)。
 
 ## 可用性
 

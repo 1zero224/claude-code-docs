@@ -40,7 +40,7 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 4. 打开连接器开关，然后下载并安装扩展程序（如果您还没有安装）。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1796844600&amp;signature=da5eb7a2478e583513199f1c4528faa3e16174eae792bd6ec96bc86006c4425c&amp;req=diYnEsB9noleWPMW1HO4zUOPbfrOkuaLnt%2F2nPMwUPiu4BTvsahowgNG9VpG%0A1KKR2ek%2BsOn13dFE5KY%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797028200&amp;signature=29d2c2cb466114b74c43bc08bd75d0e8267db41f054702b64130b75ca8e10ed8&amp;req=diYnEsB9noleWPMW1HO4zUOPbfvGlOqPnt%2F2nPMwUPjwazq48SAm7aU8D%2FyE%0A018ySHC4ZgemfsbS8yM%3D%0A)
 
 完成这些步骤将把 Chrome 中的 Claude 添加到您与 Claude 的聊天中的 “Connectors” 下拉菜单。这在默认情况下是禁用的，因此您需要为每个对话手动启用它。
 

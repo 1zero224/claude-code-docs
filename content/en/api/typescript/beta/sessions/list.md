@@ -85,6 +85,9 @@ for await (const betaManagedAgentsSession of client.beta.sessions.list()) {
         "version": 1
       },
       "archived_at": null,
+      "async_tools": {
+        "type": "disabled"
+      },
       "budget": null,
       "created_at": "2026-03-15T10:00:00Z",
       "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -213,6 +216,8 @@ interface BetaManagedAgentsSession {
   agent: BetaManagedAgentsSessionAgent;
   /** When the session was archived. Null if not archived. */
   archived_at: string | null; // format: date-time
+  /** Whether the agent can keep working and respond to messages while its tool calls run. */
+  async_tools: BetaManagedAgentsSessionAsyncTools;
   /** The session's enforced spend ceiling, or null when no budget is set. */
   budget: BetaManagedAgentsBudgetLimit | null;
   /** A timestamp in RFC 3339 format */
@@ -297,6 +302,7 @@ type AnthropicBeta =
   | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "ce-connectors-2026-09-16"
+  | "ce-project-tags-2026-10-09"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
   | "platform-efs-attestation-2026-11-05"
@@ -339,6 +345,8 @@ interface BetaManagedAgentsSessionAgent {
   tools: Array<BetaManagedAgentsAgentToolset20260401 | BetaManagedAgentsMCPToolset | BetaManagedAgentsCustomTool>;
   version: number; // format: int32
 }
+
+type BetaManagedAgentsSessionAsyncTools = BetaManagedAgentsSessionAsyncToolsEnabled | BetaManagedAgentsSessionAsyncToolsDisabled;
 
 interface BetaManagedAgentsBudgetLimit {
   type: "limit";
@@ -386,6 +394,16 @@ interface BetaManagedAgentsSessionUsage {
   output_tokens?: number; // format: int64
   /** Cumulative server-executed tool usage across all turns. Absent until server-tool tracking is available for the session. */
   server_tool_use?: BetaManagedAgentsServerToolUsage | null;
+}
+
+/** The agent can keep working while its tool calls run. */
+interface BetaManagedAgentsSessionAsyncToolsEnabled {
+  type: "enabled";
+}
+
+/** The agent waits for the results of its tool calls before resuming work. */
+interface BetaManagedAgentsSessionAsyncToolsDisabled {
+  type: "disabled";
 }
 
 interface BetaMonetaryAmount {
@@ -521,6 +539,8 @@ interface BetaManagedAgentsCustomTool {
   /** JSON Schema for custom tool input parameters. */
   input_schema: BetaManagedAgentsCustomToolInputSchema;
   name: string;
+  /** Permission policy for this tool. Can be absent when none was set, which means always_allow. */
+  permission_policy?: BetaManagedAgentsAlwaysAllowPolicy | BetaManagedAgentsAlwaysAskPolicy | BetaManagedAgentsAutoPolicy;
 }
 
 /** An AWS IAM role principal as returned in API responses. */

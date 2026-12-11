@@ -135,8 +135,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.18.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.18.0")
+        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.21.0")
         ```
       </Tab>
 
@@ -145,12 +145,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         ```
       </Tab>
@@ -381,9 +381,9 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 | Model | Model ID | Access |
 | :---- | :---- | :---- |
 | Claude Fable 5.1 | `anthropic.claude-fable-5-1` | Open |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | `anthropic.claude-mythos-5-1` | Active (verification required) |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `anthropic.claude-mythos-5-1` | Active (verification required) |
 | Claude Fable 5 | `anthropic.claude-fable-5` | Open |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | `anthropic.claude-mythos-5` | Active (verification required) |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `anthropic.claude-mythos-5` | Active (verification required) |
 | Claude Opus 5.5 | `anthropic.claude-opus-5-5` | [See Access](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#access) |
 | Claude Opus 5 | `anthropic.claude-opus-5` | [See Access](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#access) |
 | Claude Opus 4.8 | `anthropic.claude-opus-4-8` | Open |

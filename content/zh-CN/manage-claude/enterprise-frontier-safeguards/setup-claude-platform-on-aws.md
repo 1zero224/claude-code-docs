@@ -30,13 +30,15 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 对于涉及 PHI 的工作负载，请使用一个已开启 HIPAA 就绪的单独组织。
 
+HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无法使用 EFS。在开启 HIPAA 就绪之前，请咨询您的 Anthropic 客户团队。
+
 然后，查看哪些步骤可以撤消，以及每个步骤还会改变什么。只有[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的。
 
 | 步骤 | 能否撤消？ | 还会改变什么 |
 | ----- | ----- | ----- |
-| 为组织获取访问权限 | 无法自行撤消。[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)一旦开启，您将无法关闭它。如需移除您组织的访问权限，请联系您的 Anthropic 客户团队。 | 为您的组织开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)（请参阅[接受条款](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)）。在 Claude Platform 上，在您配置工作区后，[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)也会开启。获取访问权限不会为任何工作区开启 EFS。 |
-| [附加客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key) | 否。这是永久性的。 | 会关闭部分功能。请参阅[附加密钥后的变化](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed)。 |
-| 使用[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage) | 部分可以。您可以[更改或停止使用您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#change-or-stop-using-your-bucket)，但停止使用会使该工作区退出 EFS。 | 需要关闭 Anthropic 的 [Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)，因此必须由您组织中的人员审查 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#where-cases-arrive)。请规划仅将该存储桶用于[一个 Anthropic 组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)。 |
+| 为组织获取访问权限 | 无法自行撤消。获取访问权限可能会开启[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)，而您无法将其关闭。如需移除您组织的访问权限，请联系您的 Anthropic 客户团队。 | 为您的组织开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。获取访问权限不会为任何工作区开启 EFS。 |
+| [附加客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key) | 不能。此操作是永久性的。 | 开启访问透明度并关闭部分功能。请参阅[附加密钥后的变化](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed)。 |
+| 使用[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage) | 部分可以。您可以[更改或停止使用您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#change-or-stop-using-your-bucket)，但停止使用会使该工作区退出 EFS。 | 开启访问透明度。需要关闭 Anthropic 的 [Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)，因此必须由您组织中的人员审查 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#where-cases-arrive)。请计划仅将该存储桶用于[一个 Anthropic 组织](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)。 |
 
 最后，请回答以下问题：
 
@@ -84,6 +86,8 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 ## 获取访问权限会带来哪些变化
 
+如果您的公司与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，则您的组织目前无法使用 EFS。
+
 <Warning>
   接受条款会为您的组织以及关联到您 [Verification Portal](https://portal.anthropic.com) 配置文件的任何其他符合资格的组织开启 Compliance API。
 </Warning>
@@ -96,16 +100,19 @@ description: 为 Claude Platform on AWS 工作区开启 Enterprise Frontier Safe
 
 <AccordionGroup>
   <Accordion title="访问透明度一旦开启，您将无法关闭它">
-    [Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)会记录 Anthropic 人员对[其所涵盖数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)的访问。它何时开启取决于您在何处使用 Claude：
+    [Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)会记录 Anthropic 人员对[其所涵盖数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)的访问。它何时开启以及对哪些工作区开启，取决于您在何处使用 Claude：
 
-    * 在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上，它会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时开启。如果某个工作区已有密钥、存储桶或已关闭 Anthropic Human Review，访问透明度会在您获取访问权限时开启。
-    * 在 Claude Platform on AWS 上，它会在您获取访问权限时开启。
+    * **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 它会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时，对您的整个组织开启。
+    * **Claude Platform on AWS：** 它每次针对一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。
+    * **以上三者，在您获取 EFS 访问权限时：** 如果某个工作区已有客户管理密钥、存储桶或已关闭 Anthropic Human Review，它会对您的整个组织开启。
 
-    一旦开启，它就对该组织中的每个工作区都处于开启状态。如果同一[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)下的其他 Claude Console 组织现在或之后开启了访问透明度，您在该组织中同样无法关闭它。现在或之后关联到您的 Verification Portal 配置文件的组织也可能会开启访问透明度。要了解您的哪些组织开启了访问透明度，请询问您的 Anthropic 客户团队。
+    如果同一[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)下的其他 Claude Console 组织现在或之后开启了访问透明度，您在该组织中同样无法关闭它。现在或之后关联到您的 Verification Portal 配置文件的组织也可能会开启访问透明度。要了解您的哪些组织和工作区开启了访问透明度，请询问您的 Anthropic 客户团队。
   </Accordion>
 
   <Accordion title="Compliance API 将开启并开始记录活动">
-    如果其中任何组织有[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)，这会发生在该父组织下的每个组织中，即使之前有人已将 Compliance API 关闭。如果有人使用 Claude 订阅计划登录 Claude Code 和 Cowork 等应用，Compliance API 还会存储会话对话记录。
+    在具有 Enterprise Frontier Safeguards 的 Claude Console 组织中，您无法自行关闭 Compliance API。在您接受条款后关联到您的 [Verification Portal](https://portal.anthropic.com) 配置文件的组织也可能会开启 Compliance API。
+
+    如果某个 Claude Console 组织有[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)，Compliance API 不会扩展到该父组织或其下的其他组织。要了解哪个密钥可以读取该组织的活动，请参阅[具有 Enterprise Frontier Safeguards 的关联 Claude Console 组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#linked-organizations-with-efs)。
   </Accordion>
 
   <Accordion title="Anthropic 可能会将数据复制到您的存储中">

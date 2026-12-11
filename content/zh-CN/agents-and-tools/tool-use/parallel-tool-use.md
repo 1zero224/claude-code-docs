@@ -53,6 +53,8 @@ featureMetadata:
 
 [计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)和[浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#batch-actions)的要求更为严格。当 Claude 在一个轮次中返回多个其成员工具调用（批量操作）时，请按它们出现的顺序依次运行，并在第一次失败时停止；每个工具都定义了针对您跳过的调用应返回的确切文本。
 
+使用 [异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)（一项适用于慢速自定义工具的可选功能）时，下一条用户消息中某个调用的 `tool_result` 块可以带有 `status: "running"`。请在后续消息中发送该工具的输出。
+
 ## 测试并行工具调用
 
 <Note>
@@ -1451,6 +1453,8 @@ featureMetadata:
 
 * **错误：** 为每个工具结果使用单独的用户消息
 * **正确：** 所有工具结果一起放在单条用户消息中
+
+使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)时，此规则适用于每个调用的第一个 `tool_result` 块。正在运行的调用的后续块放在后续消息中。
 
 ```json
 // Wrong: separate user messages reduce parallel tool use

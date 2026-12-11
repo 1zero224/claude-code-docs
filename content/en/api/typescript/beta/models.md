@@ -40,6 +40,9 @@ for await (const betaModelInfo of client.beta.models.list()) {
         "string"
       ],
       "capabilities": {
+        "async_tools": {
+          "supported": true
+        },
         "batch": {
           "supported": true
         },
@@ -262,6 +265,7 @@ type AnthropicBeta =
   | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "ce-connectors-2026-09-16"
+  | "ce-project-tags-2026-10-09"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
   | "platform-efs-attestation-2026-11-05"
@@ -289,6 +293,8 @@ type AnthropicBeta =
 
 /** Model capability information. */
 interface BetaModelCapabilities {
+  /** Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model. */
+  async_tools: BetaCapabilitySupport;
   /** Whether the model supports the Batch API. */
   batch: BetaCapabilitySupport;
   /** Whether the model supports citation generation. */
@@ -421,6 +427,9 @@ console.log(betaModelInfo.id);
     "string"
   ],
   "capabilities": {
+    "async_tools": {
+      "supported": true
+    },
     "batch": {
       "supported": true
     },

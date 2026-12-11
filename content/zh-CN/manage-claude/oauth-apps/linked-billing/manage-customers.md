@@ -53,7 +53,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 | `disconnected` | **Unlinked** | 该配置文件曾被关联，且其连接已结束 |
 | `not_connected` | **Not linked** | 该配置文件从未关联到您的应用 |
 
-`connected` 状态并不保证请求一定会向客户计费。在每个向客户计费的请求中，都要处理两个 `403` 代码和两个 `402` [计费错误](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#while-billing)。
+`connected` 状态并不保证请求一定会向客户计费。在每个向客户计费的请求中，都要处理 `403` 代码和两个 `402` [计费错误](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#while-billing)。
 
 对于 `disconnected` 配置文件，以下字段会提供更多信息。列出的原因仅为示例：
 
@@ -376,7 +376,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
 在将客户从其自己的 API 密钥迁移出来之前，请权衡两项成本：
 
-* **无法向客户计费的部分由您支付：**[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)、Claude Managed Agents 以及计费的代码执行。
+* **无法向客户计费的部分由您支付：**[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)、Claude Managed Agents 以及计费的代码执行。被 Anthropic [限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)的组织无法使用这些功能。
 * **请求在您的组织中运行：**&#x9002;用您的速率限制和数据条款。客户的零数据保留、业务伙伴协议（BAA）、客户管理的加密密钥（CMEK）和 IP 允许列表不适用。请参阅[适用谁的条款和限制](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#whose-data-terms-and-rate-limits-apply)。
 
 要迁移客户：

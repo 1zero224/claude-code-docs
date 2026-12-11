@@ -43,6 +43,10 @@ Update Deployment
 
         format: int32
 
+  - `AsyncTools BetaManagedAgentsSessionAsyncToolsParamsUnion Optional`
+
+    Whether the agent in future sessions can keep working and respond to messages while its tool calls run. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Omit to preserve; cannot be null. Applies from the next run.
+
   - `Budget BetaManagedAgentsBudgetLimitParam Optional`
 
     Spend ceiling for future sessions. Full replacement. Omit to preserve; send null to clear (sessions created afterwards are uncapped). The deployment agent's model must have a public list price, or the request is rejected; a multiagent roster is re-validated in full when each fire copies the cap, which fails closed the same way.
@@ -495,6 +499,8 @@ Update Deployment
 
     - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
 
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
+
     - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
@@ -578,6 +584,22 @@ Update Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `AsyncTools BetaManagedAgentsSessionAsyncToolsUnion`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `type BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `Type Enabled`
+
+    - `type BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `Type Disabled`
 
   - `CreatedAt Time`
 
@@ -1111,6 +1133,9 @@ func main() {
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",

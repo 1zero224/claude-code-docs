@@ -513,7 +513,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `LinkedBillingRequiredException` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `UserProfileBillingNotAuthorizedException` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -564,7 +564,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 use Anthropic\Messages\Model;
@@ -579,7 +579,7 @@ $message = $client->messages->create(
   container: [
     'id' => 'id',
     'skills' => [
-      ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest']
+      ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
     ],
   ],
   diagnostics: ['previousMessageID' => 'previous_message_id'],
@@ -703,7 +703,7 @@ var_dump($message);
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Bedrock;
 
@@ -717,7 +717,7 @@ $message = $client->messages->create(
   container: [
     'id' => 'id',
     'skills' => [
-      ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest']
+      ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
     ],
   ],
   diagnostics: ['previousMessageID' => 'previous_message_id'],
@@ -1057,7 +1057,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 use Anthropic\Messages\Model;
@@ -1139,7 +1139,7 @@ var_dump($messageTokensCount);
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Bedrock;
 
@@ -1762,7 +1762,7 @@ var_dump($messageTokensCount);
 
   - `"browser" toolsetName`
 
-### Browser Javascript Exec Config
+### Browser JavaScript Exec Config
 
 - `class BrowserJavascriptExecConfig`
 
@@ -1774,7 +1774,7 @@ var_dump($messageTokensCount);
 
     Whether this member is offered to the model. Default is per member, per the toolset's documentation. A member whose enabled resolves false is withheld from the served schema.
 
-### Browser Javascript Exec Input
+### Browser JavaScript Exec Input
 
 - `class BrowserJavascriptExecInput`
 
@@ -1786,7 +1786,7 @@ var_dump($messageTokensCount);
 
     Tab to act on. Defaults to the active tab when omitted.
 
-### Browser Javascript Exec Tool Use Block
+### Browser JavaScript Exec Tool Use Block
 
 - `class BrowserJavascriptExecToolUseBlock`
 
@@ -5862,6 +5862,10 @@ var_dump($messageTokensCount);
 
     - `?bool isError`
 
+    - `?Status status`
+
+      The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
     - `?string toolsetName`
 
       For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -6444,6 +6448,10 @@ var_dump($messageTokensCount);
       - `?Content content`
 
       - `?bool isError`
+
+      - `?Status status`
+
+        The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
 
       - `?string toolsetName`
 
@@ -7226,6 +7234,24 @@ var_dump($messageTokensCount);
     - `?bool strict`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `class WaitTool20261101`
+
+    - `"wait_20261101" type`
+
+    - `"wait" name`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `?CacheControlEphemeral cacheControl`
+
+      Create a cache control breakpoint at this content block.
+
+    - `?int maxWaitSeconds`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
 
 ### Message Create Params Container
 
@@ -8516,11 +8542,15 @@ var_dump($messageTokensCount);
 
   - `?bool isError`
 
+  - `?Status status`
+
+    The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
   - `?string toolsetName`
 
     For a toolset member tool_result, the toolset family of the paired tool_use.
 
-### Tool Search Tool Bm25 20251119
+### Tool Search Tool BM25 20251119
 
 - `class ToolSearchToolBm25_20251119`
 
@@ -9407,6 +9437,24 @@ var_dump($messageTokensCount);
     - `?bool strict`
 
       When true, guarantees schema validation on tool names and inputs
+
+  - `class WaitTool20261101`
+
+    - `"wait_20261101" type`
+
+    - `"wait" name`
+
+      Name of the tool.
+
+      This is how the tool will be called by the model and in `tool_use` blocks.
+
+    - `?CacheControlEphemeral cacheControl`
+
+      Create a cache control breakpoint at this content block.
+
+    - `?int maxWaitSeconds`
+
+      The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
 
 ### Tool Use Block
 
@@ -10487,6 +10535,26 @@ var_dump($messageTokensCount);
 
   - `"user" role`
 
+### Wait Tool 20261101
+
+- `class WaitTool20261101`
+
+  - `"wait_20261101" type`
+
+  - `"wait" name`
+
+    Name of the tool.
+
+    This is how the tool will be called by the model and in `tool_use` blocks.
+
+  - `?CacheControlEphemeral cacheControl`
+
+    Create a cache control breakpoint at this content block.
+
+  - `?int maxWaitSeconds`
+
+    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
 ### Web Fetch Block
 
 - `class WebFetchBlock`
@@ -11535,7 +11603,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `LinkedBillingRequiredException` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `EnforcedSpendLimitReachedException` (HTTP status 429, error code `enforced_spend_limit_reached`)
 
@@ -11546,7 +11614,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 use Anthropic\Messages\Model;
@@ -11565,7 +11633,7 @@ $messageBatch = $client->messages->batches->create(
         'container' => [
           'id' => 'id',
           'skills' => [
-            ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest']
+            ['skillID' => 'pdf', 'type' => 'anthropic', 'version' => 'latest'],
           ],
         ],
         'diagnostics' => ['previousMessageID' => 'previous_message_id'],
@@ -11751,14 +11819,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
 $messageBatch = $client->messages->batches->retrieve(
-  'message_batch_id', workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy'
+  'message_batch_id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
 );
 
 var_dump($messageBatch);
@@ -11892,7 +11961,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
@@ -12033,14 +12102,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
 $messageBatch = $client->messages->batches->cancel(
-  'message_batch_id', workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy'
+  'message_batch_id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
 );
 
 var_dump($messageBatch);
@@ -12124,14 +12194,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
 $deletedMessageBatch = $client->messages->batches->delete(
-  'message_batch_id', workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy'
+  'message_batch_id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
 );
 
 var_dump($deletedMessageBatch);
@@ -12207,14 +12278,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
 $messageBatchIndividualResponse = $client->messages->batches->resultsStream(
-  'message_batch_id', workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy'
+  'message_batch_id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
 );
 
 var_dump($messageBatchIndividualResponse);

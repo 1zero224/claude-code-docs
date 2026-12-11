@@ -13,13 +13,17 @@ Reading time 14 min
   -
 ShareCopy link
 Over the past few months, we’ve seen a resurgence of always-on agents.
-Always-on agents are stateful and proactive, meaning they manage context across sessions and take actions without direct supervision. Underneath, they run on the same [core loop](https://www.anthropic.com/research/building-effective-agents) as other agents. The difference is the surrounding architecture, which is built from primitives that control when the agents wake up, what carries over between runs, and how their work reaches the user.
+Always-on agents are stateful and proactive, meaning they manage context across sessions and take actions without direct supervision. Underneath, they run on the same [core loop](https://www.anthropic.com/research/building-effective-agents) as other agents.
+Definition
+### What is agentic AI architecture?
+Agentic AI architecture is the system design around a model’s agent loop: the components that decide when the agent runs, what it can use and remember, what it’s allowed to do, and how its work reaches people.
+The difference is the surrounding architecture, which is built from primitives that control when the agents wake up, what carries over between runs, and how their work reaches the user.
 The resurgence is largely due to recent model advancements, which have made always-on agents more practical to run. First, the latest models have better judgment: they’re more reliable at understanding user intent and knowing when to check in. Second, intelligence is becoming cheaper, with long-horizon tasks benefiting the most. For example, on [one long-horizon coding benchmark](https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence), Opus 5.5 cost 78% less per solved task than Opus 5, compared with 40% less on typical workloads.
 Customers have started to ask us how to integrate this type of experience into their own products. Some companies want to make their existing agents more proactive, while others are looking to [build them from the ground up](https://claude.dev/blog/building-effective-agent-automations/).
 This post breaks down the primitives behind always-on agents and walks through how they fit together.
 ## The cycle behind the always-on agent
-An always-on agent is not actually “always on.” This is just a description of the user experience.
-In reality, the agent spends most of its time asleep, waking up periodically to do work. Each stretch of work is called a **run**: the agent receives an event, completes its task, and then saves information about what happened. A run works inside a **session**, which is the transcript of messages and tool calls. Once the run is finished, the agent goes back to sleep, and the cycle repeats indefinitely.
+An always-on agent runs as a repeating cycle of brief runs separated by long stretches asleep. An always-on agent is not actually “always on.” This is just a description of the user experience.
+Each period of work is called a **run**: the agent receives an event, completes its task, and then saves information about what happened. A run works inside a **session**, which is the transcript of messages and tool calls. Once the run is finished, the agent goes back to sleep, and the cycle repeats indefinitely.
 ![Animated diagram of an always-on agent’s timeline: long stretches asleep with no tokens spent, broken by brief runs. Each run has four steps: an event arrives, a session starts, the agent loop runs, and the run writes back to stored state that carries over between runs.](https://assets.claude.com/5dc803bf06d6e92e4aecae762da096626e2fa9ec.gif)
 ## The core primitives
 The surrounding architecture of an always-on agent has five core primitives: an event inbox, timers, memory, permissions, and an outbox.
@@ -28,7 +32,7 @@ You can custom build these using the Messages API or [Agent SDK](https://claude.
 The first option provides you the most flexibility, but also the most ownership, over the agent infrastructure. The second option can accelerate your build, but you may still need to build some pieces yourself. The article below assumes a custom build. We walk through the Claude Managed Agents approach at the end.
 Let’s take a look at each component.
 ### Event inbox
-Most AI agents only run when the user sends a message. In contrast, always-on agents can be triggered by many types of events, including webhooks, scheduled tasks, and background jobs.
+The event inbox is a durable list that every event source writes to, so a single worker can start runs without losing or duplicating events. Most AI agents only run when the user sends a message. In contrast, always-on agents can be triggered by many types of events, including webhooks, scheduled tasks, and background jobs.
 One tempting approach is to have each event source call the agent directly, but that has a few failure modes. For example, two events arriving at the same time can start competing runs, and a crash can lose an event entirely.
 This is where the event inbox comes in. Instead of calling the agent, every source sends an event to an inbox, where a worker picks it up.
 The simplest version has three components:
@@ -77,7 +81,7 @@ The components for permissions are the same ones other agents use:
   - **Auto mode:** An always-on agent should be able to [work without constant user input](https://claude.com/resources/articles/auto-mode-in-production). We’ve already tackled a version of this problem with [auto mode](https://www.anthropic.com/research/claude-code-auto-mode) in Claude Code. Auto mode uses [classifiers to review higher-risk actions](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents#chapter-3) and block the ones they identify as dangerous so Claude can find a safer approach. User review, however, is still necessary for the most important decisions.
   - **Deferred tool calls:** In Claude Code, [a hook can defer a tool call](https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later) and wait for additional input from the user. The same pattern applies to always-on agents, which may need clarification or approval before taking certain actions. When a call is deferred, the run ends and the session is saved mid-call. The request is shown to the user (e.g., through an interactive card built with [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview)), and their answer comes back as an event in the inbox. That event starts a new run, which resumes the saved session with the user’s input. While the deferred call waits for a response, the worker can pick up other events, so the agent isn’t blocked.
 ### Outbox
-With most AI agents, the response is streamed to the user as it’s generated, so they can follow along as Claude reasons through the problem, calls tools, and writes its answer.
+The outbox is where an always-on agent’s finished work waits to be delivered, so the user gets the outcome rather than a live stream of every step. With most AI agents, the response is streamed to the user as it’s generated, so they can follow along as Claude reasons through the problem, calls tools, and writes its answer.
 Always-on agents, on the other hand, do most of their work in the background. The user gets the outcome and a few details, rather than the entire step-by-step breakdown.
 ![Diagram of the outbox. A run ends with nothing to say, a send tool call, or a deferred tool call that asks the user. Messages go to the outbox, a database table, and a dispatcher delivers them to the user. A deferred request can go through the outbox or be shown in your own interface.](https://assets.claude.com/700b5f3a446f22493c0307ec65751b6b2f82ccb7.png)
 A run can end in one of three ways:
@@ -87,6 +91,7 @@ A run can end in one of three ways:
 Most always-on agents can get by with a “send” tool that delivers the message directly to the user. You only need a formal outbox when you want to pace your agent’s messages or allow your agent to recover from errors.
 The outbox is a separate table of outgoing messages, analogous to the event inbox. There’s also a dispatcher, usually a background service, that’s analogous to the worker. The dispatcher reads the pending messages, decides what to deliver, and sends those to the user. A request from a deferred tool call can either go through the outbox or be shown directly in the interface.
 Beyond delivery, it’s important to tune how many messages the agent sends. An agent that sends too many becomes noisy, while an agent that doesn’t send enough misses things that the user needs to know. We recommend [building evals](https://claude.dev/blog/automating-eval-design-and-hillclimbing/) to find the right balance. In practice, it’s better for the agent to start quiet and then earn more of the user’s attention over time.
+**Primitive****What it does****Where it lives****What runs it**Event inboxHolds events that are ready to start a run.A durable list, usually a database table.Read by a worker.TimersHold follow-ups and schedules until they are due.Stored separately from the inbox.Polled by a scheduler.MemoryCarries what the agent can’t look up again across runs.A directory of files on durable storage, usually a database or object store.Used by the agent during each run.PermissionsDecide whether each tool call proceeds, is blocked or waits for approval.A credential proxy, auto mode classifiers and deferred tool calls.Applied during the run.OutboxHolds outgoing messages until they are delivered.A database table.Delivered by a dispatcher.
 ## How everything fits together
 Here is how the five primitives fit together for a custom build:
 ![Animated diagram of how the five primitives fit together. Timers and the event inbox start a run, the run works with memory and permissions inside a session, and the outbox delivers messages to the user, whose answer comes back as an event.](https://assets.claude.com/9f8df7b2dcc9d4637d27f37dae6e40a2a5851c8a.gif)
@@ -106,11 +111,19 @@ The permissions and security infrastructure is where building with Claude Manage
 You can use [scheduled deployments](https://platform.claude.com/docs/en/managed-agents/scheduled-deployments) for a **schedule timer**, which starts a session directly without going through the inbox. You still build follow-up timers, the inbox, and, if you need one, the outbox, as described above.
 To get started, see [how to build a scheduled agent with Claude Managed Agents](https://claude.dev/blog/building-effective-agent-automations/).
 ![Animated diagram of an always-on agent built with Claude Managed Agents. Schedules, memory, permissions, and the session and run are built in; follow-up timers, the event inbox, and the outbox are parts you build. A scheduled deployment starts a session directly, without going through the inbox.](https://assets.claude.com/80bc5b4a24843e8211d5f22ca4c86bebc3219797.gif)
+Going further
+### Single agent vs. multi-agent: which architecture does an always-on agent need?
+Most agents should start as a single agent, and only split work across multiple agents when the task is broad enough to justify the extra tokens. For more details check out [Building agents: When to fold subagents into your main agent loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop).
 ## Acknowledgements
 *Written by William Hu. Special thanks to Rodrigo Olivares and Michael Segner for their contributions.*
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -125,9 +138,4 @@ Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-Article Nov 25, 2026
-### Migrating our Messages API to Rust
-How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)

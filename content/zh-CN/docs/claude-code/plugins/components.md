@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -243,7 +251,7 @@ Review the changed files. Report style problems first, then missing tests.
 
 要在插件中包含说明，将其写成 skill。Claude Code 不会在插件根目录加载 `CLAUDE.md`，`claude plugin validate` 会警告 `CLAUDE.md at the plugin root is not loaded as project context`。
 
-如果规则必须每次都成立，例如 [阻止编辑受保护的文件](https://code.claude.com/docs/zh-CN/hooks-guide.md#block-edits-to-protected-files)，将其添加到插件作为 [hook](#hooks) 而不是 skill。要在两者之间选择，参见 [比较相似功能](https://code.claude.com/docs/zh-CN/features-overview.md#compare-similar-features) 下的 Hook vs Skill 标签页。
+如果规则必须每次都成立，例如 [阻止编辑受保护的文件](https://code.claude.com/docs/zh-CN/hooks-guide.md#block-edits-to-protected-files)，请将其作为 [hook](#hooks) 添加到插件中。要在 hook 和 skill 之间选择，参见 [比较相似功能](https://code.claude.com/docs/zh-CN/features-overview.md#compare-similar-features) 下的 Hook vs Skill 标签页。如果您还发布了 MCP 服务器，参见 [在插件 skill 和 MCP skill 之间选择](https://code.claude.com/docs/zh-CN/mcp.md#choose-between-plugin-skills-and-mcp-skills) 来决定每个 skill 放在哪里。
 
 对于 frontmatter 字段和支持文件，参见 [Skills](https://code.claude.com/docs/zh-CN/skills.md)。
 
@@ -580,11 +588,13 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
     "api_url": {
       "type": "string",
       "title": "API URL",
+      "required": true,
       "description": "Base URL of your team's API"
     },
     "api_token": {
       "type": "string",
       "title": "API token",
+      "required": true,
       "description": "Token for your team's API",
       "sensitive": true
     }
@@ -594,15 +604,14 @@ monitor 的命令在其启动位置和可以引用的内容方面受到限制：
 
 ### 配置对话框何时出现
 
-对话框是交互式 `/plugin` 界面的一部分。当用户执行以下任何操作时，它为任何尚未设置的选项打开：
+当用户在会话中执行以下任一操作时，配置对话框会打开：
 
-* 在 `/plugin` 中安装插件
-* 在会话内运行 `/plugin install <plugin>@<marketplace>`
-* 从 `/plugin` 中的 **Installed** 标签启用插件
+* 使用 `/plugin` 或 `/plugin install` 安装插件，且某个标记为 `required` 的选项没有 `default` 值并且尚未设置
+* 从 `/plugin` 中的 **Installed** 标签启用插件，且有任何选项尚未设置
 
 要在任何时间打开相同的对话框，用户运行 `/plugin configure <plugin>@<marketplace>`。
 
-用户从 VS Code 扩展的[管理插件对话框](https://code.claude.com/docs/zh-CN/vs-code.md#install-plugins)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
+用户从 VS Code 扩展的[插件对话框](https://code.claude.com/docs/zh-CN/plugins/install.md#configure-a-plugin-in-vs-code)安装插件后，会出现一个表单，要求用户提供标记为 `required` 且没有 `default` 值的未设置选项。
 
 `claude plugin install` shell 命令从不提示 `userConfig` 值。要从 shell 设置值，在安装时将每个值作为 `--config KEY=VALUE` 传递，或之后将 JSON 对象管道传输到 [`claude plugin configure --values-stdin`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-configure)。
 

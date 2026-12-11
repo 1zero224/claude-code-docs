@@ -609,6 +609,8 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
 
   // 第 1 环：单个工具，单轮对话。
 
+  require 'vendor/autoload.php';
+
   use Anthropic\Client;
   use Anthropic\Messages\ToolChoiceAuto;
 
@@ -1392,6 +1394,8 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   <?php
 
   // 第 2 环：agentic loop（智能体循环）。
+
+  require 'vendor/autoload.php';
 
   use Anthropic\Client;
   use Anthropic\Messages\ToolChoiceAuto;
@@ -2198,6 +2202,8 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   <?php
 
   // 第 3 环：多个工具，并行调用。
+
+  require 'vendor/autoload.php';
 
   use Anthropic\Client;
 
@@ -3073,6 +3079,8 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
 
   // 第 4 环：错误处理。
 
+  require 'vendor/autoload.php';
+
   use Anthropic\Client;
 
   $client = new Client();
@@ -3778,6 +3786,8 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
   <?php
 
   // 第 5 环：工具运行器 SDK 抽象。
+
+  require 'vendor/autoload.php';
 
   use Anthropic\Client;
   use Anthropic\Lib\Tools\BetaRunnableTool;

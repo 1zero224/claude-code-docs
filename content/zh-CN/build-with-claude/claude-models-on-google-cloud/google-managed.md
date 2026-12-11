@@ -49,8 +49,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.18.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.18.0")
+        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.21.0")
         ```
       </Tab>
 
@@ -59,12 +59,12 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         ```
       </Tab>
@@ -295,11 +295,11 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 | Model | Agent Platform API model ID |
 | :---- | :---- |
 | Claude Fable 5.2 | `claude-fable-5-2` |
-| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-2` |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-2` |
 | Claude Fable 5.1 | `claude-fable-5-1` |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-1` |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-1` |
 | Claude Fable 5 | `claude-fable-5` |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5` |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5` |
 | Claude Opus 5.5 | `claude-opus-5-5` |
 | Claude Opus 5 | `claude-opus-5` |
 | Claude Opus 4.8 | `claude-opus-4-8` |

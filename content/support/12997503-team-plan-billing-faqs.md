@@ -18,11 +18,11 @@ Your organization's billing address determines where your invoices are sent. You
 
 If you want to use a name other than the one tied to your payment method, an organization Owner should check the "Use a different name on invoices" box when adding or updating your payment method in **[Organization settings > Billing](https://claude.ai/admin-settings/billing)**:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1922145253/f2e3d4e0fe43a2ea07e89244764c/image.png?expires=1796844600&amp;signature=743d3a4d6bd93598585537763fbf96a7dd841b525e32a078d5b5c4469a52faff&amp;req=dSklFMh6mINaWvMW1HO4zRZTxVzJv8%2FVKAqLF4ERnlWj3xtmR0lt0t547LXk%0AVYwKKfNpraRCJbpdkuw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1922145253/f2e3d4e0fe43a2ea07e89244764c/image.png?expires=1797028200&amp;signature=c5b3e496d1251548555b9dc877fda296ec0e43ca94931ad2a8f32adf9cc90f17&amp;req=dSklFMh6mINaWvMW1HO4zRZTxV3BucPRKAqLF4ERnlUM8TGiaR%2B0A3adl8rF%0AmoHRBBclNqmRLdLIbNc%3D%0A)
 
 ## When will I be billed?
 
-Your payment method on file will be charged at the beginning of your billing cycle. The amount is based on the number of members on your team at the beginning of the billing cycle. If you add members or upgrade seats during the billing cycle, you'll be charged the prorated amount immediately. Removing members doesn't generate a credit or refund. The seat becomes available to assign to someone else.
+Your payment method on file will be charged at the beginning of your billing cycle. The amount is based on the number of seats on your plan at the beginning of the billing cycle. If you add members or upgrade seats during the billing cycle, you'll be charged the prorated amount immediately. Removing members doesn't generate a credit or refund. The seat becomes available to assign to someone else.
 
 See **[How is my Team plan bill calculated?](https://support.claude.com/en/articles/9267289-how-is-my-team-plan-bill-calculated)** for more information about Team plan pricing.
 

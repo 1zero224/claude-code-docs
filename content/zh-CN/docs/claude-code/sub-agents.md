@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -50,17 +58,15 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 
 > [tab] Plan
 >
-> 一个研究代理，在 [plan mode](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) 期间使用，以在呈现计划之前收集上下文。
+> 一个规划 Agent，Claude 可以在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)期间使用它来设计实现方案。
 >
 > * **Model**: 从[父对话](#which-model-a-nested-subagent-runs-on)继承，除非您设置 `CLAUDE_CODE_SUBAGENT_MODEL` 并[强制将其应用于每个子代理](#run-every-subagent-on-one-model)
 > * **Tools**: 包括 Bash 和 MCP 工具；不包括 Edit、Write 和 NotebookEdit
-> * **Purpose**: 用于规划的代码库研究
->
-> 当您处于 plan mode 并且 Claude 需要理解您的代码库时，它会将研究委托给 Plan subagent，以便探索输出保持在单独的上下文窗口中，而主对话保持只读。
+> * **Purpose**: 设计实现计划
 
 > [tab] General-purpose
 >
-> 一个能够处理复杂、多步骤任务的代理，需要探索和操作。
+> 一个能够处理复杂、多步骤任务的 Agent，适用于既需要探索又需要操作的任务。
 >
 > * **Model**: 默认使用父对话的模型，遵循[模型顺序](#choose-a-model)
 > * **Tools**: 所有[可用于子代理的工具](#available-tools)
@@ -68,11 +74,11 @@ Explore 和 Plan 启动时不加载您的 CLAUDE.md 文件和 git 状态快照�
 >
 > 当任务需要探索和修改、复杂推理来解释结果或多个依赖步骤时，Claude 会委托给 general-purpose。
 
-> [tab] Other
+> [tab] 其他
 >
 > Claude Code 包括用于特定任务的其他辅助 Agent。
 >
-> | Agent | Model | Claude 何时使用它 |
+> | Agent | 模型 | Claude 何时使用它 |
 > | :- | :- | :- |
 > | claude | 没有自己的；当 Claude 将其生成为 subagent 时遵循[模型顺序](#choose-a-model) | 当任务不适合更专业的代理时。一个具有所有[可用于 subagents 的工具](#available-tools)的通用代理。也是调度的[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)的默认代理；[它启动的权限模式](https://code.claude.com/docs/zh-CN/agent-view.md#permission-mode-model-and-effort)取决于会话的启动方式 |
 > | statusline-setup | Sonnet | 当您运行 `/statusline` 来配置您的状态行时 |
@@ -164,7 +170,7 @@ Claude 委托给您的新子代理，它扫描代码库并返回改进建议。�
 
 项目子代理的发现方式是从当前工作目录向上遍历，因此从该目录到仓库根目录之间的每个 `.claude/agents/` 都会被扫描。当这些嵌套目录中有多个定义了相同的 `name` 时，Claude Code 使用离工作目录最近的定义。
 
-当您使用 `--add-dir` 或 `/add-dir` 添加目录时，Claude Code 也会加载该目录的 `.claude/agents/` 文件夹，与您的项目子代理一起使用。有关还有哪些其他配置类型会从 `--add-dir` 加载，请参阅[额外目录](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration)。若要在不使用 `--add-dir` 的情况下跨项目共享子代理，请使用 `~/.claude/agents/` 或[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)。
+当您使用 `--add-dir` 或 `/add-dir` 添加目录时，Claude Code 也会加载该目录的 `.claude/agents/` 文件夹，与您的项目子代理一起使用。有关还有哪些其他配置类型会从 `--add-dir` 加载，请参阅[附加目录](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration)。若要在不使用 `--add-dir` 的情况下跨项目共享子代理，请使用 `~/.claude/agents/` 或[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)。
 
 **用户子代理**（`~/.claude/agents/`）是在您所有项目中都可用的个人子代理。
 
@@ -271,14 +277,12 @@ frontmatter 定义子代理的元数据和配置。正文将成为指导子代�
 
 此工作目录检查覆盖包含您启动 Claude Code 的目录的整个仓库。当您的会话本身运行在一个链接的 [worktree](https://code.claude.com/docs/zh-CN/worktrees.md) 中时，该检查还覆盖该 worktree 所链接的主检出目录。
 
-对于 Bash 命令，Claude Code 还会检查命令本身：
+哪些检查可以阻止命令取决于工具：
 
-* 它会阻止将 git 重定向到主检出目录的命令。
-* 当无法从命令文本中验证命令运行的任何 git 都停留在 worktree 内时（例如命令名称是在运行时计算的），它会拒绝该命令。
+* **Bash 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool)**：工作目录，以及命令文本是否将 git 指向主检出目录
+* **PowerShell**：仅工作目录
 
-重定向途径和形式规则列在[Claude Code 如何强制执行隔离](https://code.claude.com/docs/zh-CN/worktrees.md#how-claude-code-enforces-isolation)中。PowerShell 命令只进行工作目录检查。
-
-[Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 命令与 Bash 命令一样，会经过相同的工作目录和命令内容检查。
+有关这些检查会查找什么以及会遗漏什么，请参阅[Claude Code 如何强制执行隔离](https://code.claude.com/docs/zh-CN/worktrees.md#how-claude-code-enforces-isolation)。
 
 当主对话本身在 worktree 中隔离运行时，Claude Code 会对会话及其生成的每个子代理应用相同的检查，包括没有设置 `isolation: worktree` 的子代理；请参阅[Claude Code 如何强制执行隔离](https://code.claude.com/docs/zh-CN/worktrees.md#how-claude-code-enforces-isolation)。
 
@@ -624,7 +628,7 @@ Use the Playwright tools to navigate, screenshot, and interact with pages.
 
   如果在主对话处于 `bypassPermissions` 时子代理请求权限，请检查其工具调用是否属于[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)。
 * 当主对话处于 `plan` 模式时，无论您设置了什么 `permissionMode`，子代理都会保持在计划模式，除非它作为 [agent team 队友](#subagent-names)按照 [agent team 规则](https://code.claude.com/docs/zh-CN/agent-teams.md#have-teammates-plan-before-implementing)运行。如果您设置了 `dontAsk`，子代理也不会提示您：计划模式下原本会请求您批准的操作将被拒绝。
-* 当主对话处于 `default` 或 `dontAsk` 模式时，子代理以您设置的权限模式运行。在以下情况下，它会改为保留主对话的权限模式：
+* 当主对话处于 `default` 或 `dontAsk` 模式时，子代理以您设置的权限模式运行。在以下这类情况下，它会改为保留主对话的权限模式：
   * 您设置了 `bypassPermissions`。`bypassPermissions` 例外需要 Claude Code v2.1.267 或更高版本。
   * 您设置了 `auto`，但[自动模式对该子代理不可用](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，例如设置文件设置了 [`disableAutoMode`](https://code.claude.com/docs/zh-CN/settings-reference#disableautomode)，或子代理的模型不支持自动模式。
 
@@ -637,7 +641,7 @@ Use the Playwright tools to navigate, screenshot, and interact with pages.
 | `auto` | [自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：后台分类器审查命令和对受保护目录的写入 |
 | `dontAsk` | 自动拒绝会触发提示的调用，但您安装的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 仍可批准[其中部分调用](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。明确允许的工具仍可使用。`AskUserQuestion`、标记为 [`requiresUserInteraction`](https://code.claude.com/docs/zh-CN/mcp#require-approval-for-a-specific-tool) 的 MCP 工具、[从网络路径读取](https://code.claude.com/docs/zh-CN/permissions.md#network-paths)，以及在该设置到达 Claude Code 的会话中[您的组织设置为 `ask`](https://code.claude.com/docs/zh-CN/mcp#organization-controls-on-connector-tools) 的连接器工具，即使您已允许也会被拒绝 |
 | `bypassPermissions` | [跳过权限提示](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。只有当主对话处于此模式时，子代理才会以此模式运行 |
-| `plan` | 计划模式（只读探索） |
+| `plan` | [计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode) |
 
 #### 将 skill 预加载到子代理中
 
@@ -976,7 +980,7 @@ claude --agent my-plugin:security-reviewer
 
 3. 当您需要先拿到结果时，请让 Claude 等待，例如"run the reviewer subagent and wait for its report"。
 
-要在 Claude 等待期间继续工作，请在终端中按 **Ctrl+B**，或在 VS Code 中点击 [**Run in background**](https://code.claude.com/docs/zh-CN/vs-code.md#move-a-running-command-or-subagent-to-the-background)。
+要在 Claude 等待期间继续工作，请在终端中按 **Ctrl+B**，或在 VS Code 中点击 [**Run in background**](https://code.claude.com/docs/zh-CN/vs-code-guide.md#move-a-running-command-or-subagent-to-the-background)。
 
 如果您不关闭 fork 模式，而是将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 环境变量设置为 `1`，Claude 会等待子代理完成后再继续。后台命令也会被关闭，并且 **Ctrl+B** 不会将任何内容移到后台。
 
@@ -1012,7 +1016,7 @@ Claude Code 会以两种方式之一从输入框下方的子代理面板中清�
 因 API 错误（例如用量限制或反复出现的服务器错误）而结束运行的子代理会将该失败报告给 Claude。Claude 收到的内容取决于子代理的运行位置：
 
 * **前台**：如果速率限制、过载或服务器错误截断了已经产生文本输出的子代理，Agent 工具会返回该部分输出，并附注说明子代理被截断、未完成其任务。未产生任何输出、或输出仅包含工具调用的子代理会以 [`Agent terminated early due to an API error`](https://code.claude.com/docs/zh-CN/errors#agent-terminated-early-due-to-an-api-error) 失败，后跟错误详情。
-* **后台**：子代理会被标记为失败，Claude 在其结束时收到的消息会指明该 API 错误，并包含子代理的最后输出。
+* **后台**：该子代理会被标记为失败，当它结束时，Claude 会收到一条消息，其中注明 API 错误并包含该子代理的最后输出。
 
 如果子代理的报告以下面这一行开头，说明该子代理是在备用模型上完成的：
 
@@ -1152,7 +1156,6 @@ Claude 在一个会话中可以生成的子代理总数没有限制。
 某些主对话状态永远不会传递给非 fork 子代理：
 
 * **输出样式**：子代理运行自己的系统提示词，因此您的[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)不会影响其回复，[fork](#fork-the-current-conversation) 除外。
-* **自动记忆**：不会加载主对话的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md#auto-memory)。要为子代理提供其自身的持久记忆，请使用 [`memory` 字段](#enable-persistent-memory)。
 * **上下文窗口大小**：子代理的上下文窗口大小由其自身的模型决定，而不是由父级决定。委托给上下文窗口较小的模型时，该子代理获得的也是较小的窗口。
 
 #### 恢复子代理
@@ -1282,7 +1285,7 @@ autoCompactWindow: 200000
 
 使用这些键与面板交互：
 
-| Key | Action |
+| 按键 | 操作 |
 | :- | :- |
 | `↑` / `↓` | 在行之间移动 |
 | `Enter` | 打开所选分叉的会话记录并向其发送后续消息 |

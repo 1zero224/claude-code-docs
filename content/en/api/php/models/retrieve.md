@@ -96,14 +96,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
 use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
 $modelInfo = $client->models->retrieve(
-  'model_id', workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy'
+  'model_id',
+  workspaceID: 'wrkspc_011CZkZaBF1tNoB5wlCeusgy',
 );
 
 var_dump($modelInfo);
@@ -115,6 +116,9 @@ var_dump($modelInfo);
 {
   "id": "claude-opus-5-5",
   "capabilities": {
+    "async_tools": {
+      "supported": true
+    },
     "batch": {
       "supported": true
     },

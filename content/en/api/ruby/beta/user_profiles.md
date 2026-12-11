@@ -227,6 +227,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -785,6 +787,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -1293,6 +1297,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -1912,6 +1918,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -2426,6 +2434,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -2633,6 +2643,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -2714,7 +2726,9 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_user_profile_enrollment_url = anthropic.beta.user_profiles.create_enrollment_url("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+beta_user_profile_enrollment_url = anthropic.beta.user_profiles.create_enrollment_url(
+  "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+)
 
 puts(beta_user_profile_enrollment_url)
 ```
@@ -3785,6 +3799,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -4015,6 +4031,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -4266,6 +4284,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -4377,7 +4397,9 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_eligibility_list = anthropic.beta.user_profiles.eligibility_lists.retrieve("elst_011CZkZEw1jJdr7oATSiWoB2")
+beta_eligibility_list = anthropic.beta.user_profiles.eligibility_lists.retrieve(
+  "elst_011CZkZEw1jJdr7oATSiWoB2"
+)
 
 puts(beta_eligibility_list)
 ```
@@ -4514,6 +4536,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -4721,6 +4745,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -5172,7 +5198,9 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_google_managed_data_controls = anthropic.beta.user_profiles.providers.google.data_controls.retrieve("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+beta_google_managed_data_controls = anthropic.beta.user_profiles.providers.google.data_controls.retrieve(
+  "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+)
 
 puts(beta_google_managed_data_controls)
 ```
@@ -5368,6 +5396,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -5819,7 +5849,9 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_google_managed_data_controls = anthropic.beta.user_profiles.providers.google.data_controls.update("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+beta_google_managed_data_controls = anthropic.beta.user_profiles.providers.google.data_controls.update(
+  "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+)
 
 puts(beta_google_managed_data_controls)
 ```

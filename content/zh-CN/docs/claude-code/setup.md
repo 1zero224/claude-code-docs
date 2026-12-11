@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -232,7 +240,7 @@ Claude Code 在启动时和运行时定期检查更新。更新在后台下载�
 * `"latest"`，默认值：在新功能发布后立即接收
 * `"stable"`：使用通常约一周前的版本，跳过有重大回归的发布
 
-通过 `/config` → **自动更新渠道**配置此项，或将其添加到您的 [settings.json 文件](https://code.claude.com/docs/zh-CN/settings.md)：
+可以通过 `/config` → **Auto-update channel** 进行配置，或将其添加到您的 [settings.json 文件](https://code.claude.com/docs/zh-CN/settings.md)中：
 
 ```json theme={null}
 {
@@ -256,7 +264,7 @@ Homebrew 安装通过 cask 名称而不是此设置来选择渠道：`claude-cod
 
 您可以在 `/config` 中设置最低版本，让 Claude Code 自动填入您的当前版本；也可以在设置文件中自行输入版本号：
 
-* **在 `/config` 中**：将**自动更新渠道**切换为 stable，然后选择保留当前版本的选项。如果您在 `/config` 中切换回 latest，Claude Code 会清除该最低版本。
+* **在 `/config` 中**：将 **Auto-update channel** 切换为 stable，然后选择保留当前版本的选项。如果您在 `/config` 中切换回 latest，Claude Code 会清除该最低版本。
 * **在您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md)中**：在您的 shell 中运行 `claude --version`，并将 `minimumVersion` 设置为输出开头的版本号。在同一次编辑中，将 `autoUpdatesChannel` 设置为 `"stable"`。
 
 以下 `~/.claude/settings.json` 会将版本为 2.1.323 的安装切换到 stable：
@@ -474,7 +482,7 @@ Claude Code 发布已签名的 apt、dnf 和 apk 存储库。每个存储库提�
 >
 > 如果在您的 shell 中 `npm --version` 打印的版本以 `12` 开头，请改为按照[修复 npm 12 安装](https://code.claude.com/docs/zh-CN/troubleshoot-install.md#fix-an-npm-12-install)进行操作。不要使用 `sudo` 安装。Claude Code 在自我更新时运行 npm 不使用 `sudo`，因此需要 `sudo` 的安装无法自动更新。
 
-您也可以将 Claude Code 安装为全局 npm 包。npm 包需要 [Node.js 22 或更高版本](https://nodejs.org/en/download)。在较旧的 Node.js 版本上，npm 默认会打印 `EBADENGINE` 警告并完成安装，而不是失败。已安装的 `claude` 仍然可以运行，因为该包下载的原生二进制文件在运行时不使用您的 Node.js。
+您也可以将 Claude Code 安装为全局 npm 包。npm 包需要 [Node.js 18 或更高版本](https://nodejs.org/en/download)。在较旧的 Node.js 版本上，npm 默认会打印 `EBADENGINE` 警告并完成安装。
 
 ```bash theme={null}
 npm install -g @anthropic-ai/claude-code@latest
@@ -674,7 +682,7 @@ npm uninstall -g @anthropic-ai/claude-code
 >
 > 删除配置文件将删除您的所有设置、允许的工具、MCP 服务器配置和会话历史记录。
 
-VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如果其中任何一个仍然安装，下次运行时目录会被重新创建。要完全删除 Claude Code，请在删除这些文件之前卸载 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#uninstall-the-extension)、JetBrains 插件和桌面应用。
+VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如果其中任何一个仍然安装，下次运行时目录会被重新创建。要完全删除 Claude Code，请在删除这些文件之前卸载 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-settings.md#uninstall-the-extension)、JetBrains 插件和桌面应用。
 
 要删除 Claude Code 设置和缓存数据：
 
@@ -693,11 +701,11 @@ VS Code 扩展、JetBrains 插件和桌面应用也会写入 `~/.claude/`。如�
 > [tab] Windows PowerShell
 >
 > ```powershell theme={null}
-> # 删除用户设置和状态
+> # Remove user settings and state
 > Remove-Item -Path "$env:USERPROFILE\.claude" -Recurse -Force
 > Remove-Item -Path "$env:USERPROFILE\.claude.json" -Force
 >
-> # 删除特定于项目的设置（从您的项目目录运行）
+> # Remove project-specific settings (run from your project directory)
 > Remove-Item -Path ".claude" -Recurse -Force
 > Remove-Item -Path ".mcp.json" -Force
 > ```

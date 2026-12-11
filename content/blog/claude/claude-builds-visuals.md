@@ -22,6 +22,15 @@ Try it today. This feature is available on all plan types.
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 10, 2026
+### Work has a new rhythm with Claude Duet
+Claude Duet is now out of research preview and available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. We're working to bring it to the EEA, the UK, and Switzerland next.
+Claude Duet
+](https://claude.com/resources/articles/claude-duet-waitlist-lifted)[
+Article Dec 9, 2026
+### Keep agents working while they wait for tools
+Claude Platform Claude Managed Agents
+](https://claude.com/resources/articles/async-tools)[
 Article Dec 9, 2026
 ### Find and build on artifacts your coworkers share
 A new Explore page helps your team find what coworkers share, plus a public page for ideas
@@ -30,13 +39,4 @@ Claude apps
 Article Dec 9, 2026
 ### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
 Claude Enterprise Claude apps
-](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
-Article Dec 8, 2026
-### Claude Tag is now generally available in Slack
-Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
-Claude Tag
-](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
-Article Dec 8, 2026
-### Workload Authorization Grant: an open standard for secure agent access
-Claude Managed Agents Claude Tag
-](https://claude.com/resources/articles/workload-authorization-grant)
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)

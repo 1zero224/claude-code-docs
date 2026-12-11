@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -1170,7 +1178,7 @@ npm install -g @anthropic-ai/claude-code@latest
 
 * **Claude Pro/Max/Ultra 用户**：在 [claude.ai/settings](https://claude.ai/settings) 验证您的订阅是否有效
 * **Anthropic Console 用户**：确认您的账户具有"Claude Code"或"Developer"角色。管理员在 Console 的 Members 页面 [platform.claude.com/settings/members](https://platform.claude.com/settings/members) 中分配此角色。
-* **在代理后面**：企业代理可能干扰 API 请求。有关代理设置，请参阅 [network configuration](https://code.claude.com/docs/zh-CN/network-config.md)。
+* **在代理后面**：企业代理可能干扰 API 请求。有关代理设置，请参阅 [网络配置](https://code.claude.com/docs/zh-CN/network-config.md)。
 
 ### Claude Code 访问权限尚未为此账户授予
 
@@ -1183,27 +1191,7 @@ npm install -g @anthropic-ai/claude-code@latest
 
 ### 此组织已被禁用，但有活跃订阅
 
-如果您看到 `API Error: 400 ... "This organization has been disabled"`，尽管有活跃的 Claude 订阅，`ANTHROPIC_API_KEY` 环境变量正在覆盖您的订阅。这通常发生在来自前一个雇主或项目的旧 API 密钥仍在您的 shell 配置文件中设置时。
-
-当 `ANTHROPIC_API_KEY` 存在且您已批准它时，Claude Code 使用该密钥而不是您的订阅的 OAuth 凭据。在使用 `-p` 标志的非交互模式下，当存在时始终使用该密钥。有关完整的解决顺序，请参阅 [authentication precedence](https://code.claude.com/docs/zh-CN/authentication.md#authentication-precedence)。
-
-要改用您的订阅，请取消设置环境变量并从您的 shell 配置文件中删除它：
-
-> [tab] macOS/Linux
->
-> ```bash theme={null}
-> unset ANTHROPIC_API_KEY
-> claude
-> ```
-
-> [tab] Windows PowerShell
->
-> ```powershell theme={null}
-> Remove-Item Env:ANTHROPIC_API_KEY
-> claude
-> ```
-
-检查 `~/.zshrc`、`~/.bashrc` 或 `~/.profile` 中的 `export ANTHROPIC_API_KEY=...` 行并删除它们以使更改永久生效。在 Windows 上，检查您的 PowerShell 配置文件（位于 `$PROFILE`）和您的用户环境变量中的 `ANTHROPIC_API_KEY`。在 Claude Code 内运行 `/status` 以确认哪种身份验证方法处于活跃状态。
+API 拒绝了该请求，因为 Claude Code 发送的凭据属于一个已被禁用的组织。该凭据可能是覆盖您订阅登录的 API 密钥。要查找并替换它，请参阅错误参考中的 [This organization has been disabled](https://code.claude.com/docs/zh-CN/errors.md#this-organization-has-been-disabled)。
 
 ### OAuth 登录在 WSL2、SSH 或容器中失败
 
@@ -1241,6 +1229,11 @@ claude
 如果 Claude Code 在会话后提示您再次登录，您的 OAuth 令牌可能已过期。
 
 运行 `/login` 重新身份验证。如果这经常发生，检查您的系统时钟是否准确，因为令牌验证取决于正确的时间戳。
+
+如果您反复看到 `Login expired · Please run /login`，请检查还有什么在使用您已保存的登录：
+
+* **复制的登录**：如果您将已保存的登录（例如 [`.credentials.json` 文件](https://code.claude.com/docs/zh-CN/authentication#credential-management)）复制到了另一台机器，请在每台机器上运行 `/login`，并且不要再次复制它。
+* **其他程序**：如果您运行了 Claude Code 以外可以使用您已保存登录的程序，例如显示您用量的工具，请退出该程序并运行 `/login`。如果不再被注销，请阻止该程序再次启动。
 
 一台机器上的并行会话共享已保存的登录并协调其续期，以便只有一个进程一次刷新令牌。有关在其中一个会话中重新登录后其他会话的行为，请参阅[未登录](https://code.claude.com/docs/zh-CN/errors.md#not-logged-in)。
 

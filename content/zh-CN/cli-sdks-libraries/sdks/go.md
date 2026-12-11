@@ -7,7 +7,7 @@ description: 安装和配置 Anthropic Go SDK，支持基于 context 的取消�
 Anthropic Go 库为使用 Go 编写的应用程序提供了便捷访问 Claude API 的方式。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页面介绍 Go 特有的 SDK 功能和配置。
+  本页介绍 Go SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [Go API 参考](https://platform.claude.com/docs/zh-CN/api/go)。
 </Info>
 
 ## 安装
@@ -156,85 +156,141 @@ func main() {
 
   <Accordion title="工具调用">
     ```go
-    messages := []anthropic.MessageParam{
-    	anthropic.NewUserMessage(anthropic.NewTextBlock(content)),
-    }
+    package main
 
-    toolParams := []anthropic.ToolParam{
-    	{
-    		Name:        "get_coordinates",
-    		Description: anthropic.String("Accepts a place as an address, then returns the latitude and longitude coordinates."),
-    		InputSchema: GetCoordinatesInputSchema,
-    	},
-    }
-    tools := make([]anthropic.ToolUnionParam, len(toolParams))
-    for i, toolParam := range toolParams {
-    	tools[i] = anthropic.ToolUnionParam{OfTool: &toolParam}
-    }
+    import (
+    	"context"
+    	"encoding/json"
+    	"fmt"
 
-    for {
-    	message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
-    		Model:     anthropic.ModelClaudeOpus5_5,
-    		MaxTokens: 1024,
-    		Messages:  messages,
-    		Tools:     tools,
-    	})
+    	"github.com/anthropics/anthropic-sdk-go/v2"
+    	"github.com/invopop/jsonschema"
+    )
 
-    	if err != nil {
-    		panic(err)
+    func main() {
+    	client := anthropic.NewClient()
+
+    	content := "Where is San Francisco?"
+
+    	println("[user]: " + content)
+
+    	messages := []anthropic.MessageParam{
+    		anthropic.NewUserMessage(anthropic.NewTextBlock(content)),
     	}
 
-    	print(color("[assistant]: "))
-    	for _, block := range message.Content {
-    		switch block := block.AsAny().(type) {
-    		case anthropic.TextBlock:
-    			println(block.Text)
-    			println()
-    		case anthropic.ToolUseBlock:
-    			inputJSON, _ := json.Marshal(block.Input)
-    			println(block.Name + ": " + string(inputJSON))
-    			println()
+    	toolParams := []anthropic.ToolParam{
+    		{
+    			Name:        "get_coordinates",
+    			Description: anthropic.String("Accepts a place as an address, then returns the latitude and longitude coordinates."),
+    			InputSchema: GetCoordinatesInputSchema,
+    		},
+    	}
+    	tools := make([]anthropic.ToolUnionParam, len(toolParams))
+    	for i, toolParam := range toolParams {
+    		tools[i] = anthropic.ToolUnionParam{OfTool: &toolParam}
+    	}
+
+    	for {
+    		message, err := client.Messages.New(context.TODO(), anthropic.MessageNewParams{
+    			Model:     anthropic.ModelClaudeOpus5_5,
+    			MaxTokens: 1024,
+    			Messages:  messages,
+    			Tools:     tools,
+    		})
+
+    		if err != nil {
+    			panic(err)
     		}
-    	}
 
-    	messages = append(messages, message.ToParam())
-    	toolResults := []anthropic.ContentBlockParamUnion{}
+    		print(color("[assistant]: "))
+    		for _, block := range message.Content {
+    			switch block := block.AsAny().(type) {
+    			case anthropic.TextBlock:
+    				println(block.Text)
+    				println()
+    			case anthropic.ToolUseBlock:
+    				inputJSON, _ := json.Marshal(block.Input)
+    				println(block.Name + ": " + string(inputJSON))
+    				println()
+    			}
+    		}
 
-    	for _, block := range message.Content {
-    		switch variant := block.AsAny().(type) {
-    		case anthropic.ToolUseBlock:
-    			print(color("[user (" + block.Name + ")]: "))
+    		messages = append(messages, message.ToParam())
+    		toolResults := []anthropic.ContentBlockParamUnion{}
 
-    			var response interface{}
-    			switch block.Name {
-    			case "get_coordinates":
-    				var input struct {
-    					Location string `json:"location"`
+    		for _, block := range message.Content {
+    			switch variant := block.AsAny().(type) {
+    			case anthropic.ToolUseBlock:
+    				print(color("[user (" + block.Name + ")]: "))
+
+    				var response interface{}
+    				switch block.Name {
+    				case "get_coordinates":
+    					var input struct {
+    						Location string `json:"location"`
+    					}
+
+    					err := json.Unmarshal([]byte(variant.JSON.Input.Raw()), &input)
+    					if err != nil {
+    						panic(err)
+    					}
+
+    					response = GetCoordinates(input.Location)
     				}
 
-    				err := json.Unmarshal([]byte(variant.JSON.Input.Raw()), &input)
+    				b, err := json.Marshal(response)
     				if err != nil {
     					panic(err)
     				}
 
-    				response = GetCoordinates(input.Location)
+    				println(string(b))
+
+    				toolResults = append(toolResults, anthropic.NewToolResultBlock(block.ID, string(b), false))
     			}
 
-    			b, err := json.Marshal(response)
-    			if err != nil {
-    				panic(err)
-    			}
-
-    			println(string(b))
-
-    			toolResults = append(toolResults, anthropic.NewToolResultBlock(block.ID, string(b), false))
     		}
+    		if len(toolResults) == 0 {
+    			break
+    		}
+    		messages = append(messages, anthropic.NewUserMessage(toolResults...))
+    	}
+    }
 
+    type GetCoordinatesInput struct {
+    	Location string `json:"location" jsonschema_description:"The location to look up."`
+    }
+
+    var GetCoordinatesInputSchema = GenerateSchema[GetCoordinatesInput]()
+
+    type GetCoordinateResponse struct {
+    	Long float64 `json:"long"`
+    	Lat  float64 `json:"lat"`
+    }
+
+    func GetCoordinates(location string) GetCoordinateResponse {
+    	return GetCoordinateResponse{
+    		Long: -122.4194,
+    		Lat:  37.7749,
     	}
-    	if len(toolResults) == 0 {
-    		break
+    }
+
+    func GenerateSchema[T any]() anthropic.ToolInputSchemaParam {
+    	reflector := jsonschema.Reflector{
+    		AllowAdditionalProperties: false,
+    		DoNotReference:            true,
     	}
-    	messages = append(messages, anthropic.NewUserMessage(toolResults...))
+    	var v T
+
+    	schema := reflector.Reflect(v)
+
+    	return anthropic.ToolInputSchemaParam{
+    		Properties: schema.Properties,
+    		Required:   schema.Required,
+    	}
+    }
+
+    func color(s string) string {
+    	return fmt.Sprintf("\033[1;%sm%s\033[0m", "33", s)
     }
     ```
   </Accordion>
@@ -244,11 +300,15 @@ func main() {
 
 Anthropic 库对请求字段使用 Go 1.24+ `encoding/json` 版本中的 [`omitzero`](https://tip.golang.org/doc/go1.24#encodingjsonpkgencodingjson) 语义。
 
-必需的基本类型字段（例如 `int64` 或 `string`）带有标签 `` `json:"...,required"` ``。这些字段始终会被序列化，即使是零值也是如此。
+SDK 是否在请求体或查询中发送零值取决于字段：
 
-可选的基本类型被包装在 `param.Opt[T]` 中。这些字段可以使用提供的构造函数进行设置，例如 `anthropic.String(string)` 或 `anthropic.Int(int64)`。
+| 字段 | 结构体标签 | 零值 |
+| ----- | ----- | ----- |
+| 必需的基本类型（例如 `int64` 或 `string`），或必需的 `time.Time` | 不带 `omitzero` 的 `api:"required"` | 发送 |
+| `param.Opt[T]`，即大多数可选基本类型所用的类型 | `omitzero` | 仅在您设置时发送，例如 `anthropic.Int(0)` |
+| map、slice、字符串枚举（例如 `Model`）或 `time.Time` 以外的结构体 | `omitzero` | 省略，即使是必需字段也是如此 |
 
-任何 `param.Opt[T]`、map、slice、struct 或字符串枚举都使用标签 `` `json:"...,omitzero"` ``。其零值被视为省略。
+SDK 不会检查您是否设置了必需的请求体或查询字段，因此它会将未设置的 `MaxTokens` 作为 `0` 发送。API 可能会接受该值并[不返回任何输出](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#pre-warming-the-cache)。要设置 `param.Opt[T]` 字段，请使用构造函数，例如 `anthropic.String(string)` 或 `anthropic.Int(int64)`。
 
 `param.IsOmitted(any)` 函数可以确认任何 `omitzero` 字段是否存在。
 
@@ -330,33 +390,55 @@ if address := animal.GetOwner().GetAddress(); address != nil {
   `param.SetJSON` 需要 SDK v1.20.0 或更高版本。
 </Note>
 
-参数类型（以 `Param` 结尾的类型，例如 `MessageNewParams` 或 `ToolUnionParam`）仅设计用于发出的请求。它们可以正确地序列化为 JSON，但不完全支持往返反序列化。如果您将原始 JSON 反序列化到参数结构体中，即使底层 JSON 有效，`OfBashTool20250124` 等类型化联合字段也将为 nil。
+参数类型（名称中包含 `Param` 的类型，例如 `MessageNewParams` 或 `ToolUnionParam`）仅设计用于发出的请求。它们可以正确地序列化为 JSON，但不完全支持往返反序列化。如果您将 JSON 反序列化到参数结构体中然后再次序列化，SDK 可能会在不报错的情况下丢失值。这些值包括结构体未定义的键、大多数联合类型的未知变体，以及非 `param.Opt[T]` 字段上的显式 null。
 
-如果您需要从原始 JSON（例如来自数据库、中间件或之前的请求）重建参数，请调用 `UnmarshalJSON` 来填充非联合字段，然后使用 `param.SetJSON` 附加原始字节以实现正确的重新序列化：
+要从原始 JSON（例如来自数据库、中间件或之前的请求）重建参数而不发生这种丢失，请进行两次调用：
+
+1. 调用 `UnmarshalJSON` 来填充结构体的字段，以便您的代码可以读取它们。
+2. 调用 `param.SetJSON` 来附加原始 JSON。对于 `MessageNewParams`，SDK 随后会发送该 JSON 来代替结构体的请求体字段，即使您更改了其中某个字段也是如此。
 
 ```go
-// 序列化 params（例如用于存储或转发）
-b, err := json.Marshal(original)
-if err != nil {
-	panic(err)
-}
+import (
+	// ...
+	"github.com/anthropics/anthropic-sdk-go/v2/packages/param"
+)
 
-// 之后，从存储的 JSON 重建 params
-var params anthropic.MessageNewParams
-if err := params.UnmarshalJSON(b); err != nil {
-	panic(err)
-}
-param.SetJSON(b, &params)
+func main() {
+	original := anthropic.MessageNewParams{
+		Model:     anthropic.ModelClaudeOpus5_5,
+		MaxTokens: 1024,
+		Messages: []anthropic.MessageParam{
+			anthropic.NewUserMessage(anthropic.NewTextBlock("hello")),
+		},
+		Tools: []anthropic.ToolUnionParam{{
+			OfBashTool20250124: &anthropic.ToolBash20250124Param{
+				Type: "bash_20250124",
+				Name: "bash",
+			},
+		}},
+	}
+	// 序列化 params（例如用于存储或转发）
+	b, err := json.Marshal(original)
+	if err != nil {
+		panic(err)
+	}
 
-// params.Model 及其他标量字段由 UnmarshalJSON 填充。
-// params.Tools[0].OfBashTool20250124 为 nil（联合类型的限制），
-// 但原始 JSON 会被保留。当再次序列化 params
-// 以进行 API 调用时，tools 会被正确序列化。
-b2, _ := json.Marshal(params)
-fmt.Println(string(b) == string(b2)) // true
+	// 之后，从存储的 JSON 重建 params
+	var params anthropic.MessageNewParams
+	if err := params.UnmarshalJSON(b); err != nil {
+		panic(err)
+	}
+	param.SetJSON(b, &params)
+
+	// params 现在会序列化为存储的 JSON，而非其各字段
+	b2, _ := json.Marshal(params)
+	fmt.Println(string(b) == string(b2)) // true
+}
 ```
 
 对于此用例，`param.SetJSON`（自 v1.20.0 起可用）优于更通用的 `param.Override[T](any)`，因为它不需要显式写出类型参数，并且使往返意图更加明确。
+
+要重建本身就是联合类型的值（例如单个 `MessageParam` 或 `ToolUnionParam`），请跳过步骤 1。如果 `UnmarshalJSON` 填充了某个变体，SDK 会发送该变体而不是原始 JSON。
 
 ## 响应对象
 
@@ -364,7 +446,7 @@ fmt.Println(string(b) == string(b2)) // true
 
 ```go
 type Animal struct {
-	Name   string `json:"name,nullable"`
+	Name   string `json:"name" api:"nullable"`
 	Owners int    `json:"owners"`
 	Age    int    `json:"age"`
 	JSON   struct {
@@ -470,13 +552,13 @@ if err != nil {
 		println(string(apierr.DumpRequest(true)))  // Prints the serialized HTTP request
 		println(string(apierr.DumpResponse(true))) // Prints the serialized HTTP response
 	}
-	panic(err.Error()) // POST "/v1/messages": 400 Bad Request (Request-ID: req_xxx) { ... }
+	panic(err.Error()) // For an error status, the text includes the status code and any request ID
 }
 ```
 
 要根据错误代码和 HTTP 状态进行分支处理，请参阅[处理错误](https://platform.claude.com/docs/zh-CN/api/handle-errors)。
 
-当发生其他错误时，它们会以未包装的形式返回；例如，如果 HTTP 传输失败，您可能会收到包装了 `*net.OpError` 的 `*url.Error`。
+并非来自 API 的错误具有其他类型。例如，如果 SDK 无法连接，请使用 `errors.As` 查找 `*url.Error`，它可能包装了 `*net.OpError`。
 
 ## 重试
 
@@ -522,7 +604,12 @@ client := anthropic.NewClient(
 
 ## 超时
 
-默认情况下，非流式 Messages 请求在 10 分钟后超时；其他请求没有默认超时。使用 context 为请求生命周期配置超时。
+默认情况下，以下限制适用于请求的每次尝试：
+
+* **非流式 Messages 请求：** 该次尝试在 10 分钟后超时。
+* **对 Claude API 的所有请求：** 默认 HTTP 客户端最多等待 10 分钟来接收响应头。
+
+这两个限制都不会限制流的总时长。要限制整个调用，请传递一个带有超时的 context。
 
 请注意，如果请求被[重试](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#retries)，context 超时不会重新开始计时。 要设置每次重试的超时，请使用 `option.WithRequestTimeout()`。
 
@@ -545,6 +632,8 @@ defer cancel()
 	)
 ```
 
+默认情况下，已开始的流如果 5 分钟内没有数据就会失败。要更改此限制，请将 `option.WithStreamIdleTimeout()` 传递给客户端或请求（`0` 表示无限制）。
+
 ## 长时间请求
 
 <Warning>
@@ -553,11 +642,21 @@ defer cancel()
 
 避免在不使用流式传输的情况下设置较大的 `MaxTokens` 值，因为某些网络可能会在一段时间后断开空闲连接，这 可能导致请求失败或在未收到 Anthropic 响应的情况下[超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#timeouts)。
 
-如果预计非流式请求的时长超过大约 10 分钟，此 SDK 也会返回错误。 调用 `.Messages.NewStreaming()` 或[设置自定义超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#timeouts)可禁用此错误。
+SDK 使用 `MaxTokens` 来估算非流式 Messages 请求可能需要的时长。如果估算超过 10 分钟，SDK 不会发送该请求，而是返回错误 `streaming is required for operations that may take longer than 10 minutes`。要避免此错误，请执行以下任一操作：
+
+* **流式传输响应（推荐）：** 调用 `client.Messages.NewStreaming()`。
+* **设置请求超时：** 将 [`option.WithRequestTimeout()`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#timeouts) 直接传递给客户端或请求。任何非零值都可以避免此错误，因此请选择一个足够长、足以完成响应的值。context 上的超时无法避免此错误。空闲连接仍可能被断开。
+
+如果您设置了超时，默认 HTTP 客户端仍然最多等待 10 分钟来接收响应头。要等待更长时间，还需使用 `option.WithHTTPClient()` 传入您自己的客户端，例如 `&http.Client{}`。
 
 ## 文件上传
 
-与 multipart 请求中的文件上传相对应的请求参数的类型为 `io.Reader`。默认情况下，`io.Reader` 的内容会作为 multipart 表单 部分发送，文件名为 `anonymous_file`，内容类型为 `application/octet-stream`。因此，推荐的做法是使用 `anthropic.File(reader io.Reader, filename string, contentType string)` 辅助函数指定自定义内容类型。此辅助函数会为任何 `io.Reader` 包装上适当的文件名和内容类型。
+与 multipart 请求中的文件上传相对应的请求参数的类型为 `io.Reader`。SDK 会将 reader 的内容作为 multipart 表单部分发送，并使用以下值：
+
+* **文件名：** 为空，除非 reader 具有 `Filename()` 或 `Name()` 方法。`os.Open()` 返回的文件具有 `Name()`，SDK 会发送其路径中最后一个 `/` 之后的部分。
+* **内容类型：** `application/octet-stream`，除非 reader 具有 `ContentType()` 方法。
+
+要自行设置这两项，请使用 `anthropic.File()` 辅助函数包装 reader，该函数接受 reader、文件名和内容类型：
 
 ```go
 // 来自文件系统的文件
@@ -571,8 +670,6 @@ anthropic.FileUploadParams{
 	File: anthropic.File(strings.NewReader("my file contents"), "custom-name.json", "application/json"),
 }
 ```
-
-也可以通过在 `io.Reader` 的运行时类型上实现 `Name() string` 或 `ContentType() string` 来自定义文件名和内容类型。请注意，`os.File` 实现了 `Name() string`，因此 由 `os.Open` 返回的文件会使用磁盘上的文件名发送。
 
 ## 分页
 
@@ -725,7 +822,7 @@ if err != nil {
 
 #### 未记录的请求参数
 
-要使用未记录的参数发出请求，您可以使用 `option.WithQuerySet()` 或 `option.WithJSONSet()` 函数。
+要发送未记录的参数，请对查询字符串使用 `option.WithQuery()`， 或对 JSON 请求体使用 `option.WithJSONSet()`。对于请求体，您也可以在参数结构体上调用 `SetExtraFields`（请参阅[请求字段](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go#request-fields)）。以下示例使用虚构的 `Foo` 类型，通过 [sjson 路径](https://github.com/tidwall/sjson)设置嵌套的请求体字段：
 
 ```go
 params := FooNewParams{
@@ -739,9 +836,11 @@ client.Foo.New(context.Background(), params, option.WithJSONSet("data.last_name"
 
 #### 未记录的响应属性
 
-要访问未记录的响应属性，您可以使用 `result.JSON.RawJSON()` 以字符串形式访问响应的原始 JSON， 或者使用 `result.JSON.Foo.Raw()` 获取结果中特定字段的原始 JSON。
+要访问未记录的响应属性，请以字符串形式读取原始 JSON。在以下调用中，`message` 是一个响应结构体，例如 `client.Messages.New()` 的结果：
 
-响应结构体中不存在的任何字段都会被保存，并可以通过 `result.JSON.ExtraFields` 访问，它是一个 `map[string]respjson.Field`。
+* **结构体未定义的属性：** 调用 `message.JSON.ExtraFields["my_field"].Raw()`。`ExtraFields` 是一个 `map[string]respjson.Field`。
+* **结构体已定义的属性：** 在其 `JSON` 条目上调用 `Raw()`，例如 `message.JSON.ID.Raw()`。
+* **整个响应：** 调用 `message.RawJSON()`。
 
 ## 语义化版本控制
 
@@ -760,5 +859,5 @@ client.Foo.New(context.Background(), params, option.WithJSONSet("data.last_name"
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-go)
 * [Go 包文档](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [Go API 参考](https://platform.claude.com/docs/zh-CN/api/go)
 * [流式 Messages](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)

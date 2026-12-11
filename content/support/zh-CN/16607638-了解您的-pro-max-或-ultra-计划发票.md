@@ -36,11 +36,11 @@
 
 **税费。**税费根据您的账单地址计算，该地址来自您的付款方式的地址。详细了解 **[您的账单地址和税费计算](https://support.claude.com/en/articles/12997130)**。
 
-**已应用余额。**“已应用余额” 行表示您账户中已有的额度被用于支付发票的全部或部分费用。这不是新费用，也不是该发票的折扣。
+**已应用余额。**“已应用余额” 行表示您账户中已有的额度被用于支付发票的全部或部分费用。这不是新费用，也不是该发票上的折扣。
 
 **应付金额。**发票总额减去任何已应用余额。这是您的付款方式被收费的金额。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1796844600&amp;signature=a0da0920f03c18028c5e31cbbbc35dfa33aa1720e493b7d39e2957225515b203&amp;req=diYlH8l5n4hYWfMW1HO4zdWraRc36lAYPZYKVlMiWEVoKdSB0SJx6%2F7oBXvM%0AQJn7y7VlKUuz7%2FLaidQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2629072970/c514f489b65072ccad08e803864f/e8c7a7de-905f-4a40-815f-c9c66edcdbf6?expires=1797028200&amp;signature=073e2827f5a65dda9631cfcde36dcbfacea5ee4141494a4d95c008e27b3c5146&amp;req=diYlH8l5n4hYWfMW1HO4zdWraRY%2F7FwcPZYKVlMiWEWh03DaBsWP1KV0eKnm%0ALAFDvSOWe%2FZ%2Fa49DAlc%3D%0A)
 
 ## 发票上的账单详情
 
@@ -56,7 +56,7 @@
 
 ### 为什么我的发票与我的计划价格不符？
 
-最常见的原因是在计费周期中途进行了计划变更（按比例分配收费），或者额度或已应用余额减少了应付金额。两者都在发票上显示为单独的行项目。
+最常见的原因是在计费周期中途进行了计划变更（按比例分配金额收费），或者额度或已应用余额减少了应付金额。两者都在发票上显示为单独的行项目。
 
 ### 为什么我在同一个月收到了两份收据？
 

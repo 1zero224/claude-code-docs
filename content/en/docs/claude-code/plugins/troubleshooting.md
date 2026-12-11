@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -108,8 +116,6 @@ The official marketplace isn't registered on this machine yet. Claude Code norma
 * When `CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL` is set
 * After a failed attempt that's waiting to retry
 
-The `claude plugin` shell commands never register it for you.
-
 Add it, then retry the install:
 
 ```text theme={null}
@@ -127,7 +133,7 @@ The same string also appears in the `/plugin` **Errors** tab, the panel's list o
 You ran `/plugin install` in a session and Claude Code reported that it has no marketplace by that name. You can see this message with forms of the command such as these:
 
 * **`/plugin install <plugin>@<name>`**: the install line, often one someone sent you, names a marketplace you haven't added. The rest of this entry covers finding and adding it.
-* **`/plugin install <git address>`, such as `owner/repo`**: [type the command](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) while Claude is idle, and omit any username from an `https://` address. You see this message if you paste the whole command or recall it from history. Before v2.1.337, you also saw this message when you typed the command. For those versions, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
+* **`/plugin install <git address>`, such as `owner/repo`**: [type the command](https://code.claude.com/docs/en/plugins/install.md#install-from-a-git-address) while Claude is idle, and omit any username from an `https://` address. Before v2.1.337, you saw this message even when you typed the command. For those versions, see [Add a marketplace and install in one command](https://code.claude.com/docs/en/plugins/install.md#add-a-marketplace-and-install-in-one-command).
 * **`/plugin install <path>`**: name the plugin and [pass the path with `--marketplace`](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command).
 
 If the name starts with `claudeai-`, the marketplace is hosted on claude.ai, and you add it by name from your shell with `claude plugin marketplace add --claudeai <name>`. See [Add a marketplace from claude.ai](https://code.claude.com/docs/en/plugins/install.md#add-from-claude-ai).
@@ -433,7 +439,7 @@ Plugin archive integrity check failed for https://artifacts.example.com/claude-p
 
 The fix differs for the publisher and the installer:
 
-* **You publish the plugin**: recompute the digest of the exact file the URL serves and update the `sha256` in the marketplace entry. Use `shasum -a 256 my-plugin.zip`, or `Get-FileHash -Algorithm SHA256 my-plugin.zip` in PowerShell
+* **You publish the plugin**: confirm the URL serves the file you intended, then recompute its digest and update the `sha256` value in the marketplace entry. Use `shasum -a 256 my-plugin.zip`, or `Get-FileHash -Algorithm SHA256 my-plugin.zip` in PowerShell
 * **You install the plugin**: run `/plugin marketplace update <name>` in a session to refresh the catalog in case the entry was corrected, then retry the install. If the digests still disagree after the refresh, ask the marketplace owner which file they pinned before installing
 
 ### `An npm plugin source must name a registry package`
@@ -664,8 +670,6 @@ If the plugin loads with no error and its skills still don't appear, the next st
 ### `Run /reload-plugins to apply.`
 
 The install summary in `/plugin` ended with `Run /reload-plugins to apply.` instead of `Plugin is now active.` A `Plugins changed. Run /reload-plugins to activate.` notice can appear above the prompt at the same time.
-
-Claude Code didn't activate the plugin during the install, either because activating it would [invalidate the prompt cache](https://code.claude.com/docs/en/prompt-caching.md#enabling-or-disabling-a-plugin) or because the activation attempt failed.
 
 You don't need to type the command. The panel closes and Claude Code runs `/reload-plugins` for you, or queues it until the response that's streaming finishes.
 
@@ -1049,9 +1053,11 @@ Your plugin declares `userConfig` options, but no configuration dialog appears w
 
 Whether the install asks for the values depends on where you run it:
 
-* **`/plugin install <plugin>` in a session, or the Discover tab in `/plugin`**: the dialog is part of this interactive install
-* **The VS Code extension's Manage plugins dialog**: after you install the plugin, a form asks for unset options that are marked `required` and have no `default` value. To set the other options, click the gear icon on the plugin's row. Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
+* **`/plugin install <plugin>` in a session, or the Discover tab in `/plugin`**: the dialog opens when an option marked `required` has no `default` value and isn't set yet
+* **The VS Code extension's Manage plugins dialog**: after you install the plugin, a form asks for unset options that are marked `required` and have no `default` value. To set the other options, [open the plugin's options form](https://code.claude.com/docs/en/plugins/install.md#configure-a-plugin-in-vs-code). Before v2.1.285, installing there showed no options form, so set the values from a terminal session with `/plugin configure <plugin>@<marketplace>`
 * **`claude plugin install` in your shell**: never prompts for `userConfig` values. It saves any `--config KEY=VALUE` values you pass, and when options remain unset it prints `N userConfig options not yet set — run /plugin configure <plugin>@<marketplace> in Claude Code, or pass --config KEY=VALUE.` When any of the unset options is required, `(M required)` follows `not yet set`.
+
+#### Set the `userConfig` values
 
 If you installed from the shell, pass the values with `--config`, one flag per option:
 
@@ -1182,7 +1188,7 @@ The same managed settings that block a [marketplace source](#marketplace-source-
 
 An install was refused with this line, an enable with the same line ending `cannot be enabled`, or an install or update with one naming the reason: `Plugin "<name>" is from marketplace "<marketplace>", which is blocked by your organization's policy`, or `Plugin "<name>" depends on "<dep>", which is blocked by your organization's policy`.
 
-Managed settings block this plugin, its marketplace, or a dependency it needs. Ask your administrator which entry applies. A blocked dependency means the plugin can't install until the dependency's marketplace is allowed.
+Managed settings block this plugin, its marketplace, or a dependency it needs. Ask your administrator which entry applies.
 
 When you install from `/plugin`, ask your administrator about other forms of the message too, such as:
 

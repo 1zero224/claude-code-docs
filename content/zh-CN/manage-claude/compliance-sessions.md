@@ -139,7 +139,7 @@ curl --fail-with-body -sS -G \
 
 该列表仅包含至少有一个已捕获调用的会话。在您的组织开始捕获之前就已结束的会话不会被列出。对于当时已在运行的会话，`created_at` 是其第一个被捕获调用的时间。已列出会话中的某些消息仍可能被标记为不可用，例如因为 Anthropic 的数据处理策略隐去了其内容（请参阅[检索本地会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)）。
 
-捕获的本地会话内容默认自捕获之日起存储 6 年。如果运行该会话的组织在 [claude.ai > 组织设置 > 数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)中设置了有限的自定义对话保留期，则改为适用该保留期，无论它比默认值短还是长。只有为聊天或所有数据设置的保留期才适用；为项目或 Artifacts 设置的保留期不影响本地会话。对该保留期的更改会以两种不同的方式生效：一旦设置更改，端点就会停止返回早于组织当前保留期的活动；而每条捕获的消息则按照其被捕获时生效的保留期进行存储，因此之后延长保留期并不会恢复已经过期的内容。在启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中，捕获的本地会话内容自捕获之日起存储 30 天，如果组织的自定义对话保留期更短，则按该保留期存储；6 年的默认值不适用。
+捕获的本地会话内容默认自捕获之日起存储 6 年。组织可以在 claude.ai 中**组织设置**下的[数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)页面上设置有限的自定义对话保留期。如果运行该会话的组织设置了此保留期，则改为适用该保留期，无论它比默认值短还是长。只有为聊天或所有数据设置的保留期才适用；为项目或 Artifacts 设置的保留期不影响本地会话。对该保留期的更改会以两种方式生效。一旦设置更改，端点就会停止返回早于组织当前保留期的活动。然而，每条捕获的消息按照其被捕获时生效的保留期进行存储。因此，之后延长保留期并不会恢复已经过期的内容。在启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中，捕获的本地会话内容自捕获之日起存储 30 天。如果组织的自定义对话保留期更短，则改为适用该保留期。在这些组织中，6 年的默认值不适用。
 
 要直接获取单个会话的元数据，请将其 ID 传给 `GET /v1/compliance/apps/sessions/local/{session_id}`。响应与列表端点返回的会话对象相同，没有外层封装，也不包含记录内容。格式错误的会话 ID 会返回 [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request)。单一的 [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found) 涵盖以下四种情况，响应不会对其加以区分：
 
@@ -326,7 +326,7 @@ Claude Science 通过其 `repl` 工具运行的代码来调用连接器（MCP �
 
 在 claude.ai 网页版或移动端启动的 Cowork 会话以及在 Slack 中启动的 Claude Tag 会话在云端由 Anthropic 管理的环境中运行；Claude Tag 会话也可以在自托管的运行器池上运行。Compliance API 通过两个端点公开这些远程会话：`GET /v1/compliance/apps/sessions/remote` 列出会话元数据，`GET /v1/compliance/apps/sessions/remote/{session_id}/messages` 返回单个会话的对话记录。两者都需要 `read:compliance_user_data` 范围，并且都会计入共享的 Compliance API “rate limit”（速率限制），同时还会计入这些端点专用的第二个请求配额；请参阅 [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests)。
 
-列表端点默认使用组织范围：省略 `organization_ids[]` 即可包含您的密钥可读取的所有 claude.ai 组织，或传入最多 500 个值以缩小范围。若要改为将列表限定到特定用户，请传入 1–10 个 `user_ids[]` 值。可从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取这些 ID。该筛选器匹配会话的所属用户，因此只要设置了 `user_ids[]`，由代理拥有的会话（包括由代理拥有的 Claude Tag 会话）就会被排除。使用 `created_at` 范围参数（`gte`、`gt`、`lt`、`lte`，采用 RFC 3339 格式）在时间上限定结果。不存在 `updated_at` 或 `scheduled_task_id` 筛选器。以下请求列出自给定日期以来创建的会话。
+列表端点默认使用组织范围：省略 `organization_ids[]` 即可包含您的密钥可读取的所有 claude.ai 组织，或传入最多 500 个值以缩小范围。若要改为将列表限定到特定用户，请传入 1–10 个 `user_ids[]` 值。可从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取这些 ID。该筛选器匹配会话的所属用户，因此只要设置了 `user_ids[]`，由代理拥有的会话（包括由代理拥有的 Claude Tag 会话）就会被排除。使用 `created_at` 范围参数（`gte`、`gt`、`lt`、`lte`，采用 RFC 3339 格式）在时间上限定结果。不存在 `scheduled_task_id` 筛选器。若要改为按最新活动列出会话，请参阅[轮询有新活动的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#poll-for-sessions-with-new-activity)。以下请求列出自给定日期以来创建的会话。
 
 ```bash cURL
 curl --fail-with-body -sS -G \
@@ -377,7 +377,7 @@ curl --fail-with-body -sS -G \
 }
 ```
 
-结果按 `created_at` 以时间倒序排列（最新的在前），每个响应最多返回 `limit` 条结果（默认 100，最大 500）。该端点使用 `page` 和 `next_page` 令牌进行分页（请参阅[对结果进行分页](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#paginate-results)）：在下一个请求中将响应的 `next_page` 值作为 `page` 查询参数传回，并在 `next_page` 为 `null` 时停止。
+默认情况下（`order_by=created_at`），结果按 `created_at` 以时间倒序排列（最新的在前）。每个响应最多包含 `limit` 条结果（默认 100，最大 500）。该端点使用 `page` 和 `next_page` 令牌进行分页（请参阅[对结果进行分页](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#paginate-results)）：在下一个请求中将响应的 `next_page` 值作为 `page` 查询参数传回，并在 `next_page` 为 `null` 时停止。
 
 会话由用户或代理所有，绝不会同时由两者所有。对于用户拥有的会话，`user` 包含所有者的 ID 和电子邮件地址（当该用户不再是您的密钥可读取的组织的成员时，`email_address` 为 `null`），且 `agent_id` 为 `null`。对于代理拥有的会话（例如，在 Slack 中通过提及启动的 Claude Tag 会话），`user` 为 `null`，`agent_id` 包含代理的 ID（前缀为 `cagt_`）。在这些会话中，`started_by_user` 在有记录时标识启动该会话的人员，因此在 Claude Tag 会话中它可能为 `null`。在用户拥有的会话中，`started_by_user` 为 `null`。
 
@@ -401,7 +401,10 @@ Cowork 计划任务在云端的每次运行都发生在一个所有者与该任�
 
 在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中，项目的对话及其每个线程作为一个或多个远程会话运行。在每个此类会话上，`product_surface` 为 `claude_projects`，`claude_project_id` 为该项目的 ID。`user` 标识项目的所有者，`agent_id` 为 `null`。在用户机器上运行的线程也可能作为本地会话返回，并且没有任何字段将两者关联起来。
 
-远程会话列表会返回这些会话。如果不使用项目筛选器，它会省略在 Compliance API 为您的组织涵盖这些项目之前启动的会话，因此请使用该筛选器列出这些会话。无论是否使用该筛选器，该列表都不会返回在 2026 年 11 月 12 日之前启动的会话。
+远程会话列表会返回这些会话，但可能会省略其中一些：
+
+* 无论是否使用项目筛选器，该列表都不会返回在 2026 年 11 月 12 日之前启动的会话。
+* 如果不使用该筛选器，该列表还会省略在 Compliance API 为您的组织涵盖这些项目之前启动的会话。请使用该筛选器列出这些会话。
 
 要仅列出特定项目的会话，请传入 1–10 个 `project_ids[]` 值。该筛选器仅接受新版项目体验中项目的 ID（`is_coordinated` 为 `true`），您可以从[列出项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/list)获取这些 ID。请求必须恰好涵盖一个组织：如果您的密钥可以读取多个组织，请将项目的 `organization_uuid` 作为唯一的 `organization_ids[]` 值传入。您不能将该筛选器与 `user_ids[]` 组合使用。该筛选器接受合计最多包含 5,000 个会话的项目。违反上述任一规则的请求会返回 400。请参阅[无效的项目筛选器](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#invalid-project-filter)。以下请求列出一个项目的会话。
 
@@ -438,7 +441,35 @@ curl --fail-with-body -sS -G \
 }
 ```
 
-该筛选器会返回在项目对话或线程中进行的计划任务运行。它不会返回拥有自己会话的运行。除用户机器上的线程外，它也不会返回由项目的某个会话为用户启动的会话。项目的 `chats_count` 也不会统计这些会话。
+该筛选器会返回在项目对话或线程中进行的计划任务运行。它不会返回拥有自己会话的运行。
+
+除用户机器上的线程外，该筛选器不会返回由项目的某个会话为用户启动的会话。项目的 `chats_count` 也不会统计这些会话。
+
+### 轮询有新活动的会话
+
+要使导出保持最新，请先按默认顺序将每个会话列出一次。然后，使用 `order_by=updated_at` 和 `updated_at.gte`（或 `updated_at.gt`）进行"poll"（轮询），以列出自给定时间以来处于活动状态的会话，最早活动的排在前面。在此端点上，`updated_at` 是会话最新对话记录活动的时间。该列表可能包含最后活动时间略早于您传入时间的会话。以下请求列出自给定时间以来有活动的会话。
+
+```bash cURL
+curl --fail-with-body -sS -G \
+  "https://api.anthropic.com/v1/compliance/apps/sessions/remote" \
+  -H "x-api-key: $ANTHROPIC_COMPLIANCE_ACCESS_KEY" \
+  -H "anthropic-version: 2026-10-21" \
+  --data-urlencode "order_by=updated_at" \
+  --data-urlencode "updated_at.gte=2026-12-03T08:00:00Z" \
+  --data-urlencode "limit=500"
+```
+
+每个条目的字段与默认顺序中的相同。每次运行时请执行以下操作：
+
+* **从您上一次完成的运行开始时间之前约 2 小时开始。** 当一次运行到达 `null` 的 `next_page` 并且您已获取其对话记录时，该运行即完成。将按默认顺序进行的首次列出计为一次运行。记录每次运行的开始时间，并将下一次运行的 `updated_at.gte` 设置为上一次完成的运行开始时间之前约 2 小时。不要使用您收到的最新 `updated_at`：`updated_at` 可能滞后于活动，在较长的轮次中可能滞后 1 小时或更久，并且一个会话的时间可能在另一个会话较晚的时间之后才被存储。
+* **跟随 `next_page` 直到其为 `null`，** 并在每一页上使用相同的参数。该列表会跟随新的活动，并在到达当前时间时结束。
+* **按 `id` 去重。** 相互重叠的运行会多次返回同一会话；如果会话在某次运行期间处于活动状态，单次运行也可能如此。请保留最新的条目，即使会话的 `updated_at` 未发生变化也要重新获取其对话记录，并按 `id` 对其消息去重。
+
+在第一页上，`updated_at.gte` 或 `updated_at.gt` 必须在最近 30 天之内。在间隔较长时间之后，请先按默认顺序将每个会话列出一次，然后再次进行轮询。
+
+此外，请不时按默认顺序列出每个会话。在极少数情况下，会话的活动时间会延迟记录或根本未被记录，轮询会在没有任何错误的情况下遗漏该活动。获取会话的对话记录不依赖于该时间。状态变更和删除不会推进 `updated_at`，因此轮询也不会报告它们。
+
+使用 `order_by=updated_at` 时，您唯一可以使用的其他筛选器是 `organization_ids[]`，并且 `updated_at.*` 筛选器仅在使用 `order_by=updated_at` 时有效。违反上述任一规则的请求会返回 400。请参阅[无效的远程会话排序或筛选器](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#invalid-remote-session-order-or-filter)。这些请求还有其自己的速率限制。请参阅 [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests)。
 
 ### 检索远程会话对话记录
 
@@ -543,7 +574,7 @@ Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中�
 
 远程会话列表会返回 Cowork 计划任务的云端运行，包括用户在统一 Claude 体验中创建的任务。以下限制适用：
 
-* **Claude Code 任务：** 该列表不会返回 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的运行，除非该运行发生在新版项目体验中项目的对话或线程中。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建此类任务。
+* **Claude Code 任务：** 仅当 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的运行发生在新版项目体验中某个项目的对话或线程中时，该列表才会返回这些运行。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建 Claude Code 云端定时任务。
 * **管理任务：** 没有任何 Compliance API 端点可以列出、检索或删除计划任务。
 * **任务的更改：** [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会记录用户何时创建、编辑或删除任务。
 * **已删除的任务：** 当用户删除任务时，该任务各次运行所启动的会话会被删除，且无法通过 Compliance API 恢复。活动源不会记录这些删除操作。

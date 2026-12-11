@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -17,7 +25,7 @@
 > * **为自己安装插件**：从[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md)开始
 > * **控制成员在 claude.ai 和 Cowork 中可以使用的插件**：请参阅 claude.com 上的[为您的组织管理插件](https://claude.com/docs/plugins/admin)
 > * **将一个插件同时推出到 claude.ai、Cowork 和 Claude Code**：请参阅 claude.com 上的[选择推出路线](https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route)
-> * **claude.ai 管理员设置中的插件页面**：您可以在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory)（或新版布局中的 **Plugins** 页面）为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
+> * **claude.ai 管理员设置中的插件页面**：您可以在[**Organization settings** 中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)为成员的 claude.ai 账户启用插件。这些插件会作为[同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 Claude Code
 
 这些部分遵循大多数推出采取的顺序：为所有人或按存储库[要求 plugins](#pre-install-and-require-plugins)，[为容器和 CI 提供种子](#seed-containers-and-ci)，[限制](#restrict-what-users-can-install)用户可以自己添加的内容，[设置更新策略](#set-update-policy)，然后[审计](#audit-and-review)已安装的内容。要在一个地方查看每个策略键，请参阅[控制矩阵](#control-matrix)。
 
@@ -25,14 +33,14 @@
 
 市场是 Claude Code 从 git 存储库、URL 或本地路径获取的插件目录。在机器上注册市场后，Claude Code 可以从中安装插件。
 
-要为整个车队安装插件，请在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)、策略文件或组织中每台机器读取的服务器交付策略中一起设置两个键：`extraKnownMarketplaces` 在每台机器上注册市场，`enabledPlugins` 命名要从中安装和启用的插件。[选择交付机制](#choose-a-delivery-mechanism)涵盖托管设置如何到达每台机器。
+要为组织内的所有机器安装插件，请在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)（即组织中每台机器读取的策略文件或服务器交付策略）中一起设置两个键：`extraKnownMarketplaces` 在每台机器上注册市场，`enabledPlugins` 列出要从中安装和启用的插件。[选择交付机制](#choose-a-delivery-mechanism)涵盖托管设置如何到达每台机器。
 
 ### 选择交付机制
 
 托管设置通过以下三种交付机制之一到达机器：
 
 * **服务器托管设置**：在[**组织设置 > Claude Code > 托管设置**](https://claude.ai/admin-settings/claude-code)处将插件键设置为 JSON。需要在您的 Claude 组织中具有[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。云会话在安装插件之前获取这些设置。
-* **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表键在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
+* **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表项在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
 * **托管设置文件**：在平台的系统路径处放置 `managed-settings.json`。您也可以将文件添加到其旁边的 `managed-settings.d/` 放入目录。每个平台的文件路径在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中，放入合并规则在[跨团队拆分基于文件的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#split-a-file-based-policy-across-teams)中。
 
 如果您在 claude.ai 上有 Claude for Teams 或 Enterprise 组织，并且您的设备不都在 MDM 下，请使用服务器托管设置。否则使用 MDM 策略或托管设置文件。有关权衡，请参阅[在服务器托管和端点托管设置之间选择](https://code.claude.com/docs/zh-CN/server-managed-settings.md#choose-between-server-managed-and-endpoint-managed-settings)。
@@ -84,7 +92,7 @@ Anthropic 的官方市场 `claude-plugins-official` 当 `enabledPlugins` 将其�
 
 ### 按存储库要求插件
 
-要覆盖一个存储库的贡献者而不是整个车队，请在该存储库的 `.claude/settings.json` 中设置 `extraKnownMarketplaces` 和 `enabledPlugins`。`extraKnownMarketplaces` 条目仅在贡献者已信任的文件夹中应用，在不受信任的文件夹中 Claude Code 会无声地忽略它们：
+要覆盖一个存储库的贡献者而不是整个机群，请在该存储库的 `.claude/settings.json` 中设置 `extraKnownMarketplaces` 和 `enabledPlugins`。`extraKnownMarketplaces` 条目仅在贡献者已信任的文件夹中应用，在不受信任的文件夹中 Claude Code 会无声地忽略它们：
 
 * **交互式会话**：Claude Code 仅在贡献者接受该文件夹的[工作区信任对话](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder)后注册市场。
 * **[非交互式 `-p` 运行](https://code.claude.com/docs/zh-CN/headless)** ：条目仅在贡献者已交互式接受其信任的文件夹中应用，或您在 `~/.claude.json` 中设置其 `hasTrustDialogAccepted` 标志的文件夹中应用。
@@ -153,7 +161,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **更新和删除失败**：`claude plugin marketplace update <name>` 和在播种市场上不带 `--scope` 的 `remove` 失败，并显示命名播种目录的消息。
 * **策略仍然适用**：[允许列表和阻止列表](#restrict-what-users-can-install)也检查播种市场的记录源。允许您构建播种的源。
 
-对于没有出站 git 访问的车队，将播种与共享挂载上的 `directory` 或 `file` 市场源结合。也设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，这也关闭[插件自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。如果代理可用，请参阅[代理配置](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)了解要设置的变量。
+对于没有出站 git 访问的机群，将播种与共享挂载上的 `directory` 或 `file` 市场源结合。也设置 `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`，这也关闭[插件自动更新](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。如果代理可用，请参阅[代理配置](https://code.claude.com/docs/zh-CN/network-config.md#proxy-configuration)了解要设置的变量。
 
 ## 限制用户可以安装的内容
 
@@ -171,6 +179,8 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 * **claude.ai 管理控制台**：Claude Code 在[读取服务器托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)的会话中执行两个列表。当您组织中的任何人在 claude.ai 上从 git 仓库添加市场，或从 Desktop 应用中 Code 选项卡之外的 **Customize** 或 **Plugins** 页面添加市场时，claude.ai 会检查它们。
 
   这涵盖成员为自己的账户添加的市场，以及为整个组织添加的市场。claude.ai 拒绝允许列表不接纳或阻止列表指名的仓库。它不会重新检查在您设置列表之前在任一位置添加的市场，也不检查上传的插件。
+
+  如果您[为不同组提供不同的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)，claude.ai 会根据兜底配置 **Everyone else** 中的允许列表检查为整个组织添加的市场。
 * **托管设置文件、OS 级策略或其他托管源**：Claude Code 在读取该源的地方执行两个列表。claude.ai 不读取它。
 
 当设置了任何允许列表，或阻止列表命名除[`skills-dir`](#blocklist-with-blockedmarketplaces)之外的任何源时，Claude Code 找不到的市场的插件不加载。`/plugin` 为其显示策略错误而不是未找到错误。常见情况是市场的陈旧 `enabledPlugins` 条目，没有人注册。
@@ -191,7 +201,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 | [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 忽略插件 skill 和命令中的 `allowed-tools` 字段，[豁免源](#exempt-plugins-from-managed-only-rules)除外 | 不会阻止插件加载 |
 | `strictPluginOnlyCustomization` | 阻止来自用户和项目源的 skill、Agent、hook 和 MCP 服务器。它还会阻止 [skill 目录插件](#keep-skills-directory-plugins-loading)加载。设置 `true` 以覆盖所有四种类型，或设置 `skills`、`agents`、`hooks` 和 `mcp` 值的数组（例如 `["skills", "hooks"]`）以覆盖其中部分类型 | 不限制用户安装哪些插件，也不拒绝旁加载插件、Agent 和 MCP 服务器的 CLI 标志。将其与 `strictKnownMarketplaces` 和 `disableSideloadFlags` 配对 |
 | `pluginSuggestionMarketplaces` | 其插件可能在终端中显示为安装建议的市场。请参阅[推荐插件](#recommend-plugins) | 不影响内置提示 |
-| `pluginTrustMessage` | 将您的文本附加到 `/plugin` 详情窗格中的[信任警告](https://code.claude.com/docs/zh-CN/plugins/security.md#trust-warning-before-you-install)。[从 git 地址安装](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)的用户会在安装后看到您的文本 | 不改变警告的文本 |
+| `pluginTrustMessage` | 将您的文本附加到 `/plugin` 详情窗格中的[信任警告](https://code.claude.com/docs/zh-CN/plugins/security.md#trust-warning-before-you-install)。在 v2.1.339 或更高版本上，使用 `name@marketplace` 或 [git 地址](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)[输入 `/plugin install`](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin) 的用户会在安装后看到您的文本 | 不改变警告的文本 |
 | `allowedChannelPlugins` | 替换允许推送频道消息的默认插件列表。需要 `channelsEnabled: true` | 请参阅[限制哪些频道插件可以运行](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run) |
 | [`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL=1`](https://code.claude.com/docs/zh-CN/env-vars) | 停止交互式终端会话自动注册官方市场 | 不删除已注册的市场。允许列表和阻止列表在没有它的情况下门控相同的自动注册。在设置它的情况下启动一次的机器在您取消设置它后不会恢复自动注册 |
 | [`allowManagedModsOnly`](https://code.claude.com/docs/zh-CN/plugins/mods/admin#stop-user-installed-mods-from-loading) | 阻止每个不[算作您组织所有](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods)的已安装 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 运行其 hook | 不停止包含 mod 的插件安装。为此，使用此表中的市场键 |
@@ -200,7 +210,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 
 * **`enabledPlugins`**：您可以在任何范围内设置它，托管设置锁定它。
 * **`syncClaudeAiPlugins`**：每个用户也可以在自己的用户或本地设置中设置它。请参阅其[设置参考中的范围](https://code.claude.com/docs/zh-CN/settings-reference.md#syncclaudeaiplugins)。
-* **`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL`**：这是一个环境变量，您通过[关闭整个车队的更新](#turn-updates-off-for-the-whole-fleet)下显示的托管 `env` 块交付。
+* **`CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL`**：这是一个环境变量，您通过[关闭整个机群的更新](#turn-updates-off-for-the-whole-fleet)下显示的托管 `env` 块交付。
 * **`allowManagedModsOnly`**：这是一个内置插件上的选项，您在托管设置中的 `pluginConfigs` 下设置。请参阅[停止用户安装的 mods 从加载](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#stop-user-installed-mods-from-loading)。
 
 此处的每个设置键在[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)中都有条目。
@@ -209,7 +219,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 
 `strictKnownMarketplaces` 也可以拼写为 `allowedMarketplaces`，`extraKnownMarketplaces` 也可以拼写为 `additionalMarketplaces`。
 
-* **版本**：别名需要 Claude Code v2.1.232 或更高版本，较旧的客户端忽略它们。在混合车队读取的文件中，保持规范名称。
+* **版本**：别名需要 Claude Code v2.1.232 或更高版本，较旧的客户端忽略它们。在混合机群读取的文件中，保持规范名称。
 * **两个拼写都设置**：当文件设置两个拼写时，规范键的值应用。
 
 ### 使用 `strictKnownMarketplaces` 的允许列表
@@ -330,16 +340,16 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 
 ## 设置更新策略
 
-您可以按市场、整个车队或通过发布频道按用户组设置更新策略。
+您可以按市场、整个机群或通过发布频道按用户组设置更新策略。
 
 ### 按市场打开或关闭自动更新
 
-插件自动更新在启动后在后台为打开它的市场运行。有关默认打开哪些市场，请参阅[自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。要为车队决定，在托管 `extraKnownMarketplaces` 条目上设置 `"autoUpdate": true` 或 `false`：
+插件自动更新在启动后在后台为打开它的市场运行。有关默认打开哪些市场，请参阅[自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。要为机群决定，在托管 `extraKnownMarketplaces` 条目上设置 `"autoUpdate": true` 或 `false`：
 
 * 如果托管条目设置字段，Claude Code 拒绝用户的 `/plugin` 切换，错误以 `Auto-update for '<name>' is set by` 开头。
 * 如果托管条目保留字段未设置，用户的切换持续。
 
-### 关闭整个车队的更新
+### 关闭整个机群的更新
 
 要关闭每个市场的插件自动更新，在托管 `env` 块中设置 `DISABLE_AUTOUPDATER`，如此示例所做的那样。相同的变量也停止 Claude Code 自己的更新：
 
@@ -390,7 +400,7 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 
 ## 审计和审查
 
-OpenTelemetry 事件和 Analytics API 告诉您您的车队安装和运行什么。
+OpenTelemetry 事件和 Analytics API 告诉您您的机群安装和运行什么。
 
 有关插件可以在机器上运行什么以及每个信任层允许什么，在批准市场之前阅读[插件安全](https://code.claude.com/docs/zh-CN/plugins/security.md)。
 
@@ -410,7 +420,7 @@ OpenTelemetry 事件和 Analytics API 告诉您您的车队安装和运行什么
 * **限制允许市场内的条目**：允许列表匹配市场源。要从允许的市场阻止一个插件，在托管 `enabledPlugins` 中将其设置为 `false`。
 * **隐藏 `/plugin`**：没有键禁用命令。最接近的等效项结合仅命名您的市场的允许列表、您提供的插件的托管 `enabledPlugins` 条目和 `disableSideloadFlags`。
 * **通过允许列表门控 `--plugin-dir`**：允许列表不覆盖 `--plugin-dir`。`disableSideloadFlags` 覆盖。
-* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置 > 插件和 skill**](https://claude.ai/admin-settings/skills?tab=inventory)或新版布局中的**插件**页面设置此页面上的键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
+* **通过这些键执行 claude.ai 插件切换**：您无法从[**组织设置**中的插件页面](https://claude.ai/admin-settings/skills?tab=inventory)设置这些键。成员和您的组织在 claude.ai 中启用的内容作为[同步插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)到达 CLI，它们有自己的控制。
 
 ## 策略故障排除
 

@@ -24,7 +24,7 @@ Admin API 是位于 `https://api.anthropic.com/v1/organizations/` 下的一组�
 | [成员](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#members)和[邀请](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#invites) | 可用（请参阅 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 页面） | 可用（本页） |
 | [群组](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups) | 不可用 | 可用（本页） |
 | [自定义角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles) | 不可用 | 可用，只读（本页） |
-| [插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)和 [Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) | 不可用 | 以 beta 形式提供 |
+| [插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)和 [Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) | 不可用 | 以 beta 形式提供 |
 | [IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api) | 以 beta 形式提供 | 以 beta 形式提供 |
 | [支出限额](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api) | 不可用 | 可用 |
 | 用量和成本报告 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 提供 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)以及 [Claude Enterprise 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 提供 |
@@ -754,7 +754,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
 
 该请求不会结束以下任何内容：
 
-* **API 密钥**：它们会继续有效，包括该用户创建的 Admin API 密钥。若要停用 Enterprise Admin API 密钥，请在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分将其删除。如果该密钥未在此处列出，请在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)将其删除。
+* **API 密钥**：它们会继续有效，包括该用户创建的 Admin API 密钥。若要停用 Enterprise Admin API 密钥，请在 claude.ai 中 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）的**密钥**部分将其删除。如果该密钥未在此处列出，请在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)将其删除。
 * **其他组织的 OAuth 令牌**：若要结束这些令牌，请在每个组织中使用该组织的密钥发送请求。该用户在每个组织中的 `id` 都相同。签发给该用户账户而非某个组织的 OAuth 令牌也会继续有效，且此请求无法结束它们。
 * **Claude Code 云端会话和例程**：在 Anthropic 基础设施上运行的会话，或在您的某个[自托管环境](https://code.claude.com/docs/en/self-hosted-environments)中运行的会话会继续运行。在您发送请求时正在进行的工作，或在请求后不久开始的工作，可能会失败，但会话会继续运行。该用户按计划或根据 GitHub 事件运行的[例程](https://code.claude.com/docs/en/routines)会继续启动新会话。**在所有设备上退出登录**操作同样不会停止这些内容。
 * **与 Cowork 关联的计算机**：它们会保持关联。
@@ -2693,7 +2693,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
 
 该密钥会继续有效。Admin API 密钥归组织所有，而不是归个人用户所有，并且在 claude.ai 中创建的密钥不会过期。将创建者从组织中移除或通过您的身份提供商取消其预配，会终止其本人的访问权限，但不会影响其创建的密钥。降低其角色也不会改变这些密钥：每个密钥都会保持有效并保留其原始作用域。
 
-任何持有密钥副本的人仍然可以使用该密钥的密钥值。当您为创建过 Admin API 密钥的人员办理离职时，请按照[替换 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#replace-an-admin-api-key)中的说明创建替代密钥，并将您的集成切换到这些密钥。然后在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）的**密钥**部分或在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上删除旧密钥。
+任何持有密钥副本的人仍然可以使用该密钥的密钥值。当您为创建过 Admin API 密钥的人员办理离职时，请按照[替换 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#replace-an-admin-api-key)中的说明创建替代密钥，并将您的集成切换到这些密钥。然后，在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面的**密钥**部分或在 [admin.claude.com 的 API 密钥页面](https://admin.claude.com/api-keys)上删除旧密钥。该 claude.ai 页面位于**组织设置**下的 **API**。
 
 ## 另请参阅
 

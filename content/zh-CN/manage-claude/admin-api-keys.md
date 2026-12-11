@@ -102,7 +102,7 @@ Console Admin API 密钥还可以通过处于 beta 阶段的端点读取和替�
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.17.0
+    VERSION=2.19.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -116,7 +116,7 @@ Console Admin API 密钥还可以通过处于 beta 阶段的端点读取和替�
   </Tab>
 
   <Tab title="go install">
-    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.10 或更高版本。
+    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.11 或更高版本。
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -201,7 +201,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 ### 密钥访问权限
 
-您在 claude.ai 中创建的密钥仅用于您的组织。若需要可在您的父组织下所有组织中使用的密钥，请参阅[Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
+您在 claude.ai 中创建的密钥仅用于您的组织。若需要可在您的父组织下所有组织中使用的密钥，请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 
 ### 在 claude.ai 中创建密钥
 
@@ -211,7 +211,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   </Step>
 
   <Step title="打开 API 设置">
-    登录 claude.ai，打开您组织的 [API 设置](https://claude.ai/admin-settings/api-access)，位于**组织设置** > **API**。找到**密钥**部分。
+    登录 claude.ai，打开 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）。找到**密钥**部分。
   </Step>
 
   <Step title="为密钥命名并选择其作用域">
@@ -254,11 +254,11 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
 Enterprise Admin API 密钥不会过期。若要替换任一类型的密钥，请按照以下步骤操作：
 
-1. **创建新密钥。**&#x6309;照本页中适用于您的组织类型的步骤操作。若要替换同时读取其他组织的密钥，请参阅[Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
+1. **创建新密钥。**&#x6309;照本页中适用于您的组织类型的步骤操作。若要替换同时读取其他组织的密钥，请参阅 [Centralized Management 下的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)。
 
 2. **将您的程序切换到新密钥。**&#x68C0;查其调用是否成功。
 
 3. **删除旧密钥。**&#x5220;除位置取决于密钥类型：
 
    * **Console Admin API 密钥：**&#x5728; Claude Console 的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面上删除。
-   * **Enterprise Admin API 密钥：**&#x5728; claude.ai 中您组织的 [API 设置](https://claude.ai/admin-settings/api-access)（位于**组织设置** > **API**）中删除。
+   * **Enterprise Admin API 密钥：**&#x5728; claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）上删除。

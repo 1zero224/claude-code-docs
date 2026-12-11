@@ -35,7 +35,7 @@ featureMetadata:
     Claude Models on Google Cloud (Anthropic managed): stable
     Claude Models on Google Cloud (Google managed):
       availability: stable
-      note: 仅支持 base64 图像源；每张图像上限 5 MB（base64 编码后），且请求总大小上限更低。
+      note: 仅支持 base64 图像源。[请求大小上限](https://platform.claude.com/docs/zh-CN/api/overview#request-size-limits)低于 Claude API 的上限。
     Microsoft Foundry: stable
 ---
 
@@ -1439,9 +1439,11 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
 | 状态 | 云平台 |
 | ----- | ----- |
 | 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) |
+| 可用<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) |
+| 可用<sup>2</sup> | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) |
 
 1. 仅支持 base64 图像源；每张图像上限 5 MB（base64 编码后），且请求总大小上限更低。
+2. 仅支持 base64 图像源。[请求大小上限](https://platform.claude.com/docs/zh-CN/api/overview#request-size-limits)低于 Claude API 的上限。
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 

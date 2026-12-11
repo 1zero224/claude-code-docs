@@ -982,7 +982,7 @@ Here are the functions available in JSONSchema format:
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
 * 可用性：可用
-* 用法：在智能体上以 `type` `"custom"` 声明它们。调用以 `agent.custom_tool_use` 事件送达，您以 `user.custom_tool_result` 事件进行回复。
+* 用法：在智能体上以 `type` `"custom"` 声明它们。调用以 `agent.custom_tool_use` 事件送达，对于被允许的调用，您以 `user.custom_tool_result` 事件进行回复。
 
 | 状态 | 云平台 |
 | ----- | ----- |

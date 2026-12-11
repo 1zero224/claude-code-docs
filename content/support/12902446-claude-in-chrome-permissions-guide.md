@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1796843700&amp;signature=1ce18b149b9c2ba4d4bcfa145246a875860e6475c931fb5732a7862aac7a1167&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMRF%2BIGwgN0ADj5oqFAsIELeGYowG%2FW7jjBt%0AlgnY%2BbLfSWD2PLl%2Byug%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1797028200&amp;signature=e7f804f793d900fe25fe756e0ea02c07ce160146cda5df6e2df65343396da500&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMVN%2Foq1gN0ADj5oqFDiDdSkfjv8g3Rl5MYi%0ANIpeqrYIRRN%2FENYlATE%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1796843700&amp;signature=bd5dcacecd9ff69118a1459048ebfe381d7ce976e8d36774efa4f6e7d763e04c&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2B4jC%2Fr7A4lHPBihAXpKaFKYjbqTUdO3qfh%0AwYa%2BOAJQs0Itvxo6BR8%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1797028200&amp;signature=a85367e23b9c386b4132fa82d6a3c6ed3f7da605b58bba0d2515c760f6b6ca0b&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2FwiiTu7A4lHPBihAUQK5PLORFh16J5X4pw%0AONdG%2BFLGuIK9x1UOQKQ%3D%0A)
 
 ### Permission options
 

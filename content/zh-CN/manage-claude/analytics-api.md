@@ -16,7 +16,7 @@ Anthropic 提供两种产品分析 API，您使用哪一种取决于您的组织
 | API | 密钥类型 | 创建位置 | 谁可以创建 | 涵盖内容 |
 | ----- | ----- | ----- | ----- | ----- |
 | **Claude Code 分析 API** | Console Admin API 密钥 | Claude Console 中的[管理员密钥](https://platform.claude.com/keys/admin-keys)页面 | 组织管理员 | 每位用户的每日 Claude Code 指标：会话、代码行数、提交、拉取请求、工具接受情况，以及按模型估算的成本 |
-| **Claude Enterprise Analytics API** | Analytics API 密钥 | claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**） | 主要所有者 | 全组织范围的参与度和采用情况（用户活动、活跃用户摘要、项目、技能和连接器使用情况），以及成本和用量报告 |
+| **Claude Enterprise Analytics API** | Analytics API 密钥 | claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**） | 主要所有者 | 全组织范围的参与度和采用情况（用户活动、活跃用户摘要、项目、技能和连接器使用情况），以及成本和用量报告 |
 
 这两种密钥类型可调用的内容有所不同：
 
@@ -63,7 +63,7 @@ Claude Enterprise Analytics API 对 Claude Enterprise 组织开放。参与度�
   </Step>
 
   <Step title="开启 Analytics API 并创建密钥">
-    前往 claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**），并打开**分析 API** 开关。然后，在**密钥**部分中，点击**创建密钥**，为密钥命名，选择 `read:analytics` 作用域，然后点击**创建**。复制显示的密钥并将其存储在您的密钥管理器中。
+    前往 claude.ai 中的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**），并打开**分析 API** 开关。然后，在**密钥**部分中，点击**创建密钥**，为密钥命名，选择 `read:analytics` 作用域，然后点击**创建**。复制显示的密钥并将其存储在您的密钥管理器中。
   </Step>
 
   <Step title="调用 API">

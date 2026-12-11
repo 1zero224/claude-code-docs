@@ -38,7 +38,7 @@ MCP creates the infrastructure for AI agents to access any number of services an
 Developers get a standardized way to build integrations once and have them work with any compatible AI. Enterprises gain secure, IT-controlled AI connectivity that scales across their organization. Consumers can connect their favorite tools to AI instantly, with no technical knowledge required.
 ### For developers: one standard for connecting AI to applications
 Developers can follow a single standard to connect external products to your AI applications and agents. This simplifies the process of building integrations, grows the number of available products to connect to, and improves the overall quality and security of connectivity in the ecosystem.
-Building an agent that will connect to many applications? Building an application that will connect to many agents? MCP provides you with access to an ecosystem of compatible tools with streamlined integration.
+[Building an agent that will connect to many applications](https://claude.com/resources/articles/building-agents-that-reach-production-systems-with-mcp)? Building an application that will connect to many agents? MCP provides you with access to an ecosystem of compatible tools with streamlined integration.
 ### For enterprises: secure, scalable AI connectivity across your organization
 Enterprises can drive internal adoption of AI tools and applications more effectively, as MCP simplifies the process of connecting your systems to AI. This helps make AI more connected within your organization, expanding its capabilities and usefulness for your staff.
 ### For consumers: instant access to your favorite tools
@@ -84,6 +84,11 @@ MCP uses efficient protocols. Stdio transport for local servers provides minimal
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -98,9 +103,4 @@ Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-Article Nov 25, 2026
-### Migrating our Messages API to Rust
-How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)

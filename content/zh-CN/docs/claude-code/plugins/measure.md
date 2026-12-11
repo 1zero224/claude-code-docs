@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -112,7 +120,7 @@ Claude Code 不会向其作者报告插件的使用情况。使用情况记录�
 
 ### `/doctor` 中未使用的插件
 
-`/doctor` 检查列出每个用户安装的 skill、MCP 服务器和插件，并建议禁用未使用的插件。请参阅[命令参考中的 `/doctor`](https://code.claude.com/docs/zh-CN/commands#all-commands)。
+`/doctor` 检查列出每个用户安装的 skill、MCP 服务器和插件，并建议禁用其中未使用的项目。请参阅[命令参考中的 `/doctor`](https://code.claude.com/docs/zh-CN/commands#all-commands)。
 
 ### `/usage` 中的使用情况份额
 

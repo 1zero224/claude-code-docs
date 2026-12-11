@@ -41,7 +41,7 @@ featureMetadata:
 您需要以下内容：
 
 * **已为 Linked billing 设置好的应用：** 它需要客户端身份验证、操作员服务账户和默认工作区：请参阅[为 Linked billing 设置您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app)。
-* **一个测试客户：** 您的第二个 Claude 组织，因为拥有您应用的组织无法关联到该应用。它必须直接向 Anthropic 付款，可通过发票计费或[可用于支付这些请求的额度](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-credits-can-pay)。
+* **一个测试客户：** 您的第二个 Claude 组织，以便您可以检查由哪个组织付款。测试客户必须直接向 Anthropic 付款，可通过发票计费或[可用于支付这些请求的额度](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-credits-can-pay)。
 * **一个测试用户：** 测试客户组织中拥有 Admin 或 Billing 角色、代表该组织进行批准的人员。在您的应用上线之前，只有其 **Test users** 列表中的人员才能关联它。请将[此人的 Claude 电子邮件地址添加](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#add-test-users)到该列表中。
 
 ### 示例设置
@@ -83,6 +83,8 @@ featureMetadata:
 ### 创建用户配置文件
 
 按照您在[选择用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#choose-the-user-profile)中的映射，为每个将要关联的 Claude 组织创建一个用户配置文件。对于已有的配置文件，请跳过此步骤。发送一个名称以及您自己为该客户设定的 ID（`reference_id`）。配置文件只需创建一次，并将其 ID 与客户记录一起存储：每个创建请求都会生成一个新的配置文件，即使 `reference_id` 相同也是如此。
+
+如果 Anthropic 已[将您的组织限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)，请同时发送示例中省略的 `"access_type": "passthrough"`。否则，您将无法向该配置文件计费。对于已有的配置文件，请改为[更新其 `access_type`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#update-a-profile)。
 
 <CodeGroup>
   ```bash cURL
@@ -986,7 +988,7 @@ featureMetadata:
 
 ## 为请求计费
 
-以您的操作员服务账户身份为此客户发送每个请求，并在 `anthropic-user-profile-id` 标头中放入客户的用户配置文件 ID。SDK 会根据其用户配置文件参数为您发送该标头。无论由谁付款，该标头都会使请求计入该配置文件的用量。然后，针对每个请求选择由客户付款还是由您付款。
+以您的操作员服务账户身份为此客户发送每个请求，并在 `anthropic-user-profile-id` 标头中放入客户的用户配置文件 ID。SDK 会根据其用户配置文件参数为您发送该标头。无论由谁付款，该标头都会使请求计入该配置文件的用量。然后，针对每个请求选择由客户付款还是由您付款。被 Anthropic [限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)的组织必须向客户计费。
 
 ### 由客户付款
 
@@ -1193,6 +1195,8 @@ Claude API 要么向客户计费，要么拒绝该请求。它绝不会转而向
 ### 由您付款
 
 若要自己为请求付款，请继续在标头中发送客户的用户配置文件 ID。然后，省略 `billing_policy`，或将其 `bill_to` 设置为 `"self"`。
+
+如果 Anthropic 已[将您的组织限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)，Claude API 会以 [`linked_billing_required`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-billing-required) 拒绝这些请求。
 
 不使用 `billing_policy` 时，beta 标头是可选的：
 

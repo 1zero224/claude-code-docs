@@ -119,6 +119,8 @@ Archive an environment by ID. Archived environments cannot be used to create new
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -321,10 +323,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 using System;
 using Anthropic.Models.Beta.Environments;
 
-EnvironmentArchiveParams parameters = new()
-{
-    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW"
-};
+EnvironmentArchiveParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
 
 var betaEnvironment = await client.Beta.Environments.Archive(parameters);
 

@@ -17,18 +17,18 @@ Across nearly a dozen model launches, he's watched the work he can hand to an ag
 “The way a good leader prepares stretch goals for their people, we prepare stretch tasks for a new Claude,” he adds. “Maybe Claude is nudging us to stretch, too."
 When he tested Claude Fable 5, he knew something felt different. The model could run on its own for far longer than its predecessors, and for the first time, checking its own work and [completing nuanced tasks overnight](https://claude.com/resources/articles/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night) while Kaji slept.
 That extra autonomy is what lets Rakuten hand its agents bigger, longer-running jobs, and transform the way they work.
-### **Building an AI-native workforce**
+## **Building an AI-native workforce**
 Rakuten is remaking itself around AI, a project it calls AI-nization – their company-wide effort to infuse AI into everything they do for customers, business partners, and employees. When Claude Managed Agents arrived, Rakuten deployed agents across product, sales, marketing, and finance inside a week, plugged into Slack, Microsoft Teams, and the company's own task system.
 For Kaji and his team, the constraint about building agents used to be who could write code; now, it's who understands the business problem.
 "The modern corporation is designed to minimize the cost of communication," he says. "I believe agents like Claude Code can shine when we work with them to minimize the cost of new innovation as well, like a quick transition from idea to production." Give a capable person agents that hold context and taste, and "it allows the hidden talent to unlock their potential and scale their potential 100 times more."
 But running agents in every function around the clock surfaces a new constraint: human judgment. While Rakuten's agents close issues roughly 10x faster across every domain, the number of tasks the organization takes on keeps rising. Adding more agents doesn't add judgment. So the faster the agents run, the more the organization's progress depends on a person closing the loop.
-### **Powering agents that run for hours, unattended**
+## **Powering agents that run for hours, unattended**
 For most builders, the hardest part of building long-running agents is setting them up to succeed with minimal oversight. Connecting it to the right tools and context is one thing, but in Kaji’s experience, there were always limits to how long an agent could go without needing a human in the loop to validate its work.
 Before Claude Fable 5, setting an agent loose on a multi-hour task without human oversight was always a gamble. "If they choose the right path in the first step, everything is fine," Kaji says. "But if they choose the wrong direction in the first pass, the agent spends significant time to fix the path, or even fails to reach the destination." On a job meant to run five hours or a full day, one early wrong assumption could burn the entire run, and the only way to catch it was a person checking in.
 The failure mode was a lack of [self-verification](https://claude.com/resources/articles/building-verification-loops-in-claude-code-with-skills). Any model can take a wrong first step. The problem with earlier models was that they didn't check their own work as they went, so an early wrong turn went unnoticed. It compounded over the run and produced a suboptimal result hours later.
 According to Kaji, Claude Fable 5 changes the calculus for days-long agentic runs because it checks its own work as it goes, far more often than any prior model.
 "We tested Fable, and we love its capability for self-reflection and self-verification," Kaji says. "Compared with previous models, it understands its mistake before I point it out at 2 a.m. or 3 a.m.—so that I can sleep."
-### **What sets Claude Fable 5 apart**
+## **What sets Claude Fable 5 apart**
 Kaji’s team cite three behaviors that distinguish Claude Fable 5 from its predecessors, and signal a step-change in frontier intelligence:
   - **It re-checks its own assumptions.** When the state of the task changes midway, Fable 5 notices and corrects a wrong assumption before acting on it, rather than committing to a bad path and discovering it hours later.
   - **It returns to first principles at each step.** It re-validates against the original intent without being told, the course-correction Kaji used to have to make himself when a run started down the wrong path.
@@ -41,7 +41,7 @@ As a result, the absolute number of tasks keeps climbing, but the ones that trul
 Frontier capability comes at a frontier price, and Kaji is direct that cost decides how widely he can deploy.
 "As a large enterprise, we want to balance intelligence and cost," he says. His team measures task completion ratio alongside cost per task, then sends Fable 5 the work where the extra capability changes the outcome and lets smaller models keep the rest.
 For Kaji, two things make the math work in Fable 5's favor: it gets more done with fewer tokens and fewer wrong turns, and it needs less hand-holding.
-### **What’s next**
+## **What’s next**
 The frontier Kaji is testing now isn't individual speed. It's getting agents to coordinate people. Claude Code has sped up his own work and his colleagues', but the hard part of any organization is the alignment between people, matching one person's context and taste to another's. He's exploring agents that "coordinate or organize, more like a manager," holding the nuance that usually gets lost between team members.
 "We do not see AI agents as future colleagues or competitors. They are systems around us." And he holds Anthropic to its own advice, that you should build for the model coming in three or six months rather than the one in front of you.
 "I think we as a society still haven't found the model–task fit yet for Claude Fable 5," he says, "but it already stands out as a model that crossed the line and came over to our world.
@@ -49,6 +49,11 @@ The frontier Kaji is testing now isn't individual speed. It's getting agents to 
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -63,9 +68,4 @@ Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-Article Nov 25, 2026
-### Migrating our Messages API to Rust
-How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)

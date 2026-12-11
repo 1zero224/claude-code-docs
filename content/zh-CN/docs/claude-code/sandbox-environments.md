@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -25,15 +33,15 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 | [Dev container](#dev-containers) | 完整开发环境 | 是 | 中等 |
 | [Custom container](#custom-container) | 完整开发环境 | 是 | 中等到高 |
 | [Virtual machine](#virtual-machine) | 完整操作系统 | 否 | 高 |
-| [Cloud sessions](#cloud-sessions) | 默认情况下，为 Anthropic 托管的虚拟机中的 shell 命令和文件编辑 | 否 | 无；需要 Claude 订阅，克隆 GitHub 仓库时还需要已连接的 GitHub 账户 |
+| [云端会话](#cloud-sessions) | 默认情况下，为 Anthropic 托管的虚拟机中的 shell 命令和文件编辑 | 否 | 无；需要 Claude 订阅，克隆 GitHub 仓库时还需要已连接的 GitHub 账户 |
 
 [Sandboxed Bash tool](https://code.claude.com/docs/zh-CN/sandboxing.md) 内置于 Claude Code 中，会限制 Bash 命令。内置文件工具、MCP 服务器和 hook 仍直接在您的主机上运行。Sandbox runtime 以及您自己的容器或虚拟机会将整个 Claude Code 进程放在隔离边界内，因此文件工具、MCP 服务器和 hook 也受到限制。
 
 > [!WARNING]
 >
-> 沙箱隔离可以减少违规的影响，但不能消除风险。任何允许网络出站的方法仍然可能泄露代理可以读取的数据，任何以可写方式挂载项目目录的方法仍然可能修改该代码。在依赖沙箱作为硬控制之前，请查看 [security limitations](https://code.claude.com/docs/zh-CN/sandboxing.md#security-limitations)。
+> 沙箱隔离可以减少违规的影响，但不能消除风险。任何允许网络出站的方法仍然可能泄露代理可以读取的数据，任何以可写方式挂载项目目录的方法仍然可能修改该代码。在依赖沙箱作为硬控制之前，请查看 [安全限制](https://code.claude.com/docs/zh-CN/sandboxing.md#security-limitations)。
 >
-> 隔离也不会改变发送给模型的内容。您的提示和 Claude 读取的文件无论是否使用沙箱，都会传输到 Anthropic API 或您配置的提供商。有关 Claude Code 发送的内容以及如何减少它，请参阅 [Data usage](https://code.claude.com/docs/zh-CN/data-usage.md)。
+> 隔离也不会改变发送给模型的内容。您的提示和 Claude 读取的文件无论是否使用沙箱，都会传输到 Anthropic API 或您配置的提供商。有关 Claude Code 发送的内容以及如何减少它，请参阅 [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)。
 
 ## 选择一种方法
 
@@ -51,7 +59,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 ### 隔离与权限模式的关系
 
-[Permission modes](https://code.claude.com/docs/zh-CN/permission-modes.md) 决定工具调用是否运行以及是否首先提示您。隔离限制命令运行后可以访问的内容。两者协同工作：当权限模式允许操作在不询问您的情况下运行时，隔离边界限制这些操作可以到达的内容。
+[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md) 决定工具调用是否运行以及是否首先提示您。隔离限制命令运行后可以访问的内容。两者协同工作：当权限模式允许操作在不询问您的情况下运行时，隔离边界限制这些操作可以到达的内容。
 
 当您传递 `--dangerously-skip-permissions` 时，Claude 在不首先询问您的情况下行动。[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves) 仍然适用。
 
@@ -59,7 +67,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 [Auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode) 用审查操作的分类器替换提示。分类器是按操作控制，而不是隔离边界，因此隔离边界仍然为无人值守运行添加纵深防御，并且不像 `--dangerously-skip-permissions` 那样是必需的。
 
-[sandboxed Bash tool](#sandboxed-bash-tool) 本身仅限制 shell 命令，因此对于任一模式的完全无人值守运行都不足够。您可以分层方法：在容器或虚拟机内运行沙箱化 Bash 工具可在外部环境边界之上为您提供操作系统级命令限制。有关 Bash 沙箱本身如何与权限规则和权限模式交互的信息，请参阅 [How sandboxing relates to permissions and permission modes](https://code.claude.com/docs/zh-CN/sandboxing.md#how-sandboxing-relates-to-permissions-and-permission-modes)。
+[sandboxed Bash tool](#sandboxed-bash-tool) 本身仅限制 shell 命令，因此对于任一模式的完全无人值守运行都不足够。您可以分层方法：在容器或虚拟机内运行沙箱化 Bash 工具可在外部环境边界之上为您提供操作系统级命令限制。有关 Bash 沙箱本身如何与权限规则和权限模式交互的信息，请参阅 [沙箱隔离与权限和权限模式的关系](https://code.claude.com/docs/zh-CN/sandboxing.md#how-sandboxing-relates-to-permissions-and-permission-modes)。
 
 ## Sandboxed Bash tool
 
@@ -175,7 +183,7 @@ claude-code 仓库发布了一个 [example dev container](https://code.claude.co
 
 个别开发人员可以选择本页面上的任何沙箱方法。组织可以强制实施什么，以及使用哪些工具，取决于该方法：
 
-* **Built-in Bash sandbox**：Claude Code 强制实施的唯一方法。通过 [managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 传递 `sandbox` 设置键，可以是由您的 MDM 管理的文件，也可以通过 Claude.ai 上的 [server-managed settings](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。有关要部署的键以及如何防止开发人员扩大策略，请参阅 [Enforce sandboxing with managed settings](https://code.claude.com/docs/zh-CN/sandboxing.md#enforce-sandboxing-with-managed-settings)。
+* **Built-in Bash sandbox**：Claude Code 强制实施的唯一方法。通过 [managed settings](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) 传递 `sandbox` 设置键，可以是由您的 MDM 管理的文件，也可以通过 Claude.ai 上的 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)。有关要部署的键以及如何防止开发人员扩大策略，请参阅 [使用托管设置强制执行沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md#enforce-sandboxing-with-managed-settings)。
 * **Dev containers**：将 [example dev container](https://code.claude.com/docs/zh-CN/devcontainer.md) 提交到您的存储库以在团队中标准化环境。这是一个约定而不是强制边界，因为 Claude Code 不需要容器。如果开发人员不应该能够在其外部运行 Claude Code，请使用您组织的设备管理或软件允许列表工具强制实施。
 * **Custom containers and VMs**：通过批准的镜像分发 Claude Code，并使用您组织的设备管理或软件允许列表工具防止在其外部安装。
 

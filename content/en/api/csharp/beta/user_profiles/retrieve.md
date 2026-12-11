@@ -123,6 +123,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -467,10 +469,7 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 using System;
 using Anthropic.Models.Beta.UserProfiles;
 
-UserProfileRetrieveParams parameters = new()
-{
-    UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9"
-};
+UserProfileRetrieveParams parameters = new() { UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9" };
 
 var betaUserProfile = await client.Beta.UserProfiles.Retrieve(parameters);
 

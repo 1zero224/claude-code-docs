@@ -13,7 +13,7 @@ Reading time 9 min
   -
 ShareCopy link
 Early in my career in business development, account executives would hand me lists with hundreds of accounts and I’d have to investigate each company, find the right contacts, hunt down emails, and draft outreach. The inbound side had similarly manual and time-consuming workflows.
-When I joined Anthropic last summer, I took over the responsibility of managing our sales inbox. I would spend around 5 hours per day manually responding to inbound interest from prospects, often answering the same or similar questions about our products, on top of managing my own book of business.
+When I joined Anthropic last summer, I took over the responsibility of [managing our sales inbox (opens in new tab)](https://claude.com/resources/articles/how-anthropics-sales-team-rebuilt-inbound-with-claude-managed-agents). I would spend around 5 hours per day manually responding to inbound interest from prospects, often answering the same or similar questions about our products, on top of managing my own book of business.
 A lot of that work is now set up as skills and scheduled tasks in [Claude. (opens in new tab)](https://claude.com/product/overview) Personalized customer emails are prepared as drafts that I need to review and customize before sending. My outbound work begins with detailed research that I didn’t need to spend hours compiling.
 As a result, my teammates and I spend less time on manual, repetitive work and more time on what matters: helping our customers.
 Here’s how Claude is upleveling the business development function at Anthropic, allowing us to dedicate more time to strategic work, understanding customer problems, and helping educate them on how Claude can solve them.
@@ -35,7 +35,7 @@ We use this research in follow-up conversations, so our outreach is tailored and
 Discovery calls are another part of our outbound motion we are working to improve with Claude. We use a skill that evaluates Gong transcripts against our discovery call playbook and builds a scorecard for each call, with specific feedback based on the conversation. The feedback includes top three things done well, top three areas to improve, an explicit pass or fail score on our criteria, and a single highest-leverage thing to practice next.
 ![a screenshot of a skill](https://assets.claude.com/9506ace15ed7c945f1fb71f4af45995528024911.png)The call coach skill provides a scorecard for our discovery calls, along with specific recommendations on improving them. Shown here with demo data and all information anonymized for publication.
 ## **Streamlining one-off requests**
-Often, requests come to the BDR team in an ad-hoc manner and Claude makes it possible for us to partner with our AEs in a more strategic way. If an AE is curious about usage trends for a top account, we are a prompt away from providing a legible and descriptive dashboard that highlights the relevant trends.
+Often, requests come to the BDR team in an ad-hoc manner and Claude makes it possible for us to [partner with our AEs in a more strategic way (opens in new tab)](https://claude.com/resources/articles/how-an-anthropic-sales-leader-uses-claude-cowork-to-run-a-4-000-account-book). If an AE is curious about usage trends for a top account, we are a prompt away from providing a legible and descriptive dashboard that highlights the relevant trends.
 ![a screenshot of a dashboard](https://assets.claude.com/7319087ead08eda021ed8d1b911e880a15531cb2.png)A spend analysis report generated for target accounts.
 Working with Claude on data analysis and reporting comes into play in outbound work, too. One of my favorite workflows is running an undiscovered usage prompt. It considers an AE’s full book and finds usage signals on the account level where we do not yet have a sales opportunity. Often, this is a great signal for us to begin reaching out and working together with a customer to optimize their usage and experience with Claude.
 ![a screenshot of a skill](https://assets.claude.com/ae33f6312f2086926039c7be80380081d705855a.png)A product-focused sweep of one AE's book returns every account already using the product with no matching opportunity. Shown with demo data and all information anonymized or modified for publication.
@@ -58,6 +58,11 @@ My best advice? Just start experimenting. The more context and tools you give it
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -72,9 +77,4 @@ Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-Article Nov 25, 2026
-### Migrating our Messages API to Rust
-How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
-Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)

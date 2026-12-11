@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -34,7 +42,7 @@ Contact sales
 
 ## 设置
 
-### 配置 Microsoft Foundry 资源
+### 1. 配置 Microsoft Foundry 资源
 
 首先，在 Azure 中创建 Claude 资源：
 
@@ -48,7 +56,7 @@ Contact sales
 
    配置部署时，您还需要选择其[托管选项](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options)，这决定了推理是在 Azure 上运行还是在 Anthropic 基础设施上运行。
 
-### 配置 Azure 凭据
+### 2. 配置 Azure 凭据
 
 Claude Code 支持三种 Microsoft Foundry 身份验证方法。选择最适合您安全要求的方法：
 
@@ -98,7 +106,7 @@ export ANTHROPIC_FOUNDRY_AUTH_TOKEN=your-entra-access-token
 
 `ANTHROPIC_FOUNDRY_AUTH_TOKEN` 优先于 `ANTHROPIC_FOUNDRY_API_KEY` 和默认凭据链。
 
-### 配置 Claude Code
+### 3. 配置 Claude Code
 
 设置以下环境变量以启用 Microsoft Foundry：
 
@@ -114,7 +122,7 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 
 将 `ANTHROPIC_FOUNDRY_RESOURCE` 仅设置为资源名称，例如 `my-resource`。如果设置为 URL 或主机名，Claude Code 会在您发送消息时[拒绝该值](https://code.claude.com/docs/zh-CN/errors.md#anthropic-foundry-resource-must-be-a-foundry-resource-name)。
 
-### 固定模型版本
+### 4. 固定模型版本
 
 > [!WARNING]
 >
@@ -122,11 +130,11 @@ export ANTHROPIC_FOUNDRY_RESOURCE={resource}
 >
 > 当您的资源没有该默认值对应的部署时，Claude Code 会切换到较旧的模型，或者请求失败。发生切换时会显示一条以 `Switched to <fallback> because <model> is not available` 开头的消息。创建 Azure 部署时，请选择特定的模型版本而不是"自动更新到最新版本"。
 
-设置模型变量以匹配您在第 1 步中创建的部署名称。
-
 如果没有 `ANTHROPIC_DEFAULT_OPUS_MODEL`，Microsoft Foundry 上的 `opus` 别名会解析为 Opus 5.5。在 v2.1.332 之前，它解析为 Opus 4.6。
 
-将该变量设置为您所部署的 Opus 模型的 ID，例如 Opus 4.8：
+对于您[部署](#1-provision-microsoft-foundry-resource)的每个模型，将对应的变量（例如 Opus 模型对应 `ANTHROPIC_DEFAULT_OPUS_MODEL`）设置为部署名称。
+
+此示例使用以模型 ID 命名的部署：
 
 ```bash theme={null}
 export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
@@ -146,7 +154,7 @@ export ENABLE_PROMPT_CACHING_1H=1
 
 要为您的主对话和 Claude Code 在其外部进行的请求设置不同的 TTL，请[自己选择 TTL](https://code.claude.com/docs/zh-CN/prompt-caching.md#choose-the-ttl-yourself)。
 
-### 运行 Claude Code
+### 5. 运行 Claude Code
 
 设置环境变量后，从您的项目目录启动 Claude Code：
 
@@ -166,7 +174,7 @@ Claude Code 从环境中读取 `CLAUDE_CODE_USE_FOUNDRY` 和其他 Microsoft Fou
 
 ## 1M token 上下文窗口
 
-在 Microsoft Foundry 上，Fable 模型、Sonnet 5 及更高版本以及 Opus 4.7 及更高版本默认使用 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)。只要 Claude Code 能够识别您的部署所服务的模型，就无需添加 `[1m]` 后缀。
+在 Microsoft Foundry 上，Fable 模型、Sonnet 5 及更高版本、Haiku 5.5 以及 Opus 4.7 及更高版本默认使用 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)。对于这些模型，如果 Claude Code 能够将部署名称匹配到其模型，则可以省略该部署名称中的 `[1m]` 后缀。
 
 > [!NOTE]
 >

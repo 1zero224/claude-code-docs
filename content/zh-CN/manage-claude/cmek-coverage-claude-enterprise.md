@@ -13,7 +13,7 @@ description: 查看您的密钥加密哪些 Claude Enterprise 数据、哪些功
 * 对话和**Artifacts**标签页中的 Artifact 内容。这包括 Claude Design、Claude Slides、Claude Docs 和 Claude Data。还包括四种处于 beta 阶段的类型：设计系统、Claude Motion、Claude Sheets 和 Claude Whiteboards。有关独立的 Claude Design 应用，请参阅[使用 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-anthropics-key)。
 * CLI 上的 Claude Code，包括消息内容。
 * Claude Desktop 中的 Cowork。
-* 统一 Claude 体验中的聊天，仅限网页端。**Computer access** 处于关闭状态。
+* 统一 Claude 体验中的聊天，适用于网页端、Claude Desktop 和移动应用。统一 Claude 体验将聊天和 Cowork 整合在一起。
 * Office agents，包括 Claude for Outlook。
 * 统一 Claude 体验中的计划任务：每个任务的名称和指令，以及其每次运行的内容。
 * Claude in Chrome。
@@ -31,14 +31,15 @@ Beta 和研究预览功能可能不在客户管理的加密密钥（CMEK）的�
 | 功能 | 用户看到的情况 |
 | ----- | ----- |
 | 网页版 Claude Code | 关闭。即使所有者开启该产品，成员也无法启动新会话。 |
-| Claude Code Desktop | 默认关闭。所有者可以在 [claude.ai > 组织设置 > Claude Code](https://claude.ai/admin-settings/claude-code) 下为本地会话开启 Claude Code Desktop。 |
+| Claude Code Desktop | 默认关闭。所有者可以在 claude.ai 中**组织设置**下的 [Claude Code](https://claude.ai/admin-settings/claude-code) 页面上为本地会话开启 Claude Code Desktop。 |
 | [Code Review](https://code.claude.com/docs/zh-CN/code-review) | 关闭。Code Review 不会在 pull request（拉取请求）上运行。 |
 | Artifact 发布和共享 | 已变更。Artifacts 可以在您的组织内共享，但不能公开共享。 |
 | 分析：技能和连接器 | 已变更。技能和连接器的管理员分析不包括聊天中的使用情况，包括统一 Claude 体验中的聊天。它们还会隐藏自定义连接器的名称，并将自定义技能和自定义插件的名称替换为占位符。这些变更适用于 claude.ai 分析仪表板以及通过 [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) 提供的分析。 |
 | 回复评分：点赞和点踩 | 关闭。成员无法对 Claude 的回复进行评分。 |
 | [技能和插件安全扫描](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/enterprise#skill-content-scanning) | 关闭。您无法开启该设置，技能和插件在安装时不经过扫描。 |
 | 来自云端 Cowork 会话的 [OpenTelemetry 导出](https://support.claude.com/en/articles/14477985-monitor-claude-cowork-activity-with-opentelemetry) | 关闭。在统一 Claude 体验中，这包括计划任务的云端运行以及聊天中在云端运行的部分。 |
-| Claude in Slack（beta） | 关闭。即使管理员开启该产品，Claude 也会拒绝请求。 |
+| Computer access | 关闭。您无法开启该设置。该设置允许 Claude 在计划任务的云端运行中，以及在网页端或移动应用的聊天中使用成员的计算机。该设置不控制该计算机上 Claude Desktop 中的聊天。Claude in Chrome 允许 Claude 使用成员的浏览器。您可以通过 claude.ai 中**组织设置**下的 [Claude in Chrome](https://claude.ai/admin-settings/browser-extension) 项进入其设置。 |
+| Claude in Slack | 关闭。即使管理员开启该产品，Claude 也会拒绝请求。 |
 | 分析：智能报告和贡献指标 | 关闭，无论您组织的设置如何：[Claude 智能报告](https://claude.ai/analytics/insights)以及来自 GitHub 的 [Claude Code 贡献指标](https://claude.ai/analytics/claude-code)。贡献指标处于 beta 阶段。 |
 | Claude Security（beta） | 关闭，无论您组织的设置如何。 |
 | 独立的 Claude Design 应用（正在弃用） | 不受支持。请参阅[使用 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-anthropics-key)。 |
@@ -52,6 +53,6 @@ Beta 和研究预览功能可能不在客户管理的加密密钥（CMEK）的�
 | 密钥设置之前的现有数据 | 在[您的密钥生效](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)之前写入的数据。 |
 | 独立的 Claude Design 应用（正在弃用） | 位于 claude.ai/design 的独立 Claude Design 应用不支持 CMEK，其数据可能不使用您的密钥加密。该独立应用即将关闭。对话和**Artifacts**标签页中的 Claude Design 内容使用您的密钥加密，如[使用您的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-your-key)中所列。 |
 | 个人偏好和 Cowork 全局指令 | Cowork **全局指令**以及[个人偏好](https://claude.ai/new#settings/account)中的 **Claude 指令**部分。这些在账户级别设置，并在用户所属的所有组织之间共享。 |
-| 您组织中用户的账户数据 | 包括姓名、电子邮件地址和头像。 |
+| 您组织中用户的账户数据 | 包括姓名、电子邮件地址、头像和设备名称。 |
 | 保存的记录 | Anthropic 可以[在三种有限的情况下](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)保存特定记录。 |
 | Claude Code 遥测 | 当 Claude Code 通过 LLM 网关或代理（自定义的 `ANTHROPIC_BASE_URL`）连接时，CMEK 不适用于 Claude Code 的运营遥测数据。要关闭此遥测，请将 `DISABLE_TELEMETRY` 环境变量设置为 `1`，如 Claude Code 文档中的[遥测服务](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services)部分所述。 |

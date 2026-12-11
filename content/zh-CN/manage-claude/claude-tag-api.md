@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api
 description: 从您自己的系统管理 Claude Enterprise 组织在 Slack 中的 Claude Tag：读取和更改 Slack 频道与工作区的设置，查看哪些设置生效及其原因，并附加访问包。
 ---
 
-[Claude Tag](https://claude.com/docs/claude-tag/overview) 是在 Slack 中作为团队成员工作的 Claude：有人在频道中提及 Claude，Claude 就会在该线程中回答。借助 Claude Tag API，您可以从自己的系统读取和更改 Claude Tag 针对 Slack 频道和工作区的设置。如果不使用该 API，则需要由人手动更改这些设置。例如，组织所有者会使用 claude.ai 中的 [Claude Tag 设置](https://claude.ai/admin-settings/claude-tag)页面（**组织设置** > **Claude 标签**）。您可以使用该 API 从审批工作流中逐个频道开启 Claude，将配置保存在版本控制中，或审计每个频道中生效的设置。
+[Claude Tag](https://claude.com/docs/claude-tag/overview) 是在 Slack 中作为团队成员工作的 Claude：有人在频道中提及 Claude，Claude 就会在该线程中回答。借助 Claude Tag API，您可以从自己的系统读取和更改 Claude Tag 针对 Slack 频道和工作区的设置。如果不使用该 API，则需要由人手动更改这些设置。例如，组织所有者会使用 claude.ai 中的 [Claude Tag 设置](https://claude.ai/admin-settings/claude-tag)页面（**组织设置**下的 **Claude Tag**）。您可以使用该 API 从审批工作流中逐个频道开启 Claude。它还可以让您将配置保存在版本控制中，或审计每个频道中生效的设置。
 
 Claude Tag 是一款 claude.ai 产品。此 API 为 Claude Enterprise 组织管理该产品，与 Claude Platform 工作区、API 用量或 Claude Console 无关。
 
@@ -39,7 +39,7 @@ Claude Tag API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组
 ## 前提条件
 
 * 您的组织必须使用 Claude Enterprise 计划，已[设置 Claude Tag](https://claude.com/docs/claude-tag/admins/setup-overview)，并且至少连接了一个 Slack 工作区或 Enterprise Grid。
-* 您的主所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置** > **API**）中创建 Enterprise Admin API 密钥。该密钥需要 `read:claude_tag` 作用域、`write:claude_tag` 作用域或两者兼有。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
+* 您的主所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中创建 Enterprise Admin API 密钥。该密钥需要 `read:claude_tag` 作用域、`write:claude_tag` 作用域或两者兼有。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
 * 每个 cURL 请求都携带 `x-api-key`、`anthropic-version: 2026-10-21` 和 `anthropic-beta: experimental-claude-tag-2026-10-21` 标头。带有 JSON 正文的请求还携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
 在 Python、TypeScript、C#、Go、Java、PHP 和 Ruby 中，SDK 在 `client.beta.organization.claude_tag` (typescript: `client.beta.organization.claudeTag`; csharp, go: `client.Beta.Organization.ClaudeTag`; java: `client.beta().organization().claudeTag()`; php: `$client->beta->organization->claudeTag`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization:claude-tag` 下提供；它们会为您发送 `anthropic-version` 和 `anthropic-beta` 标头。本页示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#pagination)）。
@@ -376,6 +376,165 @@ Slack 群组私信的 ID 与频道格式相同，因此 Claude 在其中的使�
 2. 不带 `include_inherited` 读取每个频道，并将其 `settings` 与您的存储库声明的内容进行比较。带上该参数会混入继承的值。
 3. 只发送不同的设置，并为存储库不再声明的设置发送 `null`。
 4. 请组织所有者开启[只读模式](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#read-only-mode)，以免有人手动更改相同的设置。
+
+### 使用 Terraform 管理设置
+
+[Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform) 通过 `anthropic_beta_claude_tag_*` [资源和数据源](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#terraform-resources-and-data-sources)将 Claude Tag 设置保存在配置中。它调用本页上的端点并为您发送 beta 标头，因此[设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#settings)、[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#rate-limiting)和[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#error-responses)同样适用。
+
+为 provider 提供密钥和您组织的 ID：
+
+* **密钥：**&#x5C06; `ANTHROPIC_API_KEY` 设置为具有 `read:claude_tag` 作用域的 Enterprise Admin API 密钥，若要应用更改还需 `write:claude_tag`（请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#scopes)）。
+* **组织 ID：**&#x5728; provider 块中，将 `organization_id` 设置为您的 Claude Enterprise 组织的 ID。如果密钥属于其他组织，provider 会停止（请参阅[组织锁定](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-pin)）。当该组织在 claude.ai 中处于活动状态时，[账户设置](https://claude.ai/settings/account)页面（**设置** > **账户**）会将该 ID 显示为 **Organization ID**（组织 ID）。
+
+Claude Console 组织是另一个组织，因此同时管理两者的配置需要为每个组织各提供一个 provider 块（请参阅[多个身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#multiple-identities)）。
+
+#### 管理频道
+
+频道资源会设置频道，或接管已设置的频道。接管频道时，首次 apply 会清除该块中省略的已存储设置（请参阅[Terraform 会清除的内容](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#what-terraform-clears)）。此示例在一个频道上存储两项设置：
+
+```hcl
+resource "anthropic_beta_claude_tag_slack_channel" "incidents" {
+  slack = {
+    workspace_id = "T01ABCD2EFG"
+    channel_id   = "C0123456789"
+  }
+
+  settings = {
+    enabled = true
+
+    instructions = <<-EOT
+      Answer in the thread of the alert or report you're asked about.
+      Lead with what's broken and who's affected, then the next step.
+    EOT
+  }
+}
+```
+
+在 API 请求中为对象的设置（例如 `guest_policy`）在此处采用不同的形式。该资源在 [Terraform Registry](https://registry.terraform.io/providers/anthropics/anthropic/latest/docs) 上的页面展示了这种形式。
+
+#### Terraform 会清除的内容
+
+`settings` 为必填项。当您在 `settings` 中省略 `enabled`、`instructions`、`model`、`environment_id` 或 `guest_policy` 时，Terraform 会清除该设置，因此频道或工作区会继承该设置（请参阅[存储值和继承值](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#stored-and-inherited-values)）。而 API 则会保持此类设置不变（请参阅[更改设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#changing-settings)）。`settings = {}` 会清除全部五项。
+
+此规则有以下几个影响：
+
+* **首次 apply 也会清除设置。**&#x5F53;资源接管频道或工作区时，其首次 apply 会清除这五项设置中被 `settings` 省略的每一项。规划会对此发出警告，但不会列出存储的值。
+* **省略 `enabled` 可能会开启或关闭 Claude。**&#x5F53;没有层级设置 `enabled` 时，Claude 处于开启状态，因此清除存储的 `false` 可能会开启 Claude。若要保持 Claude 关闭，请设置 `enabled = false`。在更宽泛的层级存储了 `false` 的地方，清除存储的 `true` 可能会关闭 Claude。
+* **下一次 apply 会还原在其他地方所做的更改。**&#x5B83;会撤销有人在 claude.ai 或 Slack 中对这些设置所做的更改。若要阻止大多数此类更改，请组织所有者开启[只读模式](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#read-only-mode)，该模式不会阻止 provider。若要改为保留对某项设置的更改，请在 `ignore_changes` 中指明它，例如 `lifecycle { ignore_changes = [settings.instructions] }`。`ignore_changes` 对首次 apply 无效。
+
+<Warning>
+  已清除的值无法恢复。若要在首次 apply 之前查看存储的值，请[导入频道或工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#import-a-channel-or-workspace)。
+</Warning>
+
+频道的 `reply_mode` 用于设置 Claude 如何参与该频道，当 `settings` 中省略它时，它会保持当前值。
+
+如果频道或工作区存储了[受限池](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#settings)，请将 `environment_id` 设置为该池的 `ccpool_` ID。API 接受已存储的 ID，并拒绝更改或清除它的请求。会执行其中任一操作的 apply 将失败，且该资源的任何更改都不会被存储。这包括首次 apply 和 `settings = {}`。在组织所有者将频道或工作区移到此类池上之后，每次 apply 都会失败，直到 `environment_id` 指向该池。
+
+#### 管理工作区
+
+工作区资源管理一个 Slack 工作区。它不是管理 Claude Platform 工作区的 `anthropic_workspace`。只有已设置的工作区才有 ID，因此首次 apply 总是会接管该工作区。请在 `settings` 中写入您想保留的每项设置，或先[导入工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#import-a-channel-or-workspace)。
+
+该资源接受工作区的 `slws_` ID。此示例在数据源上使用 `find_one_by`，通过 Slack 自身的 ID 查找该 ID。它会在该工作区中每个自身未存储 `enabled` 的频道中开启 Claude：
+
+```hcl
+data "anthropic_beta_claude_tag_slack_workspace" "main" {
+  find_one_by = {
+    slack_workspace_id = "T01ABCD2EFG"
+  }
+}
+
+resource "anthropic_beta_claude_tag_slack_workspace" "main" {
+  id = data.anthropic_beta_claude_tag_slack_workspace.main.id
+
+  settings = {
+    enabled = true
+  }
+}
+```
+
+销毁 `anthropic_beta_claude_tag_slack_workspace` 只会停止管理该工作区，工作区会保留其设置。若要清除这些设置，请在销毁资源之前 apply `settings = {}`。
+
+#### 导入频道或工作区
+
+若要管理已设置的频道并保留其存储的设置，请导入它：
+
+1. 添加一个带有频道 `slch_` ID 的 `import` 块来代替资源块（请参阅[按 Slack ID 查找频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#find-a-channel-by-its-slack-ids)）：
+
+   ```hcl
+   import {
+     to = anthropic_beta_claude_tag_slack_channel.incidents
+     id = "slch_011CZkZmRt4vNq8sHbYw2KdX"
+   }
+   ```
+
+2. 运行 `terraform plan -generate-config-out=channel.tf`。Terraform 会将包含存储设置的资源块写入 `channel.tf`。
+
+3. 检查生成的块。
+
+4. 运行 `terraform apply` 以导入该频道。之后您可以删除 `import` 块。
+
+以相同方式使用工作区的 `slws_` ID 导入工作区（请参阅[列出工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-workspaces)）。
+
+#### 停止管理或移除频道
+
+若要停止管理某个频道并保留 Claude Tag 为其保存的所有内容，请将资源块替换为 `removed` 块：
+
+```hcl
+removed {
+  from = anthropic_beta_claude_tag_slack_channel.incidents
+
+  lifecycle {
+    destroy = false
+  }
+}
+```
+
+或者，运行 `terraform state rm`，然后删除资源块。对该频道的 `anthropic_beta_claude_tag_bundle_target` 资源执行相同操作，因为销毁其中一个会分离其 Bundle。
+
+而销毁频道资源会将该频道从 Claude Tag 中[移除](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)，因此该资源具有 “deletion protection”（删除保护）。其 `deletion_protection` 参数默认为 `true`，包括您导入的频道。当该参数在状态中为 `true` 时，以下每项操作的规划都会失败：
+
+* 运行 `terraform destroy`
+* 删除资源块
+* 更改 `slack`，这会替换该资源
+
+删除保护不会阻止 `removed` 块或 `terraform state rm`。provider 从状态而不是从您的配置中读取 `deletion_protection`。因此，一次 apply 无法同时关闭保护并移除频道。有关删除保护涵盖的其他内容，请参阅[删除保护](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#deletion-protection)。
+
+当 Claude 在频道中开启时，API 通常会拒绝移除该频道（请参阅[移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)）。若要查看 Claude 是否开启，请使用 `include_inherited = true` 从该频道的数据源读取 `settings.enabled`。
+
+对于包含其不管理的配置（例如受限运行器池）的频道，API 始终会拒绝移除。该拒绝是不带 `error_code` 的 `400`，关闭 Claude 也无济于事。请改为停止管理此类频道，并请组织所有者在 claude.ai 中移除它。
+
+移除并不能让 Claude 远离该频道，因为它也会删除存储的 `enabled = false`。若要保持 Claude 关闭，请保留该资源并设置 `enabled = false`。
+
+<Warning>
+  在关闭保护的情况下，销毁资源、删除其块或更改 `slack` 都会移除该频道，即使是您的配置所接管的频道。移除会删除该频道的会话、记忆以及[移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)中列出的其余内容。此操作无法撤销。
+</Warning>
+
+若要移除频道，请按以下步骤操作：
+
+1. 设置 `deletion_protection = false`。如果 Claude 在该频道中开启，还要在 `settings` 中设置 `enabled = false`。
+2. 运行 `terraform apply`。
+3. 删除资源块，然后再次运行 `terraform apply`。
+
+若要替换频道，请在第 3 步中更改 `slack`，而不是删除该块。该 apply 会移除旧频道，其会话和记忆都不会转移到新频道。如果新频道已设置，该 apply 会接管它。之后，设置 `deletion_protection = true` 以及新频道所需的 `enabled` 值，并第三次运行 `terraform apply`。
+
+#### Terraform 资源和数据源
+
+该 provider 有三种 Claude Tag 资源。有关每种资源的参数和属性，请参阅其在 [Terraform Registry](https://registry.terraform.io/providers/anthropics/anthropic/latest/docs) 上的页面。
+
+| 资源 | 管理内容 |
+| ----- | ----- |
+| `anthropic_beta_claude_tag_slack_channel` | 一个频道：设置它、其设置以及移除它。 |
+| `anthropic_beta_claude_tag_slack_workspace` | 一个工作区的设置。 |
+| `anthropic_beta_claude_tag_bundle_target` | Bundle 到频道或工作区的附加。销毁它会分离该 Bundle。 |
+
+数据源成对出现。一个读取单个对象，另一个读取列表。频道数据源上的 `find_one_by` 通过 Slack 的 ID 查找频道的 `slch_` ID，就像工作区示例对工作区所做的那样。若要读取在频道或工作区中生效的内容，请在其数据源中添加 `include_inherited = true`。
+
+| 数据源 | 读取内容 |
+| ----- | ----- |
+| `anthropic_beta_claude_tag_slack_channel`、`anthropic_beta_claude_tag_slack_channels` | 一个频道，或某个工作区中已设置的频道。 |
+| `anthropic_beta_claude_tag_slack_workspace`、`anthropic_beta_claude_tag_slack_workspaces` | 一个工作区，或您已设置的工作区。 |
+| `anthropic_beta_claude_tag_bundle`、`anthropic_beta_claude_tag_bundles` | 一个 Bundle，或您组织的 Bundle。 |
+| `anthropic_beta_claude_tag_bundle_target`、`anthropic_beta_claude_tag_bundle_targets` | 一个附加项，或某个 Bundle 所附加到的位置。 |
 
 ### 审计所有地方生效的设置
 

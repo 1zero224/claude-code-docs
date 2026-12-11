@@ -123,6 +123,8 @@ Create Skill Version
 
     - `CE_CONNECTORS_2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CE_PROJECT_TAGS_2026_10_09("ce-project-tags-2026-10-09")`
+
     - `EFS_2026_10_01("efs-2026-10-01")`
 
     - `GOOGLE_MANAGED_DATA_CONTROLS_2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -242,6 +244,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `OrganizationOnHoldException` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `StorageQuotaExceededException` (HTTP status 400, error code `storage_quota_exceeded`)
+
+  The organization's file storage quota is exhausted. Delete files to free up space, then retry the upload.
 
 - `CmekContextUnavailableException` (HTTP status 503, error code `cmek_context_unavailable`)
 

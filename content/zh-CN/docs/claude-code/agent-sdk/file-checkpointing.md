@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -668,7 +676,7 @@ CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING=true claude -p --resume <session-id> -
 
 当您在完成响应迭代后调用`rewindFiles()`或`rewind_files()`时，会发生此错误。当循环完成时，与CLI进程的连接关闭。
 
-**解决方案**：使用空提示恢复会话，然后在新查询上调用rewind。[Implement checkpointing](#implement-checkpointing)下的主要示例在标记为Step 3的注释处显示了两种语言的resume-and-rewind调用。
+**解决方案**：使用空提示恢复会话，然后在新查询上调用rewind。[实现检查点功能](#implement-checkpointing)下的主要示例在标记为Step 3的注释处显示了两种语言的resume-and-rewind调用。
 
 ## 后续步骤
 

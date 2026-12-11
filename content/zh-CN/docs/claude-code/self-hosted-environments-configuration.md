@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -36,7 +44,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | 变量 | 描述 |
 | :- | :- |
 | `CLAUDE_CODE_SESSION_ACCESS_TOKEN` | 会话 JWT，前缀为 `sk-ant-cc-`。其 `act` 声明标识会话创建者，并在创建会话的使用入口记录了创建者电子邮件时包含该电子邮件。该值是生成时的令牌；刷新通过子进程的 stdin 到达，因此包装脚本只看到初始值。请参阅 [Verify session identity](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)。 |
-| `CCR_SESSION_ACCOUNT_EMAIL` | 会话创建者的电子邮件，由运行器从令牌的 `act.email` 声明中预先提取，未经签名验证。适合用于标记，例如提交 trailer。当电子邮件控制凭据发放时，请改为验证令牌并从中读取声明。请参阅 [Provision credentials scoped to the session creator](#provision-credentials-scoped-to-the-session-creator)。当令牌不包含创建者电子邮件时未设置，例如在由您组织的服务身份创建的会话中。视为个人可识别信息。 |
+| `CCR_SESSION_ACCOUNT_EMAIL` | 会话创建者的电子邮件，由运行器从令牌的 `act.email` 声明中预先提取，未经签名验证。适合用于标记，例如提交 trailer。当电子邮件控制凭据发放时，请改为验证令牌并从中读取声明。请参阅 [配置作用域限定为会话创建者的凭据](#provision-credentials-scoped-to-the-session-creator)。当令牌不包含创建者电子邮件时未设置，例如在由您组织的服务身份创建的会话中。视为个人可识别信息。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app`、`ios`、`claude_code_cli` 或 `scheduled_trigger`。Anthropic 在会话创建时记录该值一次，因此包装脚本和每个生命周期 hook 都看到相同的值。仅将其用于采用分析和标记，不用作授权信号。当会话没有记录或识别的使用入口时未设置。需要 Claude Code v2.1.229 或更高版本。 |
 | `CLAUDE_RUNNER_CLAUDE_BIN` | 运行器自己的 Claude Code 二进制文件的绝对路径。使用 `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"` 结束您的包装脚本，以移交到固定的二进制文件，而无需硬编码安装路径。 |
 | `CLAUDE_CODE_REMOTE_SESSION_ID` | 会话 ID，采用标记的 `cse_...` 形式。这与[生命周期 hook](#lifecycle-hooks)以 `session_...` 形式在 `CLAUDE_RUNNER_SESSION_ID` 中看到的是同一个会话；UUID 变量在两者之间匹配，将 `cse_` 前缀替换为 `session_` 会产生会话 URL 中显示的 ID。 |
@@ -45,12 +53,14 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 | `CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` | 对于属于某个 Slack 线程的 Claude Tag 会话，为该线程的 Slack 时间戳，例如 `1700000000.000100`。可能未设置，也可能在 `CLAUDE_CODE_REMOTE_SLACK_THREAD_URL` 未设置时被设置，因此请分别检查每个变量。 |
 | `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID` | 对于 Claude Tag 会话，为该会话所服务的、或其线程所在的 Slack 频道或私信的 ID，例如 `C0123ABCDE`。Slack 时间戳只在单个频道内标识一条消息，因此请将此 ID 与 `CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` 一起记录。其他会话未设置此变量，Claude Tag 会话也可能未设置。 |
 | `CLAUDE_SESSION_INGRESS_TOKEN_FILE` | 绝对路径，指向保存当前会话 JWT 的按会话文件，在令牌刷新时保持最新。Shell 子进程在下载用户添加到会话的附件时从中读取其 `Authorization` 标头。`exec` 自动保留该变量；重建子进程环境的包装脚本必须携带该变量，否则附件下载会无声地停止工作。 |
-| `CLAUDE_CONFIG_DIR` | 按会话 Claude 配置目录，在会话启动时从运行器在启动时捕获的运行器主机配置快照中写入；请参阅 [Permissions and tool approval](#permissions-and-tool-approval)。此处的写入仅限于此会话。除非您使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，否则会话结束后该目录仍会保留在 `<base-dir>/_sessions/` 下；请参阅 [Reuse a pre-warmed checkout](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)。 |
+| `CLAUDE_CONFIG_DIR` | 按会话 Claude 配置目录，在会话启动时从运行器在启动时捕获的运行器主机配置快照中写入；请参阅 [权限和工具批准](#permissions-and-tool-approval)。此处的写入仅限于此会话。除非您使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，否则会话结束后该目录仍会保留在 `<base-dir>/_sessions/` 下；请参阅 [重用预热的检出](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#reuse-a-pre-warmed-checkout)。 |
 | `CLAUDE_CODE_REMOTE_MCP_CONFIG` | 指向 `CLAUDE_CONFIG_DIR` 中某个文件的路径，该文件保存控制平面交付的 MCP 服务器。如果您的包装脚本重建子进程的环境，请原样携带此变量、[`CLAUDE_CODE_REMOTE`](https://code.claude.com/docs/zh-CN/env-vars#variables) 和 `CLAUDE_CODE_ENVIRONMENT_KIND`；运行器会设置这三个变量。如果 `CLAUDE_CODE_REMOTE` 已传入，但此变量或 `CLAUDE_CODE_ENVIRONMENT_KIND` 未传入，那么对于您的包装脚本通过 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 添加、但交付服务器的更新中未包含的 stdio、HTTP 和 SSE 服务器，子进程会将其停止。需要 Claude Code v2.1.299 或更高版本。 |
 | `ANTHROPIC_BASE_URL` | 子进程将使用的 API 基础 URL，由控制平面按会话交付，通常为 `https://api.anthropic.com`。不要覆盖它：会话的推理凭据是 Anthropic 颁发的 OAuth 令牌，其他提供者不接受。 |
 | `CLAUDE_CODE_OAUTH_TOKEN` | 子进程用于模型推理的短期 OAuth 访问令牌，生命周期约为 30 分钟。运行器在过期前重新生成它，并通过子进程的 stdin 交付轮换，因此不 [keep stdin attached](#keep-stdin-and-file-descriptor-3-attached) 的包装脚本只看到初始值。不要依赖您的组织 IP 允许列表来限制此令牌的使用：将其视为持有者凭据，如果泄露，大约 30 分钟内仍可使用，不要记录它、写入磁盘或在会话容器外转发它。 |
 | `CLAUDE_RUNNER_ALIVE_EVERY_MS` | 当[轮次在子进程初始化之前开始](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-startup-timeout)时，运行器通过此变量设置子进程报告自身存活的频率（以毫秒为单位）。如果您的包装脚本重建子进程的环境，请携带此变量，否则运行器可能会在该轮次期间释放会话并记录 `no child output for <n> — releasing`。需要运行器和子进程均为 v2.1.309 或更高版本。 |
 | `CLAUDE_RUNNER_REPORT_READY_IDLE` | 运行器将此变量设置为 `1`，以便子进程在会话已加载且没有需要运行的内容时进行报告。如果您的包装脚本重建子进程的环境，请携带此变量，否则 `ready_idle_sessions` [指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)会一直保持为 `0`。需要运行器和子进程均为 v2.1.337 或更高版本。 |
+| `SESSION_INGRESS_URL`, `CLAUDE_RUNNER_API_BASE_URL` | 用于会话作用域调用的 Anthropic API 地址。如果您的包装脚本重建子进程的环境，请携带这两个变量。v2.1.339 或更高版本上的运行器会向包装脚本传递 `CLAUDE_RUNNER_API_BASE_URL`。 |
+| `CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN` | 设置时，为运行器的[代理授权监听器](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#what-the-runner-changes-while-a-proxy-authorization-flag-is-set)的地址。如果您的包装脚本重建子进程的环境，请携带此变量。需要运行器和子进程均为 v2.1.339 或更高版本。 |
 
 包装脚本还继承子进程的其余托管环境，包括任何服务器提供的环境变量。`exec` 自动传播所有内容；如果您的包装脚本以其他方式生成子进程，请转发完整环境。
 
@@ -58,7 +68,7 @@ claude self-hosted-runner --environment-secret-file /etc/claude/environment-secr
 
 ### 为可能未设置的变量提供默认值
 
-如果您的脚本使用 `set -u`，请使用默认值展开 `CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` 和 `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID`，例如 `"${CCR_SESSION_ACCOUNT_EMAIL:-}"`。它们都可能未设置，而在 `set -u` 下，Bash 在展开未设置的变量时会以 `unbound variable` 停止。
+如果您的脚本使用 `set -u`，请使用默认值展开 `CCR_SESSION_ACCOUNT_EMAIL`、`CLAUDE_RUNNER_CLIENT_PLATFORM`、`CLAUDE_CODE_RUNNER_FORWARDER_ORIGIN`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_URL`、`CLAUDE_CODE_REMOTE_SLACK_THREAD_TS` 和 `CLAUDE_CODE_REMOTE_SLACK_CHANNEL_ID`，例如 `"${CCR_SESSION_ACCOUNT_EMAIL:-}"`。它们都可能未设置，而在 `set -u` 下，Bash 在展开未设置的变量时会以 `unbound variable` 停止。
 
 ### 为脚本展开的参数和变量加引号
 
@@ -121,7 +131,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --append-system-prompt "$(cat /opt/team-in
 
 ### 配置作用域限定为会话创建者的凭据
 
-使用 `decode-token` 子命令从会话 JWT 读取声明。它从参数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 或 stdin 读取令牌，按该顺序；请参阅 [Verify the token inside the session](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-inside-the-session) 了解它检查的内容。下面的示例解码创建者身份，将其交换为短期 AWS 凭据，并 exec 进入 Claude Code：
+使用 `decode-token` 子命令从会话 JWT 读取声明。它从参数、`CLAUDE_CODE_SESSION_ACCESS_TOKEN` 或 stdin 读取令牌，按该顺序；请参阅 [在会话内验证令牌](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md#verify-the-token-inside-the-session) 了解它检查的内容。下面的示例解码创建者身份，将其交换为短期 AWS 凭据，并 exec 进入 Claude Code：
 
 ```bash theme={null}
 #!/bin/bash
@@ -141,7 +151,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
 
 ## 生命周期钩子
 
-生命周期钩子用您自己的脚本替换运行器按会话管道的阶段。使用 `--hooks-dir <path>` 或 `SELF_HOSTED_RUNNER_HOOKS_DIR` 将运行器指向钩子目录。运行器查找具有众所周知名称的可执行文件；任何不存在的钩子都会回退到内置行为，因此您只需编写需要的钩子。钩子以运行器自己的权限运行，会话子进程共享该 UID，因此请以只读方式挂载钩子目录，或将其烘焙到镜像中，以便会话代码无法修改它；请参阅 [hardening section](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)。
+生命周期钩子用您自己的脚本替换运行器按会话管道的阶段。使用 `--hooks-dir <path>` 或 `SELF_HOSTED_RUNNER_HOOKS_DIR` 将运行器指向钩子目录。运行器查找具有众所周知名称的可执行文件；任何不存在的钩子都会回退到内置行为，因此您只需编写需要的钩子。钩子以运行器自己的权限运行，会话子进程共享该 UID，因此请以只读方式挂载钩子目录，或将其内置到镜像中，以便会话代码无法修改它；请参阅 [hardening section](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#harden-your-deployment)。
 
 这些钩子不同于 [Claude Code hooks](https://code.claude.com/docs/zh-CN/hooks.md)，后者在会话内运行；生命周期钩子在运行器上运行，围绕会话。
 
@@ -227,7 +237,7 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@"
   * 运行器的轮询在进程退出之前发现了存档或删除操作。
   * 运行器正在排空。
   * 会话超过了其 [`--kill-session-after-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 限制。
-* `abandoned`：为另一个运行器声称的会话保留。钩子目前在这种情况下不触发。
+* `abandoned`：为另一个运行器认领的会话保留。钩子目前在这种情况下不触发。
 
 hook 报告为 `interrupted` 的某些会话在[会话生命周期计数器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#session-lifecycle-counter-semantics)中计为 `completed`。计数器会将释放、启动超时、服务器移动，以及运行器轮询先发现的存档或删除计为 `completed`。
 
@@ -273,7 +283,7 @@ hook 使用运行器主机上其自身环境中可用的任何 git 凭据进行�
 
 这适用于运行器释放会话的任何时候：在空闲超时、在 [`--retire-at`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 时间，以及 在 v2.1.260 或更高版本的运行器上，在会话的 [`--kill-session-after-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 限制。其轮次已结束且仅持有后台任务的会话在此处计为空闲。在 v2.1.236 之前，运行器在两种情况下都首先释放会话，然后运行此钩子。
 
-在 `SIGTERM` 排空期间，运行器持有会话租约直到钩子完成；请参阅 [Shutdown timing](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)。
+在 `SIGTERM` 排空期间，运行器持有会话租约直到钩子完成；请参阅 [关闭时序](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#shutdown-timing)。
 
 ### 生命周期 hook 中的 Git 配置
 
@@ -304,9 +314,9 @@ hook 中的 git 仍会从每个配置文件（包括会话可以写入的配置�
 
 ## 按需运行器
 
-您可以为每个会话启动一个运行器，而不是运行固定的队列。编排器是一个单独的、无状态的子命令，它轮询 Anthropic 以获取生成请求（每个没有可用运行器的排队会话一个），并为每个请求运行您的 `spawn-runner` hook。您的 hook 向您的平台提交工作负载：Kubernetes Job、EC2 实例、Nomad dispatch。
+您可以为每个会话启动一个运行器，而不是运行固定的机群。编排器是一个单独的、无状态的子命令，它轮询 Anthropic 以获取生成请求（每个没有可用运行器的排队会话一个），并为每个请求运行您的 `spawn-runner` hook。您的 hook 向您的平台提交工作负载：Kubernetes Job、EC2 实例、Nomad dispatch。
 
-按需运行器改进了凭据卫生。在固定队列上，环境密钥存在于每个运行器主机上，这是运行用户会话的同一主机。使用编排器，环境密钥仅保留在编排器主机上，该主机从不运行用户代码；每个生成的运行器接收一个单次使用的工作单，恰好注册一个运行器，然后过期。
+按需运行器改进了凭据卫生。在固定机群上，环境密钥存在于每个运行器主机上，这是运行用户会话的同一主机。使用编排器，环境密钥仅保留在编排器主机上，该主机从不运行用户代码；每个生成的运行器接收一个单次使用的工作单，恰好注册一个运行器，然后过期。
 
 要启动编排器，请传递环境密钥和包含可执行 `spawn-runner` 脚本的 hook 目录：
 
@@ -316,7 +326,7 @@ claude self-hosted-runner orchestrator \
   --hooks-dir /etc/claude/hooks
 ```
 
-编排器在轮询之间保持无状态，因此您可以针对同一环境运行两个或多个副本以实现可用性。每个生成请求由服务器端的恰好一个副本声称。所有副本必须使用相同的 `--expected-spawn-seconds` 值；请参阅 [hook 约定](#the-spawn-runner-hook)。
+编排器在轮询之间保持无状态，因此您可以针对同一环境运行两个或多个副本以实现可用性。每个生成请求由服务器端的恰好一个副本认领。所有副本必须使用相同的 `--expected-spawn-seconds` 值；请参阅 [hook 约定](#the-spawn-runner-hook)。
 
 ### spawn-runner hook
 
@@ -325,17 +335,17 @@ claude self-hosted-runner orchestrator \
 | 变量 | 描述 |
 | :- | :- |
 | `CLAUDE_RUNNER_WORK_ORDER_FILE` | 包含新运行器注册所用的已签名工作单 JWT 的临时文件的路径。hook 退出后删除。不要记录文件的内容。 |
-| `CLAUDE_RUNNER_ORDER_ID` | 不透明的幂等性密钥，每个生成请求唯一，对 Kubernetes 资源名称安全。仅将订单 ID 用作您的配置器的去重密钥。 |
-| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重密钥。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器。 |
+| `CLAUDE_RUNNER_ORDER_ID` | 不透明的幂等性键，每个生成请求唯一，对 Kubernetes 资源名称安全。仅将订单 ID 用作您的配置器的去重键。 |
+| `CLAUDE_RUNNER_SESSION_ID` | 此请求所针对的会话，采用会话 URL 中的 `session_...` ID 形式。该会话的每次重新请求都会重复此值，因此请将其用于日志记录和路由，而不要用作去重键。对于预热请求为空，预热请求在设置 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 时于任何特定会话之前启动待命运行器。 |
 | `CLAUDE_RUNNER_SESSION_UUID` | 相同的会话 ID，采用规范 UUID 形式。对于预热请求为空。 |
 | `CLAUDE_RUNNER_ATTEMPT` | 用于日志记录的按会话计数器。它不是重试次数，也不是请求次数。对于预热请求为 `0`，但针对某个会话的请求也可能携带 `0`。 |
 | `CLAUDE_RUNNER_ORDER_SERVER_TIME` | 来自轮询响应的 HTTP `Date` 标头的服务器时间。当 hook 验证工作单 JWT 的 `exp` 时，与此值进行比较而不是本地时钟，以容忍时钟偏差。当网关省略标头时为空。 |
 | `CLAUDE_RUNNER_POOL_ID` | 新运行器应加入的环境的 ID，采用 `ccpool_...` 形式 |
-| `CLAUDE_RUNNER_ACCOUNT_ID` | 排队会话的帐户的标记 ID。请将其用于按帐户路由、配额或费用分摊，而不要用作去重密钥。当不可用时为空。 |
+| `CLAUDE_RUNNER_ACCOUNT_ID` | 排队会话的帐户的标记 ID。请将其用于按帐户路由、配额或费用分摊，而不要用作去重键。当不可用时为空。 |
 | `CLAUDE_RUNNER_ACCOUNT_EMAIL` | 排队会话的帐户的电子邮件。当不可用时为空。将电子邮件视为个人可识别信息，不要记录它。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_URL` | 会话的第一个 git 源的 URL，用于路由到已预热该仓库的运行器。当会话没有 git 源时为空。 |
 | `CLAUDE_RUNNER_PRIMARY_REPO_REVISION` | 会话的第一个 git 源的修订版本：分支、SHA、标签或完整引用名称。当未指定时为空。 |
-| `CLAUDE_RUNNER_REPO_SOURCES` | 所有会话的 git 源的 `{url, revision}` 的 JSON 数组，用于根据辅助仓库进行路由的 hook。当没有源时为空。 |
+| `CLAUDE_RUNNER_REPO_SOURCES` | 会话的所有 git 源的 `{url, revision}` 的 JSON 数组，用于根据辅助仓库进行路由的 hook。当没有源时为空。 |
 | `CLAUDE_RUNNER_CORRELATION_ID` | 在会话创建时提供的关联 ID，回显以便 hook 可以将此工作单映射到创建会话的请求。当会话没有时为空。 |
 | `CLAUDE_RUNNER_META_<LABEL>` | 会话中您通过 [`--hook-label`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 命名的标签的值。可能未设置。请以 `"${CLAUDE_RUNNER_META_SIZE:-}"` 形式读取标签 `size`。 |
 | `CLAUDE_RUNNER_CLIENT_PLATFORM` | 创建会话的客户端使用入口，例如 `web_claude_ai`、`desktop_app`、`ios` 或 `scheduled_trigger`，用于采用分析。当会话没有记录或识别的使用入口时未设置，对于预热请求也未设置；使用 `[ -n "${CLAUDE_RUNNER_CLIENT_PLATFORM:-}" ]` 检查它，这在 `set -u` 下保持安全。 |
@@ -346,7 +356,7 @@ claude self-hosted-runner orchestrator \
 * **使用工作单启动它**：将 [`--environment-secret-file`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 指向包含工作单 JWT 的文件，或将 `SELF_HOSTED_RUNNER_ENVIRONMENT_SECRET` 设置为 JWT 值。
 * **在 hook 退出前复制 JWT**：编排器在 hook 退出后删除工作单文件，因此将 JWT 复制到您提交的工作负载中，例如生成的 Job 上的 Kubernetes Secret，而不是传递文件路径。
 * **在生成的运行器上使用 `--capacity 1`**：会话绑定的工作单恰好注册一个绑定到该会话的运行器，因此更高的容量添加永远不会接收工作的插槽，运行器在启动时记录警告。
-* **预热工作单注册未绑定**：待命运行器未绑定到会话，并像固定队列运行器一样声称排队的工作。
+* **预热工作单注册未绑定**：待命运行器未绑定到会话，并像固定机群运行器一样认领排队的工作。
 
 无论您的 hook 在哪个平台上配置资源，约定都有四条规则：
 
@@ -500,7 +510,7 @@ trap 'rc=$?; [ "$rc" -eq 0 ] || [ -n "${PERMANENT:-}" ] || exit 1' EXIT
 
 | 值 | 发生了什么 | 检查什么 |
 | :- | :- | :- |
-| `session_created` | 这是新会话的第一次生成请求 | 无需检查。不要依赖它来识别会话的第一次请求，因为在固定队列运行器或待命运行器持有过该会话之后，您的 hook 看到的第一次请求可能携带 `runner_lost`。 |
+| `session_created` | 这是新会话的第一次生成请求 | 无需检查。不要依赖它来识别会话的第一次请求，因为在固定机群运行器或待命运行器持有过该会话之后，您的 hook 看到的第一次请求可能携带 `runner_lost`。 |
 | `no_runner_registered` | 在 `--expected-spawn-seconds` 内没有运行器为上一次请求注册，且 Anthropic 没有为其记录任何失败报告 | 该会话较早的日志行中出现 `stop: no nack for session=` 或 `nack failed session=`，表示未记录任何失败报告。请查看其之前的任何 hook 错误；如果编排器当时正在停止，请参阅[停止或重启编排器](#stop-or-restart-the-orchestrator)。在出现 `ok session=` 行之后，请检查其运行器是否已启动并在 `--expected-spawn-seconds` 内注册。如果没有任何副本记录该请求，请检查您的编排器是否发生重启以及是否有 `poll failed` 行。 |
 | `hook_failed` | 您的编排器报告上一次请求失败且可以重试，例如因为您的 hook 以 1 退出，或在 `--hook-timeout` 结束时仍在运行。当您的编排器未运行 hook 就将请求交还给 Anthropic 时（例如编排器正在停止时），该值也相同。 | 找到此请求之前该会话的最后一行 `[runner:orchestrator] nack session=` 或 `stop: handing back session=`。编排器发送的生成错误位于 `reason=` 值之后，并可能延续到后续几行。`handing back session=` 行表示编排器当时正在停止且未运行 hook，因此 hook 无需修复。 |
 | `runner_lost` | 持有该会话的运行器停止向 Anthropic 报告、已注销或已被删除 | 查找是什么停止了运行器或切断了它与 Anthropic 的连接，例如节点驱逐、内存不足终止、竞价实例回收，或您自己的发布或缩容 |
@@ -944,5 +954,5 @@ exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --permission-mode auto
 
 ## 接下来
 
-* [Reference](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md)：每个 CLI 标志、环境变量和指标
+* [参考](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md)：每个 CLI 标志、环境变量和指标
 * [Verify session identity](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)：从运行器外部的服务验证会话令牌

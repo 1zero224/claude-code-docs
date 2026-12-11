@@ -225,6 +225,11 @@ Written by Abby Sticha, with contributions from Giorgio Demarchi, Alex Paris, Ga
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -239,9 +244,4 @@ Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
-Article Nov 23, 2026
-### The enterprise guide to securing coding agents
-How security and technical leaders can understand and bound risk as they scale Claude Code
-Claude Code
-](https://claude.com/resources/articles/enterprise-guide-to-securing-coding-agents)
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)

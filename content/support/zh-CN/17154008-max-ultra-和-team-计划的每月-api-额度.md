@@ -28,7 +28,7 @@ Max、Ultra 和 Team 计划包括 Claude Platform 的每月额度。使用这些
 
 ## 如何领取您的额度
 
-要领取您的额度，您需要将 Claude Console 组织关联到您的计划。每月额度将转入该组织。
+要领取您的额度，您需要将 Claude Console 组织关联到您的计划。每个月额度都会进入该组织。
 
 开始前，您需要：
 
@@ -76,25 +76,27 @@ Max、Ultra 和 Team 计划包括 Claude Platform 的每月额度。使用这些
 
 - Amazon Bedrock、Google Cloud Vertex AI 或 Microsoft Foundry 上的 Claude
 
+- 通过**[关联账单](https://support.claude.com/en/articles/18467110)**计费的第三方应用中的 Claude 使用
+
 ## 额度如何运作
 
-- **每个计费周期刷新。**您的计划付款处理后不久，新额度就会到达。在年度计划中，额度每月到达。
+- **每个计费周期刷新。**新额度在您的计划付款完成后不久到达。在年度计划中，额度每月到达。
 
 - **不会结转。**未使用的额度在每个计费周期结束时过期。
 
-- **优先使用。**您的每月额度在您购买的任何额度之前使用。
+- **优先使用。**对于额度涵盖的使用，您的每月额度在任何您购买的额度之前花费。
 
-- **在组织中共享。**关联组织中拥有 API 密钥的每个人都从同一余额中扣费。
+- **在组织中共享。**关联组织中拥有 API 密钥的每个人都从同一余额中提取。
 
 - **与您的计划限制分开。**额度不会改变您在 Claude、Claude Code 或 Claude Cowork 中的使用限制。
 
-- **在 Console 中可见。**所有额度都显示在 Claude Console 的 **账单**页面（platform.claude.com/settings/billing）上，包括金额和过期日期。
+- **在 Console 中可见。**所有额度都显示在 Claude Console 的**账单**页面（platform.claude.com/settings/billing）上，包括金额和过期日期。
 
 ## 当您的额度用尽时会发生什么
 
-- **如果组织已购买额度或启用自动充值，**使用将继续并从这些额度中扣费。
+- **如果组织已购买额度或启用自动充值，**使用将继续并从这些额度中提取。
 
-- **如果组织没有其他额度，**API 请求将停止，直到您的下一个每月额度到达。使用永远不会向您的 Claude 计划收费。要继续，请购买额度或在 Console 中启用自动充值。
+- **如果组织没有其他额度，**API 请求将停止，直到您的下一个每月额度到达。使用永远不会计入您的 Claude 计划。要继续，请购买额度或在 Console 中启用自动充值。
 
 - **如果您的组织通过 Anthropic 销售部门开具发票，**超出额度的使用将照常计费。
 
@@ -108,11 +110,11 @@ Max、Ultra 和 Team 计划包括 Claude Platform 的每月额度。使用这些
 
 ## 对于 Team 所有者和主要所有者
 
-**整个团队一次领取。**一个所有者关联一个 Console 组织并领取汇总额度，每月最高 $500。
+**整个团队一次领取。**一个所有者关联一个 Console 组织并领取汇总额度，每月最多 $500。
 
-**池根据您的席位数计算。**每次存入额度时，根据您计划中的席位数计算。例如，拥有三个标准席位和两个高级席位的团队每月获得 $260。添加另一个高级席位将使下一个周期的额度增加到 $360。
+**该池遵循您的席位数。**每次存入额度时，根据您计划中的席位数计算。例如，拥有三个标准席位和两个高级席位的团队每月获得 $260。添加另一个高级席位将使下一个周期的额度增加到 $360。
 
-**控制谁可以使用。**关联组织中拥有 API 密钥的每个人都可以使用该余额。要按项目或队友限制使用，请在 Console 中设置 **[工作区支出限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)**。
+**控制谁花费它。**关联组织中拥有 API 密钥的每个人都可以使用该余额。要按项目或队友限制使用，请在 Console 中设置**[工作区支出限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)**。
 
 ---
 
@@ -122,9 +124,9 @@ Max、Ultra 和 Team 计划包括 Claude Platform 的每月额度。使用这些
 
 额度用于在 Claude Platform 上构建您自己的应用和代理。它们不涵盖交互式 Claude Code 会话或超过您计划限制后的额外使用。
 
-### 为什么我还看不到此优惠？
+### 为什么我还看不到该优惠？
 
-我们在几天内推出 API 额度，所以可能还没有轮到您。在您使用符合条件的计划七天后，该优惠就会出现。如果您已经超过七天但仍然看不到它，请检查您是否在 Max、Ultra 或 Team 计划上，以及您是否拥有所需的角色之一。如果您认为您应该符合条件但看不到 API 额度，请**[联系支持](https://support.claude.com/en/articles/9015913-how-to-get-support)**。
+我们在几天内推出 API 额度，所以可能还没有轮到您。在符合条件的计划上待满七天后，该优惠就会出现。如果您已经超过七天但仍然看不到它，请检查您是否在 Max、Ultra 或 Team 计划上，以及您是否拥有所需的角色之一。如果您认为自己符合条件但看不到 API 额度，请**[联系支持](https://support.claude.com/en/articles/9015913-how-to-get-support)**。
 
 ### 这与六月宣布的 Agent SDK 额度相同吗？
 
@@ -132,12 +134,12 @@ Max、Ultra 和 Team 计划包括 Claude Platform 的每月额度。使用这些
 
 ### 我可以将我的额度分散到多个组织中吗？
 
-不可以。额度转入单个 Console 组织。
+不可以。额度进入单个 Console 组织。
 
 ### 我在 Pro 计划上。我可以获得此额度吗？
 
-不可以。额度仅适用于 Max、Ultra 和 Team 计划。
+不可以。额度仅在 Max、Ultra 和 Team 计划上可用。
 
 ### 这涵盖 `claude -p` 吗？
 
-API 额度涵盖 `claude -p` 和 Claude Agent SDK，当您使用来自关联 Claude Console 组织的 API 密钥自己运行它们时，因为该使用按 Agent SDK 使用计费。当您改为使用 Claude 计划登录时，`claude -p` 和 Agent SDK 使用仍然从您计划的使用限制中扣费，不使用您的 API 额度。由 Claude Code GitHub Action、IDE 扩展或 Claude 桌面应用启动的运行计为 Claude Code 使用，因此 API 额度不涵盖它们，即使使用 `-p` 也是如此。
+API 额度涵盖 `claude -p` 和 Claude Agent SDK，当您使用来自关联 Claude Console 组织的 API 密钥自己运行它们时，因为该使用被计为 Agent SDK 使用。当您改为使用 Claude 计划登录时，`claude -p` 和 Agent SDK 使用仍然从您计划的使用限制中提取，不使用您的 API 额度。由 Claude Code GitHub Action、IDE 扩展或 Claude 桌面应用启动的运行计为 Claude Code 使用，因此 API 额度不涵盖它们，即使使用 `-p`。

@@ -59,6 +59,8 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
 
 当工具输出超过 100,000 个字符（约 25,000 个令牌）时，它会自动写入[沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/environments)中的文件。模型会收到一个包含文件路径的截断预览，并可以从该路径读取完整内容。
 
+在使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的会话中，智能体会从脚本中调用其工具，并且多个脚本可以使用 shell。请参阅 [Shell 命令](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules#shell-commands)。
+
 ## 配置工具集
 
 创建智能体时，使用 `agent_toolset_20260401` 启用完整工具集。使用 `configs` (csharp, go: `Configs`) 数组来禁用特定工具或覆盖其设置。每个条目通过其 `name` (csharp, go: `Name`) 进行标识，其值取自[可用工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#available-tools)中的"名称"列。条目还接受一个可选的 `type` (csharp, go: `Type`) 字段，其值与名称相同。
@@ -565,6 +567,8 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
 新的自定义工具名称不能以 `mcp__` 或 `ant__` 开头，也不能与内置智能体工具的名称相同。违反此规则的请求会返回 400 错误。不过，现有的自定义工具可能以 `ant__` 开头。拥有此类工具的智能体只有在更新发送的 `tools` (csharp, go: `Tools`) 中不包含该名称时，才会接受该更新，因此请在下一次更新中重命名或移除该工具。如果此类工具存在于新会话的智能体上（在应用任何[覆盖](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#override-agent-configuration-for-a-session)之后）、存在于 `subagents` (csharp, go: `Subagents`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中的某个智能体上，或存在于 `workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表中的某个智能体上，则该新会话会被拒绝并返回 400 错误。已存在的会话不受影响。
 
 智能体在会话期间调用其自定义工具。要接收调用并返回结果，请参阅[响应会暂停会话的工具调用](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#handling-custom-tool-calls)。
+
+要让服务器检查对某个自定义工具的每次调用，请将其 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 设置为 `{"type": "auto"}`，并[仅运行被允许的调用](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。
 
 对于在自托管沙箱中运行的会话，环境工作进程可以[从沙箱提供自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-custom-tools)。这些工具可以包括封装您网络内部 MCP 服务器的工具。
 

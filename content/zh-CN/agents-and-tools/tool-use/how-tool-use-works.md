@@ -48,6 +48,8 @@ description: 了解工具使用循环、工具在何处运行，以及何时应�
 
 实际上，这可以理解为：当 `stop_reason == "tool_use"` 时，运行工具并继续对话。循环在遇到任何其他停止原因（`"end_turn"`、`"max_tokens"`、`"stop_sequence"` 或 `"refusal"`）时退出，这意味着 Claude 已经给出了最终答案，或者因其他原因停止，需要您的应用程序处理。
 
+[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)是处理较慢的用户定义工具的一种可选方式。在工具完成之前，先用一个 `tool_result` 块响应该调用，稍后再发送其输出。如果您使用异步工具，请按照[使工具调用异步化](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async)中的说明修改此循环。
+
 有关构建请求、处理并行工具调用和格式化结果的机制，请参阅[处理工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
 
 ## 服务器端循环

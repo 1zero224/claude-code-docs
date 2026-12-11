@@ -20,7 +20,7 @@ Claude Enterprise（claude.ai）组织使用在 claude.ai 中创建的 Enterpris
 
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（目前处于 beta 阶段），需要使用具有 `read:analytics` 作用域的密钥。
 * Enterprise 专属端点：群组、自定义角色读取，以及[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)。
-* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
+* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)、[项目标签端点](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
 * [IP 允许列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)，它们目前处于 beta 阶段，Claude Console 组织也可以使用。
 
 有关成员、邀请、群组和自定义角色，请参阅[用户管理](https://platform.claude.com/docs/zh-CN/manage-claude/user-management)。

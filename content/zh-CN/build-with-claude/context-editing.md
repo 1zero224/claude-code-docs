@@ -68,6 +68,8 @@ featureMetadata:
 
 激活后，API 会按时间顺序自动清除最旧的工具结果。API 会将每个被清除的结果替换为占位文本，向 Claude 表明该结果已被移除。默认情况下，仅清除工具结果。您可以选择通过将 `clear_tool_inputs` 设置为 `true` 来同时清除工具结果和工具调用（即工具使用参数）。
 
+借助[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，您可以用 `status: "running"` 来响应工具调用。该策略永远不会清除此类调用。即使在调用结束之后，它也永远不会清除该调用的任何结果。该策略不会将此类调用计入 `keep`，也不会计入以 `tool_uses` 指定的 `trigger`，并且该调用的令牌会保留在提示中。
+
 ### 思考块清除
 
 `clear_thinking_20251015` 策略用于管理早期助手轮次中的 `thinking` 块。此策略让您可以控制思考内容的保留：您可以选择保留更多思考块以维持推理的连续性，也可以更积极地清除它们以节省上下文空间。
@@ -1755,6 +1757,8 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 </CodeGroup>
 
 ## 工具结果清除的配置选项
+
+这些选项都不会清除您以 `status: "running"` 响应的工具调用，也不会清除该调用的结果：请参阅[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#tool-result-clearing)。
 
 | 配置选项 | 默认值 | 描述 |
 | ----- | ----- | ----- |

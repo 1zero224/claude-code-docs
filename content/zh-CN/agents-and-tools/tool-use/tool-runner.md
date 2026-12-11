@@ -293,7 +293,7 @@ featureMetadata:
     )
 
     type GetWeatherInput struct {
-    	Location string `json:"location" jsonschema:"required,description=The city and state, e.g. San Francisco, CA"`
+    	Location string `json:"location" jsonschema:"required" jsonschema_description:"The city and state, for example, San Francisco, CA"`
     	Unit     string `json:"unit,omitempty" jsonschema:"enum=celsius,enum=fahrenheit,description=Temperature unit"`
     }
 
@@ -608,6 +608,8 @@ featureMetadata:
     `Anthropic::BaseTool` 类使用 `doc` 方法提供工具描述，使用 `input_schema` 定义预期参数。SDK 会自动将其转换为相应的 JSON schema 格式。
   </Tab>
 </Tabs>
+
+工具运行器不支持[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，这是一项 Messages API 功能，可让 Claude 在慢速工具运行期间继续工作。该功能与您代码中的异步函数无关，例如您定义为 async 的工具函数。使用工具运行器时，Claude 会等待每个工具的结果。对于该功能的[等待工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#declare-the-wait-tool)的调用，运行器会以其针对未知工具的错误作为响应，例如 `Error: Tool 'wait' not found`。工具函数也无法返回表明该工具仍在运行的结果。要使用异步工具，请按照[构建异步工具循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tool-loop)中的说明自行编写循环。
 
 ## 迭代工具运行器
 
@@ -1004,7 +1006,7 @@ sequenceDiagram
     		break // conversation complete
     	}
 
-    	// Go 运行器始终会追加助手消息和工具结果。
+    	// Go runner 总是会追加 assistant 消息和工具结果。
     	// 此处的参数更改将应用于下一次迭代。
     	runner.Params.MaxTokens = 2048
     }

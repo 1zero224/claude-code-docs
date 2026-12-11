@@ -175,6 +175,8 @@ List Memory Versions
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -373,10 +375,7 @@ List Memory Versions
 using System;
 using Anthropic.Models.Beta.MemoryStores.MemoryVersions;
 
-MemoryVersionListParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryVersionListParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var page = await client.Beta.MemoryStores.MemoryVersions.List(parameters);
 await foreach (var item in page.Paginate())

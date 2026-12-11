@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -86,7 +94,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ## 通过组织设置分发
 
-在 Team 或 Enterprise 计划上，您也可以通过 [**组织设置 > 插件和 skill**](https://claude.ai/admin-settings/skills?tab=marketplaces)（在较新的布局中为 **Marketplaces** 页面）分发市场。组织同步通过您的组织在 claude.ai 上的 GitHub 或 GitLab 连接读取仓库，因此不涉及您的用户的 git 凭据。
+在 Team 或 Enterprise 计划上，您也可以通过[**组织设置**中的 **Marketplaces** 选项卡或页面](https://claude.ai/admin-settings/skills?tab=marketplaces)分发市场。组织同步通过您的组织在 claude.ai 上的 GitHub 或 GitLab 连接读取仓库，因此不涉及您的用户的 git 凭据。
 
 组织同步对仓库的要求比 `/plugin marketplace add` 更严格：
 
@@ -206,12 +214,12 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ### 更改命令源的命令
 
-如果你更改 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source) 的 `command`，或切换其 `mode`，每个用户必须在 Claude Code 运行它之前接受新命令。Claude Code 仅运行用户在安装或最后更新插件时接受的确切命令。
+如果您更改 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source) 的 `command`，或切换其 `mode`，Claude Code 只有在用户重新安装或更新插件之后才会运行新命令。
 
 在用户的 marketplace 副本获取更改后，该用户看到以下内容：
 
 * **不再有后台运行**：该用户的命令的 [每会话一次运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-a-command-source-re-runs) 停止，因此工具的新输出不会到达他们。
-* **`/plugin` 错误选项卡中的条目**：条目显示新命令和要运行的 `claude plugin update` 命令。
+* **`/plugin` Errors 选项卡中的条目**：条目显示新命令和要运行的 `claude plugin update` 命令。
 
 告诉用户在终端中运行该条目显示的 `claude plugin update` 命令。Claude Code 向他们显示新命令并要求他们接受它。
 
@@ -300,7 +308,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 * **Marketplace 的 `url` 源**：你注册 marketplace 的 `url` 源，如 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 条目。
 * **插件的条目**：在 Claude Code v2.1.238 或更高版本上，你可以改为在插件的 `marketplace.json` 条目上设置它，在 `source` 旁边。
 
-在任一位置，当值是短期的（如你的注册表生成的令牌）时，设置 `headersHelper` 命令而不是 `headers`。Claude Code 运行命令并将其打印的 JSON 对象作为该位置的标头发送。需要 Claude Code v2.1.238 或更高版本。
+在任一位置，当值是短期的（如你的注册表按请求生成的令牌）时，设置 `headersHelper` 命令而不是 `headers`。Claude Code 运行命令并将其输出的 JSON 对象作为该位置的标头发送。需要 Claude Code v2.1.238 或更高版本。
 
 [marketplace 参考](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference.md#plugin-entries) 列出 `headers` 和 `headersHelper` 条目字段。
 
@@ -309,7 +317,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 | 位置 | 获得标头的下载 | Claude Code 何时运行那里设置的 `headersHelper` |
 | :- | :- | :- |
 | Marketplace `url` 源 | 在 marketplace URL 的源上的存档下载，意味着相同的方案、主机和端口 | 在 marketplace 的 `marketplace.json` 的每次获取之前和在该源上的每次存档下载之前。Claude Code 重用一次运行的输出长达 60 秒 |
-| 插件条目 | 该条目的下载仅 | 仅当用户自己安装或更新该一个插件并 [接受命令](#how-users-accept-a-headershelper-command) 时 |
+| 插件条目 | 仅该条目的下载 | 仅当用户[单独安装或更新该插件](#how-users-accept-a-headershelper-command)时 |
 
 当两个位置都设置了同名标头时，Claude Code 发送条目中的值。在同一位置内，命令打印的标头会覆盖 `headers` 中列出的同名标头。
 
@@ -361,24 +369,27 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 ### 用户如何接受 headersHelper 命令
 
-用户每次单独安装或更新该插件时，都需要接受插件条目的命令。Claude Code 会显示命令和存档 URL，并仅在用户接受后运行命令。
-
-用户可以在终端中的 Claude Code 会话内、在未运行会话的 shell 中，或在 VS Code 扩展中安装或更新插件：
+用户每次在以下位置单独安装或更新某个插件时，都会看到该条目的 `headersHelper` 命令和存档 URL，并且命令仅在用户接受后运行：
 
 * **终端会话**：从 `/plugin` 中该插件自己的视图。
 * **Shell**：使用 `claude plugin install` 或 `claude plugin update`。
-* **VS Code 扩展**：从 [**Manage plugins** 对话框](https://code.claude.com/docs/zh-CN/vs-code.md#manage-plugins)，需要扩展版本 2.1.290 或更高版本。
+* **VS Code 扩展**：从 [**Manage plugins** 对话框](https://code.claude.com/docs/zh-CN/vs-code-guide.md#manage-plugins)，需要扩展版本 2.1.290 或更高版本。
 
 在非交互式 shell 中，传递 [`--yes`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-install) 以接受命令。要仅接受之前 `--json` 运行显示的命令，传递 [`--accept-command`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-install) 与运行报告的 `sha256`。
 
-Claude Code 仅针对它显示的存档 URL 运行它显示的命令。如果条目的命令或存档 URL 在此期间发生了变化，Claude Code 会拒绝安装或更新。仅查询字符串的更改不计在内，但在 VS Code 扩展中或使用 `--accept-command` 时除外。
+在这些位置，Claude Code 仅针对它显示的存档 URL 运行它显示的命令。如果条目的命令或存档 URL 在此期间发生了变化，Claude Code 会拒绝安装或更新。仅查询字符串的更改不计在内，但在 VS Code 扩展中或使用 `--accept-command` 时除外。
+
+如果 v2.1.339 或更高版本的用户以下列形式[输入 `/plugin install`](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin)，`headersHelper` 命令或 [`command` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)会在不提示的情况下运行，用户会在之后看到它：
+
+* `<plugin>@<marketplace>`，手动输入或从该命令的建议列表中选取，适用于官方市场，或在[用户设置](https://code.claude.com/docs/zh-CN/plugins/loading.md#check-which-stage-a-plugin-reached)、`--settings` 文件或托管设置中声明的市场
+* [git 地址](https://code.claude.com/docs/zh-CN/plugins/install.md#install-from-a-git-address)，例如 `owner/repo`，单独使用或跟在 [`--marketplace`](https://code.claude.com/docs/zh-CN/plugins/install#add-a-marketplace-and-install-in-one-command) 之后
 
 ### 拒绝命令而不是询问的安装和更新
 
 在除单个插件安装或更新之外的任何操作上，Claude Code 既不运行条目的命令也不下载其存档。插件保持在其安装版本或保持未安装，用户看到以下结果之一：
 
 * **一次安装多个插件、来自插件建议或作为另一个插件的依赖**：Claude Code 拒绝具有命令的插件并将用户指向 `/plugin` 中的该插件自己的视图。批量安装中的其他插件仍然安装。依赖于被拒绝插件的插件无法安装，直到用户自己安装被拒绝的插件。
-* **后台自动更新，或会话启动以获取其存档从未下载的插件**：Claude Code 在 `/plugin` 错误选项卡中列出插件，以便用户知道自己安装或更新它。
+* **后台自动更新，或会话启动以获取其存档从未下载的插件**：Claude Code 在 `/plugin` Errors 选项卡中列出插件，以便用户知道自己安装或更新它。
 
 ### 当 marketplace `url` 源的命令运行时
 
@@ -390,7 +401,7 @@ Claude Code 仅针对它显示的存档 URL 运行它显示的命令。如果条
 | 项目的 `.claude/settings.json` 或 `.claude/settings.local.json` | 仅在用户接受该文件夹本身的 [工作区信任对话](https://code.claude.com/docs/zh-CN/permissions.md#what-runs-before-you-trust-a-folder) 后。`-p` 或 SDK 会话不计为接受它，对父文件夹授予的信任也不计 |
 | 服务器托管设置 | 在 Claude Code [请求批准](https://code.claude.com/docs/zh-CN/server-managed-settings.md#security-approval-dialogs)的交互式会话中，仅在用户批准下发的设置后运行。在 Claude Code 跳过该对话框的会话中，不询问直接运行 |
 
-对于这些文件中的 [内联插件条目](https://code.claude.com/docs/zh-CN/settings-reference.md#extraknownmarketplaces)，Claude Code 要求与该文件中 marketplace 级别命令相同的文件夹信任或设置批准，用户也在每次安装或更新时接受条目的命令。
+对于这些文件中的[内联插件条目](https://code.claude.com/docs/zh-CN/settings-reference.md#extraknownmarketplaces)，Claude Code 要求与该文件中市场级别命令相同的文件夹信任或设置批准。每次安装或更新还会遵循[用户如何接受 headersHelper 命令](#how-users-accept-a-headershelper-command)。
 
 ## 依赖和推荐其他插件
 
@@ -403,7 +414,7 @@ Claude Code 仅针对它显示的存档 URL 运行它显示的命令。如果条
 一些所有者要求的东西在 `marketplace.json` 中没有字段。以下是每个的最接近选项：
 
 * **限制用户安装的其他内容**：marketplace 允许列表是托管设置 `strictKnownMarketplaces`。请参阅 [限制用户可以安装的内容](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)。
-* **在用户询问之前安装或启用插件**：没有条目字段安装插件。托管 `enabledPlugins` 为一个舰队执行此操作；请参阅 [预安装和要求插件](https://code.claude.com/docs/zh-CN/plugins/org.md#pre-install-and-require-plugins)。
+* **在用户询问之前安装或启用插件**：没有条目字段安装插件。托管 `enabledPlugins` 为一个设备群执行此操作；请参阅 [预安装和要求插件](https://code.claude.com/docs/zh-CN/plugins/org.md#pre-install-and-require-plugins)。
 * **向不同用户显示不同的条目**：条目不携带受众字段，添加 marketplace 的每个用户看到整个目录。为不同的受众托管单独的 marketplace。
 * **标记插件已弃用**：没有弃用状态。选项是删除条目，在 `renames` 中将其名称映射到 `null`，并可选地设置 `forceRemoveDeletedPlugins`。
 * **为你的用户打开自动更新**：每个用户在 `/plugin` 中的 **Marketplaces** 下打开它，或管理员在托管设置中设置 `autoUpdate`。请参阅 [打开自动更新](#turn-on-auto-update)。

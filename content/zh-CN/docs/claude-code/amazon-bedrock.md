@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -53,7 +61,7 @@ Contact sales
 
 要通过环境变量而不是向导来配置 Amazon Bedrock，例如在 CI 或脚本化企业部署中，请按照以下步骤操作。
 
-### 提交用例详情
+### 1. 提交用例详情
 
 在首次调用 Anthropic 模型之前，请提交用例详情。每个 AWS 账户只需执行一次。
 
@@ -64,7 +72,7 @@ Contact sales
 
 如果您使用 AWS Organizations，可以使用 [`PutUseCaseForModelAccess` API](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_PutUseCaseForModelAccess.html) 从管理账户提交一次表单。此调用需要 `bedrock:PutUseCaseForModelAccess` IAM 权限。批准会自动扩展到子账户。
 
-### 配置 AWS 凭证
+### 2. 配置 AWS 凭证
 
 Claude Code 使用默认 AWS SDK 凭据链。如果机器已经向该链提供凭据，例如 Amazon EC2 实例配置文件或 Amazon ECS 任务凭据，请直接跳到[第 3 步](#3-configure-claude-code)。
 
@@ -184,27 +192,27 @@ Claude Code 支持 AWS SSO 和企业身份提供程序的自动凭证刷新。�
 }
 ```
 
-来自 `aws configure export-credentials --format process` 的平面输出也被接受，在顶级而不是嵌套在 `Credentials` 下具有相同的密钥。
+来自 `aws configure export-credentials --format process` 的平面输出也被接受，在顶级而不是嵌套在 `Credentials` 下具有相同的键。
 
 `Expiration` 是可选的。当命令返回有效的 ISO 8601 `Expiration` 时，Claude Code 会缓存凭证直到该时间前五分钟。没有它，凭证被缓存一小时。
 
 当您配置 `awsCredentialExport` 而不配置 `awsAuthRefresh` 时，Claude Code 直接使用导出的凭据，不在启动时重新解析 AWS 默认凭据提供程序链。
 
-### 配置 Claude Code
+### 3. 配置 Claude Code
 
 设置以下环境变量以启用 Amazon Bedrock：
 
 ```bash theme={null}
-# Enable Bedrock integration
+# 启用 Bedrock 集成
 export CLAUDE_CODE_USE_BEDROCK=1
-export AWS_REGION=us-east-1  # optional if your AWS profile already sets a region
+export AWS_REGION=us-east-1  # 如果您的 AWS 配置文件已设置区域，则此项可选
 
-# Optional: Override the AWS region for the small/fast model (Bedrock and Mantle).
-# On Bedrock, has no effect without ANTHROPIC_DEFAULT_HAIKU_MODEL
-# or the deprecated ANTHROPIC_SMALL_FAST_MODEL set.
+# 可选：覆盖小型/快速模型的 AWS 区域（Bedrock 和 Mantle）。
+# 在 Bedrock 上，如果未设置 ANTHROPIC_DEFAULT_HAIKU_MODEL
+# 或已弃用的 ANTHROPIC_SMALL_FAST_MODEL，则此项无效。
 export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 
-# Optional: Override the Bedrock endpoint URL for custom endpoints or gateways
+# 可选：为自定义端点或网关覆盖 Bedrock 端点 URL
 # export ANTHROPIC_BEDROCK_BASE_URL=https://bedrock-runtime.us-east-1.amazonaws.com
 ```
 
@@ -226,7 +234,7 @@ export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 * WebSearch 工具在 Amazon Bedrock 上不可用。请参阅 [WebSearch 工具行为](https://code.claude.com/docs/zh-CN/tools-reference.md#websearch-tool-behavior)。
 * 您可以对不想泄露给其他进程的环境变量（如 `AWS_PROFILE`）使用设置文件。有关更多信息，请参阅[设置](https://code.claude.com/docs/zh-CN/settings.md)。
 
-### 固定模型版本
+### 4. 固定模型版本
 
 > [!WARNING]
 >
@@ -234,7 +242,7 @@ export ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION=us-west-2
 
 将这些环境变量设置为特定的 Amazon Bedrock 模型 ID。
 
-没有 `ANTHROPIC_DEFAULT_OPUS_MODEL` 时，Amazon Bedrock 上的 `opus` 别名解析为 Opus 5.5。没有 `ANTHROPIC_DEFAULT_SONNET_MODEL` 时，`sonnet` 别名解析为 Sonnet 4.5，在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中则解析为 Sonnet 5。
+没有 `ANTHROPIC_DEFAULT_OPUS_MODEL` 时，Amazon Bedrock 上的 `opus` 别名解析为 Opus 5.5。没有 `ANTHROPIC_DEFAULT_SONNET_MODEL` 时，`sonnet` 别名解析为 Sonnet 4.5，在仅使用 [Mantle](#use-the-mantle-endpoint) 的会话中则解析为 Sonnet 5。没有 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 时，`haiku` 别名解析为 Haiku 4.5。要在 v2.1.293 或更高版本中通过 Invoke API 使用 Haiku 5.5，请传递其 [Anthropic 模型 ID](#map-each-model-version-to-an-inference-profile)：`claude --model claude-haiku-5-5`。
 
 此示例将每个别名固定到特定版本：
 
@@ -465,7 +473,13 @@ Claude Code 不会重写您自己配置的 Amazon Bedrock 推理配置文件 ID 
 
 ## 1M 令牌上下文窗口
 
-Fable 模型、Sonnet 5 及更高版本，以及 Opus 4.7 及更高版本在 Amazon Bedrock 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)运行，Invoke API 和 [Mantle 端点](#use-the-mantle-endpoint)均是如此，无需 `[1m]` 后缀。当 [`modelOverrides`](#map-each-model-version-to-an-inference-profile) 条目将其模型映射到应用程序推理配置文件 ARN 时，该 ARN 将获得 1M 窗口。如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
+以下模型在 Amazon Bedrock 上默认以 [1M token 上下文窗口](https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model)运行，Invoke API 和 [Mantle 端点](#use-the-mantle-endpoint)均是如此，无需 `[1m]` 后缀：
+
+* Fable 模型
+* Sonnet 5 及更高版本
+* Opus 4.7 及更高版本
+
+Haiku 5.5 在 Invoke API 上也默认以 1M 窗口运行。当 [`modelOverrides`](#map-each-model-version-to-an-inference-profile) 条目将其模型映射到应用程序推理配置文件 ARN 时，该 ARN 将获得 1M 窗口。如需改为保留 200K 窗口，请设置 [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/zh-CN/model-config#turn-off-1m-context)。
 
 在 Invoke API 上，当您选择 Opus 4.6 和 Sonnet 4.6 的 `[1m]` 变体时，它们将使用 1M 窗口。[设置向导](#sign-in-with-bedrock)在固定模型时提供 1M 上下文选项。如需改为为手动固定的模型启用它，请在模型 ID 后附加 `[1m]`。请参阅[为第三方部署固定模型](https://code.claude.com/docs/zh-CN/model-config.md#pin-models-for-third-party-deployments)了解详情，包括如何在不更改固定的情况下使用 1M 窗口。
 
@@ -595,7 +609,7 @@ Claude Code 将您的[CA 证书存储](https://code.claude.com/docs/zh-CN/networ
 
 在 v2.1.260 之前，Claude Code 仅在这些请求通过配置的代理时才将您的 CA 配置应用于这些请求，在直接连接上，它们仅信任运行时的默认证书存储。
 
-在 v2.1.261 之前，使用**使用我的环境中已有的凭证**选项的设置向导的模型检查后的凭证查找仍然仅信任运行时的默认证书存储。在 TLS 检查代理后面，其根证书仅在 OS 存储中，受影响的请求失败，显示 `unable to get local issuer certificate`，或向导将模型显示为 `unreachable`，而推理请求成功。更新到 v2.1.261 或更高版本。
+在 v2.1.261 之前，使用 **Use credentials already in my environment** 选项时，设置向导模型检查背后的凭据查找仍然仅信任运行时的默认证书存储。在根证书仅位于操作系统存储中的 TLS 检查代理之后，受影响的请求会失败并显示 `unable to get local issuer certificate`，或者向导会将模型显示为 `unreachable`，而推理请求却能成功。请更新到 v2.1.261 或更高版本。
 
 ### 区域问题
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -29,12 +37,12 @@ security-guidance 插件让 Claude 在工作时审查自己的代码更改中是
 
 `/plugin` 在终端 CLI 中打开一个交互式面板。在终端之外，请以其他方式安装：
 
-* **Claude 桌面应用、本地会话**：使用[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的 **Desktop app** 选项卡
+* **Claude 桌面应用、本地会话**：使用[安装插件](https://code.claude.com/docs/zh-CN/plugins/install.md#install-a-plugin)下的**桌面应用**选项卡
 * **Claude 桌面应用、SSH 会话**：[在远程机器上安装插件](https://code.claude.com/docs/zh-CN/desktop.md#install-a-plugin-on-the-remote-machine)，[前提条件](#prerequisites)适用于该远程机器。不要依赖您计算机上的副本：该插件的审查是 hook，而 Desktop [并不总是将插件的 hook 发送](https://code.claude.com/docs/zh-CN/desktop.md#plugin-hooks-that-dont-run-in-an-ssh-session)到远程机器。安装后，请启动一个新会话。要检查插件的审查是否在那里运行，请参阅[故障排除](#troubleshooting)：其中提到的日志位于远程机器上。
-* **VS Code 扩展**：从[**Manage plugins** 对话框](https://code.claude.com/docs/zh-CN/vs-code.md#manage-plugins)安装
+* **VS Code 扩展**：从[**Manage plugins** 对话框](https://code.claude.com/docs/zh-CN/vs-code-guide.md#manage-plugins)安装
 * **云端会话**：云端会话不会从您的用户设置加载插件，如[您的设置中哪些内容会保留](https://code.claude.com/docs/zh-CN/cloud-environments.md#what-carries-over-from-your-setup)所解释。对于您的组织通过托管设置分发的插件，请参阅[为您的组织管理插件](https://code.claude.com/docs/zh-CN/plugins/org.md)
 
-终端安装会提示输入范围。选择用户范围将插件写入您的用户设置，这样它会在您在此机器上启动的每个新本地会话中加载。
+如果系统要求您选择[作用域](https://code.claude.com/docs/zh-CN/plugins/install.md#choose-an-install-scope)，请选择用户作用域，这样插件会在您在此机器上启动的每个新本地会话中加载。
 
 如果安装失败，请匹配 Claude Code 报告的消息：
 

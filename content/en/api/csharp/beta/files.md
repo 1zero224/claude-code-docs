@@ -131,6 +131,8 @@ Upload File
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -278,10 +280,7 @@ using System;
 using System.Text;
 using Anthropic.Models.Beta.Files;
 
-FileUploadParams parameters = new()
-{
-    File = Encoding.UTF8.GetBytes("Example data")
-};
+FileUploadParams parameters = new() { File = Encoding.UTF8.GetBytes("Example data") };
 
 var betaFileMetadata = await client.Beta.Files.Upload(parameters);
 
@@ -440,6 +439,8 @@ List Files
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -734,6 +735,8 @@ Download File
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -946,6 +949,8 @@ Get File Metadata
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -1232,6 +1237,8 @@ Delete File
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 

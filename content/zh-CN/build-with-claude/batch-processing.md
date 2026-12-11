@@ -97,6 +97,7 @@ Message Batches API 是一种强大且经济高效的方式，用于异步处理
 | `speed`（[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)） | 快速模式针对同步延迟进行调优，不适用于异步批处理。 |
 | `fallbacks`（[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)） | 服务器端回退不适用于批次。要重试被拒绝的请求，请参阅 [Message Batches 中的拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusals-in-message-batches)。 |
 | `max_tokens: 0` | 请参阅[批处理限制](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#batch-limitations)。 |
+| `tool_result` 块上的 `status` 以及 `wait_20261101` 工具（[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)） | 异步工具在批处理请求中不可用。 |
 
 由于批次处理可能需要超过 5 分钟，在处理具有共享上下文的批次时，请考虑将 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)与"prompt caching"（提示缓存）结合使用，以获得更好的缓存命中率。
 
@@ -107,11 +108,11 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | Model | Batch input | Batch output |
 | :---- | :---- | :---- |
 | Claude Fable 5.2 | $4 / MTok | $20 / MTok |
-| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | $4 / MTok | $20 / MTok |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/articles/14604842)) | $4 / MTok | $20 / MTok |
 | Claude Fable 5.1 | $5 / MTok | $25 / MTok |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Fable 5 | $5 / MTok | $25 / MTok |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Opus 5.5 | $2 / MTok | $10 / MTok |
 | Claude Opus 5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.8 | $2.50 / MTok | $12.50 / MTok |
@@ -130,7 +131,7 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 | Claude Haiku 4.5 | $0.50 / MTok | $2.50 / MTok |
 
 * **MTok:** Million tokens. $5 / MTok is $5 for every million tokens.
-* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/en/articles/14604842). To request access, apply to the program that covers your use case.
+* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/articles/14604842). To request access, apply to the program that covers your use case.
 * **Retired:** May still be available on other cloud platforms. See [Model deprecations](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations) for more.
 
 ## 如何使用 Message Batches API
@@ -1846,7 +1847,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   </Accordion>
 
   <Accordion title="我可以将 Message Batches API 与其他 API 功能一起使用吗？">
-    可以，Message Batches API 支持 Messages API 中几乎所有可用的功能，包括大多数 beta 功能。少数参数（`stream`、`speed`、`fallbacks` 和 `max_tokens: 0`）不受支持。完整列表请参阅[可以批处理的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#what-can-be-batched)。
+    可以，Message Batches API 支持 Messages API 中几乎所有可用的功能，包括大多数 beta 功能。少数参数（`stream`、`speed`、`fallbacks` 和 `max_tokens: 0`）不受支持。[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)同样不可用。完整列表请参阅[可以批处理的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#what-can-be-batched)。
   </Accordion>
 
   <Accordion title="Message Batches API 如何影响定价？">

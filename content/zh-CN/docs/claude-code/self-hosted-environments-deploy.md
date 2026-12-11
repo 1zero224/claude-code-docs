@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,9 +16,9 @@
 
 > [!NOTE]
 >
-> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)涵盖启用路径。本页面涵盖在生产环境中运行队列；有关首个运行器和会话，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)。
+> 自托管环境在 Team 和 Enterprise 计划上处于公开测试阶段；[可用性和限制](https://code.claude.com/docs/zh-CN/self-hosted-environments#availability-and-limitations)涵盖启用路径。本页面涵盖在生产环境中运行机群；有关首个运行器和会话，请参阅[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md)。
 
-[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)在您部署在网络内的运行器上运行 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，在生产环境中，这些会话代表所有可以向环境分派会话的人执行模型指导的代码。本页面适用于将工作环境投入生产的操作员。它按部署顺序进行：在连接真实系统之前要锁定什么、队列需要的出站流量、会话如何向您的 git 主机进行身份验证、部署配方本身，以及会话出现故障时要检查什么。
+[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)在您部署在网络内的运行器上运行 Claude Code [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，在生产环境中，这些会话代表所有可以向环境分派会话的人执行模型指导的代码。本页面适用于将工作环境投入生产的操作员。它按部署顺序进行：在连接真实系统之前要锁定什么、机群需要的出站流量、会话如何向您的 git 主机进行身份验证、部署配方本身，以及会话出现故障时要检查什么。
 
 ## 加固您的部署
 
@@ -22,7 +30,7 @@
 * **使主机的 GitHub 凭据远离会话**：Claude 可以使用会话能够读取的任何 GitHub 凭据，并拥有该凭据授予的全部访问权限。请确保运行器主机自身的宽范围 GitHub 凭据不出现在会话可以读取的任何位置。此类凭据可以是个人访问令牌、`gh auth login` 为您的帐户保存的令牌，或运行器环境中的 `GH_TOKEN`。
   * **使用 [Anthropic 托管的 git](#use-the-anthropic-git-proxy) 时**：有了此类凭据，Claude 会直接访问 GitHub，而不是通过 Anthropic 托管的 git。
   * **不使用 Anthropic 托管的 git 时**：如果您按照[在镜像中附带 git 配置](#ship-git-config-in-your-image)所述严格限定克隆凭据的范围，则该凭据可以保留在镜像中。
-* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。在固定队列上，它存在于每个运行器主机上，任何会话的代码都可以读取密钥文件。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，其中密钥保留在编排器主机上，该主机从不运行用户代码，每个运行器接收单次使用的工作单，恰好注册一个运行器。在固定队列上，将环境密钥文件视为可由每个会话读取，并在任何可疑会话泄露后轮换密钥。
+* **将环境密钥保持在运行会话的主机之外**：环境密钥可以注册运行器并获取在环境上排队的任何会话。在固定机群上，它存在于每个运行器主机上，任何会话的代码都可以读取密钥文件。优先使用[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，其中密钥保留在编排器主机上，该主机从不运行用户代码，每个运行器接收单次使用的工作单，恰好注册一个运行器。在固定机群上，将环境密钥文件视为可由每个会话读取，并在任何可疑会话泄露后轮换密钥。
   * **发生可疑泄露后，首先撤销可疑会话**：在停止其运行器或撤销密钥之前，在 **Activity** 选项卡上该会话的菜单中选择 **Revoke token**。此后任何运行器都无法恢复该会话。
   * **然后替换密钥**：请[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在环境的 **Configuration** 选项卡中创建新密钥并撤销旧密钥，然后推出新密钥。Anthropic 会拒绝所有使用旧密钥的编排器和运行器，包括来自其工作单的按需运行器。您的运行器将退出，从而中断其会话。
 * **默认拒绝网络出站流量**：在每个环境上限制运行器和会话容器的出站流量在您自己的网络边界；[默认拒绝出站流量](#default-deny-egress)涵盖允许什么以及原因。
@@ -35,7 +43,7 @@
 
   该阻止也适用于您的包装脚本和生命周期钩子，因为它们共享容器。使用[会话 JWT](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)针对您自己的令牌服务通过允许列表出站流量验证任何令牌交换，或使用基于文件的 Web 身份，例如 Amazon EKS 上的 IAM Roles for Service Accounts (IRSA)。
 * **按运行器文件系统隔离**：每个运行器进程获得自己的工作目录，主机上的其他进程无法读取或写入。使 `--hooks-dir`、包装脚本和主机的 `~/.claude/` 对会话只读，无论是内置在镜像中还是以只读方式挂载。
-* **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从[**云环境**页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
+* **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
 * **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库的提交设置以查找：
 
   * 在该会话自己的工作区之外解析的授予：`additionalDirectories` 条目、`permissions.allow` 中的 `Edit`、`Write` 或 `NotebookEdit` 规则，或 `sandbox.filesystem.allowWrite` 或 `allowRead` 条目
@@ -160,7 +168,7 @@ RUN git config --system user.name "Claude" && \
 
 没有身份，`git commit` 失败并显示 `Please tell me who you are`，会话无法取得进展。您可以改用自己的机器人身份；运行器不会覆盖这些值。
 
-不要将长期或广泛范围的推送凭据烘焙到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对，这需要 `--capacity 1`，因此没有凭据超过铸造它的会话；请参阅[加固部分](#harden-your-deployment)。
+不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对，这需要 `--capacity 1`，因此没有凭据超过铸造它的会话；请参阅[加固部分](#harden-your-deployment)。
 
 如果您必须在镜像级别配置推送凭证，例如对于只读部署密钥，请尽可能紧密地限制它们：
 
@@ -659,8 +667,8 @@ secrets:
 
 如果您设置了以下任一标志，请预留更多时间：
 
-* **使用 [`--retire-at`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)**：在退休时间与主机停止时间之间留出足够的时间，以便典型轮次完成，再加上 [Runner lifecycle](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle) 所述的后台任务等待时间，再加上记录的时间。在每次启动时计算退休时间，例如 `date +%s` 加上运行器的预期生命周期。
-* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖您配置的分钟数，以及排空开始前的进一步等待时间（默认设置下为 75 秒）。[Defer the drain past the first signal](#defer-the-drain-past-the-first-signal) 对这两者都有说明。运行器同样会在启动时记录这一更长的时间。
+* **使用 [`--retire-at`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)**：在退休时间与主机停止时间之间留出足够的时间，以便典型轮次完成，再加上 [运行器生命周期](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle) 所述的后台任务等待时间，再加上记录的时间。在每次启动时计算退休时间，例如 `date +%s` 加上运行器的预期生命周期。
+* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖您配置的分钟数，以及排空开始前的进一步等待时间（默认设置下为 75 秒）。[延迟排空超过第一个信号](#defer-the-drain-past-the-first-signal) 对这两者都有说明。运行器同样会在启动时记录这一更长的时间。
 
 ### 在重启前让正在运行的轮次完成
 
@@ -668,7 +676,7 @@ secrets:
 
 * **`--drain-wait-sec`**：大致设为您希望等待完成的轮次和后台任务所需的时长。这是一个上限：如果它们先完成，等待会提前结束。
 * **您的停止超时时间**：Kubernetes 中的 `terminationGracePeriodSeconds`，Docker Compose 中的 `stop_grace_period`。例如，使用 `--drain-wait-sec 120` 时，将 [Kubernetes](#kubernetes) 或 [Docker Compose](#docker-compose) 配方中的 `90` 替换为 `200`。
-* **如果您更改了其他关闭设置**：80 秒仅适用于默认设置。使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)，请使用下一条启动日志行中 `Size the stop timeout to at least` 之后的更大数字。[Shutdown timing](#shutdown-timing) 列出了会增加这些数字的因素。
+* **如果您更改了其他关闭设置**：80 秒仅适用于默认设置。使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)，请使用下一条启动日志行中 `Size the stop timeout to at least` 之后的更大数字。[关闭时序](#shutdown-timing) 列出了会增加这些数字的因素。
 
 > [!WARNING]
 >
@@ -694,7 +702,7 @@ secrets:
 
 #### 调整停止超时
 
-给您的主机停止超时至少三个部分的总和：您配置的 `n` 分钟、发布后宽限期和 [Shutdown timing](#shutdown-timing) 描述的排空。使用默认设置，发布后宽限期为 75 秒，排空最多需要 80 秒，因此允许 `n` 分钟加 155 秒。当设置 `--defer-shutdown-max-min` 时，运行器在启动时打印此总和。
+给您的主机停止超时至少三个部分的总和：您配置的 `n` 分钟、发布后宽限期和 [关闭时序](#shutdown-timing) 描述的排空。使用默认设置，发布后宽限期为 75 秒，排空最多需要 80 秒，因此允许 `n` 分钟加 155 秒。当设置 `--defer-shutdown-max-min` 时，运行器在启动时打印此总和。
 
 如果停止超时时间在运行器完成之前用完，它仍持有的会话将不会运行 `post-session` hook。运行器不会注销，因此控制平面可能需要几分钟甚至更长时间才能重新排队这些会话。如果您无法为停止超时时间预留这一总和，请不要设置 `--defer-shutdown-max-min`，让运行器在收到第一个信号时就进行排空。
 
@@ -756,24 +764,24 @@ secrets:
 选择您的会话运行哪个版本以及何时更改：
 
 * **在固定版本之前**：针对您的会话使用的每个模型，检查[模型需要的 Claude Code 版本](https://code.claude.com/docs/zh-CN/model-config.md#available-models)。如果某个模型需要比您的会话所运行版本更新的版本，服务器会以 [Claude Code does not support this model](https://code.claude.com/docs/zh-CN/errors.md#claude-code-does-not-support-this-model) 拒绝对该模型的请求。
-* **将队列保持在一个版本上**：使用固定版本构建镜像，或在裸主机上[安装特定版本](https://code.claude.com/docs/zh-CN/setup.md#install-a-specific-version)并[禁用自动更新](https://code.claude.com/docs/zh-CN/setup.md#disable-auto-updates)
-* **升级固定队列**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后安装较新版本或重建镜像，并重启运行器
+* **将机群保持在一个版本上**：使用固定版本构建镜像，或在裸主机上[安装特定版本](https://code.claude.com/docs/zh-CN/setup.md#install-a-specific-version)并[禁用自动更新](https://code.claude.com/docs/zh-CN/setup.md#disable-auto-updates)
+* **升级固定机群**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后安装较新版本或重建镜像，并重启运行器
 * **升级按需运行器**：阅读您当前版本与要安装版本之间的 [changelog](https://code.claude.com/docs/en/changelog.md) 条目，然后更改您的 [`spawn-runner` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#the-spawn-runner-hook) 启动的镜像。每个新运行器都会获得新版本。已经在运行的运行器（包括由 [`--min-idle`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#orchestrator-cli-flags) 启动的备用运行器）会保持其版本，直到退出。不要重启它，因为它的工作指令是一次性的。
 * **如果会话启动的是其他二进制文件**：如果您使用 [`--exec-path`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 来启动运行器自身以外的 Claude Code 二进制文件，会话将运行该二进制文件的版本。更新运行器时，请同时更新该二进制文件。
 * **插件**：插件市场也不自动更新；在运行器的环境中设置 `FORCE_AUTOUPDATE_PLUGINS=1` 以让插件自动更新，同时二进制保持固定
 
-## 扩展队列
+## 扩展机群
 
 您的编排器决定何时添加或删除运行器。由于[每个运行器一个所有者锁](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle)，最小副本计数是您期望并发活跃的用户和 Claude Tag 代理数；`--capacity` 控制一个所有者内的并行性，而不是跨所有者。
 
 两种扩展方法可用：
 
-* **固定队列**：运行静态运行器副本集并在每个运行器提供的 [Prometheus 指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)上扩展
+* **固定机群**：运行静态运行器副本集并在每个运行器提供的 [Prometheus 指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)上扩展
 * **按需运行器**：运行 `claude self-hosted-runner orchestrator` 子命令，它轮询 Anthropic 以查找没有可用运行器排队的会话，并调用您的 `spawn-runner` 钩子为每个会话启动一个。请参阅[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)。
 
-### 在固定队列上释放空闲会话
+### 在固定机群上释放空闲会话
 
-如果在每个运行器都在线的情况下，固定队列上的会话仍然处于排队状态，原因可能是空闲会话。默认情况下，会话在其轮次结束后仍会保留其槽位，其运行器也会保持锁定到该会话的[所有者](https://code.claude.com/docs/zh-CN/self-hosted-environments#key-concepts)。其他所有者的会话无法使用该运行器的空闲槽位。如果您团队的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)每次运行都会启动一个新会话，其空闲会话可能会占满所有槽位。
+如果在每个运行器都在线的情况下，固定机群上的会话仍然处于排队状态，原因可能是空闲会话。默认情况下，会话在其轮次结束后仍会保留其槽位，其运行器也会保持锁定到该会话的[所有者](https://code.claude.com/docs/zh-CN/self-hosted-environments#key-concepts)。其他所有者的会话无法使用该运行器的空闲槽位。如果您团队的[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)每次运行都会启动一个新会话，其空闲会话可能会占满所有槽位。
 
 要进行检查，请读取每个运行器 [Prometheus 指标](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#prometheus-metrics)中的 `claude_code_self_hosted_runner_session_idle_seconds`。运行器持有的每个会话都有自己的序列：会话繁忙时为 `0`，否则为自其进入空闲以来的秒数。选择您允许的空闲时间：要长于人们在任务中途的停顿时间，并且足够短，使每次运行都能在定时任务的下一次运行开始之前被释放。将序列与该时间进行比较。
 
@@ -796,7 +804,7 @@ secrets:
 
 **1. 为文件选择路径**
 
-选择一个本地常规文件，例如 `/var/lib/claude-hold/hold-idle`，它应位于会话无法写入的目录中（包括其父目录），这样会话就无法写入该文件。运行器及其会话共用同一个操作系统用户，因此请先创建该目录，使其归另一个用户（例如 `root`）所有，并将模式设为 `755`。
+选择一个本地常规文件，例如 `/var/lib/claude-hold/hold-idle`，它应位于会话无法写入的目录中（所有上级目录也须如此），这样会话就无法写入该文件。运行器及其会话共用同一个操作系统用户，因此请先创建该目录，使其归另一个用户（例如 `root`）所有，并将模式设为 `755`。
 
 **2. 启动运行器**
 
@@ -1056,7 +1064,7 @@ claude self-hosted-runner doctor
 * **标志的组合**：[Anthropic git 代理](#use-the-anthropic-git-proxy) 需要 `--capacity 1`。此页面上的配方使用更高的容量，因此当您将代理添加到其中一个时降低它。
 * **服务的环境可以到达什么**：如果运行器手动启动并在您的监督程序下失败，请比较用户、主目录、`PATH` 和内存限制。`--configure-git` 和 Anthropic git 代理需要 `PATH` 上的 git 和可写的 `~/.gitconfig`。
 * **环境密钥**：如果您撤销了密钥或输入错误，运行器会打印一行包含 `RegisterRunner auth failed`。
-* **环境的 Activity 标签**：打开环境并选择 **Activity**。如果新运行器不断出现在那里，但没有拾取工作，您的监督程序正在重新启动运行器。
+* **环境的 Activity 标签**：在 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)上打开环境，选择 **Activity**，然后选择 **Runners** 视图。如果新运行器不断出现在那里，但没有拾取工作，您的监督程序正在重新启动运行器。
 
 如需在运行器主机上进行引导式诊断，请运行 [doctor 子命令](#troubleshooting)。
 
@@ -1096,6 +1104,70 @@ GET https://api.anthropic.com/v1/code/sessions/<session-id>/worker/events/stream
 #### 阻止会话再次尝试
 
 会话会将该消息保持为待处理状态，能够为该会话的所有者提供服务的运行器会再次拾取该会话。在您更改代理之前，该会话每次都会以相同的方式等待。要阻止这种情况，请在 claude.ai/code 中归档该会话。
+
+### 检查自动模式的服务器端审查是否到达您的会话
+
+要查看[服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)是否到达您运行器上的会话，请运行一个测试会话并读取运行器的日志。运行器上和会话中均需要 Claude Code v2.1.341 或更高版本。
+
+如果没有该审查，处于自动模式的会话可能会停下来请求批准、操作被拒绝，或回退到[某些账户需要为其付费](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md)的分类器请求。
+
+**1. 启动测试运行器**
+
+自行启动一个运行器，作为[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中唯一的运行器。按照您机群中运行器的方式进行设置。
+
+**2. 以自动模式启动会话**
+
+在 claude.ai/code 中，在该测试环境中启动一个会话，并在模式下拉菜单中选择 **Auto**。
+
+**3. 运行一个写入文件的命令**
+
+让 Claude 运行一个写入文件的 shell 命令，例如 `touch /tmp/auto-mode-check`。
+
+**4. 搜索运行器的日志**
+
+在运行器的 stdout 或 [`--log-file`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 文件中搜索 `auto mode server check`。要找到您会话的行，请从会话的 claude.ai/code URL 中获取 ID，并将其 `session_` 前缀替换为 `cse_`。
+
+如果该会话的每条匹配行都像本示例一样以 `on` 结尾，则表示会话报告该审查已到达：
+
+```text theme={null}
+[runner:session] <session-id> auto mode server check, as the session reports it: on
+```
+
+如果 Anthropic 尚未为您的 [Claude Tag](https://claude.com/docs/claude-tag/overview) 会话启用该审查，这些会话可能不经过审查，并显示 `off reason=anthropic` 或 `off reason=set_by_server`。
+
+`auto mode server check` 行的措辞可能在任何版本中发生变化。
+
+#### 如果 `auto mode server check` 行显示 `off`
+
+以 `off reason=<reason>` 结尾的行表示会话中至少有一个模型请求未经过该审查。
+
+当修复方法是移除某个变量时，请先在测试运行器上移除它。然后重新启动该运行器，并在新会话中再次测试。
+
+下表列出了针对每种原因应采取的操作：
+
+| 原因 | 应采取的操作 |
+| :- | :- |
+| `network_or_provider` | 让您的代理或网关[放行审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。如果路径中没有代理或网关，请[报告问题](#report-an-issue)，以确认您的提供商和区域是否支持该审查。 |
+| `variable_off` | 如果您因为代理或网关而关闭了 [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/zh-CN/env-vars)，请先让代理或网关[放行该审查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。然后在设置该变量的位置将其移除，例如您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)、运行器的环境变量或 [`env` 设置](https://code.claude.com/docs/zh-CN/settings-reference#env)。 |
+| `betas_off` | 一旦您的代理或网关接受 beta 功能，请在设置 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 的位置将其移除。如果未设置该变量，请[报告问题](#report-an-issue)。 |
+| `anthropic`、`set_by_server`、`rules_too_large` 或任何其他原因 | 如果 Anthropic 尚未为您的 Claude Tag 会话启用该审查，且其中一个会话显示 `anthropic` 或 `set_by_server`，请保持您的设置不变。否则，请稍后再次测试，如果该原因重复出现，请附上会话的 ID 报告问题。 |
+
+#### 如果运行器的日志中没有 `auto mode server check` 行
+
+如果运行器的日志中没有该会话的 `auto mode server check` 行，则测试结果不确定。要找出原因，请检查会话、您的代理或网关、您的包装脚本以及运行器的警告：
+
+1. 确认该会话在 Claude Code v2.1.341 或更高版本上以自动模式运行了该命令。
+
+2. 如果轮次在命令运行之前就失败了，请检查您的代理或网关是否拒绝请求该审查的模型请求。如果是，请让其[放行审查请求和结果](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。拒绝可能会使轮次失败，而运行器的日志中不会出现警告。
+
+3. 确认所有包装脚本都[保持文件描述符 3 附加](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#keep-stdin-and-file-descriptor-3-attached)。
+
+4. 在运行器上次启动以来的日志中搜索以下 `[runner:warn]` 行，并按照其中打印的建议操作：
+
+   * **`auto mode's server-side safety check`**：请求该审查的某个模型请求失败，或返回时未经过该审查
+   * **`Claude Code started without`**：您的包装脚本或 [`command` hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#command) 丢弃了运行器传递的某个变量或文件描述符，或启动了较旧的 Claude Code。此行可能出现在较早会话的 ID 下。
+
+5. 如果这些检查都未能找到原因，请[报告问题](#report-an-issue)并附上会话的 ID。
 
 ## 接下来
 

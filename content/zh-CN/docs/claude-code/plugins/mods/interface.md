@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -223,7 +231,7 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 >
 > ```javascript theme={null}
 > on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
->   // Keep Claude Code's spinner, and change the text after its word
+>   // 保留 Claude Code 的加载指示器，并更改其单词后面的文本
 >   return next({ ...e, props: { ...e.props, suffix: ' · tool calls: ' + calls + '…' } })
 > })
 > ```
@@ -236,12 +244,12 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 > [tab] 替换绘制内容
 >
-> 要在站点的位置绘制您自己的内容，请返回一棵树，并且不要调用 `next`。此 hook 在加载指示器所在的位置绘制一行文本：
+> 要在该渲染位置改为绘制您自己的内容，请返回一棵树，并且不要调用 `next`。此 hook 在加载指示器所在的位置绘制一行文本：
 >
 > ```javascript theme={null}
 > on('ui.render', { component: 'Spinner' }, async ($, e) => {
 >   const { Text } = $.ui.resolve(e)
->   // No call to next, so this line is drawn in the spinner's place
+>   // 不调用 next，因此这一行会绘制在加载指示器的位置
 >   return Text({ children: ['Claude has made ' + calls + ' tool calls'] })
 > })
 > ```
@@ -254,11 +262,11 @@ mod 还可以[在会话记录中放置自己的一行](#place-a-row-in-the-trans
 
 > [tab] 保持不变
 >
-> 要让站点保持 Claude Code 绘制的样子，请返回 `next(e)`。hook 通常对某些事件这样做，而对其他事件不这样做。此 hook 在出现可计数的调用之前保持加载指示器不变：
+> 要让渲染位置保持 Claude Code 绘制的样子，请返回 `next(e)`。hook 通常对某些事件这样做，而对其他事件不这样做。此 hook 在出现可计数的调用之前保持加载指示器不变：
 >
 > ```javascript theme={null}
 > on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
->   // Nothing to show yet, so pass the event on unchanged
+>   // 尚无可显示的内容，因此原样传递事件
 >   if (calls === 0) return next(e)
 >   return next({ ...e, props: { ...e.props, suffix: ' · tool calls: ' + calls + '…' } })
 > })
@@ -375,12 +383,12 @@ export function register(on) {
 
   on('command.run', { command: 'build-status' }, async ($) => {
     const placed = await $.ui.place({ id: 'build-status' })
-    // Where nothing draws the row, reply with text instead
+    // 在没有任何内容绘制该行的地方，改为用文本回复
     return placed.isPlaced ? {} : { text: 'Build: passing' }
   })
 
   on('ui.render', { component: 'Placed' }, async ($, e, next) => {
-    // This hook runs for every mod's rows, and another mod can use the same id
+    // 此 hook 会为每个 mod 的行运行，并且另一个 mod 可能使用相同的 id
     if (e.props.plugin !== $.plugin.name || e.props.id !== 'build-status') return next(e)
     const { Text } = $.ui.resolve(e)
     return Text({ children: ['Build: passing'] })
@@ -416,7 +424,7 @@ export function register(on) {
   })
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
-    // This hook runs for every mod's backdrop, and another mod can use the same scene
+    // 此 hook 会为每个 mod 的背景运行，并且另一个 mod 可能使用相同的 scene
     if (e.props.plugin !== $.plugin.name || e.props.scene !== 'night-sky') return next(e)
     const { Box, Text } = $.ui.resolve(e)
     return Box({ backgroundColor: 'blue', children: [Text({ children: ['Night sky'] })] })
@@ -464,29 +472,29 @@ import {
   length, max, min, mix, picture, pointers, shader, smoothstep, values, vec2, vec3, vec4,
 } from 'claude-code/shader'
 
-// Declare each number the mod sets through the Shader's values, with its range
+// 声明 mod 通过 Shader 的 values 设置的每个数字及其范围
 const { warm } = values({ warm: [0, 1] })
 
-// This function runs once for every pixel and returns that pixel's color
+// 此函数为每个像素运行一次，并返回该像素的颜色
 const glow = picture(pixel => {
   let light = 0
-  // The loop sees the mouse, each finger, and for one second each pointer that lifted
-  // A mouse that rests for half a second counts as lifted
+  // 循环会看到鼠标、每根手指，以及在一秒内每个已抬起的指针
+  // 静止半秒的鼠标视为已抬起
   for (const pointer of pointers) {
-    // Subtracting two positions subtracts their x and their y, in points
-    // The result is typed as a plain number, so vec2() marks it as a position again
+    // 两个位置相减会分别减去它们的 x 和 y，单位为点
+    // 结果的类型是普通数字，因此用 vec2() 将其重新标记为位置
     const near = smoothstep(200, 0, length(vec2(pixel.point - pointer.at)))
-    // A pointer fades in over a quarter second, then out as gone counts from 0 to 1
+    // 指针在四分之一秒内淡入，然后随着 gone 从 0 计数到 1 而淡出
     const fade = min(pointer.age * 4, 1) * (1 - pointer.gone)
     light = max(light, near * near * fade)
   }
   const color = mix(vec3(0.25, 0.55, 1), vec3(1, 0.45, 0), warm)
   const alpha = 0.7 * light
-  // The color is premultiplied: red, green and blue are multiplied by alpha
+  // 颜色是预乘的：红、绿、蓝分量都乘以 alpha
   return vec4(color * alpha, alpha)
 })
 
-// A shader runs its passes in order, and this one has a single pass
+// 着色器按顺序运行其各个通道，此着色器只有一个通道
 export default shader({ passes: [glow] })
 ```
 
@@ -513,10 +521,10 @@ export function register(on) {
   })
 
   on('ui.render', { component: 'Backdrop' }, async ($, e, next) => {
-    // This hook runs for every mod's backdrop, so pass on the others
+    // 此 hook 会为每个 mod 的背景运行，因此将其他背景传递下去
     if (e.props.plugin !== $.plugin.name || e.props.scene !== 'glow') return next(e)
     const { Shader, Svg } = $.ui.resolve(e)
-    // module must be a string literal, relative to this file
+    // module 必须是相对于此文件的字符串字面量
     return Shader({
       module: './glow.ts',
       values: { warm },
@@ -546,6 +554,10 @@ export function register(on) {
 
 点击对话旁边的空白区域，然后再次移动指针。光现在变为橙色。如果仍然是蓝色，请回答 Claude 的任何权限提示或问题，然后在远离消息和按钮的位置点击一次，不要按住或拖动，再移动指针。
 
+移动指针时，请将橙色光与下图进行比较：
+
+![Code 选项卡中的一段对话，背景为蓝色，消息后方颜色更深，左侧空白区域的指针周围有一道橙色光。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/mods-glow-orange.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=94a1bfd2d6c7c11826996b6762c26557)
+
 要试用某项更改，请保存 `glow.ts` 或 `register.js`，mod 会在正在运行的会话中重新加载。如果几秒钟内未显示更改，请发送一条消息来加载它。要关闭该 mod，请将 `glow` 移出 `~/.claude/skills/` 并启动新会话。
 
 在此示例的基础上进行构建时，请遵循以下关于指针输入、着色器和 `Svg` 的规则：
@@ -566,7 +578,7 @@ export function register(on) {
 * **着色器文件违反了某条规则**：在 shell 中，对 mod 的目录运行 `claude plugin validate`，并修复输出中指出的行。
 * **着色器对 GPU 来说过于繁重**：如果 `claude plugin validate` 输出 `needs a fast GPU`，请简化着色器，直到输出显示 `runs on any GPU`。从输出中排列为开销最大的行开始。
 * **`Svg` 包含会阻止着色器的内容**：将 `Svg` 源替换为 [`glow` 示例](#animate-a-backdrop-with-a-shader)中的 `STILL`。如果着色器随后能够运行，请恢复您的源，但去掉会阻止着色器的内容，例如光照滤镜或 `feTile`。
-* **任一 mod 的着色器运行后停止了**：应用因闪烁或运行过慢而停止某个着色器后，在最多五分钟内不会启动任何着色器。请将亮度或颜色的大幅变化控制在每秒三次以下，或简化运行缓慢的着色器。然后等待五分钟，再启动新会话。
+* **任一 mod 的着色器运行后停止了**：应用因闪烁或运行过慢而停止某个着色器后，在最多五分钟内不会启动任何着色器。请将亮度或颜色的大幅变化控制在每秒少于三次，或简化运行缓慢的着色器。然后等待五分钟，再启动新会话。
 
 ### 更改 Desktop 应用的颜色
 
@@ -607,7 +619,7 @@ import { makeColors } from './make-colors.js'
 
 const { theme } = makeColors({
   label: 'Paper',
-  // surface-0 is the background, text-primary is the main text, and text-muted is the faint text
+  // surface-0 是背景，text-primary 是主要文本，text-muted 是浅淡文本
   light: {
     gray: { anchors: { 'surface-0': '#efe6d3', 'text-primary': '#2a241d', 'text-muted': '#6a5f50' } },
   },
@@ -666,7 +678,7 @@ export function register(on) {
 ```javascript theme={null}
 const style = {
   Text: { fontFamily: ['serif'], fontSize: 15, lineHeight: 22 },
-  // The corners run top left, top right, bottom right, bottom left
+  // 圆角顺序依次为左上、右上、右下、左下
   UserMessage: { backgroundColor: '#1d5fd1', color: '#ffffff', radius: [18, 18, 4, 18], padding: 12 },
   AssistantMessage: { backgroundColor: '#e9e9ec', color: '#1c1c1f', radius: [18, 18, 18, 4], padding: 12 },
 }
@@ -717,6 +729,10 @@ export function register(on) {
 
 其他部分保留应用的外观，例如权限提示、Claude 在对话框中提出的问题、代码块和输入框。
 
+以下标签显示了在由 [`bubbles` 示例](#style-messages-in-the-desktop-app)设置样式的对话中每个键的作用位置，该示例设置了 `Text`、`UserMessage` 和 `AssistantMessage`：
+
+![Code 选项卡中的一段对话，带有指向其各部分的标签：UserMessage 指向蓝色气泡，AssistantMessage 指向两个浅灰色气泡，ToolUse 指向一个 Read 行，Heading 指向一个标题，Text 指向两种气泡中的文字。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/mods-message-style-parts-light.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=60af8bc72b3b56592bb57cf99e141f13)
+
 请以点数表示尺寸，例如 `lineHeight: 22`。有关每个值的格式和范围，请参阅[适用于您所用版本的类型](https://code.claude.com/docs/zh-CN/plugins/mods/create.md#get-the-types-for-your-build)中的 `ThemeStyle`。
 
 * **文本属性**：`color`、`fontFamily`、`fontSize`、`fontWeight`、`italic`、`letterSpacing` 和 `lineHeight`。请将 `fontFamily` 写成只含一项的列表，例如 `['serif']`。该项必须是 `sans`、`serif`、`mono`、`cursive` 或 `code`，`$.theme.set` 会拒绝任何其他值。使用 `code` 表示应用的代码字体。
@@ -764,19 +780,19 @@ Object.assign(theme.inputs.dark, { 'bg-user-message': '#4a3a2b', 'text-user-mess
 此 mod 设置深色模式，在背景中播放柔和的噪声，并在 Claude 完成一个轮次时播放三个铃声音符：
 
 ```javascript theme={null}
-// The rest of the theme, which still works without sound
+// 主题的其余部分，没有声音时仍然有效
 const look = { overrideColorScheme: 'dark' }
 
 const sound = {
   ambience: {
-    // A layer with drone: true plays without a break
-    // A layer with scatter plays now and then
-    // gain is how loud a layer is, from 0 to 1
+    // 带有 drone: true 的层会不间断地播放
+    // 带有 scatter 的层会时不时播放
+    // gain 表示层的音量，范围为 0 到 1
     layers: [{ wave: 'brown', drone: true, gain: 0.2 }],
   },
   cues: {
     done: {
-      // step is the seconds from one note to the next
+      // step 是从一个音符到下一个音符的秒数
       layers: [{ wave: 'bell', notes: ['C5', 'E5', 'G5'], step: 0.15, gain: 0.3 }],
     },
   },
@@ -804,7 +820,13 @@ export function register(on) {
 
 **2. 开启主题声音**
 
-如果扬声器按钮显示为划掉状态，请选择它。三个音符会播放一次，以确认声音已开启，随后噪声会逐渐淡入。要更改音量或关闭噪声，请打开按钮旁边的菜单。
+如果扬声器按钮显示为划掉状态，请选择它。三个音符会播放一次，以确认声音已开启，随后噪声会逐渐淡入。
+
+声音开启时，扬声器图标会变为蓝色：
+
+![带有蓝色图标的扬声器按钮，右侧有一个菜单箭头。](https://mintcdn.com/claude-code/dPifexZooABIGKLL/images/mods-theme-sound-button.png?fit=max\&auto=format\&n=dPifexZooABIGKLL\&q=85\&s=f2f508f9795418eb8b3831331ed9e83c)
+
+要更改音量或关闭噪声，请打开按钮旁边的菜单。
 
 **3. 试听提示音**
 
@@ -930,7 +952,8 @@ Desktop 应用会在以下时刻自行播放每个声音，mod 无法触发任�
 | `Shader` | 在 `Svg` 之上[由 GPU 绘制的背景](#animate-a-backdrop-with-a-shader) | 桌面 |
 | `Svg` | SVG 文档 | 桌面、VS Code |
 | `Client` | 由您的第二个文件绘制的区域，用于动画和指针输入。该文件没有 mod API。它通过发布数据到达您的 hook，该数据作为 `ui.message` 事件到达。如果它加载、绘制或运行失败，您的 hook 会收到 [`ui.fault`](https://code.claude.com/docs/zh-CN/plugins/mods/reference#interface) 事件。 | 终端、桌面 |
-| `Raster`, `Image` | [彩色单元格网格](#draw-a-grid-of-colored-cells)和图片 | 终端 |
+| `Raster` | [彩色单元格网格](#draw-a-grid-of-colored-cells) | 终端 |
+| `Image` | [图片](https://code.claude.com/docs/zh-CN/plugins/mods/gallery.md#image-and-client)。在桌面应用中，需要 [Code 选项卡中](https://code.claude.com/docs/zh-CN/desktop.md#claude-code-version-in-the-code-tab)的 Claude Code 为 v2.1.337 或更高版本。 | 终端、桌面 |
 
 > [!NOTE]
 >
@@ -1064,8 +1087,8 @@ Claude Code 仅在输入框为空且没有其他内容拥有键盘焦点时授�
 
 | 按钮 | 在终端中 | 在桌面应用中 | 在 VS Code 扩展中 |
 | :- | :- | :- | :- |
-| 带括号（默认） | `[ Add one ]`，不显示快捷键 | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
-| 使用 `plain: true` | `1: One` | 标签，旁边有一个小键 | 标签，快捷键不起作用 |
+| 带括号（默认） | `[ Add one ]`，不显示快捷键 | 标签旁边有一个小键；如果按钮有[子元素](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#button-children)，则在子元素旁边 | 标签，快捷键不起作用 |
+| 使用 `plain: true` | `1: One` | 标签旁边有一个小键；如果按钮有子元素，则在子元素旁边 | 标签，快捷键不起作用 |
 
 在终端中，请在带括号按钮的标签中写明按键，或使用 `plain: true`，以便用户知道要按什么。[类型声明](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#look-up)包含其他 `Button` 规则：`action`、条带上的数字快捷键，以及同一快捷键上的两个按钮。
 

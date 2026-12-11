@@ -7,7 +7,7 @@ description: 为 .NET 应用程序安装和配置 Anthropic C# SDK，并集成 I
 Anthropic C# SDK 为使用 C# 编写的应用程序提供了便捷访问 Claude API 的方式。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 C# 特有的 SDK 功能和配置。
+  本页介绍 C# SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [C# API 参考](https://platform.claude.com/docs/zh-CN/api/csharp)。
 </Info>
 
 <Warning>
@@ -76,13 +76,17 @@ AnthropicClient client = new() { ApiKey = "my-anthropic-api-key" };
 
 或结合使用这两种方法。
 
-可用选项请参见下表：
+此表中的选项用于设置凭据和基础 URL。其他章节介绍了更多选项，例如[请求超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/csharp#timeouts)和[重试设置](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/csharp#retries)。
 
-| 属性 | 环境变量 | 必需 | 默认值 |
-| ----- | ----- | ----- | ----- |
-| `ApiKey` | `ANTHROPIC_API_KEY` | false | - |
-| `AuthToken` | `ANTHROPIC_AUTH_TOKEN` | false | - |
-| `BaseUrl` | `ANTHROPIC_BASE_URL` | true | `"https://api.anthropic.com"` |
+| 属性 | 环境变量 | 默认值 |
+| ----- | ----- | ----- |
+| `ApiKey` | `ANTHROPIC_API_KEY` | 无 |
+| `AuthToken` | `ANTHROPIC_AUTH_TOKEN` | 无 |
+| `BaseUrl` | `ANTHROPIC_BASE_URL` | `"https://api.anthropic.com"` |
+
+要调用 API，客户端需要一个凭据。如果没有凭据，API 会返回 401 错误。客户端可以从 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)或[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)中获取凭据，因此您不必通过这些选项设置凭据。
+
+要自行传递凭据，请将 `AuthToken` 设置为访问令牌（例如由身份联合签发的令牌），或将 `ApiKey` 设置为[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)。有关哪个来源优先，请参阅 SDK 的[凭据优先级](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#credential-precedence)。
 
 ### 修改配置
 
@@ -178,7 +182,7 @@ Console.WriteLine(message);
 
 ## 超时
 
-请求默认在 10 分钟后超时。
+默认情况下，非流式传输请求在 10 分钟后超时。如果 `MaxTokens` 低于 20,000，超时时间会更短，最低为 30 秒。
 
 要设置自定义超时，请使用 `Timeout` 选项配置客户端：
 
@@ -202,6 +206,8 @@ var message = await client
 
 Console.WriteLine(message);
 ```
+
+默认情况下，已开始的流如果 5 分钟内没有数据，就会失败。要更改此限制，请在客户端上或在 `WithOptions` 中设置 `StreamIdleTimeout`（设为 `Timeout.InfiniteTimeSpan` 表示无限制）。
 
 ## 分页
 
@@ -329,10 +335,17 @@ Console.WriteLine(response);
 
 ```csharp
 using System.IO;
+using Anthropic;
+using Anthropic.Models.Files;
+
+AnthropicClient client = new();
+
+FileDownloadParams parameters = new() { FileID = "file_011CNha8iCJcU1wXNR6q4V8w" };
+var path = "/home/user/documents/report.pdf";
 
 using var response = await client.Files.Download(parameters);
 using var contentStream = await response.ReadAsStream();
-using var fileStream = File.Open(path, FileMode.OpenOrCreate);
+using var fileStream = File.Open(path, FileMode.Create);
 await contentStream.CopyToAsync(fileStream); // Or any other Stream
 ```
 
@@ -373,15 +386,7 @@ await foreach (var item in response.Enumerate())
 
 ### 日志记录
 
-<Warning>
-  所有日志消息仅用于调试。日志消息的格式和内容可能会在不同版本之间发生变化。
-</Warning>
-
-通过设置环境变量启用调试日志记录：
-
-```bash
-export ANTHROPIC_LOG=debug
-```
+SDK 没有日志记录选项。要记录请求，请使用 `Handler.Create()` 编写一个中间件，并在创建客户端时将其设置到 `Handlers` 中。有关示例，请参阅 SDK 中间件页面的[注册中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware#registering-middleware)部分。
 
 ### OpenTelemetry 追踪
 
@@ -435,5 +440,5 @@ C# SDK 还通过 `Anthropic.GoogleCloud` 包中的 `AnthropicGoogleCloudClient` 
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-csharp)
 * [NuGet 包](https://www.nuget.org/packages/Anthropic)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [C# API 参考](https://platform.claude.com/docs/zh-CN/api/csharp)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)

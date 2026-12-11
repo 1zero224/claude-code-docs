@@ -39,7 +39,7 @@ featureMetadata:
 **API 支持**：用法因产品而异。
 
 * **Messages API**：在工具结果中或直接在用户消息中发送 `search_result` 块。
-* **Managed Agents**：仅在工具结果中接受（例如 `user.custom_tool_result` 事件），不在 `user.message` 事件中接受。
+* **Managed Agents**：仅在工具结果中接受。在每个 `search_result` 块中将 `citations.enabled` 设置为 `true`。`agent.message` 事件不包含引用。
 
 搜索结果内容块让 Claude 能够以引用网络搜索结果的相同方式引用您自己的内容：每条引用都携带您提供的来源和标题。在 Claude 需要将答案归属到您的文档的 RAG（"Retrieval-Augmented Generation"（检索增强生成））应用中使用它们。
 
@@ -2227,7 +2227,7 @@ featureMetadata:
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
 * 可用性：可用
-* 用法：仅在工具结果中接受（例如 `user.custom_tool_result` 事件），不在 `user.message` 事件中接受。
+* 用法：仅在工具结果中接受（例如 `user.custom_tool_result` 事件），不在 `user.message` 事件中接受。每个 `search_result` 块都必须包含 `citations`，并将 `enabled` 设置为 `true`。即便如此，`agent.message` 事件也不包含引用。
 
 | 状态 | 云平台 |
 | ----- | ----- |

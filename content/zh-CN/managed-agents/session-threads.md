@@ -694,11 +694,11 @@ featureMetadata:
 
 发布 `user.tool_confirmation`（带有 `tool_use_id` (java: `toolUseId`; php: `toolUseID`; csharp, go: `ToolUseID`)）或 `user.custom_tool_result`（带有 `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`)）；服务器会自动将响应路由到正确的线程。该响应可能以不同的 `id` (csharp, go: `ID`) 值同时出现在主线程和子智能体的线程上。要匹配这两个副本，请比较 `type` (csharp, go: `Type`) 和 `tool_use_id` (java: `toolUseId`; php: `toolUseID`; csharp, go: `ToolUseID`)（或 `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`)），而不是 `id` (csharp, go: `ID`)。
 
-只有当没有线程处于 `running` 状态时，会话才会变为 `idle`，因此 `session.status_idle` 可能在子智能体发起调用很久之后才到达。您不必等待它：一旦交叉发布的 `agent.custom_tool_use` 事件到达，就立即发送 `user.custom_tool_result`。
+只有当没有线程处于 `running` 状态时，会话才会变为 `idle`，因此 `session.status_idle` 可能在子智能体发起调用很久之后才到达。您不必等待它：一旦交叉发布的 `agent.custom_tool_use` 事件到达，就立即根据每个调用的结果采取行动。请参阅[根据每次调用的结果采取行动](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。
 
 在 `auto` 下，您的 `user.message` 事件可能使服务器允许原本会拒绝的调用。子智能体线程中的任何内容都不算作您的意图。您的客户端不会在那里发布消息，而主线程的智能体发送给子智能体的消息也不算数。当服务器在 `auto` 下拒绝某个调用时，不会交叉发布任何内容：该事件和错误工具结果只出现在子智能体自己的[线程流](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#session-thread-events)上，并且子智能体会继续运行。
 
-以下示例位于[工具确认处理程序](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)的事件循环内。对于 `stop_reason.event_ids` 中的每个 ID，它都会发送一个允许该调用的 `user.tool_confirmation`。相同的模式也适用于 `user.custom_tool_result`，您也可以在其 `agent.custom_tool_use` 事件到达后立即发送它。
+以下示例位于[工具确认处理程序](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#tool-confirmation)的事件循环内。仅在没有自定义工具且不在自托管沙箱中运行的会话中使用它。对于 `stop_reason.event_ids` 中的每个 ID，它都会发送一个允许该调用的 `user.tool_confirmation`。
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -803,7 +803,7 @@ featureMetadata:
   ```
 </CodeGroup>
 
-上述模式响应的是空闲事件所列出的调用。在主事件流上，子智能体的 `session.thread_status_idle` 事件可能会先于其 `stop_reason.event_ids` 所列出的 `agent.tool_use` 或 `agent.mcp_tool_use` 事件到达。针对事件尚未到达的调用发送 `user.tool_confirmation` 可能会返回 400 错误。为避免这种情况，请在每个 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 的调用自身的事件到达主事件流时再对其作出响应。
+上述模式响应的是空闲事件所列出的调用。在主事件流上，子智能体的 `session.thread_status_idle` 事件可能会先于其 `stop_reason.event_ids` 所列出的 `agent.tool_use`、`agent.mcp_tool_use` 或 `agent.custom_tool_use` 事件到达。针对事件尚未到达的调用发送 `user.tool_confirmation` 可能会返回 400 错误。为避免这种情况，请在每个 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 的调用自身的事件到达主事件流时再对其作出响应。
 
 ## 可用性
 

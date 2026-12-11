@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 Claude Code 按 API token 消耗收费。有关订阅套餐定价（Pro、Max、Ultra、Team、Enterprise），请参阅 [claude.com/pricing](https://claude.com/pricing)。每个开发者的成本差异很大，取决于模型选择、代码库大小和使用模式，例如运行多个实例或自动化。
 
-在企业部署中，平均成本约为每个开发者每个活跃日 $13，每个开发者每月 $150-250，90% 的用户每个活跃日成本保持在 \$30 以下。要估计您自己团队的支出，请从一个小的试点团体开始，并使用下面的跟踪工具建立基线，然后再进行更广泛的推出。
+在企业部署中，平均成本约为每个开发者每个活跃日 \$13，每个开发者每月 \$150-250，90% 的用户每个活跃日成本保持在 \$30 以下。要估计您自己团队的支出，请从一个小的试点团体开始，并使用下面的跟踪工具建立基线，然后再进行更广泛的推出。
 
 本页面仅涵盖 Claude Code 的使用：如何[跟踪成本](#track-your-costs)、[管理组织成本](#manage-costs-for-your-organization)和[减少 token 使用](#reduce-token-usage)。有关其他 Claude 产品的用量限制，请参阅 [Claude 帮助中心](https://support.claude.com)。
 
@@ -233,7 +241,7 @@ API 组织通过[工作区](https://platform.claude.com/docs/en/build-with-claud
 开发者通常会向管理员咨询限制问题，因此了解他们触及的是哪种上限会很有帮助。以下几种情况含义各不相同：
 
 * **"You've hit your session limit"或"You've hit your weekly limit"**：订阅套餐中基于席位的用量窗口，由所有模型共享，因此开发者无法通过 `/model` 切换模型来恢复访问。该消息会显示窗口的重置时间。在出现特定于模型的"You've hit your Opus limit"或"You've hit your Sonnet limit"消息后，使用 `/model` 切换到该系列以外的模型确实可以让开发者继续工作。请参阅[用量限制错误](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)。在此期间开发者可以：
-  * 如果您已启用[使用额度](https://support.claude.com/en/articles/12429409-extra-usage-for-paid-claude-plans)，运行 `/usage-credits` 申请超出额度的用量。
+  * 运行 [`/usage-credits`](#add-usage-credits-to-your-subscription) 以管理或申请使用额度。
   * 在 Claude Code v2.1.234 或更高版本中，[等待重置后自动继续被中断的任务](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)；该部分列出了 Claude Code 何时会自行开始等待，以及开发者何时需要从 `/rate-limit-options` 中选择等待。要为您的所有设备控制 Claude Code 是否自行开始该等待，请在[托管设置](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)中设置 [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit)。
 * **"You've hit your individual spend limit"、"org's monthly spend limit"或"team's shared budget"**：开发者的请求本应计入使用额度，而这些额度已达到您设置的支出限制。要让开发者继续使用，请前往 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 并提高消息中提到的限制。如果消息中还指明了套餐重置时间，开发者也可以等到那时。各种变体请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-monthly-spend-limit)。
 * **来自 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 的支出限制消息**：开发者超出了您在自托管网关上设置的支出上限。网关会阻止其请求，直到您提高上限；如果上限高于 \$0，也会在上限重置后解除阻止。有关上限、重置计划以及开发者看到的消息，请参阅[网关支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)。
@@ -275,7 +283,7 @@ When you are using compact, please focus on test output and code changes
 
 ### 选择正确的模型
 
-Sonnet 处理大多数编码任务效果很好，成本低于 Opus。为复杂的架构决策或多步推理保留 Opus。使用 `/model` 在会话中途切换模型，或在 `/config` 中设置默认值。对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
+对于大多数编码和其他复杂的多步骤工作，请从 Opus 开始；对于较轻量、范围明确的任务，请切换到成本低于 Opus 的 Sonnet。使用 `/model` 在会话中途切换模型，或在 `/config` 中设置默认值。对 Opus 的切换也适用于[继承您会话模型的子代理](https://code.claude.com/docs/zh-CN/model-config.md#setting-your-model)。对于简单的子代理任务，在您的[子代理配置](https://code.claude.com/docs/zh-CN/sub-agents.md#choose-a-model)中指定 `model: haiku`。
 
 ### 减少 MCP 服务器开销
 
@@ -325,7 +333,7 @@ MCP 工具定义[默认被延迟](https://code.claude.com/docs/zh-CN/mcp.md#scal
 > input=$(cat)
 > cmd=$(echo "$input" | jq -r '.tool_input.command')
 >
-> # If running tests, keep only the last 100 lines
+> # 如果正在运行测试，则仅保留最后 100 行
 > pattern='^(npm test|pytest|go test)( [^;&|<>`$#\\[:cntrl:]]*)?$'
 > if [[ "$cmd" =~ $pattern ]]; then
 >   filtered_cmd="$cmd 2>&1 | tail -n 100"
@@ -403,7 +411,7 @@ Claude Code 定期接收更新，这些更新可能会改变功能的工作方�
 
 有关您特定账户的计费问题，请通过产品内信使联系 Anthropic 支持：
 
-* **订阅套餐**（Pro、Max、Ultra、Team、Enterprise）：在 [claude.ai](https://claude.ai) 登录，点击左下角的您的首字母缩写，然后选择**获取帮助**
-* **Console（API）计费**：在 [platform.claude.com](https://platform.claude.com) 登录，点击您的首字母缩写，然后选择**获取帮助**
+* **订阅套餐**（Pro、Max、Ultra、Team、Enterprise）：在 [claude.ai](https://claude.ai) 登录，点击左下角的您的首字母缩写，然后选择 **Get help**
+* **Console（API）计费**：在 [platform.claude.com](https://platform.claude.com) 登录，点击您的首字母缩写，然后选择 **Get help**
 
 请参阅[如何获取支持](https://support.claude.com/en/articles/9015913-how-to-get-support)了解完整流程，包括每个计划中谁可以联系人工代理。

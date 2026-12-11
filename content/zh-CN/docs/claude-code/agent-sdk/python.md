@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -537,7 +545,7 @@ class ClaudeSDKClient:
 | `get_mcp_status()` | 获取所有配置的 MCP 服务器的状态。返回 [`McpStatusResponse`](#mcpstatusresponse) |
 | `get_context_usage()` | 获取按类别、skill 和工具划分的上下文窗口使用情况明细。其中包含 `/context` 在交互式会话中显示的数据。返回 [`ContextUsageResponse`](#contextusageresponse)。为了计算明细，Claude Code 会发出几个不出现在消息流中的令牌计数 API 请求；见[这些请求如何处理](#contextusageresponse) |
 | `reconnect_mcp_server(server_name)` | 重试连接到失败或断开连接的 MCP 服务器 |
-| `toggle_mcp_server(server_name, enabled)` | 在会话中启用或禁用 MCP 服务器。禁用会移除其工具 |
+| `toggle_mcp_server(server_name, enabled)` | 在会话中启用或禁用 MCP 服务器。禁用 stdio、SSE 或 HTTP 服务器会移除其工具，并[为项目保存您的选择](https://code.claude.com/docs/zh-CN/mcp.md#disable-a-server-without-removing-it) |
 | `stop_task(task_id)` | 停止运行的后台任务。一个状态为 `"stopped"` 的 [`TaskNotificationMessage`](#tasknotificationmessage) 随后在消息流中出现 |
 | `get_server_info()` | 获取服务器的初始化信息，包括可用命令和输出样式 |
 | `disconnect()` | 从 Claude 断开连接 |
@@ -572,17 +580,17 @@ from claude_agent_sdk import ClaudeSDKClient, AssistantMessage, TextBlock, Resul
 
 async def main():
     async with ClaudeSDKClient() as client:
-        # First question
+        # 第一个问题
         await client.query("What's the capital of France?")
 
-        # Process response
+        # 处理响应
         async for message in client.receive_response():
             if isinstance(message, AssistantMessage):
                 for block in message.content:
                     if isinstance(block, TextBlock):
                         print(f"Claude: {block.text}")
 
-        # Follow-up question - the session retains the previous context
+        # 后续问题 - 会话保留之前的上下文
         await client.query("What's the population of that city?")
 
         async for message in client.receive_response():
@@ -591,7 +599,7 @@ async def main():
                     if isinstance(block, TextBlock):
                         print(f"Claude: {block.text}")
 
-        # Another follow-up - still in the same conversation
+        # 另一个后续问题 - 仍在同一对话中
         await client.query("What are some famous landmarks there?")
 
         async for message in client.receive_response():
@@ -628,14 +636,14 @@ async def message_stream():
 
 async def main():
     async with ClaudeSDKClient() as client:
-        # Stream input to Claude
+        # 将输入流式传输给 Claude
         await client.query(message_stream())
 
-        # Process response
+        # 处理响应
         async for message in client.receive_response():
             print(message)
 
-        # Follow-up in same session
+        # 在同一会话中继续提问
         await client.query("Should we be concerned about these readings?")
 
         async for message in client.receive_response():
@@ -656,27 +664,27 @@ async def interruptible_task():
     options = ClaudeAgentOptions(allowed_tools=["Bash"], permission_mode="acceptEdits")
 
     async with ClaudeSDKClient(options=options) as client:
-        # Start a long-running task
+        # 启动一个长时间运行的任务
         await client.query("Count from 1 to 100 slowly, using the bash sleep command")
 
-        # Let it run for a bit
+        # 让它运行一会儿
         await asyncio.sleep(2)
 
-        # Interrupt the task
+        # 中断任务
         await client.interrupt()
         print("Task interrupted!")
 
-        # Drain the interrupted task's messages (including its ResultMessage)
+        # 清空被中断任务的消息（包括其 ResultMessage）
         async for message in client.receive_response():
             if isinstance(message, ResultMessage):
                 print(f"Interrupted task: terminal_reason={message.terminal_reason!r}")
-                # terminal_reason is "aborted_streaming" or "aborted_tools"
-                # for interrupted turns
+                # 对于被中断的轮次，terminal_reason 为
+                # "aborted_streaming" 或 "aborted_tools"
 
-        # Send a new command
+        # 发送新命令
         await client.query("Just say hello instead")
 
-        # Now receive the new response
+        # 现在接收新的响应
         async for message in client.receive_response():
             if isinstance(message, ResultMessage) and message.subtype == "success":
                 print(f"New result: {message.result}")
@@ -842,7 +850,7 @@ class ClaudeAgentOptions:
     env: dict[str, str] = field(default_factory=dict)
     extra_args: dict[str, str | None] = field(default_factory=dict)
     max_buffer_size: int | None = None
-    debug_stderr: Any = sys.stderr  # Deprecated
+    debug_stderr: Any = sys.stderr  # 已弃用
     stderr: Callable[[str], None] | None = None
     can_use_tool: CanUseTool | None = None
     hooks: dict[HookEvent, list[HookMatcher]] | None = None
@@ -859,7 +867,7 @@ class ClaudeAgentOptions:
     skills: list[str] | Literal["all"] | None = None
     sandbox: SandboxSettings | None = None
     plugins: list[SdkPluginConfig] = field(default_factory=list)
-    max_thinking_tokens: int | None = None  # Deprecated: use thinking instead
+    max_thinking_tokens: int | None = None  # 已弃用：请改用 thinking
     thinking: ThinkingConfig | None = None
     effort: EffortLevel | None = None
     enable_file_checkpointing: bool = False
@@ -893,7 +901,7 @@ class ClaudeAgentOptions:
 | `cli_path` | `str \| Path \| None` | `None` | Claude Code CLI 可执行文件的自定义路径 |
 | `settings` | `str \| None` | `None` | 设置文件的路径或内联 JSON 字符串 |
 | `add_dirs` | `list[str \| Path]` | `[]` | Claude 可以访问的其他目录。SDK 将每个条目作为 `--add-dir` 传递给 Claude Code，因此使用 `project` 设置源时，Claude Code 也会[加载目录的 skill、命令和子代理](https://code.claude.com/docs/zh-CN/permissions.md#additional-directories-grant-file-access-not-configuration) |
-| `env` | `dict[str, str]` | `{}` | 合并到继承的进程环境之上的环境变量。见 [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) 了解底层 CLI 读取的变量，以及 [处理缓慢或停滞的 API 响应](#handle-slow-or-stalled-api-responses) 了解超时相关变量。设置 `CLAUDE_AGENT_SDK_CLIENT_APP` 以在 User-Agent 标头中标识您的应用 |
+| `env` | `dict[str, str]` | `{}` | 合并到继承的进程环境之上的环境变量。见 [环境变量](https://code.claude.com/docs/zh-CN/env-vars.md) 了解底层 CLI 读取的变量，以及 [处理缓慢或停滞的 API 响应](#handle-slow-or-stalled-api-responses) 了解超时相关变量。设置文件的 [`env` 块](https://code.claude.com/docs/zh-CN/settings-reference#env)可能会覆盖您的值；见 [`setting_sources`](#settingsource) 选项。设置 `CLAUDE_AGENT_SDK_CLIENT_APP` 以在 User-Agent 标头中标识您的应用 |
 | `extra_args` | `dict[str, str \| None]` | `{}` | 直接传递给 CLI 的其他 CLI 参数 |
 | `max_buffer_size` | `int \| None` | `None` | SDK 从 CLI 接受的单条消息的最大长度，以字符为单位。`None` 使用 1,048,576。更长的消息会引发 [`CLIJSONDecodeError`](#clijsondecodeerror) |
 | `debug_stderr` | `Any` | `sys.stderr` | *已弃用* - SDK 忽略此值。使用 `stderr` 回调获取 CLI stderr 输出 |
@@ -953,10 +961,10 @@ options = ClaudeAgentOptions(
 结构化输出验证的配置。将其作为 `dict` 传递给 `ClaudeAgentOptions` 上的 `output_format` 字段：
 
 ```python theme={null}
-# Expected dict shape for output_format
+# output_format 预期的字典结构
 {
     "type": "json_schema",
-    "schema": {...},  # Your JSON Schema definition
+    "schema": {...},  # 您的 JSON Schema 定义
 }
 ```
 
@@ -1041,7 +1049,7 @@ SettingSource = Literal["user", "project", "local"]
 **禁用文件系统设置：**
 
 ```python theme={null}
-# Do not load user, project, or local settings from disk
+# 不从磁盘加载用户、项目或本地设置
 import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions
 
@@ -1066,7 +1074,7 @@ asyncio.run(main())
 **仅加载特定设置源：**
 
 ```python theme={null}
-# Load only project settings, ignore user and local
+# 仅加载项目设置，忽略用户和本地设置
 import asyncio
 from claude_agent_sdk import query, ClaudeAgentOptions
 
@@ -1075,7 +1083,7 @@ async def main():
     async for message in query(
         prompt="Run CI checks",
         options=ClaudeAgentOptions(
-            setting_sources=["project"]  # Only .claude/settings.json
+            setting_sources=["project"]  # 仅 .claude/settings.json
         ),
     ):
         print(message)
@@ -1087,8 +1095,8 @@ asyncio.run(main())
 **仅 SDK 应用程序：**
 
 ```python theme={null}
-# Define everything programmatically.
-# Pass [] to opt out of filesystem setting sources.
+# 以编程方式定义所有内容。
+# 传递 [] 以不使用文件系统设置源。
 import asyncio
 from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, query
 
@@ -1173,12 +1181,12 @@ class AgentDefinition:
 
 ```python theme={null}
 PermissionMode = Literal[
-    "default",  # Standard permission behavior
-    "acceptEdits",  # Auto-accept file edits
-    "plan",  # Planning mode - Claude explores and plans
-    "dontAsk",  # Deny calls that would otherwise prompt
-    "bypassPermissions",  # Bypass permission checks; explicit ask rules still prompt (use with caution)
-    "auto",  # A model classifier reviews actions such as shell commands and network requests
+    "default",  # 标准权限行为
+    "acceptEdits",  # 自动接受文件编辑
+    "plan",  # 规划模式 - Claude 进行探索和规划
+    "dontAsk",  # 拒绝原本会提示的调用
+    "bypassPermissions",  # 绕过权限检查；显式 ask 规则仍会提示（请谨慎使用）
+    "auto",  # 由模型分类器审查 shell 命令和网络请求等操作
 ]
 ```
 
@@ -1188,11 +1196,11 @@ PermissionMode = Literal[
 
 ```python theme={null}
 EffortLevel = Literal[
-    "low",  # Minimal thinking, fastest responses
-    "medium",  # Moderate thinking
-    "high",  # Deep reasoning
-    "xhigh",  # Extended reasoning; falls back to "high" on models that don't support it
-    "max",  # Maximum effort
+    "low",  # 最少思考，响应最快
+    "medium",  # 适度思考
+    "high",  # 深度推理
+    "xhigh",  # 扩展推理；在不支持它的模型上回退到 "high"
+    "max",  # 最大 effort
 ]
 ```
 
@@ -1230,7 +1238,7 @@ CanUseTool = Callable[
 ```python theme={null}
 @dataclass
 class ToolPermissionContext:
-    signal: Any | None = None  # Future: abort signal support
+    signal: Any | None = None  # 未来：中止信号支持
     suggestions: list[PermissionUpdate] = field(default_factory=list)
     tool_use_id: str | None = None
     agent_id: str | None = None
@@ -1392,13 +1400,13 @@ ThinkingConfig = ThinkingConfigAdaptive | ThinkingConfigEnabled | ThinkingConfig
 ```python theme={null}
 from claude_agent_sdk import ClaudeAgentOptions, ThinkingConfigEnabled
 
-# Option 1: dict literal (recommended, no import needed)
+# 选项 1：字典字面量（推荐，无需导入）
 options = ClaudeAgentOptions(thinking={"type": "enabled", "budget_tokens": 20000})
 
-# Option 2: constructor-style (returns a plain dict)
+# 选项 2：构造函数风格（返回普通字典）
 config = ThinkingConfigEnabled(type="enabled", budget_tokens=20000)
 print(config["budget_tokens"])  # 20000
-# config.budget_tokens would raise AttributeError
+# config.budget_tokens 会引发 AttributeError
 ```
 
 ### `TaskBudget`
@@ -1438,7 +1446,7 @@ SdkBeta = Literal["context-1m-2025-08-07"]
 class McpSdkServerConfig(TypedDict):
     type: Literal["sdk"]
     name: str
-    instance: Any  # MCP Server instance
+    instance: Any  # MCP 服务器实例
 ```
 
 ### `McpServerConfig`
@@ -1455,7 +1463,7 @@ McpServerConfig = (
 
 ```python theme={null}
 class McpStdioServerConfig(TypedDict):
-    type: NotRequired[Literal["stdio"]]  # Optional for backwards compatibility
+    type: NotRequired[Literal["stdio"]]  # 为向后兼容而设为可选
     command: str
     args: NotRequired[list[str]]
     env: NotRequired[dict[str, str]]
@@ -1553,8 +1561,8 @@ class ContextUsageResponse(TypedDict):
     systemTools: NotRequired[list[dict[str, Any]]]
     systemPromptSections: NotRequired[list[dict[str, Any]]]
     slashCommands: NotRequired[dict[str, Any]]
-    skills: NotRequired[dict[str, Any]]  # skill usage with frontmatter breakdown
-    messageBreakdown: NotRequired[dict[str, Any]]  # message tokens by type
+    skills: NotRequired[dict[str, Any]]  # 包含 frontmatter 细分的 skill 使用情况
+    messageBreakdown: NotRequired[dict[str, Any]]  # 按类型划分的消息 token
     apiUsage: NotRequired[dict[str, Any] | None]
 ```
 
@@ -1749,7 +1757,7 @@ class ResultMessage:
 | `cache_creation_input_tokens` | `int` | 用于创建新缓存条目的 token。 |
 | `cache_read_input_tokens` | `int` | 从现有缓存条目读取的 token。 |
 
-`model_usage` 字典将模型名称映射到每个模型的使用情况。它涵盖通过查询管道进行的每个模型调用：主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的辅助调用（如权限分类器和 token 计数请求）从 `model_usage` 中排除。将 `model_usage` 视为估计值，而不是计费声明。
+`model_usage` 字典将模型名称映射到每个模型的使用情况。它涵盖通过查询管道进行的每个模型调用：主循环、子代理和内部调用（如压缩和 Workflow Agent）。该管道外的某些辅助调用（如 token 计数请求）从 `model_usage` 中排除。请将 `model_usage` 视为[估计值](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#estimates-not-billing)。如需权威的计费信息，请参阅[管理组织的成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization)。
 
 在[流式输入模式](https://code.claude.com/docs/zh-CN/agent-sdk/streaming-vs-single-mode.md)中，`model_usage` 和 `total_cost_usd` 在轮次间是累积的，因此读取最新结果而不是跨结果求和。调用恢复会话时，也会计算[从会话早期调用恢复的总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#accumulate-costs-across-multiple-calls)。有关重置，请参阅[在流式输入模式中跟踪成本](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#track-costs-in-streaming-input-mode)，有关清零结果，请参阅[在会话崩溃后恢复总计](https://code.claude.com/docs/zh-CN/agent-sdk/cost-tracking.md#recover-totals-after-a-session-crash)。
 
@@ -3111,7 +3119,7 @@ Grep 在每种输出模式下都返回这种 dict 形状。存在哪些可选键
     "cell_type": "code" | "markdown",  # 单元格类型
     "language": str,  # notebook 的编程语言
     "edit_mode": str,  # 所使用的编辑模式
-    "error": str | None,  # 操作失败时的错误消息
+    "error": str | None,  # 空字符串；请检查 ToolResultBlock.is_error 以了解是否失败
     "notebook_path": str,  # notebook 文件
     "original_file": str,  # 编辑前的 notebook 内容
     "updated_file": str,  # 编辑后的 notebook 内容
@@ -3629,8 +3637,8 @@ async def main():
         ):
             print(message)
     except Exception as error:
-        # query() raises, for example, when failIfUnavailable is set
-        # and the sandbox can't start.
+        # 例如，当设置了 failIfUnavailable
+        # 且沙箱无法启动时，query() 会引发异常。
         print(f"Session ended with an error: {error}")
 
 
@@ -3663,9 +3671,9 @@ class SandboxNetworkConfig(TypedDict, total=False):
 | `allowedDomains` | `list[str]` | `[]` | 沙箱化进程可以[无需批准](https://code.claude.com/docs/zh-CN/sandboxing.md#hosts-outside-your-allowed-domains)访问的域名 |
 | `deniedDomains` | `list[str]` | `[]` | 沙箱化进程无法访问的域名。优先于 `allowedDomains` |
 | `allowManagedDomainsOnly` | `bool` | `False` | 仅限托管设置：在托管设置中设置时，忽略来自非托管设置源的 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则。通过 SDK 选项设置时无效 |
-| `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket。在 Linux 上被忽略 |
+| `allowUnixSockets` | `list[str]` | `[]` | 仅限 macOS：进程可以访问的 Unix socket 路径，例如 Docker socket |
 | `allowAllUnixSockets` | `bool` | `False` | 允许访问所有 Unix sockets，在 Linux 上还允许访问 VM sockets（`AF_VSOCK`） |
-| `allowLocalBinding` | `bool` | `False` | 允许进程绑定到本地端口（例如开发服务器） |
+| `allowLocalBinding` | `bool` | `False` | 在 macOS 上，允许开发服务器等进程监听端口并连接到 localhost |
 | `allowMachLookup` | `list[str]` | `[]` | 仅限 macOS：允许的 XPC/Mach 服务名称。支持尾部通配符 |
 | `httpProxyPort` | `int` | `None` | 网络请求的 HTTP 代理端口 |
 | `socksProxyPort` | `int` | `None` | 网络请求的 SOCKS 代理端口 |
@@ -3703,7 +3711,7 @@ from claude_agent_sdk import (
 
 
 def is_command_authorized(command: str | None) -> bool:
-    # Replace with your own authorization logic
+    # 替换为您自己的授权逻辑
     return False
 
 
@@ -3711,9 +3719,9 @@ def is_command_authorized(command: str | None) -> bool:
 async def can_use_tool(
     tool: str, input: dict, context: ToolPermissionContext
 ) -> PermissionResultAllow | PermissionResultDeny:
-    # Check if the model is requesting to bypass the sandbox
+    # 检查模型是否请求绕过沙箱
     if tool == "Bash" and input.get("dangerouslyDisableSandbox"):
-        # The model is requesting to run this command outside the sandbox
+        # 模型正在请求在沙箱外运行此命令
         print(f"Unsandboxed command requested: {input.get('command')}")
 
         if is_command_authorized(input.get("command")):
@@ -3724,7 +3732,7 @@ async def can_use_tool(
     return PermissionResultAllow()
 
 
-# Required: dummy hook keeps the stream open for can_use_tool
+# 必需：dummy hook 为 can_use_tool 保持流处于打开状态
 async def dummy_hook(input_data, tool_use_id, context):
     return {"continue_": True}
 
@@ -3742,7 +3750,7 @@ async def main():
         options=ClaudeAgentOptions(
             sandbox={
                 "enabled": True,
-                "allowUnsandboxedCommands": True,  # Model can request unsandboxed execution
+                "allowUnsandboxedCommands": True,  # 模型可以请求在沙箱外执行
             },
             permission_mode="default",
             can_use_tool=can_use_tool,

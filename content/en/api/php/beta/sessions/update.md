@@ -63,6 +63,10 @@ Update Session
 
     When the session was archived. Null if not archived.
 
+  - `BetaManagedAgentsSessionAsyncTools asyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
   - `?BetaManagedAgentsBudgetLimit budget`
 
     The session's enforced spend ceiling, or null when no budget is set.
@@ -110,11 +114,11 @@ Update Session
 ```php
 <?php
 
-require_once dirname(__DIR__) . '/vendor/autoload.php';
+require_once dirname(__DIR__).'/vendor/autoload.php';
 
-use Anthropic\Client;
-use Anthropic\Beta\BetaCurrency;
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\BetaCurrency;
+use Anthropic\Client;
 
 $client = new Client(apiKey: 'my-anthropic-api-key');
 
@@ -140,7 +144,7 @@ $betaManagedAgentsSession = $client->beta->sessions->update(
           ],
         ],
         'defaultConfig' => [
-          'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow']
+          'enabled' => true, 'permissionPolicy' => ['type' => 'always_allow'],
         ],
       ],
     ],
@@ -216,6 +220,9 @@ var_dump($betaManagedAgentsSession);
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "budget": null,
   "created_at": "2026-03-15T10:00:00Z",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",

@@ -12,7 +12,7 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
 
 | 值 | 何时出现 | 应对措施 |
 | ----- | ----- | ----- |
-| [`end_turn`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#end-turn) | Claude 自然地完成了其响应。 | 使用该响应。 |
+| [`end_turn`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#end-turn) | Claude 自然地完成了其响应。 | 使用该响应。使用异步工具时，工具调用可能仍在运行：[在调用结果就绪时发送该结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#continue-after-claude-ends-its-turn)。 |
 | [`max_tokens`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#max-tokens) | 响应达到了您的 `max_tokens` 限制。 | 提高 `max_tokens` 或[继续生成响应](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#ensuring-complete-responses)。 |
 | [`stop_sequence`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#stop-sequence) | Claude 输出了您的某个 `stop_sequences`。 | 读取 `stop_sequence` 以查看触发的是哪一个。 |
 | [`tool_use`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#tool-use) | Claude 正在调用工具。 | 运行该工具并返回结果。仍缺少结果块的服务器工具调用会在后续响应中完成。 |
@@ -204,6 +204,8 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
   end
   ```
 </CodeGroup>
+
+如果您使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，Claude 可能会在您以 `status: "running"` 回复的工具调用尚未完成时结束其轮次。本页上的示例不会等待此类调用，因此请改为遵循"使工具调用异步化"中的[在 Claude 结束其轮次后继续](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#continue-after-claude-ends-its-turn)。
 
 <Accordion title="带有 end_turn 的空响应">
   有时 Claude 会返回一个空响应（恰好 2–3 个令牌且没有内容），并带有 `stop_reason: "end_turn"`。这通常发生在 Claude 判断助手轮次已完成时，尤其是在工具结果之后。
@@ -532,6 +534,8 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     ]
     ```
   </CodeGroup>
+
+  如果您使用异步工具且某个工具调用仍在运行，请不要使用下文的继续提示。请改为参阅"使工具调用异步化"中的[如果响应为空](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#if-the-response-is-empty)。
 
   如果在修正消息结构后仍然得到空响应，请在新的用户消息中添加一个继续提示，而不是用空响应重试：
 
@@ -3107,6 +3111,8 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 <Tip>
   **使用工具运行器更简单：** 以下示例展示了手动工具处理。对于大多数用例，[工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)能以少得多的代码自动处理工具执行。
 </Tip>
+
+下面的循环和工具运行器都不支持异步工具。该循环会在第一个 `stop_reason` 不是 `tool_use` 的响应处结束，而此时某个工具调用可能仍在运行。有关支持异步工具的循环，请参阅[构建异步工具循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tool-loop)。
 
 <CodeGroup exclude="shell">
   ```python Python

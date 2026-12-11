@@ -56,6 +56,8 @@ EFS 涵盖在为 EFS 配置的工作区中对 Messages API 的请求，无论使
 
 ## 获取访问权限
 
+如果您的公司与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，则您的组织目前无法使用 EFS。
+
 要获取 EFS，请按照以下步骤操作：
 
 1. 如果 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面已显示 **Enterprise Frontier Safeguards**，请直接跳至第 2 步。否则，请联系您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。

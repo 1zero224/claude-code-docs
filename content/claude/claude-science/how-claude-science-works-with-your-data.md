@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!WARNING]
 >
-> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). [Learn more](https://claude.com/docs/claude-science/migration-faq.md) about how to add your Claude Science app work to Claude.
+> Access to Claude Science is moving from the standalone Claude Science desktop app into Claude. The app works until December 16, 2026 (January 8, 2027 for Enterprise). **Your saved work isn't deleted when access ends.** Add it to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science), or see the [migration FAQ](https://claude.com/docs/claude-science/migration-faq.md#get-your-work-after-app-access-ends).
 
 The Claude Science desktop app is client-side software that your organization installs and runs on computers it controls, and Anthropic provides the Claude models the app calls. This page covers what that means for your research data.
 
@@ -20,7 +28,7 @@ On Pro and Max plans the [Consumer Terms of Service](https://www.anthropic.com/l
 
 ### Rated chats
 
-This section applies if you've used Claude Science with your personal account and that account is on a Free, Pro, Max, or Ultra plan. When you submit feedback by rating a reply in a chat on claude.ai or in Claude Desktop, the entire current conversation is sent to Anthropic for future improvements to its products and safety models. To learn how long Anthropic keeps it, see [How long do you store my data?](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)
+This section applies if you've used Claude Science with your personal account and that account is on a Free, Pro, Max, or Ultra plan, or in a Team or Enterprise organization whose admin has turned on **Rate chats**. When you submit feedback by rating a reply in a chat on claude.ai or in Claude Desktop, the entire current conversation is sent to Anthropic for future improvements to its products and safety models. To learn how long Anthropic keeps it, see [How long do you store my data?](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data) For Team and Enterprise plans, see [How long do you store my organization's data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
 
 ## Where Claude Science data lives
 

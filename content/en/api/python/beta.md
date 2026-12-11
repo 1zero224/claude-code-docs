@@ -9,7 +9,7 @@ url: https://platform.claude.com/docs/en/api/python/beta
 
 ### Anthropic Beta
 
-- `type AnthropicBetaParam = Union[str, Literal["computer-use-2024-10-22", "computer-use-2025-01-24", "output-128k-2025-02-19", 60 more]]`
+- `type AnthropicBetaParam = Union[str, Literal["computer-use-2024-10-22", "computer-use-2025-01-24", "output-128k-2025-02-19", 61 more]]`
 
   Beta names you can send in the `anthropic-beta` header.
 
@@ -114,6 +114,8 @@ url: https://platform.claude.com/docs/en/api/python/beta
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -563,6 +565,12 @@ url: https://platform.claude.com/docs/en/api/python/beta
 
   - `error_code: Literal["ip_not_in_allowed_range"]`
 
+### Beta MCP Server Name Invalid Error Details
+
+- `class BetaMCPServerNameInvalidErrorDetails`
+
+  - `error_code: Literal["mcp_server_name_invalid"]`
+
 ### Beta Monetary Amount
 
 - `class BetaMonetaryAmount`
@@ -770,6 +778,20 @@ HTTP status 400, error code `gcp_project_not_verified`
   - `details: BetaGCPProjectNotVerifiedErrorDetails`
 
     - `error_code: Literal["gcp_project_not_verified"]`
+
+### BetaMCPServerNameInvalidError
+
+HTTP status 400, error code `mcp_server_name_invalid`
+
+- `class BetaMCPServerNameInvalidError(BadRequestError)`
+
+  The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+
+  - `error_code: Literal["mcp_server_name_invalid"]`
+
+  - `details: BetaMCPServerNameInvalidErrorDetails`
+
+    - `error_code: Literal["mcp_server_name_invalid"]`
 
 ### BetaOrganizationNotEnrolledInBetaError
 
@@ -1043,6 +1065,8 @@ The Models API response can be used to determine which models are available for 
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -1121,13 +1145,17 @@ The Models API response can be used to determine which models are available for 
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `batch: BetaCapabilitySupport`
+    - `async_tools: BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `supported: bool`
 
         Whether this capability is supported by the model.
+
+    - `batch: BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `citations: BetaCapabilitySupport`
 
@@ -1352,6 +1380,9 @@ print(page.id)
         "string"
       ],
       "capabilities": {
+        "async_tools": {
+          "supported": true
+        },
         "batch": {
           "supported": true
         },
@@ -1570,6 +1601,8 @@ The Models API response can be used to determine information about a specific mo
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -1648,13 +1681,17 @@ The Models API response can be used to determine information about a specific mo
 
     Object mapping capability names to their support details. Keys are always present for all known capabilities.
 
-    - `batch: BetaCapabilitySupport`
+    - `async_tools: BetaCapabilitySupport`
 
-      Whether the model supports the Batch API.
+      Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model.
 
       - `supported: bool`
 
         Whether this capability is supported by the model.
+
+    - `batch: BetaCapabilitySupport`
+
+      Whether the model supports the Batch API.
 
     - `citations: BetaCapabilitySupport`
 
@@ -1878,6 +1915,9 @@ print(beta_model_info.id)
     "string"
   ],
   "capabilities": {
+    "async_tools": {
+      "supported": true
+    },
     "batch": {
       "supported": true
     },
@@ -2611,6 +2651,16 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
                       maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
           - `is_error: Optional[bool]`
+
+          - `status: Optional[Literal["running", "completed", "failed"]]`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
 
           - `toolset_name: Optional[str]`
 
@@ -5211,6 +5261,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                           The tool's description as the MCP server lists it.
 
+                    - `class BetaWaitTool20261101`
+
+                      The tool that the model calls when it has nothing to do until a running
+                      tool call has a result.
+
+                      Declare it from the first request of a conversation, so that `tools` does not
+                      change midway. A request must declare it once `messages` holds a `tool_result`
+                      whose `status` is `running`, or a later result for the same call.
+
+                      The API does not wait. After a `wait` call, send your next request when a
+                      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                      with a `tool_result` of its own, and send each ready result as a `tool_result`
+                      with the `tool_use_id` of the call that it belongs to.
+
+                      - `type: Literal["wait_20261101"]`
+
+                      - `name: Literal["wait"]`
+
+                        Name of the tool.
+
+                        This is how the tool will be called by the model and in `tool_use` blocks.
+
+                      - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                        Create a cache control breakpoint at this content block.
+
+                      - `max_wait_seconds: Optional[int]`
+
+                        The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                        minimum: 1, maximum: 86400
+
               - `cache_control: Optional[BetaCacheControlEphemeralParam]`
 
                 Create a cache control breakpoint at this content block.
@@ -6151,6 +6234,21 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     Allows configuring enabled status and defer_loading for all tools
     from an MCP server, with optional per-tool overrides.
 
+  - `class BetaWaitTool20261101`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
   Optional header to specify the beta version(s) you want to use.
@@ -6254,6 +6352,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -9301,6 +9401,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                       The tool's description as the MCP server lists it.
 
+                - `class BetaWaitTool20261101`
+
+                  The tool that the model calls when it has nothing to do until a running
+                  tool call has a result.
+
+                  Declare it from the first request of a conversation, so that `tools` does not
+                  change midway. A request must declare it once `messages` holds a `tool_result`
+                  whose `status` is `running`, or a later result for the same call.
+
+                  The API does not wait. After a `wait` call, send your next request when a
+                  result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                  your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                  with a `tool_result` of its own, and send each ready result as a `tool_result`
+                  with the `tool_use_id` of the call that it belongs to.
+
+                  - `type: Literal["wait_20261101"]`
+
+                  - `name: Literal["wait"]`
+
+                    Name of the tool.
+
+                    This is how the tool will be called by the model and in `tool_use` blocks.
+
+                  - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                    Create a cache control breakpoint at this content block.
+
+                  - `max_wait_seconds: Optional[int]`
+
+                    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                    minimum: 1, maximum: 86400
+
         - `class BetaResponseToolRemovalBlock`
 
           An entry of a `compaction` block's `tool_changes`: a tool of the
@@ -9374,7 +9507,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           default: refusal
 
-        - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+        - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
           The policy category that triggered the `from` model's refusal at this hop. `null` when the refusal doesn't map to a named category. Same vocabulary as `stop_details.category`.
 
@@ -9397,6 +9530,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `"general_harms"`
 
             The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+          - `"cryptanalysis"`
+
+            The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `class BetaMCPToolListingBlock`
 
@@ -9581,7 +9718,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       default: refusal
 
-    - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+    - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
       The policy category that triggered the refusal.
 
@@ -9606,6 +9743,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       - `"general_harms"`
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+      - `"cryptanalysis"`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `explanation: Optional[str]`
 
@@ -10534,6 +10675,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
 
+- `BetaMCPServerNameInvalidError` (HTTP status 400, error code `mcp_server_name_invalid`)
+
+  The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+
 - `MediaDownloadFailedError` (HTTP status 400, error code `media_download_failed`)
 
   One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
@@ -10600,7 +10745,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `LinkedBillingRequiredError` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `UserProfileBillingNotAuthorizedError` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -10748,13 +10893,7 @@ print(beta_message.id)
     "service_tier": "standard",
     "speed": "standard"
   },
-  "input_transformations": [
-    {
-      "path": "path",
-      "reason": "model_binding_mismatch",
-      "type": "thinking_dropped"
-    }
-  ]
+  "input_transformations": []
 }
 ```
 
@@ -11403,6 +11542,16 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
                       maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
           - `is_error: Optional[bool]`
+
+          - `status: Optional[Literal["running", "completed", "failed"]]`
+
+            The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+            - `"running"`
+
+            - `"completed"`
+
+            - `"failed"`
 
           - `toolset_name: Optional[str]`
 
@@ -14003,6 +14152,39 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                           The tool's description as the MCP server lists it.
 
+                    - `class BetaWaitTool20261101`
+
+                      The tool that the model calls when it has nothing to do until a running
+                      tool call has a result.
+
+                      Declare it from the first request of a conversation, so that `tools` does not
+                      change midway. A request must declare it once `messages` holds a `tool_result`
+                      whose `status` is `running`, or a later result for the same call.
+
+                      The API does not wait. After a `wait` call, send your next request when a
+                      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                      with a `tool_result` of its own, and send each ready result as a `tool_result`
+                      with the `tool_use_id` of the call that it belongs to.
+
+                      - `type: Literal["wait_20261101"]`
+
+                      - `name: Literal["wait"]`
+
+                        Name of the tool.
+
+                        This is how the tool will be called by the model and in `tool_use` blocks.
+
+                      - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                        Create a cache control breakpoint at this content block.
+
+                      - `max_wait_seconds: Optional[int]`
+
+                        The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                        minimum: 1, maximum: 86400
+
               - `cache_control: Optional[BetaCacheControlEphemeralParam]`
 
                 Create a cache control breakpoint at this content block.
@@ -14722,6 +14904,21 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
     Allows configuring enabled status and defer_loading for all tools
     from an MCP server, with optional per-tool overrides.
 
+  - `class BetaWaitTool20261101`
+
+    The tool that the model calls when it has nothing to do until a running
+    tool call has a result.
+
+    Declare it from the first request of a conversation, so that `tools` does not
+    change midway. A request must declare it once `messages` holds a `tool_result`
+    whose `status` is `running`, or a later result for the same call.
+
+    The API does not wait. After a `wait` call, send your next request when a
+    result is ready, or when any `timeout_seconds` in the `wait` call's input or
+    your `max_wait_seconds` has passed. In that request, answer the `wait` call
+    with a `tool_result` of its own, and send each ready result as a `tool_result`
+    with the `tool_use_id` of the call that it belongs to.
+
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
   Optional header to specify the beta version(s) you want to use.
@@ -14825,6 +15022,8 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -14939,6 +15138,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `DocumentTextLimitExceededError` (HTTP status 400, error code `document_text_limit_exceeded`)
 
   The request's PDFs hold too much text, or its cited documents and web search results could be split into too many sentences. Send less text.
+
+- `BetaMCPServerNameInvalidError` (HTTP status 400, error code `mcp_server_name_invalid`)
+
+  The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
 
 - `MediaProcessingFailedError` (HTTP status 400, error code `media_processing_failed`)
 
@@ -15696,6 +15899,16 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                           maxLength: 4096, pattern: ^[^\x00-\x1f\x7f-\x9f\u2028\u2029]*$
 
               - `is_error: Optional[bool]`
+
+              - `status: Optional[Literal["running", "completed", "failed"]]`
+
+                The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+                - `"running"`
+
+                - `"completed"`
+
+                - `"failed"`
 
               - `toolset_name: Optional[str]`
 
@@ -18296,6 +18509,39 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                               The tool's description as the MCP server lists it.
 
+                        - `class BetaWaitTool20261101`
+
+                          The tool that the model calls when it has nothing to do until a running
+                          tool call has a result.
+
+                          Declare it from the first request of a conversation, so that `tools` does not
+                          change midway. A request must declare it once `messages` holds a `tool_result`
+                          whose `status` is `running`, or a later result for the same call.
+
+                          The API does not wait. After a `wait` call, send your next request when a
+                          result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                          your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                          with a `tool_result` of its own, and send each ready result as a `tool_result`
+                          with the `tool_use_id` of the call that it belongs to.
+
+                          - `type: Literal["wait_20261101"]`
+
+                          - `name: Literal["wait"]`
+
+                            Name of the tool.
+
+                            This is how the tool will be called by the model and in `tool_use` blocks.
+
+                          - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                            Create a cache control breakpoint at this content block.
+
+                          - `max_wait_seconds: Optional[int]`
+
+                            The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                            minimum: 1, maximum: 86400
+
                   - `cache_control: Optional[BetaCacheControlEphemeralParam]`
 
                     Create a cache control breakpoint at this content block.
@@ -19236,6 +19482,21 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
         Allows configuring enabled status and defer_loading for all tools
         from an MCP server, with optional per-tool overrides.
 
+      - `class BetaWaitTool20261101`
+
+        The tool that the model calls when it has nothing to do until a running
+        tool call has a result.
+
+        Declare it from the first request of a conversation, so that `tools` does not
+        change midway. A request must declare it once `messages` holds a `tool_result`
+        whose `status` is `running`, or a later result for the same call.
+
+        The API does not wait. After a `wait` call, send your next request when a
+        result is ready, or when any `timeout_seconds` in the `wait` call's input or
+        your `max_wait_seconds` has passed. In that request, answer the `wait` call
+        with a `tool_result` of its own, and send each ready result as a `tool_result`
+        with the `tool_use_id` of the call that it belongs to.
+
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
   Optional header to specify the beta version(s) you want to use.
@@ -19339,6 +19600,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -19530,7 +19793,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `LinkedBillingRequiredError` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `EnforcedSpendLimitReachedError` (HTTP status 429, error code `enforced_spend_limit_reached`)
 
@@ -19709,6 +19972,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -20058,6 +20323,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -20402,6 +20669,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -20740,6 +21009,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -20969,6 +21240,8 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -24034,6 +24307,39 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                             The tool's description as the MCP server lists it.
 
+                      - `class BetaWaitTool20261101`
+
+                        The tool that the model calls when it has nothing to do until a running
+                        tool call has a result.
+
+                        Declare it from the first request of a conversation, so that `tools` does not
+                        change midway. A request must declare it once `messages` holds a `tool_result`
+                        whose `status` is `running`, or a later result for the same call.
+
+                        The API does not wait. After a `wait` call, send your next request when a
+                        result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                        your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                        with a `tool_result` of its own, and send each ready result as a `tool_result`
+                        with the `tool_use_id` of the call that it belongs to.
+
+                        - `type: Literal["wait_20261101"]`
+
+                        - `name: Literal["wait"]`
+
+                          Name of the tool.
+
+                          This is how the tool will be called by the model and in `tool_use` blocks.
+
+                        - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                          Create a cache control breakpoint at this content block.
+
+                        - `max_wait_seconds: Optional[int]`
+
+                          The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                          minimum: 1, maximum: 86400
+
               - `class BetaResponseToolRemovalBlock`
 
                 An entry of a `compaction` block's `tool_changes`: a tool of the
@@ -24107,7 +24413,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 default: refusal
 
-              - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+              - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
                 The policy category that triggered the `from` model's refusal at this hop. `null` when the refusal doesn't map to a named category. Same vocabulary as `stop_details.category`.
 
@@ -24130,6 +24436,10 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 - `"general_harms"`
 
                   The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+                - `"cryptanalysis"`
+
+                  The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
           - `class BetaMCPToolListingBlock`
 
@@ -24314,7 +24624,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             default: refusal
 
-          - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+          - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
             The policy category that triggered the refusal.
 
@@ -24339,6 +24649,10 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
             - `"general_harms"`
 
               The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+            - `"cryptanalysis"`
+
+              The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
           - `explanation: Optional[str]`
 
@@ -26019,7 +26333,7 @@ Create Agent
 
   - `class BetaManagedAgentsCustomToolParams`
 
-    A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+    A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
     - `type: Literal["custom"]`
 
@@ -26029,21 +26343,43 @@ Create Agent
 
       minLength: 1
 
-    - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+    - `input_schema: InputSchema`
 
       JSON Schema defining the expected input parameters for the tool.
 
-      - `type: Literal["object"]`
+      - `class BetaManagedAgentsCustomToolInputSchema`
 
-      - `properties: Optional[Dict[str, object]]`
+        JSON Schema for custom tool input parameters.
 
-      - `required: Optional[List[str]]`
+        - `type: Literal["object"]`
+
+        - `properties: Optional[Dict[str, object]]`
+
+        - `required: Optional[List[str]]`
+
+      - `Dict[str, object]`
 
     - `name: str`
 
       Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
       minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+    - `permission_policy: Optional[PermissionPolicy]`
+
+      Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+      - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+        Tool calls are automatically approved without user confirmation.
+
+      - `class BetaManagedAgentsAlwaysAskPolicy`
+
+        Tool calls require user confirmation before execution.
+
+      - `class BetaManagedAgentsAutoPolicy`
+
+        The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
@@ -26148,6 +26484,8 @@ Create Agent
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -26976,6 +27314,22 @@ Create Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -27213,6 +27567,8 @@ List Agents
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -28040,6 +28396,22 @@ List Agents
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -28260,6 +28632,8 @@ Get Agent
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -29087,6 +29461,22 @@ Get Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -30109,7 +30499,7 @@ Update Agent
 
   - `class BetaManagedAgentsCustomToolParams`
 
-    A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+    A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
     - `type: Literal["custom"]`
 
@@ -30119,21 +30509,43 @@ Update Agent
 
       minLength: 1
 
-    - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+    - `input_schema: InputSchema`
 
       JSON Schema defining the expected input parameters for the tool.
 
-      - `type: Literal["object"]`
+      - `class BetaManagedAgentsCustomToolInputSchema`
 
-      - `properties: Optional[Dict[str, object]]`
+        JSON Schema for custom tool input parameters.
 
-      - `required: Optional[List[str]]`
+        - `type: Literal["object"]`
+
+        - `properties: Optional[Dict[str, object]]`
+
+        - `required: Optional[List[str]]`
+
+      - `Dict[str, object]`
 
     - `name: str`
 
       Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
       minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+    - `permission_policy: Optional[PermissionPolicy]`
+
+      Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+      - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+        Tool calls are automatically approved without user confirmation.
+
+      - `class BetaManagedAgentsAlwaysAskPolicy`
+
+        Tool calls require user confirmation before execution.
+
+      - `class BetaManagedAgentsAutoPolicy`
+
+        The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
 - `version: Optional[int]`
 
@@ -30244,6 +30656,8 @@ Update Agent
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -31072,6 +31486,22 @@ Update Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -31283,6 +31713,8 @@ Archive Agent
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -32110,6 +32542,22 @@ Archive Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -32332,6 +32780,8 @@ List Agent Versions
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -33159,6 +33609,22 @@ List Agent Versions
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: datetime`
 
@@ -33488,6 +33954,8 @@ Create a new environment with the specified configuration.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -33879,6 +34347,8 @@ List environments with pagination support.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -34254,6 +34724,8 @@ Retrieve a specific environment by ID.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -34743,6 +35215,8 @@ Update an existing environment's configuration.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -35127,6 +35601,8 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -35350,6 +35826,8 @@ Archive an environment by ID. Archived environments cannot be used to create new
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -35729,6 +36207,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -36050,6 +36530,8 @@ Long poll for work items in the queue.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -36345,6 +36827,8 @@ Acknowledge receipt of a work item, transitioning it from 'queued' to 'starting'
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -36647,6 +37131,8 @@ Record a heartbeat for a work item to maintain the lease.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -36894,6 +37380,8 @@ Stop a work item, initiating graceful or forced shutdown.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -37214,6 +37702,8 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -37515,6 +38005,8 @@ This endpoint accepts a Claude API key. It rejects the environment key and the w
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -37827,6 +38319,8 @@ Get statistics about the work queue for an environment.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -38719,7 +39213,7 @@ Create Session
 
       - `class BetaManagedAgentsCustomToolParams`
 
-        A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+        A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
         - `type: Literal["custom"]`
 
@@ -38729,21 +39223,43 @@ Create Session
 
           minLength: 1
 
-        - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+        - `input_schema: InputSchema`
 
           JSON Schema defining the expected input parameters for the tool.
 
-          - `type: Literal["object"]`
+          - `class BetaManagedAgentsCustomToolInputSchema`
 
-          - `properties: Optional[Dict[str, object]]`
+            JSON Schema for custom tool input parameters.
 
-          - `required: Optional[List[str]]`
+            - `type: Literal["object"]`
+
+            - `properties: Optional[Dict[str, object]]`
+
+            - `required: Optional[List[str]]`
+
+          - `Dict[str, object]`
 
         - `name: str`
 
           Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
           minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+        - `permission_policy: Optional[PermissionPolicy]`
+
+          Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+          - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+            Tool calls are automatically approved without user confirmation.
+
+          - `class BetaManagedAgentsAlwaysAskPolicy`
+
+            Tool calls require user confirmation before execution.
+
+          - `class BetaManagedAgentsAutoPolicy`
+
+            The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
     - `version: Optional[int]`
 
@@ -38756,6 +39272,22 @@ Create Session
   ID of the `environment` defining the container configuration for this session.
 
   minLength: 1, maxLength: 128
+
+- `async_tools: Optional[BetaManagedAgentsSessionAsyncToolsParams]`
+
+  Whether the agent can keep working and respond to messages while its tool calls run. Defaults to disabled. Supported on select models; with `enabled`, session creation fails with an error if the model does not support async tools.
+
+  - `class BetaManagedAgentsSessionAsyncToolsEnabledParams`
+
+    The agent can keep working while its tool calls run.
+
+    - `type: Literal["enabled"]`
+
+  - `class BetaManagedAgentsSessionAsyncToolsDisabledParams`
+
+    The agent waits for the results of its tool calls before resuming work.
+
+    - `type: Literal["disabled"]`
 
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
@@ -39193,6 +39725,8 @@ Create Session
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -39917,6 +40451,22 @@ Create Session
 
                 - `name: str`
 
+                - `permission_policy: Optional[PermissionPolicy]`
+
+                  Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                  - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                    Tool calls are automatically approved without user confirmation.
+
+                  - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                    Tool calls require user confirmation before execution.
+
+                  - `class BetaManagedAgentsAutoPolicy`
+
+                    The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
             - `version: int`
 
               format: int32
@@ -40106,6 +40656,22 @@ Create Session
     When the session was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `budget: Optional[BetaManagedAgentsBudgetLimit]`
 
@@ -40477,6 +41043,9 @@ print(beta_managed_agents_session.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "budget": null,
   "created_at": "2026-03-15T10:00:00Z",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -40744,6 +41313,8 @@ List Sessions
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -41469,6 +42040,22 @@ List Sessions
 
                 - `name: str`
 
+                - `permission_policy: Optional[PermissionPolicy]`
+
+                  Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                  - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                    Tool calls are automatically approved without user confirmation.
+
+                  - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                    Tool calls require user confirmation before execution.
+
+                  - `class BetaManagedAgentsAutoPolicy`
+
+                    The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
             - `version: int`
 
               format: int32
@@ -41658,6 +42245,22 @@ List Sessions
     When the session was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `budget: Optional[BetaManagedAgentsBudgetLimit]`
 
@@ -42018,6 +42621,9 @@ print(page.id)
         "version": 1
       },
       "archived_at": null,
+      "async_tools": {
+        "type": "disabled"
+      },
       "budget": null,
       "created_at": "2026-03-15T10:00:00Z",
       "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -42207,6 +42813,8 @@ Get Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -42932,6 +43540,22 @@ Get Session
 
                 - `name: str`
 
+                - `permission_policy: Optional[PermissionPolicy]`
+
+                  Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                  - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                    Tool calls are automatically approved without user confirmation.
+
+                  - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                    Tool calls require user confirmation before execution.
+
+                  - `class BetaManagedAgentsAutoPolicy`
+
+                    The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
             - `version: int`
 
               format: int32
@@ -43121,6 +43745,22 @@ Get Session
     When the session was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `budget: Optional[BetaManagedAgentsBudgetLimit]`
 
@@ -43480,6 +44120,9 @@ print(beta_managed_agents_session.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "budget": null,
   "created_at": "2026-03-15T10:00:00Z",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -44086,7 +44729,7 @@ Update Session
 
     - `class BetaManagedAgentsCustomToolParams`
 
-      A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+      A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
       - `type: Literal["custom"]`
 
@@ -44096,21 +44739,43 @@ Update Session
 
         minLength: 1
 
-      - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+      - `input_schema: InputSchema`
 
         JSON Schema defining the expected input parameters for the tool.
 
-        - `type: Literal["object"]`
+        - `class BetaManagedAgentsCustomToolInputSchema`
 
-        - `properties: Optional[Dict[str, object]]`
+          JSON Schema for custom tool input parameters.
 
-        - `required: Optional[List[str]]`
+          - `type: Literal["object"]`
+
+          - `properties: Optional[Dict[str, object]]`
+
+          - `required: Optional[List[str]]`
+
+        - `Dict[str, object]`
 
       - `name: str`
 
         Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
         minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
@@ -44249,6 +44914,8 @@ Update Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -44974,6 +45641,22 @@ Update Session
 
                 - `name: str`
 
+                - `permission_policy: Optional[PermissionPolicy]`
+
+                  Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                  - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                    Tool calls are automatically approved without user confirmation.
+
+                  - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                    Tool calls require user confirmation before execution.
+
+                  - `class BetaManagedAgentsAutoPolicy`
+
+                    The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
             - `version: int`
 
               format: int32
@@ -45163,6 +45846,22 @@ Update Session
     When the session was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `budget: Optional[BetaManagedAgentsBudgetLimit]`
 
@@ -45522,6 +46221,9 @@ print(beta_managed_agents_session.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "budget": null,
   "created_at": "2026-03-15T10:00:00Z",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -45707,6 +46409,8 @@ Delete Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -45913,6 +46617,8 @@ Archive Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -46638,6 +47344,22 @@ Archive Session
 
                 - `name: str`
 
+                - `permission_policy: Optional[PermissionPolicy]`
+
+                  Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                  - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                    Tool calls are automatically approved without user confirmation.
+
+                  - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                    Tool calls require user confirmation before execution.
+
+                  - `class BetaManagedAgentsAutoPolicy`
+
+                    The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
             - `version: int`
 
               format: int32
@@ -46827,6 +47549,22 @@ Archive Session
     When the session was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `budget: Optional[BetaManagedAgentsBudgetLimit]`
 
@@ -47186,6 +47924,9 @@ print(beta_managed_agents_session.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "budget": null,
   "created_at": "2026-03-15T10:00:00Z",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -47500,6 +48241,8 @@ List Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -47766,7 +48509,7 @@ List Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `deny_message: Optional[str]`
 
@@ -47796,7 +48539,7 @@ List Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `content: Optional[List[Content]]`
 
@@ -47868,7 +48611,7 @@ List Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -47889,6 +48632,72 @@ List Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -47970,67 +48779,9 @@ List Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -48298,7 +49049,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -48328,7 +49079,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48354,7 +49105,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48380,7 +49131,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48410,7 +49161,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48440,7 +49191,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48466,7 +49217,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48496,7 +49247,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48508,7 +49259,7 @@ List Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -48526,7 +49277,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48534,7 +49285,7 @@ List Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -48552,7 +49303,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48582,7 +49333,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48612,7 +49363,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48642,7 +49393,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48672,7 +49423,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48702,7 +49453,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48738,7 +49489,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48774,7 +49525,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48810,7 +49561,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48846,7 +49597,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48882,7 +49633,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -48948,7 +49699,7 @@ List Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -48961,6 +49712,8 @@ List Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -48976,13 +49729,13 @@ List Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -49346,7 +50099,7 @@ List Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -49396,7 +50149,7 @@ List Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -50131,6 +50884,22 @@ List Events
                     - `required: Optional[List[str]]`
 
                   - `name: str`
+
+                  - `permission_policy: Optional[PermissionPolicy]`
+
+                    Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                    - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                      Tool calls are automatically approved without user confirmation.
+
+                    - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                      Tool calls require user confirmation before execution.
+
+                    - `class BetaManagedAgentsAutoPolicy`
+
+                      The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
               - `version: int`
 
@@ -50960,7 +51729,7 @@ Send Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. Answer as soon as it arrives. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       minLength: 1, maxLength: 128
 
@@ -50978,7 +51747,7 @@ Send Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       minLength: 1, maxLength: 128
 
@@ -51090,7 +51859,7 @@ Send Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
       minLength: 1, maxLength: 128
 
@@ -51239,6 +52008,8 @@ Send Events
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -51510,7 +52281,7 @@ Send Events
 
       - `tool_use_id: str`
 
-        The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+        The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       - `deny_message: Optional[str]`
 
@@ -51540,7 +52311,7 @@ Send Events
 
       - `custom_tool_use_id: str`
 
-        The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+        The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       - `content: Optional[List[Content]]`
 
@@ -51676,7 +52447,7 @@ Send Events
 
       - `tool_use_id: str`
 
-        The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+        The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
       - `content: Optional[List[Content]]`
 
@@ -51911,6 +52682,8 @@ Stream Events
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -52178,7 +52951,7 @@ Stream Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `deny_message: Optional[str]`
 
@@ -52208,7 +52981,7 @@ Stream Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `content: Optional[List[Content]]`
 
@@ -52280,7 +53053,7 @@ Stream Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -52301,6 +53074,72 @@ Stream Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -52382,67 +53221,9 @@ Stream Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -52710,7 +53491,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -52740,7 +53521,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52766,7 +53547,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52792,7 +53573,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52822,7 +53603,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52852,7 +53633,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52878,7 +53659,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52908,7 +53689,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52920,7 +53701,7 @@ Stream Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -52938,7 +53719,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52946,7 +53727,7 @@ Stream Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -52964,7 +53745,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -52994,7 +53775,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53024,7 +53805,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53054,7 +53835,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53084,7 +53865,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53114,7 +53895,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53150,7 +53931,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53186,7 +53967,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53222,7 +54003,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53258,7 +54039,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53294,7 +54075,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -53360,7 +54141,7 @@ Stream Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -53373,6 +54154,8 @@ Stream Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -53388,13 +54171,13 @@ Stream Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -53758,7 +54541,7 @@ Stream Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -53808,7 +54591,7 @@ Stream Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -54543,6 +55326,22 @@ Stream Events
                     - `required: Optional[List[str]]`
 
                   - `name: str`
+
+                  - `permission_policy: Optional[PermissionPolicy]`
+
+                    Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                    - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                      Tool calls are automatically approved without user confirmation.
+
+                    - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                      Tool calls require user confirmation before execution.
+
+                    - `class BetaManagedAgentsAutoPolicy`
+
+                      The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
               - `version: int`
 
@@ -55339,6 +56138,8 @@ Add Session Resource
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -55574,6 +56375,8 @@ List Session Resources
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -55903,6 +56706,8 @@ Get Session Resource
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -56226,6 +57031,8 @@ Update Session Resource
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -56544,6 +57351,8 @@ Delete Session Resource
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -56776,6 +57585,8 @@ List Session Threads
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -57466,6 +58277,22 @@ List Session Threads
             - `required: Optional[List[str]]`
 
           - `name: str`
+
+          - `permission_policy: Optional[PermissionPolicy]`
+
+            Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+            - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+              Tool calls are automatically approved without user confirmation.
+
+            - `class BetaManagedAgentsAlwaysAskPolicy`
+
+              Tool calls require user confirmation before execution.
+
+            - `class BetaManagedAgentsAutoPolicy`
+
+              The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `version: int`
 
@@ -57882,6 +58709,8 @@ Get Session Thread
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -58571,6 +59400,22 @@ Get Session Thread
             - `required: Optional[List[str]]`
 
           - `name: str`
+
+          - `permission_policy: Optional[PermissionPolicy]`
+
+            Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+            - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+              Tool calls are automatically approved without user confirmation.
+
+            - `class BetaManagedAgentsAlwaysAskPolicy`
+
+              Tool calls require user confirmation before execution.
+
+            - `class BetaManagedAgentsAutoPolicy`
+
+              The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `version: int`
 
@@ -58982,6 +59827,8 @@ Archive Session Thread
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -59671,6 +60518,22 @@ Archive Session Thread
             - `required: Optional[List[str]]`
 
           - `name: str`
+
+          - `permission_policy: Optional[PermissionPolicy]`
+
+            Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+            - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+              Tool calls are automatically approved without user confirmation.
+
+            - `class BetaManagedAgentsAlwaysAskPolicy`
+
+              Tool calls require user confirmation before execution.
+
+            - `class BetaManagedAgentsAutoPolicy`
+
+              The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `version: int`
 
@@ -60090,6 +60953,8 @@ List Session Thread Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -60356,7 +61221,7 @@ List Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `deny_message: Optional[str]`
 
@@ -60386,7 +61251,7 @@ List Session Thread Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `content: Optional[List[Content]]`
 
@@ -60458,7 +61323,7 @@ List Session Thread Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -60479,6 +61344,72 @@ List Session Thread Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -60560,67 +61491,9 @@ List Session Thread Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -60888,7 +61761,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -60918,7 +61791,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -60944,7 +61817,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -60970,7 +61843,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61000,7 +61873,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61030,7 +61903,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61056,7 +61929,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61086,7 +61959,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61098,7 +61971,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -61116,7 +61989,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61124,7 +61997,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -61142,7 +62015,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61172,7 +62045,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61202,7 +62075,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61232,7 +62105,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61262,7 +62135,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61292,7 +62165,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61328,7 +62201,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61364,7 +62237,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61400,7 +62273,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61436,7 +62309,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61472,7 +62345,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -61538,7 +62411,7 @@ List Session Thread Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -61551,6 +62424,8 @@ List Session Thread Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -61566,13 +62441,13 @@ List Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -61936,7 +62811,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -61986,7 +62861,7 @@ List Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -62721,6 +63596,22 @@ List Session Thread Events
                     - `required: Optional[List[str]]`
 
                   - `name: str`
+
+                  - `permission_policy: Optional[PermissionPolicy]`
+
+                    Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                    - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                      Tool calls are automatically approved without user confirmation.
+
+                    - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                      Tool calls require user confirmation before execution.
+
+                    - `class BetaManagedAgentsAutoPolicy`
+
+                      The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
               - `version: int`
 
@@ -63479,6 +64370,8 @@ Stream Session Thread Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -63745,7 +64638,7 @@ Stream Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `deny_message: Optional[str]`
 
@@ -63775,7 +64668,7 @@ Stream Session Thread Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `content: Optional[List[Content]]`
 
@@ -63847,7 +64740,7 @@ Stream Session Thread Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -63868,6 +64761,72 @@ Stream Session Thread Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -63949,67 +64908,9 @@ Stream Session Thread Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -64277,7 +65178,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -64307,7 +65208,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64333,7 +65234,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64359,7 +65260,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64389,7 +65290,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64419,7 +65320,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64445,7 +65346,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64475,7 +65376,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64487,7 +65388,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -64505,7 +65406,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64513,7 +65414,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -64531,7 +65432,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64561,7 +65462,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64591,7 +65492,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64621,7 +65522,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64651,7 +65552,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64681,7 +65582,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64717,7 +65618,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64753,7 +65654,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64789,7 +65690,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64825,7 +65726,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64861,7 +65762,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -64927,7 +65828,7 @@ Stream Session Thread Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -64940,6 +65841,8 @@ Stream Session Thread Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -64955,13 +65858,13 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -65325,7 +66228,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -65375,7 +66278,7 @@ Stream Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -66110,6 +67013,22 @@ Stream Session Thread Events
                     - `required: Optional[List[str]]`
 
                   - `name: str`
+
+                  - `permission_policy: Optional[PermissionPolicy]`
+
+                    Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                    - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                      Tool calls are automatically approved without user confirmation.
+
+                    - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                      Tool calls require user confirmation before execution.
+
+                    - `class BetaManagedAgentsAutoPolicy`
+
+                      The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
               - `version: int`
 
@@ -67043,6 +67962,22 @@ Create Deployment
 
   minLength: 1, maxLength: 256
 
+- `async_tools: Optional[BetaManagedAgentsSessionAsyncToolsParams]`
+
+  Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Defaults to `{"type": "disabled"}`.
+
+  - `class BetaManagedAgentsSessionAsyncToolsEnabledParams`
+
+    The agent can keep working while its tool calls run.
+
+    - `type: Literal["enabled"]`
+
+  - `class BetaManagedAgentsSessionAsyncToolsDisabledParams`
+
+    The agent waits for the results of its tool calls before resuming work.
+
+    - `type: Literal["disabled"]`
+
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
   Enforced spend ceiling stamped onto each session created from this deployment, copied at session-creation time. Omit to leave sessions uncapped. The deployment agent's model must have a public list price, or the request is rejected; a multiagent roster is re-validated in full when each fire copies the cap, which fails closed the same way.
@@ -67295,6 +68230,8 @@ Create Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -67378,6 +68315,22 @@ Create Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -67915,6 +68868,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -68115,6 +69071,8 @@ List Deployments
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -68198,6 +69156,22 @@ List Deployments
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -68720,6 +69694,9 @@ print(page.id)
         "version": 1
       },
       "archived_at": null,
+      "async_tools": {
+        "type": "disabled"
+      },
       "created_at": "2026-03-15T10:00:00Z",
       "description": "Compiles yesterday's orders into a report every weekday morning.",
       "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -68885,6 +69862,8 @@ Get Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -68968,6 +69947,22 @@ Get Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -69489,6 +70484,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -69570,6 +70568,22 @@ Update Deployment
       The specific `agent` version to use. Omit to use the latest version. Must be at least 1 if specified.
 
       format: int32
+
+- `async_tools: Optional[BetaManagedAgentsSessionAsyncToolsParams]`
+
+  Whether the agent in future sessions can keep working and respond to messages while its tool calls run. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Omit to preserve; cannot be null. Applies from the next run.
+
+  - `class BetaManagedAgentsSessionAsyncToolsEnabledParams`
+
+    The agent can keep working while its tool calls run.
+
+    - `type: Literal["enabled"]`
+
+  - `class BetaManagedAgentsSessionAsyncToolsDisabledParams`
+
+    The agent waits for the results of its tool calls before resuming work.
+
+    - `type: Literal["disabled"]`
 
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
@@ -70055,6 +71069,8 @@ Update Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -70138,6 +71154,22 @@ Update Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -70659,6 +71691,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -70821,6 +71856,8 @@ Archive Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -70904,6 +71941,22 @@ Archive Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -71425,6 +72478,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -71586,6 +72642,8 @@ Run Deployment Now
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -72025,6 +73083,8 @@ Pause Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -72108,6 +73168,22 @@ Pause Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -72629,6 +73705,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -72791,6 +73870,8 @@ Unpause Deployment
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -72874,6 +73955,22 @@ Unpause Deployment
     Time the deployment was archived. Null if not archived.
 
     format: date-time
+
+  - `async_tools: BetaManagedAgentsSessionAsyncTools`
+
+    Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment.
+
+    - `class BetaManagedAgentsSessionAsyncToolsEnabled`
+
+      The agent can keep working while its tool calls run.
+
+      - `type: Literal["enabled"]`
+
+    - `class BetaManagedAgentsSessionAsyncToolsDisabled`
+
+      The agent waits for the results of its tool calls before resuming work.
+
+      - `type: Literal["disabled"]`
 
   - `created_at: datetime`
 
@@ -73395,6 +74492,9 @@ print(beta_managed_agents_deployment.id)
     "version": 1
   },
   "archived_at": null,
+  "async_tools": {
+    "type": "disabled"
+  },
   "created_at": "2026-03-15T10:00:00Z",
   "description": "Compiles yesterday's orders into a report every weekday morning.",
   "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
@@ -73608,6 +74708,8 @@ List Deployment Runs
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -74050,6 +75152,8 @@ Get Deployment Run
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -74497,6 +75601,8 @@ Create a Vault
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -74750,6 +75856,8 @@ List Vaults
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -74996,6 +76104,8 @@ Retrieve a Vault
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -75250,6 +76360,8 @@ Update a Vault
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -75493,6 +76605,8 @@ Delete a Vault
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -75702,6 +76816,8 @@ Archive a Vault
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -76124,6 +77240,8 @@ Create a Credential
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -76509,6 +77627,8 @@ List Credentials
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -76884,6 +78004,8 @@ Retrieve a Credential
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -77396,6 +78518,8 @@ Update a Credential
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -77767,6 +78891,8 @@ Delete a Credential
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -77981,6 +79107,8 @@ Archive a Credential
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -78353,6 +79481,8 @@ Validate an MCP OAuth Credential
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -78680,6 +79810,8 @@ Create a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -78958,6 +80090,8 @@ List Memory Stores
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -79215,6 +80349,8 @@ Retrieve a Memory Store
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -79494,6 +80630,8 @@ Update a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -79752,6 +80890,8 @@ Delete a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -79963,6 +81103,8 @@ Archive a Memory Store
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -80249,6 +81391,8 @@ Create a Memory
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -80562,6 +81706,8 @@ List Memories
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -80871,6 +82017,8 @@ Retrieve a Memory
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -81187,6 +82335,8 @@ Update a Memory
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -81467,6 +82617,8 @@ Delete a Memory
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -81756,6 +82908,8 @@ List Memory Versions
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -82134,6 +83288,8 @@ Retrieve a Memory Version
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -82491,6 +83647,8 @@ Redact a Memory Version
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -82856,6 +84014,8 @@ Upload File
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -83168,6 +84328,8 @@ List Files
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -83464,6 +84626,8 @@ Download File
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -83686,6 +84850,8 @@ Get File Metadata
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -83979,6 +85145,8 @@ Delete File
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -84223,6 +85391,8 @@ Create Skill
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -84366,6 +85536,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `OrganizationOnHoldError` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `StorageQuotaExceededError` (HTTP status 400, error code `storage_quota_exceeded`)
+
+  The organization's file storage quota is exhausted. Delete files to free up space, then retry the upload.
 
 - `CMEKContextUnavailableError` (HTTP status 503, error code `cmek_context_unavailable`)
 
@@ -84540,6 +85714,8 @@ List Skills
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -84834,6 +86010,8 @@ Get Skill
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -85123,6 +86301,8 @@ Delete Skill
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -85361,6 +86541,8 @@ Create Skill Version
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -85476,6 +86658,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `OrganizationOnHoldError` (HTTP status 400, error code `organization_on_hold`)
 
   Anthropic has disabled the organization for trust and safety reasons. An organization disabled for any other reason, such as billing, does not get this code. `appeal_url`, when present, is where the organization can appeal.
+
+- `StorageQuotaExceededError` (HTTP status 400, error code `storage_quota_exceeded`)
+
+  The organization's file storage quota is exhausted. Delete files to free up space, then retry the upload.
 
 - `CMEKContextUnavailableError` (HTTP status 503, error code `cmek_context_unavailable`)
 
@@ -85643,6 +86829,8 @@ List Skill Versions
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -85914,6 +87102,8 @@ Download a skill version's content as a zip archive.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -86117,6 +87307,8 @@ Get Skill Version
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -86383,6 +87575,8 @@ Delete Skill Version
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -86541,175 +87735,253 @@ signature is missing or invalid.
 
       - `type: Literal["session.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionPendingEventData`
 
       - `type: Literal["session.pending"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionRunningEventData`
 
       - `type: Literal["session.running"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionIdledEventData`
 
       - `type: Literal["session.idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionRequiresActionEventData`
 
       - `type: Literal["session.requires_action"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionArchivedEventData`
 
       - `type: Literal["session.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionDeletedEventData`
 
       - `type: Literal["session.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusRescheduledEventData`
 
       - `type: Literal["session.status_rescheduled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusRunStartedEventData`
 
       - `type: Literal["session.status_run_started"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusIdledEventData`
 
       - `type: Literal["session.status_idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusTerminatedEventData`
 
       - `type: Literal["session.status_terminated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadCreatedEventData`
 
       - `type: Literal["session.thread_created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
         ID of the session thread this event refers to.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadIdledEventData`
 
       - `type: Literal["session.thread_idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
         ID of the session thread this event refers to.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadTerminatedEventData`
 
       - `type: Literal["session.thread_terminated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
@@ -86717,111 +87989,159 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionOutcomeEvaluationEndedEventData`
 
       - `type: Literal["session.outcome_evaluation_ended"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCreatedEventData`
 
       - `type: Literal["vault.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultArchivedEventData`
 
       - `type: Literal["vault.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultDeletedEventData`
 
       - `type: Literal["vault.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialCreatedEventData`
 
       - `type: Literal["vault_credential.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialArchivedEventData`
 
       - `type: Literal["vault_credential.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialDeletedEventData`
 
       - `type: Literal["vault_credential.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialRefreshFailedEventData`
 
       - `type: Literal["vault_credential.refresh_failed"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
@@ -86829,59 +88149,89 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionUpdatedEventData`
 
       - `type: Literal["session.updated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentCreatedEventData`
 
       - `type: Literal["agent.created"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentArchivedEventData`
 
       - `type: Literal["agent.archived"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentDeletedEventData`
 
       - `type: Literal["agent.deleted"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentPausedEventData`
 
       - `type: Literal["deployment.paused"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -86889,11 +88239,17 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentRunFailedEventData`
 
       - `type: Literal["deployment_run.failed"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -86901,35 +88257,53 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentCreatedEventData`
 
       - `type: Literal["deployment.created"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentUpdatedEventData`
 
       - `type: Literal["deployment.updated"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentUnpausedEventData`
 
       - `type: Literal["deployment.unpaused"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -86937,11 +88311,17 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookAgentUpdatedEventData`
 
       - `type: Literal["agent.updated"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
@@ -86949,23 +88329,35 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentArchivedEventData`
 
       - `type: Literal["deployment.archived"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentRunStartedEventData`
 
       - `type: Literal["deployment_run.started"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -86973,11 +88365,17 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentDeletedEventData`
 
       - `type: Literal["deployment.deleted"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -86985,11 +88383,17 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentRunSucceededEventData`
 
       - `type: Literal["deployment_run.succeeded"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -86997,47 +88401,71 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookEnvironmentCreatedEventData`
 
       - `type: Literal["environment.created"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentUpdatedEventData`
 
       - `type: Literal["environment.updated"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentArchivedEventData`
 
       - `type: Literal["environment.archived"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentDeletedEventData`
 
       - `type: Literal["environment.deleted"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
@@ -87045,35 +88473,53 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookMemoryStoreCreatedEventData`
 
       - `type: Literal["memory_store.created"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookMemoryStoreArchivedEventData`
 
       - `type: Literal["memory_store.archived"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookMemoryStoreDeletedEventData`
 
       - `type: Literal["memory_store.deleted"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
@@ -87081,95 +88527,149 @@ signature is missing or invalid.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionBudgetReachedEventData`
 
       - `type: Literal["session.budget_reached"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookUserProfileEnforcementActionOpenedEventData`
 
       - `type: Literal["user_profile.enforcement_action_opened"]`
 
-      - `id: str`
-
-        ID of the user profile the enforcement action is on.
-
       - `enforcement_action_id: str`
 
         ID (`enac_...`) of the enforcement action that was opened or resolved.
 
       - `organization_id: str`
+
+      - `user_profile_id: str`
+
+        ID of the user profile the enforcement action is on.
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookUserProfileEnforcementActionResolvedEventData`
 
       - `type: Literal["user_profile.enforcement_action_resolved"]`
 
-      - `id: str`
-
-        ID of the user profile the enforcement action is on.
-
       - `enforcement_action_id: str`
 
         ID (`enac_...`) of the enforcement action that was opened or resolved.
 
       - `organization_id: str`
 
+      - `user_profile_id: str`
+
+        ID of the user profile the enforcement action is on.
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookUserProfileProgramStatusUpdatedEventData`
 
       - `type: Literal["user_profile.program_status_updated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `user_profile_id: str`
 
         ID of the user profile that triggered the event.
 
-      - `organization_id: str`
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalKeyFailedEventData`
 
       - `type: Literal["external_key.failed"]`
 
-      - `id: str`
+      - `external_key_id: str`
 
         ID (`ekey_...`) of the external key that stopped working or works again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalKeyRecoveredEventData`
 
       - `type: Literal["external_key.recovered"]`
 
-      - `id: str`
+      - `external_key_id: str`
 
         ID (`ekey_...`) of the external key that stopped working or works again.
 
       - `organization_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookExternalStorageFailedEventData`
 
       - `type: Literal["external_storage.failed"]`
 
-      - `id: str`
+      - `external_storage_id: str`
 
         ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalStorageRecoveredEventData`
 
       - `type: Literal["external_storage.recovered"]`
 
-      - `id: str`
+      - `external_storage_id: str`
 
         ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
 #### Example
 
@@ -87233,175 +88733,253 @@ you have already verified the signature yourself.
 
       - `type: Literal["session.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionPendingEventData`
 
       - `type: Literal["session.pending"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionRunningEventData`
 
       - `type: Literal["session.running"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionIdledEventData`
 
       - `type: Literal["session.idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionRequiresActionEventData`
 
       - `type: Literal["session.requires_action"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionArchivedEventData`
 
       - `type: Literal["session.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionDeletedEventData`
 
       - `type: Literal["session.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusRescheduledEventData`
 
       - `type: Literal["session.status_rescheduled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusRunStartedEventData`
 
       - `type: Literal["session.status_run_started"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusIdledEventData`
 
       - `type: Literal["session.status_idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionStatusTerminatedEventData`
 
       - `type: Literal["session.status_terminated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadCreatedEventData`
 
       - `type: Literal["session.thread_created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
         ID of the session thread this event refers to.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadIdledEventData`
 
       - `type: Literal["session.thread_idled"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
         ID of the session thread this event refers to.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookSessionThreadTerminatedEventData`
 
       - `type: Literal["session.thread_terminated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
-
-      - `organization_id: str`
 
       - `session_thread_id: str`
 
@@ -87409,111 +88987,159 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionOutcomeEvaluationEndedEventData`
 
       - `type: Literal["session.outcome_evaluation_ended"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCreatedEventData`
 
       - `type: Literal["vault.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultArchivedEventData`
 
       - `type: Literal["vault.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultDeletedEventData`
 
       - `type: Literal["vault.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_id: str`
 
         ID of the vault that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialCreatedEventData`
 
       - `type: Literal["vault_credential.created"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialArchivedEventData`
 
       - `type: Literal["vault_credential.archived"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialDeletedEventData`
 
       - `type: Literal["vault_credential.deleted"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
         ID of the vault that owns this credential.
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookVaultCredentialRefreshFailedEventData`
 
       - `type: Literal["vault_credential.refresh_failed"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `vault_credential_id: str`
 
         ID of the vault credential that triggered the event.
-
-      - `organization_id: str`
 
       - `vault_id: str`
 
@@ -87521,59 +89147,89 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionUpdatedEventData`
 
       - `type: Literal["session.updated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentCreatedEventData`
 
       - `type: Literal["agent.created"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentArchivedEventData`
 
       - `type: Literal["agent.archived"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookAgentDeletedEventData`
 
       - `type: Literal["agent.deleted"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentPausedEventData`
 
       - `type: Literal["deployment.paused"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -87581,11 +89237,17 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentRunFailedEventData`
 
       - `type: Literal["deployment_run.failed"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -87593,35 +89255,53 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentCreatedEventData`
 
       - `type: Literal["deployment.created"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentUpdatedEventData`
 
       - `type: Literal["deployment.updated"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentUnpausedEventData`
 
       - `type: Literal["deployment.unpaused"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -87629,11 +89309,17 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookAgentUpdatedEventData`
 
       - `type: Literal["agent.updated"]`
 
-      - `id: str`
+      - `agent_id: str`
 
         ID of the agent that triggered the event.
 
@@ -87641,23 +89327,35 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentArchivedEventData`
 
       - `type: Literal["deployment.archived"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookDeploymentRunStartedEventData`
 
       - `type: Literal["deployment_run.started"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -87665,11 +89363,17 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentDeletedEventData`
 
       - `type: Literal["deployment.deleted"]`
 
-      - `id: str`
+      - `deployment_id: str`
 
         ID of the deployment that triggered the event.
 
@@ -87677,11 +89381,17 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookDeploymentRunSucceededEventData`
 
       - `type: Literal["deployment_run.succeeded"]`
 
-      - `id: str`
+      - `deployment_run_id: str`
 
         ID of the deployment run that triggered the event.
 
@@ -87689,47 +89399,71 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookEnvironmentCreatedEventData`
 
       - `type: Literal["environment.created"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentUpdatedEventData`
 
       - `type: Literal["environment.updated"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentArchivedEventData`
 
       - `type: Literal["environment.archived"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookEnvironmentDeletedEventData`
 
       - `type: Literal["environment.deleted"]`
 
-      - `id: str`
+      - `environment_id: str`
 
         ID of the environment that triggered the event.
 
@@ -87737,35 +89471,53 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookMemoryStoreCreatedEventData`
 
       - `type: Literal["memory_store.created"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookMemoryStoreArchivedEventData`
 
       - `type: Literal["memory_store.archived"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
       - `organization_id: str`
 
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookMemoryStoreDeletedEventData`
 
       - `type: Literal["memory_store.deleted"]`
 
-      - `id: str`
+      - `memory_store_id: str`
 
         ID of the memory store that triggered the event.
 
@@ -87773,95 +89525,149 @@ you have already verified the signature yourself.
 
       - `workspace_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookSessionBudgetReachedEventData`
 
       - `type: Literal["session.budget_reached"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `session_id: str`
 
         ID of the session that triggered the event.
 
-      - `organization_id: str`
-
       - `workspace_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookUserProfileEnforcementActionOpenedEventData`
 
       - `type: Literal["user_profile.enforcement_action_opened"]`
 
-      - `id: str`
-
-        ID of the user profile the enforcement action is on.
-
       - `enforcement_action_id: str`
 
         ID (`enac_...`) of the enforcement action that was opened or resolved.
 
       - `organization_id: str`
+
+      - `user_profile_id: str`
+
+        ID of the user profile the enforcement action is on.
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookUserProfileEnforcementActionResolvedEventData`
 
       - `type: Literal["user_profile.enforcement_action_resolved"]`
 
-      - `id: str`
-
-        ID of the user profile the enforcement action is on.
-
       - `enforcement_action_id: str`
 
         ID (`enac_...`) of the enforcement action that was opened or resolved.
 
       - `organization_id: str`
 
+      - `user_profile_id: str`
+
+        ID of the user profile the enforcement action is on.
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookUserProfileProgramStatusUpdatedEventData`
 
       - `type: Literal["user_profile.program_status_updated"]`
 
-      - `id: str`
+      - `organization_id: str`
+
+      - `user_profile_id: str`
 
         ID of the user profile that triggered the event.
 
-      - `organization_id: str`
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalKeyFailedEventData`
 
       - `type: Literal["external_key.failed"]`
 
-      - `id: str`
+      - `external_key_id: str`
 
         ID (`ekey_...`) of the external key that stopped working or works again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalKeyRecoveredEventData`
 
       - `type: Literal["external_key.recovered"]`
 
-      - `id: str`
+      - `external_key_id: str`
 
         ID (`ekey_...`) of the external key that stopped working or works again.
 
       - `organization_id: str`
 
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
+
     - `class BetaWebhookExternalStorageFailedEventData`
 
       - `type: Literal["external_storage.failed"]`
 
-      - `id: str`
+      - `external_storage_id: str`
 
         ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
     - `class BetaWebhookExternalStorageRecoveredEventData`
 
       - `type: Literal["external_storage.recovered"]`
 
-      - `id: str`
+      - `external_storage_id: str`
 
         ID (`estrg_...`) of the External Storage whose bucket failed Anthropic's check or passes it again.
 
       - `organization_id: str`
+
+      - `id: str`
+
+        **Deprecated**: Use the field named for the event's resource instead, such as `session_id` on a session event.
+
+        ID of the resource named by the prefix of `type`.
 
 #### Example
 
@@ -88105,6 +89911,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -88667,6 +90475,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -89179,6 +90989,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -89803,6 +91615,8 @@ See the [User profiles guide](https://platform.claude.com/docs/en/manage-claude/
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -90322,6 +92136,8 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -90533,6 +92349,8 @@ On the Claude API, create an action URL instead. See [Send an end customer a lin
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -90762,6 +92580,8 @@ See [Send an end customer a link to the Verification Portal](https://platform.cl
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -90996,6 +92816,8 @@ List the versions of the eligibility list that `policy` names, newest first. To 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -91253,6 +93075,8 @@ Read one version of an eligibility list. Only platforms that Anthropic has appro
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -91507,6 +93331,8 @@ Download the file of one version of an eligibility list. Compare the copy's leng
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -91719,6 +93545,8 @@ Get the profile's encryption keys and storage buckets for Claude on Google Cloud
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -92373,6 +94201,8 @@ Turn a control on or off, or change the key or bucket set for a region. Controls
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -93082,6 +94912,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -93605,6 +95437,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -94068,6 +95902,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -94527,6 +96363,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -94985,6 +96823,8 @@ See the [Dreams guide](https://platform.claude.com/docs/en/managed-agents/dreams
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -95447,6 +97287,8 @@ Creates a tunnel. Creation allocates a fresh hostname and provisions the tunnel;
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -95682,6 +97524,8 @@ Fetches a tunnel by ID.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -95929,6 +97773,8 @@ Lists tunnels. Results are ordered by creation time, newest first; archived tunn
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -96169,6 +98015,8 @@ Archives a tunnel. Archival is irreversible: every non-archived certificate on t
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -96405,6 +98253,8 @@ Reveals a tunnel's connector token. The value is fetched live on each call; Anth
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -96627,6 +98477,8 @@ Rotates a tunnel's connector token. Rotation invalidates the current token for n
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -96852,6 +98704,8 @@ Registers a public CA certificate on a tunnel. Anthropic verifies the gateway's 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -97100,6 +98954,8 @@ Fetches a tunnel certificate by ID.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -97359,6 +99215,8 @@ Lists the certificates registered on a tunnel. Archived certificates are exclude
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -97611,6 +99469,8 @@ Archives a tunnel certificate, removing it from the set Anthropic trusts for the
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -97956,6 +99816,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -98298,6 +100160,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -98740,6 +100604,8 @@ An Admin API key with the `write:compliance_review_cases` scope can call this en
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -99128,6 +100994,8 @@ An Admin API key with the `read:compliance_review_cases` scope can call this end
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -99393,6 +101261,8 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -102514,6 +104384,39 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                             The tool's description as the MCP server lists it.
 
+                      - `class BetaWaitTool20261101`
+
+                        The tool that the model calls when it has nothing to do until a running
+                        tool call has a result.
+
+                        Declare it from the first request of a conversation, so that `tools` does not
+                        change midway. A request must declare it once `messages` holds a `tool_result`
+                        whose `status` is `running`, or a later result for the same call.
+
+                        The API does not wait. After a `wait` call, send your next request when a
+                        result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                        your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                        with a `tool_result` of its own, and send each ready result as a `tool_result`
+                        with the `tool_use_id` of the call that it belongs to.
+
+                        - `type: Literal["wait_20261101"]`
+
+                        - `name: Literal["wait"]`
+
+                          Name of the tool.
+
+                          This is how the tool will be called by the model and in `tool_use` blocks.
+
+                        - `cache_control: Optional[BetaCacheControlEphemeral]`
+
+                          Create a cache control breakpoint at this content block.
+
+                        - `max_wait_seconds: Optional[int]`
+
+                          The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                          minimum: 1, maximum: 86400
+
               - `class BetaResponseToolRemovalBlock`
 
                 An entry of a `compaction` block's `tool_changes`: a tool of the
@@ -102587,7 +104490,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 default: refusal
 
-              - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+              - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
                 The policy category that triggered the `from` model's refusal at this hop. `null` when the refusal doesn't map to a named category. Same vocabulary as `stop_details.category`.
 
@@ -102610,6 +104513,10 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
                 - `"general_harms"`
 
                   The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+                - `"cryptanalysis"`
+
+                  The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
           - `class BetaMCPToolListingBlock`
 
@@ -102794,7 +104701,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
             default: refusal
 
-          - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+          - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
             The policy category that triggered the refusal.
 
@@ -102819,6 +104726,10 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
             - `"general_harms"`
 
               The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+            - `"cryptanalysis"`
+
+              The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
           - `explanation: Optional[str]`
 
@@ -103531,13 +105442,7 @@ print(beta_compliance_review_item.id)
           "service_tier": "standard",
           "speed": "standard"
         },
-        "input_transformations": [
-          {
-            "path": "path",
-            "reason": "model_binding_mismatch",
-            "type": "thinking_dropped"
-          }
-        ]
+        "input_transformations": []
       },
       "type": "create_message"
     },
@@ -105382,6 +107287,8 @@ matched as the JWT's `iss` claim and is not fetched.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -105759,6 +107666,8 @@ Archived issuers are excluded unless `include_archived=true`.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -106116,6 +108025,8 @@ Retrieve a federation issuer by its ID (`fdis_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -106554,6 +108465,8 @@ session.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -106920,6 +108833,8 @@ issuer cannot be changed), or recreate them against another issuer.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -107375,6 +109290,8 @@ manage rules whose `oauth_scope` is `workspace:developer` or
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -107769,6 +109686,8 @@ unless `include_archived=true`.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -108132,6 +110051,8 @@ Retrieve a federation rule by its ID (`fdrl_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -108585,6 +110506,8 @@ Console session.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -108960,6 +110883,8 @@ other scopes require a Console session.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -109344,6 +111269,8 @@ other scopes require a Console session.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -109599,6 +111526,8 @@ rules with `applies_to_all_workspaces` or a legacy single
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -109841,6 +111770,8 @@ Console session.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -110631,6 +112562,8 @@ create `developer`-role service accounts.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -110921,6 +112854,8 @@ archived service accounts.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -111190,6 +113125,8 @@ Retrieve a service account by its ID (`svac_...`).
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -111476,6 +113413,8 @@ interactive credential (a user OAuth token or a Console session).
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -111754,6 +113693,8 @@ those rules first or change their target to another service account.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -112058,6 +113999,8 @@ rejected.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -112330,6 +114273,8 @@ page to recover.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -112583,6 +114528,8 @@ to the implicit `workspace_user` membership. Archived workspaces return
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -112848,6 +114795,8 @@ as `pending_configuration` and verified when activated.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -113257,6 +115206,8 @@ List the organization's External Storage, newest first.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -113615,6 +115566,8 @@ Get one External Storage in the organization.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -113984,6 +115937,8 @@ Rename External Storage or clear its name, in any status.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -114357,6 +116312,8 @@ get the storage: if `status.removal_started` is true, delete it again later to f
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -114582,6 +116539,8 @@ check.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -114977,6 +116936,8 @@ Your organization must have proved that it owns the project.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -115661,6 +117622,8 @@ Your organization must have proved that it owns the project. Only one organizati
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -116773,6 +118736,8 @@ Every request must include the beta header `anthropic-beta: admin-user-sign-out-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -117092,6 +119057,8 @@ List Workspaces
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -117558,6 +119525,8 @@ Create Workspace
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -118011,6 +119980,8 @@ Get Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -118468,6 +120439,8 @@ Update Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -118940,6 +120913,8 @@ Archive Workspace
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -120316,6 +122291,8 @@ omitted from the results.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -120583,6 +122560,8 @@ accounts cannot be added and are rejected.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -120841,6 +122820,8 @@ account returns 404.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -121104,6 +123085,8 @@ rejected.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -121361,6 +123344,8 @@ membership. Archived workspaces return 400.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -121789,6 +123774,8 @@ organization reads the state inherited from the parent's configuration.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -122041,6 +124028,8 @@ has a feature that requires it. The error message says which feature.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -122287,6 +124276,8 @@ Every request must include the beta header `anthropic-beta: admin-ip-allowlist-2
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -122581,6 +124572,8 @@ Every request must include the beta header `anthropic-beta: admin-ip-allowlist-2
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -123110,7 +125103,7 @@ the `read:analytics` scope.
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -123134,15 +125127,15 @@ the `read:analytics` scope.
 
     - `distinct_connectors_used_count: Optional[int]`
 
-      Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Distinct claude.ai connectors this user used. Excludes calls whose connector could not be identified and all calls from organizations with zero data retention. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_conversation_count: Optional[int]`
 
-      Number of distinct conversations the user participated in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations the user participated in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_files_uploaded_count: Optional[int]`
 
-      Number of distinct files linked to the user. This includes files they upload and images Claude's tools return while it works, but usually not files Claude delivers to them in Chat. An image or PDF uploaded to a chat while code execution and file creation is on often counts as two files. Long text pasted into Chat usually counts as one file. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct files linked to the user. This includes files they upload and images Claude's tools return while it works, but usually not files Claude delivers to them in Chat. An image or PDF uploaded to a chat while code execution and file creation is on often counts as two files. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_projects_created_count: int`
 
@@ -123150,15 +125143,15 @@ the `read:analytics` scope.
 
     - `distinct_projects_used_count: Optional[int]`
 
-      Number of distinct projects used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct projects used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_shared_artifacts_viewed_count: Optional[int]`
 
-      Number of distinct shared artifacts the user viewed. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct shared artifacts the user viewed. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_skills_used_count: Optional[int]`
 
-      Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: int`
 
@@ -123258,19 +125251,19 @@ the `read:analytics` scope.
 
     - `distinct_connectors_used_count: Optional[int]`
 
-      Number of distinct connectors used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct connectors used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_plugins_used_count: Optional[int]`
 
-      Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct plugins used in Cowork sessions. Null while Cowork plugin-use metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_session_count: Optional[int]`
 
-      Number of distinct Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_skills_used_count: Optional[int]`
 
-      Number of distinct skills used in Cowork sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct skills used in Cowork sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `edit_tool_count: Optional[int]`
 
@@ -123298,7 +125291,7 @@ the `read:analytics` scope.
 
     - `sessions_with_file_edits_count: Optional[int]`
 
-      Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions with at least one successful file-edit tool call. Null while the file-edit metrics are not enabled for this organization. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `skills_used_count: int`
 
@@ -123318,11 +125311,11 @@ the `read:analytics` scope.
 
     - `distinct_projects_used_count: Optional[int]`
 
-      Number of distinct Claude Design projects the user worked in. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Design projects the user worked in. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `distinct_session_count: Optional[int]`
 
-      Number of distinct Claude Design sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Design sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: int`
 
@@ -123346,15 +125339,15 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: Optional[int]`
 
-        Number of distinct MCP connectors used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct MCP connectors used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_session_count: Optional[int]`
 
-        Number of distinct Office Agent sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_skills_used_count: Optional[int]`
 
-        Number of distinct skills used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct skills used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `message_count: int`
 
@@ -123386,7 +125379,7 @@ the `read:analytics` scope.
 
     - `distinct_session_count: Optional[int]`
 
-      Number of distinct Claude Science sessions. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Science sessions. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `message_count: int`
 
@@ -123441,15 +125434,15 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_conversation_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_conversation_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct chat conversations the user participated in while they had Chat and Cowork unified turned on. A chat can be left out on a day when all its messages count in `sessions.message_count`. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_files_uploaded_count: Optional[int]`
 
-        Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct files linked to the user while they had Chat and Cowork unified turned on, such as files they upload and images Claude's tools return while it works. Unlike `chat_metrics.distinct_files_uploaded_count`, it often includes files Claude delivers to them in Chat. Long text pasted into Chat usually counts as one file. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_projects_created_count: int`
 
@@ -123457,7 +125450,7 @@ the `read:analytics` scope.
 
       - `distinct_projects_used_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_projects_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_shared_artifacts_viewed_count: Optional[int]`
 
@@ -123465,11 +125458,15 @@ the `read:analytics` scope.
 
       - `distinct_skills_used_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `message_count: int`
 
-        Same measure as `chat_metrics.message_count`, for activity recorded while members had Chat and Cowork unified turned on.
+        Number of chat messages sent while members had Chat and Cowork unified
+        turned on. A chat can start counting as a Cowork session, for example when
+        Claude runs code or edits a file in it. Later messages in that chat can then
+        count in `sessions.message_count` instead of here. So don't compare this
+        count directly with `chat_metrics.message_count`.
 
       - `shared_conversations_viewed_count: int`
 
@@ -123477,7 +125474,9 @@ the `read:analytics` scope.
 
       - `thinking_message_count: int`
 
-        Same measure as `chat_metrics.thinking_message_count`, for activity recorded while members had Chat and Cowork unified turned on.
+        Number of chat messages that used extended thinking while members had
+        Chat and Cowork unified turned on. It leaves out messages that count in
+        `sessions.message_count`, and `sessions` has no thinking count.
 
     - `sessions: BetaAnalyticsChatCoworkUnifiedSessionsMetrics`
 
@@ -123502,19 +125501,19 @@ the `read:analytics` scope.
 
       - `distinct_connectors_used_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_connectors_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_plugins_used_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_plugins_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_session_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `distinct_skills_used_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_skills_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `edit_tool_count: Optional[int]`
 
@@ -123542,7 +125541,7 @@ the `read:analytics` scope.
 
       - `sessions_with_file_edits_count: Optional[int]`
 
-        Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.sessions_with_file_edits_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
       - `skills_used_count: int`
 
@@ -123835,7 +125834,7 @@ plan. Requires an API key with the `read:analytics` scope.
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -123875,7 +125874,7 @@ plan. Requires an API key with the `read:analytics` scope.
 
   - `distinct_user_count: int`
 
-    Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who used the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `message_count: int`
 
@@ -124015,7 +126014,7 @@ scope.
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -124064,7 +126063,7 @@ scope.
 
   - `distinct_user_count: int`
 
-    Number of distinct users with activity in the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values. A user has activity if they sent a message, or if a session or routine they started made a request to Claude. A failed or cancelled request counts only if its list price is above zero.
+    Number of distinct users with activity in the project on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values. A user has activity if they sent a message, or if a session or routine they started made a request to Claude. A failed or cancelled request counts only if its list price is above zero.
 
   - `estimated_overage_spend: Optional[str]`
 
@@ -124228,7 +126227,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -124244,7 +126243,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_conversation_connector_used_count: Optional[int]`
 
-      Number of distinct conversations in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `claude_code_metrics: BetaAnalyticsConnectorClaudeCodeMetrics`
 
@@ -124252,7 +126251,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_connector_used_count: Optional[int]`
 
-      Number of distinct Claude Code sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Code sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `connector_display_name: Optional[str]`
 
@@ -124268,11 +126267,11 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_connector_used_count: Optional[int]`
 
-      Number of distinct Cowork sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `distinct_user_count: int`
 
-    Number of distinct users who used the connector on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who used the connector on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `individual_auth_distinct_user_count: Optional[int]`
 
@@ -124292,7 +126291,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_connector_used_count: Optional[int]`
 
-        Number of distinct Office Agent sessions in which the connector was used. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions in which the connector was used. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `outlook: BetaAnalyticsConnectorOfficeProductMetrics`
 
@@ -124329,7 +126328,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_conversation_connector_used_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_conversation_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `sessions: BetaAnalyticsConnectorChatCoworkUnifiedSessionsMetrics`
 
@@ -124338,7 +126337,7 @@ organizations on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_connector_used_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_session_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_connector_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `product: Optional[str]`
 
@@ -124437,15 +126436,30 @@ print(page.individual_auth_distinct_user_count)
 
 Get per-plugin install + invocation usage for a given day, with pagination.
 
-Returns plugin usage metrics for the organization across Cowork and Claude
-Code, sorted by plugin name. The `plugin_name` value `third-party` is
-an aggregate bucket, not a plugin: it collects plugin activity, from
-either surface, for which the reporting client did not provide a plugin
-name — so an organization's own plugins can contribute both to their own
-named rows and to this bucket. Use `group_by[]` to break usage out per
-member, per RBAC group, or per product surface (Cowork / Claude Code),
-and `filter[]` to scope results; the parameter descriptions list the
-supported dimensions. Requires an API key with the
+Returns plugin usage metrics for the organization across Claude Code,
+Cowork, and Chat and Cowork unified (Cowork's features inside claude.ai
+chat), sorted by plugin name. The `plugin_name` value `third-party` is an
+aggregate bucket, not a plugin: it collects plugin activity, from any
+surface, for which the reporting client did not provide a plugin name — so
+an organization's own plugins can contribute both to their own named rows
+and to this bucket.
+
+The `plugin_name` value `anthropic-skills` is usually not a plugin that
+members installed. It collects use of skills that the Claude desktop app
+adds to some of the Cowork and Claude Code sessions it runs, such as
+Anthropic's built-in skills and skills enabled on a member's account.
+Skills used in chat or in cloud sessions almost never add to this row. So
+it can fall even when skill use does not, for example when work moves to
+chat or cloud sessions after Chat and Cowork unified is turned on.
+
+Skill use recorded without any plugin is in no `/plugins` row.
+`third-party` does not collect it, because that row is for plugins whose
+name was not provided. Outside those desktop sessions, this can include
+skills enabled on a member's account. Use `/skills` to track skill use.
+
+Use `group_by[]` to break usage out per member, per RBAC group, or per
+product surface, and `filter[]` to scope results; the parameter
+descriptions list the supported dimensions. Requires an API key with the
 `read:analytics` scope. `starting_date` / `ending_date` select
 range-rollup mode like `/skills`.
 
@@ -124505,7 +126519,7 @@ range-rollup mode like `/skills`.
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -124539,11 +126553,11 @@ range-rollup mode like `/skills`.
 
   - `distinct_user_count: int`
 
-    Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users with recorded install or invocation activity for the plugin on the requested day (install-only users count), or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `install_count: Optional[int]`
 
-    Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values.
+    Number of distinct users who installed the plugin on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values.
 
   - `invocation_count: int`
 
@@ -124700,7 +126714,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
 - `starting_date: Optional[Union[null, null, null]]` (query parameter)
 
-  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate via HLL with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
+  UTC date in YYYY-MM-DD format. Start of a date range (inclusive). Enables rollup mode: one row per entity aggregated over the whole range — addable counters are summed across days, and a distinct count is never summed where summing could double-count (a field's range value is recomputed exactly over the window, approximate with typical error under 2%, null, or — for the creation-event counts, whose per-day values cannot overlap — a per-day sum that is itself exact; each field's own description says which). Use either `date` or `starting_date`, not both. Data is typically available with a 1-day lag (varies by query; the error for a too-recent date names the latest available day) and may be revised by a few percent over the following days. No earlier than 2026-01-01.
 
   format: date
 
@@ -124720,7 +126734,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_conversation_skill_used_count: Optional[int]`
 
-      Number of distinct conversations in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct conversations in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `claude_code_metrics: BetaAnalyticsSkillClaudeCodeMetrics`
 
@@ -124728,7 +126742,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_skill_used_count: Optional[int]`
 
-      Number of distinct Claude Code sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Claude Code sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `cowork_metrics: BetaAnalyticsSkillCoworkMetrics`
 
@@ -124736,7 +126750,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
     - `distinct_session_skill_used_count: Optional[int]`
 
-      Number of distinct Cowork sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+      Number of distinct Cowork sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `currency: Optional[str]`
 
@@ -124744,7 +126758,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
   - `distinct_user_count: int`
 
-    Number of distinct users who used the skill on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window's per-member daily rows, never a sum of per-day values. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted.
+    Number of distinct users who used the skill on the requested day, or, in date-range mode, over the requested window — recomputed as an exact distinct count over the window, never a sum of per-day values. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted.
 
   - `enable_count: Optional[int]`
 
@@ -124768,7 +126782,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_skill_used_count: Optional[int]`
 
-        Number of distinct Office Agent sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Number of distinct Office Agent sessions in which the skill was used. A skill counts as used only when it is explicitly activated — the model (or the user, via the skill's slash command) invokes it, reading its instructions into context as part of that activation. Skills that are merely installed or listed as available, or whose content reaches the context without an activation (preloaded, hook-injected, or read as a plain file), are not counted. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `outlook: BetaAnalyticsSkillOfficeProductMetrics`
 
@@ -124815,7 +126829,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_conversation_skill_used_count: Optional[int]`
 
-        Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `chat_metrics.distinct_conversation_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
     - `sessions: BetaAnalyticsSkillChatCoworkUnifiedSessionsMetrics`
 
@@ -124824,7 +126838,7 @@ on a Claude Enterprise plan. Requires an API key with the
 
       - `distinct_session_skill_used_count: Optional[int]`
 
-        Same measure as `cowork_metrics.distinct_session_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (HLL, typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
+        Same measure as `cowork_metrics.distinct_session_skill_used_count`, for activity recorded while members had Chat and Cowork unified turned on. Approximate (typical error <2%) in date-range mode. Null on aggregated rows where a distinct count cannot be computed.
 
   - `product: Optional[str]`
 
@@ -125086,7 +127100,7 @@ returns a 400 error.
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -125119,6 +127133,12 @@ returns a 400 error.
 - `api_key_ids: Optional[Sequence[str]]` (query parameter)
 
   Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`.
+
+  maxItems: 100
+
+- `claude_project_ids: Optional[Sequence[str]]` (query parameter)
+
+  Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...` or `chan_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
 
   maxItems: 100
 
@@ -125162,7 +127182,7 @@ returns a 400 error.
 
 - `ending_at: Optional[Union[str, datetime, null]]` (query parameter)
 
-  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
 
   format: date-time
 
@@ -125178,51 +127198,57 @@ returns a 400 error.
 
   default: false
 
-- `group_by: Optional[List[BetaAnalyticsUsageGroupBy]]` (query parameter)
+- `group_by: Optional[List[Union[BetaAnalyticsUsageGroupBy, str]]]` (query parameter)
 
-  Dimensions to break usage out by (at most 5): one row per combination of their values with usage in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. When omitted, a single row aggregates the whole range.
+  Dimensions to break usage out by (at most 5): one row per combination of their values with usage in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
 
   maxItems: 100
 
-  - `"actor"`
+  - `type BetaAnalyticsUsageGroupBy = Literal["actor", "actor_type", "agent_id", 18 more]`
 
-  - `"actor_type"`
+    - `"actor"`
 
-  - `"agent_id"`
+    - `"actor_type"`
 
-  - `"api_key_id"`
+    - `"agent_id"`
 
-  - `"claude_tag_category"`
+    - `"api_key_id"`
 
-  - `"claude_tag_user_id"`
+    - `"claude_project_id"`
 
-  - `"context_window"`
+    - `"claude_tag_category"`
 
-  - `"deployment_id"`
+    - `"claude_tag_user_id"`
 
-  - `"environment_id"`
+    - `"context_window"`
 
-  - `"inference_geo"`
+    - `"deployment_id"`
 
-  - `"model"`
+    - `"environment_id"`
 
-  - `"organization_id"`
+    - `"inference_geo"`
 
-  - `"product"`
+    - `"model"`
 
-  - `"rbac_group_id"`
+    - `"organization_id"`
 
-  - `"service_tier"`
+    - `"product"`
 
-  - `"session_id"`
+    - `"rbac_group_id"`
 
-  - `"slack_channel_id"`
+    - `"service_tier"`
 
-  - `"speed"`
+    - `"session_id"`
 
-  - `"user_profile_id"`
+    - `"slack_channel_id"`
 
-  - `"workspace_id"`
+    - `"speed"`
+
+    - `"user_profile_id"`
+
+    - `"workspace_id"`
+
+  - `str`
 
 - `inference_geos: Optional[List[BetaAnalyticsInferenceGeoFilter]]` (query parameter)
 
@@ -125356,9 +127382,15 @@ returns a 400 error.
 
   - `"standard"`
 
+- `tags: Optional[Tags]` (query parameter)
+
+  Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+
+  - `claude_project: Optional[Dict[str, Sequence[str]]]`
+
 - `time_bucket_width: Optional[BetaAnalyticsTimeBucketWidth]` (query parameter)
 
-  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
   - `"1d"`
 
@@ -125481,6 +127513,8 @@ returns a 400 error.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -125654,6 +127688,10 @@ returns a 400 error.
 
       API key that authenticated the requests, as a tagged API key ID, whichever identity `actor` resolves to. Populated only when `api_key_id` is in `group_by[]`; null for usage not authenticated by an API key.
 
+    - `claude_project_id: Optional[str]`
+
+      claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or `chan_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, for most usage from before Project IDs were captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+
     - `claude_tag_category: Optional[BetaAnalyticsClaudeTagCategory]`
 
       Claude Tag (Claude in Slack) spend category: `engaged` (a person addressed Claude in a channel or thread), `proactive` (Claude responded without being addressed), `scheduled` (a scheduled routine ran), `monitoring` (Claude watching a channel it was asked to monitor), or `dm` (direct messages with Claude). Populated only when `claude_tag_category` is in `group_by[]`; null for usage that is not Claude Tag. New categories may be added over time.
@@ -125743,6 +127781,10 @@ returns a 400 error.
       - `"fast"`
 
       - `"standard"`
+
+    - `tags: Optional[Dict[str, Dict[str, Optional[str]]]]`
+
+      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
 
     - `user_profile_id: Optional[str]`
 
@@ -125843,6 +127885,7 @@ print(page.ending_at)
         "actor_type": "user_actor",
         "agent_id": "agent_01VHd3EAGJ6PLkP9LM7DDu3f",
         "api_key_id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
+        "claude_project_id": "claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH",
         "claude_tag_category": "dm",
         "claude_tag_user_id": "U0123ABCDEF",
         "context_window": "0-200k",
@@ -125857,6 +127900,11 @@ print(page.ending_at)
         "session_id": "sesn_0187kPDyNCwibNNvfaPEApCJ",
         "slack_channel_id": "C0123ABCDEF",
         "speed": "fast",
+        "tags": {
+          "foo": {
+            "foo": "string"
+          }
+        },
         "user_profile_id": "uprof_01M33NeYUQK2WV9PpYcsPHLi",
         "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
       },
@@ -125911,7 +127959,7 @@ returns a 400 error.
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -125944,6 +127992,12 @@ returns a 400 error.
 - `api_key_ids: Optional[Sequence[str]]` (query parameter)
 
   Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`.
+
+  maxItems: 100
+
+- `claude_project_ids: Optional[Sequence[str]]` (query parameter)
+
+  Filter to usage in specific claude.ai Projects, by Project ID (for example `claude_proj_...` or `chan_...`), matched exactly. Usage outside a Project never matches. Use `group_by[]=claude_project_id` to break out per-Project values.
 
   maxItems: 100
 
@@ -125987,7 +128041,7 @@ returns a 400 error.
 
 - `ending_at: Optional[Union[str, datetime, null]]` (query parameter)
 
-  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days.
+  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
 
   format: date-time
 
@@ -126003,55 +128057,61 @@ returns a 400 error.
 
   default: false
 
-- `group_by: Optional[List[BetaAnalyticsCostGroupBy]]` (query parameter)
+- `group_by: Optional[List[Union[BetaAnalyticsCostGroupBy, str]]]` (query parameter)
 
-  Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range.
+  Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
 
   maxItems: 100
 
-  - `"actor"`
+  - `type BetaAnalyticsCostGroupBy = Literal["actor", "actor_type", "agent_id", 20 more]`
 
-  - `"actor_type"`
+    - `"actor"`
 
-  - `"agent_id"`
+    - `"actor_type"`
 
-  - `"api_key_id"`
+    - `"agent_id"`
 
-  - `"claude_tag_category"`
+    - `"api_key_id"`
 
-  - `"claude_tag_user_id"`
+    - `"claude_project_id"`
 
-  - `"context_window"`
+    - `"claude_tag_category"`
 
-  - `"cost_type"`
+    - `"claude_tag_user_id"`
 
-  - `"deployment_id"`
+    - `"context_window"`
 
-  - `"environment_id"`
+    - `"cost_type"`
 
-  - `"inference_geo"`
+    - `"deployment_id"`
 
-  - `"model"`
+    - `"environment_id"`
 
-  - `"organization_id"`
+    - `"inference_geo"`
 
-  - `"product"`
+    - `"model"`
 
-  - `"rbac_group_id"`
+    - `"organization_id"`
 
-  - `"service_tier"`
+    - `"product"`
 
-  - `"session_id"`
+    - `"rbac_group_id"`
 
-  - `"slack_channel_id"`
+    - `"service_tier"`
 
-  - `"speed"`
+    - `"session_id"`
 
-  - `"token_type"`
+    - `"slack_channel_id"`
 
-  - `"user_profile_id"`
+    - `"speed"`
 
-  - `"workspace_id"`
+    - `"token_type"`
+
+    - `"user_profile_id"`
+
+    - `"workspace_id"`
+
+  - `str`
 
 - `inference_geos: Optional[List[BetaAnalyticsInferenceGeoFilter]]` (query parameter)
 
@@ -126181,9 +128241,15 @@ returns a 400 error.
 
   - `"standard"`
 
+- `tags: Optional[Tags]` (query parameter)
+
+  Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+
+  - `claude_project: Optional[Dict[str, Sequence[str]]]`
+
 - `time_bucket_width: Optional[BetaAnalyticsTimeBucketWidth]` (query parameter)
 
-  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
   - `"1d"`
 
@@ -126306,6 +128372,8 @@ returns a 400 error.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -126501,6 +128569,10 @@ returns a 400 error.
 
       API key that authenticated the requests, as a tagged API key ID, whichever identity `actor` resolves to. Populated only when `api_key_id` is in `group_by[]`; null for usage not authenticated by an API key.
 
+    - `claude_project_id: Optional[str]`
+
+      claude.ai Project the usage ran in, as its Project ID (for example `claude_proj_...` or `chan_...`), never the Project name. Claude Enterprise organizations only: where the organization can't use this dimension, a request that groups or filters by it gets a 400. Null unless `claude_project_id` is in `group_by[]`; also null for usage outside a Project, for products that do not record a Project, for most usage from before Project IDs were captured, and for some usage that had no Project assigned when it ran. Grouping by it cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. Grouped only by it, by Project tags, or by both (on `/cost`, `cost_type` and `token_type` don't count as other dimensions), the date range may span at most 3 days with `time_bucket_width` "1h" and at most 6 hours with "1m"; a parent organization's API key can group by it only with daily buckets or none, and can't group by a Project tag. Grouping by it or a Project tag with any other dimension needs daily buckets or none, an `ending_at`, and a date range of at most 3 days; a parent organization's API key can't group that way.
+
     - `claude_tag_category: Optional[BetaAnalyticsClaudeTagCategory]`
 
       Claude Tag (Claude in Slack) spend category: `engaged` (a person addressed Claude in a channel or thread), `proactive` (Claude responded without being addressed), `scheduled` (a scheduled routine ran), `monitoring` (Claude watching a channel it was asked to monitor), or `dm` (direct messages with Claude). Populated only when `claude_tag_category` is in `group_by[]`; null for usage that is not Claude Tag. New categories may be added over time.
@@ -126603,6 +128675,10 @@ returns a 400 error.
 
       - `"standard"`
 
+    - `tags: Optional[Dict[str, Dict[str, Optional[str]]]]`
+
+      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
+
     - `token_type: Optional[BetaAnalyticsTokenType]`
 
       Token type when `cost_type` is `tokens`; null otherwise.
@@ -126674,6 +128750,7 @@ print(page.cost)
         "actor_type": "user_actor",
         "agent_id": "agent_01VHd3EAGJ6PLkP9LM7DDu3f",
         "api_key_id": "apikey_01BcDeFgHjKmNpQrStUvWxYz",
+        "claude_project_id": "claude_proj_01Nm7PqRsTuVwXyZaBcDeFgH",
         "claude_tag_category": "dm",
         "claude_tag_user_id": "U0123ABCDEF",
         "context_window": "0-200k",
@@ -126689,6 +128766,11 @@ print(page.cost)
         "session_id": "sesn_0187kPDyNCwibNNvfaPEApCJ",
         "slack_channel_id": "C0123ABCDEF",
         "speed": "fast",
+        "tags": {
+          "foo": {
+            "foo": "string"
+          }
+        },
         "token_type": "cache_creation.ephemeral_1h_input_tokens",
         "user_profile_id": "uprof_01M33NeYUQK2WV9PpYcsPHLi",
         "workspace_id": "wrkspc_01AbCdEfGhJkLmNpQrStUvWx"
@@ -126720,7 +128802,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -127072,7 +129154,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -127480,7 +129562,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -127833,7 +129915,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
 - `starting_at: Union[str, datetime]` (query parameter)
 
-  Start of range, inclusive. RFC 3339 tz-aware. Must be within the last 365 days and no earlier than 2026-01-01T00:00:00Z.
+  Start of range, inclusive. RFC 3339 tz-aware. Must be no earlier than 2026-01-01T00:00:00Z and, on the first page, on a UTC day no more than 456 days before the current UTC day.
 
   format: date-time
 
@@ -128389,6 +130471,8 @@ Anthropic account team.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -128456,6 +130540,50 @@ Anthropic account team.
   - `amount: Optional[str]`
 
     Limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD): "50000" is $500.00. `null` means no numeric cap is configured at this scope — see the effective report for whether a limit applies.
+
+  - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+    Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+
+    - `expires_at: datetime`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: Literal["amount"]`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: str`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: Literal["inherited"]`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: str`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `created_at: datetime`
 
@@ -128602,6 +130730,14 @@ print(beta_spend_limit.id)
 {
   "id": "id",
   "amount": "50000",
+  "auto_raise": {
+    "expires_at": "2019-12-27T18:11:19.117Z",
+    "reverts_to": {
+      "amount": "50000",
+      "type": "amount"
+    },
+    "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+  },
   "created_at": "2019-12-27T18:11:19.117Z",
   "currency": "USD",
   "is_enabled": true,
@@ -128648,6 +130784,50 @@ Retrieve a spend limit by ID.
   - `amount: Optional[str]`
 
     Limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD): "50000" is $500.00. `null` means no numeric cap is configured at this scope — see the effective report for whether a limit applies.
+
+  - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+    Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+
+    - `expires_at: datetime`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: Literal["amount"]`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: str`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: Literal["inherited"]`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: str`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `created_at: datetime`
 
@@ -128786,6 +130966,14 @@ print(beta_spend_limit.id)
 {
   "id": "id",
   "amount": "50000",
+  "auto_raise": {
+    "expires_at": "2019-12-27T18:11:19.117Z",
+    "reverts_to": {
+      "amount": "50000",
+      "type": "amount"
+    },
+    "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+  },
   "created_at": "2019-12-27T18:11:19.117Z",
   "currency": "USD",
   "is_enabled": true,
@@ -129023,6 +131211,8 @@ come in a fixed order that is not creation order.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -129090,6 +131280,50 @@ come in a fixed order that is not creation order.
   - `amount: Optional[str]`
 
     Limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD): "50000" is $500.00. `null` means no numeric cap is configured at this scope — see the effective report for whether a limit applies.
+
+  - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+    Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+
+    - `expires_at: datetime`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: Literal["amount"]`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: str`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: Literal["inherited"]`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: str`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `created_at: datetime`
 
@@ -129229,6 +131463,14 @@ print(page.id)
     {
       "id": "id",
       "amount": "50000",
+      "auto_raise": {
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "reverts_to": {
+          "amount": "50000",
+          "type": "amount"
+        },
+        "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+      },
       "created_at": "2019-12-27T18:11:19.117Z",
       "currency": "USD",
       "is_enabled": true,
@@ -129342,6 +131584,50 @@ organizations.
   - `amount: Optional[str]`
 
     Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+  - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+    The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+    - `expires_at: datetime`
+
+      RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+      format: date-time
+
+    - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+      What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+        The member had a per-user limit before the raise. The revert restores
+        this amount.
+
+        - `type: Literal["amount"]`
+
+          Always `amount` for this variant.
+
+          default: amount
+
+        - `amount: str`
+
+          The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+      - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+        The member had no per-user limit for this period before the raise. The
+        revert removes this limit, and any inherited limit applies again.
+
+        - `type: Literal["inherited"]`
+
+          Always `inherited` for this variant.
+
+          default: inherited
+
+    - `spend_limit_increase_request_id: str`
+
+      Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
   - `currency: str`
 
@@ -129501,6 +131787,14 @@ print(page.spend_limit_id)
         "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
       },
       "amount": "50000",
+      "auto_raise": {
+        "expires_at": "2019-12-27T18:11:19.117Z",
+        "reverts_to": {
+          "amount": "50000",
+          "type": "amount"
+        },
+        "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+      },
       "currency": "USD",
       "period": "daily",
       "period_to_date_spend": "12050.5",
@@ -129622,6 +131916,48 @@ Requests whose requester is no longer a member are excluded.
 
     - `"weekly"`
 
+  - `resolution: Optional[BetaSpendLimitIncreaseRequestResolution]`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `class BetaSpendLimitIncreaseRequestDecisionResolution`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: Literal["decision"]`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `class BetaSpendLimitIncreaseRequestAutoApprovalResolution`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: Literal["auto_approval"]`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: str`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: str`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: str`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: Optional[datetime]`
 
     format: date-time
@@ -129659,6 +131995,50 @@ Requests whose requester is no longer a member are excluded.
     - `amount: Optional[str]`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: datetime`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: Literal["amount"]`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: str`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: Literal["inherited"]`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: str`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: str`
 
@@ -129814,6 +132194,9 @@ print(page.id)
       },
       "created_at": "2019-12-27T18:11:19.117Z",
       "period": "daily",
+      "resolution": {
+        "type": "decision"
+      },
       "resolved_at": "2019-12-27T18:11:19.117Z",
       "resolved_by": {
         "deleted": true,
@@ -129831,6 +132214,14 @@ print(page.id)
           "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
         },
         "amount": "50000",
+        "auto_raise": {
+          "expires_at": "2019-12-27T18:11:19.117Z",
+          "reverts_to": {
+            "amount": "50000",
+            "type": "amount"
+          },
+          "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+        },
         "currency": "USD",
         "period": "daily",
         "period_to_date_spend": "12050.5",
@@ -129935,6 +132326,48 @@ requester at the request's period.
 
     - `"weekly"`
 
+  - `resolution: Optional[BetaSpendLimitIncreaseRequestResolution]`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `class BetaSpendLimitIncreaseRequestDecisionResolution`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: Literal["decision"]`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `class BetaSpendLimitIncreaseRequestAutoApprovalResolution`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: Literal["auto_approval"]`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: str`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: str`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: str`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: Optional[datetime]`
 
     format: date-time
@@ -129972,6 +132405,50 @@ requester at the request's period.
     - `amount: Optional[str]`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: datetime`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: Literal["amount"]`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: str`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: Literal["inherited"]`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: str`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: str`
 
@@ -130128,6 +132605,9 @@ print(beta_spend_limit_increase_request.id)
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -130145,6 +132625,14 @@ print(beta_spend_limit_increase_request.id)
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -130262,6 +132750,48 @@ the member was blocked on. Anthropic emails the requester unless
 
     - `"weekly"`
 
+  - `resolution: Optional[BetaSpendLimitIncreaseRequestResolution]`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `class BetaSpendLimitIncreaseRequestDecisionResolution`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: Literal["decision"]`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `class BetaSpendLimitIncreaseRequestAutoApprovalResolution`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: Literal["auto_approval"]`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: str`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: str`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: str`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: Optional[datetime]`
 
     format: date-time
@@ -130297,6 +132827,50 @@ the member was blocked on. Anthropic emails the requester unless
     - `amount: Optional[str]`
 
       Limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD): "50000" is $500.00. `null` means no numeric cap is configured at this scope — see the effective report for whether a limit applies.
+
+    - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+      Read-only. The automatic raise on this limit, or `null` if it has none. Only a Claude Enterprise member's per-user limit can have one. The raise is set when the member's spend-limit increase request is approved automatically, and Anthropic reverts the limit some time after the raise's `expires_at`. Setting the limit to a different amount before the revert, through this API or in claude.ai, ends the raise for good: this field becomes `null` and the limit is not reverted, even if a later write sets the raised amount again. Setting the same amount leaves the raise in place, and the limit still reverts. A later period's automatic approval can start a new raise on the same limit.
+
+      - `expires_at: datetime`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: Literal["amount"]`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: str`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: Literal["inherited"]`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: str`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `created_at: datetime`
 
@@ -130418,6 +132992,10 @@ the member was blocked on. Anthropic emails the requester unless
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
 
+    - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
     - `currency: str`
 
       ISO 4217 code of the organization's billing currency; the unit for `amount` and `period_to_date_spend`.
@@ -130532,6 +133110,9 @@ print(response.id)
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -130543,6 +133124,14 @@ print(response.id)
   "spend_limit": {
     "id": "id",
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "created_at": "2019-12-27T18:11:19.117Z",
     "currency": "USD",
     "is_enabled": true,
@@ -130563,6 +133152,14 @@ print(response.id)
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -130666,6 +133263,48 @@ Idempotent on `denied`; denying an already-`approved` request returns
 
     - `"weekly"`
 
+  - `resolution: Optional[BetaSpendLimitIncreaseRequestResolution]`
+
+    How the request was resolved, or `null` while it is pending.
+
+    - `class BetaSpendLimitIncreaseRequestDecisionResolution`
+
+      The request was resolved in some way other than automatic approval: an
+      approve or deny call to this API, an admin's action in claude.ai, or an
+      action by Anthropic.
+
+      - `type: Literal["decision"]`
+
+        Always `decision` for this variant.
+
+        default: decision
+
+    - `class BetaSpendLimitIncreaseRequestAutoApprovalResolution`
+
+      The request was approved automatically under the organization's
+      auto-approval setting. The member's per-user limit for the request's
+      `period` was raised by a fixed amount for the rest of that period. While
+      the raise is in place, that limit's `auto_raise` field says when it
+      expires.
+
+      - `type: Literal["auto_approval"]`
+
+        Always `auto_approval` for this variant.
+
+        default: auto_approval
+
+      - `amount: str`
+
+        The per-user limit the approval set, as a non-negative integer decimal string in the minor unit of `currency`.
+
+      - `currency: str`
+
+        ISO 4217 code of the currency of `amount` and `increase_amount`.
+
+      - `increase_amount: str`
+
+        What the approval added to the limit that stopped the member, as a non-negative integer decimal string in the minor unit of `currency`.
+
   - `resolved_at: Optional[datetime]`
 
     format: date-time
@@ -130703,6 +133342,50 @@ Idempotent on `denied`; denying an already-`approved` request returns
     - `amount: Optional[str]`
 
       Effective limit amount as a non-negative integer decimal string in the minor unit of `currency` (cents for USD). `null` means no limit applies for this row's `period` — each period resolves independently, so another period may still cap this member.
+
+    - `auto_raise: Optional[BetaSpendLimitAutoRaise]`
+
+      The `auto_raise` of the limit that `spend_limit_id` identifies: `null` unless `source` is the member's own per-user limit (type `user`) and that limit has an automatic raise.
+
+      - `expires_at: datetime`
+
+        RFC 3339 datetime at which the raise expires: the start of the limit's next period. The limit keeps the raised amount until Anthropic reverts it some time later, so this can be in the past.
+
+        format: date-time
+
+      - `reverts_to: BetaSpendLimitAutoRaiseRevertsTo`
+
+        What the revert does: restore the member's earlier per-user amount, or remove this limit so an inherited one applies again.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToAmount`
+
+          The member had a per-user limit before the raise. The revert restores
+          this amount.
+
+          - `type: Literal["amount"]`
+
+            Always `amount` for this variant.
+
+            default: amount
+
+          - `amount: str`
+
+            The per-user limit the member had before the raise, as a non-negative integer decimal string in the minor unit of the limit's `currency`.
+
+        - `class BetaSpendLimitAutoRaiseRevertsToInherited`
+
+          The member had no per-user limit for this period before the raise. The
+          revert removes this limit, and any inherited limit applies again.
+
+          - `type: Literal["inherited"]`
+
+            Always `inherited` for this variant.
+
+            default: inherited
+
+      - `spend_limit_increase_request_id: str`
+
+        Tagged ID (`slir_...`) of the spend-limit increase request whose automatic approval set this limit.
 
     - `currency: str`
 
@@ -130867,6 +133550,9 @@ print(beta_spend_limit_increase_request.id)
   },
   "created_at": "2019-12-27T18:11:19.117Z",
   "period": "daily",
+  "resolution": {
+    "type": "decision"
+  },
   "resolved_at": "2019-12-27T18:11:19.117Z",
   "resolved_by": {
     "deleted": true,
@@ -130884,6 +133570,14 @@ print(beta_spend_limit_increase_request.id)
       "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
     },
     "amount": "50000",
+    "auto_raise": {
+      "expires_at": "2019-12-27T18:11:19.117Z",
+      "reverts_to": {
+        "amount": "50000",
+        "type": "amount"
+      },
+      "spend_limit_increase_request_id": "spend_limit_increase_request_id"
+    },
     "currency": "USD",
     "period": "daily",
     "period_to_date_spend": "12050.5",
@@ -132260,6 +134954,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -132486,9 +135182,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     How far the served version reaches, or `null` if it is not classified.
 
-    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). Otherwise it is `contained`.
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
 
-    If the frontmatter of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `remote`.
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
 
     - `"contained"`
 
@@ -132727,6 +135423,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -132953,9 +135651,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     How far the served version reaches, or `null` if it is not classified.
 
-    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). Otherwise it is `contained`.
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
 
-    If the frontmatter of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `remote`.
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
 
     - `"contained"`
 
@@ -133187,6 +135885,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -133413,9 +136113,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     How far the served version reaches, or `null` if it is not classified.
 
-    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). Otherwise it is `contained`.
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
 
-    If the frontmatter of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `remote`.
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
 
     - `"contained"`
 
@@ -133708,6 +136408,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -133934,9 +136636,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     How far the served version reaches, or `null` if it is not classified.
 
-    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). Otherwise it is `contained`.
+    `remote` means it declares an MCP server or a CLI, or something that counts as one. `privileged` means it is not `remote`, but declares a hook (of any type, even one that posts to a URL), monitor, language server, Claude Code workflow (any file in a `workflows/` folder at its root counts as one), or settings, or has a skill, command, or other Markdown file whose frontmatter pre-approves tools (`allowed-tools` with any value other than an empty one or one that names only `AskUserQuestion`, `TodoWrite`, and `ToolSearch`). It is also `privileged` if it is not `remote` and the text of any of its skills or commands contains a shell command marked with `!`, because Claude Code can run such a command when it loads that text. The same is true of text that could become such a command when an argument or a plugin option is filled in. Text in other Markdown files can count too, for example in any file named `SKILL.md`, or in every Markdown file if the server cannot tell which ones Claude Code would load. Otherwise it is `contained`.
 
-    If the frontmatter of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `remote`.
+    If the frontmatter or text of a skill, command, or other Markdown file that could change the value could not be read, or was past a size limit, the version is `null` or `privileged` (or `remote`, if something else it declares makes it `remote`), not `contained`. The value is normally worked out when a version is stored, under the rules of that time, so an older version can be `null`, `contained` where the same files stored today would be `privileged`, `remote`, or `null`, or `privileged` where they would be `contained` or `remote`.
 
     - `"contained"`
 
@@ -134155,6 +136857,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -134407,6 +137111,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -134818,6 +137524,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -135191,6 +137899,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -135579,6 +138289,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -135821,6 +138533,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -136136,6 +138850,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -136448,6 +139164,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -136746,6 +139464,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -137056,6 +139776,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -137370,6 +140092,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -137694,6 +140418,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -137899,8 +140625,8 @@ synchronize into claude.ai, without connecting or storing it.
 To check a `.zip` of the marketplace directory instead, use Validate Plugin Marketplace Archive.
 
 The report says whether `marketplace.json` is well-formed, which plugins a
-synchronization would skip and why, and which plugins would synchronize only in
-part, with some files left out. A repository that is missing, private, or has no such branch or commit is reported, not refused: the response is a report with `valid: false`. Plugin sources outside the marketplace
+synchronization would skip and why, and which plugins have warnings. A repository that is missing, private, or has no such branch or commit is reported, not refused: the response is a report with `valid: false`.
+Plugin sources outside the marketplace
 are fetched anonymously from GitHub, so a private one is reported as not found or as
 needing a GitHub sign-in; a source on any other host is not fetched here, and the
 report notes that it will be checked when the marketplace actually synchronizes.
@@ -138032,6 +140758,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -138123,7 +140851,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `plugin_warnings: List[BetaPluginMarketplaceValidationPluginWarnings]`
 
-    One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+    One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
 
     - `name: str`
 
@@ -138131,7 +140859,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     - `warnings: List[BetaPluginMarketplaceValidationPluginWarning]`
 
-      The parts of the plugin a synchronization would leave out.
+      The plugin's warnings.
 
       - `error_code: str`
 
@@ -138139,7 +140867,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `message: str`
 
-        What would be left out, and why.
+        What the warning is about, such as what would be left out and why.
 
   - `ref: Optional[str]`
 
@@ -138224,8 +140952,8 @@ directory, would synchronize into claude.ai, without connecting or storing it.
 To check a public GitHub repository instead, use Validate Plugin Marketplace Repository.
 
 The report says whether `marketplace.json` is well-formed, which plugins a
-synchronization would skip and why, and which plugins would synchronize only in
-part, with some files left out. An archive that cannot be read as a marketplace is reported, not refused: the response is a report with `valid: false`. Plugin sources outside the marketplace
+synchronization would skip and why, and which plugins have warnings. An archive that cannot be read as a marketplace is reported, not refused: the response is a report with `valid: false`.
+Plugin sources outside the marketplace
 are fetched anonymously from GitHub, so a private one is reported as not found or as
 needing a GitHub sign-in; a source on any other host is not fetched here, and the
 report notes that it will be checked when the marketplace actually synchronizes.
@@ -138351,6 +141079,8 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -138442,7 +141172,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `plugin_warnings: List[BetaPluginMarketplaceValidationPluginWarnings]`
 
-    One entry per plugin that would synchronize with some of its contents left out, keyed by the plugin's name in marketplace.json.
+    One entry per plugin that has warnings, keyed by the plugin's name in marketplace.json.
 
     - `name: str`
 
@@ -138450,7 +141180,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     - `warnings: List[BetaPluginMarketplaceValidationPluginWarning]`
 
-      The parts of the plugin a synchronization would leave out.
+      The plugin's warnings.
 
       - `error_code: str`
 
@@ -138458,7 +141188,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `message: str`
 
-        What would be left out, and why.
+        What the warning is about, such as what would be left out and why.
 
   - `ref: Optional[str]`
 
@@ -138715,6 +141445,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -139132,6 +141864,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -139563,6 +142297,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -139857,6 +142593,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -140216,6 +142954,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -140599,6 +143339,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -140998,6 +143740,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -141401,6 +144145,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -141745,6 +144491,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -142007,6 +144755,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -142280,6 +145030,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -142549,6 +145301,8 @@ Every request must include the beta header `anthropic-beta: ce-connectors-2026-0
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -142878,6 +145632,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -142948,7 +145704,35 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The most recent delivery results for this destination.
 
+    - `traces: BetaTelemetryDestinationSignalDeliveryHealth`
+
+      The most recent results of the deliveries of spans to this destination.
+
+      - `last_error: Optional[str]`
+
+        A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
+
+        Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
+
+        `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
+
+        See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=python#delivery-errors) to learn the likely cause of each error.
+
+      - `last_error_at: Optional[datetime]`
+
+        Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
+
+        format: date-time
+
+      - `last_success_at: Optional[datetime]`
+
+        Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
+
+        format: date-time
+
     - `last_error: Optional[str]`
+
+      **Deprecated**: Read `delivery_health.traces.last_error` instead.
 
       A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
 
@@ -142960,11 +145744,15 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `last_error_at: Optional[datetime]`
 
+      **Deprecated**: Read `delivery_health.traces.last_error_at` instead.
+
       Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
 
       format: date-time
 
     - `last_success_at: Optional[datetime]`
+
+      **Deprecated**: Read `delivery_health.traces.last_success_at` instead.
 
       Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
 
@@ -143123,7 +145911,12 @@ print(beta_telemetry_destination.id)
   "delivery_health": {
     "last_error": "last_error",
     "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z"
+    "last_success_at": "2019-12-27T18:11:19.117Z",
+    "traces": {
+      "last_error": "last_error",
+      "last_error_at": "2019-12-27T18:11:19.117Z",
+      "last_success_at": "2019-12-27T18:11:19.117Z"
+    }
   },
   "display_name": "display_name",
   "endpoint_url": "endpoint_url",
@@ -143279,6 +146072,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -143349,7 +146144,35 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The most recent delivery results for this destination.
 
+    - `traces: BetaTelemetryDestinationSignalDeliveryHealth`
+
+      The most recent results of the deliveries of spans to this destination.
+
+      - `last_error: Optional[str]`
+
+        A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
+
+        Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
+
+        `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
+
+        See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=python#delivery-errors) to learn the likely cause of each error.
+
+      - `last_error_at: Optional[datetime]`
+
+        Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
+
+        format: date-time
+
+      - `last_success_at: Optional[datetime]`
+
+        Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
+
+        format: date-time
+
     - `last_error: Optional[str]`
+
+      **Deprecated**: Read `delivery_health.traces.last_error` instead.
 
       A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
 
@@ -143361,11 +146184,15 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `last_error_at: Optional[datetime]`
 
+      **Deprecated**: Read `delivery_health.traces.last_error_at` instead.
+
       Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
 
       format: date-time
 
     - `last_success_at: Optional[datetime]`
+
+      **Deprecated**: Read `delivery_health.traces.last_success_at` instead.
 
       Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
 
@@ -143524,7 +146351,12 @@ print(page.id)
       "delivery_health": {
         "last_error": "last_error",
         "last_error_at": "2019-12-27T18:11:19.117Z",
-        "last_success_at": "2019-12-27T18:11:19.117Z"
+        "last_success_at": "2019-12-27T18:11:19.117Z",
+        "traces": {
+          "last_error": "last_error",
+          "last_error_at": "2019-12-27T18:11:19.117Z",
+          "last_success_at": "2019-12-27T18:11:19.117Z"
+        }
       },
       "display_name": "display_name",
       "endpoint_url": "endpoint_url",
@@ -143671,6 +146503,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -143741,7 +146575,35 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The most recent delivery results for this destination.
 
+    - `traces: BetaTelemetryDestinationSignalDeliveryHealth`
+
+      The most recent results of the deliveries of spans to this destination.
+
+      - `last_error: Optional[str]`
+
+        A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
+
+        Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
+
+        `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
+
+        See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=python#delivery-errors) to learn the likely cause of each error.
+
+      - `last_error_at: Optional[datetime]`
+
+        Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
+
+        format: date-time
+
+      - `last_success_at: Optional[datetime]`
+
+        Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
+
+        format: date-time
+
     - `last_error: Optional[str]`
+
+      **Deprecated**: Read `delivery_health.traces.last_error` instead.
 
       A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
 
@@ -143753,11 +146615,15 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `last_error_at: Optional[datetime]`
 
+      **Deprecated**: Read `delivery_health.traces.last_error_at` instead.
+
       Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
 
       format: date-time
 
     - `last_success_at: Optional[datetime]`
+
+      **Deprecated**: Read `delivery_health.traces.last_success_at` instead.
 
       Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
 
@@ -143915,7 +146781,12 @@ print(beta_telemetry_destination.id)
   "delivery_health": {
     "last_error": "last_error",
     "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z"
+    "last_success_at": "2019-12-27T18:11:19.117Z",
+    "traces": {
+      "last_error": "last_error",
+      "last_error_at": "2019-12-27T18:11:19.117Z",
+      "last_success_at": "2019-12-27T18:11:19.117Z"
+    }
   },
   "display_name": "display_name",
   "endpoint_url": "endpoint_url",
@@ -144195,6 +147066,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -144265,7 +147138,35 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     The most recent delivery results for this destination.
 
+    - `traces: BetaTelemetryDestinationSignalDeliveryHealth`
+
+      The most recent results of the deliveries of spans to this destination.
+
+      - `last_error: Optional[str]`
+
+        A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
+
+        Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details.
+
+        `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure.
+
+        See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=python#delivery-errors) to learn the likely cause of each error.
+
+      - `last_error_at: Optional[datetime]`
+
+        Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
+
+        format: date-time
+
+      - `last_success_at: Optional[datetime]`
+
+        Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
+
+        format: date-time
+
     - `last_error: Optional[str]`
+
+      **Deprecated**: Read `delivery_health.traces.last_error` instead.
 
       A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet.
 
@@ -144277,11 +147178,15 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
     - `last_error_at: Optional[datetime]`
 
+      **Deprecated**: Read `delivery_health.traces.last_error_at` instead.
+
       Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
 
       format: date-time
 
     - `last_success_at: Optional[datetime]`
+
+      **Deprecated**: Read `delivery_health.traces.last_success_at` instead.
 
       Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
 
@@ -144439,7 +147344,12 @@ print(beta_telemetry_destination.id)
   "delivery_health": {
     "last_error": "last_error",
     "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z"
+    "last_success_at": "2019-12-27T18:11:19.117Z",
+    "traces": {
+      "last_error": "last_error",
+      "last_error_at": "2019-12-27T18:11:19.117Z",
+      "last_success_at": "2019-12-27T18:11:19.117Z"
+    }
   },
   "display_name": "display_name",
   "endpoint_url": "endpoint_url",
@@ -144585,6 +147495,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -144641,7 +147553,13 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `type: Literal["telemetry_destination_deleted"]`
 
+  - `telemetry_destination_id: str`
+
+    ID of the deleted destination (`tdst_...`).
+
   - `id: str`
+
+    **Deprecated**: Use `telemetry_destination_id` instead; `id` always has the same value.
 
     ID of the deleted destination (`tdst_...`).
 
@@ -144669,6 +147587,7 @@ print(beta_deleted_telemetry_destination.id)
 ```json
 {
   "id": "id",
+  "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_deleted"
 }
 ```
@@ -144790,6 +147709,8 @@ Send one test span, named `anthropic.test`, to the destination with its register
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -145031,6 +147952,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -145265,6 +148188,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -145495,6 +148420,8 @@ See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -145745,6 +148672,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -146043,6 +148972,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -146318,6 +149249,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -146629,6 +149562,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -146899,6 +149834,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -147120,6 +150057,8 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -147210,6 +150149,1568 @@ print(beta_organization_webhook_endpoint_signing_secret.signing_secret)
 ```json
 {
   "signing_secret": "signing_secret"
+}
+```
+
+## Beta › Organization › Apps › Project Tag Keys
+
+### List Project Tag Keys
+
+`beta.organization.apps.project_tag_keys.list(**kwargs) -> SyncPageCursor[BetaProjectTagKey]`
+
+**GET** `/v1/organizations/apps/project_tag_keys`
+
+List the organization's tag keys, newest first.
+
+**Accepted credentials:** an organization-level Admin API key with the `read:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+#### Parameters
+
+- `include_archived: Optional[bool]` (query parameter)
+
+  Whether to include archived tag keys. Defaults to `false`.
+
+  default: false
+
+- `limit: Optional[int]` (query parameter)
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `1000`.
+
+  default: 20, minimum: 1, maximum: 1000
+
+- `page: Optional[str]` (query parameter)
+
+  Cursor from the previous response's `next_page`. Send it with the same `include_archived` as that request. Otherwise, the request returns `400`.
+
+  maxLength: 1024
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTagKey`
+
+  One tag key the organization defined in claude.ai.
+
+  - `type: Literal["project_tag_key"]`
+
+    Object type. Always `project_tag_key`.
+
+    default: project_tag_key
+
+  - `id: str`
+
+    ID of the tag key (prefixed `tkey_`).
+
+  - `allow_any_value: bool`
+
+    Whether a project can be given a value that is not on the key's list. If `true`, it can be given any valid value except the key's archived listed values. If `false`, it can be given only the key's active listed values.
+
+  - `archived_at: Optional[datetime]`
+
+    RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
+
+    format: date-time
+
+  - `created_at: datetime`
+
+    RFC 3339 datetime at which the tag key was created.
+
+    format: date-time
+
+  - `key: str`
+
+    The key's name, as it appears in a project's `tags`.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+page = client.beta.organization.apps.project_tag_keys.list()
+page = page.data[0]
+print(page.id)
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "id",
+      "allow_any_value": true,
+      "archived_at": "2019-12-27T18:11:19.117Z",
+      "created_at": "2019-12-27T18:11:19.117Z",
+      "key": "key",
+      "type": "project_tag_key"
+    }
+  ],
+  "next_page": "next_page"
+}
+```
+
+### Get Project Tag Key
+
+`beta.organization.apps.project_tag_keys.retrieve(project_tag_key_id, **kwargs) -> BetaProjectTagKey`
+
+**GET** `/v1/organizations/apps/project_tag_keys/{project_tag_key_id}`
+
+Retrieve a tag key, archived or not.
+
+**Accepted credentials:** an organization-level Admin API key with the `read:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+#### Parameters
+
+- `project_tag_key_id: str` (path parameter)
+
+  ID of the tag key (prefixed `tkey_`).
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTagKey`
+
+  One tag key the organization defined in claude.ai.
+
+  - `type: Literal["project_tag_key"]`
+
+    Object type. Always `project_tag_key`.
+
+    default: project_tag_key
+
+  - `id: str`
+
+    ID of the tag key (prefixed `tkey_`).
+
+  - `allow_any_value: bool`
+
+    Whether a project can be given a value that is not on the key's list. If `true`, it can be given any valid value except the key's archived listed values. If `false`, it can be given only the key's active listed values.
+
+  - `archived_at: Optional[datetime]`
+
+    RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
+
+    format: date-time
+
+  - `created_at: datetime`
+
+    RFC 3339 datetime at which the tag key was created.
+
+    format: date-time
+
+  - `key: str`
+
+    The key's name, as it appears in a project's `tags`.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+beta_project_tag_key = client.beta.organization.apps.project_tag_keys.retrieve(
+    project_tag_key_id="project_tag_key_id",
+)
+print(beta_project_tag_key.id)
+```
+
+##### Response (200)
+
+```json
+{
+  "id": "id",
+  "allow_any_value": true,
+  "archived_at": "2019-12-27T18:11:19.117Z",
+  "created_at": "2019-12-27T18:11:19.117Z",
+  "key": "key",
+  "type": "project_tag_key"
+}
+```
+
+## Beta › Organization › Apps › Project Tag Keys › Values
+
+### List Project Tag Values
+
+`beta.organization.apps.project_tag_keys.values.list(project_tag_key_id, **kwargs) -> SyncPageCursor[BetaProjectTagValue]`
+
+**GET** `/v1/organizations/apps/project_tag_keys/{project_tag_key_id}/values`
+
+List the values on a tag key's list, ordered by their lower-case form.
+
+If the key's `allow_any_value` is `true`, the request returns a `400` with error code `tag_key_not_list`, even if the key still has a list from before it was switched to allow any value.
+
+**Accepted credentials:** an organization-level Admin API key with the `read:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+#### Parameters
+
+- `project_tag_key_id: str` (path parameter)
+
+  ID of the tag key (prefixed `tkey_`).
+
+- `include_archived: Optional[bool]` (query parameter)
+
+  Whether to include archived values. Defaults to `false`.
+
+  default: false
+
+- `limit: Optional[int]` (query parameter)
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `100`.
+
+  default: 20, minimum: 1, maximum: 100
+
+- `page: Optional[str]` (query parameter)
+
+  Cursor from the previous response's `next_page`. Send it with the same `include_archived` and `prefix` as that request. Otherwise, the request returns `400`.
+
+  maxLength: 48000
+
+- `prefix: Optional[str]` (query parameter)
+
+  Only return values that begin with this text, ignoring letter case. Must be 1 to 256 characters.
+
+  minLength: 1, maxLength: 256
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTagValue`
+
+  One of a tag key's listed values.
+
+  - `type: Literal["project_tag_value"]`
+
+    Object type. Always `project_tag_value`.
+
+    default: project_tag_value
+
+  - `archived_at: Optional[datetime]`
+
+    RFC 3339 datetime at which the value was archived, or `null` while it is active.
+
+    format: date-time
+
+  - `created_at: datetime`
+
+    RFC 3339 datetime at which the tag key first had this value, whether it was added to the list or set on a project.
+
+    format: date-time
+
+  - `project_tag_key_id: str`
+
+    ID of the tag key the value belongs to (prefixed `tkey_`).
+
+  - `value: str`
+
+    The value's text. Unique within its tag key and matched exactly, including letter case.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `BetaTagKeyNotListError` (HTTP status 400, error code `tag_key_not_list`)
+
+  The tag key accepts any value, so this API does not list its values or add values to it. An owner can switch it to a list in claude.ai's settings.
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+page = client.beta.organization.apps.project_tag_keys.values.list(
+    project_tag_key_id="project_tag_key_id",
+)
+page = page.data[0]
+print(page.project_tag_key_id)
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "archived_at": "2019-12-27T18:11:19.117Z",
+      "created_at": "2019-12-27T18:11:19.117Z",
+      "project_tag_key_id": "project_tag_key_id",
+      "type": "project_tag_value",
+      "value": "value"
+    }
+  ],
+  "next_page": "next_page"
+}
+```
+
+### Add Project Tag Value
+
+`beta.organization.apps.project_tag_keys.values.create(project_tag_key_id, **kwargs) -> BetaProjectTagValue`
+
+**POST** `/v1/organizations/apps/project_tag_keys/{project_tag_key_id}/values`
+
+Add a value to a tag key's list. A value that's already on the list is returned unchanged. If it's archived, it stays archived, so check `archived_at` in the response.
+
+If the key's `allow_any_value` is `true`, the request returns a `400` with error code `tag_key_not_list`. If the key is archived, it returns a `400` with error code `tag_key_archived`.
+
+**Accepted credentials:** an organization-level Admin API key with the `write:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+A write that returns `503` may have applied. Retrying it is safe.
+
+#### Parameters
+
+- `project_tag_key_id: str` (path parameter)
+
+  ID of the tag key (prefixed `tkey_`).
+
+- `value: str`
+
+  The value to add, 1 to 256 characters. A value that's already on the list, compared exactly and case-sensitively, is returned unchanged. If it's archived, it stays archived, so check `archived_at` in the response.
+
+  minLength: 1, maxLength: 256
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTagValue`
+
+  One of a tag key's listed values.
+
+  - `type: Literal["project_tag_value"]`
+
+    Object type. Always `project_tag_value`.
+
+    default: project_tag_value
+
+  - `archived_at: Optional[datetime]`
+
+    RFC 3339 datetime at which the value was archived, or `null` while it is active.
+
+    format: date-time
+
+  - `created_at: datetime`
+
+    RFC 3339 datetime at which the tag key first had this value, whether it was added to the list or set on a project.
+
+    format: date-time
+
+  - `project_tag_key_id: str`
+
+    ID of the tag key the value belongs to (prefixed `tkey_`).
+
+  - `value: str`
+
+    The value's text. Unique within its tag key and matched exactly, including letter case.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `BetaInvalidTagValueError` (HTTP status 400, error code `invalid_tag_value`)
+
+  A tag value is not a string of 1 to 256 characters with no leading or trailing whitespace, no `anthropic:` prefix in any letter case, and no control, line-break, invisible or blank-looking characters. A project's tags also take `null`, which removes a key's value.
+
+- `BetaTagKeyArchivedError` (HTTP status 400, error code `tag_key_archived`)
+
+  The tag key is archived. Values cannot be added to it, and a project's value for it can only be removed or sent back unchanged.
+
+- `BetaTagKeyNotListError` (HTTP status 400, error code `tag_key_not_list`)
+
+  The tag key accepts any value, so this API does not list its values or add values to it. An owner can switch it to a list in claude.ai's settings.
+
+- `BetaTooManyListedTagValuesError` (HTTP status 400, error code `too_many_listed_tag_values`)
+
+  The tag key already has the maximum number of active values on its list. Archive values in claude.ai's settings first.
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+beta_project_tag_value = client.beta.organization.apps.project_tag_keys.values.create(
+    project_tag_key_id="project_tag_key_id",
+    value="x",
+)
+print(beta_project_tag_value.project_tag_key_id)
+```
+
+##### Response (200)
+
+```json
+{
+  "archived_at": "2019-12-27T18:11:19.117Z",
+  "created_at": "2019-12-27T18:11:19.117Z",
+  "project_tag_key_id": "project_tag_key_id",
+  "type": "project_tag_value",
+  "value": "value"
+}
+```
+
+## Beta › Organization › Apps › Projects › Tags
+
+### Get Project Tags
+
+`beta.organization.apps.projects.tags.retrieve(claude_project_id, **kwargs) -> BetaProjectTags`
+
+**GET** `/v1/organizations/apps/projects/{claude_project_id}/tags`
+
+Retrieve a project's tags.
+
+Not every project can have tags. See [Which projects can have tags](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#which-projects-can-have-tags).
+
+**Accepted credentials:** an organization-level Admin API key with the `read:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+#### Parameters
+
+- `claude_project_id: str` (path parameter)
+
+  ID of the project. Treat it as an opaque string. These endpoints don't list projects. To get the ID, see [Find a project's ID](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#find-a-projects-id).
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTags`
+
+  A project's tags.
+
+  - `type: Literal["project_tags"]`
+
+    Object type. Always `project_tags`.
+
+    default: project_tags
+
+  - `claude_project_id: str`
+
+    The project's ID. Treat it as an opaque string.
+
+  - `tags: Dict[str, str]`
+
+    The project's tags. Each name is a tag key's `key`, and each value is the project's value for that key. Archived keys are included. A key with no value is absent, and the object is empty when the project has no tags.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+beta_project_tags = client.beta.organization.apps.projects.tags.retrieve(
+    claude_project_id="claude_project_id",
+)
+print(beta_project_tags.claude_project_id)
+```
+
+##### Response (200)
+
+```json
+{
+  "claude_project_id": "claude_project_id",
+  "tags": {
+    "foo": "string"
+  },
+  "type": "project_tags"
+}
+```
+
+### Update Project Tags
+
+`beta.organization.apps.projects.tags.update(claude_project_id, **kwargs) -> BetaProjectTags`
+
+**POST** `/v1/organizations/apps/projects/{claude_project_id}/tags`
+
+Set or remove a project's tags, merging the changes into the tags it has. Values for keys you don't name are kept.
+
+Not every project can have tags. See [Which projects can have tags](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#which-projects-can-have-tags).
+
+A tag set with an upgraded project's classic ID stays on the classic project and doesn't reach the upgraded project.
+
+On the project that the request names, all of the changes apply, or none do. A project can have values for at most 16 tag keys, archived keys included. The limit applies to the result, so one request can remove a tag and add another.
+
+**Accepted credentials:** an organization-level Admin API key with the `write:project_tags` scope.
+
+Every request must include the beta header `anthropic-beta: ce-project-tags-2026-10-09`. The SDKs and the `ant` CLI send it for you. A request without it, or from an organization that doesn't have access to project tags, returns `404`. The Admin API for project tags is in beta for eligible Claude Enterprise organizations. See [Before you begin](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#before-you-begin).
+
+A write that returns `503` may have applied. Retrying it is safe.
+
+#### Parameters
+
+- `claude_project_id: str` (path parameter)
+
+  ID of the project. Treat it as an opaque string. These endpoints don't list projects. To get the ID, see [Find a project's ID](https://platform.claude.com/docs/en/manage-claude/project-tags?sdk_languages=python#find-a-projects-id).
+
+- `tags: Dict[str, Optional[str]]`
+
+  Changes to merge into the project's tags, at most 64 tag keys. Each name must match a tag key's `key` exactly, including letter case. A string of 1 to 256 characters sets or replaces the tag key's value, and `null` removes it. Tag keys that you don't name keep their values, and `{}` changes nothing.
+
+- `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
+
+  This endpoint is in beta: requests must send `ce-project-tags-2026-10-09` in this header.
+
+  - `str`
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+  - `"message-batches-2024-09-24"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"prompt-caching-2024-07-31"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"pdfs-2024-09-25"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-counting-2024-11-01"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"token-efficient-tools-2025-02-19"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"files-api-2025-04-14"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
+
+  - `"extended-cache-ttl-2025-04-11"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"skills-2025-10-02"`
+
+    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
+
+  - `"cache-diagnosis-2026-04-07"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+  - `"ce-user-management-2026-07-13"`
+
+    **Deprecated**: This value is no longer needed. Remove it from your requests.
+
+#### Returns
+
+- `class BetaProjectTags`
+
+  A project's tags.
+
+  - `type: Literal["project_tags"]`
+
+    Object type. Always `project_tags`.
+
+    default: project_tags
+
+  - `claude_project_id: str`
+
+    The project's ID. Treat it as an opaque string.
+
+  - `tags: Dict[str, str]`
+
+    The project's tags. Each name is a tag key's `key`, and each value is the project's value for that key. Archived keys are included. A key with no value is absent, and the object is empty when the project has no tags.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `BetaInvalidTagValueError` (HTTP status 400, error code `invalid_tag_value`)
+
+  A tag value is not a string of 1 to 256 characters with no leading or trailing whitespace, no `anthropic:` prefix in any letter case, and no control, line-break, invisible or blank-looking characters. A project's tags also take `null`, which removes a key's value.
+
+- `BetaTagKeyArchivedError` (HTTP status 400, error code `tag_key_archived`)
+
+  The tag key is archived. Values cannot be added to it, and a project's value for it can only be removed or sent back unchanged.
+
+- `BetaTagValueArchivedError` (HTTP status 400, error code `tag_value_archived`)
+
+  The tag key accepts any value except the archived values on its list, and this is one of them, so only a project that already has it can keep it. Use another value.
+
+- `BetaTagValueNotOnListError` (HTTP status 400, error code `tag_value_not_on_list`)
+
+  The tag key accepts only its active listed values, or the value the project already has. Add the value to the list first; an archived value must be made active again in claude.ai's settings.
+
+- `BetaTooManyUnlistedTagValuesError` (HTTP status 400, error code `too_many_unlisted_tag_values`)
+
+  The tag key accepts any value and has reached its limit of different values that are not on its list. Use a value it has had before, use another tag key, or have an owner switch it to a list in claude.ai's settings and add the value to the list.
+
+- `BetaUnknownTagKeyError` (HTTP status 400, error code `unknown_tag_key`)
+
+  A key in `tags` does not exactly match the name of one of the organization's tag keys (case-sensitive).
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+beta_project_tags = client.beta.organization.apps.projects.tags.update(
+    claude_project_id="claude_project_id",
+    tags={"foo": "x"},
+)
+print(beta_project_tags.claude_project_id)
+```
+
+##### Response (200)
+
+```json
+{
+  "claude_project_id": "claude_project_id",
+  "tags": {
+    "foo": "string"
+  },
+  "type": "project_tags"
 }
 ```
 
@@ -147332,6 +151833,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -147603,6 +152106,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -147887,6 +152392,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -148145,6 +152652,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -148435,6 +152944,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -148741,6 +153252,8 @@ A write that returns `503` may have applied. Retrying it is safe.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -148970,6 +153483,8 @@ Every request must include the beta header `anthropic-beta: ce-claude-code-manag
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -149203,6 +153718,8 @@ A write that returns `503` may have applied. Retrying it is safe.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -149536,6 +154053,8 @@ Set a Slack channel up for Claude Tag and return it with its identifier. If the 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -150052,6 +154571,8 @@ List the set-up Slack channels of one Slack workspace, newest first by `created_
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -150533,6 +155054,8 @@ Get one Slack channel and its settings. By default `settings` holds what the cha
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -151082,6 +155605,8 @@ Change the settings a Slack channel stores. The update is partial: a setting lef
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -151569,6 +156094,8 @@ Remove a Slack channel from Claude Tag. This deletes the channel's stored settin
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -151814,6 +156341,8 @@ List the set-up Slack workspaces the organization owns, newest first by `created
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -152297,6 +156826,8 @@ Get one Slack workspace and its settings. By default `settings` holds what the w
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -152849,6 +157380,8 @@ Change the settings a Slack workspace stores. The update is partial: a setting l
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -153350,6 +157883,8 @@ List the organization's Bundles, newest first by `created_at`. A Bundle that Cla
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -153607,6 +158142,8 @@ Get one Bundle. What the Bundle grants is not returned. Get Bundle Plugins and G
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -153863,6 +158400,8 @@ Change a Bundle's instructions. The update is partial: a field left out is uncha
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -154131,6 +158670,8 @@ Get the identifiers of the Plugins a Bundle holds.
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -154367,6 +158908,8 @@ Replace the Plugins a Bundle holds. `plugin_ids` replaces the whole list, null o
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -154636,6 +159179,8 @@ Get the GitHub repositories a Bundle grants Claude read and write access to, by 
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -154873,6 +159418,8 @@ Replace the GitHub repositories a Bundle grants Claude read and write access to.
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -155160,6 +159707,8 @@ List the Slack channels and Slack workspaces a Bundle is attached to, newest fir
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -155453,6 +160002,8 @@ Attach a Bundle to a Slack channel or a Slack workspace. A Bundle attached to a 
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -155723,6 +160274,8 @@ Get one Bundle Target. Returns 404 when `target_id` is the identifier of another
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -155989,6 +160542,8 @@ Detach a Bundle from a Slack channel or a Slack workspace. A repeated detach ret
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -156813,7 +161368,7 @@ Create Agent
 
   - `class BetaManagedAgentsCustomToolParams`
 
-    A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+    A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
     - `type: Literal["custom"]`
 
@@ -156823,21 +161378,43 @@ Create Agent
 
       minLength: 1
 
-    - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+    - `input_schema: InputSchema`
 
       JSON Schema defining the expected input parameters for the tool.
 
-      - `type: Literal["object"]`
+      - `class BetaManagedAgentsCustomToolInputSchema`
 
-      - `properties: Optional[Dict[str, object]]`
+        JSON Schema for custom tool input parameters.
 
-      - `required: Optional[List[str]]`
+        - `type: Literal["object"]`
+
+        - `properties: Optional[Dict[str, object]]`
+
+        - `required: Optional[List[str]]`
+
+      - `Dict[str, object]`
 
     - `name: str`
 
       Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
       minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+    - `permission_policy: Optional[PermissionPolicy]`
+
+      Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+      - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+        Tool calls are automatically approved without user confirmation.
+
+      - `class BetaManagedAgentsAlwaysAskPolicy`
+
+        Tool calls require user confirmation before execution.
+
+      - `class BetaManagedAgentsAutoPolicy`
+
+        The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `class BetaManagedAgentsMemoryToolset20261030Params`
 
@@ -157000,6 +161577,8 @@ Create Agent
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -157759,6 +162338,22 @@ Create Agent
 
       - `name: str`
 
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
+
     - `class BetaManagedAgentsMemoryToolset20261030`
 
       The memory toolset of an agent, with every default filled in.
@@ -158065,6 +162660,8 @@ List Agents
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -158396,6 +162993,8 @@ Get Agent
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -159153,6 +163752,22 @@ Get Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
     - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -160018,7 +164633,7 @@ Update Agent
 
   - `class BetaManagedAgentsCustomToolParams`
 
-    A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+    A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
     - `type: Literal["custom"]`
 
@@ -160028,21 +164643,43 @@ Update Agent
 
       minLength: 1
 
-    - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+    - `input_schema: InputSchema`
 
       JSON Schema defining the expected input parameters for the tool.
 
-      - `type: Literal["object"]`
+      - `class BetaManagedAgentsCustomToolInputSchema`
 
-      - `properties: Optional[Dict[str, object]]`
+        JSON Schema for custom tool input parameters.
 
-      - `required: Optional[List[str]]`
+        - `type: Literal["object"]`
+
+        - `properties: Optional[Dict[str, object]]`
+
+        - `required: Optional[List[str]]`
+
+      - `Dict[str, object]`
 
     - `name: str`
 
       Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
       minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+    - `permission_policy: Optional[PermissionPolicy]`
+
+      Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+      - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+        Tool calls are automatically approved without user confirmation.
+
+      - `class BetaManagedAgentsAlwaysAskPolicy`
+
+        Tool calls require user confirmation before execution.
+
+      - `class BetaManagedAgentsAutoPolicy`
+
+        The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `class BetaManagedAgentsMemoryToolset20261030Params`
 
@@ -160211,6 +164848,8 @@ Update Agent
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -160969,6 +165608,22 @@ Update Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
     - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -161250,6 +165905,8 @@ Archive Agent
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -162007,6 +166664,22 @@ Archive Agent
         - `required: Optional[List[str]]`
 
       - `name: str`
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
     - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -162299,6 +166972,8 @@ List Agent Versions
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -163192,7 +167867,7 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
       - `class BetaManagedAgentsCustomToolParams`
 
-        A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+        A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
         - `type: Literal["custom"]`
 
@@ -163202,21 +167877,43 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
           minLength: 1
 
-        - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+        - `input_schema: InputSchema`
 
           JSON Schema defining the expected input parameters for the tool.
 
-          - `type: Literal["object"]`
+          - `class BetaManagedAgentsCustomToolInputSchema`
 
-          - `properties: Optional[Dict[str, object]]`
+            JSON Schema for custom tool input parameters.
 
-          - `required: Optional[List[str]]`
+            - `type: Literal["object"]`
+
+            - `properties: Optional[Dict[str, object]]`
+
+            - `required: Optional[List[str]]`
+
+          - `Dict[str, object]`
 
         - `name: str`
 
           Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
           minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+        - `permission_policy: Optional[PermissionPolicy]`
+
+          Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+          - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+            Tool calls are automatically approved without user confirmation.
+
+          - `class BetaManagedAgentsAlwaysAskPolicy`
+
+            Tool calls require user confirmation before execution.
+
+          - `class BetaManagedAgentsAutoPolicy`
+
+            The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `class BetaManagedAgentsMemoryToolset20261030Params`
 
@@ -163701,6 +168398,8 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -164427,6 +169126,22 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
               - `required: Optional[List[str]]`
 
             - `name: str`
+
+            - `permission_policy: Optional[PermissionPolicy]`
+
+              Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+              - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                Tool calls are automatically approved without user confirmation.
+
+              - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                Tool calls require user confirmation before execution.
+
+              - `class BetaManagedAgentsAutoPolicy`
+
+                The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
           - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -165281,6 +169996,8 @@ List Sessions
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -165606,6 +170323,8 @@ Get Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -166332,6 +171051,22 @@ Get Session
               - `required: Optional[List[str]]`
 
             - `name: str`
+
+            - `permission_policy: Optional[PermissionPolicy]`
+
+              Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+              - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                Tool calls are automatically approved without user confirmation.
+
+              - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                Tool calls require user confirmation before execution.
+
+              - `class BetaManagedAgentsAutoPolicy`
+
+                The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
           - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -167525,7 +172260,7 @@ Update Session
 
     - `class BetaManagedAgentsCustomToolParams`
 
-      A custom tool that is executed by the API client rather than the agent. When the agent calls this tool, an `agent.custom_tool_use` event is emitted and the session goes idle, waiting for the client to provide the result via a `user.custom_tool_result` event.
+      A custom tool that the API client runs rather than the agent. Calls reach the client as `agent.custom_tool_use` events, and each event says what the client does next. The tool's `permission_policy` sets how the server decides each call: it allows the call (`always_allow`), asks for a `user.tool_confirmation` first (`always_ask`), or judges each call and can allow it, ask or refuse it (`auto`).
 
       - `type: Literal["custom"]`
 
@@ -167535,21 +172270,43 @@ Update Session
 
         minLength: 1
 
-      - `input_schema: BetaManagedAgentsCustomToolInputSchemaParam`
+      - `input_schema: InputSchema`
 
         JSON Schema defining the expected input parameters for the tool.
 
-        - `type: Literal["object"]`
+        - `class BetaManagedAgentsCustomToolInputSchema`
 
-        - `properties: Optional[Dict[str, object]]`
+          JSON Schema for custom tool input parameters.
 
-        - `required: Optional[List[str]]`
+          - `type: Literal["object"]`
+
+          - `properties: Optional[Dict[str, object]]`
+
+          - `required: Optional[List[str]]`
+
+        - `Dict[str, object]`
 
       - `name: str`
 
         Unique name for the tool. 1-128 characters; letters, digits, underscores, and hyphens.
 
         minLength: 1, maxLength: 128, pattern: ^[a-zA-Z0-9_-]{1,128}$
+
+      - `permission_policy: Optional[PermissionPolicy]`
+
+        Permission policy for this tool, evaluated by the server for each call. The decision is in `evaluated_permission` on the call's `agent.custom_tool_use` event. On allow the client runs the tool and sends `user.custom_tool_result`. On ask the client first answers with `user.tool_confirmation` naming the event id and, if it allowed the call, runs the tool and sends `user.custom_tool_result` for the same id. On deny the client does not run the tool: the server closes the call with an error result itself, any result the client sends for that id has no effect, and the agent continues. Defaults to always_allow.
+
+        - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `class BetaManagedAgentsAlwaysAskPolicy`
+
+          Tool calls require user confirmation before execution.
+
+        - `class BetaManagedAgentsAutoPolicy`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
     - `class BetaManagedAgentsMemoryToolset20261030Params`
 
@@ -167742,6 +172499,8 @@ Update Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -168468,6 +173227,22 @@ Update Session
               - `required: Optional[List[str]]`
 
             - `name: str`
+
+            - `permission_policy: Optional[PermissionPolicy]`
+
+              Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+              - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                Tool calls are automatically approved without user confirmation.
+
+              - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                Tool calls require user confirmation before execution.
+
+              - `class BetaManagedAgentsAutoPolicy`
+
+                The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
           - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -169241,6 +174016,8 @@ Delete Session
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -169437,6 +174214,8 @@ Archive Session
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -170163,6 +174942,22 @@ Archive Session
               - `required: Optional[List[str]]`
 
             - `name: str`
+
+            - `permission_policy: Optional[PermissionPolicy]`
+
+              Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+              - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                Tool calls are automatically approved without user confirmation.
+
+              - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                Tool calls require user confirmation before execution.
+
+              - `class BetaManagedAgentsAutoPolicy`
+
+                The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
           - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -171056,6 +175851,8 @@ List Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -171372,7 +176169,7 @@ List Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       pattern: ^(sevt_|toolu_)[A-Za-z0-9_-]+$
 
@@ -171406,7 +176203,7 @@ List Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `sent_by: Optional[BetaManagedAgentsCallerIdentity]`
 
@@ -171556,7 +176353,7 @@ List Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -171628,7 +176425,7 @@ List Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -171649,6 +176446,72 @@ List Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -171730,67 +176593,9 @@ List Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -172068,7 +176873,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -172098,7 +176903,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172124,7 +176929,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172150,7 +176955,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172180,7 +176985,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172210,7 +177015,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172218,7 +177023,7 @@ List Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -172236,7 +177041,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172244,7 +177049,7 @@ List Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -172262,7 +177067,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172292,7 +177097,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172322,7 +177127,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172352,7 +177157,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172382,7 +177187,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172412,7 +177217,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172442,7 +177247,7 @@ List Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -172508,7 +177313,7 @@ List Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -172521,6 +177326,8 @@ List Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -172536,13 +177343,13 @@ List Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -172666,7 +177473,7 @@ List Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -173413,6 +178220,22 @@ List Events
                 - `required: Optional[List[str]]`
 
               - `name: str`
+
+              - `permission_policy: Optional[PermissionPolicy]`
+
+                Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                  Tool calls are automatically approved without user confirmation.
+
+                - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                  Tool calls require user confirmation before execution.
+
+                - `class BetaManagedAgentsAutoPolicy`
+
+                  The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
             - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -174103,7 +178926,7 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. Answer as soon as it arrives. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       minLength: 1, maxLength: 128
 
@@ -174121,7 +178944,7 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       minLength: 1, maxLength: 128
 
@@ -174424,6 +179247,8 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -174745,7 +179570,7 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
       - `tool_use_id: str`
 
-        The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.
+        The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
         pattern: ^(sevt_|toolu_)[A-Za-z0-9_-]+$
 
@@ -174779,7 +179604,7 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
       - `custom_tool_use_id: str`
 
-        The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+        The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       - `sent_by: Optional[BetaManagedAgentsCallerIdentity]`
 
@@ -175119,6 +179944,8 @@ Stream Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -175435,7 +180262,7 @@ Stream Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       pattern: ^(sevt_|toolu_)[A-Za-z0-9_-]+$
 
@@ -175469,7 +180296,7 @@ Stream Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `sent_by: Optional[BetaManagedAgentsCallerIdentity]`
 
@@ -175619,7 +180446,7 @@ Stream Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -175691,7 +180518,7 @@ Stream Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -175712,6 +180539,72 @@ Stream Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -175793,67 +180686,9 @@ Stream Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -176131,7 +180966,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -176161,7 +180996,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176187,7 +181022,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176213,7 +181048,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176243,7 +181078,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176273,7 +181108,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176281,7 +181116,7 @@ Stream Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -176299,7 +181134,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176307,7 +181142,7 @@ Stream Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -176325,7 +181160,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176355,7 +181190,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176385,7 +181220,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176415,7 +181250,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176445,7 +181280,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176475,7 +181310,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176505,7 +181340,7 @@ Stream Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -176571,7 +181406,7 @@ Stream Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -176584,6 +181419,8 @@ Stream Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -176599,13 +181436,13 @@ Stream Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -176729,7 +181566,7 @@ Stream Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -177476,6 +182313,22 @@ Stream Events
                 - `required: Optional[List[str]]`
 
               - `name: str`
+
+              - `permission_policy: Optional[PermissionPolicy]`
+
+                Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                  Tool calls are automatically approved without user confirmation.
+
+                - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                  Tool calls require user confirmation before execution.
+
+                - `class BetaManagedAgentsAutoPolicy`
+
+                  The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
             - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -178198,6 +183051,8 @@ List Session Threads
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -178885,6 +183740,22 @@ List Session Threads
           - `required: Optional[List[str]]`
 
         - `name: str`
+
+        - `permission_policy: Optional[PermissionPolicy]`
+
+          Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+          - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+            Tool calls are automatically approved without user confirmation.
+
+          - `class BetaManagedAgentsAlwaysAskPolicy`
+
+            Tool calls require user confirmation before execution.
+
+          - `class BetaManagedAgentsAutoPolicy`
+
+            The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -179290,6 +184161,8 @@ Get Session Thread
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -179977,6 +184850,22 @@ Get Session Thread
           - `required: Optional[List[str]]`
 
         - `name: str`
+
+        - `permission_policy: Optional[PermissionPolicy]`
+
+          Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+          - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+            Tool calls are automatically approved without user confirmation.
+
+          - `class BetaManagedAgentsAlwaysAskPolicy`
+
+            Tool calls require user confirmation before execution.
+
+          - `class BetaManagedAgentsAutoPolicy`
+
+            The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -180377,6 +185266,8 @@ Archive Session Thread
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -181064,6 +185955,22 @@ Archive Session Thread
           - `required: Optional[List[str]]`
 
         - `name: str`
+
+        - `permission_policy: Optional[PermissionPolicy]`
+
+          Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+          - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+            Tool calls are automatically approved without user confirmation.
+
+          - `class BetaManagedAgentsAlwaysAskPolicy`
+
+            Tool calls require user confirmation before execution.
+
+          - `class BetaManagedAgentsAutoPolicy`
+
+            The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
       - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -181476,6 +186383,8 @@ List Session Thread Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -181792,7 +186701,7 @@ List Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       pattern: ^(sevt_|toolu_)[A-Za-z0-9_-]+$
 
@@ -181826,7 +186735,7 @@ List Session Thread Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `sent_by: Optional[BetaManagedAgentsCallerIdentity]`
 
@@ -181976,7 +186885,7 @@ List Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -182048,7 +186957,7 @@ List Session Thread Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -182069,6 +186978,72 @@ List Session Thread Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -182150,67 +187125,9 @@ List Session Thread Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -182488,7 +187405,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -182518,7 +187435,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182544,7 +187461,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182570,7 +187487,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182600,7 +187517,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182630,7 +187547,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182638,7 +187555,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -182656,7 +187573,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182664,7 +187581,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -182682,7 +187599,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182712,7 +187629,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182742,7 +187659,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182772,7 +187689,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182802,7 +187719,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182832,7 +187749,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182862,7 +187779,7 @@ List Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -182928,7 +187845,7 @@ List Session Thread Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -182941,6 +187858,8 @@ List Session Thread Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -182956,13 +187875,13 @@ List Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -183086,7 +188005,7 @@ List Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -183833,6 +188752,22 @@ List Session Thread Events
                 - `required: Optional[List[str]]`
 
               - `name: str`
+
+              - `permission_policy: Optional[PermissionPolicy]`
+
+                Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                  Tool calls are automatically approved without user confirmation.
+
+                - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                  Tool calls require user confirmation before execution.
+
+                - `class BetaManagedAgentsAutoPolicy`
+
+                  The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
             - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -184512,6 +189447,8 @@ Stream Session Thread Events
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -184828,7 +189765,7 @@ Stream Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` or `agent.mcp_tool_use` event this result corresponds to, which can be found in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` event this confirmation answers. That event has `evaluated_permission` `ask`. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
       pattern: ^(sevt_|toolu_)[A-Za-z0-9_-]+$
 
@@ -184862,7 +189799,7 @@ Stream Session Thread Events
 
     - `custom_tool_use_id: str`
 
-      The id of the `agent.custom_tool_use` event this result corresponds to. It is also listed in the last `session.status_idle` event's `stop_reason.event_ids` field.
+      The id of the `agent.custom_tool_use` event this result corresponds to. A `session.status_idle` event's `stop_reason.event_ids` field can also list the id, but that event can come much later, or never.
 
     - `sent_by: Optional[BetaManagedAgentsCallerIdentity]`
 
@@ -185012,7 +189949,7 @@ Stream Session Thread Events
 
     - `tool_use_id: str`
 
-      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field.
+      The id of the `agent.tool_use` event this result corresponds to, which can be found in the last `session.status_idle` [event's](https://platform.claude.com/docs/en/api/beta/sessions/events/list?sdk_languages=python#beta_managed_agents_session_requires_action.event_ids) `stop_reason.event_ids` field. If the session has `async_tools` enabled, the session may never enter the idle state, so watch for `agent.tool_use` events and not session status. Run a call only if its `evaluated_permission` is `allow`, or after a `user.tool_confirmation` allows it.
 
     - `content: Optional[List[Content]]`
 
@@ -185084,7 +190021,7 @@ Stream Session Thread Events
 
   - `class BetaManagedAgentsAgentCustomToolUseEvent`
 
-    Event emitted when the agent calls a custom tool. The session goes idle until the client sends a `user.custom_tool_result` event with the result. The client can send it as soon as this event arrives, without waiting for `session.status_idle`.
+    Event emitted when the agent calls a custom tool. When `evaluated_permission` is present, act on it as soon as this event arrives, without waiting for `session.status_idle`: on `allow`, run the tool and send `user.custom_tool_result`; on `ask`, send `user.tool_confirmation`; on `deny`, do not run the tool. The session stays `running` while it has other work to do, so an idle event for this call can come much later, or never. When `evaluated_permission` is absent, no decision is shown and the server may have refused the call: run it only once a `session.status_idle` lists its id in `stop_reason.event_ids`, even if that takes a long time or never happens. In either case, the server can close a call before the client answers it, for example at an interrupt: a result for this event's id that the client did not send then appears on the thread that made the call. The call is then over: do not start the tool, stop it if it is running, and send nothing more for this id.
 
     - `type: Literal["agent.custom_tool_use"]`
 
@@ -185105,6 +190042,72 @@ Stream Session Thread Events
       Timestamp when this tool use was processed.
 
       format: date-time
+
+    - `evaluated_permission: Optional[BetaManagedAgentsAgentEvaluatedPermission]`
+
+      The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event.
+
+      - `"allow"`
+
+      - `"ask"`
+
+      - `"deny"`
+
+    - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
+
+      Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny.
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
+
+        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
+
+        - `type: Literal["always_allow"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
+
+        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
+
+        - `type: Literal["always_ask"]`
+
+      - `class BetaManagedAgentsAgentToolEvaluationAuto`
+
+        The resolved permission_policy was auto: the server judged this invocation individually.
+
+        - `type: Literal["auto"]`
+
+        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
+
+          The server's judgement for this invocation.
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
+
+            The server judged the invocation safe to execute without client approval.
+
+            - `type: Literal["allow"]`
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
+
+            The server reached no judgement; the invocation is held for client approval.
+
+            - `type: Literal["ask"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
+
+              maxLength: 64
+
+          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
+
+            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit): it is not executed, and an error tool result is appended in its place.
+
+            - `type: Literal["deny"]`
+
+            - `reason_code: str`
+
+              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
+
+              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -185186,67 +190189,9 @@ Stream Session Thread Events
 
       The evaluated permission policy for this tool invocation.
 
-      - `"allow"`
-
-      - `"ask"`
-
-      - `"deny"`
-
     - `evaluation: Optional[BetaManagedAgentsAgentToolEvaluation]`
 
       Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent only when the server refused the call before any policy applied (for example, the named tool is not enabled in the session); such a refusal has evaluated_permission deny. An event recorded before this field existed reads as the arm its evaluated_permission implies (always_allow for allow, always_ask for ask).
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAllow`
-
-        The resolved permission_policy was always_allow; accompanies evaluated_permission "allow".
-
-        - `type: Literal["always_allow"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAlwaysAsk`
-
-        The resolved permission_policy was always_ask; accompanies evaluated_permission "ask".
-
-        - `type: Literal["always_ask"]`
-
-      - `class BetaManagedAgentsAgentToolEvaluationAuto`
-
-        The resolved permission_policy was auto: the server judged this invocation individually.
-
-        - `type: Literal["auto"]`
-
-        - `evaluated_permission: BetaManagedAgentsAgentAutoEvaluatedPermission`
-
-          The server's judgement for this invocation.
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAllow`
-
-            The server judged the invocation safe to execute without client approval.
-
-            - `type: Literal["allow"]`
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionAsk`
-
-            The server reached no judgement; the invocation is held for client approval.
-
-            - `type: Literal["ask"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms, for client branching and audit rather than end-user display. Open registry; currently "indeterminate" (no judgement was reached). Clients must tolerate values outside this set.
-
-              maxLength: 64
-
-          - `class BetaManagedAgentsAgentAutoEvaluatedPermissionDeny`
-
-            The server judged the invocation high-risk, or reached no judgement and did not hold it for client approval (for example, because the organization is out of credits or has reached a spend limit); it does not execute and a synthetic error tool result is appended.
-
-            - `type: Literal["deny"]`
-
-            - `reason_code: str`
-
-              The judgement's grounds in registry-bound terms. Open registry; currently "high_risk" (judged high-risk; the call does not run) and "indeterminate" (no judgement was reached; the call does not run). Clients must tolerate values outside this set.
-
-              maxLength: 64
 
     - `session_thread_id: Optional[str]`
 
@@ -185524,7 +190469,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
             - `type: Literal["exhausted"]`
 
@@ -185554,7 +190499,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185580,7 +190525,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185606,7 +190551,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185636,7 +190581,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185666,7 +190611,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185674,7 +190619,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsToolUseLimitReachedErrorObject`
 
-        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped at one of two limits on tool use, not because a request failed. One limit is on tool-use rounds (one model response that calls tools, plus running those tools, is one round). The other is on model responses in a row that each request a single tool call and are cut off by the model's output or context limit before the call is complete. None of those calls runs. `message` states the limit that applied. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["tool_use_limit_reached_error"]`
 
@@ -185692,7 +190637,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185700,7 +190645,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsCompactionLimitReachedErrorObject`
 
-        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn.
+        The turn stopped because the context was compacted the maximum number of times in a row without the model producing a message or a tool call, not because a request failed. The thread goes idle with `stop_reason: retries_exhausted` (a child thread then terminates); the next `user.message` starts a new turn. If the session has `async_tools` enabled, the thread can stay `running` first. It can also go idle with `requires_action`, without terminating, if a tool call still waits on the client.
 
         - `type: Literal["compaction_limit_reached_error"]`
 
@@ -185718,7 +190663,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185748,7 +190693,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185778,7 +190723,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185808,7 +190753,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185838,7 +190783,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185868,7 +190813,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185898,7 +190843,7 @@ Stream Session Thread Events
 
           - `class BetaManagedAgentsRetryStatusExhausted`
 
-            This turn is dead; queued inputs are flushed and the session returns to idle. Client may send a new prompt.
+            This turn is dead and the session returns to idle. Client may send a new prompt. User messages that the agent has not yet read stay queued for a later turn. If the session has `async_tools` enabled, it can stay `running` with no time limit. The client can send a new prompt before it goes idle, which can end open tool calls. It can also go idle with `requires_action` if a tool call still waits on the client.
 
           - `class BetaManagedAgentsRetryStatusTerminal`
 
@@ -185964,7 +190909,7 @@ Stream Session Thread Events
 
       - `type: Literal["refusal"]`
 
-      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 2 more]]`
+      - `category: Optional[Literal["cyber", "bio", "frontier_llm", 3 more]]`
 
         The policy category that triggered the refusal, or `null` when there is no named category. New values can be added over time.
 
@@ -185977,6 +190922,8 @@ Stream Session Thread Events
         - `"reasoning_extraction"`
 
         - `"general_harms"`
+
+        - `"cryptanalysis"`
 
       - `explanation: Optional[str]`
 
@@ -185992,13 +190939,13 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
         - `type: Literal["requires_action"]`
 
         - `event_ids: List[str]`
 
-          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder.
+          The ids of events the agent is blocked on. Resolving fewer than all re-emits `session.status_idle` with the remainder. If the session has `async_tools` enabled, it can go to `running` first, and the next idle event can list other ids. Several idle events can list the same id, so execute each call only once.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -186122,7 +191069,7 @@ Stream Session Thread Events
 
       - `class BetaManagedAgentsSessionRequiresAction`
 
-        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running.
+        The agent is idle waiting on one or more blocking user-input events (tool confirmation, custom tool result, etc.). Resolving all of them transitions the session back to running. If the session has `async_tools` enabled, it can also go back to running after some of them are resolved, after an accepted `user.message`, or with no input from the client.
 
       - `class BetaManagedAgentsSessionRetriesExhausted`
 
@@ -186869,6 +191816,22 @@ Stream Session Thread Events
                 - `required: Optional[List[str]]`
 
               - `name: str`
+
+              - `permission_policy: Optional[PermissionPolicy]`
+
+                Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+                - `class BetaManagedAgentsAlwaysAllowPolicy`
+
+                  Tool calls are automatically approved without user confirmation.
+
+                - `class BetaManagedAgentsAlwaysAskPolicy`
+
+                  Tool calls require user confirmation before execution.
+
+                - `class BetaManagedAgentsAutoPolicy`
+
+                  The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
             - `class BetaManagedAgentsMemoryToolset20261030`
 
@@ -187602,6 +192565,8 @@ Create a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -187926,6 +192891,8 @@ List Memory Stores
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -188168,6 +193135,8 @@ Retrieve a Memory Store
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -188487,6 +193456,8 @@ Update a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -188785,6 +193756,8 @@ Delete a Memory Store
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -188983,6 +193956,8 @@ Archive a Memory Store
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -189312,6 +194287,8 @@ Create a Memory
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -189613,6 +194590,8 @@ List Memories
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -189911,6 +194890,8 @@ Retrieve a Memory
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -190216,6 +195197,8 @@ Update a Memory
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -190483,6 +195466,8 @@ Delete a Memory
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -190761,6 +195746,8 @@ List Memory Versions
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 
@@ -191137,6 +196124,8 @@ Retrieve a Memory Version
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -191494,6 +196483,8 @@ Redact a Memory Version
   - `"ce-claude-code-managed-settings-2026-10-06"`
 
   - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
 
   - `"efs-2026-10-01"`
 

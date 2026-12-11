@@ -640,6 +640,16 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             - `IsError bool Optional`
 
+            - `Status BetaToolResultBlockParamStatus Optional`
+
+              The state of the tool call after this result. `running` keeps the call open, so that later `user` messages can send more results for it. `running` works only for a call to a custom tool that the request defines, and only when the model made that call directly, not from code execution. The request must then declare the `wait_20261101` tool. `completed` and `failed` end the call, and `failed` means the same as `is_error: true`. `status` and `is_error` cannot be sent together. Without `status`, the call ends as `failed` if `is_error` is true, and as `completed` otherwise.
+
+              - `const BetaToolResultBlockParamStatusRunning BetaToolResultBlockParamStatus = "running"`
+
+              - `const BetaToolResultBlockParamStatusCompleted BetaToolResultBlockParamStatus = "completed"`
+
+              - `const BetaToolResultBlockParamStatusFailed BetaToolResultBlockParamStatus = "failed"`
+
             - `ToolsetName string Optional`
 
               For a toolset member tool_result, the toolset family of the paired tool_use.
@@ -3237,6 +3247,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                             The tool's description as the MCP server lists it.
 
+                      - `type BetaWaitTool20261101`
+
+                        The tool that the model calls when it has nothing to do until a running
+                        tool call has a result.
+
+                        Declare it from the first request of a conversation, so that `tools` does not
+                        change midway. A request must declare it once `messages` holds a `tool_result`
+                        whose `status` is `running`, or a later result for the same call.
+
+                        The API does not wait. After a `wait` call, send your next request when a
+                        result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                        your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                        with a `tool_result` of its own, and send each ready result as a `tool_result`
+                        with the `tool_use_id` of the call that it belongs to.
+
+                        - `Type Wait20261101`
+
+                        - `Name Wait`
+
+                          Name of the tool.
+
+                          This is how the tool will be called by the model and in `tool_use` blocks.
+
+                        - `CacheControl BetaCacheControlEphemeral Optional`
+
+                          Create a cache control breakpoint at this content block.
+
+                        - `MaxWaitSeconds int64 Optional`
+
+                          The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                          minimum: 1, maximum: 86400
+
                 - `CacheControl BetaCacheControlEphemeralParam Optional`
 
                   Create a cache control breakpoint at this content block.
@@ -3809,6 +3852,21 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       Allows configuring enabled status and defer_loading for all tools
       from an MCP server, with optional per-tool overrides.
 
+    - `type BetaWaitTool20261101`
+
+      The tool that the model calls when it has nothing to do until a running
+      tool call has a result.
+
+      Declare it from the first request of a conversation, so that `tools` does not
+      change midway. A request must declare it once `messages` holds a `tool_result`
+      whose `status` is `running`, or a later result for the same call.
+
+      The API does not wait. After a `wait` call, send your next request when a
+      result is ready, or when any `timeout_seconds` in the `wait` call's input or
+      your `max_wait_seconds` has passed. In that request, answer the `wait` call
+      with a `tool_result` of its own, and send each ready result as a `tool_result`
+      with the `tool_use_id` of the call that it belongs to.
+
   - `Betas []AnthropicBeta Optional` (header parameter)
 
     Optional header to specify the beta version(s) you want to use.
@@ -3910,6 +3968,8 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
     - `const AnthropicBetaCEClaudeCodeManagedSettings2026_10_06 AnthropicBeta = "ce-claude-code-managed-settings-2026-10-06"`
 
     - `const AnthropicBetaCEConnectors2026_09_16 AnthropicBeta = "ce-connectors-2026-09-16"`
+
+    - `const AnthropicBetaCEProjectTags2026_10_09 AnthropicBeta = "ce-project-tags-2026-10-09"`
 
     - `const AnthropicBetaEfs2026_10_01 AnthropicBeta = "efs-2026-10-01"`
 
@@ -6961,6 +7021,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                       The tool's description as the MCP server lists it.
 
+                - `type BetaWaitTool20261101`
+
+                  The tool that the model calls when it has nothing to do until a running
+                  tool call has a result.
+
+                  Declare it from the first request of a conversation, so that `tools` does not
+                  change midway. A request must declare it once `messages` holds a `tool_result`
+                  whose `status` is `running`, or a later result for the same call.
+
+                  The API does not wait. After a `wait` call, send your next request when a
+                  result is ready, or when any `timeout_seconds` in the `wait` call's input or
+                  your `max_wait_seconds` has passed. In that request, answer the `wait` call
+                  with a `tool_result` of its own, and send each ready result as a `tool_result`
+                  with the `tool_use_id` of the call that it belongs to.
+
+                  - `Type Wait20261101`
+
+                  - `Name Wait`
+
+                    Name of the tool.
+
+                    This is how the tool will be called by the model and in `tool_use` blocks.
+
+                  - `CacheControl BetaCacheControlEphemeral Optional`
+
+                    Create a cache control breakpoint at this content block.
+
+                  - `MaxWaitSeconds int64 Optional`
+
+                    The longest that one wait may last, in seconds. The model is told this limit. The API does not enforce it, so your code must end the wait.
+
+                    minimum: 1, maximum: 86400
+
         - `type BetaResponseToolRemovalBlock`
 
           An entry of a `compaction` block's `tool_changes`: a tool of the
@@ -7057,6 +7150,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           - `const BetaFallbackRefusalTriggerCategoryGeneralHarms BetaFallbackRefusalTriggerCategory = "general_harms"`
 
             The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+          - `const BetaFallbackRefusalTriggerCategoryCryptanalysis BetaFallbackRefusalTriggerCategory = "cryptanalysis"`
+
+            The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `type BetaMCPToolListingBlock`
 
@@ -7266,6 +7363,10 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
       - `const BetaRefusalStopDetailsCategoryGeneralHarms BetaRefusalStopDetailsCategory = "general_harms"`
 
         The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
+
+      - `const BetaRefusalStopDetailsCategoryCryptanalysis BetaRefusalStopDetailsCategory = "cryptanalysis"`
+
+        The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
 
     - `Explanation string`
 
@@ -8194,6 +8295,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The request sets no `inference_geo`, and its workspace has no default inference geo that the request can use. Set `inference_geo` on the request, or set the workspace's default.
 
+- `ErrorCodeBetaMCPServerNameInvalid` (HTTP status 400, error code `mcp_server_name_invalid`)
+
+  The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry.
+
 - `ErrorCodeMediaDownloadFailed` (HTTP status 400, error code `media_download_failed`)
 
   One or more images or documents in the request could not be downloaded from their URLs, and trying again is not expected to help. Fix the URL of each block in `paths`, send its content another way, or remove it, then retry.
@@ -8260,7 +8365,7 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
 - `ErrorCodeLinkedBillingRequired` (HTTP status 403, error code `linked_billing_required`)
 
-  The organization can only send requests that are billed to a customer through Linked billing. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
+  The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
 - `ErrorCodeUserProfileBillingNotAuthorized` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
@@ -8421,13 +8526,7 @@ func main() {
     "service_tier": "standard",
     "speed": "standard"
   },
-  "input_transformations": [
-    {
-      "path": "path",
-      "reason": "model_binding_mismatch",
-      "type": "thinking_dropped"
-    }
-  ]
+  "input_transformations": []
 }
 ```
 

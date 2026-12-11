@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -65,7 +73,7 @@
 
 ### 设置基础 URL 和凭证
 
-将网关的基础 URL 和您上面选择的凭证变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果那是[您选择的变量](#set-the-credential-variable)，请将其替换为 `ANTHROPIC_API_KEY`。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这在 Claude Code 运行的任何地方都持续。
+将网关的基础 URL 和您上面选择的凭据变量设置为环境变量。示例使用 `ANTHROPIC_AUTH_TOKEN`；如果[您选择的变量](#set-the-credential-variable)是 `ANTHROPIC_API_KEY`，请改用该变量。您可以[在您的 shell 中](#set-as-shell-environment-variables)设置它们，这仅持续一个终端会话，或[在 Claude Code 设置文件中](#set-in-a-settings-file)设置它们，这可跨会话持续。
 
 对于您的第一次连接，从 shell 导出开始，并在将值移动到设置文件之前运行[验证请求](#verify-the-connection)。
 
@@ -93,7 +101,7 @@ Shell 导出仅适用于该终端会话和从它启动的程序。从 dock 或�
 
 #### 在设置文件中设置
 
-要使配置在 Claude Code 运行的任何地方应用，包括[后台代理](https://code.claude.com/docs/zh-CN/agent-view.md#how-background-sessions-are-hosted)，请在[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置变量，而不是依赖您的 shell。设置文件有不同的范围：
+要使配置跨会话保留并将其应用于[后台 Agent](https://code.claude.com/docs/zh-CN/agent-view.md#how-background-sessions-are-hosted)，请在[设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中设置变量。设置文件有不同的作用域：
 
 * `~/.claude/settings.json` 适用于您的所有项目。在 Windows 上，路径是 `%USERPROFILE%\.claude\settings.json`
 * `.claude/settings.local.json` 适用于一个项目。Claude Code 在保存设置时将其添加到您的全局 gitignore；如果您手动创建它或让 Claude 编写它，请首先自己将其添加到您的 gitignore，以便您不会意外提交您的凭证
@@ -272,7 +280,7 @@ options = ClaudeAgentOptions(
 
 ### 发送其他标头
 
-某些网关使用除凭证外的自定义标头来路由或标记请求，例如租户标识符或路由密钥。要发送一个，请设置 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，每行一个 `Name: Value` 对。下面的示例添加了一个名为 `X-Org-Route` 的路由标头：
+某些网关使用除凭证外的自定义标头来路由或标记请求，例如租户标识符或路由键。要发送一个，请设置 [`ANTHROPIC_CUSTOM_HEADERS`](https://code.claude.com/docs/zh-CN/env-vars)，每行一个 `Name: Value` 对。下面的示例添加了一个名为 `X-Org-Route` 的路由标头：
 
 > [tab] Bash 或 Zsh
 >
@@ -297,6 +305,8 @@ options = ClaudeAgentOptions(
 ```
 
 像这样的路由和租户标头名称计为[需要批准的标头](https://code.claude.com/docs/zh-CN/server-managed-settings.md#environment-variables-and-the-approval-dialog)。当标头来自项目设置文件时，Claude Code 在[应用 `env` 值的规则](https://code.claude.com/docs/zh-CN/settings-reference#when-claude-code-applies-env-values)下应用它们。
+
+要在额外的标头中发送短期令牌，请将 [`customHeadersHelper`](https://code.claude.com/docs/zh-CN/settings-reference#customheadershelper) 设置项设为一个以 JSON 格式打印该标头的命令。对于 `Authorization` 或 `x-api-key` 中的凭据，请使用 [`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 键。
 
 ### 将网关模型添加到模型选择器
 
@@ -385,7 +395,7 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 ### 通过网关路由到云提供商
 
-这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的本机请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
+这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
 
 仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 AWS 上的 Claude Platform 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
 

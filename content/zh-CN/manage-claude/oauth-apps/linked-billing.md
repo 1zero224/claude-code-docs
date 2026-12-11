@@ -61,6 +61,8 @@ Linked billing 让您的客户通过他们自己的 Claude 组织为您产品中
 
 因此，您可以将客户的部分使用量计费给他们，其余部分由您自己付费。而使用客户自己的访问令牌发送的请求只会向该客户计费：请参阅[为每个客户使用单独的凭据](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/credential-for-each-customer)。
 
+如果 Anthropic 已[将您的组织限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)，您就无法自行为请求付费。
+
 ### 请求被拒绝时
 
 如果 Anthropic 无法就某个请求向客户计费，Claude API 会拒绝该请求。它绝不会转而向您计费。以下是常见原因：
@@ -143,6 +145,17 @@ Anthropic 的部分促销额度无法支付这些请求。其中包括 Claude Ma
 ## 规则和特殊情况
 
 有些功能无法向客户计费，有些功能会以各自的方式处理 `billing_policy`。
+
+### 如果 Anthropic 将您的组织限制为只能向客户计费
+
+*只能向客户计费*的组织必须将每个模型请求计费给一个已关联的用户配置文件。Anthropic 会对部分将 Claude API 访问权限转交给其客户的组织设置此限制。该限制会产生以下影响：
+
+* **未向用户配置文件计费的模型请求：**&#x43;laude API 会以 [`linked_billing_required`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-billing-required) 拒绝这些请求。关于自行为请求付费的建议不适用于您的组织。
+* **访问类型：**&#x60A8;只能向 `access_type` 为 `passthrough` 的用户配置文件计费。向 `application` 配置文件计费的请求会收到 `linked_billing_required`。
+* **无法向客户计费的功能：**&#x60A8;无法使用[端点表](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#which-endpoints-can-bill-a-customer)中列为无法向客户计费的任何功能。
+* **测试：**&#x5F53;您应用的状态为 **Testing** 时，您可以向关联到拥有该应用的组织的用户配置文件计费。在任何其他状态下，这些请求都会收到 `linked_billing_required`。
+
+如需咨询此限制，请联系 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)，或联系您的 Anthropic 客户团队（如有）。
 
 ### 如果您使用 Message Batches
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -45,7 +53,7 @@
 
 **2. 允许工作流**
 
-Claude Code 询问是否允许工作流。选择**是**继续。确切的提示取决于您的权限模式。有关每种模式的选项，请参阅[在运行前批准计划](#approve-the-plan-before-it-runs)。
+Claude Code 询问是否允许工作流。选择 **Yes** 继续。确切的提示取决于您的权限模式。有关每种模式的选项，请参阅[在运行前批准计划](#approve-the-plan-before-it-runs)。
 
 **3. 观看进度**
 
@@ -359,7 +367,7 @@ Claude 只能从会话已允许读取的脚本文件启动工作流。要运行�
 
 | 约束 | 原因 |
 | :- | :- |
-| 无中途用户输入 | 运行仅在代理权限提示和 [使用限制等待](#when-a-run-hits-your-usage-limit) 时暂停。对于阶段之间的签署，将每个阶段作为其自己的工作流运行 |
+| 无中途用户输入 | 运行仅在代理权限提示和 [使用限制等待](#when-a-run-hits-your-usage-limit) 时自行暂停。如需在阶段之间进行审批，请将每个阶段作为其自己的工作流运行 |
 | 工作流本身无直接文件系统或 shell 访问 | 代理读取、写入和运行命令。脚本协调代理 |
 | 无模块加载：包含 `import()` 的脚本在运行开始前失败 | 脚本体是纯 JavaScript。将需要库的工作放在代理的任务中 |
 | 最多 16 个并发代理，当 Claude Code 可用的 CPU 较少时更少，包括在 CPU 受限的容器内。要更改限制，请将 [`CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 1 到 256 之间的值，这需要 Claude Code v2.1.269 或更高版本 | 限制本地资源使用 |
@@ -414,7 +422,7 @@ Claude Code 按 Agent 的启动顺序重放运行，每个 Agent 要么返回其
 
 * 会话已使用未启用[按用量计费](https://code.claude.com/docs/zh-CN/interactive-mode.md#start-a-wait-yourself)的 claude.ai 订阅登录，并且属于以下会话类型之一：
   * 交互式终端会话。在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)或 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) 中、在[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)中，或在 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 或 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友会话中，运行不会暂停。
-  * 您在 Code 标签页中启动的本地会话。在 SSH、WSL、[Dispatch](https://code.claude.com/docs/zh-CN/desktop.md#sessions-from-dispatch) 或[定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)会话中，在从 Remote Control 启动或通过[企业启动器](https://code.claude.com/docs/zh-CN/corporate-launcher.md)启动的会话中，或在设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时，运行不会暂停。
+  * 您在 Code 标签页中启动的本地会话。在 SSH、WSL 或[定时任务](https://code.claude.com/docs/zh-CN/desktop-scheduled-tasks.md)会话中，在从 Remote Control 启动或通过[企业启动器](https://code.claude.com/docs/zh-CN/corporate-launcher.md)启动的会话中，或在设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时，运行不会暂停。
 * [`autoContinueAtUsageLimit`](https://code.claude.com/docs/zh-CN/settings-reference#autocontinueatusagelimit) 已开启，这也是让会话本身能够[等待用量限制重置](https://code.claude.com/docs/zh-CN/interactive-mode.md#wait-for-a-usage-limit-to-reset)的同一设置。如果您在等待期间将其关闭，等待会结束，等待中的 Agent 会失败。
 * 在 Code 标签页中，[会话限制卡片](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)上的 **Auto-continue when limits reset** 复选框处于选中状态（默认即为选中）。如果您取消选中，您的 Code 标签页会话中的运行将不再暂停，除非托管设置将 `autoContinueAtUsageLimit` 设为 `true`。
 * 限制在 24 小时内重置。每周限制的重置时间可能更远。

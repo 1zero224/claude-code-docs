@@ -143,6 +143,8 @@ Create a Memory Store
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -417,6 +419,8 @@ List Memory Stores
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -674,6 +678,8 @@ Retrieve a Memory Store
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -784,10 +790,7 @@ Retrieve a Memory Store
 using System;
 using Anthropic.Models.Beta.MemoryStores;
 
-MemoryStoreRetrieveParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryStoreRetrieveParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var betaManagedAgentsMemoryStore = await client.Beta.MemoryStores.Retrieve(parameters);
 
@@ -951,6 +954,8 @@ Update a Memory Store
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -1061,10 +1066,7 @@ Update a Memory Store
 using System;
 using Anthropic.Models.Beta.MemoryStores;
 
-MemoryStoreUpdateParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryStoreUpdateParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var betaManagedAgentsMemoryStore = await client.Beta.MemoryStores.Update(parameters);
 
@@ -1208,6 +1210,8 @@ Delete a Memory Store
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -1280,10 +1284,7 @@ Delete a Memory Store
 using System;
 using Anthropic.Models.Beta.MemoryStores;
 
-MemoryStoreDeleteParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryStoreDeleteParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var betaManagedAgentsDeletedMemoryStore = await client.Beta.MemoryStores.Delete(parameters);
 
@@ -1419,6 +1420,8 @@ Archive a Memory Store
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -1529,10 +1532,7 @@ Archive a Memory Store
 using System;
 using Anthropic.Models.Beta.MemoryStores;
 
-MemoryStoreArchiveParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryStoreArchiveParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var betaManagedAgentsMemoryStore = await client.Beta.MemoryStores.Archive(parameters);
 
@@ -1759,6 +1759,8 @@ Create a Memory
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -2063,6 +2065,8 @@ List Memories
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -2362,6 +2366,8 @@ Retrieve a Memory
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -2660,6 +2666,8 @@ Update a Memory
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -2784,11 +2792,7 @@ Update a Memory
 using System;
 using Anthropic.Models.Beta.MemoryStores.Memories;
 
-MemoryUpdateParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id",
-    MemoryID = "memory_id",
-};
+MemoryUpdateParams parameters = new() { MemoryStoreID = "memory_store_id", MemoryID = "memory_id" };
 
 var betaManagedAgentsMemory = await client.Beta.MemoryStores.Memories.Update(parameters);
 
@@ -2940,6 +2944,8 @@ Delete a Memory
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -3016,11 +3022,7 @@ Delete a Memory
 using System;
 using Anthropic.Models.Beta.MemoryStores.Memories;
 
-MemoryDeleteParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id",
-    MemoryID = "memory_id",
-};
+MemoryDeleteParams parameters = new() { MemoryStoreID = "memory_store_id", MemoryID = "memory_id" };
 
 var betaManagedAgentsDeletedMemory = await client.Beta.MemoryStores.Memories.Delete(parameters);
 
@@ -3207,6 +3209,8 @@ List Memory Versions
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -3406,10 +3410,7 @@ List Memory Versions
 using System;
 using Anthropic.Models.Beta.MemoryStores.MemoryVersions;
 
-MemoryVersionListParams parameters = new()
-{
-    MemoryStoreID = "memory_store_id"
-};
+MemoryVersionListParams parameters = new() { MemoryStoreID = "memory_store_id" };
 
 var page = await client.Beta.MemoryStores.MemoryVersions.List(parameters);
 await foreach (var item in page.Paginate())
@@ -3576,6 +3577,8 @@ Retrieve a Memory Version
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -3781,7 +3784,9 @@ MemoryVersionRetrieveParams parameters = new()
     MemoryVersionID = "memory_version_id",
 };
 
-var betaManagedAgentsMemoryVersion = await client.Beta.MemoryStores.MemoryVersions.Retrieve(parameters);
+var betaManagedAgentsMemoryVersion = await client.Beta.MemoryStores.MemoryVersions.Retrieve(
+    parameters
+);
 
 Console.WriteLine(betaManagedAgentsMemoryVersion);
 ```
@@ -3933,6 +3938,8 @@ Redact a Memory Version
     - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
 
     - `Efs2026_10_01("efs-2026-10-01")`
 
@@ -4138,7 +4145,9 @@ MemoryVersionRedactParams parameters = new()
     MemoryVersionID = "memory_version_id",
 };
 
-var betaManagedAgentsMemoryVersion = await client.Beta.MemoryStores.MemoryVersions.Redact(parameters);
+var betaManagedAgentsMemoryVersion = await client.Beta.MemoryStores.MemoryVersions.Redact(
+    parameters
+);
 
 Console.WriteLine(betaManagedAgentsMemoryVersion);
 ```

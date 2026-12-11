@@ -445,6 +445,12 @@ featureMetadata:
   ```
 </CodeGroup>
 
+### 使用异步工具运行会话
+
+[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)可能会为每次运行增加[运行时间和令牌成本](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-run#cost-and-budgets)。要让部署的会话使用异步工具运行，请在创建或更新部署时将 `async_tools` (java, php: `asyncTools`; csharp, go: `AsyncTools`) 设置为 `{"type": "enabled"}`。每个会话在启动时复制该值，因此更改会从下一次运行开始生效。要关闭异步工具，请设置 `{"type": "disabled"}`。发送 `null` 的请求将返回 400 错误。
+
+当您启用异步工具时，以及在异步工具启用期间更改智能体时，API 会[检查智能体的模型](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-errors#while-you-create-a-session)。如果某个模型不支持异步工具，该请求将返回 400 错误。
+
 ## 部署运行
 
 部署可能因多种原因而无法触发：例如，`environment` 资源已被归档，或会话创建受到速率限制。每次尝试都会生成一条 **deployment run**（部署运行）记录，使您能够独立于会话生命周期跟踪成功和失败情况。
@@ -799,6 +805,8 @@ featureMetadata:
 3. 如果部署已被暂停，请按照[管理部署生命周期](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#managing-deployment-lifecycle)中的说明取消暂停该部署。
 
 如果您使用 Claude Platform on AWS 且模型已退役，请完成步骤 1 和 2。在您完成之前，该部署会保持活动状态，且每次计划触发都会记录一个 `session_creation_rejected_error` 运行。
+
+如果部署[使用异步工具运行会话](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#run-sessions-with-async-tools)，而某次运行的会话无法使用它们，则该运行会以 `session_creation_rejected_error` 失败。部署不会暂停。如果其运行持续以这种方式失败，请[更新部署](https://platform.claude.com/docs/zh-CN/api/beta/deployments/update)以关闭异步工具。
 
 ## 触发手动运行
 

@@ -12,12 +12,21 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 10 日
+
+* 您现在可以使用 Admin API 管理用于对 Claude Enterprise 组织的用量和成本进行分类的 “project tags”（项目标签）。您可以列出您的 “tag keys”（标签键），向标签键的列表中添加值，并从您自己的系统中为 claude.ai 项目设置标签。用于项目标签的 Admin API 目前处于 beta 阶段。请参阅[使用项目标签对 Claude Enterprise 用量和成本进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)。
+* API 在处理 [Message Batch](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中的请求时，会为这些请求发出 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch) span。大型批次可能会发送大量 span。使用 Full content 时，这些 span 包含请求的提示和回复。要为某个批次关闭这些 span，请在发送该批次的创建请求时附带一个 sampled 标志处于关闭状态的 `traceparent` 标头。
+
 ### 2026 年 12 月 9 日
 
+* 我们为 Claude Managed Agents 中的自定义工具添加了权限策略。使用 `auto` 让服务器检查每次调用，或使用 `always_ask` 由您自己批准每次调用。在您的应用程序中，仅运行被允许的调用。对于没有策略的自定义工具，API 响应现在会显示 `always_allow`，因此请在下次运行 `ant apply` 之前[更新 `ant`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation)。请参阅[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#custom-tools)。
 * 您现在可以使用 Admin API 读取和替换您的 Claude Console 或 Claude Enterprise（claude.ai）组织的 IP 允许列表。此功能目前处于 beta 阶段。有关凭据、beta 标头和限制，请参阅[使用 Admin API 管理 IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)。
+* 我们已在 Messages API 上推出了[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)。现在，您的应用程序可以立即使用一个 `status` 为 `"running"` 的 `tool_result` 块来响应耗时较长的工具调用。Claude 会继续工作，而您可以在工具结果准备就绪时再发送该结果。在 `tools` 中声明新的等待工具，当 Claude 在结果到达之前没有其他事情可做或可说时，就会调用该工具。有关支持异步工具的平台和模型，请参阅[异步工具的 API 支持](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。要在 Claude API 上通过代码检查某个模型，请从 [Models API](https://platform.claude.com/docs/zh-CN/api/models/list) 读取其 `capabilities.async_tools.supported` 值。要获取相关类型，请更新到[最新版本的 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview#latest-versions)。
 * 具有 `read:compliance_org_data` 作用域的 Compliance Access Key 现在可以通过 Admin API 的连接器 API 读取您组织的连接器和连接器请求。连接器 API 目前面向 Claude Enterprise 组织提供 beta 版本。[Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) 会记录 Enterprise Admin API 密钥执行的批准、拒绝和禁止操作。请参阅[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
 * Compliance API 的 [Activity Feed（活动源）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)现在会显示成员上传到聊天或项目中的文件的 Microsoft Purview 敏感度标签（MIP 标签）。文件元数据和聊天消息端点也可以返回聊天中文件的标签。标签功能面向 Claude Enterprise 组织以 beta 形式提供。请参阅 [Microsoft Purview 敏感度标签（MIP 标签）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#sensitivity-labels)。
-* Security posture 已面向 Claude Enterprise 组织结束 beta 阶段。请参阅 [Compliance API 中的 Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview)。
+* 我们已为 Claude Managed Agents 推出 beta 版 “async tools”（异步工具）。借助异步工具，智能体可以在其工具调用运行期间继续工作并响应您的消息。要启用该功能，请在创建会话时将 `async_tools` 设置为 `{"type": "enabled"}`。异步工具会改变您的客户端回答工具调用的方式，因此请先阅读 [Claude Managed Agents 中的异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)。
+* 来自 Claude Console 的 API 密钥（包括 Admin API 密钥）现在只能查看和测试遥测目标。如需添加、更改、禁用或删除遥测目标，请使用 Console、以管理员身份登录 `ant` CLI，或使用服务账户的 `org:admin` 令牌。使用登录或令牌时，请勿设置 `ANTHROPIC_API_KEY`。请参阅 [Admin API 和 CLI](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#admin-api-and-cli)。
+* Security center 已面向 Claude Enterprise 组织结束 beta 阶段。请参阅 [Compliance API 中的 Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview)。
 * 您现在可以在自托管 Claude Managed Agents 中[暂停智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent)。一个请求即可中断该智能体正在运行的会话，并在您取消暂停该智能体之前拒绝新的工作。暂停期间部分工作可能会继续进行。
 * 作为智能体身份功能的一部分，我们已在自托管 Claude Managed Agents 中以 beta 形式添加了 [workload authorization grants（工作负载授权许可）](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)。您的服务器可以为每个智能体获取 OAuth 访问令牌，以代替您自行提供的令牌。这样，智能体就可以调用受授权服务器保护的 MCP 服务器。
 
@@ -33,6 +42,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 12 月 3 日
 
+* The Compliance API’s [remote session list](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-remote-sessions) can now return only the sessions with activity since a given time: use `order_by=updated_at` with `updated_at.gte` or `updated_at.gt`. See [Poll for sessions with new activity](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#poll-for-sessions-with-new-activity).
 * 我们已推出 beta 版 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform)（Terraform 提供程序），让您能够以代码形式管理 Claude Platform 资源。它可以管理组织资源，例如工作区、服务账户、Workload Identity Federation（工作负载身份联合）颁发者以及联合规则。它还可以管理 Claude Managed Agents 资源，例如智能体、环境、保管库和技能。在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-models-on-google-cloud-anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-platform-on-aws) 上，您可以管理[其中的许多资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#resources-on-each-cloud-platform)。在 [Claude Managed Agents on Amazon Bedrock](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-managed-agents-on-amazon-bedrock) 上，您可以管理智能体、记忆存储和记忆。请使用源地址 `anthropics/anthropic` 从 Terraform Registry 安装。
 
 ### 2026 年 12 月 1 日

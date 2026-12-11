@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -766,7 +774,7 @@ Bun.serve({
 claude --dangerously-load-development-channels server:webhook
 ```
 
-本演练测试权限对话本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会决定 `reply` 调用而不是您，远程端不会打开对话来回答。
+本演练测试权限对话本身，因此一旦会话打开，按 `Shift+Tab` 直到状态栏显示 `⏸ manual mode on`。在自动模式下，分类器会代替您决定 `reply` 调用，远程端不会打开对话来回答。
 
 在第二个中，流出站端，以便您可以看到 Claude 的回复和任何权限提示在它们触发时到达：
 
@@ -798,7 +806,7 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 
 要使您的频道可安装和可共享，请将其包装在[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)中并将其发布到[市场](https://code.claude.com/docs/zh-CN/plugins/overview.md)。用户使用 `/plugin install` 安装它，然后使用 `--channels plugin:<name>@<marketplace>` 按会话启用它。
 
-发布到您自己的市场的频道仍然需要 `--dangerously-load-development-channels` 来运行，因为它不在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#supported-channels)上。默认允许列表是 `claude-plugins-official` 中的频道插件。社区市场不在频道允许列表上。在 Team 和 Enterprise 计划上，管理员可以将您的插件包含在组织自己的 [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/channels#restrict-which-channel-plugins-can-run) 列表中，该列表替换默认的 Anthropic 允许列表。
+发布到您自己的市场的频道仍然需要 `--dangerously-load-development-channels` 来运行，因为它不在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#supported-channels)上。默认允许列表是 `claude-plugins-official` 中的频道插件。管理员可以将您的插件包含在组织自己的 [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/channels#restrict-which-channel-plugins-can-run) 列表中，该列表替换默认的 Anthropic 允许列表。
 
 ## 另请参阅
 

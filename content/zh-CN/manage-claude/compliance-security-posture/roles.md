@@ -10,13 +10,13 @@ description: 了解每个角色允许成员在 Security posture 页面上执行�
 
 使用[工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles#how-it-works)中的表格为成员选择角色。只有当 Security posture 对您的组织可用时，角色才能授予对该页面的访问权限。请参阅 [Security posture 可用性](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#availability)。
 
-该页面位于 [claude.ai > 组织设置 > Security posture](https://claude.ai/admin-settings/security-center)。侧边栏项目为 **Security posture**，其打开的页面标题为 **Security Center**。
+在 claude.ai 中，**组织设置**下的 [Security posture](https://claude.ai/admin-settings/security-center) 项目会打开一个标题为 **Security Center** 的页面。
 
 ## 工作原理
 
 您可以让成员在页面上进行声明，而不允许该成员关闭页面。成员在页面上可以执行的操作取决于该成员的访问权限来自何处。
 
-您可以在 [claude.ai > 组织设置 > Roles](https://claude.ai/admin-settings/roles) 中设置自定义角色，并在那里将其分配给组。如果那里的自定义角色在其 **Admin permissions** 选项卡上有 **Security posture** 行，则该行可以为自定义角色授予对该页面的访问权限。自定义角色仅向在 Members 页面上角色类型为 **Custom** 的成员授予对该页面的访问权限。对于具有其他角色类型（例如 **User** 或 **Admin**）的成员，自定义角色不会授予对该页面的任何访问权限。
+您可以在 claude.ai 中**组织设置**下的 [Roles 设置](https://claude.ai/admin-settings/roles)页面上设置自定义角色，并在那里将其分配给组。如果那里的自定义角色在其 **Admin permissions** 选项卡上有 **Security posture** 行，则该行可以为自定义角色授予对该页面的访问权限。自定义角色仅向在 Members 页面上角色类型为 **Custom** 的成员授予对该页面的访问权限。对于具有其他角色类型（例如 **User** 或 **Admin**）的成员，自定义角色不会授予对该页面的任何访问权限。
 
 **Security posture** 行在采用 [HIPAA 就绪的 Enterprise 计划](https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans)的组织中不可用。
 

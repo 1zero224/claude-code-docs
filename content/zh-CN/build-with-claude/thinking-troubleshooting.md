@@ -174,6 +174,9 @@ messages.{i}.content.{j}: Invalid `signature` in `thinking` block. The block is 
 * 某个按轮次注入的提醒后来被移除
 * `system` 提示或 `tools` 数组被重新构建
 * 客户端压缩原样保留了最近的轮次及其思考内容
+* 某个[异步工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)在[在令牌阈值处压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)期间正在运行，之后被编辑或移除（请参阅"异步工具与其他功能"中的[保留的思考](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#preserved-thinking)）
+
+对于此类调用，错误来自您的编辑或移除，而不是来自压缩。在摘要之后，Claude 仍会同时收到当时正在运行的调用及其最新结果。请在 `messages` 中保持该调用和该结果原样不变。将该调用之后的结果放在新的块中发送。
 
 服务器端[在令牌阈值处压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)和[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)永远不会触发此错误。使用[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)时，如果某个[保留的思考的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)不成立，您在摘要之后保留的轮次中的思考内容就会触发此错误。对于未设置 `thinking.block_binding.prefix_mismatch_behavior` 的请求，请参阅[哪些模型会运行前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
 

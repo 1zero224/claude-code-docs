@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -60,6 +68,15 @@ Claude Code 会跟踪其文件编辑工具所做的更改：
 >
 > 摘要会让您停留在同一会话中并压缩上下文，类似于有针对性的 `/compact`。如果想在完整保留原始会话的同时另起分支尝试不同的方法，请改用 [`/branch`](https://code.claude.com/docs/zh-CN/sessions#branch-a-session) 或 `claude --continue --fork-session`。
 
+### 在 VS Code 中回退
+
+在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)中，您可以从聊天面板进行回退。将鼠标悬停在某条消息上，点击其回退按钮，然后选择一个选项：
+
+* **Rewind code to here**：在[限制](#limitations)范围内，将文件更改还原到此消息之前的状态，并保留完整对话。
+* **Fork session from here**：从此消息处开启对话的新分支，并保留文件更改。
+* **Fork session and rewind code**：开启对话的新分支，并将文件更改还原到此消息之前的状态。
+* **Rewind session to here**：将此会话替换为一个在此消息之前结束的副本，同时完整保留代码更改。如需查看之后的消息，请在 [**Archived sessions**](https://code.claude.com/docs/zh-CN/vs-code-guide.md#archive-or-restore-a-session) 下打开原始会话。需要 Claude Code v2.1.339 或更高版本，并启用 [**New Look** 设置](https://code.claude.com/docs/zh-CN/vs-code-settings.md#turn-the-new-look-on-or-off)。
+
 ## 常见用例
 
 Checkpoints 在以下情况下特别有用：
@@ -106,6 +123,6 @@ Checkpoints 设计用于快速的会话级恢复。对于永久版本历史和�
 
 ## 另请参阅
 
-* [Interactive mode](https://code.claude.com/docs/zh-CN/interactive-mode.md) - 快捷键和会话控制
-* [Commands](https://code.claude.com/docs/zh-CN/commands.md) - 使用 `/rewind` 访问 checkpoints
-* [CLI reference](https://code.claude.com/docs/zh-CN/cli-reference.md) - 命令行选项
+* [交互模式](https://code.claude.com/docs/zh-CN/interactive-mode.md) - 快捷键和会话控制
+* [命令](https://code.claude.com/docs/zh-CN/commands.md) - 使用 `/rewind` 访问 checkpoints
+* [CLI 参考](https://code.claude.com/docs/zh-CN/cli-reference.md) - 命令行选项

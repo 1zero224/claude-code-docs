@@ -1,7 +1,7 @@
 ![Claude Duet app icon](https://assets.claude.com/9273e22b909074c1c2d42ca3514a239623f8af40.svg)
 # Introducing Claude Duet
-A research preview is available by waitlist today, starting with US Pro, Max, and Ultra subscribers.
-[Join the waitlist](https://claude.com/product/claude-duet)
+Claude Duet is now available on Pro, Max, Ultra, and Team plans in supported countries, with no waitlist.
+[Get the app (opens in new tab)](https://claude.com/product/claude-duet)
   -
 Category [Product updates](https://claude.com/resources/product-updates)
   -
@@ -10,10 +10,11 @@ Date October 21, 2026
 Reading time 5 min
   -
 ShareCopy link
+***Update, December 10, 2026:** Claude Duet is now out of research preview. It’s included in Pro, Max, Ultra, and Team plans in supported countries, with no waitlist. [Learn more](https://claude.com/product/claude-duet).*
 Claude Duet Safety, Privacy, and Security
 October 23, 2026 - We’re continuing to develop and strengthen these protections. You can read more about how Claude Duet is designed for safety, privacy and security [here](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security).
 Today, we’re opening a research preview of Claude Duet, a new app where Claude works as a proactive agent. It comes to you with what needs your attention, completes tasks you ask of it, keeps working even when you step away, and checks with you before it acts on your behalf. We built Claude Duet for professionals and [small business owners](https://claude.com/resources/articles/claude-for-small-business-launches-new-workflows-integrations-and-training-programs) with more on their plates than they can track.
-It’s available as a standalone app on iOS and Android, and on claude.ai. For this research preview, Claude Duet is included in Pro, Max, and Ultra plans and uses the same usage limits as the rest of Claude. To get access, [join the waitlist (opens in new tab)](https://claude.com/product/claude-duet).
+It’s available as a standalone app on iOS and Android, and on claude.ai. Claude Duet is included in Pro, Max, Ultra, and Team plans and uses the same usage limits as the rest of Claude. [Get started (opens in new tab)](https://claude.com/product/claude-duet) with Claude Duet.
 ## Put your attention where it matters most
 We designed Claude Duet to be a partner you can trust. Professionals of all kinds have to juggle many decisions a day, and we think they’ll find Claude Duet most useful. It helps you prioritize where to spend your time and energy, and to leave room for the ambitious projects that felt impossible or daunting before.
 What makes Claude Duet so helpful is its judgment. We designed it around [Claude Opus 5.5 (opens in new tab)](https://www.anthropic.com/claude-opus-5-5) and built it to be resourceful and to decide what needs you, what can wait, and when to check with you first.
@@ -43,7 +44,7 @@ Mya Dalton, a brand strategist
 **Your context from Claude is the foundation.** Claude Duet carries over your [memory](https://claude.com/resources/articles/claudes-memory-works-everywhere-and-you-decide-whats-in-it), [skills](https://claude.com/resources/articles/skills-explained), and connected apps from your Claude account, so setting it up requires minimal work. What changes is how you work together: Claude Duet comes to you first, and you can message it through typing or voice in one ongoing thread, so a quick reply and a weeklong project both start in the same place.
 **Work continues when you step away.** Claude Duet has a virtual machine with its own browser, so it doesn’t require your laptop or phone to be on. Describe a task in a short message, and it works out which apps to use and what steps to take in the background. You’ll receive a notification when the task is complete or needs your review.
 **Receive a message when something needs you.** Claude Duet checks your connected accounts every few hours, because checking nonstop would use up your plan’s limits much faster. We’re continuing to test its judgment about when to message you, and we’ll keep tuning it based on what testers tell us. You can also tell it what you want to hear about and how often.
-**Important decisions stay with you.** Claude Duet reads, drafts, and prepares work on its own. But before it sends a message, makes a payment, signs a document, or deletes anything, it shows you exactly what it’s about to do and waits for your approval. A few things are off-limits even with your approval, like trading securities or moving money between accounts. You’re also able to disconnect any app Claude Duet has access to.
+**Important decisions stay with you.** Claude Duet reads, drafts, and prepares work on its own. It’s built to check with you before important actions, like sending an email or making a purchase, but it won’t always ask first, for example when it runs a task you’ve scheduled. A few things are off-limits even with your approval, like trading securities or moving money between accounts. You’re also able to disconnect any app Claude Duet has access to.
 **Connect with the tools your business runs on.** Claude Duet can use the over 6,000 connectors and plugins in the [Claude Marketplace (opens in new tab)](https://claude.com/marketplace/connectors-plugins) to:
   - Find the Gmail and Slack messages you’ve missed and help you reply.
   - Check Intuit QuickBooks or Stripe for unpaid invoices and draft reminders.
@@ -53,15 +54,24 @@ Mya Dalton, a brand strategist
   - Draft follow-up emails using the contact and deal history in HubSpot.
   - Turn your product launch into a social campaign in Canva.
   - Set up, design, and manage your Shopify store. Coming soon, a richer visual editor will let you design your storefront and preview it before anything goes live.
-You can also use Claude Duet to purchase things for your business using Link, Stripe’s digital wallet. Claude Duet confirms the item with you, and Link asks you to approve the spend. It then pays with a virtual card, so your real card number isn’t shared. It can also use Shop Pay from Shopify to check out at online stores. Coming soon, with your permission, it will be able to sign in to sites with logins you’ve saved in 1Password.
+In the US, you can also use Claude Duet to purchase things for your business using Link, Stripe’s digital wallet. Claude Duet confirms the item with you, and Link asks you to approve the spend. It then pays with a virtual card, so your real card number isn’t shared. In the US, it can also use Shop Pay from Shopify to check out at online stores. Coming soon, with your permission, it will be able to sign in to sites with logins you’ve saved in 1Password.
 ![Logos of apps that work with Claude Duet](https://assets.claude.com/c3618d5ce675bcaa9716a06d180879c2b94161c3.png)
-## Join the research preview
-This is an early version of Claude Duet, and it still might misread a thread or miscalibrate what’s urgent. We built its core functionality around work, so personal errands, such as booking tickets, aren’t quite as strong, and it can’t yet show you its browser. For now, Claude Duet lives in its own app, separate from the main Claude app. What we learn from early users will shape how the two work together.
-During the research preview, Claude Duet shares your plan’s usage limits with the rest of Claude, and it uses them differently than a typical conversation does. Its background checks count toward those limits, and larger tasks, like building a financial model or a deck, require more model turns and background work.
-We’re starting today with Pro, Max, and Ultra users in the US. Join the [waitlist (opens in new tab)](https://claude.com/product/claude-duet) and we’ll email as soon as Claude Duet’s ready for you.
+## Get started with Claude Duet
+Claude Duet still might misread a thread or miscalibrate what’s urgent. We built its core functionality around work, so personal errands, such as booking tickets, aren’t quite as strong. You can watch its browser as it works and take over at any time. Claude Duet lives in its own app, separate from the main Claude app, and what we learn from users will shape how the two work together.
+Claude Duet shares your plan’s usage limits with the rest of Claude, and it uses them differently than a typical conversation does. Its background checks count toward those limits, and larger tasks, like building a financial model or a deck, require more model turns and background work.
+Claude Duet is now available to Pro, Max, Ultra, and Team subscribers, except in the EEA, the UK, and Switzerland. [Get started (opens in new tab)](https://claude.com/product/claude-duet) by downloading the app.
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 10, 2026
+### Work has a new rhythm with Claude Duet
+Claude Duet is now out of research preview and available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. We're working to bring it to the EEA, the UK, and Switzerland next.
+Claude Duet
+](https://claude.com/resources/articles/claude-duet-waitlist-lifted)[
+Article Dec 9, 2026
+### Keep agents working while they wait for tools
+Claude Platform Claude Managed Agents
+](https://claude.com/resources/articles/async-tools)[
 Article Dec 9, 2026
 ### Find and build on artifacts your coworkers share
 A new Explore page helps your team find what coworkers share, plus a public page for ideas
@@ -70,13 +80,4 @@ Claude apps
 Article Dec 9, 2026
 ### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
 Claude Enterprise Claude apps
-](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)[
-Article Dec 8, 2026
-### Claude Tag is now generally available in Slack
-Tag @Claude in Slack like a teammate or have it monitor a channel to triage, investigate, and finish work alongside your team.
-Claude Tag
-](https://claude.com/resources/articles/claude-tag-generally-available-in-slack)[
-Article Dec 8, 2026
-### Workload Authorization Grant: an open standard for secure agent access
-Claude Managed Agents Claude Tag
-](https://claude.com/resources/articles/workload-authorization-grant)
+](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)

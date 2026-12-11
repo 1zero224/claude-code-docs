@@ -30,6 +30,8 @@ If your organization has a Legacy Zero Data Retention (ZDR) arrangement, use a n
 
 For workloads with PHI, use a separate organization with HIPAA readiness turned on.
 
+HIPAA readiness needs a BAA with Anthropic, and EFS is not currently available to a company that has one. Ask your Anthropic account team before you turn on HIPAA readiness.
+
 Finally, answer these questions:
 
 <AccordionGroup>
@@ -64,6 +66,8 @@ To open the Claude Console, go to [Claude Platform](https://console.cloud.google
 
 ## What getting access changes
 
+If your company has a Business Associate Agreement (BAA) with Anthropic, EFS is not currently available for your organization.
+
 <Warning>
   Accepting the terms turns on the Compliance API for your organization, and for any other eligible organization linked to your [Verification Portal](https://portal.anthropic.com) profile.
 </Warning>
@@ -86,7 +90,9 @@ Accepting the terms changes more than the workspaces you plan to use. Read these
   </Accordion>
 
   <Accordion title="The Compliance API turns on and starts recording activity">
-    If any of those organizations has a [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#which-key-do-you-need), this happens in every organization under that parent, even if someone had turned the Compliance API off. Where people sign in to apps such as Claude Code and Cowork with a Claude subscription plan, the Compliance API also stores session transcripts.
+    You can’t turn the Compliance API off yourself in a Claude Console organization that has Enterprise Frontier Safeguards. An organization that’s linked to your [Verification Portal](https://portal.anthropic.com) profile after you accept can get the Compliance API too.
+
+    If a Claude Console organization has a [parent organization](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#which-key-do-you-need), the Compliance API doesn’t spread to that parent or to the other organizations under it. To learn which key reads the organization’s activity, see [Linked Claude Console organizations with Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/compliance-api-access#linked-organizations-with-efs).
   </Accordion>
 
   <Accordion title="Anthropic can copy data to your storage">
@@ -114,7 +120,7 @@ Cloud Audit Logs doesn’t record some changes that you make on the Data retenti
 
 To turn on Enterprise Frontier Safeguards, create a workspace. Then, select the **Enterprise Frontier Safeguards** card and your storage, add your own key if you use one, and save once.
 
-If your organization has both a [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq#glossary) arrangement and a Business Associate Agreement (BAA) with Anthropic, you have one more step. Each time you turn on EFS for a workspace, the Claude Console shows a required checkbox about protected health information.
+Some organizations that already have access to EFS have one more step. It applies if your organization has both a [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/faq#glossary) arrangement and a Business Associate Agreement (BAA) with Anthropic. Each time you turn on EFS for a workspace, the Claude Console shows a required checkbox about protected health information.
 
 <Steps>
   <Step title="Create a workspace">

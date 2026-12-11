@@ -238,6 +238,8 @@ Anthropic 会向您的管理员配置的 URL 发送一个 HTTPS `POST`。整个�
 
 如果某一轮次的每个块都被排除，则该轮次会被完全省略，因此不要假设 user 和 assistant 严格交替。
 
+借助[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，应用程序可以立即响应工具调用，并在对话已经越过该调用之后再发送工具的输出。这些内容都会以 `tool_result` 块的形式到达，因此多个块可能具有相同的 `tool_use_id`。API 可以向对话记录中添加供 Claude 阅读的简短文本（请参阅[API 添加的文本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#text-that-the-api-adds)）。例如结果中的标题，以及后续输出每一行的前缀。依赖行首或跨越多行的规则可能会漏掉这些输出。请尽可能在行内进行匹配。
+
 对话记录在发送时不会被截断，因此包含大型附件的长对话会产生很大的请求体。实际上，模型的"context window"（上下文窗口）会将请求体限制在约 10 MB 以内，但协议允许最大 64 MiB。一些常见的默认值要小得多，包括 nginx `client_max_body_size` 的 1 MB 和 Express `express.json()` 的 100 kB，而被拒绝的请求体会被计为 webhook 失败，因此在**允许请求**失败处理模式下，超大的提示会在未经检查的情况下到达模型。
 
 ### Source 值

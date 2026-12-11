@@ -1,24 +1,22 @@
 # Configuring session security settings
 
-This feature is available to Admins and Owners of Enterprise plans and Console Admins.
+This feature is available to Owners, Primary Owners, and members with a custom role that has the Identity & Access permission set to "Can manage" on Enterprise plans. It is also available to Console Admins.
 
-Session duration controls allow Enterprise and Console Admins to set a maximum session length for all users in their organization. When enabled, users will need to sign in again after the specified period, even if they've been actively using Claude. This helps protect your organization by limiting how long a compromised session could remain valid.
+Session duration controls allow you to set a maximum session length for all users in your organization. When enabled, users will need to sign in again after the specified period, even if they've been actively using Claude. This helps protect your organization by limiting how long a compromised session could remain valid.
 
 ## Enabling session length settings
 
 ### For Enterprise Admins
 
-1. Log in to your Enterprise organization as an Admin or above.
+1. Log in to your Enterprise organization as an Owner, Primary Owner, or member with a custom role that has the Identity & Access permission set to "Can manage."
 
 2. Navigate to **[Organization settings > Organization and access](https://claude.ai/admin-settings/organization)**.
 
 3. Locate the **Session security** section.
 
-4. Click “Enable” next to **Shortened session length**, then select a duration from the dropdown: 1 day, 7 days, 14 days, or 28 days.
+4. Click "Enable" next to **Shortened session length**, then select a duration from the dropdown: 1 day, 7 days, 14 days, or 28 days.
 
-5. Confirm your selection by clicking “Enable.”
-
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1888469436/1725e63ea1a2615948faecf4ec73/9bd276a1-7329-414d-87a1-d04dac93fff7?expires=1796844600&amp;signature=73318d6f1690011a8987487dd18e6c9c06cfda9787a53d42e333d097fdd0f2b5&amp;req=dSgvHs14lIVcX%2FMW1HO4zQNx6uQvR15Wg%2F6XaftFnjwJBkcu7kQUDhkJ%2FFTA%0AIK9sTipMwYi1vp1mzHM%3D%0A)
+5. Confirm your selection by clicking "Enable."
 
 ### For Console Admins
 
@@ -28,11 +26,9 @@ Session duration controls allow Enterprise and Console Admins to set a maximum s
 
 3. Locate the **Session security** section.
 
-4. Click “Enable” next to **Shortened session length**, then select a duration from the dropdown: 1 day, 3 days, or 7 days.
+4. Click "Enable" next to **Shortened session length**, then select a duration from the dropdown: 1 day, 3 days, or 7 days.
 
-5. Confirm your selection by clicking “Enable.”
-
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1888469435/7a766bbe02e61c7d8f05deb5b8f0/b0bda400-47c6-43dd-9907-131ebe180b36?expires=1796844600&amp;signature=f27e93f1e62d4b0feb944ae61e44fc3893a4a63f4e334a8a14e84b186a20413e&amp;req=dSgvHs14lIVcXPMW1HO4zWzx2b8%2BI3snXZ5D7eVpMtcQVtw0VXY%2F%2F9Oe%2BrGQ%0AquY26aAo4orxj9t8CF0%3D%0A)
+5. Confirm your selection by clicking "Enable."
 
 ### What happens after enabling shortened session length?
 
@@ -49,8 +45,6 @@ You can change the session duration at any time by selecting a new value from th
 - Sessions older than the new duration will expire immediately.
 
 - Sessions scheduled to expire beyond the new duration will have their expiration shortened accordingly.
-
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1888469437/46ac5bc55484ca01556d87a5ade7/b01a7651-ad65-4b32-93ff-16dbc9ca97c0?expires=1796844600&amp;signature=a306149883993581ab58200a1adb7c73a2082e3721ce0f9726a8cb734f782992&amp;req=dSgvHs14lIVcXvMW1HO4zZ7mW86T4z2lA00cbyPOLDVqfFS2Lo9swc55M5L2%0AqQWTO8uV%2FT7qau8RDdo%3D%0A)
 
 ## Disabling session length settings
 

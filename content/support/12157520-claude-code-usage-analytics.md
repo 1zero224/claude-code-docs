@@ -6,7 +6,7 @@ Claude Code usage analytics are available to:
 
 - **Team plans:** Owners and Primary Owners
 
-- **Enterprise plans:** Owners, Primary Owners, and Admins (requires a Chat + Claude Code seat for usage-based plans or Premium seat for seat-based plans)
+- **Enterprise plans:** Owners, Primary Owners, and Admins
 
 - **API Console:** Admin, Billing, and Developer roles
 
@@ -46,7 +46,7 @@ The **Usage** tab displays the following metrics for your organization. Data on 
 
 - **Top commands**: The Claude Code commands used most often across your organization.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1717579277/46c512f4b3ed05c359cecd78ed5c/e0ce2c19-39e2-411f-9a1f-cb1d46439a42?expires=1796844600&amp;signature=2814822e023c10c7e87dfd9edb5a947ed62844d587291a0d2d0503ca52cf66c7&amp;req=dScmEcx5lINYXvMW1HO4zfiEPqBYi33ICX9h5MbdDjMgfnmEJrx7MdNjtC94%0AHK%2FEgZWw5gScP1nT37s%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1717579277/46c512f4b3ed05c359cecd78ed5c/e0ce2c19-39e2-411f-9a1f-cb1d46439a42?expires=1797028200&amp;signature=1a5468c26df08a6ecb786d643dc0a9fbb90b27dfd0f1eed599dc664946ae8d00&amp;req=dScmEcx5lINYXvMW1HO4zfiEPqFQjXHMCX9h5MbdDjMdPKUWWh14TRbt%2FDS5%0A%2Fxs376ODxxi5CDeVBhU%3D%0A)
 
 ### User-level metrics
 

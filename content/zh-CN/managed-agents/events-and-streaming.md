@@ -305,6 +305,8 @@ featureMetadata:
 2. [列出完整的事件历史](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#list-past-events)，以初始化一组已见事件 ID。
 3. 跟踪实时流，跳过历史列表中已返回的任何事件。
 
+在使用 “async tools”（[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)）的会话中，还要回答历史记录中仍在等待您回答的调用。请参阅[如何在使用异步工具时重新连接](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#reconnect-to-a-session)。
+
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
     此工作流需要的逻辑超出了单个 shell 命令所能实现的范围。请使用 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 运行它。
@@ -676,24 +678,29 @@ featureMetadata:
 
 ## 回答使会话暂停的工具调用
 
-当智能体调用[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)或某个工具调用在[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)下需要您确认时，会话会暂停。这两种暂停都遵循相同的顺序：
+当智能体调用[自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools#custom-tools)或某个工具调用在[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)下需要您确认时，会话可能会暂停。这两种暂停都遵循相同的顺序：
 
 1. 会话以 `agent.custom_tool_use`、`agent.tool_use` 或 `agent.mcp_tool_use` 事件的形式发出工具调用。
-2. 会话以一个 `stop_reason.type` 为 `requires_action` 的 `session.status_idle` 事件暂停。阻塞事件的 ID 位于 `stop_reason.event_ids` 数组中。
-3. 针对每个阻塞事件 ID，发送一个 [`user.custom_tool_result`](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result) 或 [`user.tool_confirmation`](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#confirm-a-tool-call) 事件。自定义工具结果不必等待第 2 步。
-4. 所有阻塞事件都解决后，会话会转换回 `running`。
+2. 检查该调用的 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)。如果为 `ask`，请发送 [`user.tool_confirmation` 事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#confirm-a-tool-call)。自定义工具调用获得允许后，运行该工具并发送 [`user.custom_tool_result` 事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)。
+3. 解决所有阻塞调用后，会话将继续。
+
+如果在会话没有其他事情可做时某个调用仍在等待，会话会发出一个 `stop_reason.type` 为 `requires_action` 的 `session.status_idle` 事件。其 `stop_reason.event_ids` 会列出仍在等待您处理的调用。
+
+在使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的会话中，智能体可以在某个调用等待您回答时继续运行。空闲事件可能会在很久之后才到达，也可能永远不会到达。请在每个调用的事件到达时就回答它，如第 2 步所述。多个空闲事件可能会列出同一个调用，因此请确保每个调用只运行一次。
 
 在多智能体会话中，服务器会将子智能体的阻塞事件交叉发布到主线程。请参阅[工具权限和自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#tool-permissions-and-custom-tools)。
 
 ### 返回自定义工具结果
 
-`agent.custom_tool_use` 事件包含工具名称和输入。在您的系统中运行该工具。然后发送 `user.custom_tool_result` 事件，在 `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`) 参数中传入事件 ID，并附上结果内容。
+`agent.custom_tool_use` 事件包含工具的名称、输入和 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 结果](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。如果该调用获得允许，请在您的系统中运行该工具。然后发送 `user.custom_tool_result` 事件，在 `custom_tool_use_id` (java: `customToolUseId`; php: `customToolUseID`; csharp, go: `CustomToolUseID`) 参数中传入事件 ID，并附上结果内容。
 
-您可以在 `agent.custom_tool_use` 事件到达后立即发送结果，无需等待 `session.status_idle`。会话仍会针对该调用发出带有 `requires_action` 停止原因的 `session.status_idle`，您的客户端可以忽略它。服务器会接受针对同一调用的第二个结果，但该结果不会产生任何效果。
+您可以在 `agent.custom_tool_use` 事件到达后立即发送已允许调用的结果，无需等待 `session.status_idle`。在不使用异步工具时，会话仍会针对该调用发出带有 `requires_action` 停止原因的 `session.status_idle`，您的客户端可以忽略它。服务器会接受针对同一调用的第二个结果，但该结果不会产生任何效果。
 
-当您[重新连接到已暂停的会话](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#reconnect-without-missing-events)时，最新 `session.status_idle` 事件上的 `stop_reason.event_ids` 会列出需要回答的调用。
+当您[重新连接到已暂停的会话](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#reconnect-without-missing-events)时，最新 `session.status_idle` 事件上的 `stop_reason.event_ids` 会列出需要回答的调用。您已批准的调用仍会显示 `ask`，因此在发送另一个确认之前，请检查会话的事件中是否已有您的确认。如果某个调用的[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#session-thread-events)已终止，或已显示并非由您发送的针对该调用的 `agent.tool_result` 或 `user.custom_tool_result`，请跳过该调用。
 
-以下示例在每个调用到达时回答它：
+在使用异步工具的会话中，空闲事件的列表可能不完整。请参阅[如何在使用异步工具时重新连接](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#reconnect-to-a-session)。
+
+以下示例根据每个自定义工具调用的 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 来处理它：
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -709,21 +716,56 @@ featureMetadata:
       for event in stream:
           match event.type:
               case "agent.custom_tool_use":
-                  result = call_tool(event.name, event.input)
-
-                  client.beta.sessions.events.send(
-                      session.id,
-                      events=[
-                          {
-                              "type": "user.custom_tool_result",
-                              "custom_tool_use_id": event.id,
-                              "content": [{"type": "text", "text": result}],
-                          },
-                      ],
-                  )
-              case "session.status_idle":
-                  if event.stop_reason and event.stop_reason.type == "end_turn":
-                      break
+                  match event.evaluated_permission:
+                      case "allow":
+                          client.beta.sessions.events.send(
+                              session.id,
+                              events=[
+                                  {
+                                      "type": "user.custom_tool_result",
+                                      "custom_tool_use_id": event.id,
+                                      "content": [
+                                          {
+                                              "type": "text",
+                                              "text": call_tool(event.name, event.input),
+                                          }
+                                      ],
+                                  },
+                              ],
+                          )
+                      case "ask":
+                          approved = approved_by_user(event.name, event.input)
+                          client.beta.sessions.events.send(
+                              session.id,
+                              events=[
+                                  {
+                                      "type": "user.tool_confirmation",
+                                      "tool_use_id": event.id,
+                                      "result": "allow" if approved else "deny",
+                                  },
+                              ],
+                          )
+                          if approved:
+                              client.beta.sessions.events.send(
+                                  session.id,
+                                  events=[
+                                      {
+                                          "type": "user.custom_tool_result",
+                                          "custom_tool_use_id": event.id,
+                                          "content": [
+                                              {
+                                                  "type": "text",
+                                                  "text": call_tool(
+                                                      event.name, event.input
+                                                  ),
+                                              }
+                                          ],
+                                      },
+                                  ],
+                              )
+                  # 被拒绝时不做任何操作：服务器会自行响应该调用。
+              case "session.status_idle" if event.stop_reason.type != "requires_action":
+                  break
   ```
 
   ```typescript TypeScript
@@ -731,22 +773,49 @@ featureMetadata:
 
   loop: for await (const event of stream) {
     switch (event.type) {
-      case "agent.custom_tool_use": {
-        const result = await callTool(event.name, event.input);
-
-        await client.beta.sessions.events.send(session.id, {
-          events: [
-            {
-              type: "user.custom_tool_result",
-              custom_tool_use_id: event.id,
-              content: [{ type: "text", text: result }]
+      case "agent.custom_tool_use":
+        switch (event.evaluated_permission) {
+          case "allow": {
+            await client.beta.sessions.events.send(session.id, {
+              events: [
+                {
+                  type: "user.custom_tool_result",
+                  custom_tool_use_id: event.id,
+                  content: [{ type: "text", text: await callTool(event.name, event.input) }]
+                }
+              ]
+            });
+            break;
+          }
+          case "ask": {
+            const approved = await approvedByUser(event.name, event.input);
+            await client.beta.sessions.events.send(session.id, {
+              events: [
+                {
+                  type: "user.tool_confirmation",
+                  tool_use_id: event.id,
+                  result: approved ? "allow" : "deny"
+                }
+              ]
+            });
+            if (approved) {
+              await client.beta.sessions.events.send(session.id, {
+                events: [
+                  {
+                    type: "user.custom_tool_result",
+                    custom_tool_use_id: event.id,
+                    content: [{ type: "text", text: await callTool(event.name, event.input) }]
+                  }
+                ]
+              });
             }
-          ]
-        });
+            break;
+          }
+        }
+        // 被拒绝时不做任何操作：服务器会自行响应该调用。
         break;
-      }
       case "session.status_idle":
-        if (event.stop_reason.type === "end_turn") {
+        if (event.stop_reason.type !== "requires_action") {
           break loop;
         }
         break;
@@ -759,24 +828,60 @@ featureMetadata:
   {
       if (streamEvent.Value is BetaManagedAgentsAgentCustomToolUseEvent toolUse)
       {
-          var result = await CallTool(toolUse.Name, toolUse.Input);
-
-          await client.Beta.Sessions.Events.Send(session.ID, new()
+          var permission = toolUse.EvaluatedPermission?.Value();
+          if (permission == BetaManagedAgentsAgentEvaluatedPermission.Allow)
           {
-              Events =
-              [
-                  new BetaManagedAgentsUserCustomToolResultEventParams
+              await client.Beta.Sessions.Events.Send(session.ID, new()
+              {
+                  Events =
+                  [
+                      new BetaManagedAgentsUserCustomToolResultEventParams
+                      {
+                          CustomToolUseID = toolUse.ID,
+                          Content = [new BetaManagedAgentsTextBlock { Text = await CallTool(toolUse.Name, toolUse.Input) }],
+                      },
+                  ],
+              });
+          }
+          else if (permission == BetaManagedAgentsAgentEvaluatedPermission.Ask)
+          {
+              var approved = await ApprovedByUser(toolUse.Name, toolUse.Input);
+              await client.Beta.Sessions.Events.Send(session.ID, new()
+              {
+                  Events =
+                  [
+                      new BetaManagedAgentsUserToolConfirmationEventParams
+                      {
+                          ToolUseID = toolUse.ID,
+                          Result = approved
+                              ? BetaManagedAgentsUserToolConfirmationEventParamsResult.Allow
+                              : BetaManagedAgentsUserToolConfirmationEventParamsResult.Deny,
+                      },
+                  ],
+              });
+              if (approved)
+              {
+                  await client.Beta.Sessions.Events.Send(session.ID, new()
                   {
-                      CustomToolUseID = toolUse.ID,
-                      Content = [new BetaManagedAgentsTextBlock { Text = result }],
-                  },
-              ],
-          });
+                      Events =
+                      [
+                          new BetaManagedAgentsUserCustomToolResultEventParams
+                          {
+                              CustomToolUseID = toolUse.ID,
+                              Content = [new BetaManagedAgentsTextBlock { Text = await CallTool(toolUse.Name, toolUse.Input) }],
+                          },
+                      ],
+                  });
+              }
+          }
+          // 若被拒绝，则不执行任何操作：服务器会自行响应该调用。
       }
-      else if (streamEvent.Value is BetaManagedAgentsSessionStatusIdleEvent idle
-          && idle.StopReason?.Value is BetaManagedAgentsSessionEndTurn)
+      else if (streamEvent.Value is BetaManagedAgentsSessionStatusIdleEvent idle)
       {
-          break;
+          if (idle.StopReason.Value is not BetaManagedAgentsSessionRequiresAction)
+          {
+              break;
+          }
       }
   }
   ```
@@ -789,23 +894,59 @@ featureMetadata:
   	for stream.Next() {
   		switch event := stream.Current().AsAny().(type) {
   		case anthropic.BetaManagedAgentsAgentCustomToolUseEvent:
-  			result := callTool(event.Name, event.Input)
-  			if _, err := client.Beta.Sessions.Events.Send(ctx, session.ID, anthropic.BetaSessionEventSendParams{
-  				Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
-  					OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
-  						CustomToolUseID: event.ID,
-  						Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
-  							OfText: &anthropic.BetaManagedAgentsTextBlockParam{
-  								Text: result,
+  			switch event.EvaluatedPermission {
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAllow:
+  				if _, err := client.Beta.Sessions.Events.Send(ctx, session.ID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
+  							CustomToolUseID: event.ID,
+  							Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
+  								OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+  									Text: callTool(event.Name, event.Input),
+  								},
+  							}},
+  						},
+  					}},
+  				}); err != nil {
+  					panic(err)
+  				}
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionAsk:
+  				approved := approvedByUser(event.Name, event.Input)
+  				result := anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultDeny
+  				if approved {
+  					result = anthropic.BetaManagedAgentsUserToolConfirmationEventParamsResultAllow
+  				}
+  				if _, err := client.Beta.Sessions.Events.Send(ctx, session.ID, anthropic.BetaSessionEventSendParams{
+  					Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  						OfUserToolConfirmation: &anthropic.BetaManagedAgentsUserToolConfirmationEventParams{
+  							ToolUseID: event.ID,
+  							Result:    result,
+  						},
+  					}},
+  				}); err != nil {
+  					panic(err)
+  				}
+  				if approved {
+  					if _, err := client.Beta.Sessions.Events.Send(ctx, session.ID, anthropic.BetaSessionEventSendParams{
+  						Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+  							OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
+  								CustomToolUseID: event.ID,
+  								Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
+  									OfText: &anthropic.BetaManagedAgentsTextBlockParam{
+  										Text: callTool(event.Name, event.Input),
+  									},
+  								}},
   							},
   						}},
-  					},
-  				}},
-  			}); err != nil {
-  				panic(err)
+  					}); err != nil {
+  						panic(err)
+  					}
+  				}
+  			case anthropic.BetaManagedAgentsAgentEvaluatedPermissionDeny:
+  				// 无需任何操作：服务器会自行响应该调用。
   			}
   		case anthropic.BetaManagedAgentsSessionStatusIdleEvent:
-  			if _, ok := event.StopReason.AsAny().(anthropic.BetaManagedAgentsSessionEndTurn); ok {
+  			if event.StopReason.Type != "requires_action" {
   				break loop
   			}
   		}
@@ -822,22 +963,52 @@ featureMetadata:
           switch (event.type().value()) {
               case AGENT_CUSTOM_TOOL_USE -> {
                   var toolUse = event.asAgentCustomToolUse();
-                  var result = callTool(toolUse.name(), toolUse.input());
-
-                  client.beta().sessions().events().send(
-                      session.id(),
-                      EventSendParams.builder()
-                          .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
-                              .customToolUseId(toolUse.id())
-                              .addTextContent(result)
-                              .build())
-                          .build());
+                  var permission = toolUse.evaluatedPermission().orElse(null);
+                  if (permission == null) {
+                      continue loop;
+                  }
+                  switch (permission.value()) {
+                      case ALLOW -> client.beta().sessions().events().send(
+                          session.id(),
+                          EventSendParams.builder()
+                              .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
+                                  .customToolUseId(toolUse.id())
+                                  .addTextContent(callTool(toolUse.name(), toolUse.input()))
+                                  .build())
+                              .build());
+                      case ASK -> {
+                          var approved = approvedByUser(toolUse.name(), toolUse.input());
+                          client.beta().sessions().events().send(
+                              session.id(),
+                              EventSendParams.builder()
+                                  .addEvent(BetaManagedAgentsUserToolConfirmationEventParams.builder()
+                                      .toolUseId(toolUse.id())
+                                      .result(approved
+                                          ? BetaManagedAgentsUserToolConfirmationEventParams.Result.ALLOW
+                                          : BetaManagedAgentsUserToolConfirmationEventParams.Result.DENY)
+                                      .build())
+                                  .build());
+                          if (approved) {
+                              client.beta().sessions().events().send(
+                                  session.id(),
+                                  EventSendParams.builder()
+                                      .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
+                                          .customToolUseId(toolUse.id())
+                                          .addTextContent(callTool(toolUse.name(), toolUse.input()))
+                                          .build())
+                                      .build());
+                          }
+                      }
+                      // 被拒绝时不执行任何操作：服务器会自行响应该调用。
+                      default -> {}
+                  }
               }
               case SESSION_STATUS_IDLE -> {
-                  if (event.asSessionStatusIdle().stopReason().isEndTurn()) {
+                  if (!event.asSessionStatusIdle().stopReason().isRequiresAction()) {
                       break loop;
                   }
               }
+              default -> {}
           }
       }
   }
@@ -849,22 +1020,50 @@ featureMetadata:
   foreach ($stream as $event) {
       switch (true) {
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsAgentCustomToolUseEvent:
-              $result = callTool($event->name, $event->input);
-
-              $client->beta->sessions->events->send(
-                  $session->id,
-                  events: [
-                      [
-                          'type' => 'user.custom_tool_result',
-                          'custom_tool_use_id' => $event->id,
-                          'content' => [['type' => 'text', 'text' => $result]],
-                      ],
-                  ],
-              );
+              switch ($event->evaluatedPermission ?? null) {
+                  case 'allow':
+                      $client->beta->sessions->events->send(
+                          $session->id,
+                          events: [
+                              [
+                                  'type' => 'user.custom_tool_result',
+                                  'custom_tool_use_id' => $event->id,
+                                  'content' => [['type' => 'text', 'text' => callTool($event->name, $event->input)]],
+                              ],
+                          ],
+                      );
+                      break;
+                  case 'ask':
+                      $approved = approvedByUser($event->name, $event->input);
+                      $client->beta->sessions->events->send(
+                          $session->id,
+                          events: [
+                              [
+                                  'type' => 'user.tool_confirmation',
+                                  'tool_use_id' => $event->id,
+                                  'result' => $approved ? 'allow' : 'deny',
+                              ],
+                          ],
+                      );
+                      if ($approved) {
+                          $client->beta->sessions->events->send(
+                              $session->id,
+                              events: [
+                                  [
+                                      'type' => 'user.custom_tool_result',
+                                      'custom_tool_use_id' => $event->id,
+                                      'content' => [['type' => 'text', 'text' => callTool($event->name, $event->input)]],
+                                  ],
+                              ],
+                          );
+                      }
+                      break;
+              }
+              // 若被拒绝，则不执行任何操作：由服务器自行响应该调用。
               break;
           case $event instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionStatusIdleEvent:
-              if ($event->stopReason instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionEndTurn) {
-                  break 2;
+              if (!$event->stopReason instanceof \Anthropic\Beta\Sessions\Events\ManagedAgentsSessionRequiresAction) {
+                  break 2; // Break foreach loop
               }
               break;
       }
@@ -875,31 +1074,57 @@ featureMetadata:
   client.beta.sessions.events.stream_events(session.id).each do |event|
     case event
     when Anthropic::Beta::Sessions::BetaManagedAgentsAgentCustomToolUseEvent
-      result = call_tool.call(event.name, event.input)
-      client.beta.sessions.events.send_(
-        session.id,
-        events: [
-          {
-            type: "user.custom_tool_result",
-            custom_tool_use_id: event.id,
-            content: [{type: "text", text: result}]
-          }
-        ]
-      )
+      case event.evaluated_permission
+      when :allow
+        client.beta.sessions.events.send_(
+          session.id,
+          events: [
+            {
+              type: "user.custom_tool_result",
+              custom_tool_use_id: event.id,
+              content: [{ type: "text", text: call_tool.call(event.name, event.input) }]
+            }
+          ]
+        )
+      when :ask
+        approved = approved_by_user.call(event.name, event.input)
+        client.beta.sessions.events.send_(
+          session.id,
+          events: [
+            { type: "user.tool_confirmation", tool_use_id: event.id, result: approved ? "allow" : "deny" }
+          ]
+        )
+        if approved
+          client.beta.sessions.events.send_(
+            session.id,
+            events: [
+              {
+                type: "user.custom_tool_result",
+                custom_tool_use_id: event.id,
+                content: [{ type: "text", text: call_tool.call(event.name, event.input) }]
+              }
+            ]
+          )
+        end
+      when :deny
+        # 不执行任何操作：服务器会自行响应该调用。
+      end
     when Anthropic::Beta::Sessions::BetaManagedAgentsSessionStatusIdleEvent
-      break if event.stop_reason.is_a?(Anthropic::Beta::Sessions::BetaManagedAgentsSessionEndTurn)
+      break unless event.stop_reason.is_a?(Anthropic::Beta::Sessions::BetaManagedAgentsSessionRequiresAction)
     end
   end
   ```
 </CodeGroup>
 
-如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，自定义工具调用可能会在会话保持 `running` 时到达。只有当[会话的所有线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)都不在工作时，`requires_action` 空闲事件才会到达。不要等待它：在每个调用的 `agent.custom_tool_use` 事件到达时就回答它。[跟踪运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#follow-a-run)中的示例展示了具体做法。
+此示例不处理断开的流或重启。如果某个调用在有人批准它的过程中关闭（例如在中断之后或另一个客户端拒绝之后），该示例仍会运行该工具。它也不会回答内置工具或 MCP 工具的确认。在 Python、TypeScript 或 Go 的生产环境中，请考虑使用 SDK 的[工具运行器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#session-tool-runner)，它们会为您重新连接。要在您自己的代码中重新连接，请参阅[重新连接而不遗漏事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#reconnect-without-missing-events)。
 
 ### 确认工具调用
 
 发送 `user.tool_confirmation` 事件，在 `tool_use_id` (java: `toolUseId`; php: `toolUseID`; csharp, go: `ToolUseID`) 参数中传入事件 ID。将 `result` (csharp, go: `Result`) 设置为 `"allow"` 或 `"deny"`。有关哪些调用需要等待确认以及如何解释拒绝，请参阅[响应确认请求](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#respond-to-confirmation-requests)。
 
-以下示例批准每个待处理的调用：
+`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 为 `ask` 的自定义工具调用使用相同的 `user.tool_confirmation`。允许该调用后，运行该工具并[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)。
+
+以下示例批准每个待处理的调用。请仅在没有自定义工具且不在自托管沙箱中运行的会话中使用它。
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -1090,7 +1315,7 @@ featureMetadata:
   ```
 </CodeGroup>
 
-上面的示例在会话进入空闲状态后批准每个调用。如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，工具调用可能会在会话保持 `running` 时等待您的确认。不要等待空闲事件：当 `agent.tool_use` 或 `agent.mcp_tool_use` 事件到达且其 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 时，就回答它。[跟踪运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#follow-a-run)中的示例以这种方式回答自定义工具调用，其简介部分说明了如何添加确认。
+上面的示例在会话进入空闲状态后批准每个调用。如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，或会话使用异步工具，工具调用可能会在会话保持 `running` 时等待您的确认。不要等待空闲事件：当 `agent.tool_use`、`agent.mcp_tool_use` 或 `agent.custom_tool_use` 事件到达且其 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 时，就回答它。对于自定义工具调用，请参阅[根据每次调用的结果采取行动](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。
 
 ## 恢复空闲会话
 
@@ -1439,6 +1664,8 @@ featureMetadata:
 
 空闲事件的 `stop_reason.type` 为 `end_turn`，与自行完成的轮次的值相同。如果有打开的工作流运行，中断不会结束其中任何一个。正在运行的运行可能使会话保持 `running` 状态，因此步骤 2 中的 `session.status_idle` 事件可能不会到达。请参阅[在有打开的运行时中断会话](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#interrupt-a-session-with-runs-open)。
 
+在使用异步工具的会话中，智能体从其编写的脚本中调用工具。中断还会结束其所涉及线程上未完成的脚本，并关闭这些脚本中的调用。请参阅[中断如何与异步工具配合使用](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#interrupt-the-agent)。
+
 ## 列出过去的事件
 
 检索会话的完整事件历史：
@@ -1766,7 +1993,7 @@ featureMetadata:
 
 ### 工具调用待处理时的系统消息
 
-当会话以 `requires_action` 停止原因处于空闲状态时，`system.message` 必须在同一请求中跟在工具结果事件之后。如果您单独发送它或与 `user.message` 一起发送，在您解决待处理的工具事件之前，API 都会拒绝它。
+当会话以 `requires_action` 停止原因处于空闲状态时，`system.message` 必须在同一请求中跟在工具结果事件之后。如果您单独发送它或与 `user.message` 一起发送，在您解决待处理的工具事件之前，API 都会拒绝它。在此状态下，使用异步工具的会话可以接受后面跟有 `system.message` 的 `user.message`。请参阅[在调用打开期间发送消息](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage#send-a-message-while-calls-are-open)。
 
 ## 后续步骤
 

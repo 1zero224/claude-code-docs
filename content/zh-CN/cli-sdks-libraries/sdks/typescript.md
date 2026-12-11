@@ -7,7 +7,7 @@ description: 为 Node.js、Deno、Bun 和浏览器环境安装和配置 Anthropi
 此库提供了从 TypeScript 或 JavaScript 便捷访问 Claude API 的方式。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 TypeScript 特有的 SDK 功能和配置。
+  本页介绍 TypeScript SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [TypeScript API 参考](https://platform.claude.com/docs/zh-CN/api/typescript)。
 </Info>
 
 ## 安装
@@ -175,7 +175,7 @@ console.log(finalMessage.content);
 
 ### 工具错误
 
-要将工具中的错误报告回模型，请从 `run` 函数中抛出 `ToolError`。与普通的 `Error` 不同，`ToolError` 接受内容块，允许您在错误响应中包含图像或其他结构化内容：
+要将工具中的错误报告回模型，请从 `run` 函数中抛出 `ToolError`。请向其传递字符串或文本块，因为 API 会拒绝包含任何其他内容的错误结果：
 
 ```typescript
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -192,14 +192,7 @@ const screenshotTool = betaZodTool({
     }
     const result = await takeScreenshot(input.url);
     if (result.error) {
-      // 附上错误截图，以便模型能看到出了什么问题
-      throw new ToolError([
-        { type: "text", text: `Failed to load page: ${result.error}` },
-        {
-          type: "image",
-          source: { type: "base64", data: result.screenshot, media_type: "image/png" }
-        }
-      ]);
+      throw new ToolError(`Failed to load page: ${result.error}`);
     }
     return [
       {
@@ -212,6 +205,8 @@ const screenshotTool = betaZodTool({
 ```
 
 如果抛出的是普通 `Error`，其消息将被转换为文本内容块。
+
+要向模型展示失败情况的图像，请从 `run` 返回该图像，而不是抛出错误。
 
 ## 工具使用
 
@@ -284,7 +279,7 @@ await anthropic.files.upload({ file: mcpResourceToFile(fileResource) });
 
 ### MCP 错误处理
 
-如果某个 MCP 值不受 Claude API 支持（例如，不支持的内容类型、不支持的 MIME 类型、非 HTTP/HTTPS 资源链接），转换函数会抛出 `UnsupportedMCPValueError`。
+如果 Claude API 不支持某个值（例如资源链接或不受支持的 MIME 类型），`mcpMessages()` 和 `mcpResourceToContent()` 会抛出 `UnsupportedMCPValueError`。如果来自 `mcpTools()` 的工具返回此类值，`toolRunner()` 则会改为向 Claude 发送一个带有 `is_error: true` 的工具结果。`mcpResourceToFile()` 接受任何 MIME 类型。
 
 ## 消息批处理
 
@@ -425,17 +420,7 @@ await client.messages.create(
 
 ## 超时
 
-默认情况下，请求在 10 分钟后超时。但是，如果您指定了较大的 `max_tokens` 值并且 *没有*使用流式传输，默认超时将使用以下公式动态计算：
-
-```typescript
-const minimum = 10 * 60;
-const calculated = (60 * 60 * maxTokens) / 128_000;
-return calculated < minimum ? minimum * 1000 : calculated * 1000;
-```
-
-这将产生最长 60 分钟的超时，并根据 `max_tokens` 参数进行缩放，除非在请求或客户端级别进行了覆盖。
-
-您可以使用 `timeout` 选项进行配置：
+默认情况下，请求在 10 分钟后超时。您可以使用 `timeout` 选项进行配置：
 
 ```typescript
 // 为所有请求配置默认值：
@@ -457,6 +442,19 @@ await client.messages.create(
 超时时会抛出 `APIConnectionTimeoutError`。
 
 请注意，超时的请求[默认会重试两次](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#retries)。
+
+默认情况下，已开始的流如果 5 分钟内没有数据就会失败。要更改此限制，请在客户端或请求上设置 `streamIdleTimeout`（以毫秒为单位，或设为 `null` 表示不限制）。
+
+在 Node.js 上，`fetch` 有其自身的 5 分钟限制，因此以下代码会同时提高这两个限制：
+
+```typescript
+import { Agent } from "undici"; // version 7
+
+const client = new Anthropic({
+  streamIdleTimeout: 15 * 60 * 1000, // 15 minutes
+  fetchOptions: { dispatcher: new Agent({ bodyTimeout: 15 * 60 * 1000 }) } // Node's own limit
+});
+```
 
 ## 长时间请求
 
@@ -622,7 +620,7 @@ await client.post("/some/path", {
 
 #### 未记录的请求参数
 
-要使用未记录的参数发起请求，您可以在未记录的参数上使用 `// @ts-expect-error`。 此库不会在运行时验证请求是否与类型匹配，因此您发送的任何额外值 都会按原样发送。
+要使用未记录的参数发起请求，您可以在未记录的参数上使用 `// @ts-expect-error`。 此库不会在运行时验证请求是否与类型匹配。
 
 ```typescript
 client.messages.create({
@@ -632,13 +630,13 @@ client.messages.create({
 });
 ```
 
-对于使用 `GET` 动词的请求，任何额外参数都会放在查询字符串中；所有其他请求会将 额外参数放在请求体中发送。
+额外参数通常放在 `GET` 请求的查询字符串中，或放在 `POST` 请求的请求体中。对于 `DELETE` 请求以及本身没有查询或请求体参数的调用（例如 `client.messages.batches.retrieve()`），SDK 会静默丢弃 这些参数。
 
-如果您想显式发送额外参数，可以使用 `query`、`body` 和 `headers` 请求 选项来实现。
+对于这些调用，请将 `query` 或 `body` 请求选项作为最后一个参数传递，例如 `client.messages.batches.retrieve(id, {}, { query: { baz: "value" } })`。`query` 会替换该方法发送的所有查询参数， 因此也请将它们包含在内。`body` 会替换整个请求体，因此在 `client.messages.create()` 上它会丢弃 `model` 和 `messages`。要添加请求头，请使用 `headers` 选项。
 
 #### 未记录的响应属性
 
-要访问未记录的响应属性，您可以在响应对象上使用 `// @ts-expect-error` 来访问， 或者将响应对象转换为所需的类型。与请求参数一样，SDK 不会 验证或剥离 API 响应中的额外属性。
+要访问未记录的响应属性，请在响应对象上使用 `// @ts-expect-error`，或将其转换为所需的 类型。SDK 不会验证或剥离 API 响应中的额外属性。
 
 ### 自定义 fetch 客户端
 
@@ -678,6 +676,12 @@ const client = new Anthropic({
 
 <Tabs>
   <Tab title="Node.js">
+    安装提供 `ProxyAgent` 的 `undici` 7：
+
+    ```bash
+    npm install undici@7
+    ```
+
     ```typescript
     import * as undici from "undici";
 
@@ -688,6 +692,8 @@ const client = new Anthropic({
       }
     });
     ```
+
+    在 Node.js 22 和 24 上，`undici` 8 中的 `ProxyAgent` 无法与 SDK 使用的内置 `fetch` 配合使用。
   </Tab>
 
   <Tab title="Bun">
@@ -791,6 +797,6 @@ TypeScript SDK 还通过 `AnthropicGoogleCloud` 客户端支持 Claude Models on
 ## 其他资源
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-typescript)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [TypeScript API 参考](https://platform.claude.com/docs/zh-CN/api/typescript)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)
 * [使用 Claude 进行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)

@@ -83,6 +83,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | 功能 | 描述 |
 | :---- | :---- |
 | [Apple Foundation Models](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/apple-foundation-models) | 一个 Swift 包，使 Claude 可作为 Apple Foundation Models 框架中的语言模型使用。 |
+| [异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools) | 立即回复耗时较长的工具调用，让 Claude 继续工作，并在工具结果就绪时发送该结果。 |
 | [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool) | 让 Claude 请求执行 shell 命令，这些命令在一个于命令之间保持状态的 bash 会话中运行。 |
 | [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool) | 让 Claude 在沙箱容器中运行 Python 和 Bash 代码。 |
 | [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) | 随着对话历史增长，从中清除选定的内容，例如旧的工具结果或旧的思考块。 |
@@ -110,6 +111,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | :---- | :---- |
 | [智能体配置](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup) | 可复用、带版本的配置，包含会话运行的模型、系统提示、工具、MCP 服务器和技能。 |
 | [智能体工具集](https://platform.claude.com/docs/zh-CN/managed-agents/tools) | 智能体在其沙箱中使用的一组内置工具（bash、read、write、edit、glob、grep、Web fetch 和网页搜索）。 |
+| [Claude Managed Agents 中的异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools) | 让智能体在其工具调用运行期间继续工作并响应您的消息。 |
 | [云沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/environments) | 位于 Anthropic 管理的基础设施上的隔离 Linux 容器，会话的工具和代码在其中运行。 |
 | [Console 智能体构建器](https://platform.claude.com/docs/zh-CN/managed-agents/onboarding) | Claude Console 中用于创建、配置和测试智能体的可视化界面。 |
 | [梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams) | 一个作业，读取记忆存储和过去的会话记录，并写入一个经过重新组织的新记忆存储。 |
@@ -120,7 +122,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | ↳ [动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs) | 由智能体编写的程序，用于在后台运行多个智能体并合并它们的结果。 |
 | ↳ [会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads) | 多智能体会话中每个智能体工作所在的线程，您可以列出、流式传输、中断和归档这些线程。 |
 | [结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes) | 会话的目标结果，附带一份评分标准，由独立的评分器据此检查智能体的工作，直到达成目标。 |
-| [权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies) | 用于控制智能体的内置工具和 MCP 工具是自动运行、等待您的批准，还是在每次调用时由服务器检查的设置。 |
+| [权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies) | 用于控制对智能体的内置工具、MCP 工具和自定义工具的每次调用是被允许、等待您的批准，还是由服务器检查的设置。 |
 | [计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments) | 按 cron 计划运行智能体，使智能体自行启动会话。 |
 | [自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted) | 在您自己的基础设施上运行的完整 Managed Agents 服务：由您托管 API、智能体循环、存储和沙箱。 |
 | [自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes) | 位于您自己基础设施上的沙箱，用于运行智能体的工具调用，而 Claude 仍在 Anthropic 一侧运行。 |

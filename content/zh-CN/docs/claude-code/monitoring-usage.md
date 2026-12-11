@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -159,7 +167,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 以下环境变量控制指标和事件中包含哪些属性以管理基数：
 
-| 环境变量 | 描述 | 默认值 | 禁用示例 |
+| 环境变量 | 描述 | 默认值 | 覆盖默认值的值 |
 | - | - | - | - |
 | `OTEL_METRICS_INCLUDE_SESSION_ID` | 在指标和事件中包含 session.id 和云端会话的 ccr.session.id 属性 | `true` | `false` |
 | `OTEL_METRICS_INCLUDE_VERSION` | 在指标和事件中包含 app.version 属性 | `false` | `true` |
@@ -222,7 +230,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 跨度默认对用户提示文本、工具输入详情和工具内容进行脱敏。设置 `OTEL_LOG_USER_PROMPTS=1`、`OTEL_LOG_TOOL_DETAILS=1` 和 `OTEL_LOG_TOOL_CONTENT=1` 以包含它们。
 
-当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程在同一跟踪下将其自己的跨度作为父级，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
+当跟踪处于活动状态时，Bash 和 PowerShell 子进程会自动继承包含活动工具执行跨度的 W3C 跟踪上下文的 `TRACEPARENT` 环境变量。这允许任何读取 `TRACEPARENT` 的子进程将其自己的跨度挂在同一跟踪之下，通过 Claude 运行的脚本和命令启用端到端分布式跟踪。
 
 当跟踪处于活动状态且 Claude Code 直接连接到 Anthropic API 时，每个模型请求都携带设置为 `claude_code.llm_request` 跨度上下文的 W3C `traceparent` 标头，API 的 `traceresponse` 标头被记录为跨度链接。这些一起通过任何兼容的中介将 Claude Code 的客户端跨度连接到服务器端跟踪。出站 HTTP MCP 请求以相同方式携带 `traceparent`。标头不会发送给第三方提供商。
 
@@ -254,7 +262,7 @@ claude_code.interaction
 
 在 Agent SDK 和 `claude -p` 会话中，当在环境中设置 `TRACEPARENT` 时，`claude_code.interaction` 本身成为调用者跨度的子级。
 
-当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的转向的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早转向的跟踪作为转向的 `claude_code.interaction` 跨度的子级。
+当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的轮次的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早轮次的跟踪作为该轮次的 `claude_code.interaction` 跨度的子级。
 
 #### 跨度属性
 
@@ -268,7 +276,7 @@ claude_code.interaction
 | `user_prompt_length` | 提示长度（字符） | |
 | `interaction.sequence` | 交互的 1 基计数器，按 Claude Code 进程而不是按会话计数，如 [`event.sequence`](#event-correlation-attributes) 所述 | |
 | `parent.source` | 跨度如何获得其跟踪父级：当它以入站 `TRACEPARENT` 为父级时为 `env`，当它启动自己的跟踪时为 `none`。需要 Claude Code v2.1.268 或更高版本 | |
-| `interaction.duration_ms` | 转向的挂钟持续时间 | |
+| `interaction.duration_ms` | 轮次的挂钟持续时间 | |
 
 **`claude_code.llm_request`**
 
@@ -463,14 +471,7 @@ echo "{\"Authorization\": \"Bearer $(get-token.sh)\", \"X-API-Key\": \"$(get-api
 export OTEL_RESOURCE_ATTRIBUTES="department=engineering,team.id=platform,cost_center=eng-123"
 ```
 
-这些自定义属性包含在所有指标和事件中，允许您：
-
-* 按团队或部门过滤指标
-* 按成本中心跟踪成本
-* 创建特定于团队的仪表板
-* 为特定团队设置警报
-
-Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。因为大多数指标后端将数据点属性公开为可查询的标签，您可以直接按自定义键对指标进行分组和过滤。除了 `vcs.*` [存储库属性](#repository-attributes)，自定义键永远不会覆盖[标准属性](#standard-attributes)，例如 `user.id` 或 `session.id`：当键冲突时，Claude Code 保留内置值。
+Claude Code 将这些值作为属性附加到每个指标数据点和事件记录，除了在 OTLP 资源块中发送它们。当自定义键与 Claude Code 设置的[标准属性](#standard-attributes)（例如 `user.id` 或 `session.id`）匹配时，数据点和事件保留内置值。自定义值可以替换 `client.platform` 属性和 `vcs.*` [仓库属性](#repository-attributes)。
 
 每个自定义键成为每个指标系列上的标签，因此高基数值会增加指标后端中的存储成本。要仅在资源块中发送自定义属性并从数据点标签中省略它们，请设置 `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false`。请参阅[指标基数控制](#metrics-cardinality-control)。
 
@@ -604,7 +605,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 [云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)（包括 [Claude Tag](https://claude.com/docs/claude-tag/overview) 频道会话）在[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，而不是在用户的设备上运行，因此设备上的托管设置文件或 shell 配置文件不会配置其遥测。对于在 Anthropic 托管环境中的会话，本部分介绍了在何处设置遥测变量、如何使收集器可从环境访问，以及如何在导出的数据中区分云会话和 Claude Tag 会话。
 
-要从这些会话导出遥测，请使用与[管理员配置](#administrator-configuration)示例相同的密钥，在以下两个位置之一中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量：
+要从这些会话导出遥测，请使用与[管理员配置](#administrator-configuration)示例相同的键，在以下两个位置之一中设置 `CLAUDE_CODE_ENABLE_TELEMETRY` 和 `OTEL_*` 变量：
 
 * **服务器管理的设置**：将它们添加到您组织的[服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)的 `env` 块中。Claude Code 在启动时会在[服务器管理的设置适用](https://code.claude.com/docs/zh-CN/model-config.md#surface-coverage)的任何地方获取这些设置，这包括您用户的机器和除 Claude Tag 频道会话外的云会话。Claude Tag 会话不会接收您的服务器管理的设置，因此此路由不会配置它们。
 * **环境的变量**：将它们添加到云环境的[环境变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-environment-variables)中，以仅配置在该环境中运行的会话。这是到达 Claude Tag 会话的路由。
@@ -620,7 +621,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 ### 将遥测属性分配给云会话
 
-默认情况下，来自云会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话的成绩单 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
+默认情况下，来自云会话的指标和事件携带[标准属性](#standard-attributes)，包括 `session.id`、`ccr.session.id` 和 `organization.id`，因此您可以按会话或组织进行筛选，无需额外配置。`ccr.session.id` 值是会话的 `CLAUDE_CODE_REMOTE_SESSION_ID`。要将其转换为会话记录 URL，请参阅[将输出链接回会话](https://code.claude.com/docs/zh-CN/cloud-environments.md#link-output-back-to-the-session)。
 
 要区分不同的云端会话，请按 `ccr.session.id`（而不是 `session.id`）进行分组或筛选。
 
@@ -649,6 +650,7 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 | `user.id` | 首次运行时生成并持久保存在 `~/.claude.json` 中的随机匿名标识符。它不包含任何个人信息，也不是从您的 Claude 账户派生而来。删除该文件后，下次运行时会生成一个新的、无关联的值。 | 始终包含 |
 | `user.email` | 用户电子邮件地址，来自您的登录信息；在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中则来自该会话自身的凭据 | 可用时始终包含 |
 | `terminal.type` | 终端类型，例如 `iTerm.app`、`vscode`、`cursor` 或 `tmux` | 检测到时始终包含 |
+| `client.platform` | [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从何处启动，例如 `web_claude_ai`、`scheduled_trigger` 或 `unknown`。需要 Claude Code v2.1.345 或更高版本 | 在自托管会话上包含 |
 | 来自 `OTEL_RESOURCE_ATTRIBUTES` 的键 | 您设置的自定义属性，例如 `department` 或 `team.id`。请参阅[多团队组织支持](#multi-team-organization-support) | `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES`（默认：true） |
 | `vcs.repository.url.full`、`vcs.owner.name`、`vcs.repository.name`、`vcs.provider.name` | 会话所在仓库的标识，派生自其 `origin` 远程。请参阅[仓库属性](#repository-attributes) | `OTEL_METRICS_INCLUDE_REPOSITORY`（默认：false）。需要 Claude Code v2.1.269 或更高版本 |
 
@@ -671,9 +673,9 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 
 #### 仓库属性
 
-设置 `OTEL_METRICS_INCLUDE_REPOSITORY=true` 可为指标和事件标记会话所在仓库的标识，使共享的收集器能够按仓库归属用量。需要 Claude Code v2.1.269 或更高版本。
+设置 `OTEL_METRICS_INCLUDE_REPOSITORY=true` 可为指标和事件标记会话所在仓库的标识，使共享的收集器能够按仓库归因用量。需要 Claude Code v2.1.269 或更高版本。Claude Code 在每个会话中从仓库的 `origin` 远程仓库派生一次这些属性。
 
-Claude Code 在每个会话中根据仓库的 `origin` 远程派生一次这些属性。当仓库的 HTTPS 和 SSH 远程指向相同的主机和相同的路径时（GitHub、GitLab 和 Bitbucket Cloud 上即是如此），两者会产生完全相同的值：
+当仓库的 HTTPS 和 SSH 远程地址指向相同的主机和相同的路径时（GitHub 和 GitLab 即是如此），两者会产生相同的值：
 
 | 属性 | 值 |
 | - | - |
@@ -681,6 +683,8 @@ Claude Code 在每个会话中根据仓库的 `origin` 远程派生一次这些�
 | `vcs.owner.name` | 所有者或组路径，例如 `example-org`；当远程路径只有一个段时省略 |
 | `vcs.repository.name` | 不带前缀的仓库名称，例如 `example-repo` |
 | `vcs.provider.name` | 当 Claude Code 将远程的主机或 URL 形式识别为 `github`、`gitlab`、`bitbucket` 或 `gitea` 这些提供商之一时为相应值；否则省略 |
+
+位于 `ssh.bitbucket.org` 上的 Bitbucket Cloud 远程仓库与位于 `bitbucket.org` 上的远程仓库产生相同的值，尽管主机不同。在 v2.1.335 之前，该远程仓库的 `vcs.repository.url.full` 使用主机 `ssh.bitbucket.org`，并且省略 `vcs.provider.name`。
 
 这些值均转换为小写，远程 URL 中的凭据、查询字符串和片段永远不会出现在其中。当会话没有 `origin` 远程、远程不是 URL 形式，或唯一包含它的仓库是您的主目录时，会省略这些属性。
 
@@ -1121,7 +1125,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 要查看被拒绝的工具调用，请查询 [`tool_decision`](#tool-decision-event) 事件，这些事件会显示调用被拒绝，但并不总是显示是哪项检查拒绝了它。
 
-此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下[情况](#safety-event-categories)：
+此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
 * 某项检查拒绝了工具调用或要求显示权限提示，[无安全事件的调用](#calls-without-a-safety-event)除外
 * [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求
@@ -1200,7 +1204,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 
 要查找因无人能回答[无类别的提示](#prompts-with-no-category)而被拒绝的调用，请查找报告 `"reject"`、`source` 为 `"config"`，且没有任何安全事件与其共享 `tool_use_id` 的 [`tool_decision`](#tool-decision-event) 事件。此类拒绝发生在既没有 [`--permission-prompt-tool`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 也没有 `--permission-prompts none` 的 `-p` 运行中。
 
-对于以下调用，请检查 `tool_decision` 事件，因为除了在调用运行后发送的 [`"sandbox_network"`、`"sandbox_other"` 或 `"hook_review"` 事件](#safety-event-categories)之外，它们没有安全事件：
+对于以下这类调用，请检查 `tool_decision` 事件，因为除了在调用运行后发送的 [`"sandbox_network"`、`"sandbox_other"` 或 `"hook_review"` 事件](#safety-event-categories)之外，它们没有安全事件：
 
 * 在无类别的提示中被批准的调用
 * 在仅由 `PreToolUse` hook 要求的提示中，由 `canUseTool` 回调或 `--permission-prompt-tool` 工具批准的调用
@@ -1318,7 +1322,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `marketplace.name`：安装插件所用的市场（如已知）。在与 `plugin.name` 相同的条件下脱敏为 `"third-party"`
 * `plugin.version`：插件清单中的版本。仅当名称未脱敏且清单声明了版本时才包含
 * `plugin.scope`：插件的来源类别：`"official"`、`"community"`、`"org"`、`"user-local"` 或 `"default-bundle"`
-* `enabled_via`：插件的启用方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings > Plugins & skills**](https://claude.ai/admin-settings/skills?tab=inventory) 中，或在新版布局的 **Plugins** 或 **Marketplaces** 页面中被设置为必需或自动安装。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
+* `enabled_via`：插件的启用方式：`"default-enable"`、`"org-policy"`、`"admin-install"`、`"seed-mount"` 或 `"user-install"`。`"admin-install"` 值表示该插件在 [**Organization settings**](https://claude.ai/admin-settings/skills?tab=inventory) 中被设置为必需或自动安装。在 v2.1.246 之前，Claude Code 将这些插件报告为 `"user-install"` 或 `"seed-mount"`
 * `plugin_id_hash`：插件名称和市场的确定性哈希值，仅发送到您配置的导出器。可让您在不记录名称的情况下统计整个设备群中加载的不同第三方插件数量。对于[从 claude.ai 同步的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)，Claude Code 会将插件名称与 claude.ai 为该插件报告的市场名称一起进行哈希，若无则与 `synced` 一起哈希。在 v2.1.246 之前，Claude Code 在哈希中不使用 claude.ai 报告的市场名称
 * `has_hooks`：插件是否通过 [hook 配置](https://code.claude.com/docs/zh-CN/plugins/components.md#hooks)或作为 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#how-a-mod-works) 提供 hook
 * `has_mcp`：插件是否提供 MCP 服务器
@@ -1802,7 +1806,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
 | `files_past_cutoff` 大于零 | 清理未能删除超过保留期的文件，或发现了过期的已同步 skill 和插件文件夹。请结合 `error_count` 解读 |
 | 没有事件 | 本身并不代表失败 |
 
-按预期工作的机器也可能因以下原因没有事件：
+按预期工作的机器也可能因以下这类原因没有事件：
 
 * **没有人启动 Claude Code**：不会运行清理，机器会保留其数据直到下次启动
 * **会话保持打开**：Claude Code 每个会话最多运行一次清理

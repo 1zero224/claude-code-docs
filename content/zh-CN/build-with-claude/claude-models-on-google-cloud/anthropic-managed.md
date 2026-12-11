@@ -177,8 +177,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.18.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.18.0")
+        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.21.0")
         ```
       </Tab>
 
@@ -187,12 +187,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         ```
       </Tab>
@@ -411,11 +411,11 @@ Claude Models on Google Cloud (Anthropic managed) 使用与 Claude API 相同的
 | Model | Model ID |
 | :---- | :---- |
 | Claude Fable 5.2 | `claude-fable-5-2` |
-| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-2` |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-2` |
 | Claude Fable 5.1 | `claude-fable-5-1` |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5-1` |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5-1` |
 | Claude Fable 5 | `claude-fable-5` |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | `claude-mythos-5` |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | `claude-mythos-5` |
 | Claude Opus 5.5 | `claude-opus-5-5` |
 | Claude Opus 5 | `claude-opus-5` |
 | Claude Opus 4.8 | `claude-opus-4-8` |
@@ -510,7 +510,7 @@ Go 和 Java 与其他 SDK 有所不同：
 
 * 身份验证令牌
 
-* `--profile` 或 `ANTHROPIC_PROFILE`（如果它指定了 CLI 可用于身份验证的[配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#profile-configuration-file)）
+* 由 `--profile` 或 `ANTHROPIC_PROFILE` 指定的[配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#profile-configuration-file)
 
 * Anthropic 的任何联合身份变量：
 
@@ -520,7 +520,7 @@ Go 和 Java 与其他 SDK 有所不同：
   * `ANTHROPIC_IDENTITY_TOKEN`
   * `ANTHROPIC_IDENTITY_TOKEN_FILE`
 
-如果设置了其中任何一项，CLI 会使用该凭据，而不是[找到您的工作区 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 中的 Google Cloud 设置。如果只设置了部分联合身份变量，CLI 会报错并停止。当设置了多个凭据时，CLI 会打印一条说明，指出它使用的是哪一个。
+如果设置了其中任何一项，CLI 可能会使用它，而不是[找到您的工作区 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 中的 Google Cloud 设置。CLI 也可能会报错并停止。例如，如果只设置了部分联合身份变量，或者该配置文件不存在，CLI 就会停止。当设置了多个凭据时，CLI 会打印一条说明，指出它使用的是哪一个。
 
 此外，请不要设置 `ANTHROPIC_WORKSPACE_ID` 和 `--workspace-id` 标志。CLI 仍会将该值作为 `anthropic-workspace-id` 标头发送，而发往 Claude Models on Google Cloud (Anthropic managed) 的请求不得携带该标头。请改用 `--google-cloud-workspace-id` 或 `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` 设置工作区。
 
@@ -560,6 +560,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * [计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)
 * [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) (Beta)
 * [自定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)
+  * [异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)
 * [数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency)
 * [Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)
   * [按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) (Beta)
@@ -617,6 +618,7 @@ Go 和 Java 与其他 SDK 有所不同：
 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 可通过 Claude Models on Google Cloud (Anthropic managed) 使用，包括 [sessions](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)（会话）以及以下功能：
 
 * [智能体配置](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup) (Beta)
+* [Claude Managed Agents 中的异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools) (Beta)
 * [云沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/environments) (Beta)
 * [事件增量](https://platform.claude.com/docs/zh-CN/managed-agents/event-deltas) (Beta)
 * [GitHub 访问](https://platform.claude.com/docs/zh-CN/managed-agents/github) (Beta)

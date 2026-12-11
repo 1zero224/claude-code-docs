@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!NOTE]
 >
-> 云端会话在 Pro、Max、Ultra 和 Team 计划上可用，以及拥有高级席位或 Chat + Claude Code 席位的 Enterprise 用户。如果[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，您还需要一个包含云端会话权限的角色，才能从浏览器、应用或终端在 Anthropic 的基础设施上启动会话。请让 Owner 在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中将该权限添加到您的某个角色。
+> 云端会话在 Pro、Max、Ultra 和 Team 计划上可用，也适用于拥有[包含 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)的 Enterprise 用户。如果[自定义角色](https://support.claude.com/en/articles/13930452)管理您的访问权限，您还需要一个包含云端会话权限的角色，才能从浏览器、应用或终端在 Anthropic 的基础设施上启动会话。请让 Owner 在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中将该权限添加到您的某个角色。
 
 云端会话是在云基础设施上运行的 Claude Code 会话。默认情况下，它在 Anthropic 管理的基础设施上运行，或在路由到您的组织的[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)时在那里运行。
 
@@ -38,8 +46,8 @@
 
 每个云端会话都在一个[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中运行，这是一个保存的配置，控制网络访问、环境变量和设置脚本。
 
-* **您的第一个环境**：如果您还没有环境，入门流程会设置一个具有[**受限**网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)的**默认**环境。请参阅[默认环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解这在您的计划上如何运作
-* **会话使用哪个环境**：请参阅[默认环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解当您有多个环境时会话如何选择环境
+* **您的第一个环境**：如果您还没有环境，入门流程会设置一个具有 [**Limited** 网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#access-levels)的 **Default** 环境。请参阅 [Default 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解这在您的计划上如何运作
+* **会话使用哪个环境**：请参阅 [Default 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)，了解当您有多个环境时会话如何选择环境
 * **更改会话可以访问的内容或在启动时运行的内容**：请参阅[配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)
 * **无需任何配置即已安装的内容**：请参阅[已安装的工具](https://code.claude.com/docs/zh-CN/cloud-environments.md#installed-tools)
 
@@ -95,7 +103,7 @@
 claude --cloud "Fix the authentication bug in src/auth/login.ts"
 ```
 
-这会在 claude.ai 上创建新的云会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，而不是您的本地检出，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库而不是克隆的情况，请参阅 [发送没有 GitHub 的本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
+这会在 claude.ai 上创建新的云会话。云 VM 会在您当前分支克隆您当前目录的 GitHub 远程，而不是您的本地检出，因此如果您有本地提交，请先推送。有关 Claude Code 上传本地仓库而不是克隆的情况，请参阅 [不通过 GitHub 发送本地仓库](#send-local-repositories-without-github)。如果终端打印 `Branch <name> is not on GitHub`，请参阅 [Branch is not on GitHub](#branch-is-not-on-github)。
 
 `--cloud` 一次只能与单个存储库配合使用。任务在云中运行，而您继续在本地工作。较旧的 `--remote` 拼写仍然可以作为 `--cloud` 的已弃用别名使用。
 
@@ -115,7 +123,9 @@ claude --cloud "Fix the authentication bug in src/auth/login.ts"
 claude --permission-mode plan
 ```
 
-在规划模式下，Claude 读取文件、运行命令进行探索，并提出计划而不编辑源代码。一旦您满意，将计划保存到存储库、提交并推送，以便云 VM 可以克隆它。然后启动云会话以进行自主执行：
+在计划模式下，Claude 读取文件、运行命令进行探索，并在开始工作之前提出计划。一旦您满意，将计划保存到仓库、提交并推送，以便云 VM 可以克隆它。
+
+然后启动云端会话以进行自主执行：
 
 ```bash theme={null}
 claude --cloud "Execute the migration plan in docs/migration-plan.md"
@@ -131,7 +141,7 @@ claude --cloud "Refactor the logger to use structured output"
 
 当会话完成时，您可以从 claude.ai/code 创建 PR，或 [teleport](#from-cloud-to-terminal) 会话到您的终端以继续工作。
 
-#### 发送没有 GitHub 的本地仓库
+#### 不通过 GitHub 发送本地仓库
 
 当您从没有 git 远程的仓库运行 `claude --cloud` 时，或从未安装 Claude GitHub App 的 github.com 仓库运行时，Claude Code 会将您的本地仓库打包并直接上传到云端会话。即使您使用 `/web-setup` 连接了 GitHub，这也适用。
 
@@ -179,11 +189,11 @@ claude -p "your message" --cloud <session-id>
 
 CLI 将消息排队到会话中并退出，无需等待回复。使用它来引导长时间运行的会话、在当前步骤仍在完成时排队下一步，或从 [CI 脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing.md#run-the-test-loop) 发送后续消息。您也可以在 stdin 上管道消息，而不是将其作为参数传递：`echo "your message" | claude -p --cloud <session-id>`。
 
-对于 `<session-id>`，传递裸 ID，例如 `session_...` 或 `cse_...`，或会话的 `claude.ai/code/<id>` URL，带或不带方案或查询字符串。在 claude.ai/code 的会话列表中找到 ID。
+对于 `<session-id>`，传递裸 ID，例如 `session_...` 或 `cse_...`，或会话的 `claude.ai/code/<id>` URL，带或不带方案或查询字符串。要复制 ID，请在 claude.ai/code 的侧边栏中将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Copy > Session ID**。
 
 > [!NOTE]
 >
-> `--cloud` 需要 Anthropic 账户。当 Claude Code 为 Amazon Bedrock、Google Cloud 的 Agent Platform 或其他第三方提供商配置时，它不可用。仅通过 `ANTHROPIC_BASE_URL` 配置的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) 不算作此检查的第三方提供商，但您仍需要使用 `claude auth login` 登录。您组织的 `allow_remote_sessions` 策略也必须启用。所有者可以在 claude.ai/admin-settings/claude-code 的 Claude Code 管理设置中打开它。
+> `--cloud` 需要 Anthropic 账户。当 Claude Code 为 Amazon Bedrock、Google Cloud 的 Agent Platform 或其他第三方提供商配置时，它不可用。仅通过 `ANTHROPIC_BASE_URL` 配置的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway) 不算作此检查的第三方提供商，但您仍需要使用 `claude auth login` 登录。您组织的 `allow_remote_sessions` 策略也必须启用。请参阅 [Cloud sessions are disabled by your organization's policy](https://code.claude.com/docs/zh-CN/errors.md#cloud-sessions-are-disabled-by-your-organizations-policy)。
 
 #### 输出
 
@@ -205,7 +215,6 @@ View: https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ?from=cli&m=0
 
 * **使用 `--teleport`**：从命令行运行 `claude --teleport` 以获得交互式会话选择器，或 `claude --teleport <session-id>` 以直接恢复特定会话。[`--resume`](https://code.claude.com/docs/zh-CN/sessions#resume-a-session) 从此机器的本地历史记录重新打开对话，不列出云端会话。
 * **使用 `/teleport`**：在现有 CLI 会话内，运行 `/teleport` 或 `/tp` 以打开相同的会话选择器，无需重启 Claude Code。
-* **从 `/tasks`**：运行 `/tasks` 以查看您的后台会话，然后按 `t` 以 teleport 到其中一个。
 * **从 claude.ai/code**：从会话菜单中选择 **Open in > Terminal (copy command)**，然后将该命令粘贴到您的终端中。
 * **从云端会话内部**：键入 `/teleport`，Claude Code 会回复该会话的确切 `claude --teleport <session-id>` 命令，可直接从仓库的检出运行。
 
@@ -287,7 +296,7 @@ Teleport 需要 claude.ai 订阅身份验证。请找到与您相符的情况：
 
 Claude 将其更改推送到分支后，聊天旁面板中的 **Changes** 卡片会显示添加和删除的行数，例如 `+42 -18`。点击 **Changes** 卡片上的行数即可打开 diff 视图。
 
-* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**，或标题栏 **⋮** 菜单中的 **Show session rail**。
+* 面板隐藏时，要显示面板，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏的 **⋯** 菜单中，于 **View options** 下选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 在 diff 视图中，您可以对行添加评论，并与其他分支进行比较：
@@ -376,15 +385,15 @@ Claude 可以使用 Agent 工具生成[子代理](https://code.claude.com/docs/z
 
 #### 查找已归档的会话
 
-要查看已归档的会话，请前往 [claude.ai/code/sessions](https://claude.ai/code/sessions) 并打开 **Archived** 标签页。要将某个会话放回侧边栏的会话列表，请在该标签页上将鼠标悬停在该会话上，打开其 **⋮** 菜单，然后选择 **Unarchive**。
+要查看已归档的会话，请前往 claude.ai/code 上的[已归档会话列表](https://claude.ai/code/sessions?surface=archived)。要将某个会话放回侧边栏的会话列表，请将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Unarchive**。
 
 ### 删除会话
 
 删除会话会永久删除会话及其数据。此操作无法撤销。您可以从侧边栏、会话菜单删除会话；如果会话已归档，也可以从 **Archived** 标签页删除：
 
 * **从侧边栏**：将鼠标悬停在会话上，打开其 **⋯** 菜单，然后选择 **Delete**
-* **从会话菜单**：打开会话，选择会话标题旁的下拉菜单，然后选择**删除**
-* **从 Archived 标签页**：在 [**Archived** 标签页](#find-an-archived-session)上将鼠标悬停在会话上，打开其 **⋮** 菜单，然后选择 **Delete**
+* **从会话菜单**：打开会话，打开会话标题旁的 **⋯** 菜单，然后选择 **Delete**
+* **从 Archived**：[找到已归档的会话](#find-an-archived-session)，将鼠标悬停在该会话上，打开其 **⋯** 菜单，然后选择 **Delete**
 
 删除会话前会要求你确认。
 
@@ -398,12 +407,12 @@ Claude 可以监视拉取请求并自动响应 CI 失败和审查评论。
 
 根据 PR 来自何处以及你使用的设备，有几种方法可以打开自动修复：
 
-* **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋮** 菜单并启用 **Auto-fix**
+* **在云端会话中创建的 PR**：打开 claude.ai/code 处的会话，在 [**Changes** 卡片](#review-changes)中找到该拉取请求。打开拉取请求标题旁边的 **⋯** 菜单并启用 **Auto-fix**
 * **从终端**：在 PR 的分支上运行 [`/autofix-pr`](https://code.claude.com/docs/zh-CN/commands)。Claude Code 使用 `gh` 检测打开的 PR，生成云会话，并一步启用自动修复
 * **从移动应用**：告诉 Claude 自动修复 PR，例如"watch this PR and fix any CI failures or review comments"
 * **任何现有 PR**：将 PR URL 粘贴到会话中并告诉 Claude 自动修复它
 
-要停止监视，请在会话的 [**Changes** 卡片](#review-changes)中，通过拉取请求的 **⋮** 菜单关闭 **Auto-fix**，或告诉 Claude 停止监视该 PR。
+要停止监视，请在会话的 [**Changes** 卡片](#review-changes)中，通过拉取请求的 **⋯** 菜单关闭 **Auto-fix**，或告诉 Claude 停止监视该 PR。
 
 在由 PR Steward 处理您的拉取请求的仓库中，**Auto-fix** 开关不可用。对 PR Steward 正在监视的拉取请求发出的自动修复请求会失败。请参阅[自动修复不可用](https://code.claude.com/docs/zh-CN/pr-steward-troubleshooting.md#auto-fix-is-unavailable)。
 
@@ -429,7 +438,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 
 * **网络访问控制**：在 Anthropic 托管的环境中，来自会话 VM 的网络访问默认受限，可以禁用。请参阅[网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)了解访问级别、[默认允许的域](https://code.claude.com/docs/zh-CN/cloud-environments.md#default-allowed-domains)和不通过允许列表的流量。在禁用网络访问的情况下，Claude Code 仍然可以与 Anthropic API 通信，这可能允许数据从 VM 中退出。
 * **凭据保护**：在 Anthropic 托管的环境中，git 凭据和签名密钥保持在沙箱外，代理使用作用域凭据代表会话进行身份验证。在自托管环境中，您的部署提供 git 凭据；请参阅[配置 git](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)
-* **网络密钥**：在 Anthropic 托管的环境中，您[添加到云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#add-network-secrets)的密钥以相同的方式保持在沙箱外，在请求离开会话后附加到匹配的请求。自托管环境没有网络密钥
+* **网络密钥**：在 Anthropic 托管的环境中，您[添加到云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#add-network-secrets)的密钥存储在沙箱外，并在匹配的请求离开会话后附加到这些请求。自托管环境没有网络密钥
 
 ## 故障排除
 

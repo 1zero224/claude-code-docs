@@ -164,7 +164,7 @@ featureMetadata:
 ### 什么算作更改
 
 * **每个块都会与其自身的记录进行比较。**&#x41;PI 会将本次请求中某个块之前的内容，与 Claude 生成该块时其签名所记录的内容进行比较。您的上一个请求不起任何作用。前缀检查只关注内容，而不关注会话、ID 或用户。相同的内容出现在新请求或分叉中也能通过前缀检查。
-* **前缀检查比较的是您发送的内容，而不是 Claude 读取的内容。**[在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)和上下文编辑只会改变 Claude 读取的内容，因此它们从不算作更改。在阈值压缩块之后，API 只比较从该块开始的消息，以及 `system` 和 `tools`。按需压缩有其自身的条件：请参阅[保留的思考保持有效的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)。对于通过 URL 发送的文件，以及在 Claude API 上的 [MCP 工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)，API 比较的是它获取到的内容。
+* **前缀检查比较的是您发送的内容，而不是 Claude 读取的内容。**[在令牌阈值处进行压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)和上下文编辑只会改变 Claude 读取的内容，因此它们从不算作更改。在阈值压缩块之后，API 只比较从该块开始的消息，以及 `system` 和 `tools`。使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#preserved-thinking)时，它还会比较在该块处仍在运行的每个工具调用，以及该调用在该块之前的最后一个结果。按需压缩有其自身的条件：请参阅[保留的思考保持有效的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)。对于通过 URL 发送的文件，以及在 Claude API 上的 [MCP 工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)，API 比较的是它获取到的内容。
 * **您发送的思考必须是一段连续不间断的序列。**&#x601D;考块不会作为内容进行比较。但除第一个之外，您发送的每个思考块都必须与 Claude 生成它时拥有相同的上一个思考块。因此，您可以[省略最早的、最新的或全部思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#leave-out-thinking)，但不能省略中间的某一个。
 
 一次更改可能小到只是工具描述中的一个词。更改、插入、移动或删除一条更早的消息都算作更改，无论其角色是什么。在思考块所在的消息中更改其之前的文本也算作更改。

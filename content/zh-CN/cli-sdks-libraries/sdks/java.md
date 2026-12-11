@@ -7,7 +7,7 @@ description: 安装和配置 Anthropic Java SDK，支持构建器模式和异步
 Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude API 访问方式。它使用 “builder pattern”（构建器模式）来创建请求，并同时支持同步和异步操作。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 Java 特有的 SDK 功能和配置。
+  本页介绍 Java SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [Java API 参考](https://platform.claude.com/docs/zh-CN/api/java)。
 </Info>
 
 ## 安装
@@ -15,7 +15,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.18.0")
+    implementation("com.anthropic:anthropic-java:3.21.0")
     ```
   </Tab>
 
@@ -24,7 +24,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.18.0</version>
+        <version>3.21.0</version>
     </dependency>
     ```
   </Tab>
@@ -37,8 +37,8 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.18.0")
-    implementation("com.anthropic:anthropic-java-mcp:3.18.0")
+    implementation("com.anthropic:anthropic-java:3.21.0")
+    implementation("com.anthropic:anthropic-java-mcp:3.21.0")
     ```
   </Tab>
 
@@ -47,12 +47,12 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.18.0</version>
+        <version>3.21.0</version>
     </dependency>
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java-mcp</artifactId>
-        <version>3.18.0</version>
+        <version>3.21.0</version>
     </dependency>
     ```
   </Tab>
@@ -88,6 +88,9 @@ MessageCreateParams params = MessageCreateParams.builder()
     .build();
 
 Message message = client.messages().create(params);
+
+message.content().forEach(contentBlock ->
+    contentBlock.text().ifPresent(textBlock -> IO.println(textBlock.text())));
 ```
 
 ## 客户端配置
@@ -133,13 +136,19 @@ AnthropicClient client = AnthropicOkHttpClient.builder()
 
 ### 配置选项
 
-| Setter 方法 | 系统属性 | 环境变量 | 是否必需 | 默认值 |
-| ----- | ----- | ----- | ----- | ----- |
-| `apiKey` | `anthropic.apiKey` | `ANTHROPIC_API_KEY` | false | - |
-| `authToken` | `anthropic.authToken` | `ANTHROPIC_AUTH_TOKEN` | false | - |
-| `baseUrl` | `anthropic.baseUrl` | `ANTHROPIC_BASE_URL` | true | `"https://api.anthropic.com"` |
+此表中的选项用于设置凭据和基础 URL。其他部分介绍了更多选项，例如[请求超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#timeouts)和[重试设置](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#retries)。
 
-系统属性优先于环境变量。
+| 构建器方法 | 系统属性 | 环境变量 | 默认值 |
+| ----- | ----- | ----- | ----- |
+| `apiKey()` | `anthropic.apiKey` | `ANTHROPIC_API_KEY` | 无 |
+| `authToken()` | `anthropic.authToken` | `ANTHROPIC_AUTH_TOKEN` | 无 |
+| `baseUrl()` | `anthropic.baseUrl` | `ANTHROPIC_BASE_URL` | `"https://api.anthropic.com"` |
+
+每个系统属性都优先于同一行中的环境变量。如果您在代码之外设置凭据，请使用其环境变量，而不是 `-D` 标志。同一台计算机上的其他用户可能能够读取命令行。
+
+要调用 API，客户端需要凭据。如果没有凭据，API 会返回 401 错误。`fromEnv()` 可以从 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)或[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)中找到凭据，因此您不必使用这些选项来设置凭据。
+
+要自行传递凭据，请为 `authToken()` 提供访问令牌（例如由身份联合签发的令牌），或为 `apiKey()` 提供[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys)。有关哪个来源优先，请参阅 SDK 的[凭据优先级](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#credential-precedence)。
 
 <Tip>
   不要在同一个应用程序中创建多个客户端。每个客户端都有一个连接池和多个线程池，在请求之间共享它们会更高效。
@@ -173,6 +182,7 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.Model;
+import java.util.concurrent.CompletableFuture;
 
 AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
@@ -193,6 +203,7 @@ import com.anthropic.client.okhttp.AnthropicOkHttpClientAsync;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.Model;
+import java.util.concurrent.CompletableFuture;
 
 AnthropicClientAsync client = AnthropicOkHttpClientAsync.fromEnv();
 
@@ -206,6 +217,35 @@ CompletableFuture<Message> message = client.messages().create(params);
 ```
 
 异步客户端支持与同步客户端相同的选项，只是大多数方法返回 `CompletableFuture`。
+
+在 Java 9 或更高版本上，取消调用的 future 还会中止其 HTTP 请求并停止所有重试。
+
+### 选择异步回调的运行位置
+
+每个客户端都有一个 “completion executor”（完成执行器），用于启动异步请求并处理其响应。调用完成时，该执行器还会运行您通过 `thenApply` 等方法链接到其 future 上的回调。在 future 完成之后添加的回调会在添加它的线程上运行。带有 `Async` 后缀的方法（例如 `thenApplyAsync`）不使用完成执行器。[异步流](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#asynchronous-streaming)的处理程序则在 `streamHandlerExecutor` 上运行。
+
+默认情况下，完成执行器最多有 64 个线程。当所有 64 个线程都处于忙碌状态时（例如正在运行会阻塞的回调），任务会在提交它的线程上运行。这可能会阻塞发起调用的线程或 HTTP 客户端的某个线程。
+
+如果您的回调会阻塞（例如查询数据库），请使用 `completionExecutor` 方法传入您自己的执行器，该方法在[最新版本的 Java SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#installation) 中可用：
+
+```java
+import com.anthropic.client.AnthropicClientAsync;
+import com.anthropic.client.okhttp.AnthropicOkHttpClientAsync;
+import java.util.concurrent.Executors;
+
+AnthropicClientAsync client = AnthropicOkHttpClientAsync.builder()
+    .fromEnv()
+    .completionExecutor(Executors.newVirtualThreadPerTaskExecutor())
+    .build();
+```
+
+虚拟线程需要 Java 21 或更高版本。在较早版本上，请使用 `Executors.newCachedThreadPool()`。
+
+不要将同一个有界执行器同时传递给 `completionExecutor` 和 `streamHandlerExecutor`。每个异步流在结束之前都会占用一个 `streamHandlerExecutor` 线程，因此少数几个流就可能占用所有线程，从而延迟所有其他异步调用。
+
+如果您的执行器是 `ExecutorService`，关闭客户端时会将其一并关闭。不要将该执行器与其他客户端或应用程序的其余部分共享。
+
+请在关闭客户端之前等待异步调用完成。否则，调用可能会因 `RejectedExecutionException` 而失败。
 
 ## 流式传输
 
@@ -234,6 +274,7 @@ try (StreamResponse<RawMessageStreamEvent> streamResponse = client.messages().cr
 ```java
 import com.anthropic.core.http.AsyncStreamResponse;
 import com.anthropic.models.messages.RawMessageStreamEvent;
+import java.util.Optional;
 
 client.async().messages().createStreaming(params).subscribe(chunk -> {
     IO.println(chunk);
@@ -276,6 +317,9 @@ client.async().messages().createStreaming(params)
 异步流式传输使用每个客户端专用的缓存线程池 `Executor` 进行流式传输，而不会阻塞当前线程。要使用其他 `Executor`：
 
 ```java
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+
 Executor executor = Executors.newFixedThreadPool(4);
 client.async().messages().createStreaming(params).subscribe(
     chunk -> IO.println(chunk), executor
@@ -287,6 +331,7 @@ client.async().messages().createStreaming(params).subscribe(
 ```java
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import java.util.concurrent.Executors;
 
 AnthropicClient client = AnthropicOkHttpClient.builder()
     .fromEnv()
@@ -423,6 +468,7 @@ import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.models.beta.messages.*;
 import com.anthropic.models.messages.Model;
+import java.util.List;
 
 AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
@@ -432,24 +478,28 @@ MessageCreateParams.Builder createParamsBuilder = MessageCreateParams.builder()
     .addTool(GetWeather.class)
     .addUserMessage("What's the temperature in New York?");
 
-client.beta().messages().create(createParamsBuilder.build()).content().stream()
-    .flatMap(contentBlock -> contentBlock.toolUse().stream())
-    .forEach(toolUseBlock -> createParamsBuilder
-        // 添加一条消息，表明已请求工具使用。
-        .addAssistantMessageOfContentBlockParams(
-            List.of(BetaContentBlockParam.ofToolUse(BetaToolUseBlockParam.builder()
-                .name(toolUseBlock.name())
-                .id(toolUseBlock.id())
-                .input(toolUseBlock._input())
-                .build())))
-        // 添加一条消息，包含所请求工具使用的结果。
-        .addUserMessageOfContentBlockParams(
-            List.of(BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
-                .toolUseId(toolUseBlock.id())
-                .contentAsJson(callTool(toolUseBlock))
-                .build()))));
+BetaMessage response = client.beta().messages().create(createParamsBuilder.build());
 
-client.beta().messages().create(createParamsBuilder.build()).content().stream()
+// Claude 在获得工具结果后可能会请求更多工具，因此需继续循环。
+while (response.stopReason().map(BetaStopReason.TOOL_USE::equals).orElse(false)) {
+    List<BetaContentBlockParam> toolResults = response.content().stream()
+        .flatMap(contentBlock -> contentBlock.toolUse().stream())
+        .map(toolUseBlock -> BetaContentBlockParam.ofToolResult(BetaToolResultBlockParam.builder()
+            .toolUseId(toolUseBlock.id())
+            .contentAsJson(callTool(toolUseBlock))
+            .build()))
+        .toList();
+
+    createParamsBuilder
+        // 原样添加 Claude 的响应，包括所有思考块。
+        .addMessage(response)
+        // 添加一条用户消息，其中每个 tool_use 块对应一个 tool_result。
+        .addUserMessageOfContentBlockParams(toolResults);
+
+    response = client.beta().messages().create(createParamsBuilder.build());
+}
+
+response.content().stream()
     .flatMap(contentBlock -> contentBlock.text().stream())
     .forEach(textBlock -> IO.println(textBlock.text()));
 
@@ -463,15 +513,27 @@ private static Object callTool(BetaToolUseBlock toolUseBlock) {
 }
 ```
 
+如果您不需要对工具执行进行自定义控制，请使用 SDK 的工具运行器，它会为您运行工具并发送结果。请参阅[工具运行器（SDK）](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)。
+
 ### 工具名称转换
 
-工具名称派生自驼峰命名的工具类名（例如 `GetWeather`），并转换为蛇形命名（例如 `get_weather`）。当当前字符不是第一个字符、是大写字母，并且前一个字符是小写字母或后一个字符是小写字母时，即开始一个新的单词边界。例如，`MyJSONParser` 变为 `my_json_parser`，`ParseJSON` 变为 `parse_json`。可以使用 `@JsonTypeName` 注解覆盖此转换。
+每个工具的名称来自您的工具类的简单名称。Claude 的工具调用会携带此名称，`toolUseBlock.name()` 也会返回它。SDK 会将驼峰命名转换为蛇形命名，因此 `GetWeather` 变为 `get_weather`。每个字母都会变为小写。每个大写字母周围的字符决定是否在其前面添加下划线：
+
+* 在小写字母之后，SDK 会添加一个下划线：`ParseJSON` 变为 `parse_json`。
+* 在大写字母之后且在小写字母之前，SDK 会添加一个下划线：`MyJSONParser` 变为 `my_json_parser`。
+* 在所有其他情况下（例如在数字之后），不会添加下划线：`S3Upload` 变为 `s3upload`。
+
+要使用其他名称，请使用 `@JsonTypeName` 注解该类。SDK 会按原样使用该值。
 
 ### 本地工具 JSON schema 验证
 
-您可以执行本地验证，以检查从工具类推导出的 JSON schema 是否符合 Anthropic 的限制。本地验证默认启用，但可以禁用：
+beta 版 `MessageCreateParams` 类的构建器有一个接受工具类的 `addTool()` 方法。默认情况下，它会检查 SDK 从该类推导出的 JSON schema。对于检查不允许的任何内容（例如 `minimum` 或 `Map` 字段），它会抛出 `IllegalArgumentException`。该检查与 API [支持的 JSON Schema 子集](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)相近，但并不相同。例如，它会拒绝 `pattern` 和 `default`。要针对某个工具将检查交给 API 处理，请同时传递 `JsonSchemaLocalValidation.NO`：
 
 ```java
+import com.anthropic.core.JsonSchemaLocalValidation;
+import com.anthropic.models.beta.messages.MessageCreateParams;
+import com.anthropic.models.messages.Model;
+
 MessageCreateParams.Builder createParamsBuilder = MessageCreateParams.builder()
     .model(Model.CLAUDE_OPUS_5_5)
     .maxTokens(2048)
@@ -501,6 +563,9 @@ SDK 定义了通过 `MultipartField` 类接受文件的方法：
 import com.anthropic.core.MultipartField;
 import com.anthropic.models.files.FileMetadata;
 import com.anthropic.models.files.FileUploadParams;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 FileUploadParams params = FileUploadParams.builder()
     .file(
@@ -520,6 +585,8 @@ FileMetadata fileMetadata = client.files().upload(params);
 import com.anthropic.core.MultipartField;
 import com.anthropic.models.files.FileMetadata;
 import com.anthropic.models.files.FileUploadParams;
+import java.io.InputStream;
+import java.net.URI;
 
 FileUploadParams params = FileUploadParams.builder()
     .file(
@@ -540,6 +607,8 @@ FileMetadata fileMetadata = client.files().upload(params);
 import com.anthropic.core.MultipartField;
 import com.anthropic.models.files.FileMetadata;
 import com.anthropic.models.files.FileUploadParams;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 
 FileUploadParams params = FileUploadParams.builder()
     .file(
@@ -568,6 +637,9 @@ HttpResponse response = client.files().download("file_abc123");
 
 ```java
 import com.anthropic.core.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 try (HttpResponse response = client.files().download(params)) {
     Files.copy(
@@ -585,6 +657,8 @@ try (HttpResponse response = client.files().download(params)) {
 
 ```java
 import com.anthropic.core.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 try (HttpResponse response = client.files().download(params)) {
     response.body().transferTo(Files.newOutputStream(Paths.get(path)));
@@ -607,13 +681,14 @@ try (HttpResponse response = client.files().download(params)) {
 ```java
 import com.anthropic.core.http.HttpResponseFor;
 import com.anthropic.models.messages.Message;
+import java.util.Optional;
 
 HttpResponseFor<Message> message = client.messages().withRawResponse().create(params);
 
 Optional<String> requestId = message.requestId();
 ```
 
-这可用于记录失败的请求并将其报告给 Anthropic。有关调试请求的更多信息，请参阅[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。
+向 Anthropic 报告请求时，请附上此 ID。有关调试请求的更多信息，请参阅 API 错误页面的[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 部分。
 
 ## 重试
 
@@ -643,30 +718,14 @@ AnthropicClient client = AnthropicOkHttpClient.builder()
 
 ## 超时
 
-请求默认在 10 分钟后超时。
-
-但是，对于接受 `maxTokens` 的方法，如果您指定了较大的 `maxTokens` 值并且正在进行流式传输，则默认超时将使用以下公式动态计算：
-
-```java
-Duration.ofSeconds(
-    Math.min(
-        60 * 60, // 1 hour max
-        Math.max(
-            10 * 60, // 10 minute minimum
-            60 * 60 * maxTokens / 128_000
-        )
-    )
-)
-```
-
-除非被覆盖，否则这将产生最长 60 分钟的超时，并根据 `maxTokens` 参数进行缩放。
-
-对于非流式请求，动态超时会根据 `maxTokens` 在最短 30 秒到最长 10 分钟之间缩放。
+非流式请求默认在 10 分钟后超时。
 
 要为每个请求设置自定义超时：
 
 ```java
+import com.anthropic.core.RequestOptions;
 import com.anthropic.models.messages.Message;
+import java.time.Duration;
 
 Message message = client
     .messages()
@@ -680,12 +739,15 @@ Message message = client
 ```java
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import java.time.Duration;
 
 AnthropicClient client = AnthropicOkHttpClient.builder()
     .fromEnv()
     .timeout(Duration.ofSeconds(30))
     .build();
 ```
+
+已开始的流如果 5 分钟内没有收到数据，就会失败。要更改该限制，请将 `Timeout.builder().read(Duration.ofMinutes(15)).build()` 作为流式请求的 `timeout` 传入（`Duration.ZERO` 表示无限制）。针对整个请求的 `timeout`（例如 `Duration.ofSeconds(30)`）也会终止任何运行时间超过该值的流。
 
 ## 长时间请求
 
@@ -694,8 +756,6 @@ AnthropicClient client = AnthropicOkHttpClient.builder()
 </Warning>
 
 避免在不使用流式传输的情况下设置较大的 `maxTokens` 值。某些网络可能会在一段时间后断开空闲连接，这可能导致请求失败或[超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#timeouts)而未收到 Anthropic 的响应。SDK 会定期 ping API 以保持连接活跃，从而减少这些网络的影响。
-
-如果预计非流式请求耗时超过 10 分钟，SDK 会抛出错误。使用[流式传输方法](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#streaming)或在客户端或请求级别[覆盖超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#timeouts)可以禁用该错误。
 
 ## 分页
 
@@ -729,6 +789,8 @@ page.autoPager()
 import com.anthropic.core.http.AsyncStreamResponse;
 import com.anthropic.models.messages.batches.BatchListPageAsync;
 import com.anthropic.models.messages.batches.MessageBatch;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 CompletableFuture<BatchListPageAsync> pageFuture = client.async().messages().batches().list();
 
@@ -796,7 +858,7 @@ while (true) {
 
 ### 不可变性和构建器
 
-SDK 中的每个类都有一个关联的构建器用于构造它。每个类在构造后都是不可变的。如果类有关联的构建器，那么它就有一个 `toBuilder()` 方法，可用于将其转换回构建器，以便创建修改后的副本。
+请求和响应对象没有 setter。它们的大多数类都有一个构建器和一个 `toBuilder()` 方法，该方法可将实例转换回构建器，以便创建修改后的副本。联合类型和类枚举类两者都没有。要创建联合类型，请调用其某个静态方法，例如 `ContentBlockParam.ofText()`。对于类枚举类（例如 `Model`），请使用其常量，或者对没有常量的值调用 `of()`。
 
 ```java
 import com.anthropic.models.messages.MessageCreateParams;
@@ -814,7 +876,7 @@ MessageCreateParams modified = params.toBuilder()
     .build();
 ```
 
-由于每个类都是不可变的，修改构建器永远不会影响已构建的类实例。
+更改构建器不会更改您已经构建的对象，因此 `params` 会保留其原始值。
 
 ### 请求和响应
 
@@ -824,7 +886,7 @@ MessageCreateParams modified = params.toBuilder()
 
 ### 未记录的参数
 
-要设置未记录的参数，请在任意 `Params` 类上调用 `putAdditionalHeader`、`putAdditionalQueryParam` 或 `putAdditionalBodyProperty` 方法：
+要设置未记录的参数，请在 params 类（例如 `MessageCreateParams`）的构建器上调用 `putAdditionalHeader()`、`putAdditionalQueryParam()` 或 `putAdditionalBodyProperty()` 方法：
 
 ```java
 import com.anthropic.core.JsonValue;
@@ -840,7 +902,7 @@ MessageCreateParams params = MessageCreateParams.builder()
 之后可以使用 `_additionalHeaders()`、`_additionalQueryParams()` 和 `_additionalBodyProperties()` 方法在构建的对象上访问这些参数。
 
 <Warning>
-  传递给这些方法的值会覆盖传递给先前方法的值。出于安全原因，请仅对可信的输入数据使用这些方法。
+  传递给 `putAdditional` 方法的值可能会替换客户端设置的值，例如某个请求头。如果您已经在构建器上设置了该名称，SDK 可能会同时发送这两个值。出于安全原因，请仅对可信的输入数据使用这些方法。
 </Warning>
 
 要在嵌套的请求头、查询参数或请求体类上设置未记录的参数：
@@ -861,7 +923,7 @@ MessageCreateParams params = MessageCreateParams.builder()
 
 之后可以使用 `_additionalProperties()` 方法在嵌套的构建对象上访问这些属性。
 
-要将已记录的参数或属性设置为未记录或尚不支持的值，请将 `JsonValue` 对象传递给其 setter：
+要将已记录的 JSON 请求体参数或属性设置为未记录的值或 SDK 不支持的值，请将 `JsonValue` 对象传递给其构建器方法：
 
 ```java
 import com.anthropic.core.JsonValue;
@@ -869,11 +931,15 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.Model;
 
 MessageCreateParams params = MessageCreateParams.builder()
-    .maxTokens(JsonValue.from(3.14))
+    .maxTokens(1024L)
     .addUserMessage("Hello, Claude")
     .model(Model.CLAUDE_OPUS_5_5)
+    // 仅作示例：用字符串代替文档中规定的列表
+    .stopSequences(JsonValue.from("STOP"))
     .build();
 ```
+
+这不适用于 Messages 请求中的 `model`、`maxTokens` 或非 null 的 `thinking` 值。SDK 会在发送请求之前读取这些值，因此 `create()` 和 `createStreaming()` 会抛出 `AnthropicInvalidDataException`。对于没有常量的模型，请参阅[新的或未发布的枚举值](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java#new-or-unreleased-enum-values)。
 
 ### 创建 JsonValue
 
@@ -881,8 +947,10 @@ MessageCreateParams params = MessageCreateParams.builder()
 
 ```java
 import com.anthropic.core.JsonValue;
+import java.util.List;
+import java.util.Map;
 
-// 创建基本类型的 JSON 值
+// 创建基本类型 JSON 值
 JsonValue nullValue = JsonValue.from(null);
 
 JsonValue booleanValue = JsonValue.from(true);
@@ -891,20 +959,20 @@ JsonValue numberValue = JsonValue.from(42);
 
 JsonValue stringValue = JsonValue.from("Hello World!");
 
-// 创建一个等价于 `["Hello", "World"]` 的 JSON 数组值
+// 创建等价于 `["Hello", "World"]` 的 JSON 数组值
 JsonValue arrayValue = JsonValue.from(List.of("Hello", "World"));
 
-// 创建一个等价于 `{ "a": 1, "b": 2 }` 的 JSON 对象值
+// 创建等价于 `{ "a": 1, "b": 2 }` 的 JSON 对象值
 JsonValue objectValue = JsonValue.from(Map.of("a", 1, "b", 2));
 
-// 创建一个任意嵌套的 JSON，等价于：
+// 创建任意嵌套的 JSON，等价于：
 // { "a": [1, 2], "b": [3, 4] }
 JsonValue complexValue = JsonValue.from(Map.of("a", List.of(1, 2), "b", List.of(3, 4)));
 ```
 
 ### 强制省略必需参数
 
-通常，如果任何必需的参数或属性未设置，`Builder` 类的 `build` 方法将抛出 `IllegalStateException`。要强制省略必需的参数或属性，请传递 `JsonMissing`：
+通常，如果某个必需的请求体参数或属性未设置，构建器的 `build()` 方法会抛出 `IllegalStateException`。要强制省略它，请将 `JsonMissing.of()` 传递给其构建器方法：
 
 ```java
 import com.anthropic.core.JsonMissing;
@@ -912,11 +980,14 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.Model;
 
 MessageCreateParams params = MessageCreateParams.builder()
-    .addUserMessage("Hello, world")
+    .maxTokens(1024L)
     .model(Model.CLAUDE_OPUS_5_5)
-    .maxTokens(JsonMissing.of())
+    // 仅作示例：省略了 messages，因此 create() 会收到来自 API 的错误
+    .messages(JsonMissing.of())
     .build();
 ```
+
+这仅适用于部分必需参数。在 Messages 请求中，如果您省略 `model` 或 `maxTokens`，`create()` 和 `createStreaming()` 会抛出异常。如果您省略 `messages`，`createStreaming()` 也会抛出异常。
 
 ### 响应属性
 
@@ -924,6 +995,7 @@ MessageCreateParams params = MessageCreateParams.builder()
 
 ```java
 import com.anthropic.core.JsonValue;
+import java.util.Map;
 
 Map<String, JsonValue> additionalProperties = client
     .messages()
@@ -957,22 +1029,22 @@ String result = secretPropertyValue.accept(new JsonValue.Visitor<>() {
 要访问属性的原始 JSON 值，请调用其带 `_` 前缀的方法：
 
 ```java
+import java.util.Optional;
 import com.anthropic.core.JsonField;
-import com.anthropic.models.messages.StopReason;
 
-JsonField<StopReason> stopReason = client.messages().create(params)._stopReason();
+JsonField<String> id = client.messages().create(params)._id();
 
-if (stopReason.isMissing()) {
+if (id.isMissing()) {
     // JSON 响应中不存在该属性
-} else if (stopReason.isNull()) {
+} else if (id.isNull()) {
     // 该属性被设置为字面量 null
 } else {
     // 检查值是否以字符串形式提供
     // 其他方法包括 `asNumber()` 和 `asBoolean()`。
-    Optional<String> jsonString = stopReason.asString();
+    Optional<String> jsonString = id.asString();
 
-    // 尝试反序列化为自定义类型
-    MyClass myObject = stopReason.asUnknown().orElseThrow().convert(MyClass.class);
+    // 如果值不是文档中所述的类型，请尝试将其反序列化为自定义类型
+    Optional<MyClass> myObject = id.asUnknown().map(value -> value.convert(MyClass.class));
 }
 ```
 
@@ -991,6 +1063,7 @@ Message message = client.messages().create(params).validate();
 或者按请求配置：
 
 ```java
+import com.anthropic.core.RequestOptions;
 import com.anthropic.models.messages.Message;
 
 Message message = client
@@ -1016,16 +1089,21 @@ AnthropicClient client = AnthropicOkHttpClient.builder()
 
 ### 代理配置
 
+默认情况下，客户端使用 JVM 的代理设置，例如 `-Dhttps.proxyHost`。要在代码中设置代理，请向 `proxy()` 传递一个包含代理主机名和端口的 `Proxy` 对象：
+
 ```java
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import java.net.InetSocketAddress;
 import java.net.Proxy;
 
 AnthropicClient client = AnthropicOkHttpClient.builder()
     .fromEnv()
-    .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("https://example.com", 8080)))
+    .proxy(new Proxy(Proxy.Type.HTTP, new InetSocketAddress("proxy.example.com", 8080)))
     .build();
 ```
+
+`Proxy.Type.HTTP` 也会承载 HTTPS 请求。如果代理需要密码，请同时在构建器上调用 `proxyAuthenticator()`。
 
 ### HTTPS / SSL 配置
 
@@ -1139,8 +1217,6 @@ Message parsedMessage = message.parse();
 ```
 
 ### 日志记录
-
-SDK 使用标准的 OkHttp 日志拦截器。
 
 通过将 `ANTHROPIC_LOG` 环境变量设置为 `info` 来启用日志记录：
 
@@ -1288,6 +1364,6 @@ void main() {
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-java)
 * [Javadocs](https://javadoc.io/doc/com.anthropic/anthropic-java)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [Java API 参考](https://platform.claude.com/docs/zh-CN/api/java)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)
 * [Claude 的工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)

@@ -39,7 +39,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.17.0
+        VERSION=2.19.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -53,7 +53,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       </Tab>
 
       <Tab title="go install">
-        您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.10 或更高版本。
+        您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.11 或更高版本。
 
         ```bash
         go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -114,7 +114,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.17.0
+    VERSION=2.19.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -128,7 +128,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   </Tab>
 
   <Tab title="go install">
-    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.10 或更高版本。
+    您也可以使用 `go install` 从源代码安装 CLI，这需要 Go 1.26.11 或更高版本。
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest

@@ -131,6 +131,8 @@ Registers a public CA certificate on a tunnel. Anthropic verifies the gateway's 
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -230,7 +232,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_tunnel_certificate = anthropic.beta.tunnels.certificates.create("tunnel_id", ca_certificate_pem: "ca_certificate_pem")
+beta_tunnel_certificate = anthropic.beta.tunnels.certificates.create(
+  "tunnel_id",
+  ca_certificate_pem: "ca_certificate_pem"
+)
 
 puts(beta_tunnel_certificate)
 ```
@@ -373,6 +378,8 @@ Fetches a tunnel certificate by ID.
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -472,7 +479,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_tunnel_certificate = anthropic.beta.tunnels.certificates.retrieve("certificate_id", tunnel_id: "tunnel_id")
+beta_tunnel_certificate = anthropic.beta.tunnels.certificates.retrieve(
+  "certificate_id",
+  tunnel_id: "tunnel_id"
+)
 
 puts(beta_tunnel_certificate)
 ```
@@ -624,6 +634,8 @@ Lists the certificates registered on a tunnel. Archived certificates are exclude
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -872,6 +884,8 @@ Archives a tunnel certificate, removing it from the set Anthropic trusts for the
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -971,7 +985,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_tunnel_certificate = anthropic.beta.tunnels.certificates.archive("certificate_id", tunnel_id: "tunnel_id")
+beta_tunnel_certificate = anthropic.beta.tunnels.certificates.archive(
+  "certificate_id",
+  tunnel_id: "tunnel_id"
+)
 
 puts(beta_tunnel_certificate)
 ```

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,7 +16,7 @@
 
 > [!NOTE]
 >
-> 云端会话可在 Pro、Max、Ultra 和 Team 计划上使用，以及拥有高级席位或 Chat + Claude Code 席位的企业用户。
+> 云端会话可在 Pro、Max、Ultra 和 Team 计划上使用，也适用于拥有[包含 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)的 Enterprise 用户。
 
 云端会话在云基础设施上运行 Claude Code，默认由 Anthropic 管理。此快速入门从浏览器中的 [claude.ai/code](https://claude.ai/code) 启动一个会话。您也可以从 Claude 移动应用、Desktop 应用或终端使用 `claude --cloud` 启动一个会话。
 
@@ -181,7 +189,7 @@ https://claude.ai/code?prompt=Fix%20the%20login%20bug&repositories=acme/webapp
 
 Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡片会显示整个会话中添加和删除的行，例如 `+42 -18`。点击这些计数以打开差异视图。
 
-* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**，或标题栏 **⋮** 菜单中的 **Show session rail**。
+* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏 **⋯** 菜单的 **View options** 下选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 差异默认将会话的更改与其基础分支进行比较。要与不同的分支进行比较，选择**Compare against**并选择一个。与基础分支比较时，diff 可能会[遗漏尚未推送的更改](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。
@@ -215,7 +223,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 ### "Claude Code isn't available on your account"
 
-您在所选组织中的席位不包括 Claude Code。如果您属于另一个组织，请点击该页面上的**切换组织**。否则，请要求组织的所有者为您分配一个[包括 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)。
+您在所选组织中的席位不包括 Claude Code。如果您属于另一个组织，请点击该页面上的 **Switch organization**。否则，请要求组织的所有者为您分配一个[包括 Claude Code 的席位](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)。
 
 ### `/web-setup` 说 "Not signed in to Claude"
 
@@ -229,13 +237,13 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 `/web-setup` 在 Claude Code CLI 内运行，而不是在您的 shell 中。首先启动 `claude`，然后在提示符处输入 `/web-setup`。
 
-如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则该命令被隐藏是因为未满足某项要求。原因通常是您使用 API 密钥或第三方提供商而不是 claude.ai 订阅进行身份验证。运行 `/login` 以使用您的 claude.ai 账户登录。
+如果 Claude Code 的命令菜单显示 `No commands match "/web-setup"`，或提交 `/web-setup` 返回 `Unknown command: /web-setup` 或提示其不可用，则说明该命令已被隐藏。原因通常是您使用 API 密钥或第三方提供商进行了身份验证。请移除任何[优先级高于 `/login` 登录的凭据](https://code.claude.com/docs/zh-CN/authentication#authentication-precedence)，重启 Claude Code，然后运行 `/login` 并使用您的 claude.ai 账户登录。
 
 在 Team 和 Enterprise 套餐上，该命令默认被隐藏：[快速设置开关](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)处于关闭状态，直到所有者将其打开。在其关闭期间，请改为[从浏览器连接 GitHub](#connect-github)。
 
 该命令在另外两种情况下也被隐藏：
 
-* 管理员为您的组织禁用了云会话。在这种情况下，提交 `/web-setup` 返回 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，这种情况也返回 `Unknown command: /web-setup`。
+* 您组织的 `allow_remote_sessions` 策略处于关闭状态。在这种情况下，提交 `/web-setup` 返回 [`Cloud sessions are disabled by your organization's policy`](https://code.claude.com/docs/zh-CN/errors#cloud-sessions-are-disabled-by-your-organizations-policy)。在 v2.1.268 之前，这种情况也返回 `Unknown command: /web-setup`。
 * 您的 Enterprise 组织启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)，或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)。任一情况都会使云会话不可用。
 
 ### 使用 `--cloud` 时出现 "Could not create a cloud environment" 或 "No cloud environment available"
@@ -272,7 +280,7 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 现在您可以提交和审查任务，这些页面涵盖接下来的内容：从您的终端启动云会话、安排定期工作以及给 Claude 常设指令。
 
-* [使用 Claude Code on the web](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：完整参考，包括将会话传送到您的终端、会话共享和自动修复拉取请求
+* [在云端使用 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)：完整参考，包括将会话传送到您的终端、会话共享和自动修复拉取请求
 * [配置云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：网络访问级别、环境变量和云会话的设置脚本
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：按计划、通过 API 调用或响应 GitHub 事件自动化工作
 * [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md)：给 Claude 持久指令和上下文，在每个会话开始时加载

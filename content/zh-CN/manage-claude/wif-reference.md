@@ -68,6 +68,8 @@ SDK 按以下顺序解析凭据。第一个产生凭据的来源胜出。
 
 加载配置文件时，环境变量会填充配置文件省略的字段，但绝不会覆盖配置文件显式设置的字段。例如，仅当活动配置文件未设置 `workspace_id` 时，`ANTHROPIC_WORKSPACE_ID` 才会填充该字段。
 
+`ant` CLI 的 `--profile` 标志不遵循上表中的顺序。使用[最新版本的 `ant`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation) 时，使用通过 `--profile` 传入的配置文件的 API 请求会忽略 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_BASE_URL`。有关详细信息，请参阅 CLI 身份验证选项中的[在工作区之间切换](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#switch-between-workspaces)。
+
 ## 配置文件
 
 “Profile”（配置文件）是 SDK 和 `ant` CLI 都会读取的命名配置文件。借助配置文件，您可以将联合参数随容器镜像一起发布，或在不更改代码的情况下切换环境。

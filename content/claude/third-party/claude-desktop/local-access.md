@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -34,13 +42,11 @@ For example, `[{"path": "~/Documents/Claude"}, {"path": "/Volumes/Shared/Referen
 >
 > List the folders that users work in, such as `~/Documents/Claude`, rather than the home folder or a folder that contains it, such as `/Users`. The home folder holds SSH keys and shell startup files, and Claude can read every listed folder, whatever `mode` the entry sets. Setting `mode` to `ro` on a home folder keeps Claude from changing it in Cowork, but not in Code sessions.
 
-The check is enforced against the **resolved** path, so symlinks and `..` traversal can't be used to escape an allowed root.
-
 > [!NOTE]
 >
-> The allowlist controls what users can **attach**. In a Cowork session, Claude can also read the listed folders without the user attaching them. In [**Auto**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) mode, Claude can also change files there, unless the entry's `mode` is `ro`. The allowlist doesn't limit [local MCP servers](https://claude.com/docs/third-party/claude-desktop/extensions.md#user-extensions), which run as the user. Within an attached read/write folder, the agent can read and write every file the user's OS account can reach. Data outside the allowed roots can't be attached in Cowork. In Code sessions, Claude's file tools can't open it, apart from [plugin files](https://claude.com/docs/third-party/claude-desktop/code.md#plugin-files-under-allowedworkspacefolders) and, in a local session, Claude Code's own plan files.
+> The allowlist controls what users can **attach**. In a Cowork session, Claude can also read the listed folders without the user attaching them. In [**Auto**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) mode, Claude can also change files there, unless the entry's `mode` is `ro`. The allowlist doesn't limit [local MCP servers](https://claude.com/docs/third-party/claude-desktop/extensions.md#user-extensions), which run as the user. Within an attached read/write folder, the agent can read and write every file the user's OS account can reach. Folders outside the allowed roots can't be attached in Cowork. In Code sessions, Claude's file tools can't open files there, apart from [plugin files](https://claude.com/docs/third-party/claude-desktop/code.md#plugin-files-under-allowedworkspacefolders) and, in a local session, Claude Code's own plan files.
 >
-> A Code session's shell commands are confined only by the sandbox described under [Code](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy). Where it applies, they can change files only inside the roots and temporary locations but can still read outside them, except the locations that [`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories) hides if you set it. Where it does not apply (Windows devices, hosts without the sandbox dependencies), the allowlist does not confine them. There, `blockReadsOutsideWorkingDirectories` can only ask the user to approve shell commands that Claude Code recognizes as reading outside the working directories, or whose command lines it can't analyze.
+> A Code session's shell commands are confined only by the sandbox described under [Code](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy). Where it applies, they can't change most files outside the roots. They can still read files outside the roots, except in the locations that [`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories) hides if you set it. Where it does not apply (Windows devices, hosts without the sandbox dependencies), the allowlist does not confine them. There, `blockReadsOutsideWorkingDirectories` can only ask the user to approve shell commands that Claude Code recognizes as reading outside the working directories, or whose command lines it can't analyze.
 >
 > To let the agent read data in Cowork without changing it, list the folder with `mode` set to `ro`.
 

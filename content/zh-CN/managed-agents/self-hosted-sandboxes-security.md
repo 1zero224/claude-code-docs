@@ -70,12 +70,13 @@ featureMetadata:
 * **知道您的密钥已泄露。** Anthropic 可以检测异常的使用模式，但无法知道您的密钥已被泄露。如果您怀疑 `ANTHROPIC_ENVIRONMENT_KEY` 已泄露，请立即撤销它并生成替换密钥。撤销会在每次请求时进行验证，因此它会在 worker 的下一次调用时生效。
 * **验证您的 worker 构建。** Anthropic 不会检查您的沙箱镜像或运行时。您镜像中的供应链攻陷无法从 Anthropic 一侧检测到。
 * **隔离您沙箱内的工具。** Anthropic 的安全边界止于沙箱。在该边界内如何将各个工具执行相互隔离完全由您负责。
+* **针对 worker 主机上的代码强制执行权限策略。** [权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)决定模型对工具的调用是否运行。它无法阻止同一主机上的代码直接访问自定义工具的代码或凭据。这类代码包括智能体运行的 `bash` 命令。请从沙箱无法访问的进程中提供需要 `always_ask` 或 `auto` 的自定义工具。
 * **在您的环境中强制执行数据保留。** 一旦会话内容到达您的 worker，它就超出了 Anthropic 的数据生命周期控制范围。
 
 ## 云平台上的 worker 凭据
 
 如果您通过云平台使用 Managed Agents，您的 worker 将使用该平台的凭据进行身份验证，而不是使用环境服务密钥。请参阅[云平台上的工作进程身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#worker-authentication-on-cloud-platforms)。
 
-在 Claude Models on Google Cloud (Anthropic managed) 上，请将不受信任的工作负载彼此分开。worker 的 IAM 角色适用于该 Google Cloud 项目中的每个工作区。该项目中的单独工作区并不会限制 worker 可以访问的范围。请为每个不受信任的工作负载使用单独的项目。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
+在每个云平台上，请在无法访问 worker 的云凭据或云元数据服务器的位置运行工具调用。
 
-在 Claude Models on Google Cloud (Anthropic managed) 上，还请在无法访问 worker 的 Google Cloud 凭据或云元数据服务器的位置运行工具调用。
+在 Claude Models on Google Cloud (Anthropic managed) 上，请将不受信任的工作负载彼此分开。worker 的 IAM 角色适用于该 Google Cloud 项目中的每个工作区。该项目中的单独工作区并不会限制 worker 可以访问的范围。请为每个不受信任的工作负载使用单独的项目。请参阅[在云平台上的访问](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。

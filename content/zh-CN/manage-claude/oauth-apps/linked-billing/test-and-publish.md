@@ -57,7 +57,7 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
 
 ### 添加测试用户
 
-测试使用真实资金：与任何客户一样，Anthropic 会就您计费给每个测试用户组织的请求向该组织收费。测试用户需[关联一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，且其在该组织中拥有 Admin 或 Billing 角色。该组织不能是拥有该应用的组织。要亲自测试应用，请添加您自己的邮箱地址，并关联您名下的第二个 Claude 组织。
+测试使用真实资金：与任何客户一样，Anthropic 会就您计费给每个测试用户组织的请求向该组织收费。测试用户需[关联一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，且其在该组织中拥有 Admin 或 Billing 角色。在应用上线之前，该组织可以是拥有该应用的组织。要亲自测试应用，请参阅[测试客户需要什么](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#before-you-begin)。
 
 1. 在 Console 的 [OAuth apps](https://platform.claude.com/customers/oauth-apps) 页面中打开该应用。
 2. 在 **Settings** 选项卡上，找到 **Who can link** 下的 **Test users** 列表。
@@ -68,6 +68,8 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
 
 * 最多可容纳 10 人。
 * 地址必须与账户地址完全匹配，但不区分大小写。`name+test@example.com` 与 `name@example.com` 是不同的地址。
+
+如果 Anthropic 已[将您的组织限制为只能向客户计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#limited-to-billing-customers)，则与拥有该应用的组织之间的关联仅在 **Testing** 状态下有效。发布应用后，通过该关联计费的请求会收到 [`linked_billing_required`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/errors#linked-billing-required)。
 
 ### 移除测试用户
 

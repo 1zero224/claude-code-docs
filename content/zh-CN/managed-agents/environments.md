@@ -672,6 +672,10 @@ featureMetadata:
 
 #### 包管理器主机
 
+<Warning>
+  如果智能体处理不受信任的输入，一次成功的"prompt injection"（提示注入）就可能利用允许的主机将文件复制到沙箱之外。请参阅[允许的主机的风险](https://platform.claude.com/docs/zh-CN/managed-agents/environments#risks-of-allowed-hosts)。
+</Warning>
+
 当 `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) 为 `true` 时，除了 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中的主机外，沙箱还可以访问以下主机。此列表由 Anthropic 维护，并可能发生变化。
 
 | 生态系统 | 主机 |
@@ -680,16 +684,39 @@ featureMetadata:
 | Node.js | `registry.npmjs.org`、`registry.yarnpkg.com`、`nodejs.org` |
 | Python | `pypi.org`、`files.pythonhosted.org` |
 | Rust | `crates.io`、`index.crates.io`、`static.crates.io`、`static.rust-lang.org` |
-| Go | `proxy.golang.org`、`sum.golang.org` |
+| Go | `proxy.golang.org`、`sum.golang.org`（请参阅 [Go 模块](https://platform.claude.com/docs/zh-CN/managed-agents/environments#go-modules)） |
 | Java | `repo1.maven.org`、`repo.maven.apache.org`、`services.gradle.org`、`plugins.gradle.org`、`plugins-artifacts.gradle.org` |
 | Ruby | `rubygems.org`、`index.rubygems.org` |
 | PHP | `packagist.org`、`repo.packagist.org` |
 | Ubuntu（apt） | `archive.ubuntu.com`、`security.ubuntu.com`、`ppa.launchpad.net` |
 | 容器 | `registry-1.docker.io`、`auth.docker.io`、`production.cloudflare.docker.com`、`download.docker.com`、`ghcr.io` |
 
-<Warning>
-  网络访问是按主机授予的，而不是按操作授予的。沙箱可以向允许的主机发送任何请求，包括 `git push` 和发布包等上传操作，并可使用命令提供的任何凭据。如果智能体处理不受信任的输入（仓库文件、获取的网页内容或第三方工具输出），一次成功的"prompt injection"（提示注入）就可能利用允许的主机将文件复制到沙箱之外。为降低此风险，请将 `bash` 工具的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)设置为 `always_ask` 或 `auto`。如果环境未指定 `packages` (csharp, go: `Packages`)，您也可以将 `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) 保持为 `false`，并在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中仅列出智能体所需的主机。
-</Warning>
+#### 允许的主机的风险
+
+环境是按主机授予网络访问权限的，而不是按操作授予的。沙箱可以向允许的主机发送任何请求，包括 `git push` 和发布包等上传操作，并可使用命令提供的任何凭据。Go 的模块服务（例如 `proxy.golang.org`）是例外：它们[仅接受部分 `GET` 和 `HEAD` 请求](https://platform.claude.com/docs/zh-CN/managed-agents/environments#go-modules)。
+
+仓库文件、获取的网页内容、第三方工具输出或其他不受信任的输入中的提示注入可能利用这种访问权限将文件复制出去。为降低此风险：
+
+* 将 `bash` 工具的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)设置为 `always_ask` 或 `auto`。
+* 如果环境未指定 `packages` (csharp, go: `Packages`)，请将 `allow_package_managers` (java, php: `allowPackageManagers`; csharp, go: `AllowPackageManagers`) 保持为 `false`，并在 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中仅列出智能体所需的主机。
+
+有关限制智能体的更多方法，请参阅[限制网络](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#limit-the-network)。
+
+#### Go 模块
+
+使用 `limited` 网络时，Go 的模块服务和站点（例如 `proxy.golang.org`、`goproxy.io` 和 `go.dev`）仅接受部分 `GET` 和 `HEAD` 请求，即使您将它们添加到 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 中也是如此。对于主机为知名公共主机（例如 `github.com`、`golang.org` 或 `k8s.io`）的大多数模块，`proxy.golang.org` 和 `sum.golang.org` 会完整提供服务。该模块主机列表由 Anthropic 维护，`allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 不会改变它。
+
+对于任何其他模块，包括依赖项：
+
+* `proxy.golang.org` 仅返回其已缓存的版本。
+* `sum.golang.org` 返回 404 错误，因此 Go 无法将该模块添加到 `go.sum`。已在 `go.sum` 中的版本无需查询校验和。
+
+以下设置 `GOPRIVATE` 和 `GONOSUMDB` 会阻止 Go 根据 `sum.golang.org` 验证模块，因此请仅对您信任的主机使用它们。要使用来自其他主机的模块：
+
+1. 将其主机（例如 `go.example.com`）添加到 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`)。如果模块的代码存储在另一个主机上，也请添加该主机。
+2. 在每个会话中，让智能体在获取模块之前运行 `go env -w GOPRIVATE=go.example.com`。多个主机之间用逗号分隔。
+
+如果该版本已被缓存，则只有校验和查询会失败。在这种情况下，请跳过上述两个步骤，让智能体运行 `go env -w GONOSUMDB=go.example.com`。如果您同时设置了两者，请同样在 `GONOSUMDB` 中列出每个 `GOPRIVATE` 主机。`packages` (csharp, go: `Packages`) 中的 Go 模块会在智能体能够设置其中任何一个之前安装，因此请在会话期间安装来自其他主机的模块。
 
 #### 不受限网络的风险
 

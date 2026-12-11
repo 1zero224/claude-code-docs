@@ -51,6 +51,7 @@ featureMetadata:
 | `--workdir` | worker 下载技能以及工具读写文件的目录。默认为 `.`（当前目录）。该目录必须在 worker 启动前已存在。 |
 | `--on-work` | 针对每个已认领工作项调用的脚本，用于替代在进程内运行工具。该脚本通过环境变量接收会话详细信息，并通过标准输入以 JSON 形式接收工作项。 |
 | `--max-idle` | 会话处于空闲状态时，worker 在 `ant beta:worker run` 退出或 `ant beta:worker poll` 转到下一个工作项之前等待的时长。因 [`requires_action` 停止原因](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#respond-when-the-session-goes-idle)而处于空闲状态的时间不计入。默认为 `60s`。将其设置为 `0` 可关闭超时。使用 `--on-work` 脚本时，`ant beta:worker poll` 会忽略此标志。请改为将其传递给您的脚本所启动的 `ant beta:worker run` 命令。 |
+| `--max-concurrent-calls` | 一个会话中可以同时运行的工具调用数量。默认为 `1`，因此调用会逐个运行。设置更高的值时，调用会按照[与 SDK 中相同的规则](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#environment-worker)并发运行。将其设置为 `-1` 可关闭该限制。使用 `--on-work` 脚本时，`ant beta:worker poll` 会忽略此标志。请改为将其传递给您的脚本所启动的 `ant beta:worker run` 命令。 |
 | `--log-format` | 日志输出格式。使用 `json` 以便进行结构化日志采集。默认为 `text`。 |
 
 ## 环境变量
@@ -129,7 +130,7 @@ Python、TypeScript 和 Go SDK 提供了三个不同控制级别的辅助工具�
 | ----- | ----- |
 | `tools` (go: `ToolsFunc`) | 一个工厂函数，接收会话的 `AgentToolContext` 并返回工具列表。默认为标准智能体工具集。 |
 | `max_idle` (typescript: `maxIdleMs`; go: `MaxIdle`) | 会话处于空闲状态时，worker 在结束对该会话的处理之前等待的时长。因 [`requires_action` 停止原因](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#respond-when-the-session-goes-idle)而处于空闲状态的时间不计入。默认为 60 秒。要等待 5 分钟，请将其设置为 `300` (typescript: `300_000`; go: `anthropic.Ptr(5 * time.Minute)`)。要关闭该限制，请将其设置为 `None` (typescript: `0`; go: `new(time.Duration)`)。 |
-| `max_concurrent_calls` (typescript: `maxConcurrentCalls`; go: `MaxConcurrentCalls`) | 一个会话中可以同时运行的工具调用数量。默认为 1，因此调用会逐个运行。设置更高的值时，不同[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)的调用会并发运行，因此您的工具必须能够安全地被并发调用。同一线程的调用仍会逐个运行。要关闭该限制，请将其设置为 `None` (typescript: `null`; go: `-1`)。 |
+| `max_concurrent_calls` (typescript: `maxConcurrentCalls`; go: `MaxConcurrentCalls`) | 一个会话中可以同时运行的工具调用数量。默认为 1，因此调用会逐个运行。设置更高的值时，不同[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)的调用会并发运行，因此您的工具必须能够安全地被并发调用。同一线程的调用仍会逐个运行，但使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的会话除外。在这类会话中，只有对同一内置工具的调用会逐个运行，并且 `write` 和 `edit` 计为同一个工具。要关闭该限制，请将其设置为 `None` (typescript: `null`; go: `-1`)。 |
 | `memory_sync_interval` (typescript: `memorySyncIntervalMs`; go: `MemorySyncInterval`) | 会话运行期间，附加的记忆存储两次同步之间的最短时间。worker 会在每次调用在您沙箱中运行的工具之后检查该间隔，而不是依据计时器。默认为 15 秒。请参阅[同步间隔](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#sync-interval)。 |
 | `memory_sync_deletions` (typescript: `memorySyncDeletions`; go: `MemorySyncDeletions`) | 智能体在本地删除的文件是否也从存储中删除。请参阅[删除](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory#deletions)。 |
 

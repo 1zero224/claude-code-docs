@@ -127,6 +127,8 @@ Get Agent
 
   - `"ce-connectors-2026-09-16"`
 
+  - `"ce-project-tags-2026-10-09"`
+
   - `"efs-2026-10-01"`
 
   - `"google-managed-data-controls-2026-09-01"`
@@ -952,6 +954,22 @@ Get Agent
         - `required: optional array of string`
 
       - `name: string`
+
+      - `permission_policy: optional BetaManagedAgentsAlwaysAllowPolicy or BetaManagedAgentsAlwaysAskPolicy or BetaManagedAgentsAutoPolicy`
+
+        Permission policy for this tool. Can be absent when none was set, which means always_allow.
+
+        - `beta_managed_agents_always_allow_policy: object`
+
+          Tool calls are automatically approved without user confirmation.
+
+        - `beta_managed_agents_always_ask_policy: object`
+
+          Tool calls require user confirmation before execution.
+
+        - `beta_managed_agents_auto_policy: object`
+
+          The server decides each tool call individually: it judges, from the tool, its input, and the session content so far, whether the call is safe to execute or high-risk, and evaluates it to allow when judged safe and to deny when judged high-risk. A call the server cannot reach a judgement on evaluates to ask, or for some causes to deny, for example when the organization is out of credits or has reached a spend limit.
 
   - `updated_at: string`
 

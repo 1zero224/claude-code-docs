@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,7 +29,7 @@ Linux 上的桌面应用为您提供 Chat、[Cowork](#cowork-requirements) 和 C
 
 ### Cowork 要求
 
-Cowork 是桌面应用程序中用于 [Dispatch 和更长的代理工作](https://claude.com/docs/cowork/overview) 的部分。在 Linux 上，Cowork 在桌面应用程序使用 QEMU 和 KVM 托管的虚拟机中运行这些任务。要使用 Cowork，您的机器需要：
+Cowork 是桌面应用程序中用于[更长的代理工作](https://claude.com/docs/cowork/overview)的部分。在 Linux 上，Cowork 在桌面应用程序使用 QEMU 和 KVM 托管的虚拟机中运行这些任务。要使用 Cowork，您的机器需要：
 
 * **硬件虚拟化**：在您的固件设置中启用。没有它，Cowork 会报告"Cowork requires hardware virtualization (KVM)"。
 * **QEMU 和 UEFI 固件**：在 x86\_64 上为 `qemu-system-x86`、`ovmf` 和 `virtiofsd`，或在 arm64 上为 `qemu-system-arm`、`qemu-efi-aarch64` 和 `virtiofsd`。`apt install claude-desktop` 默认将它们作为推荐包安装。如果您使用 `--no-install-recommends` 安装，或您的系统是跳过推荐包的最小镜像，Cowork 会报告"Cowork requires QEMU"并显示要运行的 `apt install` 命令。Ubuntu 22.04 没有 `virtiofsd` 包；应用程序在那里使用捆绑的副本。
@@ -163,7 +171,6 @@ Claude Desktop 将您的登录信息保存在您桌面的密钥环中，例如 G
 ## Linux 测试版中尚未包含的内容
 
 * **Computer Use**：[应用和屏幕控制](https://code.claude.com/docs/zh-CN/desktop.md#let-claude-use-your-computer)在 Linux 上不可用。
-* **Dictation**：语音输入在 Linux 桌面应用中不可用。请改用 CLI 中的[语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)。
 * **Quick Entry 全局热键**：在 X11 上有效。在原生 Wayland 上，它需要您的桌面环境的 GlobalShortcuts 门户。
 * **Fedora 和 RHEL**：目前仅支持基于 Debian 的发行版。
 

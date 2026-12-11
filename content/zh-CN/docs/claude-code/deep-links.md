@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,11 +18,10 @@
 
 提示词已填充但在您按 Enter 之前不会发送。要让链接能够在某台机器上打开，请先在该机器上的交互式 Claude Code 会话中发送一条提示词，以便 Claude Code [注册其 `claude-cli://` 处理程序](#registration-and-supported-platforms)。
 
-因为深链接是一个 URL，你可以在任何可以放置链接的地方放置它：
+您可以将深链接放在任何允许自定义 URL 协议的地方，例如：
 
 * 一个事件运行手册步骤，打开受影响服务的仓库并带有诊断提示
 * 一个监控警报或仪表板，链接到特定指标的调查提示
-* 一个 README 或 wiki 页面，打开项目并带有入职提示
 * 一个 CI 失败通知，预填充失败作业的名称
 
 本页面涵盖如何[构建链接](#build-a-link)、[在运行手册中嵌入链接或从 shell 触发](#examples)，以及[在每个平台上管理或禁用处理程序注册](#registration-and-supported-platforms)。
@@ -165,7 +172,7 @@ Check recent commits to main and the last successful build.
 
 ## 打开 VS Code 标签页而不是终端
 
-VS Code 扩展在 `vscode://anthropic.claude-code/open` 注册自己的处理程序，它打开一个 Claude Code 编辑器标签页而不是终端窗口。请参阅[从其他工具启动 VS Code 标签页](https://code.claude.com/docs/zh-CN/vs-code.md#launch-a-vs-code-tab-from-other-tools)了解该 URL 的参数。
+VS Code 扩展在 `vscode://anthropic.claude-code/open` 注册自己的处理程序，它打开一个 Claude Code 编辑器标签页而不是终端窗口。请参阅[从其他工具打开 Claude Code 标签页](https://code.claude.com/docs/zh-CN/vs-code-settings.md#launch-a-vs-code-tab-from-other-tools)了解该 URL 的参数。
 
 ## 在 SSH 连接上打开 Claude Desktop 会话
 

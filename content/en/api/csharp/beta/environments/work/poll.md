@@ -133,6 +133,8 @@ Long poll for work items in the queue.
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -271,10 +273,7 @@ Long poll for work items in the queue.
 using System;
 using Anthropic.Models.Beta.Environments.Work;
 
-WorkPollParams parameters = new()
-{
-    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW"
-};
+WorkPollParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
 
 var betaSelfHostedWork = await client.Beta.Environments.Work.Poll(parameters);
 

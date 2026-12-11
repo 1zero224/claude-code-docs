@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -97,7 +105,7 @@ inference goes to `api.anthropic.com`.
 | `claude.ai` | Always | Anthropic OAuth sign-in and feature-flag evaluation. |
 | `hcaptcha.com`, `*.hcaptcha.com` | Always | hCaptcha browser check on the `claude.ai` sign-in and approval pages, which open in the user's web browser. If these domains are blocked, the sign-in approval can fail with a message that the browser couldn't be verified. |
 | `assets-proxy.anthropic.com` | Always | Scripts and stylesheets for the `claude.ai` sign-in and approval pages, which open in the user's web browser. If this domain is blocked, the approval page can't finish loading, and the sign-in can't be approved. |
-| `api.anthropic.com` | Always | Claude inference API, file uploads, code-execution containers, and each user's list of MCP connectors. |
+| `api.anthropic.com` | Always | Claude inference API, file uploads, code-execution containers, each user's list of MCP connectors, and [diagnostic traces](https://claude.com/docs/office-agents/data-storage.md#what-leaves-the-device). |
 | `appsforoffice.microsoft.com` | Always | Microsoft Office.js runtime script (required by all Office add-ins). |
 | `ajax.aspnetcdn.com` | Always | Microsoft Ajax JavaScript Library, which Office and Office add-ins use. Microsoft lists this domain as required for Microsoft 365. |
 | `login.microsoftonline.com` | If using Outlook | Microsoft Entra ID sign-in via Nested App Auth for the Graph token. |
@@ -516,7 +524,7 @@ array to vary it per user.
 | `code_execution` | Removes server-side code execution, where Claude runs Python in a sandbox outside the user's device. Attached files stay in the add-in, which reads them there. Web search, and the code Claude runs in the add-in to read and edit the open document, are unaffected. |
 | `permission_mode.accept_all_edits` | Keeps users in "Ask before edits": "Accept all edits" and "Skip all permissions" can't be turned on, and users already in either mode go back to "Ask before edits". The add-in keeps the mode saved on the device, and that mode applies again wherever this slug does not: for a user or a file that your setting does not cover, or after you remove the slug. Connector "Always allow" choices and Outlook's "Always allow mailbox search" are unaffected. |
 | `permission_mode.dangerously_always_allow` | Removes the "Dangerously always allow" button from approval cards. It switches users to the mode shown as "Skip all permissions"; users already in that mode are moved to "Accept all edits". |
-| `auto_open.default_on` | Changes a default and removes no feature. When a user opens Claude in a file, Claude for Excel, PowerPoint, and Word no longer mark that file to reopen Claude automatically. The mark is the `Office.AutoShowTaskpaneWithDocument` setting described under [data storage](https://claude.com/docs/office-agents/data-storage.md#what-claude-for-m365-stores). A user can turn this back on for their own files with **Auto-open Claude in files you use** in the add-in's settings, or for one file with the **Auto-open Claude** checkbox at the top of the pane, and a choice a user has already made in that setting stays in force on their device. Files already marked keep reopening Claude until someone clears that checkbox in the file and saves it. If a bootstrap endpoint or your own Entra claims also return `disabled_features`, list the slug in every source that does, since each such list replaces the manifest's. You can't set this slug in the [Enterprise Admin Console](https://claude.com/docs/office-agents/admin-console.md). If you turn off any other feature there, the console's list of turned-off features replaces the manifest's `disabled_features` for members who sign in to your organization, so this slug no longer applies to them. |
+| `auto_open.default_on` | Changes a default and removes no feature. When a user opens Claude in a file, Claude for Excel, PowerPoint, and Word no longer mark that file to reopen Claude automatically. The mark is the `Office.AutoShowTaskpaneWithDocument` setting described under [data storage](https://claude.com/docs/office-agents/data-storage.md#what-claude-for-m365-stores). Under **Auto-open Claude** in the add-in's settings, a user can turn this back on for their own files with **In files where you've opened Claude**, or for one file with **In this file**. A choice a user has already made with **In files where you've opened Claude** stays in force on their device. Files already marked keep reopening Claude until someone opens the file, turns off **In this file**, and saves it. If a bootstrap endpoint or your own Entra claims also return `disabled_features`, list the slug in every source that does, since each such list replaces the manifest's. You can't set this slug in the [Enterprise Admin Console](https://claude.com/docs/office-agents/admin-console.md). If you turn off any other feature there, the console's list of turned-off features replaces the manifest's `disabled_features` for members who sign in to your organization, so this slug no longer applies to them. |
 
 Unknown slugs are ignored, so setting a slug from a newer add-in version
 on an older deployment is safe.
@@ -1745,7 +1753,7 @@ to members of an organization that
 | Skills | Yes | Yes: built-in skills, skills your admin provides, and skills users upload. |
 | File uploads | Yes | Yes, but uploaded files aren't available to code execution. |
 | Web search | Yes | Vertex AI direct, Foundry direct, and gateways the add-in detects as routing to Vertex AI, Foundry, or the Anthropic API, where the provider allows it. The add-in checks when it connects and when you change models. Not available on Bedrock. |
-| Code execution | Yes | Foundry direct, and gateways the add-in detects as routing to Foundry or the Anthropic API, where the provider allows it, checked the same way. Not available on Bedrock or Vertex AI. |
+| Code execution | Yes | Foundry direct, and gateways the add-in detects as routing to Foundry or the Anthropic API, where the provider allows it, checked the same way. On Foundry, code execution needs a deployment hosted on Anthropic and isn't available on deployments hosted on Azure. Not available on Bedrock or Vertex AI. |
 
 On a gateway using `gateway_api_format: anthropic`, the add-in tells
 where requests go from the `id` in the gateway's response, so the gateway

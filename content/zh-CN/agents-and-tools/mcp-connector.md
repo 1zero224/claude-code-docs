@@ -179,11 +179,13 @@ MCP 连接器使用两个组件：
   ```
 
   ```csharp C#
+  using Messages = Anthropic.Models.Messages;
+
   AnthropicClient client = new();
 
   var parameters = new MessageCreateParams
   {
-      Model = Model.ClaudeOpus5_5,
+      Model = Messages::Model.ClaudeOpus5_5,
       MaxTokens = 1000,
       Messages = new List<BetaMessageParam>
       {
@@ -1305,8 +1307,8 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.18.0")
-        implementation("com.anthropic:anthropic-java-mcp:3.18.0")
+        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java-mcp:3.21.0")
         ```
       </Tab>
 
@@ -1315,12 +1317,12 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-mcp</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         ```
       </Tab>

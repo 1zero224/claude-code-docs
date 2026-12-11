@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -36,7 +44,7 @@ Claude Code 从[**默认**](#default)样式开始，这是其完成软件工程�
 
 ### 默认
 
-默认意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示工作，该提示是为软件工程任务编写的。
+默认意味着未选择任何输出样式。Claude Code 不添加样式指令，Claude 从 Claude Code 的标准系统提示词工作，该提示词是为软件工程任务编写的。
 
 `default` 出现在 `/output-style` 列表中与其他样式一起，所以你[以相同的方式选择它](#change-your-output-style)。
 
@@ -95,8 +103,8 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 * **`/output-style` 命令**：运行 `/output-style <style>` 来切换，例如 `/output-style concise`。不带参数时，该命令列出你可以选择的样式并标记当前样式。
 
   该命令也适用于[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 会话，以及来自移动应用或网页的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#limitations)；通过 Remote Control 时，你只能列出和选择[内置样式](#built-in-output-styles)。需要 Claude Code v2.1.269 或更高版本。
-* **Terminal 菜单**：运行 `/config` 并选择**输出样式**从菜单中选择一种样式。
-* **VS Code extension**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)并选择**输出样式**来选择一种样式，包括你的自定义样式。需要 Claude Code v2.1.257 或更高版本。
+* **Terminal 菜单**：运行 `/config` 并选择 **Output style** 从菜单中选择一种样式。
+* **VS Code 扩展**：使用 `/` 打开[命令菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)并选择**输出样式**来选择一种样式，包括您的自定义样式。需要 Claude Code v2.1.257 或更高版本。
 * **桌面应用**：在设置文件中设置 `outputStyle` 字段，例如 `.claude/settings.local.json`，这是终端菜单写入的文件。当您在桌面应用中运行 `/config` 时，Claude Code 会[打开**设置 > Code** 或**设置 > Claude Code**](https://code.claude.com/docs/zh-CN/desktop.md#what’s-not-available-in-desktop)，而不是菜单。
 
 要在不使用菜单的情况下设置样式，直接编辑设置文件中的 `outputStyle` 字段：
@@ -117,7 +125,7 @@ Claude 然后停止并等待。在 `TODO(human)` 注释处编写你的代码，�
 
 自定义输出样式是一个 Markdown 文件：frontmatter 用于元数据，然后是 Claude 的说明。
 
-在 VS Code 扩展中，你也可以从[**输出样式**菜单](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
+在 VS Code 扩展中，您也可以从[**输出样式**菜单](https://code.claude.com/docs/zh-CN/vs-code-settings.md#command-menu)创建文件，而不是手动编写。这需要 Claude Code v2.1.261 或更高版本。
 
 **1. 创建一个 Markdown 文件**
 
@@ -151,7 +159,7 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 
 **3. 切换到你的样式**
 
-在终端中运行 `/output-style <style>`，或运行 `/config` 并在**输出样式**下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
+在终端中运行 `/output-style <style>`，或运行 `/config` 并在 **Output style** 下选择你的样式。Claude 从你的下一条消息开始使用新样式。在终端中，Claude Code 在启动时读取样式文件，所以如果你在运行会话期间创建或编辑一个样式文件，请重启 Claude Code 以获取更改。
 
 [Plugins](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md) 也可以在 `output-styles/` 目录中提供输出样式。
 
@@ -178,8 +186,8 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 | Claude 了解你的项目的约定、命令和结构 | [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) | 它保存了 Claude 应该了解的关于代码库的内容，无论你选择哪种样式，它都保持加载状态 |
 | 针对一种任务的指令，例如发布清单或审查程序 | 一个 [skill](https://code.claude.com/docs/zh-CN/skills.md) | Claude 仅在你调用它或任务匹配时加载它，所以它不会影响无关的响应 |
 | 每次都无一例外地发生的事情，例如每次编辑后的格式化或阻止命令 | 一个 [hook](https://code.claude.com/docs/zh-CN/hooks-guide.md) | Claude Code 在生命周期事件中自己运行 hook，所以它不依赖于 Claude 遵循指令 |
-| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示的单独上下文中运行，并将摘要返回到你的对话 |
-| 你启动 Claude Code 时传递的对 Claude 指令的补充 | [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags) | 它附加到系统提示而不删除任何内容 |
+| 一个具有自己的指令、模型和工具的助手，用于专注任务 | 一个 [subagent](https://code.claude.com/docs/zh-CN/sub-agents.md) | 它在具有自己的系统提示词的单独上下文中运行，并将摘要返回到你的对话 |
+| 你启动 Claude Code 时传递的对 Claude 指令的补充 | [`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags) | 它附加到系统提示词而不删除任何内容 |
 
 这些功能可以组合使用。例如，你可以使用 CLAUDE.md 来说明 Claude 应该了解的内容，使用输出样式来说明它如何响应，以及使用 hook 来保证任何必须保证的事情。[扩展 Claude Code](https://code.claude.com/docs/zh-CN/features-overview.md) 比较了其余的扩展功能。
 
@@ -199,6 +207,6 @@ Use `flowchart TD` for control flow and `sequenceDiagram` for request paths. Kee
 ## 相关资源
 
 * [Settings](https://code.claude.com/docs/zh-CN/settings.md)：`outputStyle` 字段所在的位置以及设置优先级的工作原理
-* [Permission modes](https://code.claude.com/docs/zh-CN/permission-modes.md)：Proactive 样式与自动模式的比较方式
+* [权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)：Proactive 样式与自动模式的比较方式
 * [Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md)：打包和分发输出样式以及 skills、hooks 和 agents
-* [Debug your configuration](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效
+* [调试你的配置](https://code.claude.com/docs/zh-CN/debug-your-config.md)：诊断为什么输出样式没有生效

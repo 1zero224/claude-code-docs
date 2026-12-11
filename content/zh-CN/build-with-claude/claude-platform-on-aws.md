@@ -313,8 +313,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.18.0")
-        implementation("com.anthropic:anthropic-java-aws:3.18.0")
+        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java-aws:3.21.0")
         ```
       </Tab>
 
@@ -323,12 +323,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.18.0</version>
+            <version>3.21.0</version>
         </dependency>
         ```
       </Tab>
@@ -598,7 +598,7 @@ Claude Platform on AWS 直接使用 Claude API 端点，这意味着您可以获
 
 Claude Platform on AWS 上的会话和自托管 worker 与第一方 Claude Managed Agents 在以下三个方面有所不同：
 
-* **自主会话重新身份验证：** 会话可以在没有任何[用户事件](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types)的情况下自主运行最多 6 小时。6 小时后，会话需要重新进行身份验证才能继续。要重新进行身份验证，请向会话发送任意用户角色事件（请参阅[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)）。第一方 Claude Managed Agents 没有自主会话运行时间限制。
+* **自主会话重新身份验证：** 会话可以在没有任何[用户事件](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types)的情况下自主运行最多 6 小时。6 小时后，会话需要重新进行身份验证才能继续。要重新进行身份验证，请向会话发送任意用户角色事件（请参阅[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)）。
 * **[自托管沙箱中的记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)：** 在自托管环境上运行的会话无法附加记忆存储；包含记忆存储的会话会在创建时被拒绝。云环境上的会话可照常附加记忆存储。在第一方 Claude Managed Agents 上，云环境和自托管环境上的会话都可以附加记忆存储。
 * **[自托管环境上的 worker 身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#prerequisites)：** worker 使用 AWS IAM（SigV4）或[在 AWS Console 中生成的 API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)进行身份验证，而不是使用环境密钥。在 Claude Console 中生成的环境密钥不适用于 Claude Platform on AWS 端点。
 

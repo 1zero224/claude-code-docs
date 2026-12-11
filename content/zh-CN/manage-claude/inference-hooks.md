@@ -131,6 +131,7 @@ description: 在 Claude 对其采取行动之前，将受管控的提示和工�
 
 Anthropic 为您的组织运行的某些功能会自行进行模型调用。您的组织可以看到这些调用的结果，但看不到其对话记录。这些调用不是受管控的请求，也不会发送到您的端点。它们包括以下内容：
 
+* **Claude Approvals（beta）。** [Claude Approvals](https://code.claude.com/docs/en/approvals) 会进行模型调用来评估您的 GitHub 拉取请求，包括运行您的代码仓库所定义的[自定义分类器](https://code.claude.com/docs/en/approvals-classifiers)。这些调用中的拉取请求内容、分类器提示和工具调用不会发送到您的端点。
 * **Claude Security 扫描（beta）。** [Claude Security](https://claude.com/product/claude-security) 会对您连接的代码仓库运行托管扫描。用户为修复某项发现而打开的会话，以及 Claude Code 中的 Claude Security 插件，均受管控。
 * **Code Review（研究预览）。** [Code Review](https://code.claude.com/docs/zh-CN/code-review) 会对您的 GitHub 拉取请求运行审查。用户在 Claude Code 中使用 `/code-review` 在本地运行的审查受管控。
 * **智能报告。** Anthropic 会进行模型调用来构建您组织的[智能报告](https://support.claude.com/en/articles/16893491-get-started-with-smart-reports)。用户在创建报告时输入或上传的内容受管控。

@@ -177,8 +177,15 @@ ANTHROPIC_PROFILE=other-ws ant models list
 运行 [`ant auth status`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication#check-authentication-status) 以确认哪个配置文件和工作区处于活动状态。
 
 <Note>
-  环境中的 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN` 优先于所有配置文件（请参阅[凭据优先级](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#credential-precedence)）。在您取消设置之前，无论您选择哪个配置文件，API 请求都会使用该凭据，并且 `ant` 会向 stderr 打印一条说明此情况的消息。
+  环境中的 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN` 优先于活动配置文件以及由 `ANTHROPIC_PROFILE` 指定的配置文件（请参阅[凭据优先级](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#credential-precedence)）。此时 API 请求会使用该凭据，并且 `ant` 会向 stderr 打印一条说明此情况的消息。
 </Note>
+
+使用[最新版本的 `ant`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation) 时，除非您将密钥或令牌通过管道传给命令，否则 API 请求遵循以下规则：
+
+* **`--profile` 与凭据：** 请求会忽略 `ANTHROPIC_API_KEY` 和 `ANTHROPIC_AUTH_TOKEN`，因此在设置了其中任一变量时，请传递 `--profile` 以使用某个配置文件。请求还会丢弃 `ANTHROPIC_CUSTOM_HEADERS` 中的任何 `Authorization` 或 `X-Api-Key` 行。请参阅使用 CLI 中的[自定义标头](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#custom-headers)。
+* **`--profile` 与基础 URL：** 请求会忽略 `ANTHROPIC_BASE_URL`。如果您传递了 `--base-url`，请求会发送到该地址。否则，请求会发送到该配置文件的 `base_url`。如果配置文件没有设置该值，请求会发送到 `https://api.anthropic.com`。
+* **已退出登录的配置文件：** 如果您通过 `--profile` 传递该配置文件，且它不包含联合身份验证设置，则请求会失败。
+* **不存在的配置文件：** 如果由 `--profile` 指定该配置文件，请求会失败。如果由 `ANTHROPIC_PROFILE` 指定该配置文件，则除非设置了 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN`，否则请求会失败。
 
 ## 管理配置文件
 

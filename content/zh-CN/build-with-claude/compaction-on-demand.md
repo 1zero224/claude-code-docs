@@ -868,6 +868,7 @@ SDK [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-u
 * **对话中途的系统消息和工具变更。** 被总结范围内的 `role: "system"` 消息也会被总结，因此一旦该块取代它们，其文本指令就不再生效。它们设置的[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 级别也不会被保留：在之后的某条消息设置级别之前，轮次将以请求顶层的 `output_config.effort` 运行，如果您未设置，则使用模型的默认值。如果某条指令或 effort 级别仍然重要，请在一条 `role: "system"` 消息中再次声明。在您下一个新的 `user` 轮次之后立即发送该消息，并从此将其保留在您的历史记录中。关于[工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)，以及当您在块之后保留轮次时该消息应放在何处，请参阅[更改系统提示或工具](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#change-the-system-prompt-or-tools)。
 * **任务预算。** 不要在带有 `compaction` 的请求中或携带块的请求上发送[任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets)的 `remaining` 值（`output_config.task_budget.remaining`）。这样做会返回 400 错误。
 * **令牌计数。** [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)端点会忽略 `compaction` 参数。
+* **异步工具。** 使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)时，`tool_result` 块可以带有 `status: "running"`。如果设置了 `compaction` 的请求的 `messages` 中包含此类块，该请求将返回 400 错误。即使工具已经完成，只要该块仍保留在 `messages` 中，此规则就适用。设置了 `compaction` 的令牌计数请求也会收到相同的错误，尽管该端点在其他情况下会忽略此参数。
 * **摘要无法承载的内容。** 被总结消息中的图像、文档、`container_upload` 块和获取的 URL，在块替换它们之后就会消失。请重新说明或重新上传后续轮次仍需要的任何内容。
 
 ## 可用性

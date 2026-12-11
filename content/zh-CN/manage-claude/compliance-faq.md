@@ -12,15 +12,15 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
 
 <AccordionGroup>
   <Accordion title="谁可以启用 Compliance API？">
-    对于 Claude Enterprise 组织，由主要所有者在 [claude.ai > 组织设置 > API](https://claude.ai/admin-settings/api-access) 中启用 Compliance API，启用状态会从父组织级联到每个关联组织。对于符合条件的独立 Claude Console 组织（没有父组织的组织），由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上启用。关联到父组织的 Claude Console 组织不能自行启用 Compliance API；它由父组织启用。在 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management) 下，改由父组织所有者在 admin.claude.com 中启用。有关步骤，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+    对于 Claude Enterprise，由主要所有者一次性为每个关联组织启用。在 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management) 下，由父组织所有者启用。对于符合条件的独立 Claude Console 组织，由组织管理员启用。对于其他组织（包括使用 Enterprise Frontier Safeguards 的组织），请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
   </Accordion>
 
   <Accordion title="在 Claude Console 中启用 Compliance API 后，我可以将其关闭吗？">
-    对于独立的 Claude Console 组织，由组织管理员在 Claude Console 的[合规](https://platform.claude.com/data-controls/compliance)页面（`platform.claude.com/data-controls/compliance`）上关闭 **Compliance API** 开关，即开启它的同一位置。如果您无法将其关闭，请联系您的 Anthropic 客户团队或 [Anthropic 支持](https://support.claude.com)。在 Compliance API 关闭期间，不会为您的组织记录任何活动事件，因此[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会收到新事件。Compliance API 关闭期间未记录的活动之后无法恢复。重新开启 Compliance API 后，将从那一刻起恢复记录；已经记录的活动不会被删除。访问透明度事件是一个例外。如果您的组织已加入[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)，关闭 Compliance API 会停止您对这些事件的访问，而不是停止对它们的记录。在 Compliance API 关闭期间，这些事件仍会被记录，并且在 Compliance API 重新开启后，活动源会返回它们。
+    在独立的 Claude Console 组织（未启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)）中，组织管理员可以关闭 **Compliance API** 开关。Compliance API 关闭期间未记录的活动之后无法恢复。请参阅[关闭 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#turn-off-the-compliance-api)。
   </Accordion>
 
   <Accordion title="关闭 Compliance API 会删除已捕获的事件吗？">
-    不会。关闭 Compliance API 会停止记录新的活动事件，但不会删除在其开启期间已捕获的事件。从重新开启 Compliance API 的那一刻起恢复记录。访问透明度事件是一个例外：在 Compliance API 关闭期间它们仍会被记录。
+    不会。已经记录的事件不会被删除，并且在重新开启 Compliance API 后会恢复记录。请参阅[关闭 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#turn-off-the-compliance-api)。
   </Accordion>
 
   <Accordion title="在 Claude Console 中关闭 Compliance API 的操作会被记录在某处吗？">
@@ -121,7 +121,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
   </Accordion>
 
   <Accordion title="已删除的内容可以通过 Compliance API 恢复吗？">
-    不可以。通过 Compliance API 执行的删除是即时、永久且不可恢复的。用户在 claude.ai 中删除的聊天内容同样无法恢复：Compliance API 仍会返回该聊天及其消息，并填充 `deleted_at`，但不会返回其内容。已删除的远程会话（包括随其频道或 Slack 工作区一同删除的 Claude Tag 会话）同样无法恢复，远程会话端点也不再返回该会话。请在内容仍可获取时拉取您需要保留的任何内容（用于法律保全或归档）。有关何时将内容导出到您自己的归档，请参阅[规划内容保留](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-integration-patterns#plan-content-retention)。
+    不可以。您无法恢复通过 Compliance API 删除的内容、用户在 claude.ai 中删除的聊天内容或已删除的远程会话。请在内容被删除之前导出您需要保留的任何内容。请参阅[规划内容保留](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-integration-patterns#plan-content-retention)。
   </Accordion>
 
   <Accordion title="Compliance API 不捕获哪些内容？">
@@ -141,7 +141,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
   </Accordion>
 
   <Accordion title="一个客户可以在一个父组织下拥有多个组织吗？">
-    可以。一个 Claude Enterprise 父组织可以拥有多个关联组织，包括 claude.ai 组织和 Claude Console 组织的混合（例如，分别用于生产和预发布的 Claude Console 组织）。身份、SSO 和 SCIM 在父组织范围内共享；账单、成员、项目和 API 密钥则在各组织之间保持独立。Compliance API 的启用发生在父组织级别，并级联到所有关联组织；覆盖父组织并带有 `read:compliance_org_data` 的 Compliance Access Key 可以通过 `GET /v1/compliance/organizations` 枚举父组织下的每个组织。
+    可以。一个 Claude Enterprise 父组织可以拥有多个关联的 claude.ai 和 Claude Console 组织，例如分别用于生产和预发布的组织。它们共享身份、SSO 和 SCIM，并且每个组织都保留各自的账单、成员、项目和 API 密钥。要使用一个密钥列出这些组织，请参阅[列出组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organizations)。
   </Accordion>
 
   <Accordion title="活动是否按顺序返回？我如何检测何时已追上实时数据？">
@@ -155,7 +155,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
 
     1. **配置 Claude Enterprise 组织。**&#x8054;系您的 Anthropic 代表以设置 Claude Enterprise 沙盒组织。对于现有的 Claude Enterprise 组织，主要所有者可以[直接在 claude.ai 中启用 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
     2. **创建 Claude Console 组织。**&#x4F7F;用相同的电子邮件地址在 `platform.claude.com` 上自行创建一个 Claude Console 组织。
-    3. **关联两个组织。**&#x4EE5; Claude Enterprise 组织的主要所有者身份登录，前往 [claude.ai > 组织设置 > 身份与访问](https://claude.ai/admin-settings/identity)，并使用**合并组织**将两者关联到一个共享的父组织下。
+    3. **关联两个组织。**&#x4EE5; Claude Enterprise 组织的主要所有者身份登录，然后前往 claude.ai 中**组织设置**下的[组织与访问权限](https://claude.ai/admin-settings/organization)页面。使用**合并组织**部分将两者关联到一个共享的父组织下。仅当您的组织拥有父组织和已验证的域名时，才会显示此部分。要验证域名，请按照[设置单点登录（SSO）](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso)中的**验证您的域名**步骤操作。如果您的组织是混合部署，或者您的父组织已加入 [Centralized Management](https://support.claude.com/en/articles/18232924-get-started-with-centralized-management)，则此部分会被隐藏。
 
     关联完成后，请按照[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access) 创建密钥并开始查询。测试组织使用与生产组织相同的启用流程。
   </Accordion>

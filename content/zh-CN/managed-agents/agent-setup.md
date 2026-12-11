@@ -226,7 +226,7 @@ featureMetadata:
 工具集上的 `default_config` 显示了其默认的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies) `always_allow`，除非您另行配置，否则将应用该策略。
 
 <Tip>
-  要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如：`{"id": "claude-opus-5-5", "speed": "fast"}`。有关在 Claude Managed Agents 上支持快速模式的模型，请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
+  要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。有关在 Claude Managed Agents 上支持快速模式的模型，请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
 </Tip>
 
 <Tip>
@@ -394,7 +394,7 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
 当配置发生变化时，更新智能体会生成一个新版本。`version` (csharp, go: `Version`) 字段是可选的。提供您上次读取的版本，则只有在智能体仍处于该版本时更新才会生效。否则，请求将返回 409 错误。省略 `version` (csharp, go: `Version`) 则无论智能体的当前版本如何都会应用更新。在这种情况下，如果两个更新设置了相同的字段或 `metadata` (csharp, go: `Metadata`) 键，则最后写入者胜出。API 会拒绝对已归档智能体的更新。
 
-若要将智能体从即将停用的模型迁移出去，请参阅[模型停用时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)。
+若要将智能体从即将退役的模型迁移出去，请参阅[当模型退役时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)。
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
@@ -610,7 +610,7 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
 * **`model` (csharp, go: `Model`)、`system` (csharp, go: `System`; ruby: `system_`)、`name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)** 会被替换为新值。若要清除 `system` (csharp, go: `System`; ruby: `system_`) 或 `description` (csharp, go: `Description`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`)。每个智能体都需要 `model` (csharp, go: `Model`) 和 `name` (csharp, go: `Name`)，因此这两者无法清除。当您提供 `model` (csharp, go: `Model`) 时，它会整体替换存储的对象，因此您省略的 `model` (csharp, go: `Model`) 字段不会被保留。例如，提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除智能体的推理地理位置固定值。此规则的唯一例外是 `effort` (csharp, go: `Effort`)。如果模型 `id` (csharp, go: `ID`) 未变，省略 `effort` (csharp, go: `Effort`) 会保持存储的 effort 级别不变。如果您更改了模型 `id` (csharp, go: `ID`)，省略的 `effort` (csharp, go: `Effort`) 会重置为新模型的默认值。
 
-* **数组字段**（`tools` (csharp, go: `Tools`)、`mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`)、`skills` (csharp, go: `Skills`)）会采用新数组，新数组会完全替换存储的数组。若要完全清除某个数组字段，请传递空数组或 null。例如，若要清除 `tools` (csharp, go: `Tools`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`)。
+* **数组字段**（`tools` (csharp, go: `Tools`)、`mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`)、`skills` (csharp, go: `Skills`)）会采用新数组，新数组会完全替换存储的数组。若要完全清除某个数组字段，请传递空数组或 null。例如，若要清除 `tools` (csharp, go: `Tools`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`)。更新智能体或会话时，请包含每个自定义工具的 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)，否则该策略会恢复为 `always_allow`。如果您将读取到的工具重新发送回去，请检查请求中是否仍包含该字段。
 
 * **`multiagent` (csharp, go: `Multiagent`)** 更新会根据类型进行合并或替换：
 

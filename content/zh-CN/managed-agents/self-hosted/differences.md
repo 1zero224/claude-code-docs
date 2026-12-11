@@ -31,6 +31,7 @@ description: 了解哪些功能仅自托管 Claude Managed Agents 具备、哪�
 | [预构建的 `docx`、`pdf`、`pptx` 和 `xlsx` 技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills) | 服务器会拒绝声明这些技能的智能体。只有您上传的技能才存在。 | 从[技能仓库](https://github.com/anthropics/skills)下载它们的源代码，并将其作为自定义技能上传。 |
 | [计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments)和[梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams) | 服务器没有这些功能的路由。 | 从您自己的调度程序（例如 cron 作业）启动会话。Dreams 没有替代方案。 |
 | [Webhook](https://platform.claude.com/docs/zh-CN/managed-agents/webhooks) | 服务器不发送 webhook，因此依赖 webhook 启动的 worker 永远不会启动。 | 通过会话的[事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)跟踪会话，或列出其事件。保持 worker 运行，以便它们可以轮询。 |
+| [异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools) | 服务器会将 `async_tools` (java, php: `asyncTools`; csharp, go: `AsyncTools`) 作为未知字段拒绝，并在会话响应中省略它。在 Java、C# 和 PHP SDK 中读取该字段会抛出错误。 | 创建会话时不要包含该字段，也不要从响应中读取它。在 Java 和 C# 中，请保持响应验证处于关闭状态，因为缺少该字段时验证会抛出错误。 |
 
 ## 行为不同的功能
 
@@ -48,6 +49,7 @@ description: 了解哪些功能仅自托管 Claude Managed Agents 具备、哪�
 | [Web 工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions) | 在您于服务器的设置中启用之前，`web_search` 和 `web_fetch` 工具处于关闭状态。 | 请参阅[Web 工具需要服务器设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)。 |
 | [`environment_variable` vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 在您启用出口网关（位于您的沙箱和互联网之间的一个代理）之前，服务器会拒绝它们。 | 请参阅[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#environment-variable-credentials)。如果没有网关，请通过您自己的工具为沙箱提供所需的 CLI 和 API 凭据。 |
 | 自定义工具结果 | 服务器会将自定义工具结果的完整文本发送给模型。如果结果超出模型 “context window”（上下文窗口），服务器仍会以 `200` 响应，随后会话以 `session.error` 结束。 | 在发送之前，先在客户端中缩短较长的结果。 |
+| [自定义工具评估结果](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated) | 仅当智能体的至少一个自定义工具设置了 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 时，`agent.custom_tool_use` 事件才会包含 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)。 | 至少为一个自定义工具设置 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)。 |
 | MCP 工具结果 | 服务器会截断大于其 `mcp.max_result_bytes` 设置（默认为 100 KiB）的结果。它会告知模型该结果已被截断，其余部分会丢失。托管服务也会截断较长的结果，但对于云沙箱中的会话，可以[将完整结果保存到文件](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#mcp-tool-output-handling)。 | 要更改该限制，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中设置 `mcp.max_result_bytes`。 |
 | 通过 URL 发送的图像和文档 | 服务器接受带有 `url` 来源的 `image` 或 `document` 块，但模型永远看不到它，且不会报错。带有 `file` 来源的 `image` 块也是如此（在 0.17.0 或更早版本上）。更高版本对 `file` 来源会返回 `400` 错误。 | 以 `base64` 形式发送数据，对于文档也可以以 `text` 形式发送。 |
 | `rescheduling` 会话状态 | 与托管服务一样，服务器会重试因临时原因失败的模型调用，并在事件流上报告每次尝试。在两次尝试之间，会话状态保持为 `running`，因此 `statuses[]=rescheduling` 筛选条件不会匹配任何会话。 | 从事件流中读取重试信息。 |

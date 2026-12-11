@@ -56,29 +56,34 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 
    | 字段 | 填写内容 |
    | ----- | ----- |
-   | **提供商** | 您的可观测性平台；如果未列出，则选择**自定义**。如果您选择已列出的平台，Console 会要求您提供其详细信息（例如 API 密钥），而不是 **OTLP 端点 URL**、**请求标头**和 **OTLP 追踪端点 URL**。 |
+   | **提供商** | 您的可观测性平台；如果未列出，则选择**自定义**。如果您选择已列出的平台，Console 会要求您提供其详细信息（例如 API 密钥），而不是 **OTLP 端点 URL**、**请求标头**和 **追踪端点 URL**。 |
    | **名称** | 可选。例如，"Acme 的可观测性平台"。 |
-   | **OTLP 端点 URL** | 您的可观测性平台 OTLP/HTTP 端点的基础 HTTPS URL，需使用主机名而非 IP 地址。它可以带有路径前缀，例如 `https://gateway.example.com/otlp`。不要添加 `/v1/traces`，因为 API 会自动添加它。如果您设置了 **OTLP 追踪端点 URL**，API 会改用该 URL。 |
+   | **OTLP 端点 URL** | 您的可观测性平台 OTLP/HTTP 端点的基础 HTTPS URL，需使用主机名而非 IP 地址。它可以带有路径前缀，例如 `https://gateway.example.com/otlp`。不要添加 `/v1/traces`，因为 API 会自动添加它。如果您设置了 **追踪端点 URL**，API 会改用该 URL。 |
    | **请求标头** | API 随每个请求发送的标头，例如您的可观测性平台的 API 密钥标头。请仅将凭据放在标头值中。保存后，Console 不会再次显示这些值。 |
-   | **内容模式** | **仅元数据**或**完整内容**。请参阅[内容模式的区别](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 |
+   | **Span 内容** | 位于**追踪**部分中。**仅元数据**或**完整内容**。请参阅[内容模式的区别](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 |
    | **工作区** | 目标接收其 span 的工作区：**全部**、**所选**或**除所选外的全部**。请参阅[为目标选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)。 |
-   | **OTLP 追踪端点 URL** | 可选，位于**高级设置**下。您的可观测性平台追踪端点的完整 URL，例如 `https://gateway.example.com/custom/traces`。当该平台在 OTLP 端点 URL 加 `/v1/traces` 以外的 URL 接收追踪时，请设置此项。它必须与 OTLP 端点 URL 使用相同的主机。 |
-   | **最大内容大小（MB）** | 可选，当内容模式为**完整内容**时位于**高级设置**下。API 在每个 span 中发送的最大内容量。Console 会根据您选择的**提供商**自动填写该值。请根据您的可观测性平台可接受的大小进行调整。将其留空即可发送 API 允许的最大内容量。请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)。 |
+   | **追踪端点 URL** | 可选，位于**追踪**部分的**高级**下。您的可观测性平台追踪端点的完整 URL，例如 `https://gateway.example.com/custom/traces`。当该平台在 OTLP 端点 URL 加 `/v1/traces` 以外的 URL 接收追踪时，请设置此项。它必须与 OTLP 端点 URL 使用相同的主机。 |
+   | **最大内容大小（MB）** | 可选，当**Span 内容**为**完整内容**时位于**追踪**部分的**高级**下。API 在每个 span 中发送的最大内容量。Console 会根据您选择的**提供商**自动填写该值。请根据您的可观测性平台可接受的大小进行调整。将其留空即可发送 API 允许的最大内容量。请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)。 |
 
 3. 点击**添加目标位置**保存。
 
-4. 在目标的**更多操作**菜单中点击**测试**。随后会显示一条消息，说明测试 span 已投递到您的收集器，或投递失败的原因（请参阅 [投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)）。
+4. 在保存后打开的目标页面上点击**发送测试**。随后会显示一条消息，说明测试 span 已投递到您的收集器，或投递失败的原因（请参阅 [投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)）。
 
 5. 检查 `anthropic.test` span 是否已到达您的可观测性平台。
 
 ### Admin API 和 CLI
 
-您也可以通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 添加目标，无需使用 Console。请以管理员身份登录 CLI，或使用其他 [Admin API 凭证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)，例如在 `ANTHROPIC_API_KEY` 中使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或服务账户密钥。在 Claude Platform on AWS 上，请改为将请求发送到 `https://aws-external-anthropic.{region}.api.aws`，并按照[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的说明使用您的 AWS 凭据签名。在该平台上，您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以管理目标。请求只能包含您的 AWS 账户在该区域中的工作区。
+您也可以通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 添加目标，无需使用 Console。请以管理员身份登录 CLI，或为具有管理员角色的服务账户使用 [`org:admin` 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#workload-ci-and-automation)。来自 Claude Console 的 API 密钥（包括 Admin API 密钥）只能查看和测试目标。请不要设置 `ANTHROPIC_API_KEY`，因为 SDK 和 CLI 会发送它，而不是您的登录凭据或令牌。
+
+在 Claude Platform on AWS 上，请改为将请求发送到 `https://aws-external-anthropic.{region}.api.aws`，并按照[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的说明使用您的 AWS 凭据签名。在该平台上，您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以管理目标。请求只能包含您的 AWS 账户在该区域中的工作区。
 
 <CodeGroup>
   ```bash cURL
+  # 以管理员身份登录一次，此操作会打开浏览器。
+  ant auth login --profile admin --admin
+
   curl --fail-with-body -sS "https://api.anthropic.com/v1/organizations/telemetry_destinations" \
-    -H "x-api-key: $ANTHROPIC_API_KEY" \
+    -H "authorization: Bearer $(ant auth print-credentials --profile admin --access-token)" \
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: telemetry-destinations-2026-08-11" \
     -H "content-type: application/json" \
@@ -237,7 +242,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
       headers_wo = {
         authorization = "Bearer ${var.observability_api_key}"
       }
-      # 递增以发送已更改的标头
+      # 递增此值以发送已更改的标头
       headers_wo_version = 1
       traces = {
         content_mode = "metadata_only"
@@ -260,9 +265,9 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 * **所选：** 仅您选择的工作区。
 * **除所选外的全部：** 与**全部**相同，但不包括您选择的工作区。
 
-对于**所选**或**除所选外的全部**，请在选项下方出现的搜索框中选择工作区。要在之后更改目标的工作区，请在**工作区**筛选器显示**全部**时，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上打开该目标的**更多操作**菜单。点击**编辑**，然后选择另一个**工作区**选项或在搜索框中更改工作区。
+对于**所选**或**除所选外的全部**，请在选项下方出现的搜索框中选择工作区。要在之后更改目标的工作区，请在**工作区**筛选器显示**全部**时，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上点击该目标，更改其**工作区**部分，然后点击**保存**。
 
-如果您在组织中拥有开发者角色，并在某个工作区中拥有工作区管理员角色，则可以将该工作区添加到**所选**目标，或将其从该目标中移除。请将**工作区**筛选器设置为该工作区，然后打开该目标的**更多操作**菜单。在 Claude Platform on AWS 上，Console 没有工作区管理员角色。在该平台上，将由您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以将工作区添加到目标或将其从该目标中移除。
+如果您在组织中拥有开发者角色，并在某个工作区中拥有工作区管理员角色，则可以将该工作区添加到**所选**目标，或将其从该目标中移除。请将**工作区**筛选器设置为该工作区，然后打开该目标所在行中的**更多操作**菜单。在 Claude Platform on AWS 上，Console 没有工作区管理员角色。在该平台上，将由您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以将工作区添加到目标或将其从该目标中移除。
 
 API 会将 span 发送到覆盖[请求或会话运行所在工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)的每个已启用目标。
 
@@ -698,9 +703,9 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
 * 端点发送 `3xx` 重定向。
 * 所有交付在 24 小时内均失败。
 
-目标被禁用期间，API 会丢弃其 span，即使之后重新启用，这些 span 也不会被发送。要恢复导出，请修复原因，并在该目标的**更多操作**菜单中使用**测试**确认修复。然后，在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上的**工作区**筛选器显示**全部**时，在同一菜单中点击**启用**。导出会在大约一分钟内重新开始。在下一次投递之前，**投递**列可能仍显示**失败**和之前的错误。
+目标被禁用期间，API 会丢弃其 span，即使之后重新启用，这些 span 也不会被发送。要恢复导出，请修复原因，然后在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上的**工作区**筛选器显示**全部**时点击该目标。使用**发送测试**确认修复，然后点击**启用**。导出会在大约一分钟内重新开始。在下一次投递之前，**投递**列可能仍显示**失败**和之前的错误。
 
-要更改目标，请在**工作区**筛选器显示**全部**时打开其**更多操作**菜单。然后点击**编辑**、**禁用**、**启用**或**删除**。禁用或删除目标后，投递会在大约一分钟内停止。如果您更改了 **OTLP 端点 URL** 的主机，请重新输入标头值。如果该目标有 **OTLP 追踪端点 URL**，请为其设置相同的新主机，或将其清空。
+要更改目标，请以相同方式打开其页面，更改其设置，然后点击**保存**。您也可以在该页面上点击**禁用**或**启用**，或在**更多操作**菜单中点击**删除**。禁用或删除目标后，投递会在大约一分钟内停止。如果您更改了 **OTLP 端点 URL** 的主机，请重新输入标头值。如果该目标有 **追踪端点 URL**，请为其设置相同的新主机，或将其清空。
 
 ## 限制
 
@@ -734,7 +739,7 @@ Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Ag
 | 错误 | 可能的原因 |
 | ----- | ----- |
 | HTTP error (status 401) 或 HTTP error (status 403) | 身份验证请求头错误 |
-| HTTP error (status 404) | **OTLP 端点 URL** 或 **OTLP 追踪端点 URL** 中的路径错误 |
+| HTTP error (status 404) | **OTLP 端点 URL** 或 **追踪端点 URL** 中的路径错误 |
 | Invalid address | 端点的主机名不存在，或无法解析为公共 IP 地址 |
 | Temporary DNS failure | 端点的主机名 DNS 查询失败，例如因为其 DNS 服务器返回了错误 |
 | TLS failure | TLS 问题，例如端点的证书问题 |

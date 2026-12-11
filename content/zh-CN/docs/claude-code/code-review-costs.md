@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -45,7 +53,7 @@ Code Review 通过[使用额度](https://support.claude.com/en/articles/12429409
 
 ## 限制您的支出
 
-要为 Code Review 设置每月支出上限，请前往 [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage)，为 Claude Code Review 服务配置上限。该上限适用于整个组织。
+在设置支出上限之前，Code Review 本身没有每月支出上限，包括在您的套餐试用期间。要为 Code Review 设置每月支出上限，请前往 [claude.ai/admin-settings/usage](https://claude.ai/admin-settings/usage)，为 Claude Code Review 服务配置上限。该上限适用于整个组织。
 
 当以下任一项用尽时，Code Review 会跳过审查：
 

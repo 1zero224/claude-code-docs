@@ -6,19 +6,19 @@
 
 - Claude Code 优先使用环境变量 API 密钥而非已认证的订阅。
 
-- 这是有意设计的行为，旨在让您灵活选择身份验证方法。
+- 这是有意设计的行为，旨在为您提供选择身份验证方法的灵活性。
 
 - 当 API 密钥设置为环境变量时，您将通过与该密钥关联的 API 账户按 API 按量付费费率收费。
 
-- 即使您已使用 claude.ai 订阅或其他 Console 账户登录 Claude Code，也会如此。
+- 即使您使用 Claude 订阅或不同的 Console 账户登录 Claude Code，也会发生这种情况。
 
 ## 最佳实践
 
 **要将 Claude Code 与您的 Claude 订阅一起使用：**保持 ANTHROPIC_API_KEY 环境变量未设置。
 
-- 这可以防止意外的 API 费用，并确保您使用订阅包含的用量。
+- 这可以防止意外的 API 费用，并确保您使用订阅包含的使用额度。
 
-- 如果您偶尔需要使用特定的 API 密钥，仅在需要时临时设置。
+- 如果您偶尔需要使用特定的 API 密钥，仅在需要时临时设置它。
 
 - 定期在 Claude Code 中运行 /status 以验证您当前的身份验证方法。
 
@@ -28,13 +28,13 @@
 
 1. 在初始设置期间，如果在您的环境变量中检测到 API 密钥，Claude Code 会要求您确认要使用哪种身份验证方法。
 
-2. 成功登录后，如果两个凭证都处于活跃状态，您会看到一条通知，提醒您可能产生意外的 API 费用。
+2. 成功登录后，如果两个凭证都处于活跃状态，您会看到一条通知，提醒您可能会产生意外的 API 费用。
 
 ## 检查您的当前配置
 
-要验证是否将 API 密钥设置为环境变量，请在 Claude Code 中运行 /status。这将显示当前活跃的身份验证方法。
+要验证是否将 API 密钥设置为环境变量，请在 Claude Code 中运行 /status。这将显示当前处于活跃状态的身份验证方法。
 
-要直接检查您的环境变量，请在终端（Claude Code 外部）中运行以下命令之一：
+要直接检查您的环境变量，请在终端中运行以下命令之一（在 Claude Code 外部）：
 
 macOS/Linux：
 
@@ -56,7 +56,7 @@ echo $env:ANTHROPIC_API_KEY
 
 ## 临时设置 API 密钥
 
-如果您仅需要为当前终端会话使用 API 密钥：
+如果您只需要为当前终端会话使用 API 密钥：
 
 macOS/Linux：
 
@@ -107,7 +107,7 @@ Windows：
 
 4. 变量值：your-api-key-here
 
-5. 点击确定并重启终端
+5. 点击确定并重启您的终端
 
 ## 删除 API 密钥环境变量
 
@@ -125,11 +125,15 @@ sed -i '' '/ANTHROPIC_API_KEY/d' ~/.zshrc
 source ~/.zshrc
 ```
 
+如果您使用 bash，请改为在 `~/.bash_profile` 上运行相同的命令。
+
 Linux（永久）
 
 ```
 sed -i '/ANTHROPIC_API_KEY/d' ~/.zshrc
 ```
+
+如果您使用 bash，请改为在 `~/.bash_profile` 上运行相同的命令。
 
 Windows CMD：
 
@@ -145,12 +149,12 @@ Remove-Item Env:ANTHROPIC_API_KEY
 
 Windows（永久）：从系统环境变量设置中删除该变量。
 
-## 需要避免的常见问题
+## 要避免的常见问题
 
 - 在 shell 配置文件中设置环境变量后忘记它们。
 
 - 更改环境变量后未重启终端。
 
-- 在环境中配置了 API 密钥时，误以为您在使用订阅。
+- 当环境中配置了 API 密钥时，假设您使用的是订阅。
 
-如有任何问题，请**[联系我们的支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)**。
+如有任何疑问，请**[联系我们的支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)**。

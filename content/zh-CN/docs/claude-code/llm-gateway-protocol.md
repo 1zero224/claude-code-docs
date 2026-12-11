@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -183,7 +191,7 @@ Claude Code 读取这些响应头来检测停滞的流、决定是否以及何�
 
 ## 系统提示归属块
 
-Claude Code 在系统提示前面加上一个短的归属块，其中包含客户端版本和从对话派生的指纹。`api.anthropic.com` 端点在处理前删除该块，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示的一部分接收。
+Claude Code 在系统提示前面加上一个短的归属块，其中包含客户端版本和从对话派生的指纹。`api.anthropic.com` 端点在该块未经修改地作为第一个系统块到达时，会在处理前将其删除，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示的一部分接收。
 
 该删除是位置相关的，因此只有在网关原样转发 `system` 数组时才有效。要在不丢失其他系统内容的情况下将该块排除在提示词之外，请执行以下操作：
 
@@ -353,7 +361,7 @@ Claude Code 发送的功能集随版本增长。有关当前 beta 请求头字�
 
 ### 请求和响应
 
-请求是 `GET /v1/models?limit=1000`，超时为 3 秒，任何重定向都被视为失败，因此凭证不会泄露到重定向目标。响应缓慢或重定向 `/v1/models` 的 gateway，即使是 `http` 到 `https`，也会无声地失败发现；在配置的基础 URL 处直接提供端点。
+请求是 `GET /v1/models?limit=1000`，默认超时为 3 秒，任何重定向都被视为失败，因此凭证不会泄露到重定向目标。响应慢于超时时间或重定向 `/v1/models` 的 gateway，即使是 `http` 到 `https`，也会使发现静默失败；在配置的基础 URL 处直接提供端点。
 
 要给缓慢的 gateway 更长的时间，请设置 [`CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS`](https://code.claude.com/docs/zh-CN/env-vars#variables)。该变量需要 Claude Code v2.1.269 或更高版本。
 

@@ -122,17 +122,18 @@ persist(cursor)
 | 本地会话记录（用户机器上的会话） | 默认 6 年；如果您的组织设置了有限的自定义对话保留期，则为该期限；在启用了 HIPAA 就绪的组织中为 30 天 | 默认由 Anthropic 控制；当您的组织设置自定义期限时由您的组织控制 |
 | 远程会话记录（云端会话），Claude Tag 会话记录除外 | 无默认期限；请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion) | 默认由您的用户控制；对于 Claude 从聊天中启动的会话，还由您组织的保留策略控制 |
 | Claude Tag 会话记录（云端会话） | 无默认期限；随其频道或 Slack 工作区一同删除（请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)） | 您的组织 |
-| 通过 Compliance API 硬删除的内容 | 不保留；删除立即生效且不可恢复 | `DELETE` 端点的调用方 |
+| 通过 Compliance API 硬删除的内容 | 不保留；删除不可恢复 | `DELETE` 端点的调用方 |
 
 要了解 Claude Platform 其他部分如何处理保留，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 
 请按如下方式在"导出并归档"与"按需 API 检索"之间做出决定：
 
 * 如果您对活动元数据或本地会话记录的法律保全或审计期限超过 6 年，请在摄取时将活动源页面和本地会话记录导出到您自己的归档中。
-* 如果您的内容保留策略短于您的电子取证期限，请在保留期到期之前导出聊天和文件内容；Compliance API 无法返回已被保留策略删除的内容。这同样适用于本地会话记录：当您的组织设置了有限的自定义对话保留期时，本地会话记录将遵循该期限，即使该期限短于 6 年。一旦设置发生变更，本地会话端点将立即停止返回早于组织当前期限的消息，并且之后延长期限也无法恢复已过期的记录，因此请导出任何需要保留超过该期限的记录。
+* 如果您的内容保留策略短于您的电子取证期限，请在保留期到期之前导出聊天和文件内容。Compliance API 无法返回已被保留策略删除的内容。
+* 如果您的组织设置了有限的自定义对话保留期，请在每条需要保留超过该期限的本地会话记录到期之前将其导出。即使该期限短于 6 年，也同样适用。之后延长期限也无法恢复已过期的记录。要了解对该期限的更改何时生效，请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)。
 * 如果您必须在聊天内容或远程会话记录被删除后仍保留它们（例如在法律保全下），请在摄取时将聊天、文件、artifact 和远程会话内容导出到您自己的归档中；Compliance API 无法返回已被删除的内容。
 * 如果您必须保留 Claude Tag 会话记录，请在摄取时将其导出到您自己的归档中。移除频道、在 Slack 中删除频道或断开 Slack 工作区连接都会删除这些记录，此后 Compliance API 将无法返回它们。
-* 如果某个工作流可能会发起 Compliance API 硬删除（例如 DLP 强制执行），请先检索并归档目标内容。硬删除之后没有恢复窗口。
+* 如果某个工作流可能会发起 Compliance API 硬删除（例如为了执行数据防泄漏规则），请先检索并归档目标内容。硬删除之后没有恢复窗口。
 
 在所有其他情况下，请依赖直接的 API 检索，避免维护并行副本。
 

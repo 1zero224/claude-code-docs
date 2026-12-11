@@ -15,11 +15,11 @@ description: 了解 Anthropic 模型和功能的定价结构
 | Model | Base input tokens | 5m cache writes | 1h cache writes | Cache hits and refreshes | Output tokens |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Claude Fable 5.2 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok<sup>1</sup> | $40 / MTok |
-| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok<sup>1</sup> | $40 / MTok |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/articles/14604842)) | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok<sup>1</sup> | $40 / MTok |
 | Claude Fable 5.1 | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $0.25 / MTok<sup>1</sup> | $50 / MTok |
 | Claude Fable 5 | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $10 / MTok | $12.50 / MTok | $20 / MTok | $1 / MTok | $50 / MTok |
 | Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |
 | Claude Opus 5 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
 | Claude Opus 4.8 | $5 / MTok | $6.25 / MTok | $10 / MTok | $0.50 / MTok | $25 / MTok |
@@ -49,7 +49,7 @@ description: 了解 Anthropic 模型和功能的定价结构
 * **5m cache writes:** Writing a prompt prefix to the 5-minute prompt cache.
 * **1h cache writes:** Writing a prompt prefix to the 1-hour prompt cache.
 * **Cache hits and refreshes:** Reading a prompt prefix from the prompt cache, which also refreshes it.
-* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/en/articles/14604842). To request access, apply to the program that covers your use case.
+* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/articles/14604842). To request access, apply to the program that covers your use case.
 * **Retired:** May still be available on other cloud platforms. See [Model deprecations](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations) for more.
 
 Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that contributes to their improved performance on a wide range of tasks. This tokenizer produces approximately 30% more tokens for the same text. The exact increase depends on the content and workload shape. Claude Sonnet 4.6 and earlier models use the previous tokenizer.
@@ -222,11 +222,11 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Model | Batch input | Batch output |
 | :---- | :---- | :---- |
 | Claude Fable 5.2 | $4 / MTok | $20 / MTok |
-| Claude Mythos 5.2 ([limited availability](https://support.claude.com/en/articles/14604842)) | $4 / MTok | $20 / MTok |
+| Claude Mythos 5.2 ([limited availability](https://support.claude.com/articles/14604842)) | $4 / MTok | $20 / MTok |
 | Claude Fable 5.1 | $5 / MTok | $25 / MTok |
-| Claude Mythos 5.1 ([limited availability](https://support.claude.com/en/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Mythos 5.1 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Fable 5 | $5 / MTok | $25 / MTok |
-| Claude Mythos 5 ([limited availability](https://support.claude.com/en/articles/14604842)) | $5 / MTok | $25 / MTok |
+| Claude Mythos 5 ([limited availability](https://support.claude.com/articles/14604842)) | $5 / MTok | $25 / MTok |
 | Claude Opus 5.5 | $2 / MTok | $10 / MTok |
 | Claude Opus 5 | $2.50 / MTok | $12.50 / MTok |
 | Claude Opus 4.8 | $2.50 / MTok | $12.50 / MTok |
@@ -245,7 +245,7 @@ Batch API 允许异步处理大量请求，输入和输出令牌均可享受 50%
 | Claude Haiku 4.5 | $0.50 / MTok | $2.50 / MTok |
 
 * **MTok:** Million tokens. $5 / MTok is $5 for every million tokens.
-* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/en/articles/14604842). To request access, apply to the program that covers your use case.
+* **Limited access:** Available only to organizations verified through Anthropic’s verification programs, such as the [Cyber Verification Program](https://support.claude.com/articles/14604842). To request access, apply to the program that covers your use case.
 * **Retired:** May still be available on other cloud platforms. See [Model deprecations](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations) for more.
 
 有关批处理的更多信息，请参阅[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)。
@@ -477,7 +477,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 | ----- | ----- | ----- |
 | 会话运行时间 | 每会话小时 0.08 美元 | `running` 状态持续时间 |
 
-运行时间精确到毫秒计量，并且仅在会话状态为 `running` 时累计。处于 `idle`（等待您的下一条消息或工具确认）、`rescheduling` 或 `terminated` 状态的时间不计入运行时间。
+运行时间精确到毫秒计量，并且仅在会话状态为 `running` 时累计。处于 `idle`（等待您的下一条消息或工具确认）、`rescheduling` 或 `terminated` 状态的时间不计入运行时间。使用异步工具的会话在其他工作继续进行时会保持 `running` 状态，即使某个工具调用正在等待您的回答也是如此。请参阅[异步工具的成本和预算](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-run#cost-and-budgets)。
 
 <Note>
   使用 Claude Managed Agents 时，会话运行时间取代了[代码执行](https://platform.claude.com/docs/zh-CN/about-claude/pricing#code-execution-tool)的容器小时计费模式。除会话运行时间外，您不会另外为容器小时付费。
@@ -510,7 +510,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 使用 Claude 构建代理时：
 
-1. **使用合适的模型：** 简单任务选择 Haiku，大多数生产工作负载选择 Sonnet，最复杂的推理选择 Opus。
+1. **使用合适的模型：** 大多数工作负载从 Claude Opus 5.5 开始。然后，尝试较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别、Claude Sonnet 5.5 或 Claude Haiku 5.5，并比较每个已完成任务的成本。请参阅[优化成本与智能](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)。
 2. **实施提示缓存：** 降低重复上下文的成本。
 3. **批量操作：** 对非时间敏感的任务使用 Batch API。
 4. **监控使用模式：** 跟踪令牌消耗以发现优化机会。

@@ -10,7 +10,7 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 在 Pro、Max、Ultra 和 Team 计划上，以及在管理员已启用的 Enterprise 计划上，侧边栏现在作为 Claude Cowork 会话运行，因此它使用与网络和桌面上的 Cowork 相同的界面。您的对话已保存到您的历史记录中，可以在您的其他设备上重新打开。Cowork 侧边栏还默认为“自动批准”模式，因此 Claude 会持续工作，仅在需要您批准的操作时暂停。
 
-如果您更希望使用之前的侧边栏，请点击右上角的三个点，然后选择“切换回经典版本。”有关详细信息，请参阅 **[Chrome 中的 Claude 入门](https://support.claude.com/en/articles/12012173)**。
+有关详细信息，请参阅 **[Chrome 中的 Claude 入门](https://support.claude.com/en/articles/12012173)**。
 
 ## 我看不到 Cowork 侧边栏
 
@@ -34,7 +34,7 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 ## 扩展程序无法安装或登录
 
-- 验证您拥有有效的付费计划订阅（Pro、Max、Ultra、Team 或 Enterprise）。
+- 验证您有有效的付费计划订阅（Pro、Max、Ultra、Team 或 Enterprise）。
 
 - 如果您使用的是 Team 或 Enterprise 计划，请与您的管理员确认已为您的组织启用该扩展程序。
 
@@ -52,17 +52,17 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - 检查您是否已为该网站授予权限（请参阅 **[Chrome 中的 Claude 权限指南](https://support.claude.com/en/articles/12902446-claude-for-chrome-permissions-guide)**）。
 
-- 该网站可能属于 Claude 的默认阻止类别（金融服务、银行、投资平台、加密货币交易所、成人内容、盗版内容）。
+- 该网站可能在 Claude 的默认阻止类别中（金融服务、银行、投资平台、加密货币交易所、成人内容、盗版内容）。
 
 - 如果您使用的是 Team 或 Enterprise 计划，您的管理员可能已限制对此网站的访问。请联系您的管理员了解更多信息。
 
 ## 扩展程序无法连接到 Claude Desktop 或 Claude Code
 
-- 首先，如果 Chrome 扩展程序无法连接到 Claude Code 或 Claude Desktop，请尝试重启或更新该扩展程序。
+- 首先，如果 Chrome 扩展程序无法连接到 Claude Code 或 Claude Desktop，请尝试重启或更新它。
 
-- 如果桌面应用程序 Connector 设置中的 Claude in Chrome 切换开关未激活，请重启或更新 Claude Desktop。
+- 如果 Claude in Chrome 切换在您的桌面应用 Connector 设置中未激活，请重启或更新 Claude Desktop。
 
-- 如果扩展程序无法连接到 Claude Code，请重启或更新 Claude Code。
+- 如果扩展程序无法连接到 Claude Code，请重启或更新它。
 
 ---
 
@@ -80,9 +80,9 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - **点赞/点踩** Claude 在侧边栏中的回复。
 
-- **报告可疑的提示词注入**，如果 Claude 行为异常。
+- **报告可疑的提示注入**（如果 Claude 行为异常）。
 
-  - **发送电子邮件至 <usersafety@anthropic.com>** 报告任何安全问题或异常行为。
+  - **发送电子邮件至 <usersafety@anthropic.com>** 以报告任何安全问题或异常行为。
 
 - **[联系支持](https://support.claude.com/en/articles/9015913-how-to-get-support)**以解决技术问题或账户问题。
 
@@ -98,4 +98,4 @@ Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterpris
 
 - 尝试的恶意攻击类型
 
-**注意：**随着我们根据用户反馈和安全考虑开发此功能，功能和功能可能会发生变化。
+**注意：**随着我们根据用户反馈和安全考虑开发此功能，功能和特性可能会发生变化。

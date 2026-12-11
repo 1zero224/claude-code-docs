@@ -72,12 +72,14 @@ Claude 的响应会根据它使用的是[客户端工具还是服务器工具](h
 }
 ```
 
+`tool_result` 块还可以包含一个可选的 `status` 字段。借助该字段，您可以在运行缓慢的自定义工具完成之前就答复其调用，并在稍后的 `tool_result` 块中发送其结果。有关该字段的取值，以及请求和您的循环还需要满足的其他条件，请参阅[使工具调用异步化](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async)。
+
 回应计算机使用或浏览器使用成员块的 `tool_result` 还必须回传与 `tool_use` 块相同的 `toolset_name` 值；省略该值的成员结果将被拒绝。其 `content` 的范围也更窄：成员结果只能包含 `text` 和 `image` 块，而浏览器使用结果可以额外添加一个 [`browser_state`](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#track-tabs-and-page-state) 块（[标签页管理成员](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#tab-management-results)仅返回该块）。
 
 <Note>
   **重要的格式要求：**
 
-  * 工具结果块必须在消息历史中紧跟其对应的工具使用块。您不能在助手的工具使用消息和用户的工具结果消息之间包含任何消息。
+  * 工具结果块必须在消息历史中紧跟其对应的工具使用块。您不能在助手的工具使用消息和用户的工具结果消息之间包含任何消息。对于异步工具，此规则适用于某个调用的第一个 `tool_result` 块。该调用的后续块放在之后的消息中：请参阅"使工具调用异步化"中的[发送后续结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#send-a-late-result)。
   * 在包含工具结果的用户消息中，`tool_result` 块必须位于 content 数组的最前面。任何文本都必须放在所有工具结果之后。
   * 如果助手轮次还调用了尚无结果块的[服务器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools)，则用户消息必须仅包含 `tool_result` 块。结果之后的文本会提前结束该轮次；对于 Claude 直接调用的服务器工具，请求随后会失败并返回 400 错误，错误中会指明未解决的服务器工具。请参阅[停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#tool-use)。
 

@@ -143,6 +143,8 @@ Create a Memory Store
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -416,6 +418,8 @@ List Memory Stores
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -669,6 +673,8 @@ Retrieve a Memory Store
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -943,6 +949,8 @@ Update a Memory Store
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -1196,6 +1204,8 @@ Delete a Memory Store
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -1402,6 +1412,8 @@ Archive a Memory Store
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -1748,6 +1760,8 @@ Create a Memory
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -1873,7 +1887,11 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_managed_agents_memory = anthropic.beta.memory_stores.memories.create("memory_store_id", content: "content", path: "/P")
+beta_managed_agents_memory = anthropic.beta.memory_stores.memories.create(
+  "memory_store_id",
+  content: "content",
+  path: "/P"
+)
 
 puts(beta_managed_agents_memory)
 ```
@@ -2052,6 +2070,8 @@ List Memories
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -2357,6 +2377,8 @@ Retrieve a Memory
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -2482,7 +2504,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_managed_agents_memory = anthropic.beta.memory_stores.memories.retrieve("memory_id", memory_store_id: "memory_store_id")
+beta_managed_agents_memory = anthropic.beta.memory_stores.memories.retrieve(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
 
 puts(beta_managed_agents_memory)
 ```
@@ -2666,6 +2691,8 @@ Update a Memory
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -2791,7 +2818,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_managed_agents_memory = anthropic.beta.memory_stores.memories.update("memory_id", memory_store_id: "memory_store_id")
+beta_managed_agents_memory = anthropic.beta.memory_stores.memories.update(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
 
 puts(beta_managed_agents_memory)
 ```
@@ -2941,6 +2971,8 @@ Delete a Memory
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -3018,7 +3050,10 @@ require "anthropic"
 
 anthropic = Anthropic::Client.new(api_key: "my-anthropic-api-key")
 
-beta_managed_agents_deleted_memory = anthropic.beta.memory_stores.memories.delete("memory_id", memory_store_id: "memory_store_id")
+beta_managed_agents_deleted_memory = anthropic.beta.memory_stores.memories.delete(
+  "memory_id",
+  memory_store_id: "memory_store_id"
+)
 
 puts(beta_managed_agents_deleted_memory)
 ```
@@ -3223,6 +3258,8 @@ List Memory Versions
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 
@@ -3595,6 +3632,8 @@ Retrieve a Memory Version
 
   - `:"ce-connectors-2026-09-16"`
 
+  - `:"ce-project-tags-2026-10-09"`
+
   - `:"efs-2026-10-01"`
 
   - `:"google-managed-data-controls-2026-09-01"`
@@ -3949,6 +3988,8 @@ Redact a Memory Version
   - `:"ce-claude-code-managed-settings-2026-10-06"`
 
   - `:"ce-connectors-2026-09-16"`
+
+  - `:"ce-project-tags-2026-10-09"`
 
   - `:"efs-2026-10-01"`
 

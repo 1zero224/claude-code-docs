@@ -375,7 +375,7 @@ featureMetadata:
 
 ### 自定义工具调用始终没有返回
 
-如果会话以 `requires_action` 停止原因处于 `idle` 状态，说明没有 worker 或客户端为该工具提供服务。请参阅[提供自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-custom-tools#serve-a-custom-tool)。
+如果会话以 `requires_action` 停止原因处于 `idle` 状态，说明该调用需要您的[工具确认](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#respond-to-confirmation-requests)，或者没有 worker 或客户端为该工具提供服务。请参阅[提供自定义工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-custom-tools#serve-a-custom-tool)。
 
 ### 封装的 MCP 工具调用挂起
 

@@ -131,6 +131,8 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
 
     - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
 
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
     - `Efs2026_10_01("efs-2026-10-01")`
 
     - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
@@ -265,10 +267,7 @@ This endpoint accepts the environment key as a bearer token. It rejects a Claude
 using System;
 using Anthropic.Models.Beta.Environments.Work;
 
-WorkListParams parameters = new()
-{
-    EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW"
-};
+WorkListParams parameters = new() { EnvironmentID = "env_011CZkZ9X2dpNyB7HsEFoRfW" };
 
 var page = await client.Beta.Environments.Work.List(parameters);
 await foreach (var item in page.Paginate())

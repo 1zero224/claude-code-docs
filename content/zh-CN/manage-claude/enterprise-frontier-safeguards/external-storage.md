@@ -717,6 +717,12 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 如果该工作区使用的是 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，具体见[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中的说明。
 
+<Where cloud="claude" label="Claude Platform">
+
+部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
+
+</Where>
+
 <Warning>
   在发送此请求之前，请确认您的密钥或令牌属于将使用此存储桶的各个工作区所在的组织。第一个成功的附加请求会[将您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)、其名称、其 KMS 密钥和其 IAM 角色与该组织关联。请将此视为永久性的。
 </Warning>
@@ -1863,6 +1869,18 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 <Where method="api" label="Admin API">
 
 存储桶激活后，请将其附加到每个应使用它的工作区。如果某个工作区使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，如[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中所述。
+
+<Where cloud="claude" label="Claude Platform">
+
+部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
+
+</Where>
+
+<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">
+
+部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
+
+</Where>
 
 </Where>
 

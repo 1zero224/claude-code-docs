@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,13 +16,13 @@
 
 Claude Code 可以访问一组内置工具，帮助它理解和修改您的代码库。工具名称是您在[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[子代理工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md)和[hook 匹配器](https://code.claude.com/docs/zh-CN/hooks.md)中使用的确切字符串。
 
-要控制 Claude 可以使用哪些工具以及何时首先询问，请在您的设置、[hooks](https://code.claude.com/docs/zh-CN/hooks.md) 或[子代理的工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)中配置[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)。有关接受工具名称的每个位置，请参阅[使用权限规则和 hooks 配置工具](#configure-tools-with-permission-rules-and-hooks)。
+要控制 Claude 可以使用哪些工具以及何时首先询问，请配置您设置中的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)、[hooks](https://code.claude.com/docs/zh-CN/hooks.md) 或[子代理的工具列表](https://code.claude.com/docs/zh-CN/sub-agents.md#supported-frontmatter-fields)。有关接受工具名称的每个位置，请参阅[使用权限规则和 hooks 配置工具](#configure-tools-with-permission-rules-and-hooks)。
 
 要添加自定义工具，请连接一个 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)。要使用可重用的基于提示的工作流扩展 Claude，请编写一个[skill](https://code.claude.com/docs/zh-CN/skills.md)，它通过现有的 `Skill` 工具运行，而不是添加新的工具条目。
 
 > [!NOTE]
 >
-> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器决定大多数权限提示，而不是您。`Permission required` 列显示工具是否在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和其他目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
+> 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，分类器决定大多数权限提示，而不是您。`需要权限` 列显示工具是否在[手动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)中为工作目录内的路径提示。标记为"否"的文件访问工具，包括 `Read`、`Grep` 和 `Glob`，仍然会为[工作目录和其他目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外的路径提示，但 Claude Code 自身需要的文件除外。
 >
 > `Bash` 标记为"是"，但运行内置的[只读命令](https://code.claude.com/docs/zh-CN/permissions.md#read-only-commands)而不提示。
 
@@ -134,7 +142,7 @@ Agent tool 在单独的上下文窗口中生成一个子代理。子代理自主
 
 ## AskUserQuestion 工具行为
 
-Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题。通过选择一个选项来回答，或通过 `Other` 行或备注字段输入您自己的文本。
+Claude 使用 `AskUserQuestion` 在需要决策或澄清时向您提出多选题。通过选择一个选项来回答，或通过 `Other` 行输入您自己的文本。
 
 ### 问题自动继续超时
 
@@ -168,7 +176,7 @@ Bash 工具在单独的进程中运行每个命令。
 两个[环境变量](https://code.claude.com/docs/zh-CN/env-vars.md)控制 Claude 获得的内容，用于在前台运行的命令：
 
 * `BASH_DEFAULT_TIMEOUT_MS` — 当 Claude 不传递超时时的默认值；开箱即用为两分钟
-* `BASH_MAX_TIMEOUT_MS` — 使用默认值，设置上限以限制 Claude 请求的任何内容：有效上限是两者中较大的，开箱即用为十分钟
+* `BASH_MAX_TIMEOUT_MS` — 与默认值一起设置上限，限制 Claude 请求的任何超时：有效上限是两者中较大的，开箱即用为十分钟
 
 在具有[后台命令时间限制](#time-limit-for-background-commands)的会话中，对于 Claude 在后台启动的命令，`timeout` 改为设置命令在那里可以运行多长时间，并使用该限制单独的默认值和最大值。[PowerShell 工具](#powershell-tool)遵循相同的超时规则并读取相同的两个变量。
 
@@ -295,7 +303,7 @@ Claude 结束交互式会话后，会话被锁定。新提示和大多数命令�
 
 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `-p` 标志恢复已结束的会话会出错并以代码 1 退出，因此脚本不会将已结束的运行读取为成功。
 
-该工具从不提示权限，[PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。虽然任何其他工具仍然存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
+该工具从不提示权限，[PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#pretooluse) 也不会为其运行。只要还有任何其他工具存在，你也无法阻止它：命名 `EndConversation` 的[拒绝和询问规则](https://code.claude.com/docs/zh-CN/permissions.md#tool-specific-permission-rules)无效，`--disallowedTools` 和 `--tools` 列表都无法将其删除。这个豁免是有意的：该工具除了结束对话外什么都不做，从不读取或修改文件或数据，这种保护措施只有在应用它的会话无法将其关闭时才能有效。当你的拒绝规则删除所有其他工具并且也匹配 `EndConversation` 时，如 `"*"` 所做的那样，Claude Code 也会将其删除，而不是将其作为唯一工具保留，除非允许规则明确命名 `EndConversation`。删除所有其他工具但不匹配 `EndConversation` 的拒绝列表会将其保留在原位。
 
 [子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)永远不会获得该工具。共享主对话工具列表的后台任务会看到它，但在那里调用它不会结束任何内容。
 
@@ -465,7 +473,7 @@ NotebookEdit 会拒绝更改某些[非 UTF-8 文件](#non-utf-8-files)，例如 
 
 ### 替换单元格会清除文件中已保存的输出
 
-当 NotebookEdit 替换代码单元格时，其执行计数和已保存的输出会被清除。要恢复输出，请重新运行该单元格以及所有使用其定义的函数或变量的单元格。有关 VS Code 工作流，请参阅[使用 Jupyter notebooks](https://code.claude.com/docs/zh-CN/vs-code.md#work-with-jupyter-notebooks)。
+当 NotebookEdit 替换代码单元格时，其执行计数和已保存的输出会被清除。要恢复输出，请重新运行该单元格以及所有使用其定义的函数或变量的单元格。有关 VS Code 工作流，请参阅[编辑 Jupyter notebooks](https://code.claude.com/docs/zh-CN/vs-code-guide.md#work-with-jupyter-notebooks)。
 
 ## PowerShell 工具
 
@@ -473,7 +481,7 @@ PowerShell 工具让 Claude 能够原生运行 PowerShell 命令。在 Windows �
 
 * **Windows 不带 Git Bash**：该工具自动启用。
 * **Windows 安装了 Git Bash**：对于 claude.ai 和 Console 账户，该工具默认启用；在 Amazon Bedrock、Google Cloud 的 Agent Platform 和 Microsoft Foundry 会话中，设置 `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` 以启用它，或设置 `0` 以关闭它。
-* **Linux、macOS 和 WSL**：该工具是可选的。
+* **Linux、macOS 和 WSL**：该工具需要手动启用。
 
 您的 [PreToolUse hooks](https://code.claude.com/docs/zh-CN/hooks.md#powershell) 在 `tool_input.command` 中接收该工具的命令字符串，字段与 Bash 工具相同。
 
@@ -738,7 +746,7 @@ Claude 的回复可能会遗漏页面上 Claude 未询问的任何内容。在�
 
 ### 查明 WebFetch 不可用的原因
 
-如果 Claude 无法获取任何页面，请在会话中运行 `/status`，并检查 `Organization configuration` 和 `Organization policy` 行：
+如果 Claude 无法获取任何页面，请在终端或 VS Code 会话中运行 `/status`，并检查 `Organization configuration` 和 `Organization policy` 行：
 
 * **`Organization configuration` 列出了 `HIPAA`**：WebFetch 已关闭。请参阅[开发者在 Claude Code 中看到的内容](https://code.claude.com/docs/zh-CN/hipaa-setup.md#what-developers-see-in-claude-code)。
 * **`Organization policy` 报告策略未加载并提到了 web fetch**：请按照该行给出的任何修复方法操作。一旦允许 WebFetch 的策略加载完成，WebFetch 就会恢复可用，无需重启。

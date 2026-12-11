@@ -1,7 +1,7 @@
 ---
 title: SDK、CLI 和库
 url: https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview
-description: 用于基于 Claude API 进行构建的官方工具：七种语言的客户端 SDK、ant CLI、Terraform provider 以及特定框架的库。
+description: 用于基于 Claude API 进行构建的官方工具：客户端 SDK、ant CLI、Terraform provider 以及特定框架的库。
 ---
 
 Anthropic 提供四类官方工具，用于基于 Claude API 进行构建：
@@ -65,14 +65,14 @@ Anthropic 提供四类官方工具，用于基于 Claude API 进行构建：
 
 | 工具 | 最新版本 | 软件包 |
 | ----- | ----- | ----- |
-| ant CLI | `2.17.0` | [`github.com/anthropics/anthropic-cli`](https://github.com/anthropics/anthropic-cli/releases) |
-| Python | `2.19.0` | [PyPI 上的 `anthropic`](https://pypi.org/project/anthropic/) |
-| TypeScript | `1.19.0` | [`@anthropic-ai/sdk`](https://www.npmjs.com/package/@anthropic-ai/sdk) |
-| C# | `13.18.0` | [`Anthropic`](https://www.nuget.org/packages/Anthropic) |
-| Go | `2.20.0` | [`github.com/anthropics/anthropic-sdk-go/v2`](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2) |
-| Java | `3.18.0` | [`com.anthropic:anthropic-java`](https://central.sonatype.com/artifact/com.anthropic/anthropic-java) |
-| PHP | `1.19.0` | [`anthropic-ai/sdk`](https://packagist.org/packages/anthropic-ai/sdk) |
-| Ruby | `2.19.0` | [RubyGems 上的 `anthropic`](https://rubygems.org/gems/anthropic) |
+| ant CLI | `2.19.0` | [`github.com/anthropics/anthropic-cli`](https://github.com/anthropics/anthropic-cli/releases) |
+| Python | `2.20.0` | [PyPI 上的 `anthropic`](https://pypi.org/project/anthropic/) |
+| TypeScript | `1.20.0` | [`@anthropic-ai/sdk`](https://www.npmjs.com/package/@anthropic-ai/sdk) |
+| C# | `13.20.0` | [`Anthropic`](https://www.nuget.org/packages/Anthropic) |
+| Go | `2.21.0` | [`github.com/anthropics/anthropic-sdk-go/v2`](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2) |
+| Java | `3.21.0` | [`com.anthropic:anthropic-java`](https://central.sonatype.com/artifact/com.anthropic/anthropic-java) |
+| PHP | `1.20.0` | [`anthropic-ai/sdk`](https://packagist.org/packages/anthropic-ai/sdk) |
+| Ruby | `2.20.0` | [RubyGems 上的 `anthropic`](https://rubygems.org/gems/anthropic) |
 
 相同的版本信息也以 JSON 格式提供，地址为 `https://platform.claude.com/docs/sdk-versions.json`。
 

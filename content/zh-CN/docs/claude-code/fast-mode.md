@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -92,7 +100,9 @@ Opus 4.7 不支持快速模式，因此切换到它会关闭快速模式。Opus 
 
 快速模式定价在整个 1M token 上下文窗口中是固定的。有关要比较的标准费率，请参阅 [Claude 定价参考](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
 
-在对话中首次启用快速模式时，您需要为整个对话上下文支付完整的快速模式未缓存输入 token 价格。对话进行得越深入，成本就越高，因此在对话开始时启用快速模式的费用最低。快速模式和标准速度使用[各自独立的缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，因此之后的每次切换都会再次以未缓存方式读取部分或全部对话。
+> [!NOTE]
+>
+> 在对话中首次启用快速模式时，截至当时的对话会按快速模式定价作为[缓存写入](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)计费。在对话开始时启用，此项费用最低。由于快速模式和标准速度使用[各自独立的缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#turning-on-fast-mode)，之后的每次切换都会再次对部分或全部对话计费。
 
 ### 查看快速模式支出出现的位置
 
@@ -235,7 +245,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 这对于在用户运行多个并发会话的组织中控制成本很有用。用户的快速模式偏好仍然被保存，因此删除此设置会恢复默认的持久行为。
 
-当托管设置设置该密钥时，`/fast on` 仅在交互式终端会话中有效。在其他任何地方，包括[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云会话](#use-fast-mode-in-cloud-sessions)，它会被拒绝，显示您的组织已禁用快速模式的消息。
+当托管设置设置该键时，`/fast on` 仅在交互式终端会话中有效。在其他任何地方，包括[非交互式模式](https://code.claude.com/docs/zh-CN/headless.md)、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)和[云会话](#use-fast-mode-in-cloud-sessions)，它会被拒绝，显示您的组织已禁用快速模式的消息。
 
 ## 处理速率限制
 
@@ -250,7 +260,7 @@ export VERTEX_REGION_CLAUDE_FABLE_5_2=global
 
 如果您在会话中途用完使用额度，Claude Code 会在标准速度和定价下重试每个被拒绝的快速模式请求，因此您可以继续工作，没有冷却。您看到拒绝的方式取决于会话类型：
 
-* 在交互式会话中，Claude Code 显示"快速模式已禁用 · 使用额度已耗尽"通知，并关闭快速模式。您保存的快速模式偏好设置不会改变；运行 `/fast` 以重新打开快速模式。
+* 在交互式会话中，Claude Code 显示"Fast mode disabled · Out of usage credits"通知，并关闭快速模式。您保存的快速模式偏好设置不会改变；运行 `/fast` 以重新打开快速模式。
 * 在[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)中使用 `--output-format stream-json` 时，以及通过 Agent SDK 时，Claude Code 会在消息流上以子类型为 `notification` 的 `system` 消息发出相同的文本。在您用完使用额度期间，该消息每个轮次出现一次。快速模式保持打开。
 
 ## 研究预览

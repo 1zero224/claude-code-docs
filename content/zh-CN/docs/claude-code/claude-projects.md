@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -105,7 +113,7 @@
 将项目限定为一个您会持续补充的工作流，例如让某个 API 保持在延迟目标之内所需的全部工作。[何时使用项目](#when-to-use-a-project)提供了更多示例。然后填写对话框中的字段：
 
 * **Name**：项目在 **Projects** 列表中显示的名称。
-* **What do you want to work on?**（可选）：一行文字，将成为项目的目标，例如"Hold p95 API latency under 200 ms"。对话中的 Claude 会朝着该目标努力。如果没有目标，Claude 会根据您发送的任务开展工作，您之后也可以在 **Project settings > General** 中添加目标。
+* **What do you want to work on?**（可选）：一行文字，将成为项目的目标，例如"Hold p95 API latency under 200 ms"。对话中的 Claude 会朝着该目标努力。您之后可以在 **Project settings > Memory** 中添加目标。
 * **Context**（可选）：此项目要处理的 GitHub 仓库，以及线程应读取的任何文件、文件夹或 Google Drive 文件夹。每项都通过点击 **+** 添加。请添加大多数任务所需的仓库，而不是工作可能涉及的所有仓库；[决定要添加哪些仓库](#decide-which-repositories-to-add)介绍了如何选择，您之后也可以在 **Project settings > Environment** 中添加更多仓库。
 * **Project coordinator**：如果您看到此开关，请保持开启。如果将其关闭，您创建的将是[经典项目](#classic-projects)。
 
@@ -149,7 +157,7 @@
 
 ### 将聊天或云端会话移入项目
 
-您可以将 claude.ai 聊天或云端会话移入项目，它会在项目中作为线程继续进行。打开该聊天或会话的菜单，选择 **Move to project**，选择一个项目并确认。**Move to project** 正在 Pro 和 Max 计划中逐步推出。
+您可以将 claude.ai 聊天或云端会话移入项目，它会在项目中作为线程继续进行。打开该聊天或会话的菜单，选择 **Move to project**，选择一个项目并确认。**Move to project** 正在 Pro、Max 和 Ultra 计划中逐步推出。
 
 #### 查找或删除已移动的聊天或会话
 
@@ -288,7 +296,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 * 从项目的说明开始，但不加载其记忆文件
 * 仅在该计算机处于唤醒状态且远程控制打开时运行
 
-在 Team 和 Enterprise 计划中，需要由 Owner 先[为组织启用 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)。
+在 Team 和 Enterprise 计划中，[必须为组织启用 Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md#requirements)，并由 [Owner](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control) 启用它。
 
 **1. 连接文件夹**
 
@@ -314,7 +322,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 线程运行时，其标题中的笔记本电脑图标会显示您的计算机是否已连接。点击该图标可查看线程正在使用哪个文件夹，或关闭连接。当该计算机处于睡眠状态时，线程会暂停；如果桌面应用或 `claude remote-control` 退出，线程会停止。
 
 * **要让线程重新运行**：请参阅[与您的文件夹失去联系](#lost-contact-with-your-folder)
-* **要防止计算机自动进入睡眠**：在桌面应用中，在**设置 > Code** 或**设置 > Claude Code** 中启用**为 Remote Control 保持此计算机唤醒**
+* **要防止计算机自动进入睡眠**：在桌面应用中，在 **Settings > Code** 或 **Settings > Claude Code** 中启用 **Keep this computer awake for Remote Control**
 
 ## 给项目提供常规上下文
 
@@ -323,8 +331,8 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 | 上下文 | 它携带什么 | 您如何设置它 |
 | :- | :- | :- |
 | 项目记忆 | Claude 关于项目的笔记，例如要求、决定和陷阱，存储为文件。每个云线程在启动时读取索引文件 `MEMORY.md`，并在需要时打开其他文件 | 在项目对话或任何云线程中要求 Claude 记住要求、决定或陷阱，或忘记一个。在 **Project settings > Memory** 中读取这些文件，或删除除 `MEMORY.md` 以外的任何文件 |
-| 项目说明 | 发送到每个新线程和项目对话中 Claude 的文本，最多 16,000 个字符。[编写项目说明](#write-project-instructions)涵盖了要放入其中的内容 | **Project settings > Memory > Project instructions**，或要求 Claude 更改说明 |
-| 仓库、文件和环境 | 每个云线程克隆的仓库、它可以在 `/mnt/project-files` 下读取的文件夹和文件，以及它运行的云环境 | 仓库和环境在 **Project settings > Environment** 中设置，或在对话中要求 Claude 将仓库添加到项目。[文件和文件夹](#add-files-and-folders)通过项目 [**Context** 选项卡](#see-what-needs-you-in-overview)中的 **Add context** 添加 |
+| 项目说明 | 发送到每个新线程和项目对话中 Claude 的文本，最多 16,000 个字符。[编写项目说明](#write-project-instructions)涵盖了要放入其中的内容 | **Project settings > General > Project instructions**，或要求 Claude 更改说明 |
+| 仓库、文件和环境 | 每个云线程克隆的仓库、它可以在 `/mnt/project-files` 下读取的文件夹和文件，以及它运行的云环境 | 仓库和环境在 **Project settings > Environment** 中设置，或在对话中要求 Claude 将仓库添加到项目。[文件和文件夹](#add-files-and-folders)在项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中设置 |
 
 **Project settings > Memory** 在 **Auto memory** 下列出这些文件，因为 Claude 在项目中工作时自己写入它们。它们与 Claude Code 在您机器上保留的[自动记忆](https://code.claude.com/docs/zh-CN/memory.md)是分开的，即使两者都使用 `MEMORY.md` 索引。项目记忆也与项目仓库中的 `CLAUDE.md` 文件分开。每个云线程在启动时仍然从其克隆中读取那些 `CLAUDE.md` 文件，因此将关于仓库的说明放在其 `CLAUDE.md` 中，将关于项目的笔记放在项目记忆中。
 
@@ -332,7 +340,7 @@ Claude 会自动将这些偏好保存到[项目记忆](#give-a-project-standing-
 
 ### 编写项目说明
 
-项目说明是每个新线程开始时的简报。点击项目标题中的齿轮图标打开 **Project settings**，然后转到 **Memory > Project instructions**。有用的简报涵盖：
+项目说明是每个新线程开始时的简报。点击项目标题中的齿轮图标打开 **Project settings**，然后转到 **General > Project instructions**。有用的简报涵盖：
 
 * 项目的目的
 * 工作发生的地方：哪些仓库、从哪个分支开始、如何命名 Pull Request
@@ -366,7 +374,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ### 添加文件和文件夹
 
-在 **New project** 对话框的 **Context** 字段中添加您希望线程读取的文件和文件夹，或之后使用项目 [**Context** 选项卡](#see-what-needs-you-in-overview)中的 **Add context**。以下限制适用于您添加的内容：
+要为线程提供可读取的文件和文件夹，请在 **New project** 对话框的 **Context** 字段中添加它们，或之后在项目的 [**Context** 选项卡](#see-what-needs-you-in-overview)中添加。以下限制适用于您添加的内容：
 
 * **您在 claude.ai/code 或桌面应用中上传的文件**：一次最多 1,000 个文件和 2 GB，单个文件最多 480 MB。
 * **您上传的文件夹**：隐藏文件和 `node_modules` 不会被添加。一个项目最多可容纳 10 个文件夹和 Google Drive 文件夹（合计），单个文件不计入该限制。
@@ -381,8 +389,8 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 | 仓库根目录下的 `CLAUDE.md`、`.claude/CLAUDE.md` 和 `.claude/rules/` | 在线程启动时从每个仓库加载。[特定路径规则](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)不会在启动时加载 |
 | `.claude/` 下的 skill、Agent 和命令 | 从每个仓库加载，但[跳过它们的线程](#threads-that-skip-repository-skills)除外 |
 | `.mcp.json` 中的 MCP 服务器 | 不加载。请改为使用您 claude.ai 账户上的连接器，如[将 skill、插件、连接器和工具引入线程](#get-skills-plugins-connectors-and-tools-into-threads)所述 |
-| `.claude/settings.json` 中的权限规则 | 不适用。请在线程内批准工具调用，如[解除等待批准的线程的阻塞](#unblock-a-thread-waiting-on-approval)所述，或[在您自己的计算机上运行线程](#run-a-thread-on-your-own-computer) |
-| `.claude/settings.json` 中的 hook | 不运行。要使用您的 hook，请[在您自己的计算机上运行线程](#run-a-thread-on-your-own-computer) |
+| `.claude/settings.json` 中的权限规则 | 不适用。请在线程内批准工具调用，如[解除等待批准的线程的阻塞](#unblock-a-thread-waiting-on-approval)所述，或[将线程作为 Remote Control 会话运行](#run-a-thread-on-your-own-computer) |
+| `.claude/settings.json` 中的 hook | 不运行。要使用您的 hook，请[将线程作为 Remote Control 会话运行](#run-a-thread-on-your-own-computer) |
 | `.claude/settings.json` 中的 `env` | 不适用。请在[云环境](#choose-an-environment-for-threads)中设置环境变量 |
 
 #### 跳过仓库 skill 的线程
@@ -390,7 +398,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 在以下等情况下，云线程不会加载其仓库的 skill、Agent 或命令：
 
 * **较旧的线程**：如果线程在 2026 年 10 月 1 日之前启动，请让 Claude 启动一个新线程
-* **以点开头的仓库名称**：如果线程的任何仓库具有这样的名称，例如 `.github`，请[将线程作为 Remote Control 会话运行](#run-a-thread-on-your-own-computer)。对于 skill，您也可以[为您的 claude.ai 账户启用它们](#get-skills-plugins-connectors-and-tools-into-threads)。
+* **以点开头的仓库名称**：如果线程在 2026 年 12 月 8 日之前启动，并且除 `.github` 或 `.permissions` 以外的某个仓库名称以点开头，请让 Claude 启动一个新线程
 * **自托管环境**：[将您的 skill、Agent 和命令添加到运行器镜像中](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#how-each-session’s-config-is-assembled)
 
 ### 为线程选择环境
@@ -418,12 +426,13 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 | 设置 | 部分 | 它控制什么 |
 | :- | :- | :- |
-| 名称、图标和目标 | General | 侧边栏中项目的名称和图标，以及其一行目标 |
+| 名称和图标 | General | 侧边栏中项目的名称和图标 |
+| 初始目标 | Memory | 项目的一行目标 |
 | Coordinator | General | 项目对话中 Claude 的模型 |
 | Threads | General | 新线程的模型和 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level) |
-| 项目说明 | Memory | [常规规则](#give-a-project-standing-context)每个新线程接收 |
+| 项目说明 | General | 每个新线程都会接收的[常规规则](#give-a-project-standing-context) |
 | 每个线程中的仓库 | Environment | 新云端线程克隆的仓库 |
-| 云环境 | Environment | 新线程运行的[云环境](#choose-an-environment-for-threads) |
+| 云环境 | Environment | 新的云线程运行所在的[云环境](#choose-an-environment-for-threads) |
 | Usage | Usage | 按线程的 [token 使用](#usage-and-cost) |
 | Memory | Memory | 项目的[记忆文件](#give-a-project-standing-context) |
 | Continue threads automatically when usage limits reset | General | [因用量限制而停止](#usage-limit-reached)的线程或项目对话是否在限制重置时自行继续。默认开启。 |
@@ -456,7 +465,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 前往 [**Organization settings > Projects**](https://claude.ai/admin-settings/projects) 并启用 **Project coordinator** 设置。[Project coordinator](#how-a-project-is-organized) 是 Claude 在项目中承担的角色。
 
-![组织设置中的 Projects 页面，显示标记为 Beta 的 Project coordinator 设置，其开关已打开。](https://mintcdn.com/claude-code/L16X4BRRR8wh6IgM/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=L16X4BRRR8wh6IgM\&q=85\&s=76c1761add8f61e59437226fbc1fc992)
+![组织设置中的 Projects 页面，显示标记为 Beta 的 Project coordinator 设置，其开关已打开。](https://mintcdn.com/claude-code/m8g1GCAfXOC2S2lu/images/projects-admin-coordinator-light.png?fit=max\&auto=format\&n=m8g1GCAfXOC2S2lu\&q=85\&s=88b5f523430e9211c50926447a6bb5c1)
 
 要确认 Projects 已启用，请前往 [claude.ai/code/projects/browse](https://claude.ai/code/projects/browse)，检查页面上是否有 **New project** 按钮。
 
@@ -561,7 +570,7 @@ This project holds p95 latency for the payments API under 200 ms: profiling, que
 
 ## 限制
 
-* Projects 在 claude.ai/code、桌面应用和 Claude 移动应用中可用，不在终端 CLI、VS Code 扩展或 JetBrains 插件中，也不通过 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。
+* 使用 Claude 账户时，Projects 可在 claude.ai/code、桌面应用和 Claude 移动应用中使用。它们在终端 CLI、VS Code 扩展或 JetBrains 插件中不可用。
 * 项目线程是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，或通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 连接的您自己机器上的会话。[安全](https://code.claude.com/docs/zh-CN/security.md)和[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)介绍了云端会话如何隔离以及会保留哪些内容，[连接与安全](https://code.claude.com/docs/zh-CN/remote-control.md#connection-and-security)介绍了您机器上的线程如何连接以及会存储哪些内容。
 * 您无法将自己在本机上启动的会话添加到项目中，但可以[将其工作带入项目](#start-from-an-existing-cloud-session)。
 * 云线程的沙箱在轮之间暂停，并在线程继续时恢复。如果沙箱无法恢复，线程从新克隆继续，因此未提交的更改可能会丢失。在长任务上，要求 Claude 提交和推送进行中的工作。
@@ -578,11 +587,11 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 ### 线程猜测或停滞而不是询问
 
-当多个线程回来时假设了错误的东西、解决了缺失的访问或停止了"被阻止"，原因通常是项目设置中的相同间隙，而不是每个任务的问题。在修复任何东西之前排序哪些线程是合理的：
+当多个线程回来时假设了错误的东西、绕过了缺失的访问权限或以"被阻止"状态停止，原因通常是项目设置中的相同缺口，而不是每个任务的问题。在修复任何东西之前先分辨哪些线程是正常的：
 
 1. 在对话中要求 Claude："对于每个打开的线程，列出您要求它做什么、它假设或无法到达什么，以及它在等待什么。"Claude 读取每个线程并在对话中回答。
 2. 对于从错误假设开始的线程，从 **Threads** 标签页打开该线程并从其菜单将其标记为已解决，或告诉它改为做什么。其分支和任何 Pull Request 会保留在 GitHub 上，直到您删除它们。
-3. 一次修复间隙，在[项目说明](#give-a-project-standing-context)或[环境](#choose-an-environment-for-threads)中，然后在再次发送其余工作作为新线程之前发送一个线程。
+3. 一次修复缺口，在[项目说明](#give-a-project-standing-context)或[环境](#choose-an-environment-for-threads)中，然后在再次发送其余工作作为新线程之前发送一个线程。
 
 ### Claude's replies aren't getting through
 
@@ -603,7 +612,7 @@ Claude 不发布线程采取的每一步，因此显示为运行且项目对话�
 
 若要阻止线程或对话继续，请在重置之前于 [**Project settings > General**](#project-settings-reference) 中关闭 **Continue threads automatically when usage limits reset**。该设置作用于整个项目。若要在关闭该设置的情况下继续，请在重置后向线程或对话发送消息。[用量限制错误](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit)解释了这些限制及其重置时间。
 
-### 需要额外的使用信用
+### 需要额外的使用额度
 
 线程或项目对话发出了一个您的套餐仅在使用额度下才支持的请求，而使用额度尚未开启。例如，它请求了您的套餐不包含的模型或上下文大小。[为您的订阅添加使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)介绍了在各套餐中谁可以开启或购买使用额度。额度可用后，再发送一条消息即可重试。
 

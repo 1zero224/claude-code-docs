@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -21,7 +29,7 @@
 | `Ctrl+C` | 中断或清除输入 | 中断正在运行的操作。如果没有任何操作在运行，第一次按下会清除提示输入，第二次按下会退出 Claude Code。要找回被清除的草稿，请参阅[找回被清除的草稿](#bring-back-a-cleared-draft) |
 | `Ctrl+X Ctrl+K` | 停止此会话中所有正在运行的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)，并在该会话的剩余时间内关闭 [Artifact 自动回复](https://code.claude.com/docs/zh-CN/artifacts.md#let-claude-reply-to-comments-on-its-own)。在 3 秒内按两次以确认。后台子代理的权限提示打开时，您也可以按此快捷键 | 子代理控制 |
 | `Ctrl+D` | 退出 Claude Code 会话 | 第一次按下显示确认提示，第二次在 800ms 内按下会退出。当提示有文本时，`Ctrl+D` 会删除光标后的字符 |
-| `Ctrl+G` 或 `Ctrl+X Ctrl+E` | 在默认文本编辑器中打开 | 在默认文本编辑器中编辑您的提示或自定义响应。`Ctrl+X Ctrl+E` 是 readline 原生绑定。在 `/config` 中打开**在外部编辑器中显示最后一个响应**，以在您的提示上方将 Claude 的前一个回复作为 `#` 注释上下文预置；Claude Code 在您保存时会删除注释块 |
+| `Ctrl+G` 或 `Ctrl+X Ctrl+E` | 在默认文本编辑器中打开 | 在默认文本编辑器中编辑您的提示词或自定义回复。`Ctrl+X Ctrl+E` 是 readline 原生的快捷键。在 `/config` 中打开 **Show last response in external editor**，可将 Claude 的上一条回复以 `#` 注释形式作为上下文添加在您的提示词上方；保存时 Claude Code 会移除该注释块 |
 | `Ctrl+L` | 重绘屏幕 | 强制完整的终端重绘，保持输入和对话历史。如果显示变得混乱或部分空白，请使用此选项恢复。请参阅[清除对话](https://code.claude.com/docs/zh-CN/fullscreen.md#clear-the-conversation)了解全屏渲染 |
 | `Ctrl+O` | 切换记录查看器 | 显示详细的工具使用和执行情况，每条助手消息上都有时间戳和使用的模型。还会展开默认折叠的行，例如 MCP 调用，显示为单个 `Called slack 3 times` 行，以及[来自您其他会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#what-a-message-looks-like)，显示为单行 `Message from @<sender>` 预览 |
 | `Ctrl+R` | 反向搜索命令历史 | 交互式搜索以前的命令 |
@@ -31,9 +39,9 @@
 | `Ctrl+S` | 隐藏或恢复提示 | 输入中有文本时，隐藏它并清除提示。在空提示上再次按下时，恢复隐藏的文本、光标位置、粘贴的内容和输入模式，因此隐藏的 `!` [shell 命令](#shell-mode-with-prefix)会以 shell 模式返回 |
 | `Ctrl+Z` | 暂停 Claude Code | 仅限 Unix。将进程暂停到您的 shell；运行 `fg` 以恢复 |
 | `Left/Right arrows` | 在对话框选项卡之间循环 | 在权限对话框和菜单中的选项卡之间导航。在选项卡式对话框中，当选项卡行获得焦点时，这些键会切换选项卡。请参阅[选项卡操作](https://code.claude.com/docs/zh-CN/keybindings.md#tabs-actions)了解焦点如何移动 |
-| `Tab` | 接受自动完成建议，或向权限答案添加注释 | 当自动完成建议在提示输入中显示时，接受选定的建议。在大多数权限提示上，当**是**或**否**获得焦点时，在该选项上打开注释字段，再次按下会关闭该字段。请参阅[在回答权限提示时添加注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) |
+| `Tab` | 接受自动完成建议，或向权限答案添加注释 | 当自动完成建议在提示输入中显示时，接受选定的建议。在大多数权限提示上，当 **Yes** 或 **No** 获得焦点时，在该选项上打开注释字段，再次按下会关闭该字段。请参阅[在回答权限提示时添加注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt) |
 | `Up/Down arrows` 或 `Ctrl+P`/`Ctrl+N` | 移动光标或导航命令历史 | 当输入跨越多个可视行时，无论是换行还是多行，首先在提示中移动光标。一旦光标在第一行或最后一行，再次按下会导航命令历史。当您有排队的消息时，从第一行按 `Up` 会[取回它们](#take-back-what-you-queued) |
-| `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**否**不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
+| `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**No** 不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
 | `Esc` + `Esc` | 清除输入草稿或回退 | 在 [vim 模式](#vim-editor-mode)之外，当提示输入包含文本时，双 `Esc` 会清除它并将草稿保存到历史记录，以便 `Up` 可以调用它。当输入为空时，双 `Esc` 会打开[回退菜单](https://code.claude.com/docs/zh-CN/checkpointing.md)以从之前的某个点恢复或总结代码和对话。在 vim 模式下，该菜单从 NORMAL 模式打开 |
 | `Ctrl+Enter` 或 `Ctrl+X Ctrl+S` | 立即发送排队的消息 | 发送您的[排队的消息](#queue-messages-while-claude-works)和您的草稿与它们一起立即发出。[Claude Code 何时发送您排队的内容](#when-claude-code-sends-what-you-queued)涵盖了 Claude 正在处理的轮次会发生什么。在[shell 模式](#shell-mode-with-prefix)中，该键仅排队您的命令。在不报告扩展键的终端中，`Ctrl+Enter` 作为普通 `Enter` 到达；`Ctrl+X Ctrl+S` 在任何终端中都有效。需要 Claude Code v2.1.275 或更高版本 |
 | `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 循环切换 `default`（在模式指示器中标记为 Manual）、`acceptEdits` 和 `plan`，然后在可用时切换到 `bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示上，相同的键会关闭打开的[注释字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。如果没有字段打开，当提示提供该选项时，它会选择在会话剩余时间内允许该操作的选项。在计划批准提示上，它会批准该计划 |
@@ -118,7 +126,7 @@
 
 在 Claude Code 中输入 `/` 可以查看可用的命令，或输入 `/` 后跟任何字母来筛选。`/` 菜单列出了内置命令、捆绑的和用户编写的 [skills](https://code.claude.com/docs/zh-CN/skills.md)，以及由 [plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 和 [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands) 贡献的命令。并非所有内置命令对每个用户都可见，因为某些命令取决于您的平台或计划，而且 [少数可用命令在设计上从菜单中隐藏](https://code.claude.com/docs/zh-CN/commands.md#how-the-command-menu-matches-what-you-type)，当您输入其全名时运行。
 
-在 [fullscreen rendering](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse) 中，`/` 命令和 `@` 文件建议列表也响应鼠标：悬停突出显示一行，点击接受它。
+在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md#use-the-mouse) 中，`/` 命令和 `@` 文件建议列表也响应鼠标：悬停突出显示一行，点击接受它。
 
 有关 Claude Code 中包含的命令的完整列表，请参阅 [commands reference](https://code.claude.com/docs/zh-CN/commands.md)。
 
@@ -126,7 +134,7 @@
 
 命令完成也适用于提示的中途：在空格后输入 `/`，然后输入名称的前几个字母，如 `run the tests, then /com`。只有名称以这些字母开头的命令才会匹配，因此文件路径（如 `/tmp/notes.md`）不会保持列表打开。Claude Code 仅在命令 [starts your message](https://code.claude.com/docs/zh-CN/commands.md) 时自己运行命令。
 
-* **在 [fullscreen rendering](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
+* **在 [全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md) 中**：匹配项在您输入时以列表形式打开，没有突出显示的行，因此 `Enter` 仍会按输入的方式发送您的提示。按 `Tab` 插入顶部匹配项，或使用箭头键和 `Enter` 选择一行。
 * **在 fullscreen 之外**：顶部匹配项的其余部分在您的光标处显示为幽灵文本，当有更多命令匹配时显示 `+2` 之类的计数。按 `Tab` 插入唯一的匹配项，或在有多个匹配项时打开列表，然后使用箭头键和 `Enter` 选择一行。
 
 在两个渲染器中，在裸露的中途 `/` 上按 `Tab` 可列出每个命令。
@@ -369,9 +377,7 @@ Shell 模式：
 
 在 Claude 工作时输入消息并按 `Enter`。Claude Code 会将消息排队而不是中断当前轮次，并在对话中列出排队的条目，直到发送它们。您可以以相同的方式排队 `!` [shell 命令](#shell-mode-with-prefix)和大多数[命令](https://code.claude.com/docs/zh-CN/commands.md)，除了 `/status` 等 Claude Code 在您发送时立即运行的命令。
 
-已发送和排队的消息在 Claude 开始响应之前以灰色显示，因此您可以看出 Claude 还没有开始处理哪些消息。
-
-如果您排队的消息附带了来自[连接的 IDE](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server)的选择，它会保留您按 `Enter` 时的选择，无论您之后选择什么。
+已发送和排队的消息在 Claude 开始响应之前以灰色显示，因此您可以看出 Claude 还没有开始处理哪些消息。如果您排队的消息附带了来自[连接的 IDE](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server)的选择，它会保留您按 `Enter` 时的选择。
 
 ### Claude Code 何时发送您排队的内容
 
@@ -401,7 +407,7 @@ Claude Code 在您发送某些命令时立即运行它们，而不是排队它�
 
 当您[按 `←`](https://code.claude.com/docs/zh-CN/agent-view#switch-sessions-without-leaving-the-terminal) 后会话移到后台时，您排队的消息会随之移动。Claude 会在那里按您发送的顺序读取它们。
 
-命令和 `!` shell 命令无法移动，某些消息也无法移动，例如附带了 [IDE 选择](https://code.claude.com/docs/zh-CN/vs-code.md#the-built-in-ide-mcp-server)的消息。如果您在其中任何一项处于排队状态时按 `←`，会话会保留在前台，并出现一条以 `Cannot open agents` 开头的通知。要将会话转入后台，请将该条目移出队列，然后再次按 `←`：
+命令和 `!` shell 命令无法移动，某些消息也无法移动，例如附带了 [IDE 选择](https://code.claude.com/docs/zh-CN/vs-code-settings.md#the-built-in-ide-mcp-server)的消息。如果您在其中任何一项处于排队状态时按 `←`，会话会保留在前台，并出现一条以 `Cannot open agents` 开头的通知。要将会话转入后台，请将该条目移出队列，然后再次按 `←`：
 
 * **命令和 `!` shell 命令**：等待它们在轮次结束时运行，或[将其取回](#take-back-what-you-queued)并清除输入框。当有其他任何内容排队时，您无法取回 `!` shell 命令，因此请等待它们运行。
 * **无法移动的消息**：等待 Claude 读取它们
@@ -528,7 +534,7 @@ Claude Code 可以在您输入时在提示输入框中为拼写错误的单词�
 
 ### 前置条件
 
-* 安装 [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell) 或 [ispell](https://en.wikipedia.org/wiki/Ispell)，并确保它在您的 `PATH` 中。Claude Code 在每个平台上运行它找到的前三个中的第一个，包括包管理器在 Windows 上安装的 `.cmd` shim。
+* 安装 [aspell](https://github.com/GNUAspell/aspell)、[hunspell](https://github.com/hunspell/hunspell) 或 [ispell](https://en.wikipedia.org/wiki/Ispell)，并确保它在您的 `PATH` 中。Claude Code 在每个平台上都按上述顺序运行这三个程序中最先找到的一个，包括包管理器在 Windows 上安装的 `.cmd` shim。
 * 要检查程序是否在您的 `PATH` 中，请在您的终端中运行 `aspell --version`、`hunspell --version` 或 `ispell -v`。
 
 ### 打开或关闭拼写检查
@@ -658,7 +664,7 @@ diff 面板列出了更改的文件及其添加和删除的行数，并在列表
 * **显示面板遗漏的文件**：列表跳过测试文件和生成的文件，并将此会话之前的更改折叠为底部的一行。单击任一计数行以展开它。
 * **更改面板比较的内容**：按 `Ctrl+X B` 在此会话的更改、您的未提交更改作为一个列表，以及自您的分支从默认分支分离以来的所有内容之间循环。Claude Code 为每个仓库记住该选择。
 
-要重新绑定用于滚动文件列表或更改比较内容的快捷键，请参阅 [Diff panel actions](https://code.claude.com/docs/zh-CN/keybindings.md#diff-panel-actions)。
+要重新绑定用于滚动文件列表或更改比较内容的快捷键，请参阅 [Diff 面板操作](https://code.claude.com/docs/zh-CN/keybindings.md#diff-panel-actions)。
 
 在未完成的合并、rebase、cherry-pick 或 revert 期间，面板会继续显示它上次从 git 读取的更改，因此不会被该操作传入的更改填满。操作结束后，面板会在第一次刷新时更新，例如在 Claude 下次编辑文件时。
 
@@ -685,7 +691,7 @@ diff 对话框以带边框的区块形式在输入框上方打开，列出您更
 
 Claude 从对话中已有的内容回答附加问题：你的消息、它的回复以及它收集的工具结果。你可以询问 Claude 已经读过的代码、它之前做出的决定，或会话中的任何其他内容。后来的附加问题也会看到你之前的附加问题：Claude Code 在每次提问时重放最新的 20 个交换，直到你清除它们。问题和答案永远不会进入对话历史记录。在终端中，它们以可关闭的覆盖层形式出现。终端将线程保存在内存中：按 `x` 清除之前的交换，退出 Claude Code 时它就消失了。
 
-在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md#use-the-prompt-box)的聊天面板中，`/btw` 打开一个面板而不是本节描述的覆盖层，你可以直接在面板中提出后续问题。该面板的线程在窗口重新加载后仍然存在，遵循该页面描述的保留计划。你需要 v2.1.227 或更高版本的扩展。早期的扩展版本不提供 `/btw`。
+有关 VS Code 扩展，请参阅 [VS Code 中的附加问题](#side-questions-in-vs-code)。
 
 * **Claude 工作时可用**：即使 Claude 正在处理回复，您也可以运行 `/btw`。附加问题独立运行，不会中断主要轮次。它可以看到到目前为止对话中的所有内容，除了 Claude 仍在编写的回复。
 * **无工具访问**：附加问题仅从上下文中已有的内容回答。
@@ -717,6 +723,12 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 
 在 [agent team](https://code.claude.com/docs/zh-CN/agent-teams.md) 队友的会话记录中，Claude 会根据主对话进行回答。
 
+### VS Code 中的附加问题
+
+在 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code-guide.md#work-with-responses)的聊天面板中，`/btw` 打开的是附加问题面板而不是覆盖层，您可以在其中提出后续问题。您需要 v2.1.227 或更高版本的扩展。
+
+您的附加问题构成一个线程。该线程在窗口重新加载后仍然保留。Claude Code 保留最新的 20 个交换，并按照 [`cleanupPeriodDays`](https://code.claude.com/docs/zh-CN/settings-reference#cleanupperioddays) 计划使已存储的线程过期，前提是 Claude Code 能够[安全地确定保留期限](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically)。要清除线程，请点击附加问题面板中的垃圾桶图标。
+
 ## 任务列表
 
 任务列表是 Claude 的待办事项清单：Claude 创建的用于规划多步骤工作的项目，带有指示器显示待处理、进行中或已完成的状态。它与后台任务视图分开。要查看运行中的 shell 和子代理，请改用 [`/tasks`](https://code.claude.com/docs/zh-CN/commands)。
@@ -735,7 +747,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 
 运行 `/recap` 可按需生成摘要。它仅在您亲自请求时运行。当它出现在从 Slack、Teams 或项目线程转发的消息中时，您会收到一条[通知](https://code.claude.com/docs/zh-CN/errors.md#recap-only-runs-when-you-ask-for-it-yourself)，而不是回顾。当 `/recap` 出现在云端定时任务发送的提示词中时，您也会收到该通知。
 
-会话回顾在所有计划和提供商上默认启用。要关闭自动回顾，请打开 `/config` 并关闭**会话回顾**。自动回顾永远不会在非交互模式下出现。Claude Code 将自动回顾和 `/recap` 输出都限制在 400 个字符以内。
+会话回顾在所有计划和提供商上默认启用。要关闭自动回顾，请打开 `/config` 并关闭 **Session recap**。自动回顾永远不会在非交互模式下出现。Claude Code 将自动回顾和 `/recap` 输出都限制在 400 个字符以内。
 
 ## 在达到用量限制后短暂继续工作
 

@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -58,12 +66,13 @@ On specification version 2026-07-28, Claude shows forms and links from a remote 
 
 * Chat conversations in claude.ai on the web and in the Claude desktop and mobile apps, when the call [declares `elicitation`](#check-what-each-call-declares)
 * Interactive Claude Code sessions in the terminal and local sessions in the Code tab of the Claude desktop app, for servers [added to Claude Code directly](https://code.claude.com/docs/en/mcp#installing-mcp-servers)
+* Local sessions in the Code tab of the Claude desktop app, for servers added to Claude as connectors, when the call declares `elicitation`
 * [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web) at claude.ai/code, for the person who owns the cloud session and has it open, if the session runs on infrastructure that Anthropic manages
 * Cloud sessions in the Code tab of the Claude mobile apps, for the person who owns the session and has it open, if the session runs on infrastructure that Anthropic manages. Don't expect `accept` there for a link, or for a form with a `date`, `date-time`, or multi-select field. Plan for `decline`, `cancel`, or no second call. The [form and time limits for Claude Code on the web](#elicitation-requests-in-claude-code-on-the-web) apply there too. In the Android app, a cloud session doesn't always show a form, so test your form at claude.ai/code
 
 Older versions of the mobile apps don't always show a request, so update the app before you test there.
 
-Don't expect these requests in Cowork where it's separate from chat. In non-interactive mode (`claude -p`) and in scheduled or unattended runs, nobody is there to answer. In local sessions in the desktop app's Code tab, Claude doesn't show requests from servers added to Claude as connectors. For cloud sessions in the desktop app's Code tab, see [Answer an elicitation request in a cloud session](https://code.claude.com/docs/en/mcp#answer-an-elicitation-request-in-a-cloud-session).
+Don't expect these requests in Cowork where it's separate from chat. In non-interactive mode (`claude -p`) and in scheduled or unattended runs, nobody is there to answer. For cloud sessions in the desktop app's Code tab, see [Answer an elicitation request in a cloud session](https://code.claude.com/docs/en/mcp#answer-an-elicitation-request-in-a-cloud-session).
 
 Claude can't always show a request. Your server then sees one of these:
 

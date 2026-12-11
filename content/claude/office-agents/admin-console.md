@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -41,8 +49,17 @@ Ensure that:
   from `https://pivot.claude.ai`, including the `authorization` header.
 * Your network allows the
   [third-party platform domains](https://claude.com/docs/office-agents/third-party-platforms.md#third-party-platforms-3p),
-  plus `claude.ai`, `api.anthropic.com`, `hcaptcha.com`, and
-  `*.hcaptcha.com`.
+  plus `claude.ai`, `assets-proxy.anthropic.com`, `api.anthropic.com`,
+  `hcaptcha.com`, `*.hcaptcha.com`, and `challenges.cloudflare.com`. If you
+  use single sign-on, it also allows `api.workos.com` and `sso.claude.com`.
+* If you use
+  [IP allowlisting](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)
+  for Claude, the allowlist includes the public IP addresses that members
+  connect from.
+* If you use
+  [tenant restrictions](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions),
+  the allowed list includes this organization's ID. The ID is the "Value"
+  under "Desktop sign-in" on the Connection page.
 
 If your add-in gets gateway or Foundry credentials from Microsoft Entra ID
 or a bootstrap endpoint, keep that setup and leave sign-in off. A member who
@@ -62,7 +79,7 @@ Sign-in from the add-in is off by default.
 >
 > To block personal plans and organizations that you don't allow, set up
 > [tenant restrictions](https://support.claude.com/en/articles/13198485-enforce-network-level-access-control-with-tenant-restrictions)
-> and include this organization's ID in the allowed list. Tenant
+> and include [this organization's ID](#before-you-start) in the allowed list. Tenant
 > restrictions need a proxy with TLS inspection, and they cover only traffic
 > through that proxy. A member can still authorize the sign-in from a device
 > or network that doesn't use the proxy, such as a phone or a home network.
@@ -108,7 +125,8 @@ provider.
 ## Sign in as a member
 
 Send members these steps. Replace `<organization name>` with the
-organization's name as shown on claude.ai.
+organization's name as shown on claude.ai. In step 4, keep only the line for
+your provider.
 
 A member whose add-in is already connected logs out first. Logging out
 [deletes their saved Outlook conversations and writing style](https://claude.com/docs/office-agents/data-storage.md#outlook-data-deleted-when-a-sign-in-ends).
@@ -119,11 +137,22 @@ You can start from this text:
 Please sign in to <organization name> from the Claude add-in in Excel, PowerPoint, Word, or Outlook.
 
 1. Open the add-in. If it's already connected, select "Logout" from the "More options" menu, then "Sign out" if asked. Logging out permanently deletes your saved Outlook conversations, writing style, and what Claude has learned about your writing.
-2. Select "Log in". In the browser, select "Connect". If asked, pick the organization marked "Enterprise 3P".
+2. Select "Log in". The add-in shows a code, and a browser page opens. If no page opens, select "Continue in browser".
+   - If the page asks you to sign in to Claude, use your work email.
+   - If the page shows the add-in's code, select "Connect". If the code differs, close the page and tell your admin.
+   - If the page asks for a code, enter the one from the add-in and select "Connect".
+   - If the page then asks for an organization, pick <organization name>. It shows "Enterprise 3P" under its name.
 3. Check that the page shows "Authorizing for" with <organization name>. Only then select "Authorize".
    - If it shows something else, select "Switch organization", pick <organization name>, and select "Authorize".
    - If you can't switch to it, select "Decline" and log out of claude.ai in that browser. Then repeat step 2 and sign in with your work Claude account.
-4. In the add-in, enter the credential from your admin and select "Continue". With Bedrock, the add-in uses your Microsoft work account instead.
+4. Return to the add-in.
+   - Gateway: enter the token from your admin and select "Continue".
+   - Foundry: enter the API key from your admin and select "Continue".
+   - Vertex AI: enter the client ID and secret from your admin and select "Continue". A Google sign-in page opens in your browser. Sign in with your work Google account. Then select "Copy sign-in code". Paste the code into the add-in.
+   - Bedrock: enter nothing. The add-in uses your Microsoft work account.
+5. If another Office app asks you to log in, repeat steps 2 to 4 in that app.
+
+If you see an error message, send a screenshot to your admin.
 ```
 
 ## Change settings or turn off sign-in
@@ -248,3 +277,18 @@ FactSet tools", from a connector's approval card in the add-in. A tool policy
 doesn't remove it either: the add-in doesn't connect to a server that has any
 tool policy rule in the console, whatever the rule's value. To keep a server's
 tools from members, withhold the server.
+
+## Troubleshoot member sign-in
+
+If a member can't finish signing in, ask them for a screenshot and find what
+it shows in this table. After you fix the problem, ask the member to select
+"Try again" or to sign in again.
+
+| The member sees | What it means | What to do |
+| - | - | - |
+| In the browser, "Authorizing for" with another organization's name, or "Signed in as" in its place | The browser is signed in to another Claude organization or to a personal account. | Ask the member to follow step 3 under [Sign in as a member](#sign-in-as-a-member), or to start again from step 1 if they already selected "Authorize". If they can't switch to your organization, [invite or provision](https://claude.com/docs/third-party/claude-desktop/admin-console.md#connect-your-identity-provider) their work account. |
+| In the browser, "We couldn't verify your browser" | The browser check on claude.ai couldn't finish. | Allow `hcaptcha.com` and `*.hcaptcha.com` on your network. |
+| In the add-in, "Claude isn't available for your organization here" | The member can't use add-in sign-in in the organization that they chose. | Check that the Connection page under Desktop 3P is saved and that "Allow sign-in from the Claude add-in" is on under Office Agents. Check that the member is still in the organization. If they chose another of your organizations, ask them to select "Sign out" and sign in again. |
+| In the add-in, "Couldn't load your organization's settings" | The add-in couldn't get your settings from `api.anthropic.com`. | If "Try again" fails, check that your network allows `api.anthropic.com`. If you use an IP allowlist, check that it includes the address that the member connects from. If you use tenant restrictions, check that they list [this organization's ID](#before-you-start). |
+| In the add-in, "This add-in can't use your organization's Bedrock base URL" or "This add-in can't use your organization's inference provider" | The first message means that the connection has a custom Bedrock base URL. The second means that it uses Bedrock Mantle. The add-in supports neither. | Either change the connection on the Connection page, which also changes it for Claude Desktop, or turn off "Allow sign-in from the Claude add-in" under Office Agents. If you turn it off, [deploy the add-in with its own connection](https://claude.com/docs/office-agents/third-party-platforms.md#deploy-the-add-in-for-your-organization) and ask members to select "Sign out". |
+| In the add-in, "Connection failed" | The add-in has your settings but can't connect to your provider. | Ask the member to select "Copy error details" and send you the text. Find the error under [Troubleshooting for third-party platforms](https://claude.com/docs/office-agents/third-party-platforms.md#troubleshooting). For a gateway, also check [CORS](https://claude.com/docs/office-agents/third-party-platforms.md#cors-requirements). To enter another credential, the member selects "Go back". |

@@ -1,12 +1,22 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # 自动模式分类器请求费用
 
-> 解决 Claude Code 通知说此会话不符合自动模式免费分类器请求条件的问题：它的含义、为什么出现，以及该怎么做。
+> 解决 Claude Code 自动模式通知提示此会话不符合条件的问题：它的含义、为什么出现，以及该怎么做。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将这些检查作为会话自身模型请求的一部分来执行，且不收取费用。此通知表示服务器的检查未能作用于您的会话，因此 Claude Code 改为自行发起分类器请求：
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，分类器会在 shell 命令和网络请求等操作运行之前对其进行检查。在[已启用服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)的情况下，服务器会将这些检查作为会话自身模型请求的一部分来执行。
+
+此通知表示服务器的检查未能作用于您的会话，因此 Claude Code 改为自行发起分类器请求：
 
 ```text theme={null}
 We're changing auto mode to no longer charge for classifier requests in Claude Code. However, this session isn't eligible.
@@ -60,7 +70,7 @@ We're changing auto mode to no longer charge for classifier requests in Claude C
 ## 相关资源
 
 * [Auto mode](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)：什么是 auto mode 以及它默认阻止的内容
-* [Server-side classifier review](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)：哪些会话要求服务器检查操作，以及每个会话所需的 Claude Code 版本
+* [服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)：哪些会话要求服务器检查操作，以及每个会话所需的 Claude Code 版本
 * [Gateway compatibility guide](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)：当网关删除请求头或正文字段时会出现什么问题
 * [The server returned no safety verdict](https://code.claude.com/docs/zh-CN/errors.md#the-server-returned-no-safety-verdict)：当服务器对操作没有给出判决时您看到的拒绝
-* [Manage costs effectively](https://code.claude.com/docs/zh-CN/costs.md)：跟踪令牌使用情况并降低 Claude Code 成本
+* [有效管理成本](https://code.claude.com/docs/zh-CN/costs.md)：跟踪令牌使用情况并降低 Claude Code 成本

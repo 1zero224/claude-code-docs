@@ -113,4 +113,4 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
 某些平台会对每个请求检查该 ID。有关是哪些平台以及它们返回什么，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 
-Claude Models on Google Cloud (Google managed) 会以 `400` 拒绝格式错误的 ID。Amazon Bedrock 在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上也是如此。在这两个平台上，成功的响应并不能确认该 ID 与您的某个用户配置文件匹配。请仅发送您所创建的用户配置文件的 ID，并且仅从您已关联的账户和项目发送。
+Claude Models on Google Cloud (Google managed) 会以 `400` 拒绝格式错误的 ID。Amazon Bedrock 在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上也是如此。对于存在未解除的[限制或封禁](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#check-whether-anthropic-has-restricted-or-banned-a-profile)的用户配置文件，这两个平台都可能拒绝其请求。在这两个平台上，成功的响应并不能确认该 ID 与您的某个用户配置文件匹配。请仅发送您所创建的用户配置文件的 ID，并且仅从您已关联的账户和项目发送。

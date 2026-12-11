@@ -27,9 +27,11 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 * `read:project_tags`：读取您组织的标签、每个标签的值列表，以及每个项目上设置的标签。
 * `write:project_tags`：向标签的值列表中添加值；设置或移除每个项目上的标签。
 
-这两个作用域都作用于您组织中的每个项目，包括私有项目。
+这两个作用域都作用于您整个组织范围内的项目，包括私有项目。
 
-项目标签目前处于 beta 阶段。Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)一文说明了哪些组织可以使用它们。该文还介绍了如何通过 Admin API 设置标签。
+项目标签的 Admin API 目前处于 beta 阶段。Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)一文说明了哪些组织可以使用项目标签。
+
+有关这些作用域涵盖的端点，请参阅[使用项目标签对 Claude Enterprise 用量和成本进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)。
 
 ### Admin API IP 允许列表
 

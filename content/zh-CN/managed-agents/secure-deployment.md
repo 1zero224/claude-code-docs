@@ -46,7 +46,7 @@ featureMetadata:
 | [将凭据保存在保管库中](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-credentials-in-vaults) | 每个环境变量凭据上的 `injection_location` (java, php: `injectionLocation`; csharp, go: `InjectionLocation`) 和 `networking` (csharp, go: `Networking`) | 仅限请求头，并使用 `limited` 网络，仅包含该密钥所对应的主机 |
 | [将凭据保存在保管库中](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-credentials-in-vaults) | 您的应用程序如何向 Claude API 进行身份验证 | 在可行的情况下，使用仅在一个工作区中启用的工作负载身份联合规则，否则使用限定于一个工作区的 API 密钥 |
 | [限制网页搜索和网页抓取](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#restrict-web-search-and-web-fetch) | 每个 Web 工具上的 `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) | 在每个工具上设置允许列表。在 `web_fetch` 上，仅列出智能体需要的站点。在 `web_search` 上，列出您希望从中获取结果的站点 |
-| [审批有风险的操作](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#approve-risky-actions) | 每个工具上的 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) | 在 `bash`、`write`、`edit`、`web_fetch` 以及仅读取数据的 MCP 工具上使用 `auto`。如果您无法撤销某个工具在沙箱之外所做的更改，或者仅凭转发的最终用户文本不应使其运行，则改为在该工具上使用 `always_ask` |
+| [审批有风险的操作](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#approve-risky-actions) | 每个工具上的 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) | 在大多数工具（如该部分的表格所示）上使用 `auto`。如果您无法撤销某个工具在沙箱之外所做的更改，或者仅凭转发的最终用户文本不应使其运行，则改为在该工具上使用 `always_ask` |
 | [为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set) | 智能体工具集上的 `default_config.enabled` (java, php: `defaultConfig.enabled`; csharp, go: `DefaultConfig.Enabled`) | `false`，然后启用智能体需要的工具 |
 | [让不受信任的输入远离强大的工具](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-untrusted-input-away-from-powerful-tools) | 智能体在读取不受信任的输入时持有哪些工具和凭据 | 任何读取不受信任输入的智能体都不应持有设置为 `always_allow` 且会写入文件、运行命令或更改记录的工具 |
 | [设置限制和停止方式](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#set-limits-and-a-way-to-stop) | 每个会话和部署上的 `budget` (csharp, go: `Budget`) | 根据您预期的单次运行成本设定上限 |
@@ -323,6 +323,8 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 | MCP 工具结果 | 不能 |
 | 附加到用户消息的文件 | 不能 |
 
+在使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的会话中，Claude 通过脚本调用自定义工具，而不是直接调用。自定义工具结果中的 URL 只有在经过两个步骤之后才能被计入。首先，Claude 读取到脚本已结束。然后，Claude 在消息或之后的脚本中写出完整的 URL。此后，该 URL 可以被计入，如同其来源被标记为"能"一样，除非结果被标记为 `is_error: true`。即使该工具只是重复脚本构建的输入，这一点也成立。
+
 在多智能体会话中，只有当来自另一个智能体的 URL 是通过标记为"能"的来源到达该智能体时，`web_fetch` 才会打开它。直接调用的自定义工具结果算作标记为"能"的来源。即使其文本是由 Claude 编写的（例如当工具重复其输入时），这一点也成立。即使 URL 在书写时没有 `https://`（例如 `example.com/docs`），也可能被计入。`web_fetch` 工具并不总能打开显示文字而非 URL 的链接，例如"联系支持"。如果智能体必须获取尚未在会话中出现过的 URL，请在用户消息中发送该 URL。
 
 此规则降低了注入文本构造出携带私密数据的 URL 的可能性。最终用户文本、搜索结果、获取的页面和自定义工具结果仍然可以添加 URL，因此请保持 `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) 的设置。Messages API 采用了类似的规则，但来源列表有所不同。请参阅 [URL 验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#url-validation)。
@@ -331,7 +333,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 
 ## 审批有风险的操作
 
-在 `bash`、`write`、`edit`、`web_fetch` 以及仅读取数据的 MCP 工具上设置 `auto`。如果您无法撤销某个工具在沙箱之外所做的更改，请改为在该工具上使用 `always_ask`。如果您转发的最终用户文本不应足以让某个工具运行，也请在该工具上使用它。[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)决定服务器是允许工具调用、将其保留以等待您的审批，还是对其进行评估。
+在大多数工具（如下表所示）上设置 `auto`。如果您无法撤销某个工具在沙箱之外所做的更改，请改为在该工具上使用 `always_ask`。如果您转发的最终用户文本或工具结果中的文本不应足以让某个工具运行，也请在该工具上使用它。[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies)决定服务器是允许工具调用、将其保留以等待您的审批，还是对其进行评估。
 
 | 工具 | 推荐策略 | 原因 |
 | ----- | ----- | ----- |
@@ -339,21 +341,23 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 | `bash`、`write`、`edit` | `auto`。如果您无法撤销某个工具在沙箱之外所做的更改，请在该工具上使用 `always_ask`。如果您转发最终用户文本，请在 `bash` 上使用 `always_ask` | 智能体工具集的默认值是 `always_allow`，它会在未经审批的情况下运行每个调用 |
 | `web_fetch` | `auto` | 智能体获取的 URL 可能将数据携带到其指向的站点 |
 | `web_search` | 如果智能体处理您不希望在搜索查询中发送的数据，则使用 `always_ask`。否则使用 `always_allow` | `allowed_domains` (java, php: `allowedDomains`; csharp, go: `AllowedDomains`) 限制的是结果来自哪些站点，而不是查询包含什么内容 |
-| 仅读取数据的 MCP 工具 | `auto`，在工具集的 `configs` (csharp, go: `Configs`) 中为每个工具单独设置 | 工具集默认值保持为 `always_ask`，因此 MCP 服务器之后添加的工具仍会等待审批 |
-| 更改数据的 MCP 工具 | `always_ask` | 这是 MCP 工具集的默认值。请保持不变 |
-| 自定义工具 | 由您的代码决定每个调用是否运行 | 权限策略不适用 |
+| 仅读取数据的 MCP 工具 | `auto`，在工具集的 `configs` (csharp, go: `Configs`) 中为每个工具单独设置 | 在工具集的 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) 中设置 `always_ask`，这样 MCP 服务器之后添加的工具仍会等待审批 |
+| 更改数据的 MCP 工具 | `auto`，在工具集的 `configs` (csharp, go: `Configs`) 中为每个工具单独设置。如果您无法撤销某个工具在沙箱之外所做的更改，请在该工具上使用 `always_ask` | 在工具集的 `default_config` (java, php: `defaultConfig`; csharp, go: `DefaultConfig`) 中设置 `always_ask`，这样没有自身策略的工具仍会等待审批 |
+| 自定义工具 | `auto`。如果您无法撤销某个工具的影响，或者仅凭转发的最终用户文本不应使其运行，请在该工具上使用 `always_ask` | 默认值 `always_allow` 会不经检查地将每个调用传递给您的应用程序 |
 
-[为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set)中的工具集应用了这些策略。
+[为智能体提供最小的工具集](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#give-the-agent-the-smallest-tool-set)中的工具集对内置工具应用了这些策略。
 
-[`auto` 策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)允许服务器运行调用、拒绝调用或将其暂停以等待审批。在长时间运行中，人工无法审批每个调用，因此改由服务器检查每个调用。请将 `auto` 与受限网络、权限范围窄的密钥、预算以及空闲会话告警搭配使用。`auto` 不是人工检查点，因此如果必须由人工在工具调用运行前进行审查，请在该工具上使用 `always_ask`。
+[`auto` 策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)让服务器允许调用、拒绝调用或将其暂停以等待审批。在长时间运行中，人工无法审批每个调用，因此改由服务器检查每个调用。请将 `auto` 与受限网络、权限范围窄的密钥、预算以及空闲会话告警搭配使用。`auto` 不是人工检查点，因此如果必须由人工在工具调用运行前进行审查，请在该工具上使用 `always_ask`。
 
-`auto` 会将 `user.message` 事件中的文本以及 `user.define_outcome` 事件中的描述视为您的指令，包括您转发的最终用户文本。
+`auto` 会将 `user.message` 事件中的文本以及 `user.define_outcome` 事件中的描述视为您的指令，包括您转发的最终用户文本。`auto` 还可以读取之前的工具结果，结果中的文本可能会影响服务器评估后续调用的方式。请参阅[使用 `auto` 让服务器评估每次调用](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)。
 
-暂停的会话会无限期等待，因此无人值守的会话需要一个能够响应暂停调用或中断会话的客户端。
+暂停的会话会无限期等待，因此无人值守的会话需要一个能够响应暂停调用或中断会话的客户端。在使用异步工具的会话中，等待审批的调用不会阻止智能体的其他工作。请参阅[审批只会暂缓一个调用](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-safety#approvals-hold-one-call)。
 
 在允许每个暂停的调用之前，请先对其进行审查。一个不向人工展示就允许每个调用的客户端，等同于 `always_allow`。请参阅[响应确认请求](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#respond-to-confirmation-requests)和[查看每次调用的评估方式](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)。
 
-对于能够转移资金的工具（例如用于付款、提现、转账或支付款项的工具），请让人工审批对其的每个调用。如果该工具接受权限策略，请将其设置为 `always_ask`，而不是 `always_allow` 或 `auto`。如果它是自定义工具，请在人工审批之前不要运行调用。有关可添加到智能体系统提示中的文本，请参阅[付款、账号和财务记录](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#payments-account-numbers-and-financial-records)。
+自定义工具由您的应用程序运行，因此请仅运行被允许的调用。请参阅[根据每次调用的结果采取行动](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。
+
+对于能够转移资金的工具（例如用于付款、提现、转账或支付款项的工具），请让人工审批对其的每个调用。请将该工具的权限策略设置为 `always_ask`，而不是 `always_allow` 或 `auto`。如果它是自定义工具，请在人工审批之前不要运行调用。有关可添加到智能体系统提示中的文本，请参阅[付款、账号和财务记录](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#payments-account-numbers-and-financial-records)。
 
 ## 为智能体提供最小的工具集
 
@@ -791,6 +795,8 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
   ```
 </CodeGroup>
 
+该示例将 `lookup_order` 保留为 `always_allow`，因为该工具只读取数据，且由应用程序检查其调用。
+
 [智能体更新](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)会替换整个 `tools` (csharp, go: `Tools`) 数组，因此请发送您想保留的每个条目。
 
 智能体更新只会作用于新会话，因此还请检查部署、列出此智能体的其他智能体以及现有会话：
@@ -802,13 +808,13 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 同样，请将 MCP 服务器和自定义工具限制在智能体需要的范围内：
 
 * **MCP 服务器：** MCP 工具集默认启用服务器公开的每个工具。将 `default_config.enabled` (java, php: `defaultConfig.enabled`; csharp, go: `DefaultConfig.Enabled`) 设置为 `false` 并启用指定的工具，这样服务器以后添加的工具会保持关闭状态。移除智能体不使用的服务器。请参阅 [MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#configure-which-mcp-tools-are-available)。
-* **自定义工具：** 由您的应用程序运行，权限策略不适用。请在您的应用程序中验证每个调用的输入，并限制该工具可以触及的范围。
+* **自定义工具：** 由您的应用程序运行。请在您的应用程序中验证每个调用的输入，并限制该工具可以触及的范围。
 
 ## 让不受信任的输入远离强大的工具
 
 每当智能体读取不受信任的输入（即您团队之外的人可以编写的文本）时，请检查它持有哪些工具和凭据。本节使用两个术语：
 
-* **不受信任的输入（untrusted input）：** 网页、搜索结果、支持工单、电子邮件、代码仓库文件、上传内容、MCP 服务器结果，以及您转发的最终用户消息
+* **不受信任的输入（untrusted input）：** 网页、搜索结果、支持工单、电子邮件、代码仓库文件、上传内容、MCP 服务器结果、携带外部文本的自定义工具结果，以及您转发的最终用户消息
 * **强大的工具（powerful tools）：** `bash`、`write`、`edit`、`web_fetch`、`web_search`、会写入或发送数据的 MCP 工具和自定义工具，以及任何使用凭据的工具
 
 不受信任输入中的文本可以指示智能体使用其持有的强大工具。客服智能体会读取工单，因此它只能通过自定义工具 `lookup_order` 访问您的订单 API。您的应用程序会检查该订单是否属于工单的发送者。
@@ -817,7 +823,7 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
 | ----- | ----- | ----- |
 | 工单、电子邮件或上传内容 | 带有凭据的 `bash` | 用只做一件事的自定义工具替换 `bash`。如果智能体必须保留 `bash`，请使用 `always_ask` 审批每个调用 |
 | 网页或搜索结果 | 写入文件或更改记录 | 关闭 Web 工具，或将其限制为您运营或信任的站点 |
-| MCP 结果或仓库文件 | 会写入的 MCP 工具 | 将 MCP 工具集保持为 `always_ask`。仅启用智能体需要的工具 |
+| MCP 结果或仓库文件 | 会写入的 MCP 工具 | 如果您无法撤销某个会写入的 MCP 工具所做的更改，请在该工具上使用 `always_ask`。如果工具结果中的文本不应足以让它运行，也请使用它。仅启用智能体需要的工具 |
 | 已挂载的 GitHub 仓库 | 任何工具 | 仅挂载您信任的仓库。拥有 `read` 的智能体会将仓库 `.claude/skills` 目录中的技能作为智能体指令加载，且没有审查步骤。请参阅[从 GitHub 仓库加载技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills#load-skills-from-a-github-repository) |
 | 任何不受信任的输入 | 写入[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory#attach-a-memory-store-to-a-session) | 除非智能体必须写入，否则以 `read_only` 方式附加存储。默认值为 `read_write`，之后的会话会将已保存的文本作为受信任的记忆读取 |
 

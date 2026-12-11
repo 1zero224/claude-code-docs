@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -32,7 +40,7 @@ Claude Code 有五种方式可以同时处理多个任务：[子代理](https://
 
 > [!NOTE]
 >
-> 同时运行多个会话或子代理会成倍增加 token 使用量。有关使用情况和速率限制详情，请参阅 [Costs](https://code.claude.com/docs/zh-CN/costs.md)。
+> 同时运行多个会话或子代理会成倍增加 token 使用量。有关使用情况和速率限制详情，请参阅 [成本](https://code.claude.com/docs/zh-CN/costs.md)。
 
 ## 选择一种方法
 

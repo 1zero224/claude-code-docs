@@ -4,11 +4,11 @@
 
 ## 可用性
 
-Claude Cowork 在付费计划上可用（Pro、Max、Ultra、Team 和 Enterprise）：
+Claude Cowork 在付费计划（Pro、Max、Ultra、Team 和 Enterprise）上可用：
 
-- **Claude Desktop for macOS、Windows 和 Linux（测试版）：**所有付费计划。在 **claude.com/download** 下载或更新。
+- **Claude Desktop for macOS、Windows 和 Linux (beta)：**所有付费计划。在 **claude.com/download** 下载或更新。
 
-- **Web 和 Claude Mobile：**Pro、Max、Ultra 和 Team 计划（Team 上处于测试版），以及 Enterprise 计划（当所有者启用时）。
+- **Web 和 Claude Mobile：**Pro、Max、Ultra 和 Team 计划（Team 上处于 beta 版），以及 Enterprise 计划（当所有者启用时）。
 
 - **Claude in Chrome 侧边栏：**所有付费计划。在 Enterprise 计划上，所有者需要启用 Claude in Chrome 和云中的 Cowork。请参阅 **[Claude in Chrome 入门](https://support.claude.com/en/articles/12012173)**。
 
@@ -58,15 +58,15 @@ Claude Cowork 默认启用，但组织所有者可以手动禁用它。在启用
 
 Claude 可以通过两种方式在 Cowork 中使用网络：Claude Desktop 应用中内置的浏览器，或用户通过 Claude in Chrome 扩展程序使用他们自己的 Chrome 浏览器。您可以启用一个、两个或都不启用。
 
-- **内置浏览器：**从 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 控制。在 Team 计划上，默认启用。Team 所有者可以随时关闭它。在 Enterprise 计划上，默认启用，除非您已关闭它。在启用了 HIPAA 的组织中，内置浏览器保持关闭状态，直到所有者在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中打开它。应用于 Claude Code（本地模式）和 Cowork（本地模式）的 **[HIPAA 配置](https://support.claude.com/en/articles/17318731)**，内置浏览器不可用，没有设置可以打开它。当它关闭时，用户无法打开内置浏览器，Claude 也无法使用它。
+- **内置浏览器：**从 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 控制。在 Team 计划上，默认启用。Team 所有者可以随时关闭它。在 Enterprise 计划上，默认启用，除非您已关闭它。在启用了 HIPAA 的组织中，内置浏览器保持关闭状态，直到所有者在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中打开它。应用了 **[HIPAA 配置到 Claude Code（本地模式）和 Cowork（本地模式）](https://support.claude.com/en/articles/17318731)**，内置浏览器不可用，没有设置可以打开它。当它关闭时，用户无法打开内置浏览器，Claude 也无法使用它。
 
 - **Claude in Chrome：**从 **[Organization settings](https://claude.ai/admin-settings/browser-extension)** 控制，用户的浏览器仍需要部署或安装扩展程序。请参阅 **[Claude in Chrome 管理员控制](https://support.claude.com/en/articles/13065128)**。
 
-两者都运行相同的安全层：高风险网站的黑名单和每个操作的安全检查。这些自动检查可以看到最新的屏幕截图，Anthropic 可以在其检查记录中保留该屏幕截图的副本。内置浏览器需要 Claude Desktop 应用打开并在线；Claude in Chrome 需要在用户的浏览器中安装扩展程序。浏览器流量来自用户的机器，桌面应用在该机器上运行。对于网站运营商来说，它看起来像来自该设备的流量，即使会话是从 Web 或移动设备控制的。
+两者都运行相同的安全层：高风险网站的黑名单和每个操作的安全检查。这些自动检查可以看到最新的屏幕截图，Anthropic 可以在其检查记录中保留该屏幕截图的副本。内置浏览器需要 Claude Desktop 应用打开并在线；Claude in Chrome 需要在用户的浏览器中安装扩展程序。浏览器流量来自用户的机器，其中桌面应用运行。对于网站运营商来说，它看起来像来自该设备的流量，即使会话是从 Web 或移动设备控制的。
 
 在 **[在 Claude Cowork 中使用内置浏览器](https://support.claude.com/en/articles/16607400)** 中了解更多。
 
-### 计算机使用（测试版）
+### 计算机使用 (beta)
 
 在 Team 和 Enterprise 计划上，计算机使用在使用 “Cowork” 选项启动的任务中不起作用。一旦所有者打开它，它就可以在新的 Claude 体验中工作。这正在逐步推出到各个组织。在 **[为 Team 和 Enterprise 计划设置计算机使用](https://support.claude.com/en/articles/18483812-set-up-computer-use-for-team-and-enterprise-plans)** 中了解更多。
 
@@ -74,7 +74,7 @@ Claude 可以通过两种方式在 Cowork 中使用网络：Claude Desktop 应�
 
 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中的两个组织设置控制 Cowork 中的 “Automatically approve” 模式：
 
-- **Allow “Automatically approve” mode** 控制成员是否可以使用该模式。此设置默认启用，因此除非您关闭它，否则该模式对您的成员可用。当它关闭时，“Automatically approve” 不会出现在您成员的模式选择器中。
+- **Allow “Automatically approve” mode** 控制成员是否可以使用该模式。此设置默认启用，因此除非您关闭它，否则该模式对您的成员可用。当它关闭时，“Automatically approve” 不会出现在您的成员的模式选择器中。
 
 - **Start new tasks in “Automatically approve” mode** 控制新聊天和任务是否可以在该模式下启动。除非您关闭它或 **Allow “Automatically approve” mode** 关闭，否则它处于启用状态。当 “Automatically approve” 作为 Team 计划上的默认值推出时，它会生效。在 Enterprise 计划上，Chrome 侧边栏中 Cowork 外的新任务仍以 “Manually approve” 启动。在 Chrome 中的 Cowork 侧边栏中，新任务已经以 “Automatically approve” 启动，此设置现在适用于此处。关闭它以保持 “Manually approve” 作为默认值。已经选择了模式的用户会保留它，计划的任务不受影响。
 
@@ -98,7 +98,7 @@ Claude 可以通过两种方式在 Cowork 中使用网络：Claude Desktop 应�
 
 ### 插件
 
-插件包含在 Cowork 中，由相同的管理员切换开关控制——没有单独的设置来管理 Cowork 中的插件访问。
+插件包含在 Cowork 中，由相同的管理员切换控制——没有单独的设置来管理 Cowork 中的插件访问。
 
 有关成员可以对插件执行的操作的详细信息，请参阅 **[在 Claude 中使用插件](https://support.claude.com/en/articles/13837440-use-plugins-in-cowork)**。
 
@@ -108,7 +108,7 @@ Claude 可以通过两种方式在 Cowork 中使用网络：Claude Desktop 应�
 
 Cowork 中的项目让用户将任务组织到专用工作区中，每个工作区都有自己的文件、链接、说明和记忆。项目对所有 Cowork 用户可用。没有针对项目的单独管理员控制，因此所有者目前无法在组织级别限制项目创建。
 
-项目在成员使用 Cowork 的任何地方都可用。与本地文件夹关联的项目仅支持桌面上的 Cowork 会话。对于本地会话，项目数据存储在用户的计算机上；对于云中的会话，项目与成员的 Claude 账户一起保存。有关完整详细信息，请参阅 **[使用 Cowork 中的项目组织您的任务](https://support.claude.com/en/articles/14116274-organize-your-tasks-with-projects-in-cowork)**。
+项目在成员使用 Cowork 的任何地方都可用。与本地文件夹关联的项目仅支持桌面上的 Cowork 会话。对于本地会话，项目数据存储在用户的计算机上；对于云中的会话，项目与成员的 Claude 账户一起保存。有关完整详细信息，请参阅 **[在 Cowork 中使用项目组织您的任务](https://support.claude.com/en/articles/14116274-organize-your-tasks-with-projects-in-cowork)**。
 
 ---
 
@@ -118,7 +118,7 @@ Cowork 中的项目让用户将任务组织到专用工作区中，每个工作�
 
 - **默认安装** — 自动为组织中的每个人添加。成员可以选择关闭它。
 
-- **可供安装** — 出现在 **Discover** 标签上，供成员自行添加。
+- **可供安装** — 在 **Discover** 标签页上显示，供成员自行添加。
 
 - **必需** — 自动为所有成员安装。成员无法关闭或删除它。
 
@@ -130,7 +130,7 @@ Cowork 中的项目让用户将任务组织到专用工作区中，每个工作�
 
 ## 公司品牌
 
-Cowork 现在展示您组织的品牌，包括为您的团队定制的重新设计的主屏幕。Team 和 Enterprise 所有者可以在 **Organization settings** 中配置品牌。
+Cowork 现在展示您的组织品牌，包括为您的团队定制的重新设计的主屏幕。Team 和 Enterprise 所有者可以在 **Organization settings** 中配置品牌。
 
 ---
 
@@ -148,7 +148,7 @@ Cowork 现在展示您组织的品牌，包括为您的团队定制的重新设�
 
 **本地对话存储**
 
-对于本地会话，Cowork 在用户的计算机上存储对话历史记录。此数据不受 Anthropic 的标准 **[数据保留策略](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)** 约束，管理员无法集中管理或删除它。Claude Enterprise 管理员可以通过合规 API 检索此内容。本地会话的删除端点尚不可用。在启用了 HIPAA 并打开了合规 API 的组织中，Anthropic 捕获在成员计算机上运行的 Cowork 会话，以便您的组织可以通过合规 API 检索它们。合规 API 返回最近 30 天的会话。如果您组织的保留期短于 30 天，合规 API 会返回该期间的会话。
+对于本地会话，Cowork 将对话历史存储在用户的计算机上。此数据不受 Anthropic 的标准 **[数据保留政策](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)** 约束，管理员无法集中管理或删除它。Claude Enterprise 管理员可以通过合规 API 检索此内容。本地会话的删除端点尚不可用。在启用了 HIPAA 并打开了合规 API 的组织中，Anthropic 捕获在成员计算机上运行的 Cowork 会话，以便您的组织可以通过合规 API 检索它们。合规 API 返回最近 30 天的会话。如果您的组织的保留期短于 30 天，合规 API 将返回该期间的会话。
 
 对于云中的会话，会话和文件保存到成员的 Claude 账户。
 
@@ -160,7 +160,7 @@ Team 和 Enterprise 所有者可以通过 OpenTelemetry 将 Cowork 事件流式�
 
 **端点检测和响应 (EDR)**
 
-对于本地会话，管理员可以在用户计算机上的虚拟机内运行其组织的 EDR 传感器，以便虚拟机中的活动报告到您的安全团队已在使用的控制台。这在 macOS 和 Windows 上处于测试版，不涵盖云中的会话。了解有关 **[在 Claude Cowork 中运行您的 EDR 传感器](https://support.claude.com/en/articles/17828685-run-your-endpoint-detection-and-response-edr-sensor-in-claude-cowork)** 的更多信息。
+对于本地会话，管理员可以在用户计算机上的虚拟机内运行其组织的 EDR 传感器，以便虚拟机中的活动报告到您的安全团队已在使用的控制台。这在 macOS 和 Windows 上处于 beta 版，不涵盖云中的会话。了解有关 **[在 Claude Cowork 中运行您的 EDR 传感器](https://support.claude.com/en/articles/17828685-run-your-endpoint-detection-and-response-edr-sensor-in-claude-cowork)** 的更多信息。
 
 ### 提示注入风险
 
@@ -172,14 +172,14 @@ Team 和 Enterprise 所有者可以通过 OpenTelemetry 将 Cowork 事件流式�
 
 - 监控 Claude 的可疑操作
 
-- 将浏览器和网络访问限制为受信任的来源
+- 限制浏览器和网络访问到受信任的来源
 
 - 立即报告可疑行为
 
 ### 网络访问
 
-Cowork 遵守您组织的当前网络出口权限。在启用 Cowork 之前，请在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中的 **Code execution** 下查看您的网络访问设置。
+Cowork 遵守您的组织当前的网络出口权限。在启用 Cowork 之前，请在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中的 **Code execution** 下查看您的网络访问设置。
 
 创建新的 Cowork 会话时应用网络设置。如果您在活跃对话期间更改网络访问模式或向允许列表添加域，这些更改不会在该会话中生效。启动新对话以应用更新的设置。
 
-网络出口权限不适用于网络获取或 **[网络搜索](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)** 工具，也不适用于 MCP，包括 Claude in Chrome。网络获取在服务器端运行，仅限于搜索结果和您共享的 URL。Team 和 Enterprise 所有者可以在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中关闭 Cowork 和 Chat 的网络搜索。他们也可以在 **[Organization settings](https://claude.ai/admin-settings/browser-extension)** 中关闭 Claude in Chrome。
+网络出口权限不适用于网络获取或 **[网络搜索](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)** 工具、工件或 MCP，包括 Claude in Chrome。网络获取在服务器端运行，仅限于搜索结果和您共享的 URL。Team 和 Enterprise 所有者可以在 **[Organization settings > Capabilities](https://claude.ai/admin-settings/capabilities)** 中关闭 Cowork 和 Chat 的网络搜索。他们也可以在 **[Organization settings](https://claude.ai/admin-settings/browser-extension)** 中关闭 Claude in Chrome。

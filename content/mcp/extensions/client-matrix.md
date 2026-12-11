@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://modelcontextprotocol.io/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://modelcontextprotocol.io/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -38,7 +46,7 @@ Apps where people use MCP servers directly, such as chat assistants, IDEs and co
 | [Goose](https://block.github.io/goose/) | | | | | | |
 | [ChatGPT](https://chatgpt.com/) | | | | [Partial](https://developers.openai.com/plugins/build/mcp-server#import-skills-from-the-mcp-server) | | [Webhook](https://developers.openai.com/plugins/build/mcp-events) |
 | [Cursor](https://cursor.com/) | | | | | | |
-| [Kiro Crew](https://kiro.dev/crew/) | | | | | | |
+| [Kiro](https://kiro.dev/) | [Partial](https://github.com/kirodotdev/KiroCrew/blob/main/src/kiro_crew/docs/mcp-apps.md) | | | | | |
 | [Glean](https://www.glean.com/) | | | | | | |
 | [OpenCode](https://opencode.ai/) | | | | | | [Push](https://github.com/anomalyco/opencode/pull/65271) |
 | [Hermes Agent](https://github.com/NousResearch/hermes-agent) | | | | | | [Webhook](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp) |

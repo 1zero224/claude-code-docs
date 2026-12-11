@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,7 +31,7 @@
 | `API Error: 5xx`、`529 Overloaded`、`429`、请求验证错误 | [错误参考](https://code.claude.com/docs/zh-CN/errors.md) |
 | `model not found` 或 `you may not have access to it` | [错误参考](https://code.claude.com/docs/zh-CN/errors.md#theres-an-issue-with-the-selected-model) |
 | Claude 运行的命令失败，显示 `Disk full:`、`Disk quota used up:`、`Nearly out of inodes:`、`The command was not started:`、`Your disk quota is full`、`is full (ENOSPC)` 或 `Command output was lost` | [错误参考](https://code.claude.com/docs/zh-CN/errors.md#disk-quota-or-temp-filesystem-is-full) |
-| VS Code 扩展未连接或未检测到 Claude | [VS Code 集成](https://code.claude.com/docs/zh-CN/vs-code.md#fix-common-issues) |
+| VS Code 扩展未连接或未检测到 Claude | [VS Code 集成](https://code.claude.com/docs/zh-CN/vs-code-troubleshooting.md#fix-common-issues) |
 | VS Code 或 SDK 应用中出现 `Claude Code process exited with code 1` | [错误参考](https://code.claude.com/docs/zh-CN/errors.md#claude-code-process-exited-with-code-n) |
 | JetBrains 插件或 IDE 未检测到 | [JetBrains 集成](https://code.claude.com/docs/zh-CN/jetbrains.md#troubleshooting) |
 | 高 CPU 或内存、响应缓慢、挂起、搜索找不到文件 | [性能和稳定性](#performance-and-stability)下方 |
@@ -135,7 +143,9 @@ echo $VTE_VERSION
 
 ### 搜索和发现问题
 
-如果搜索工具、`@file` 提及、自定义代理或自定义 skills 找不到文件，捆绑的 `ripgrep` 二进制文件可能无法在您的系统上运行。安装您平台的 `ripgrep` 包并告诉 Claude Code 改用它：
+如果搜索工具或 `@file` 提及找不到文件，捆绑的 `ripgrep` 二进制文件可能无法在您的系统上运行。
+
+安装您平台的 `ripgrep` 包并告诉 Claude Code 改用它：
 
 > [tab] macOS
 >

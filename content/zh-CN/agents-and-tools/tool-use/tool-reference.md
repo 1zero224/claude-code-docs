@@ -23,8 +23,11 @@ Anthropic 提供两类工具：在 Anthropic 基础设施上运行的 **“serve
 | [文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool) | `text_editor_20250728`<br />`text_editor_20250124` | 客户端 | 无 |
 | [计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool) | `computer_toolset_20260801`<br />`computer_20251124`<br />`computer_20250124` | 客户端 | 无<br />`computer-use-2025-11-24`<br />`computer-use-2025-01-24` |
 | [浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool) | `browser_toolset_20260801` | 客户端 | 无 |
+| [等待工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#declare-the-wait-tool) | `wait_20261101` | 客户端 | 无 |
 
 有关模型兼容性，请参阅各工具的页面。支持的模型因工具和工具版本而异。要在代码中检查某个模型是否接受网页搜索或代码执行，请参阅[使用 Models API](https://platform.claude.com/docs/zh-CN/models/overview#using-the-models-api)。
+
+等待工具是[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)的一部分。该页面列出了其支持的模型，[使工具调用异步化](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async)介绍了其用法。
 
 <Note>
   工具搜索的 `type` 值也接受不带日期的别名： `tool_search_tool_regex` 和 `tool_search_tool_bm25`。它们会解析为 最新的带日期版本。
@@ -94,6 +97,8 @@ Anthropic 提供两类工具：在 Anthropic 基础设施上运行的 **“serve
 | `allowed_callers` | 限制哪些调用方可以调用该工具 | 除 `mcp_toolset` 之外的所有工具（在 `computer_toolset_20260801` 和 `browser_toolset_20260801` 上仅接受 `["direct"]`；请参阅[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)） | [程序化工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling#the-allowed-callers-field) |
 | `input_examples` | 提供示例输入对象，向 Claude 展示如何调用该工具 | 用户定义的工具和 Anthropic schema 客户端工具，`computer_toolset_20260801` 和 `browser_toolset_20260801` 除外。不适用于服务器工具。 | [定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples) |
 | `eager_input_streaming` | 为此工具启用细粒度输入流式传输（`true`）或保持标准缓冲流式传输（`false`） | 仅限用户定义的工具 | [细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming) |
+
+等待工具是此表的一个例外。在表中的属性中，等待工具仅接受 `cache_control`，对于其他任何属性，API 都会返回 400 错误。
 
 ### `allowed_callers` 值
 

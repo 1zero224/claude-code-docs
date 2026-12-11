@@ -54,7 +54,9 @@ provider "anthropic" {
 | 唯一作用域为 `org:admin` 的联合身份令牌或登录令牌 | 无。 |
 | Admin API 密钥 | 无。 |
 
-最后两行是组织级凭据。使用它们的块不能设置 `workspace_id`。 某些[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)限定于组织，而不是某一个工作区。提供程序会将此类密钥视为组织级凭据。
+最后两行中的凭据是组织级凭据。使用它们的块不能设置 `workspace_id`。
+
+某些[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)限定于组织，而不是某一个工作区。提供程序会将此类密钥视为组织级凭据。
 
 仅具有 `org:admin` 的登录不与任何工作区绑定。仅具有该作用域的联合身份令牌会与某个工作区绑定，但您无法使用 `workspace_id` 锁定它。要让此类令牌管理[组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#before-you-begin)，该工作区必须是您组织的[默认工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)。表格第一行说明了联合身份令牌如何获得其工作区。
 
@@ -77,6 +79,8 @@ provider "anthropic" {
 | `anthropic_federation_rule_workspace` | 在该工作区中禁用该规则。`applies_to_all_workspaces` 设置为 `true` 的规则会在该工作区中保持启用状态，如[联合身份规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#federation-rules)中所述。 |
 | `anthropic_external_key` | 删除密钥配置，但前提是没有任何工作区（无论是否已归档）使用该密钥。将密钥附加到工作区是单向操作。要停止管理该密钥，请使用带有 `lifecycle { destroy = false }` 的 `removed` 块。 |
 | `anthropic_beta_telemetry_destination` | 删除该目标。 |
+
+`anthropic_beta_claude_tag_*` 资源为 Claude Enterprise 组织管理 Slack 中的 Claude Tag。它们使用 Enterprise Admin API 密钥，而不是[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)中列出的凭据。请为它们提供单独的配置或单独的提供程序块，并锁定到该 Claude Enterprise 组织。如果其他提供程序块共享该配置，请在每个块中设置 `profile`，以免它们从 `ANTHROPIC_API_KEY` 中获取该密钥（请参阅[多个身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#multiple-identities)）。请参阅[使用 Terraform 管理设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#manage-settings-with-terraform)。
 
 对于具有用户或开发者等组织角色的人员，请使用 `anthropic_workspace_member`。组织管理员和计费成员已在每个工作区中拥有角色。API 会拒绝将他们添加到工作区或从工作区中移除。
 
@@ -104,7 +108,7 @@ provider "anthropic" {
 | 资源 | 联合身份配置文件 | 登录 | 工作区范围的[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types) | [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys) |
 | ----- | ----- | ----- | ----- | ----- |
 | [Managed Agents 资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#managed-agents-resources) | [具有 `workspace:developer` 的规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#run-terraform-from-a-pipeline)。其他作用域均不可用。 | 使用默认作用域，如[在终端上运行 Terraform](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#run-terraform-at-a-terminal) 中所述。<br />`--scope org:admin` 会替换这些作用域。 | 是 | 否 |
-| [组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)：工作区、工作区成员、外部密钥、OpenTelemetry 目标和组织用户数据源 | [具有 `org:admin` 的规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | [`--scope org:admin`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | 否 | 是 |
+| [组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)：工作区、工作区成员、外部密钥、OpenTelemetry 目标和组织用户数据源 | [具有 `org:admin` 的规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | [`--scope org:admin`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | 否 | 是，但对 OpenTelemetry 目标的更改除外。 |
 | [组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#organization-resources)：服务账户、工作区服务账户、联合身份颁发者、联合身份规则和联合身份规则工作区 | [具有 `org:admin` 的规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | [`--scope org:admin`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials) | 否 | 否。这些端点需要 `org:admin` 令牌。 |
 
 在此表中，来自[联合身份环境变量](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#environment-variables)的令牌视为联合身份配置文件。`ANTHROPIC_AUTH_TOKEN` 或块的 `auth_token` 中的令牌视为其来源凭据。
@@ -119,7 +123,7 @@ provider "anthropic" {
 
 要修复该错误，请为管理这些资源的提供程序块提供具有 `org:admin` 的凭据，然后再次运行该命令。该凭据的用户或服务账户需要具有组织管理员角色。有关说明，请参阅[组织凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#organization-credentials)。
 
-限定于组织的[个人密钥或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)无法通过提供程序管理 Managed Agents 资源。它也无法管理服务账户、工作区服务账户或联合身份资源。要管理工作区、工作区成员、外部密钥和 OpenTelemetry 目标，其用户或服务账户需要具有组织管理员角色。
+限定于组织的[个人密钥或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)无法通过提供程序管理 Managed Agents 资源。它也无法管理服务账户、工作区服务账户或联合身份资源。要管理工作区、工作区成员和外部密钥，其用户或服务账户需要具有组织管理员角色。该密钥可以读取 OpenTelemetry 目标，但无法创建、更改或销毁它们。如果某次 apply 撤销了某个目标在您的可观测性平台上使用的凭据，该密钥无法为该目标提供新凭据。随后，该目标的导出就会停止。
 
 ## 各云平台上的资源
 

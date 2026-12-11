@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -128,7 +136,7 @@ upstreams:
 auto_include_builtin_models: true
 ```
 
-此配置足以使用默认 Amazon Bedrock 模型目录进行工作登录循环。运行后，通过 [`managed.policies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#managed) 添加按组 RBAC 和托管设置，通过 [`telemetry`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry) 添加遥测扇出，以及通过 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 添加多上游故障转移、预配置吞吐量 ARN 或非美国地区。
+此配置足以使用默认 Amazon Bedrock 模型目录建立可用的登录流程。运行后，通过 [`managed.policies`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#managed) 添加按组 RBAC 和托管设置，通过 [`telemetry`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#telemetry) 添加遥测扇出，以及通过 [`models`](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#models) 添加多上游故障转移、预配置吞吐量 ARN 或非美国地区。
 
 > [!NOTE]
 >
@@ -350,6 +358,48 @@ Claude Code 会在 `/login` 联系任何网关之前验证该列表：
 
 已声明的地址块会缩小可登录的范围，但无法证明机器所在的位置，因此请只声明您的组织所控制的地址空间。与其他租户共享的地址块（例如云提供商的公网范围）会让其中的任何人都能通过同样的检查。
 
+### 在额外标头中发送短期令牌
+
+如果网关前面的代理要求在额外的标头中携带短期令牌，请将 [`customHeadersHelper`](https://code.claude.com/docs/zh-CN/settings-reference#customheadershelper) 设置键设为一个输出该标头的脚本。Claude Code 会[重新运行该脚本](https://code.claude.com/docs/zh-CN/settings-reference.md#when-the-customheadershelper-command-reruns)以刷新令牌。需要开发人员机器上的 Claude Code 为 v2.1.341 或更高版本。
+
+采用此设置后，Claude Code 会在登录、续期登录、获取设置或调用模型时发送该标头。如果开发人员选择了 Amazon Bedrock 等云提供商，该提供商也会收到该标头。[通过 `bootstrapUrl` 连接](#connect-claude-desktop)的 Claude Desktop 会话不会发送该标头，因此要求该标头的代理会阻止这些会话。
+
+**1. 编写脚本**
+
+在每台开发人员机器上，安装一个以 JSON 形式输出该标头的可执行脚本。
+
+以下示例输出一个 `X-Workspace-Token` 标头，其中 `get-workspace-token` 代表签发您的令牌的命令：
+
+```bash /usr/local/bin/gateway-headers.sh theme={null}
+#!/bin/sh
+token=$(get-workspace-token) || exit 1
+printf '{"X-Workspace-Token": "%s"}\n' "$token"
+```
+
+**2. 将脚本添加到托管设置**
+
+要在登录时发送该标头，请将 `customHeadersHelper` 键添加到您[设置网关 URL](#set-the-gateway-url) 的每个[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)文件、macOS 配置描述文件或注册表策略中：
+
+```json managed-settings.json theme={null}
+{
+  "forceLoginMethod": "gateway",
+  "forceLoginGatewayUrl": "https://claude-gateway.internal.example.com",
+  "parentSettingsBehavior": "merge",
+  "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+}
+```
+
+**3. 豁免浏览器登录和遥测路径**
+
+为使浏览器登录和遥测正常工作，请让您的代理在没有该标头的情况下接受以下请求：
+
+* 浏览器发往 `/device`、`/device/deny` 和 `/oauth/callback` 的登录请求
+* 发往 `/v1/metrics`、`/v1/logs` 和 `/v1/traces` 的[遥测导出](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#telemetry)
+
+**4. 检查设置**
+
+要确认您的代理接受该标头，请在开发人员机器上运行 `/login` 并发送一个提示词。如果代理拒绝了某个请求，请检查豁免路径以及[脚本是否失败](https://code.claude.com/docs/zh-CN/settings-reference.md#when-the-customheadershelper-command-fails)。
+
 ### 向 Claude Desktop 会话传递策略
 
 Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，并通过网关发送其模型请求。它会向每个这样的会话传递策略，这些策略基于网关在 `/user/bootstrap` 处提供给它的配置构建。该配置包含从匹配策略的 `cli` 或 `code` 块派生出的模型允许列表、禁用的工具和出站允许列表，外加 [`desktop` 覆盖层](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#claude-desktop-overlay)。
@@ -442,7 +492,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 * **网络域**：使用空的托管域列表进行锁定会阻止所有沙箱化的出站流量。
 * **MCP 服务器**：只有当某个托管来源或父进程提供的设置包含 `allowedMcpServers` 列表时，该锁定才会阻止服务器。
-* **读取路径**：`allowRead` 条目只会重新允许 `denyRead` 区域内的路径，因此请将它们与托管的 `denyRead` 搭配使用。
+* **读取路径**：`allowRead` 条目只会重新允许原本被拒绝的路径，例如被托管的 `denyRead` 或[默认隐藏的凭据](https://code.claude.com/docs/zh-CN/sandboxing.md#credentials-hidden-by-default)列表所拒绝的路径。
 
 #### 锁定未覆盖的设置
 
@@ -499,7 +549,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
   * 在 [Claude Desktop 启动](#connect-claude-desktop)的嵌入式会话中，CLI 会将其导出数据发送到已配置的 `OTEL_EXPORTER_OTLP_ENDPOINT`。只有当该端点指向网关本身时，CLI 才会在这些导出数据中附加网关会话令牌。
   * 如果某个信号没有配置目标，网关会接收并丢弃它。
   * 如果您已经在直接收集 Claude Code 遥测数据，请将您的收集器添加为 `forward_to` 目标，或者在策略中指定它以跳过中继。
-* **凭据**：网关令牌是会话唯一的凭据。登录期间，[Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)以及任何之前的 claude.ai 登录都会被忽略。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
+* **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
 * **托管设置**：已锁定的键无法在本地覆盖。CLI 在启动时应用策略，并在每小时一次的轮询中应用更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外。
 * **网关不可达时启动**：已登录的会话会在大约 10 秒后以错误退出，而不是在没有设置的情况下启动。
 * **网关终止会话后启动**：有关以网关注销状态打开的启动，以及在网关返回 `401` 时退出的启动，请参阅[强制执行失败即关闭的启动](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup)。

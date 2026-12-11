@@ -15,7 +15,7 @@ description: 创建 Google Cloud KMS 密钥，授予 Anthropic 对该密钥的�
 在 Claude 中：
 
 * 客户管理的加密密钥（CMEK）已[为您的组织开启](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)。
-* 您已获得您的 Anthropic 组织 ID，即不带 `org_` 前缀的 UUID。您可以从 Claude Console 中的[组织](https://platform.claude.com/settings/organization)复制它，也可以从 claude.ai 上的**组织设置 > 组织与访问权限**复制它。创建密钥的人需要此 ID。
+* 您已获得您的 Anthropic 组织 ID，即不带 `org_` 前缀的 UUID。您可以从 Claude Console 中的[组织](https://platform.claude.com/settings/organization)复制它，也可以从 claude.ai 中**组织设置**下的**组织与访问权限**页面复制它。创建密钥的人需要此 ID。
 * 您是 Claude Platform 上的组织管理员，或 Claude Enterprise 上的所有者或主要所有者。
 * 在 Claude Platform 上，您拥有一个[保留数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)的工作区，最好是新的工作区，因为[现有数据仍受 Anthropic 的密钥保护](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。
 * 在 Claude Enterprise 上，您了解[哪些功能会关闭或发生变化](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#turned-off-or-changed)。
@@ -242,7 +242,7 @@ gcloud kms keys update <your-key-name> \
 
     <Steps>
       <Step title="打开加密密钥设置">
-        前往 [claude.ai > 组织设置 > 数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)，找到**加密密钥**。
+        在 claude.ai 的**组织设置**下打开[数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)页面，找到**加密密钥**。
       </Step>
 
       <Step title="添加密钥">

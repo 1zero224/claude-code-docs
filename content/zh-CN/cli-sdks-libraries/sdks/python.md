@@ -7,7 +7,7 @@ description: 安装和配置 Anthropic Python SDK，支持同步和异步客户�
 Anthropic Python SDK 为 Python 应用程序提供了便捷访问 Claude API 的方式。它支持同步和异步操作、"streaming"（流式传输），以及与 Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 的集成。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 Python 特有的 SDK 功能和配置。
+  本页介绍 Python SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [Python API 参考](https://platform.claude.com/docs/zh-CN/api/python)。
 </Info>
 
 ## 安装
@@ -401,7 +401,7 @@ client.with_options(max_retries=5).messages.create(
 
 ## 超时
 
-默认情况下，请求在 10 分钟后超时。您可以使用 `timeout` 选项进行配置，该选项接受浮点数或 `httpx2.Timeout` 对象：
+默认情况下，非流式请求在 10 分钟后超时。您可以使用 `timeout` 选项进行配置，该选项接受浮点数或 `httpx2.Timeout` 对象：
 
 ```python
 import httpx2
@@ -428,6 +428,8 @@ client.with_options(timeout=5.0).messages.create(
 超时时，SDK 会引发 `APITimeoutError`。
 
 请注意，超时的请求[默认会重试两次](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/python#retries)。
+
+默认情况下，已开始的流如果 5 分钟内没有数据就会失败。要更改该限制，请为流式请求向 `with_options()` 传递 `timeout`（传递 `None` 表示不设限制）。在客户端上设置的 `timeout` 也会更改非流式请求的限制。
 
 ## 长时间请求
 
@@ -607,7 +609,9 @@ with client.messages.with_streaming_response.create(
 
 SDK 使用标准库的 `logging` 模块。
 
-您可以通过将环境变量 `ANTHROPIC_LOG` 设置为 `debug` 或 `info` 来启用日志记录：
+您可以通过将环境变量 `ANTHROPIC_LOG` 设置为 `debug` 或 `info` 来启用日志记录。在 `info` 级别，SDK 会为每个请求记录一行日志。在 `debug` 级别，它还会记录请求体，因此您的提示会出现在日志中。调试日志可能包含凭据，因此请确保这些日志不对外公开。
+
+以下命令将级别设置为 `debug`：
 
 ```bash
 export ANTHROPIC_LOG=debug
@@ -678,6 +682,8 @@ client.with_options(http_client=DefaultHttpxClient(...))
 </Note>
 
 对 `httpx` 本身打补丁的追踪和模拟工具，例如 OpenTelemetry 的 `HTTPXClientInstrumentor`、Sentry 的 `httpx` 集成、`respx` 或 `pytest-httpx`，默认情况下看不到 SDK 的请求。要使用它们，请在启动时、在任何代码导入 `httpx` 之前调用一次 `httpx2.alias_httpx()`。这会使整个进程中的 `import httpx` 解析为 `httpx2`。
+
+在 `pytest` 中，在 `conftest.py` 中的调用对于 `respx` 和 `pytest-httpx` 来说执行得太晚，因为它们的插件会先导入 `httpx`。请在您自己的模块中调用 `httpx2.alias_httpx()`，并运行 `python -m pytest -p <module>` 以首先加载该模块。
 
 ### 管理 HTTP 资源
 
@@ -759,6 +765,6 @@ print(anthropic.__version__)
 ## 其他资源
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-python)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [Python API 参考](https://platform.claude.com/docs/zh-CN/api/python)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)
 * [Claude 的工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)

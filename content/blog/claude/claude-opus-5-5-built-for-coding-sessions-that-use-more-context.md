@@ -48,6 +48,16 @@ Point Opus 5.5 at the open-ended, context-heavy work where those habits compound
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 11, 2026
+### Giving defenders the advantage in the AI transition
+Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
+Claude Enterprise
+](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
+Article Dec 9, 2026
+### The political economy of multi-agent governance
+Groups of AI agents can fail together even when each one acts sensibly. We look at five classic failures of collective action, four of them observed in our own systems, and test potential mitigations drawn from the history of “multi-human systems.”
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/multi-agent-governance)[
 Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
@@ -57,14 +67,4 @@ Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
 Claude Platform Claude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
-Article Dec 7, 2026
-### How Anthropic's engineers turn ideas into AI agents
-The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
-Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)[
-Article Dec 3, 2026
-### Containing AI agents with honeytokens
-We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
-Claude Enterprise
-(opens in new tab)](https://www.anthropic.com/research/honeytokens)
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)

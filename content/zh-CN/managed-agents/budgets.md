@@ -195,6 +195,8 @@ featureMetadata:
 
 如果某个线程的最后一次请求既越过了上限又完成了其轮次，该线程会在自己的 `session.thread_status_idle` 事件上报告 `end_turn`，而会话仍报告 `budget_reached`；请将会话级别的 `stop_reason` (java, php: `stopReason`; csharp, go: `StopReason`) 视为会话因达到预算而暂停的信号。
 
+在使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的会话中，平台还会在每次工具调用之前检查上限。一旦会话达到上限，新的调用就不会运行。处于打开状态的工作，包括您在达到上限时允许的调用，在结束之前都可能增加标价成本。带有 `requires_action` 的空闲事件可能出现在 `budget_reached` 之前。在您提交确认或工具结果之后，会话可能会在没有模型请求的情况下再次进入 `running` 状态，然后以 `budget_reached` 进入空闲状态。请参阅[异步工具的预算规则](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-features#session-budgets)。
+
 ### 达到上限时接受的事件
 
 当会话达到或超过其预算时，它只接受用于结算已在进行中的工作的事件：

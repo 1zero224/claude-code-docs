@@ -7,7 +7,7 @@ description: 安装和配置 Anthropic Ruby SDK，包括 Sorbet 类型、流式�
 Anthropic Ruby 库为任何 Ruby 3.2.0+ 应用程序提供了便捷访问 Claude API 的方式。它附带了 YARD、RBS 和 RBI 格式的完整类型和文档字符串。该库使用标准库的 `net/http` 作为 HTTP 传输层，并通过 `connection_pool` gem 实现 “connection pooling”（连接池）。
 
 <Info>
-  有关包含代码示例的 API 功能文档，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)。本页介绍 Ruby 特有的 SDK 功能和配置。
+  本页介绍 Ruby SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [Ruby API 参考](https://platform.claude.com/docs/zh-CN/api/ruby)。
 </Info>
 
 ## 安装
@@ -98,7 +98,13 @@ class Calculator < Anthropic::BaseTool
   input_schema CalculatorInput
 
   def call(expr)
-    expr.lhs.public_send(expr.operator, expr.rhs)
+    case expr.operator
+    when :+ then expr.lhs + expr.rhs
+    when :- then expr.lhs - expr.rhs
+    when :* then expr.lhs * expr.rhs
+    when :/ then expr.lhs / expr.rhs
+    else raise ArgumentError, "Unsupported operator: #{expr.operator}"
+    end
   end
 end
 
@@ -135,7 +141,7 @@ anthropic = Anthropic::Client.new(
   max_retries: 0 # default is 2
 )
 
-# 或者，按请求单独配置：
+# 或者，按请求配置：
 anthropic.messages.create(
   max_tokens: 1024,
   messages: [{role: "user", content: "Hello, Claude"}],
@@ -146,7 +152,7 @@ anthropic.messages.create(
 
 ## 超时
 
-默认情况下，请求在 10 分钟后超时。您可以使用 `timeout` 选项进行配置：
+默认情况下，非流式请求在 10 分钟后超时。您可以使用 `timeout` 选项进行配置：
 
 ```ruby
 # 为所有请求配置默认值：
@@ -166,6 +172,8 @@ anthropic.messages.create(
 超时时会抛出 `Anthropic::Errors::APITimeoutError`。
 
 请注意，超时的请求默认会重试。
+
+默认情况下，已开始的流如果 5 分钟内没有数据，就会失败。要更改此限制，请在客户端或 `request_options` 中设置 `stream_idle_timeout`（以秒为单位，或设为 `nil` 表示不限制）。以任一方式设置的 `timeout` 也会终止运行时间超过该值的任何流。
 
 ## 分页
 
@@ -265,7 +273,7 @@ anthropic.messages.create(**params)
 # :auto
 puts(Anthropic::MessageCreateParams::ServiceTier::AUTO)
 
-# 揭示的类型：`T.all(Anthropic::MessageCreateParams::ServiceTier, Symbol)`
+# 显示的类型：`T.all(Anthropic::MessageCreateParams::ServiceTier, Symbol)`
 T.reveal_type(Anthropic::MessageCreateParams::ServiceTier::AUTO)
 ```
 
@@ -294,9 +302,9 @@ anthropic.messages.create(
 
 所有参数和响应对象都继承自 `Anthropic::Internal::Type::BaseModel`，它提供了多种便捷功能，包括：
 
-1. 所有字段（包括未知字段）都可以通过 `obj[:prop]` 语法访问，并且可以使用 `obj => {prop: prop}` 或模式匹配语法进行解构。
+1. 可以通过 `obj[:prop]` 语法访问所有字段（包括未知字段）。模式匹配（例如 `obj => {prop: prop}`）可以解构已知字段。
 
-2. 基于结构等价性判断相等。如果两个 API 调用返回相同的值，使用 == 比较响应将返回 true。
+2. 基于结构等价性判断相等。如果两个 API 调用返回相同的值，使用 `==` 比较响应将返回 true。
 
 3. 实例和类本身都可以进行美化打印。
 
@@ -399,5 +407,5 @@ Ruby SDK 还通过 `Anthropic::GoogleCloudClient` 支持 Claude Models on Google
 
 * [GitHub 仓库](https://github.com/anthropics/anthropic-sdk-ruby)
 * [YARD 文档](https://gemdocs.org/gems/anthropic)
-* [API 参考](https://platform.claude.com/docs/zh-CN/api/overview)
+* [Ruby API 参考](https://platform.claude.com/docs/zh-CN/api/ruby)
 * [流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)

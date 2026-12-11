@@ -1701,6 +1701,8 @@ You have written a partial transcript for the initial task above. Please write a
 * 将原始消息保留在列表中，让 API 负责移除已压缩的内容
 * 手动丢弃已压缩的消息，只包含从压缩块开始的内容
 
+使用异步工具时，只有第一个选项始终是安全的，因为在 `compaction` 块处可能仍有工具调用正在运行。在丢弃消息之前，请参阅[当异步工具调用仍在运行时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-an-async-tool-call-is-still-running)。
+
 如果未生成摘要，该块的 `content` 为 `null`，API 会忽略该块。不会压缩任何内容，因此请保留原始消息。
 
 `compaction` 块之前的思考块不会被延续，因此摘要是模型对早期工作所掌握的全部内容。如果您编写自己的 `instructions`，请告诉模型摘要必须保留哪些内容；请参阅[告诉模型在压缩摘要中保留什么](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#tell-the-model-what-to-preserve-in-compaction-summaries)。
@@ -2358,6 +2360,8 @@ You have written a partial transcript for the initial task above. Please write a
 
 线程是仅追加的，因此您无法用摘要替换其较早的轮次。API 不会存储包含 `compaction` 块的响应，因此您无法追加该响应并继续该线程。请改为从摘要启动一个新线程。关于创建请求、继续请求和重放，请参阅[消息线程的工作原理](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#how-message-threads-work)。
 
+使用异步工具时，从摘要启动的新线程无法接受仍在运行的工具调用的后续结果。在按照这些步骤操作之前，请参阅[当异步工具调用仍在运行时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-an-async-tool-call-is-still-running)。
+
 请按以下步骤操作：
 
 1. 从创建请求开始，在线程的每个请求上发送该编辑以及 beta 标头 `message-threads-2026-08-12` 和 `compact-2026-01-12`。它们是固定字段，因此请保持不变，包括 `trigger`（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。在达到触发阈值之前，线程照常工作。
@@ -2410,8 +2414,36 @@ You have written a partial transcript for the initial task above. Please write a
 请执行以下操作之一：
 
 * 再次发送相同的请求。对于继续请求，请保持相同的 `previous_message_id`。API 会再次调用摘要生成，这可能会再次失败，例如当请求包含 `tools` 时（请参阅[当前限制](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#current-limitations)）。如果 `stop_reason` 为 `"refusal"`，相同的请求可能会再次被拒绝，因此请优先选择另外两个选项。
-* 自行编写摘要（请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)）。
+* 自行编写摘要（请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)）。 使用异步工具时，请勿在工具调用运行期间使用此选项：请参阅[当异步工具调用仍在运行时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-an-async-tool-call-is-still-running)。
 * 在不使用 `thread` 的情况下发送完整对话。该请求接受 `instructions`。
+
+### 当异步工具调用仍在运行时
+
+使用 [“async tools”（异步工具）](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)时，在 `compaction` 块处可能仍有工具调用正在运行。一个异步调用可以有多个 `tool_result` 块，当 `compaction` 块之前的最新一个 `tool_result` 块具有 `status: "running"` 时，该调用即处于运行状态。
+
+在这种情况下，请照常回传该块，并保留其之前的所有原始消息。即使调用结束后也要保留它们。这样，无论该块是否包含摘要，该调用都能照常接受其后续结果。Claude 仍会收到该调用及其最新结果。如果该块包含摘要，这些消息中只有该调用和该结果会计入输入令牌。如果没有这些消息，API 就无法将该调用后续的 `tool_result` 块与该调用配对，请求会返回 [`unexpected tool_use_id` 错误](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tool-errors#unexpected-tool-use-id-found-in-tool-result-blocks)。
+
+如果之后的某个 `compaction` 块包含摘要，且在该块处没有正在运行的调用，您就可以丢弃该块之前的所有消息。这也会撤销其中的任何 [`tool_addition` 或 `tool_removal` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)。
+
+#### 在消息线程上
+
+每当响应包含 `compaction` 块时，请在[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)的第 3 步之后、第 4 步之前执行以下操作：
+
+* 查找最新 `tool_result` 块具有 `status: "running"` 的工具调用。请在您自己保存的、在该线程上发送的每条消息的副本中搜索，包括达到触发阈值的请求。
+* 如果找到，请跳过第 4 步和第 5 步。在不使用 `thread` 但仍附带该编辑的情况下发送完整对话：保留该块之前的消息，并将该块回传在它们之后。继续在不使用 `thread` 的情况下进行，直到之后的某个 `compaction` 块包含摘要且在该块处没有正在运行的调用。然后，从该块开始执行第 4 步和第 5 步。[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)介绍了适用于线程的其他规则。
+
+从该块启动的新线程无法接受此类调用的后续结果，即使您在该块之后添加了该调用的轮次也是如此。此类线程不会记录正在运行的调用。如果该块包含摘要，API 会处理保留了该块之前消息的创建请求。但它不会将该请求存储为线程，响应也不会说明这一点。之后的每个继续请求都会返回 404 错误。
+
+如果该块没有摘要（请参阅[当线程未获得摘要时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-a-thread-gets-no-summary)），请不要在调用运行期间自行编写摘要。从您的摘要启动的线程不包含该调用，因此该调用的后续结果没有可对应的调用。再次发送相同的请求，或在不使用 `thread` 的情况下发送完整对话，都会保留该调用。如果 `stop_reason` 为 `"refusal"`，请在不使用 `thread` 的情况下发送完整对话。
+
+#### 当您只保留最后几条消息时
+
+[示例](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#examples)中的第二个示例会将您的消息列表替换为该块和最后三条消息。在此之前，请在每次压缩时再执行两项检查：
+
+* 检查在 `compaction` 块处是否仍有工具调用正在运行。[当异步工具调用仍在运行时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-an-async-tool-call-is-still-running)的开头部分介绍了此项检查。
+* 检查最后三条消息中是否有某条包含针对这三条消息之前的调用的 `tool_result` 块。
+
+无论哪种情况，这些调用都需要原始消息，因此请保留您的列表，追加响应，然后继续请求。[压缩后暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#pausing-after-compaction)中的示例展示了这最后两个步骤。请像第二个示例那样查找该块，而不是依据 `stop_reason`。
 
 ### 令牌计数
 
@@ -2899,6 +2931,8 @@ You have written a partial transcript for the initial task above. Please write a
 * **不要重新插入较早的轮次：** 让 API 总结所有内容。
 
 在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` 仅适用于 `thinking: {"type": "adaptive"}`。在这两个模型上使用任何其他思考设置时，请移除这些块。
+
+使用异步工具时，下一个示例需要在每次压缩时再执行两项检查：请参阅[当您只保留最后几条消息时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-you-keep-only-the-last-messages)。
 
 以下示例使用 `pause_after_compaction` 来保留上一轮交流和当前用户消息（共三条消息），而不是对它们进行总结。它保持这些消息的文本块和工具块不变，从保留的助手轮次中移除 `thinking` 和 `redacted_thinking` 块，如果该轮次没有剩余内容则将其丢弃：
 

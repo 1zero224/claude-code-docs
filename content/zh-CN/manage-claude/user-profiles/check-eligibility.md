@@ -12,18 +12,27 @@ description: 根据书面标准或资格列表，了解哪些终端客户满足 
 
 您需要以下内容：
 
-* **已接受的条款：** 只有在您接受涵盖终端客户流量的条款后，才能获取该列表。您之前接受的条款可能不算数。请在 [Verification Portal](https://portal.anthropic.com) 中查找当前条款。如果您在那里看不到这些条款，请咨询您的客户团队。
+* **已接受的条款：** 只有在您接受涵盖终端客户流量的条款后，才能获取该列表。您之前接受的条款可能不算数。请在 [Verification Portal](https://portal.anthropic.com) 中查找 **Platform Zero Data Retention terms**（平台零数据保留条款）。如果您在那里看不到这些条款，请咨询您的客户团队。如果您在门户之外签署了 ZDR 条款，请先咨询您的客户团队，因为您可能没有需要接受的新条款。在接受之前，请阅读[分隔符合条件的流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。
+* **可以接受条款的管理员：** 此人必须是您公司在该门户中关联的每个组织的管理员。Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上的组织不计算在内。
 * **终端客户列表：** 包括每家公司的法定名称和主域名。
 * **要标记终端客户，需为每个客户创建一个用户配置文件：** 请参阅[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)。
 * **凭据：** 在您自己的机器上，使用 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)。对于工作负载，使用具有 `workspace:developer` 范围的[工作负载身份联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#set-up-federation)。该凭据需要[开发者角色或更高角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#which-role-a-credential-needs)。
+
+要让 Claude Code 为此检查编写代码，请运行 `claude update`。然后，在用于构建您的请求的代码仓库中运行此提示。当 Claude Code 通过云平台或 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 运行时，或者当 telemetry（遥测）处于关闭状态时，此操作不起作用。请勿将终端客户名称或列表粘贴到 Claude Code 中。
+
+让 Claude Code 为资格检查编写代码
+
+```text
+/claude-api customer-zdr-eligibility
+```
 
 ## 对照标准进行检查
 
 本节适用于其资格标准已获得 Anthropic 书面批准的平台。如果您没有已批准的标准，请使用列表：请参阅[获取列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-the-list)。
 
-将您的标准应用于每个终端客户。记录标准、日期和结果。在[标记这些终端客户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)时，请使用 `policy` 值。对于不满足这些标准的终端客户，也请[获取列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-the-list)并进行检查。
+将您的标准应用于每个终端客户。记录标准、日期和结果。在[标记这些终端客户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)时，请将类型设置为 `policy`。对于不满足这些标准的终端客户，也请[获取列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-the-list)并进行检查。
 
-列表上的终端客户符合条件。如果终端客户既不满足 Anthropic 以书面形式批准的标准，也不在列表上，请将其视为不符合条件。
+如果列表上的终端客户与您有直接协议，则其符合条件。除非其他终端客户满足 Anthropic 以书面形式批准的标准，否则请勿开始以 ZDR 方式为其提供服务。
 
 ## 获取列表
 
@@ -39,7 +48,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 两个请求都需要 `platform-efs-attestation-2026-11-05` beta，您在标记终端客户时也会发送该 beta。对于这两个请求，SDK 和 CLI 会为您发送该 beta。
 
-首先，查找最新版本。在 `policy` 中发送 `efs_edc_20261119`，即该列表所属的 Anthropic 策略的名称。标记终端客户时，您也使用相同的名称：
+首先，[查找最新版本](https://platform.claude.com/docs/zh-CN/api/beta/user_profiles/eligibility_lists/list)。在 `policy` 中发送 `efs_edc_20261119`，即该列表所属的 Anthropic 策略的名称。标记终端客户时，您也使用相同的名称：
 
 <CodeGroup>
   <CodeGroupItem>
@@ -184,7 +193,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 如果此请求返回 404 错误，请检查您是否已接受条款。还要检查凭据是否属于为您的终端客户提供服务的组织。访问权限可能需要几分钟才能生效。如果错误持续存在，或者 `data` 列表为空，请咨询您的客户团队。
 
-然后，使用响应中的 `id` 下载该版本的文件：
+然后，使用响应中的 `id` [下载该版本的文件](https://platform.claude.com/docs/zh-CN/api/beta/user_profiles/eligibility_lists/download)：
 
 <CodeGroup>
   ```bash cURL
@@ -305,7 +314,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 | 结果 | 资格 |
 | ----- | ----- |
 | 域名匹配。 | 如果列表上的法定名称是与您签订协议的公司，则符合条件。否则，不能通过列表获得资格。 |
-| 仅法定名称匹配。 | 在您核实是同一家公司后符合条件。 |
+| 仅法定名称匹配。 | 在您核实其是与您签订协议的公司后符合条件。 |
 | 均不匹配。 | 不能通过列表获得资格。 |
 
 匹配终端客户时，请遵循以下规则：
@@ -316,13 +325,15 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 仅匹配并不会开启 ZDR。要向终端客户提供 ZDR，您还需要[将其标记为符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)并[分隔其流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。终端客户无需执行任何操作。
 
-对于不匹配的终端客户，请[应用 Anthropic 以书面形式批准的任何标准](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#if-you-check-without-the-list)。Anthropic 可能会从列表中移除公司，因此另请参阅[有新版本时](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#when-theres-a-new-version)。
+对于不匹配的终端客户，请[应用 Anthropic 以书面形式批准的任何标准](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#if-you-check-without-the-list)。Anthropic 可能会向列表中添加公司，因此另请参阅[有新版本时](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#when-theres-a-new-version)。
 
 ## 分隔符合条件的流量
 
 对于您的条款所涵盖的模型，请通过启用了 ZDR 的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)发送符合条件的终端客户的请求。通过另一个启用了 [30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)的独立工作区发送不符合条件的终端客户的请求。
 
-在 Verification Portal 中接受条款会为您的工作区开启访问权限。访问权限开启后，它将涵盖为您的终端客户提供服务的组织中所有未启用 30 天保留的工作区，包括默认工作区。因此，在将不符合条件的终端客户的请求发送到这些模型之前，请先为其设置工作区。
+如果符合条件的终端客户向其自己的客户提供 Claude，则只有其内部使用可以获得 ZDR。请通过启用了 30 天保留的工作区发送其其他请求。
+
+在 Verification Portal 中接受条款会为您的工作区开启以 ZDR 方式访问这些模型的权限。访问权限开启后，它将涵盖为您的终端客户提供服务的组织中所有未启用 30 天保留的工作区，包括默认工作区。因此，在将不符合条件的终端客户的请求发送到这些模型之前，请先为其设置工作区。
 
 您为此创建的工作区不会复制您其他工作区的设置。在通过该工作区发送请求之前，如果您使用仅限美国的推理，请检查其[数据驻留设置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。另请检查其[支出和速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)。
 
@@ -332,6 +343,8 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 * **Amazon Bedrock：** 请咨询您的客户团队。
 * **Claude Models on Google Cloud (Google managed)：** 请咨询您的客户团队。
 * **Microsoft Foundry：** 请咨询您的客户团队。
+
+在任何云平台上，请在接受条款之前联系您的 Anthropic 客户团队，因为他们可能需要先设置访问权限。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，仅接受条款并不会开启以 ZDR 方式访问的权限。在将符合条件的流量迁移到任何云平台之前，请等待您的 Anthropic 客户团队确认以 ZDR 方式访问的权限已开启。
 
 如果您自己的使用量与终端客户流量位于同一组织中，请通过第三个工作区发送。如果您计划采用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，请改为对您自己的使用量使用单独的组织。这样，您只需迁移一次流量。
 
@@ -343,7 +356,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
   </Step>
 
   <Step title="开启 30 天保留">
-    此步骤仅适用于具有[旧版 ZDR 安排](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)的组织。在其他组织中，工作区使用标准数据保留，接受条款不会改变这一点。请联系您的客户团队以获取 ZDR，然后返回此步骤。如果您不确定适用哪种情况，请在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上检查新工作区的设置。
+    此步骤仅适用于具有[Legacy ZDR 安排](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)的组织。在其他组织中，工作区使用标准数据保留，接受条款不会改变这一点。请联系您的客户团队以获取 ZDR，然后返回此步骤。如果您不确定适用哪种情况，请在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上检查新工作区的设置。
 
     请组织管理员为服务于不符合条件的终端客户的工作区[开启 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
   </Step>
@@ -365,7 +378,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 1. 请组织管理员在 Claude Console 中打开[数据保留](https://platform.claude.com/data-controls/retention)页面。如果页面顶部有下拉菜单，请在其中选择每个工作区。
 2. 确认服务于不符合条件的终端客户的工作区使用标准数据保留，而符合条件的终端客户所用的工作区不使用标准数据保留。错误的设置不会返回错误。
-3. 通过符合条件的终端客户所用的工作区，向您的条款所涵盖的模型发送一个请求。在访问权限开启之前，该请求会[返回 `400` 错误](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+3. 通过符合条件的终端客户所用的工作区，向您的条款所涵盖的模型发送一个请求。在访问权限开启之前，该请求会返回 `404` 或 `400` 错误。有关 `400` 错误，请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 
 请勿为了消除该错误而在该工作区开启 30 天保留。如果错误持续存在，或者该工作区使用标准数据保留，请联系您的客户团队。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，请咨询您的客户团队如何检查。
 
@@ -375,9 +388,9 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 要向终端客户提供 ZDR，请在其用户配置文件上将其标记为符合条件。标记仅涵盖您检查过的终端客户，因此请勿重复使用用户配置文件。标记不会迁移流量，因此您仍需要[单独的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。
 
-通过标记终端客户，您向 Anthropic 表明您已按照条款要求确认了其资格。您还向 Anthropic 表明您持有条款所要求的记录。Anthropic 可能会审计这些记录。在您[移除标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)之前，请停止以 ZDR 方式发送该终端客户的请求。
+通过标记终端客户，您向 Anthropic 表明您已按照条款要求确认了其资格。如果您的条款要求保留记录，您还向 Anthropic 表明您持有这些记录，且 Anthropic 可能会审计这些记录。在您[移除标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)之前，请停止以 ZDR 方式发送该终端客户的请求。
 
-使用 `POST /v1/user_profiles/{id}` 更新用户配置文件。在 `policy_attestations` 中，将 `efs_edc_20261119` 设置为 `{"type": "list", "eligibility_list_id": "elst_..."}`，并使用您所匹配版本的 ID。`policy_attestations` 中的其他键保持不变。
+使用 `POST /v1/user_profiles/{id}` [更新用户配置文件](https://platform.claude.com/docs/zh-CN/api/beta/user_profiles/update)。在 `policy_attestations` 中，将 `efs_edc_20261119` 设置为 `{"type": "list", "eligibility_list_id": "elst_..."}`，并使用您所匹配版本的 ID。`policy_attestations` 中的其他键保持不变。
 
 对于满足 Anthropic 以书面形式批准的标准的终端客户，请改为将 `efs_edc_20261119` 设置为 `{"type": "policy"}`。
 
@@ -550,7 +563,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 | 状态 | 含义 |
 | ----- | ----- |
-| `400` | 缺少 beta 标头、ID 不是已发布的版本，或您的组织无权访问该列表。或者，您发送了 `policy` 值，但您的组织必须指定列表版本。测试组织也会收到 `400`。 |
+| `400` | 缺少 beta 标头、ID 不是已发布的版本、ID 属于[已停用版本](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#when-theres-a-new-version)，或您的组织无权访问该列表。或者，您发送了 `policy` 值，但您的组织必须指定列表版本。测试组织也会收到 `400`。 |
 | `403` | 凭据缺少所需角色，或您的组织无法标记终端客户。对于第二种情况，请检查与[列表 404 错误](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)相同的事项。 |
 | `503` | Anthropic 无法检查您的访问权限。请重试。 |
 
@@ -564,12 +577,148 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 ### 有新版本时
 
-Anthropic 可能会向列表中添加公司或从中移除公司，每次变更都是一个新版本。要了解是否有新版本，请重复[使用 API 下载列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)中的第一个请求。然后，将 ID 与您持有的 ID 进行比较。当 ID 发生变化时，请下载新文件。
+Anthropic 可能会向列表中添加公司或从中移除公司，每次变更都是一个新版本。要了解是否有新版本，请重复[使用 API 下载列表](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#download-with-the-api)中的第一个请求。然后，将 ID 与您持有的 ID 进行比较。当 ID 发生变化时，请下载新文件，并将其用于您尚未标记的终端客户。
 
-当您获得新版本时，请重新匹配您的终端客户。如果您之前匹配的终端客户不在新版本上，请咨询您的客户团队。
+Anthropic 也可能会停用某个版本。如果您发送已停用版本的 ID 来标记终端客户，请求会返回 `400` 错误。请将该终端客户与最新版本进行匹配，并使用该版本的 ID 对其进行标记。
 
-您之前的标记在您移除之前会一直保留。对于仍在列表上的终端客户，您无需再次发送标记。如果某个终端客户不再符合条件，请[移除其标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)。
+新版本或已停用版本不会改变您已做出的标记，因此您无需再次发送标记。如果终端客户在您首次以 ZDR 方式为其提供服务时符合条件，则会一直符合条件，除非 Anthropic 另行通知您。即使其之后不再出现在列表上，也是如此。如果该终端客户不应再享有 ZDR，请[移除其标记](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#remove-a-mark)。
 
 ### 如果您需要移除标记
 
-首先，停止以 ZDR 方式发送该终端客户的请求。移除标记不会为您执行此操作。然后，发送[标记每个符合条件的终端客户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)中的更新，并将 `efs_edc_20261119` 设置为 `null`。
+首先，停止以 ZDR 方式发送该终端客户的请求。移除标记不会为您执行此操作。然后，使用您[标记终端客户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#mark-each-eligible-end-customer)时所用的相同 beta 更新用户配置文件，并将 `efs_edc_20261119` 设置为 `null`：
+
+<CodeGroup>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/user_profiles/uprof_011CZkZCu8hGbp5mYRQgUmz9 \
+    -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: platform-efs-attestation-2026-11-05" \
+    -H "content-type: application/json" \
+    -d '{
+      "policy_attestations": {
+        "efs_edc_20261119": null
+      }
+    }'
+  ```
+
+  ```bash CLI
+  ant beta:user-profiles update \
+    --user-profile-id uprof_011CZkZCu8hGbp5mYRQgUmz9 \
+    --beta platform-efs-attestation-2026-11-05 <<YAML
+  policy_attestations:
+    efs_edc_20261119: null
+  YAML
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  profile = client.beta.user_profiles.update(
+      "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+      policy_attestations={"efs_edc_20261119": None},
+      betas=["platform-efs-attestation-2026-11-05"],
+  )
+
+  print(profile.policy_attestations)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const profile = await client.beta.userProfiles.update("uprof_011CZkZCu8hGbp5mYRQgUmz9", {
+    policy_attestations: { efs_edc_20261119: null },
+    betas: ["platform-efs-attestation-2026-11-05"]
+  });
+
+  console.log(profile.policy_attestations);
+  ```
+
+  ```csharp C#
+  using System.Text.Json;
+  using Anthropic.Models.Beta.UserProfiles;
+
+  AnthropicClient client = new();
+
+  var profile = await client.Beta.UserProfiles.Update(
+      "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+      new()
+      {
+          PolicyAttestations = new Dictionary<string, BetaUserProfilePolicyAttestationParams?>
+          {
+              ["efs_edc_20261119"] = null,
+          },
+          Betas = ["platform-efs-attestation-2026-11-05"],
+      }
+  );
+
+  Console.WriteLine(JsonSerializer.Serialize(profile.PolicyAttestations));
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  profile, err := client.Beta.UserProfiles.Update(
+  	context.Background(),
+  	"uprof_011CZkZCu8hGbp5mYRQgUmz9",
+  	anthropic.BetaUserProfileUpdateParams{
+  		PolicyAttestations: map[string]anthropic.BetaUserProfilePolicyAttestationParamsUnion{
+  			"efs_edc_20261119": param.NullStruct[anthropic.BetaUserProfilePolicyAttestationParamsUnion](),
+  		},
+  		Betas: []anthropic.AnthropicBeta{"platform-efs-attestation-2026-11-05"},
+  	},
+  )
+  if err != nil {
+  	log.Fatal(err)
+  }
+
+  fmt.Println(profile.JSON.PolicyAttestations.Raw())
+  ```
+
+  ```java Java
+  import com.anthropic.core.JsonNull;
+  import com.anthropic.models.beta.userprofiles.UserProfileUpdateParams;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      var attestations = UserProfileUpdateParams.PolicyAttestations.builder()
+          .putAdditionalProperty("efs_edc_20261119", JsonNull.of())
+          .build();
+      var params = UserProfileUpdateParams.builder()
+          .policyAttestations(attestations)
+          .addBeta("platform-efs-attestation-2026-11-05")
+          .build();
+      var profile = client.beta().userProfiles().update("uprof_011CZkZCu8hGbp5mYRQgUmz9", params);
+
+      IO.println(profile.policyAttestations());
+  }
+  ```
+
+  ```php PHP
+  $client = new Client();
+
+  $profile = $client->beta->userProfiles->update(
+      userProfileID: 'uprof_011CZkZCu8hGbp5mYRQgUmz9',
+      policyAttestations: ['efs_edc_20261119' => null],
+      betas: ['platform-efs-attestation-2026-11-05'],
+  );
+
+  echo json_encode($profile->policyAttestations, JSON_PRETTY_PRINT), PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  profile = client.beta.user_profiles.update(
+    "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+    policy_attestations: {
+      efs_edc_20261119: nil
+    },
+    betas: ["platform-efs-attestation-2026-11-05"]
+  )
+
+  puts profile.policy_attestations
+  ```
+</CodeGroup>
+
+响应中的 `policy_attestations` 将不再显示 `efs_edc_20261119`。

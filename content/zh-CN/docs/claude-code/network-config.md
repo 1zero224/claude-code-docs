@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -81,7 +89,7 @@ export CLAUDE_CODE_CERT_STORE=system
 
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` 没有专用的 `settings.json` 架构密钥。通过 `~/.claude/settings.json` 中的 `env` 块或直接在进程环境中设置它。
+> `CLAUDE_CODE_CERT_STORE` 没有专用的 `settings.json` 架构键。通过 `~/.claude/settings.json` 中的 `env` 块或直接在进程环境中设置它。
 
 ## 自定义 CA 证书
 
@@ -138,7 +146,7 @@ Claude Code 根据失败的请求重新读取文件，而不是通过监视文�
 * `NODE_TLS_REJECT_UNAUTHORIZED`
 * `CLAUDE_CODE_OAUTH_SCOPES`
 
-Claude Code 在会话的调试日志中记录每个被忽略的密钥。
+Claude Code 在会话的调试日志中记录每个被忽略的键。
 
 在由应用管理提供商连接的 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 会话中（例如[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上的 Code 选项卡以及 Cowork 会话），Claude Code 仅从[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)和 `~/.claude/settings.json` 读取这些变量（`CLAUDE_CODE_OAUTH_SCOPES` 除外）以及代理变量 `HTTP_PROXY`、`HTTPS_PROXY` 和 `NO_PROXY`。它会忽略仓库自身设置文件中的这些变量，因此已检出的仓库无法重定向凭据来自应用的会话的 TLS 或代理路径。在 v2.1.217 之前，当应用管理连接时，Claude Code 会忽略每个设置文件中的这些变量。
 
@@ -231,12 +239,13 @@ Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这�
 
 | URL | 用途 |
 | - | - |
-| `api.anthropic.com` | Claude API 请求，包括 WebFetch [域名安全检查](https://code.claude.com/docs/zh-CN/data-usage.md#webfetch-domain-safety-check)、功能标志获取和遥测事件日志记录 |
+| `api.anthropic.com` | Claude API 请求，包括 WebFetch [域名安全检查](https://code.claude.com/docs/zh-CN/data-usage.md#webfetch-domain-safety-check)、功能标志获取和遥测事件日志记录。如果您的代理按 URL 路径允许或检查模型请求，请匹配 `/v1/messages` 前缀，因为 Claude Code 也可能将这些请求发送到 `/v1/messages/` 下的路径 |
 | `claude.ai` | claude.ai 账户身份验证 |
 | `claude.com` | claude.ai 账户登录在浏览器中打开 `claude.com` 页面，该页面重定向到 `claude.ai`；预先批准的 WebFetch 文档查询也从 CLI 访问此主机 |
 | `platform.claude.com` | Anthropic Console 账户身份验证。OAuth 令牌交换、刷新和撤销也会转到此主机以用于 claude.ai 账户，因此 Console 和 claude.ai 登录都需要它 |
 | `sso.claude.com` | 使用单点登录（SSO）的组织的浏览器登录流程的一部分。如果代理阻止此主机，这些登录可能会失败 |
 | `hcaptcha.com`、`*.hcaptcha.com` | 针对 claude.ai 和 Anthropic Console 账户，在您用于登录的浏览器中运行的 hCaptcha 检查。如果代理阻止这些主机，登录可能会失败并显示"couldn't verify your browser"消息 |
+| `challenges.cloudflare.com` | claude.ai 可能在页面加载之前于您的浏览器中显示的 Cloudflare 浏览器检查，包括在 claude.ai 账户登录期间。如果代理阻止此主机，检查将无法完成，并显示"Incompatible browser extension or network configuration" |
 | `mcp-proxy.anthropic.com` | [来自 claude.ai 的 MCP 连接器](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-servers-from-claude-ai)，包括组织管理员配置的连接器。连接器流量通过此代理路由；对于 claude.ai 认证用户，连接器默认启用。要停止 Claude Code 获取它们，请设置 [`ENABLE_CLAUDEAI_MCP_SERVERS=false`](https://code.claude.com/docs/zh-CN/env-vars) 或 [`disableClaudeAiConnectors`](https://code.claude.com/docs/zh-CN/settings-reference#disableclaudeaiconnectors) 设置 |
 | `downloads.claude.ai` | 插件可执行文件下载；本机安装程序、本机自动更新程序和更新版本检查 |
 | `storage.googleapis.com` | `/plugin` 中显示的插件安装计数和元数据 |
@@ -273,7 +282,7 @@ Anthropic 使用它们到达的地址检查与您的组织 IP 白名单的 `brid
 
 ### GitHub 白名单和防火墙
 
-Anthropic 托管环境中的 [Web 上的 Claude Code](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的存储库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
+Anthropic 托管环境中的 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的存储库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
 
 如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，请启用[已安装 GitHub App 的 IP 白名单继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)，并且还要[添加白名单条目](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)以用于 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)。继承仅涵盖 Claude GitHub App 作为安装进行的请求，不涵盖它代表您的用户进行的请求。对于其他防火墙，请参阅 [Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)。
 

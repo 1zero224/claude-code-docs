@@ -657,7 +657,7 @@ SDK 线程辅助工具在流中断后不会重试继续请求。请参阅[SDK �
 * 上一个响应仍在生成中。
 * 请求来自不同的组织或工作区。
 * 请求来自与创建线程的用户或服务账户不同的用户或服务账户。使用[工作区密钥（旧版）](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)创建的线程会绑定到该密钥，因此请在整个线程中使用同一个密钥。
-* 新消息添加了存储的对话无法接受的内容。例如，在原本没有图像的对话中加入第一张图像可能会返回此错误。
+* 新消息添加了存储的对话无法接受的内容。例如，在原本没有图像的对话中加入第一张图像可能会返回此错误。使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)时，带有 `status: "running"` 的 `tool_result` 块，或针对此类调用的后续 `tool_result` 块，也可能返回此错误。[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)列出了这些情况。
 * 上一个响应包含 `compaction` 块，或者新消息中包含一个带有摘要的 `compaction` 块。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 
 若要恢复，请按照以下步骤操作：
@@ -669,6 +669,8 @@ SDK 线程辅助工具在流中断后不会重试继续请求。请参阅[SDK �
 SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它会省略较早轮次的 `cache_control` 断点。
 
 如果上一个响应由回退模型生成，请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
+
+使用异步工具时，新消息中可能包含带有 `status: "running"` 的 `tool_result` 块，或针对此类调用的后续块。如果是这样，请在第 2 步中将它们与对话一起发送，因为创建请求接受不带 `thread` 的请求所接受的每一种结果。即使在重放之后，后续请求中的此类块仍可能再次返回该错误。这并不总是意味着 API 无法存储该对话：[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)列出了这些情况。
 
 其中一些原因取决于由谁发送请求。若要排除这些原因，请对一个线程的每个请求使用相同的工作区，以及相同的 API 密钥、用户或服务账户。在 Claude Platform on AWS 上，请使用创建该线程的 IAM 角色或 IAM 用户的凭证为该线程的每个请求签名。
 
@@ -728,6 +730,7 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 * **中断的流。** 如果流在响应中途结束，辅助工具会保留已完成的块以及已到达的任何文本，下一轮会在新的创建请求中发送完整对话。辅助工具不会自行重试：如果您想改为重新发送被中断的轮次，请不带任何消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)。如果保留的部分以工具调用结尾，请在下一条消息中回应它们。如果您在流显示 `stop_reason: "refusal"` 后停止读取，辅助工具会将该轮次视为拒绝。
 * **在达到令牌阈值时压缩。** 在收到 `stop_reason: "compaction"` 的响应后，辅助工具的下一轮会收到 404 错误。然后，它会在新的创建请求中重放完整对话（包括该块），或者停止使用 `thread`（请参阅**其他错误**）。重放中该块之前还有消息，因此 API 可能不会存储它。如果没有存储，辅助工具会在每一轮都进行重放或停止使用 `thread`。若要仅发送摘要，请从 params 启动一个新线程，并将 `messages` 设置为仅包含该块的 `assistant` 消息。请先检查该块的 `content` 不为 `null`。如果 `stop_reason` 为 `"refusal"`，辅助工具会撤回您在该次调用中提供的消息，因此请在下一个请求中包含它们。请参阅[“在令牌阈值处进行压缩”中的消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#message-threads)。
 * **其他错误。** `thread_fingerprint_mismatch` 和 `thread_unsupported_request` 错误会传递到您的代码。若要在出现 `thread_unsupported_request` 错误后不使用 `thread` 继续，请在创建辅助工具时将 `unsupported_request_behavior` (typescript, java, php: `unsupportedRequestBehavior`; go, csharp: `UnsupportedRequestBehavior`) 设置为 `continue_unthreaded` (ruby: `:continue_unthreaded`; java: `CONTINUE_UNTHREADED`; csharp: `ContinueUnthreaded`; go: `BetaMessageThreadUnsupportedRequestBehaviorContinueUnthreaded`)。使用该设置时，如果重放后的第一个继续请求再次返回 `thread_not_found`，辅助工具也会停止使用 `thread`。API 可能无法存储该对话。如果没有该设置，辅助工具会在每一轮都进行重放。自行创建线程的工具运行器默认使用该设置。
+* **异步工具。** 辅助工具的重放会按您发送时的原样再次发送两种块：带有 `status: "running"` 的 `tool_result` 块，以及针对此类调用的后续块。对辅助工具的调用可能会在响应开始之前失败，例如因 API 错误而失败。此时辅助工具会丢弃您在该次调用中提供的消息，因此请再次发送它们。
 
 SDK 的 beta 工具运行器默认也使用线程。您可以在创建运行器时关闭此默认设置。
 
@@ -816,6 +819,7 @@ API 会在模型运行之前返回此表中的错误。请求不消耗令牌，�
 * [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)，但带有 `keep: "all"` 的 `clear_thinking_20251015` 除外。包含 `thread` 的请求如果使用 `clear_tool_uses_20250919`，或者使用带有其他 `keep` 值或不带 `keep` 的 `clear_thinking_20251015`，则会返回 400 错误。
 * 已启用 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织。
 * 已开启[推理钩子](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks)的组织。
+* 某些情况下的[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)。发送带有 `status: "running"` 的 `tool_result` 块或针对此类调用的后续块的继续请求可能会返回 404 错误。[消息线程上的异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools-with-other-features#async-tools-on-a-message-thread)列出了这些情况。
 
 API 会以 400 错误和代码 `thread_unsupported_request` 拒绝线程不支持的大多数请求。当 `error.details.unsupported` 存在时，它包含以下值之一：
 

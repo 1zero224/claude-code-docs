@@ -188,6 +188,23 @@ API 为一个请求发出一个 span，即使该请求由[回退模型](https://
 
 请求的 span 不包含响应的服务器工具使用计数，例如 `web_search_requests`。相反，API 会为每次服务器工具使用发出一个[工具 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use)。
 
+### Message Batch 中请求的 `anthropic.messages.create`
+
+与 API 的 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span 相同，但以下几点除外：
+
+* **来源：** API，在处理 [Message Batch](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中的请求时。
+* **父级：** 无。
+
+该 span 不具有[请求 span 属性](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#request-span-attributes)或 `user.id`。它也不具有 `anthropic.request.service_tier`，因为批次会忽略请求的 `service_tier`。它还具有以下属性：
+
+| 属性 | 类型 | 描述 |
+| ----- | ----- | ----- |
+| `anthropic.message.batch.id` | `string` | 该请求所在批次的 ID。 |
+
+API 可能会多次处理同一个请求，因此一个请求可能有多个 span，每个都位于各自的 trace 中。如果某次尝试失败且 API 对其进行重试，则即使该请求稍后成功，该次尝试的 span 状态也可能为 `ERROR`。批次的结果包含每个请求的最终结果。在[内容模式](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)下，只有产生该结果的那次尝试的 trace 才包含回复以及工具 span 上的内容。
+
+大型批次可能会发送大量 span。如果您的目标端无法跟上，API 会先丢弃这些 span，再丢弃您其他请求的 span。要为某个批次关闭这些 span，请在发送其创建请求时附带采样标志关闭的 [`traceparent` 标头](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)，例如 `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00`。在 SDK 中，该标志遵循您的采样器。
+
 ### `anthropic.messages.count_tokens`
 
 * **来源：** SDK。API 不会为 [`POST /v1/messages/count_tokens`](https://platform.claude.com/docs/zh-CN/api/messages/count_tokens) 发出 span。
@@ -302,7 +319,8 @@ API 为一个请求发出一个 span，即使该请求由[回退模型](https://
 * **API span 的父级：**
 
   * **Messages API：** API 在其中运行该工具的请求的 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span。
-  * **Managed Agents：** 工具运行所在轮次的 [`anthropic.session.turn`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-turn) span。对于等待 [`user.tool_confirmation`](https://platform.claude.com/docs/zh-CN/api/beta/sessions/events#beta_managed_agents_user_tool_confirmation_event) 事件的工具使用，即为因该确认而启动的轮次。
+  * **不使用异步工具的 Managed Agents：** 工具运行所在轮次的 [`anthropic.session.turn`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-turn) span。对于等待 [`user.tool_confirmation`](https://platform.claude.com/docs/zh-CN/api/beta/sessions/events#beta_managed_agents_user_tool_confirmation_event) 事件的工具使用，即为因该确认而启动的轮次。
+  * **使用[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)的 Managed Agents：** 工具运行所在轮次的 `anthropic.session.turn` span。智能体为调用其工具而编写的脚本没有 span。如果线程在读取 `user.tool_confirmation` 时处于 `running` 状态，则不会启动轮次 span。此时工具使用及其确认可能位于同一个轮次 span 中。如果该确认使空闲线程进入 `running` 状态，则会启动一个轮次 span，即使其他调用仍在等待应用程序也是如此。
   * 对于来自另一个工具所运行代码的工具使用，为该工具的工具 span。在 Messages API 上，该工具是[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)。
 
 * **SDK span 的子级：** 工具代码启动的 span。

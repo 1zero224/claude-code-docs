@@ -41,7 +41,12 @@ Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Rev
 
 每当 Anthropic 中有人查看您的数据时，访问透明度都会为您提供一条记录。这些记录以 `anthropic_access` 事件的形式出现在您的 Compliance API 活动源中。关于记录内容的边界，请参阅[访问透明度涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)。
 
-如果您在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上使用 Enterprise Frontier Safeguards 或 Enterprise Data Controls，访问透明度会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时为您的整个组织开启。开启后，它会在 2 小时内开始记录。
+使用 Enterprise Frontier Safeguards 或 Enterprise Data Controls 时，访问透明度会在以下平台上自动开启，并且您无法将其关闭：
+
+* **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 当您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时，它会为您的整个组织开启。
+* **Claude Platform on AWS：** 它一次为一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。除非为您的整个组织开启了访问透明度，否则您的其他工作区不会获得任何记录。
+
+开启后，它会在 2 小时内开始记录。
 
 您必须开启 Compliance API 才能读取这些事件。
 

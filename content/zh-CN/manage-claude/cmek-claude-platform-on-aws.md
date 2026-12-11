@@ -24,6 +24,8 @@ description: 在您的 AWS 账户中创建 AWS KMS 密钥，并将其附加到 C
 
   如需限定这些权限的范围，请参阅 [IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys)。
 
+* 如果您是通过 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 获得访问权限的，您还需要开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并拥有一个除 Default Workspace 之外的工作区。否则，Anthropic 可能会拒绝附加该密钥。
+
 * 您有一个未附加任何密钥的工作区，最好是新工作区，因为[现有数据仍由 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。示例密钥策略需要用到该工作区的分区 ID。
 
 在 Claude Console 中，打开[数据保留](https://platform.claude.com/data-controls/retention)页面，然后从顶部的下拉菜单中选择工作区。复制**加密密钥**下的**区间 ID**。[获取工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/retrieve)端点会将其作为 `compartment_id` 返回。
@@ -200,6 +202,8 @@ arn:aws:aws-external-anthropic:<REGION>:<AWS_ACCOUNT_ID>:workspace/<WORKSPACE_ID
     <Warning>
       附加密钥[无法撤消](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-key-lifecycle#what-each-action-does)。您无法将其从工作区中移除，也无法替换它。如果密钥被删除，Anthropic 将无法恢复其保护的数据。
     </Warning>
+
+    附加密钥还会为该工作区开启[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)（除非已开启）。您无法关闭访问透明度。
 
     1. 在数据保留页面顶部，从下拉菜单中选择工作区。
     2. 在**加密密钥**下，选择该密钥并点击**保存**。

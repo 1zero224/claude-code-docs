@@ -2,11 +2,11 @@
 
 Claude 中的 Salesforce 是一个插件，可将您的 Salesforce 账户、商机和销售管道引入 Claude。它汇集了 Salesforce 构建的销售技能以及 Salesforce 和 Slack 连接器，因此您可以研究账户、为通话做准备、审查销售管道以及更新 Salesforce，而无需离开 Claude。
 
-Claude 中的 Salesforce 在所有付费计划中以测试版形式提供，适用于 Salesforce 通过其测试版注册批准的组织。它目前在聊天和 Claude Cowork（网页和桌面）中运行。
+Claude 中的 Salesforce 在所有付费计划上以测试版形式提供，适用于 Salesforce 通过其测试版注册批准的组织。它目前在聊天和 Claude Cowork（网页和桌面）中运行。
 
 ## 开始使用 Claude 中的 Salesforce
 
-在您的管理员为组织连接 Salesforce 后，您只需链接自己的 Salesforce 账户，以便 Claude 可以代表您采取行动。如果您的组织尚未启用 Claude 中的 Salesforce，请要求您的管理员启用它。详细了解**[为您的组织设置 Claude 中的 Salesforce](https://support.claude.com/en/articles/16952184)**。
+在您的管理员为组织连接 Salesforce 后，您只需链接自己的 Salesforce 账户，以便 Claude 可以代表您行动。如果您的组织尚未启用 Claude 中的 Salesforce，请要求您的管理员启用它。详细了解**[为您的组织设置 Claude 中的 Salesforce](https://support.claude.com/en/articles/16952184)**。
 
 要在 Claude 中链接您的 Salesforce 账户：
 
@@ -20,7 +20,7 @@ Claude 中的 Salesforce 在所有付费计划中以测试版形式提供，适�
 
 连接后，您将使用自己的 Salesforce 账户登录。首次打开插件时，设置技能会自动运行。它会了解您的角色和业务范围，并为您个性化插件的技能。您无需自己配置任何内容。
 
-向 Claude 提问或分配任务。例如，“为我与 [account] 的续约通话做准备”或“显示我 30 天内未接触过的账户。”
+向 Claude 提出问题或分配任务。例如，“为我准备与 [account] 的续约通话”或“显示我 30 天内未接触过的账户。”
 
 ## 您可以做什么
 
@@ -42,7 +42,7 @@ Claude 中的 Salesforce 只能看到您现有 Salesforce 权限已允许的内�
 
 要审查并批准对 Salesforce 的更改：
 
-1. 当 Claude 建议更改时，它会在进行更改前向您显示该更改。
+1. 当 Claude 建议进行更改时，它会在进行更改前向您显示该更改。
 
 2. 审查建议的更改。
 

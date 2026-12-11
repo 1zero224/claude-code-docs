@@ -1,3 +1,11 @@
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://code.claude.com/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -32,7 +40,7 @@
 
 ![自托管环境的架构图：您的网络边界包含一个运行器、其中的两个 Claude Code 会话进程和您的 git 主机，api.anthropic.com 在外部持有队列、会话流和推理。运行器轮询队列并到达 git 主机，每个会话进程打开自己的流、推理和 git 连接，每个连接都是从您的网络出站的，没有入站的。](https://mintcdn.com/claude-code/Y0sJ2uDoOVbOVZrQ/images/self-hosted-network-paths.svg?fit=max\&auto=format\&n=Y0sJ2uDoOVbOVZrQ\&q=85\&s=8056103fc1c5564c7f0ef219d260b99d)
 
-图中的两个 Claude Code 框是会话进程：一个运行器同时执行两个会话，达到其配置的容量。运行器一次为一个[所有者](#key-concepts)服务，并在声称其第一个会话时锁定到该所有者，因此检出的代码永远不会在所有者之间混合；[运行器生命周期](#runner-lifecycle)涵盖了这个规则。
+图中的两个 Claude Code 框是会话进程：一个运行器同时执行两个会话，达到其配置的容量。运行器一次为一个[所有者](#key-concepts)服务，并在认领其第一个会话时锁定到该所有者，因此检出的代码永远不会在所有者之间混合；[运行器生命周期](#runner-lifecycle)涵盖了这个规则。
 
 您可以自己启动运行器并保持它们运行，或运行[自动扩展编排器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，这是您托管的第二个进程，它在会话排队时启动运行器。无论哪种方式，您都只需设置一次环境，它会出现在每个支持的使用入口上的选择器中。
 
@@ -40,7 +48,7 @@
 
 在规划推出之前检查这些：
 
-* **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在[**云环境**管理页面](https://claude.ai/admin-settings/cloud-environments)上打开**允许自托管环境**，这需要为组织启用 [cloud sessions](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
+* **计划**：Team 和 Enterprise 组织的公开测试版。自托管环境默认关闭；[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)在 [**Cloud environments** 管理页面](https://claude.ai/admin-settings/cloud-environments)上打开 **Allow self-hosted environments**，这需要为组织启用[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 * **零数据保留和 HIPAA**：对于启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织不可用。
 * **模型推理**：会话使用 Anthropic API，除非您将 runner 配置为[将模型请求发送到 Amazon Bedrock 或 Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。在这两种情况下，会话内容都会发送给 Anthropic。在以这种方式配置的 runner 上，来自 claude.ai 的[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)和组织策略不会作用于会话。
 * **使用入口**：从 [claude.ai/code](https://claude.ai/code)、移动和桌面应用、[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)以及终端启动的会话，带有 [`claude --cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 或 [`--environment` 调度](https://code.claude.com/docs/zh-CN/self-hosted-environments-testing#run-the-test-loop)，可以在自托管环境中运行。[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以在其中运行，但 Claude 还不能在这些会话中使用[访问包](https://claude.com/docs/claude-tag/concepts/glossary#access-bundle)。[Claude Security](https://code.claude.com/docs/zh-CN/claude-security.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 会话还不能路由到它们。对这两个使用入口的支持将单独跟进。
@@ -52,7 +60,7 @@
 
 ## 为什么选择自托管
 
-大多数团队由 Anthropic 托管的环境更好地服务，这不需要基础设施来运行或维护。自托管适用于网络、工具或合规要求要求在其控制的基础设施上保持会话执行的团队。如果是这样，请为其承载的运营所有权做好计划：您构建和维护运行器镜像、运营舰队并控制其网络。
+大多数团队由 Anthropic 托管的环境更好地服务，这不需要基础设施来运行或维护。自托管适用于网络、工具或合规要求要求在其控制的基础设施上保持会话执行的团队。如果是这样，请为其承载的运营所有权做好计划：您构建和维护运行器镜像、运营机群并控制其网络。
 
 作为交换，自托管为您提供网络访问、自定义工具和合规控制：
 
@@ -62,7 +70,7 @@
 
 ## 环境、运行器和会话
 
-环境在 claude.ai 管理员设置中的**云环境**页面上管理；运行器是您在自己的基础设施上启动和管理的进程。
+环境在 claude.ai 管理员设置中的 **Cloud environments** 页面上管理；运行器是您在自己的基础设施上启动和管理的进程。
 
 ### 关键概念
 
@@ -82,13 +90,13 @@
 * **用户启动的会话**：所有者是该用户的帐户。
 * **Claude Tag 频道会话**：Claude 运行它们时没有附加用户帐户，因此所有者是启动会话的 [Claude Tag 代理](https://claude.com/docs/claude-tag/concepts/glossary#agent-identity)。该代理启动的每个频道会话都有相同的所有者，无论谁发送了 Slack 消息，因此当您在 `--capacity` 大于 1 或正 `--drain-grace-sec` 时运行它时，锁定到它的运行器为不同的人启动的会话服务。
 
-因此，最小舰队大小是您期望同时活跃的所有者数量，计算用户和 Claude Tag 代理。
+因此，最小机群大小是您期望同时活跃的所有者数量，计算用户和 Claude Tag 代理。
 
 ### 会话生命周期
 
 当开发者启动会话并选择您的环境时，Anthropic 的控制平面将会话放在环境的队列上。从那里：
 
-1. 具有可用容量的运行器声称会话并对其持有租约。
+1. 具有可用容量的运行器认领会话并对其持有租约。
 2. 运行器将存储库克隆到其工作目录中并生成子 Claude Code 进程。
 3. 子进程通过 HTTPS 流回事件，而运行器继续轮询；每次轮询刷新租约并充当心跳。
 4. 如果运行器停止轮询，其租约会在大约 60 秒后失效。之后，服务器可能需要几分钟、有时更长时间才能将会话重新排队给另一个运行器。
@@ -97,7 +105,7 @@
 
 ### 运行器生命周期
 
-运行器拾取的第一个会话将运行器锁定到该会话的所有者，运行器为该所有者运行最多 `--capacity` 个并发会话。当运行器有活跃会话且未收到关闭信号或达到其退休时间时，运行器继续声称锁定所有者的排队工作。一旦它们完成会发生什么取决于 [`--drain-grace-sec`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)：
+运行器拾取的第一个会话将运行器锁定到该会话的所有者，运行器为该所有者运行最多 `--capacity` 个并发会话。当运行器有活跃会话且未收到关闭信号或达到其退休时间时，运行器继续认领锁定所有者的排队工作。一旦它们完成会发生什么取决于 [`--drain-grace-sec`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)：
 
 * **在默认值 `0` 处**：运行器在其活跃会话完成后立即退出，不轮询更多，因此您部署它的编排器（如 Kubernetes）可以用新鲜磁盘重启它，准备为任何所有者服务。
 * **在正值处**：运行器在退出前继续轮询锁定所有者的队列那么多秒。
