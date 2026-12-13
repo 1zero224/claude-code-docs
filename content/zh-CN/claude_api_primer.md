@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/claude_api_primer
 description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和其他智能体编写。
 ---
 
-本页为 Claude 或任何其他针对 Claude API 编写代码的智能体，在一处汇集了基础知识。内容包括模型 ID、包含文本和图像的 Messages API 请求、"thinking"（思考）、"tool use"（工具使用）及其错误、JSON 输出，以及 “streaming”（流式传输）。本页中的说明面向发送请求的一方，"Claude"指回答请求的模型。
+本页为 Claude 或任何其他针对 Claude API 编写代码的智能体，在一处汇集了基础知识。内容包括模型 ID、包含文本和图像的 Messages API 请求、“thinking”（思考）、“tool use”（工具使用）及其错误、JSON 输出，以及 “streaming”（流式传输）。本页中的说明面向发送请求的一方，“Claude”指回答请求的模型。
 
 其余内容请参阅 [Messages API 参考](https://platform.claude.com/docs/zh-CN/api/messages/create)以及各部分所链接的指南。
 

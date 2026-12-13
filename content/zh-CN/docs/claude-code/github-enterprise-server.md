@@ -94,9 +94,9 @@ Claude 会在您保存连接时生成应用的 webhook URL。点击 **Add config
 
 ### 网络要求
 
-对于 Anthropic 托管的会话，您的 GHES 实例必须可从 Anthropic 基础设施访问，以便 Claude 可以克隆仓库和发布审查评论。如果您的 GHES 实例位于防火墙后面，请将 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)加入允许列表。[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中的会话则从您的网络内部克隆，除非运行器选择使用 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取，因此需要相同的可达性。
+对于 Anthropic 托管的会话，您的 GHES 实例必须可从 Anthropic 基础设施访问，以便 Claude 可以克隆仓库和发布审查评论。如果您的 GHES 实例位于防火墙后面，请将 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)加入允许列表。默认情况下，[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#configure-git)中的会话则从您的网络内部克隆。
 
-托管的会话前流程（例如仓库选择器）会在会话启动前在 Anthropic 一侧运行。即使会话在自托管环境中运行，这些流程也需要您的 GHES 实例可从 Anthropic 基础设施访问。[SCM 连接器](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#scm-connector-flags)不可用，因此这些流程无法访问仅在内部可路由的 GHES 主机。
+托管的会话前流程（例如仓库选择器）会在会话启动前在 Anthropic 一侧运行，因此对于自托管会话，也请保持您的 GHES 实例可从 Anthropic 基础设施访问。
 
 ## 开发人员工作流
 

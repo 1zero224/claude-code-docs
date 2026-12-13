@@ -39,7 +39,7 @@ agent:
 
 托管设置通过以下三种交付机制之一到达机器：
 
-* **服务器托管设置**：在[**组织设置 > Claude Code > 托管设置**](https://claude.ai/admin-settings/claude-code)处将插件键设置为 JSON。需要在您的 Claude 组织中具有[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。云会话在安装插件之前获取这些设置。
+* **服务器托管设置**：在[**组织设置 > Claude Code > 托管设置**](https://claude.ai/admin-settings/claude-code)处将插件键设置为 JSON。需要在您的 Claude 组织中具有[所有者角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)。
 * **MDM 策略**：在 macOS 上，交付一个 plist，其顶级键是设置键。在 Windows 上，将整个 JSON 文档作为字符串存储在注册表值中。plist 域和注册表项在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中。
 * **托管设置文件**：在平台的系统路径处放置 `managed-settings.json`。您也可以将文件添加到其旁边的 `managed-settings.d/` 放入目录。每个平台的文件路径在[每个机制存储策略的位置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-each-mechanism-stores-the-policy)中，放入合并规则在[跨团队拆分基于文件的策略](https://code.claude.com/docs/zh-CN/managed-settings.md#split-a-file-based-policy-across-teams)中。
 
@@ -193,7 +193,7 @@ CLAUDE_CODE_PLUGIN_CACHE_DIR=/opt/claude-seed claude plugin install code-formatt
 | :- | :- | :- |
 | `strictKnownMarketplaces` | 市场源的允许列表。`[]` 阻止每个源，包括官方市场。别名：`allowedMarketplaces` | 不注册市场、限制允许市场内的条目或阻止 `--plugin-dir` |
 | `blockedMarketplaces` | 市场源的阻止列表，在允许列表之前检查 | 不阻止已从不匹配的源注册的市场 |
-| `syncClaudeAiPlugins` | 设置 `false` 以停止 Claude Code 下载和加载为每个用户账户[从 claude.ai 同步](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的插件。需要 Claude Code v2.1.273 或更高版本 | 不关闭一个同步插件。为此，在[`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)中设置 `"<name>@synced": false` |
+| `syncClaudeAiPlugins` | 设置 `false` 以阻止终端会话下载和加载为每个用户账户[从 claude.ai 同步](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的插件。需要 Claude Code v2.1.273 或更高版本 | 不关闭单个同步插件。为此，在[`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)中设置 `"<name>@synced": false` |
 | `enabledPlugins` | `true` 强制启用，`false` 在每个范围内阻止并隐藏插件 | 不安装其市场未注册或不允许的插件 |
 | `disableSideloadFlags` | 在启动时拒绝 `--plugin-dir`、`--plugin-url`、`--agents`、Agent SDK `plugins` 选项以及 [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 变量中指定的文件夹，并且也拒绝 `--mcp-config`，除非其中的每个服务器都是进程内 `type: "sdk"` 条目。拒绝 Agent SDK 应用程序在会话中途通过 [`addPlugins`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#load-more-plugin-folders-with-addplugins) 选项添加的插件文件夹 | 不限制 `.mcp.json`、`claude mcp add`，也不限制本地 Agent SDK 应用程序通过 [`setMcpServers()`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#mcpsetserversresult) 方法添加的服务器。将其与 [`allowedMcpServers`](https://code.claude.com/docs/zh-CN/managed-mcp) 设置配合使用 |
 | `disableCommandPluginSources` | 阻止具有 `command` 源的插件安装、更新或加载。`command` 源是其插件目录通过在机器上运行命令产生的源。未设置时，它采用 `allowManagedHooksOnly` 的值 | 不影响其他源类型 |
@@ -257,7 +257,7 @@ skill 目录插件是用户在 `~/.claude/skills/` 或项目的 `.claude/skills/
 
 空允许列表 `[]` 锁定每个市场源，包括官方市场。
 
-此锁定不覆盖[从 claude.ai 同步](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的插件，Claude Code 从每个用户的账户而不是从市场下载。要也停止那些，请在托管设置中将[`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins)设置为 `false`，或在 claude.ai 上为您的组织关闭技能。
+此锁定不覆盖[从 claude.ai 同步](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)的插件，Claude Code 从每个用户的账户而不是从市场下载这些插件。要同时阻止它们，请在 claude.ai 上为您的组织关闭 **Plugins and skills** 设置。要在终端会话中阻止它们同时保持该设置开启，请在托管设置中将[`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins)设置为 `false`。
 
 ### 使用 `blockedMarketplaces` 的阻止列表
 

@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-too
 description: 使用由 Anthropic 运行的工具：server_tool_use 块、pause_turn 续接、混合服务器工具和客户端工具的轮次，以及域名过滤。
 ---
 
-由服务器执行的工具共享以下机制：`server_tool_use` 块、`pause_turn` 续接、混合服务器工具和客户端工具的轮次、"Zero Data Retention"（零数据保留），即 ZDR 资格，以及域名过滤。有关各个工具的信息，请参阅[工具参考](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference)。
+由服务器执行的工具共享以下机制：`server_tool_use` 块、`pause_turn` 续接、混合服务器工具和客户端工具的轮次、“Zero Data Retention”（零数据保留），即 ZDR 资格，以及域名过滤。有关各个工具的信息，请参阅[工具参考](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference)。
 
 ## server\_tool\_use 块
 

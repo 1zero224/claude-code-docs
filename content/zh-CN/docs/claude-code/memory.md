@@ -440,7 +440,6 @@ Claude Code 可以将 [`AGENTS.md`](https://code.claude.com/docs/zh-CN/glossary#
 
 | | `CLAUDE.md` | 通过设置读取的 `AGENTS.md` |
 | :- | :- | :- |
-| [`InstructionsLoaded` hooks](https://code.claude.com/docs/zh-CN/hooks#instructionsloaded) | 触发 | 在 v2.1.345 或更高版本上触发，但 Claude 在子目录中工作时读取的文件除外 |
 | 当设置了 [`CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD`](#load-from-additional-directories) 时，您使用 `--add-dir` 添加的目录 | 它们的 `CLAUDE.md` 加载 | 它们的 `AGENTS.md` 不加载 |
 | `@path` 导入工作目录外的文件 | 交互式终端会话启动时，Claude Code 会要求您批准[外部导入](#import-additional-files) | 仅在您已为此项目批准外部导入时加载，无提示 |
 

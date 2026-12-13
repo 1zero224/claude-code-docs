@@ -58,7 +58,9 @@ On Team and Enterprise plans, if an artifact allows Contributors to upload files
 
 Available in beta on Pro, Max, Ultra, Team, and Enterprise plans.
 
-You can invite specific people by email to access an artifact. They sign in to Claude with the email address you used and open the artifact with the access you give them. Unlike "Anyone with the link," an invitation works only for the person you invite.
+You can invite specific people by email to access an artifact. They sign in to Claude and open the artifact with the access you give them. Unlike "Anyone with the link," each invitation can be accepted by only one person.
+
+**Important:** On Pro, Max, and Ultra plans, anyone with the link in an invitation email can accept it with their own Claude account, including someone it's forwarded to. On Team and Enterprise plans, only someone signed in with the invited address can accept it.
 
 ### Before you invite someone
 
@@ -66,7 +68,11 @@ You can invite specific people by email to access an artifact. They sign in to C
 
 - **Team and Enterprise plans:** **Email invitations outside your organization** needs to be on in **[Organization settings > Artifacts](https://claude.ai/admin-settings/artifacts)**. It's on by default on Team plans and off on Enterprise plans. If you don't see the option, ask an Owner or Primary Owner. On Enterprise plans, an Owner can turn on **Email invitations within your parent organization** instead, to allow invitations only to colleagues in your company's other organizations. If your organization has a HIPAA-ready configuration, Owners and Primary Owners can't turn on either setting.
 
-- **The invitee needs a Claude account** with the email address you invited. If they don't have one, they need to create one with that address before they can open the artifact. Claude doesn't tell you whether or not they have an account.
+- **The invitee needs a Claude account.** Which account they can use depends on the artifact owner's plan. Claude doesn't tell you whether or not they have an account.
+
+  - **Pro, Max, and Ultra plans:** They can accept with their existing Claude account, even if it uses a different email address.
+
+  - **Team and Enterprise plans:** They need an account with the email address you invited. If they don't have one, they need to create one before they can open the artifact.
 
 - **Some artifacts can't be shared this way.** The "Share" menu tells you when this applies:
 
@@ -116,7 +122,7 @@ People you invite with “Commenter” or "Editor" access can comment, but they 
 
 In the artifact's **Share** menu, people you've invited appear under **Invited from outside your organization**, and pending invitations show when they expire. From there, you can change someone's access or remove them. Removing someone takes away their access right away.
 
-If someone didn't get an invitation email because they didn't have a Claude account yet, ask them to create one with that address. Then remove the invitation and invite them again.
+People don't need a Claude account to get an invitation email. If someone didn't get one, they may have unsubscribed, an earlier email to their address may have bounced, or a daily sending limit may have been reached.
 
 ### When access changes
 
@@ -184,7 +190,11 @@ Legacy artifacts aren't listed there. Only the creator can unshare a legacy arti
 
 1. Open the email from Claude (<no-reply-claude@mail.anthropic.com>). It shows the email address of the person who invited you and what access you'll have.
 
-2. Click "View invitation" and sign in to Claude in a web browser with the address the invitation was sent to.
+2. Click "View invitation" and sign in to Claude in a web browser. If you're not sure which plan the artifact's owner has, ask the person who invited you.
+
+  - **If the owner is on a Pro, Max, or Ultra plan:** Sign in to your existing Claude account, even if it uses a different email address.
+
+  - **If the owner is on a Team or Enterprise plan:** Sign in with the address the invitation was sent to.
 
 3. Click "Accept and open."
 

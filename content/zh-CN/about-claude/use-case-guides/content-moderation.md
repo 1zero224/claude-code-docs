@@ -7,11 +7,7 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
 > 访问 Claude Cookbook 中的[内容审核示例](https://platform.claude.com/cookbook/misc-building-moderation-filter)，查看使用 Claude 实现内容审核的示例。
 
 <Tip>
-  本指南侧重于审核您应用中的用户生成内容。如果您正在寻找有关审核与 Claude 交互的指导，请参阅
-
-  [缓解越狱和提示注入](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
-
-  。
+  本指南侧重于审核您应用中的用户生成内容。如果您正在寻找有关审核与 Claude 交互的指导，请参阅[缓解越狱和提示注入](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)。
 </Tip>
 
 ## 使用 Claude 构建之前
@@ -51,11 +47,7 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
 </AccordionGroup>
 
 <Note>
-  所有 Claude 模型都经过训练，具有内置的安全行为。这可能导致 Claude 会审核被视为特别危险的内容（符合
-
-  [使用政策](https://www.anthropic.com/legal/aup)
-
-  ），而不论使用何种提示。例如，一个希望允许用户发布露骨色情内容的成人网站可能会发现，即使在提示中明确指定不审核露骨色情内容，Claude 仍会将露骨内容标记为需要审核。建议在构建审核解决方案之前先查阅使用政策。
+  所有 Claude 模型都经过训练，具有内置的安全行为。这可能导致 Claude 会审核被视为特别危险的内容（符合[使用政策](https://www.anthropic.com/legal/aup)），而不论使用何种提示。例如，一个希望允许用户发布露骨色情内容的成人网站可能会发现，即使在提示中明确指定不审核露骨色情内容，Claude 仍会将露骨内容标记为需要审核。建议在构建审核解决方案之前先查阅使用政策。
 </Note>
 
 ### 生成待审核内容的示例
@@ -354,15 +346,7 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
   * 每月成本：$143,000 + $37,500 = $180,500 USD
 
 <Tip>
-  实际成本可能与这些估算有所不同。这些估算基于
-
-  [批处理](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/content-moderation#consider-batch-processing)
-
-  部分中重点介绍的提示。通过从响应中删除 
-
-  `explanation`
-
-   字段，可以进一步减少输出令牌。
+  实际成本可能与这些估算有所不同。这些估算基于[批处理](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/content-moderation#consider-batch-processing)部分中重点介绍的提示。通过从响应中删除 `explanation` 字段，可以进一步减少输出令牌。
 </Tip>
 
 ### 构建强大的提示

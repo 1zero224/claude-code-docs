@@ -26,7 +26,7 @@ Claude Code 通过托管设置强制执行组织策略，这些设置优先于�
 | :- | :- | :- |
 | [选择您的 API 提供商](#choose-your-api-provider) | Claude Code 的身份验证位置和计费方式 | [身份验证](https://code.claude.com/docs/zh-CN/authentication.md)、[Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud's Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md)、[Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) |
 | [决定设置如何到达设备](#decide-how-settings-reach-devices) | 托管策略如何到达开发人员机器 | [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)、[Delivery mechanisms](https://code.claude.com/docs/zh-CN/managed-settings.md#delivery-mechanisms) |
-| [决定要强制执行的内容](#decide-what-to-enforce) | 允许哪些工具、命令和集成 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md) |
+| [决定要强制执行的内容](#decide-what-to-enforce) | 允许哪些工具、命令和集成 | [权限](https://code.claude.com/docs/zh-CN/permissions.md)、[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)、[沙箱策略](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md) |
 | [设置使用情况可见性](#set-up-usage-visibility) | 如何跟踪支出和采用情况 | [分析](https://code.claude.com/docs/zh-CN/analytics.md)、[监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md)、[成本](https://code.claude.com/docs/zh-CN/costs.md) |
 | [审查数据处理](#review-data-handling) | 数据保留和合规性态势 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)、[安全性](https://code.claude.com/docs/zh-CN/security.md) |
 
@@ -107,7 +107,7 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | [MCP 服务器控制](https://code.claude.com/docs/zh-CN/managed-mcp.md) | 限制用户可以添加或连接哪些 MCP 服务器、部署一组固定的服务器，或在用户自有服务器之外为每个用户提供远程服务器 | `allowedMcpServers`、`deniedMcpServers`、`allowManagedMcpServersOnly`、`managedMcpServers`，或已部署的 `managed-mcp.json` 文件 |
 | [插件市场控制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) | 限制用户可以添加和从中安装的市场来源，并拒绝在单次运行中旁加载插件、Agent 和 MCP 服务器的 CLI 标志。阻止 [`command` 插件来源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)，并通过允许列表指定哪些市场的插件可以在终端中被推荐 | `strictKnownMarketplaces`、`blockedMarketplaces`、`disableSideloadFlags`、`disableCommandPluginSources`、`pluginSuggestionMarketplaces` |
 | [自定义锁定](https://code.claude.com/docs/zh-CN/settings-reference.md#strictpluginonlycustomization) | 阻止来自用户和项目来源的 skill、Agent、hook 和 MCP 服务器。锁定 skill 还会停止同步[开发人员在 claude.ai 上启用的 skill](https://code.claude.com/docs/zh-CN/skills.md#where-synced-skills-load) | `strictPluginOnlyCustomization` |
-| [禁用 claude.ai 同步](https://code.claude.com/docs/zh-CN/settings-reference.md#syncclaudeaiskills) | 阻止 Claude Code 加载开发人员在 claude.ai 上启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。如果您在 claude.ai 上为组织关闭 Skills，Claude Code 会停止同步这两者，并且在 v2.1.273 或更高版本中还会移除已同步的内容。若要在不关闭 Skills 的情况下停止其中任意一项，请在托管设置中将其对应的键设置为 `false` | `syncClaudeAiSkills`、`syncClaudeAiPlugins` |
+| [禁用 claude.ai 同步](https://code.claude.com/docs/zh-CN/settings-reference.md#syncclaudeaiskills) | 阻止终端会话下载开发人员在 claude.ai 上启用的 [skill](https://code.claude.com/docs/zh-CN/skills.md#how-synced-skills-behave) 和[插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#synced-plugins)。如果您在 claude.ai 上为组织关闭 **Plugins and skills** 设置，Claude Code 会停止同步这两者。在 v2.1.273 或更高版本中，它还会移除已同步的内容。若要在保持该设置开启的情况下停止其中任意一项，请在托管设置中将其对应的键设置为 `false` | `syncClaudeAiSkills`、`syncClaudeAiPlugins` |
 | [Hook 限制](https://code.claude.com/docs/zh-CN/settings-reference.md#allowmanagedhooksonly) | 限制运行哪些 hook 并限制 HTTP hook URL；完整的影响列表请参阅[在 `allowManagedHooksOnly` 下运行的内容](https://code.claude.com/docs/zh-CN/settings-reference#what-runs-under-allowmanagedhooksonly) | `allowManagedHooksOnly`、`allowedHttpHookUrls` |
 | [登录方式强制](https://code.claude.com/docs/zh-CN/settings-reference.md#forceloginmethod) | 将登录限制为特定方式。该限制适用于 VS Code 扩展、Agent SDK、`claude setup-token` 和 `/install-github-app`。不要依赖 `claudeai` 或 `console` 值来阻止在终端的交互式登录界面（通过 `/login` 或首次运行引导进入）中进行其他方式的登录。在 v2.1.212 之前，只有终端登录会应用此键或 `forceLoginOrgUUID` | `forceLoginMethod` |
 | [登录组织强制](https://code.claude.com/docs/zh-CN/settings-reference.md#forceloginorguuid) | 在终端、VS Code 扩展和 Agent SDK 中将 claude.ai 登录限制为您的组织。不要依赖此键来限制 Claude Console 登录的组织。Claude Code 不会对[网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)登录检查此键 | `forceLoginOrgUUID` |
@@ -125,18 +125,18 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 
 * [组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)：禁用单个模型。在服务器端强制执行。
 * [组织默认模型](https://code.claude.com/docs/zh-CN/model-config.md#organization-default-model)：设置新会话启动时使用的模型。成员仍可切换模型。若要将其恢复为您的默认模型，请打开该章节中描述的覆盖选项。若要限制他们可以选择的模型，请使用[组织模型限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-model-restrictions)。
-* [组织 effort 限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-effort-limits)：按角色限制 effort 级别上限。在服务器端强制执行。
+* [组织 effort 限制](https://code.claude.com/docs/zh-CN/model-config.md#organization-effort-limits)：按角色限制 effort 级别上限。
 
 这些控制项均不作用于 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md) 上的会话。在这些提供商上，请改用托管设置：用 `availableModels` 进行限制，用 `model` 设置默认模型，用 [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel) 设置 effort 上限。
 
 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)在 claude.ai 上有自己的管理入口：
 
-* **云环境页面**：所有者创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。
+* **云环境页面**：所有者创建[组织共享环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)，为成员的云端会话设置[网络访问级别](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access)、环境变量和设置脚本。所有者还可以在该页面[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#turn-off-personal-environments)。
 * **默认环境**：所有者在 [claude.ai/admin-settings/claude-code](https://claude.ai/admin-settings/claude-code) 单独选择组织的默认环境。
 * **Git 提供商页面**：有关关联到您组织的 GitHub 账户，请参阅[已连接的 GitHub 账户](#connected-github-accounts)。
 * **Projects 页面**：所有者为组织[打开或关闭 Projects](https://code.claude.com/docs/zh-CN/claude-projects.md#turn-projects-on-for-your-organization)。
 
-权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。沙箱隔离通过在操作系统级别强制执行的网络域名允许列表来弥补这一缺口。
+权限规则和沙箱隔离覆盖不同的层级。拒绝 WebFetch 会阻止 Claude 的获取工具，但如果允许 Bash，`curl` 和 `wget` 仍然可以访问任何 URL。Bash 沙箱隔离可以限制这些命令能够访问哪些主机，但它[并非安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
 
 有关这些控制项所防御的威胁模型，请参阅[安全](https://code.claude.com/docs/zh-CN/security.md)。
 

@@ -21,9 +21,9 @@ featureMetadata:
     Microsoft Foundry: beta
 ---
 
-除非您会将思考块发送回具有["preserved thinking"（保留思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的模型，并在压缩块之后（或在您自己的摘要或截断之后）保留一些轮次，否则可以跳过本页。"Kept turns"（保留的轮次）是指紧随该块之后的轮次。它们要么是您未纳入压缩请求的近期轮次（如[保留最近轮次的压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-keep-recent-turns)中所述），要么是在 API 编写摘要期间到达的轮次（如[后台压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-background)中所述）。
+除非您会将思考块发送回具有["preserved thinking"（保留思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的模型，并在压缩块之后（或在您自己的摘要或截断之后）保留一些轮次，否则可以跳过本页。“Kept turns”（保留的轮次）是指紧随该块之后的轮次。它们要么是您未纳入压缩请求的近期轮次（如[保留最近轮次的压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-keep-recent-turns)中所述），要么是在 API 编写摘要期间到达的轮次（如[后台压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-background)中所述）。
 
-具有保留思考的模型会将较早的思考块与生成它们的对话进行核对。摘要会替换该对话的一部分，但当摘要由 API 编写时，["prefix check"（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会接受这种替换，因此保留的轮次中的思考可以保持有效。
+具有保留思考的模型会将较早的思考块与生成它们的对话进行核对。摘要会替换该对话的一部分，但当摘要由 API 编写时，[“prefix check”（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)会接受这种替换，因此保留的轮次中的思考可以保持有效。
 
 ## 保留的思考保持有效的条件
 

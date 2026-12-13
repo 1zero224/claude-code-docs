@@ -534,13 +534,15 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
           key = base64.b64decode(secret.removeprefix("whsec_"), validate=True)
       except ValueError:
           return False  # misconfigured secret: reject rather than crash
+      if not key:
+          return False  # empty key: anyone could forge a signature
 
       payload = f"{message_id}.{timestamp}.".encode() + body
       expected = b"v1," + base64.b64encode(
           hmac.new(key, payload, hashlib.sha256).digest()
       )
 
-      # 比较字节：compare_digest 对 str 遇到非 ASCII 输入时会抛出异常。
+      # 比较字节：对 str 使用 compare_digest 时，非 ASCII 输入会引发异常。
       return any(
           hmac.compare_digest(expected, candidate.encode())
           for candidate in signatures.split()
@@ -580,6 +582,10 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
     }
 
     const key = Buffer.from(secret.replace(/^whsec_/, ""), "base64");
+    if (key.length === 0) {
+      return false; // empty key: anyone could forge a signature
+    }
+
     const payload = Buffer.concat([Buffer.from(`${messageId}.${timestamp}.`), body]);
     const expected = Buffer.from(
       "v1," + createHmac("sha256", key).update(payload).digest("base64")
@@ -603,14 +609,14 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
       private const int ToleranceSeconds = 300;
 
       /// <summary>
-      /// 如果请求体由 Anthropic 为该组织签名，则返回 true。
-      /// Anthropic 发送的标头名称为小写，但代理可以自由地
-      /// 更改其大小写，因此应以不区分大小写的方式进行匹配。
+      /// 如果正文由 Anthropic 为此组织签名，则返回 true。
+      /// Anthropic 以小写形式发送标头名称，但代理可以自由地
+      /// 更改其大小写，因此匹配时应不区分大小写。
       /// </summary>
       public static bool Verify(string secret, IReadOnlyDictionary<string, string> headers, byte[] body)
       {
-          // 如果代理传递了大小写重复的名称，TryAdd 会保留第一个值；
-          // 而复制构造函数则会对此抛出异常。
+          // 如果代理传递了仅大小写不同的重复名称，TryAdd 会保留第一个值；
+          // 而复制构造函数则会因此抛出异常。
           var lookup = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
           foreach (var (name, value) in headers)
           {
@@ -630,7 +636,7 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
               return false; // replayed, or the clocks disagree
           }
 
-          // 标准 base64 字母表：URL 安全的解码器会推导出错误的密钥字节。
+          // 使用标准 base64 字母表：URL 安全解码器会推导出错误的密钥字节。
           var encodedKey = secret.StartsWith("whsec_") ? secret["whsec_".Length..] : secret;
           byte[] key;
           try
@@ -640,6 +646,10 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
           catch (FormatException)
           {
               return false; // misconfigured secret: reject rather than crash
+          }
+          if (key.Length == 0)
+          {
+              return false; // empty key: anyone could forge a signature
           }
 
           byte[] payload = [.. Encoding.UTF8.GetBytes($"{messageId}.{timestamp}."), .. body];
@@ -668,8 +678,8 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
 
   const toleranceSeconds = 300
 
-  // verify 报告 body 是否由 Anthropic 为该组织签名。
-  // net/http 在查找时会规范化标头名称，因此大小写改变后的名称仍能匹配。
+  // verify 报告 body 是否由 Anthropic 为此组织签名。
+  // net/http 在查找时会规范化标头名称，因此大小写不同的名称仍能匹配。
   func verify(secret string, header http.Header, body []byte) bool {
   	messageID := header.Get("webhook-id")
   	timestamp := header.Get("webhook-timestamp")
@@ -687,10 +697,13 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
   		return false // replayed, or the clocks disagree
   	}
 
-  	// 标准 base64 字母表：URL 安全的解码器会得出错误的密钥字节。
+  	// 使用标准 base64 字母表：URL 安全的解码器会推导出错误的密钥字节。
   	key, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(secret, "whsec_"))
   	if err != nil {
   		return false
+  	}
+  	if len(key) == 0 {
+  		return false // empty key: anyone could forge a signature
   	}
 
   	mac := hmac.New(sha256.New, key)
@@ -804,11 +817,14 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
           return false; // replayed, or the clocks disagree
       }
 
-      // 标准 base64 字母表：URL 安全的解码器会推导出错误的密钥字节。
+      // 标准 base64 字母表：使用 URL 安全解码器会得到错误的密钥字节。
       $encodedKey = str_starts_with($secret, 'whsec_') ? substr($secret, strlen('whsec_')) : $secret;
       $key = base64_decode($encodedKey, strict: true);
       if ($key === false) {
           return false;
+      }
+      if ($key === '') {
+          return false; // empty key: anyone could forge a signature
       }
 
       $payload = "{$messageId}.{$timestamp}." . $body;
@@ -824,16 +840,16 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
   ```
 
   ```ruby Ruby
-  # base64 在 Ruby 3.4 中是捆绑 gem：由 Bundler 管理的应用需添加 gem "base64"。
+  # base64 在 Ruby 3.4 中是 bundled gem：由 Bundler 管理的应用需添加 gem "base64"。
   require "base64"
   require "openssl"
 
   TOLERANCE_SECONDS = 300
 
-  # 如果请求体由 Anthropic 为该组织签名，则返回 true。
+  # 如果请求体是 Anthropic 为此组织签名的，则返回 true。
   #
-  # Anthropic 发送的标头名称为小写，但代理可以自由地
-  # 更改其大小写，因此将查找统一规范化为小写。
+  # Anthropic 发送的标头名称为小写，但代理可以自由
+  # 更改其大小写，因此查找时统一转换为小写。
   def verify(secret, headers, body)
     lowercased = headers.transform_keys(&:downcase)
     message_id = lowercased["webhook-id"]
@@ -848,21 +864,22 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
       return false # replayed, or the clocks disagree
     end
 
-    # 标准 base64 字母表：URL 安全的解码器会推导出错误的密钥字节。
+    # 使用标准 base64 字母表：URL 安全的解码器会得出错误的密钥字节。
     begin
       key = Base64.strict_decode64(secret.delete_prefix("whsec_"))
     rescue ArgumentError
       return false # misconfigured secret: reject rather than crash
     end
+    return false if key.empty? # empty key: anyone could forge a signature
 
-    # 单独传入请求体，这样其编码就无需与前缀的编码一致。
+    # 单独传入请求体，使其编码无需与前缀的编码一致。
     hmac = OpenSSL::HMAC.new(key, "SHA256")
     hmac.update("#{message_id}.#{timestamp}.")
     hmac.update(body)
     expected = "v1," + Base64.strict_encode64(hmac.digest)
 
     signatures.split(" ").any? do |candidate|
-      # fixed_length_secure_compare 在长度不匹配时会抛出异常，因此先筛查长度。
+      # fixed_length_secure_compare 在长度不匹配时会抛出异常，因此先检查长度。
       candidate.bytesize == expected.bytesize &&
         OpenSSL.fixed_length_secure_compare(candidate, expected)
     end

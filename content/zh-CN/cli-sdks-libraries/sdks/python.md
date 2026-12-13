@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/python
 description: 安装和配置 Anthropic Python SDK，支持同步和异步客户端
 ---
 
-Anthropic Python SDK 为 Python 应用程序提供了便捷访问 Claude API 的方式。它支持同步和异步操作、"streaming"（流式传输），以及与 Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 的集成。
+Anthropic Python SDK 为 Python 应用程序提供了便捷访问 Claude API 的方式。它支持同步和异步操作、“streaming”（流式传输），以及与 Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 的集成。
 
 <Info>
   本页介绍 Python SDK 特有的内容。要使用 Claude 的功能（例如工具和结构化输出），请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中的指南。有关每个 API 方法和参数，请参阅 [Python API 参考](https://platform.claude.com/docs/zh-CN/api/python)。
@@ -272,7 +272,7 @@ for message in runner:
     print(message)
 ```
 
-每次迭代时，"runner"（运行器）都会发出一个 API 请求。如果响应中包含对某个给定工具的调用，运行器会调用该工具，并在下一次迭代中将结果返回给模型。
+每次迭代时，“runner”（运行器）都会发出一个 API 请求。如果响应中包含对某个给定工具的调用，运行器会调用该工具，并在下一次迭代中将结果返回给模型。
 
 要使用此 SDK 运行浏览器使用工具或计算机使用工具，请参阅[使用 SDK 工具集进行浏览器和计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-sdk)。
 

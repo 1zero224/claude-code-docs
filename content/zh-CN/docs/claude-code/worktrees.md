@@ -275,7 +275,7 @@ Claude Code 会在原来的顶端重新打开现有 worktree，或将其重置�
 
 Worktree 获得自己的文件和分支，但它与主检出共享以下内容：
 
-* **仓库的 `.git` 目录**：worktree 中的 git 命令会写入主仓库共享的 `.git` 目录。启用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md#filesystem-isolation)后，`git commit` 等命令可以在位于 worktree 根目录的会话中正常工作，而 `--worktree` 正是在该位置启动会话。默认情况下，[如果您在 worktree 的子目录中运行 `claude`，这些命令会因 `index.lock` 错误而失败](https://code.claude.com/docs/zh-CN/sandboxing#git-index-lock)。
+* **仓库的 `.git` 目录**：worktree 中的 git 命令会写入主仓库共享的 `.git` 目录。启用[沙箱](https://code.claude.com/docs/zh-CN/sandbox-reference.md#filesystem-isolation)后，`git commit` 等命令可以在位于 worktree 根目录的会话中正常工作，而 `--worktree` 正是在该位置启动会话。默认情况下，[如果您在 worktree 的子目录中运行 `claude`，这些命令会因 `index.lock` 错误而失败](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting#git-index-lock)。
 * **插件**：从主检出在[项目作用域](https://code.claude.com/docs/zh-CN/plugins/loading.md#find-where-a-plugin-is-enabled)安装的插件也会在同一仓库的 worktree 中加载。
 * **权限批准**：在 worktree 会话中为某个 Bash 命令选择“Yes, and don't ask again”时，该规则会保存到主检出的 `.claude/settings.local.json` 中。该规则适用于主检出以及该仓库的所有其他 worktree，并且在 worktree 被删除后依然保留。
 

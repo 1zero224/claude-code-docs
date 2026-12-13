@@ -385,7 +385,7 @@ Cowork 计划任务在云端的每次运行都发生在一个所有者与该任�
 
 `scheduled_task_id`（前缀为 `trig_`）是启动该会话的那次运行所属任务的 ID；该任务可能已不存在。当未记录任何任务时，它为 `null`，即使有任务启动了该会话或在其中运行也是如此。继续现有会话的运行不会更改该会话的 `scheduled_task_id`。没有任何会话字段包含任务的名称或计划。
 
-`claude_project_id` 是会话所属的 [claude.ai 项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`；在新版项目体验中，前缀为 `chan_`），当会话不属于任何项目时为 `null`。
+`claude_project_id` 是会话所属的 [claude.ai 项目](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)的 ID（前缀为 `claude_proj_`；在新版项目体验中，前缀为 `chan_`），当会话不属于任何项目时为 `null`。对于在新版项目体验中的项目被删除后仍然保留的会话，它也可能为 `null`。请参阅[删除可能保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-the-delete-can-leave)。
 
 `status` 为 `pending`、`active`、`paused`、`archived` 或 `failed` 之一。会话在预配期间处于 `pending` 状态；`pending` 会话尚无对话记录，在预配完成之前，消息端点会对其返回 404。已删除的会话永远不会被返回。
 
@@ -403,8 +403,9 @@ Cowork 计划任务在云端的每次运行都发生在一个所有者与该任�
 
 远程会话列表会返回这些会话，但可能会省略其中一些：
 
-* 无论是否使用项目筛选器，该列表都不会返回在 2026 年 11 月 12 日之前启动的会话。
+* 无论是否使用项目筛选器，该列表都可能省略在 2026 年 11 月 13 日之前启动的会话。
 * 如果不使用该筛选器，该列表还会省略在 Compliance API 为您的组织涵盖这些项目之前启动的会话。请使用该筛选器列出这些会话。
+* 如果不使用该筛选器，该列表还会省略该项目的 Claude Code 计划任务中拥有自己会话的运行。
 
 要仅列出特定项目的会话，请传入 1–10 个 `project_ids[]` 值。该筛选器仅接受新版项目体验中项目的 ID（`is_coordinated` 为 `true`），您可以从[列出项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/list)获取这些 ID。请求必须恰好涵盖一个组织：如果您的密钥可以读取多个组织，请将项目的 `organization_uuid` 作为唯一的 `organization_ids[]` 值传入。您不能将该筛选器与 `user_ids[]` 组合使用。该筛选器接受合计最多包含 5,000 个会话的项目。违反上述任一规则的请求会返回 400。请参阅[无效的项目筛选器](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#invalid-project-filter)。以下请求列出一个项目的会话。
 
@@ -441,7 +442,9 @@ curl --fail-with-body -sS -G \
 }
 ```
 
-该筛选器会返回在项目对话或线程中进行的计划任务运行。它不会返回拥有自己会话的运行。
+该筛选器会返回在项目对话或线程中进行的计划任务运行。
+
+如果该项目的计划任务中拥有自己会话的运行是在 2026 年 11 月 24 日或之后启动的，该筛选器也可以返回这些运行。它还会返回从经典项目移入该项目的大多数会话。这些会话保留其自身的 `product_surface`，例如 `cowork_remote`，对于 Claude Code 计划任务的运行则为 `null`。
 
 除用户机器上的线程外，该筛选器不会返回由项目的某个会话为用户启动的会话。项目的 `chats_count` 也不会统计这些会话。
 
@@ -566,6 +569,8 @@ curl --fail-with-body -sS \
 
 当用户在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中删除项目时，该项目的对话及其线程的会话会随之一起删除。
 
+通过 Compliance API 删除此类项目也会删除其远程会话。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
+
 Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中移除频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#remove-a-channel)、在 Slack 中删除频道、断开 Slack 工作区或 Enterprise Grid 的连接，以及从工作区卸载 Slack 应用时，这些对话记录会被删除。从 Enterprise Grid 中移除组织范围的安装不会删除它们。在移除频道或断开工作区连接之前，请导出您必须保留的任何 Claude Tag 对话记录。
 
 会话一旦被删除，远程会话端点将不再返回该会话，且其对话记录无法通过 Compliance API 恢复。要了解会话保留与 Anthropic 其他保留安排的关系，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
@@ -574,7 +579,7 @@ Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中�
 
 远程会话列表会返回 Cowork 计划任务的云端运行，包括用户在统一 Claude 体验中创建的任务。以下限制适用：
 
-* **Claude Code 任务：** 仅当 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的运行发生在新版项目体验中某个项目的对话或线程中时，该列表才会返回这些运行。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建 Claude Code 云端定时任务。
+* **Claude Code 任务：** 该列表不会返回 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的大多数运行。它可以返回属于新版项目体验中某个项目的运行。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建 Claude Code 云端定时任务。
 * **管理任务：** 没有任何 Compliance API 端点可以列出、检索或删除计划任务。
 * **任务的更改：** [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会记录用户何时创建、编辑或删除任务。
 * **已删除的任务：** 当用户删除任务时，该任务各次运行所启动的会话会被删除，且无法通过 Compliance API 恢复。活动源不会记录这些删除操作。

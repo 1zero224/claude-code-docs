@@ -186,27 +186,7 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
   * 总成本：$54.00 + $7.75 = $61.75 USD
 
 <Tip>
-  实际成本可能与这些估算有所不同。令牌数来自在本指南的示例协议（约 105,000 个输入令牌）上运行
-
-  [构建强大的提示](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/legal-summarization#build-a-strong-prompt)
-
-  部分中的示例，而输出长度会因文档不同以及每次运行而有所变化。此处每份协议是一个约 108,000 个令牌的提示，超过了 Claude Haiku 5.5 
-
-  [长提示价格](https://platform.claude.com/docs/zh-CN/about-claude/pricing#long-context-pricing)
-
-  的 100,000 令牌阈值。如果文档的提示保持在 100,000 个令牌或以下，则改为按每百万输入/输出令牌 $0.10 / $0.50 USD 计费。要了解适用哪种价格，请使用
-
-  [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)
-
-  并将 
-
-  `model`
-
-   设置为 
-
-  `claude-haiku-5-5`
-
-   来统计您的文档。
+  实际成本可能与这些估算有所不同。令牌数来自在本指南的示例协议（约 105,000 个输入令牌）上运行[构建强大的提示](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/legal-summarization#build-a-strong-prompt)部分中的示例，而输出长度会因文档不同以及每次运行而有所变化。此处每份协议是一个约 108,000 个令牌的提示，超过了 Claude Haiku 5.5 [长提示价格](https://platform.claude.com/docs/zh-CN/about-claude/pricing#long-context-pricing)的 100,000 令牌阈值。如果文档的提示保持在 100,000 个令牌或以下，则改为按每百万输入/输出令牌 $0.10 / $0.50 USD 计费。要了解适用哪种价格，请使用[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)并将 `model` 设置为 `claude-haiku-5-5` 来统计您的文档。
 </Tip>
 
 ### 将文件转换为 Claude 可以处理的格式
@@ -855,11 +835,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   </Accordion>
 
   <Accordion title="基于 LLM 的评分">
-    该方法涉及使用 Claude 等 LLM 根据评分标准评估生成摘要的质量。评分标准可以根据您的具体需求进行定制，评估准确性、完整性和连贯性等关键因素。有关实施指导，请参阅
-
-    [基于 LLM 评分的技巧](https://platform.claude.com/docs/zh-CN/test-and-evaluate/develop-tests#tips-for-llm-based-grading)
-
-    。
+    该方法涉及使用 Claude 等 LLM 根据评分标准评估生成摘要的质量。评分标准可以根据您的具体需求进行定制，评估准确性、完整性和连贯性等关键因素。有关实施指导，请参阅[基于 LLM 评分的技巧](https://platform.claude.com/docs/zh-CN/test-and-evaluate/develop-tests#tips-for-llm-based-grading)。
   </Accordion>
 
   <Accordion title="人工评估">
@@ -1346,11 +1322,7 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 4. **迭代改进：** 微调并非一次性过程。随着 Claude 持续生成摘要，您可以迭代地添加其表现不佳的新示例，进一步完善其能力。随着时间的推移，这种持续的反馈循环将产生一个高度专门化、适用于您法律摘要任务的模型。
 
 <Tip>
-  微调目前仅通过 Amazon Bedrock 提供。更多详细信息请参阅 
-
-  [AWS 发布博客](https://aws.amazon.com/blogs/machine-learning/fine-tune-anthropics-claude-3-haiku-in-amazon-bedrock-to-boost-model-accuracy-and-quality/)
-
-  。
+  微调目前仅通过 Amazon Bedrock 提供。更多详细信息请参阅 [AWS 发布博客](https://aws.amazon.com/blogs/machine-learning/fine-tune-anthropics-claude-3-haiku-in-amazon-bedrock-to-boost-model-accuracy-and-quality/)。
 </Tip>
 
 <CardGroup cols={2}>

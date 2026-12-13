@@ -155,15 +155,7 @@ description: 通过输入筛查、加固的系统提示以及对不受信任工�
 * **对您自己的智能体进行红队测试。** 在部署之前，使用故意包含注入尝试的文档、电子邮件和工具输出测试您的工作流程，确认 Claude 会忽略它们，并确认您的筛查和确认步骤能够捕获其余部分。
 
 <Note>
-  如果您正在使用
-
-  [计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)
-
-  或
-
-  [浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool)
-
-  ，Anthropic 会对这些工具返回的内容（例如屏幕截图或页面文本）运行额外的分类器。这些分类器会扫描此类内容以查找潜在的提示注入，并引导 Claude 在采取行动之前核实该指令是否确实来自您。有关详细信息和退出选项，请参阅相应页面。
+  如果您正在使用[计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)或[浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool)，Anthropic 会对这些工具返回的内容（例如屏幕截图或页面文本）运行额外的分类器。这些分类器会扫描此类内容以查找潜在的提示注入，并引导 Claude 在采取行动之前核实该指令是否确实来自您。有关详细信息和退出选项，请参阅相应页面。
 </Note>
 
 ## 持续监控

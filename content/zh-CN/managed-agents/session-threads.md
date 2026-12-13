@@ -216,7 +216,7 @@ featureMetadata:
   ```
 </CodeGroup>
 
-对于阻塞在 `requires_action` 上的子智能体的线程，中断会以错误工具结果（"Tool execution was interrupted before completion. Please retry."）关闭每个待处理的工具调用，并直接重新发出带有 `stop_reason: end_turn` 的 `session.thread_status_idle`；不会对模型进行采样。对于以 `end_turn` 或 `budget_reached` 处于空闲状态的子线程，中断不执行任何操作。指定已终止线程的中断会返回 400 错误。被中断的子线程不会向主线程的智能体发送其在轮次结束时通常发送的报告。当该智能体等待子线程时，在有其他内容到达之前（例如 `user.message` 或另一个线程的报告），它不会开始新的轮次。
+对于阻塞在 `requires_action` 上的子智能体的线程，中断会以错误工具结果（“Tool execution was interrupted before completion. Please retry.”）关闭每个待处理的工具调用，并直接重新发出带有 `stop_reason: end_turn` 的 `session.thread_status_idle`；不会对模型进行采样。对于以 `end_turn` 或 `budget_reached` 处于空闲状态的子线程，中断不执行任何操作。指定已终止线程的中断会返回 400 错误。被中断的子线程不会向主线程的智能体发送其在轮次结束时通常发送的报告。当该智能体等待子线程时，在有其他内容到达之前（例如 `user.message` 或另一个线程的报告），它不会开始新的轮次。
 
 ## 归档会话线程
 

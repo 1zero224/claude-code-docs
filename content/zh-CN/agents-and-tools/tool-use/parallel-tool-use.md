@@ -1606,7 +1606,7 @@ featureMetadata:
 
 **4. 批次中的调用似乎相互依赖**
 
-执行顺序由您选择。如果您的工具存在顺序依赖，依次运行该批次并在第一次失败时停止是一种有效的策略（也是[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)和[浏览器使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#batch-actions)工具所要求的策略）：对于您未运行的任何调用，返回 `is_error: true`。如果您并行运行，而某个调用因其前置条件尚未完成而失败，请返回 `is_error: true` 并附上自然的错误消息。Claude 将在下一轮次重新发出该调用。要减少相互依赖的调用一起出现的情况，请将以下内容添加到您的系统提示中："Only batch tool calls that are independent of each other."
+执行顺序由您选择。如果您的工具存在顺序依赖，依次运行该批次并在第一次失败时停止是一种有效的策略（也是[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)和[浏览器使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#batch-actions)工具所要求的策略）：对于您未运行的任何调用，返回 `is_error: true`。如果您并行运行，而某个调用因其前置条件尚未完成而失败，请返回 `is_error: true` 并附上自然的错误消息。Claude 将在下一轮次重新发出该调用。要减少相互依赖的调用一起出现的情况，请将以下内容添加到您的系统提示中：“Only batch tool calls that are independent of each other.”
 
 ## 后续步骤
 

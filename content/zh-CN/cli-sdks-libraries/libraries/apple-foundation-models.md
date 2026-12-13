@@ -27,7 +27,7 @@ featureMetadata:
     Claude API: beta
 ---
 
-[Claude for Foundation Models](https://github.com/anthropics/ClaudeForFoundationModels) 是一个 Swift 包，它使 Claude 能够作为服务器端语言模型在 Apple 的 [Foundation Models](https://developer.apple.com/documentation/foundationmodels) 框架中使用。该包使 Claude 遵循框架的 `LanguageModel` 协议，因此您可以使用与 Apple 设备端模型相同的 `LanguageModelSession` API 来驱动它：`respond(to:)`、"streaming"（流式传输）、引导式生成和工具调用的工作方式完全相同。
+[Claude for Foundation Models](https://github.com/anthropics/ClaudeForFoundationModels) 是一个 Swift 包，它使 Claude 能够作为服务器端语言模型在 Apple 的 [Foundation Models](https://developer.apple.com/documentation/foundationmodels) 框架中使用。该包使 Claude 遵循框架的 `LanguageModel` 协议，因此您可以使用与 Apple 设备端模型相同的 `LanguageModelSession` API 来驱动它：`respond(to:)`、“streaming”（流式传输）、引导式生成和工具调用的工作方式完全相同。
 
 请求直接从您的应用发送到 Claude API；Apple 不在请求路径中，也看不到提示或响应。用量按[标准 API 定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)计入您的 Anthropic 账户，因此您的组织需要有可用的额度余额或有效的付款方式。由您的应用决定何时使用 Claude、何时使用 Apple 的设备端模型：为每个会话传入您想要的模型即可。
 
@@ -99,7 +99,7 @@ ClaudeLanguageModel(name: .opus5_5, auth: auth)
 
 ### 能力
 
-每个 `ClaudeModel` 都声明了它所接受的内容：采样参数、"effort levels"（努力级别）、"adaptive thinking"（自适应思考）、结构化输出和图像输入。该包据此决定发送哪些请求字段，因为发送模型拒绝的字段会导致硬错误。常量携带了正确的能力信息。对于未编译内置的 ID，请声明该模型接受的内容（有意不提供任何进行猜测的简写方式）：
+每个 `ClaudeModel` 都声明了它所接受的内容：采样参数、“effort levels”（努力级别）、“adaptive thinking”（自适应思考）、结构化输出和图像输入。该包据此决定发送哪些请求字段，因为发送模型拒绝的字段会导致硬错误。常量携带了正确的能力信息。对于未编译内置的 ID，请声明该模型接受的内容（有意不提供任何进行猜测的简写方式）：
 
 ```swift
 let model = ClaudeModel(
@@ -256,7 +256,7 @@ let model = ClaudeLanguageModel(
 
 ## 错误处理
 
-该包会在适用的情况下将 Claude API 错误映射到 Apple 的 `LanguageModelError` 枚举值："context window"（上下文窗口）溢出表现为 `.contextSizeExceeded`，HTTP 429 表现为 `.rateLimited`，超过配置超时时间的请求表现为 `.timeout`。没有框架对应项的提供者错误表现为 `ClaudeError`。通过模式匹配来驱动产品流程：
+该包会在适用的情况下将 Claude API 错误映射到 Apple 的 `LanguageModelError` 枚举值：“context window”（上下文窗口）溢出表现为 `.contextSizeExceeded`，HTTP 429 表现为 `.rateLimited`，超过配置超时时间的请求表现为 `.timeout`。没有框架对应项的提供者错误表现为 `ClaudeError`。通过模式匹配来驱动产品流程：
 
 ```swift
 do {

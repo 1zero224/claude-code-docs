@@ -3517,7 +3517,7 @@ API 返回一个空的 `content` 数组：
     </CodeGroup>
   </Accordion>
 
-  <Accordion title="为什么我看到 ‘TypeError: Cannot read properties of undefined (reading ‘messages’)’？">
+  <Accordion title="为什么我看到 ‘TypeError: Cannot read properties of undefined (reading ‘messages’)'？">
     此错误通常出现在您升级了 SDK 或使用了过时的代码示例时。提示缓存可在 `client.messages` 上使用，无需 beta 前缀。不要使用：
 
     ```typescript TypeScript

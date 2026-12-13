@@ -49,7 +49,7 @@ featureMetadata:
 | Instrumentation scope（插桩作用域） | `com.anthropic.sdk.<language>` 或 `com.anthropic.sdk.cli`，在云平台的客户端上再加上 `.<platform>`，并附带该软件包的版本 | `com.anthropic.claude-platform` |
 | Span kind（span 类型） | 请求对应的 span 上为 `CLIENT`，其他为 `INTERNAL` | 请求对应的 span 上为 `SERVER`，其他为 `INTERNAL` |
 
-* **请求的 span**（"span"（跨度））以请求的 API 方法命名：`anthropic.` 后接该方法在 API 参考中的路径，用点代替斜杠，且不含 `beta`。例如，`client.beta.sessions.events.send()` (csharp, go: `client.Beta.Sessions.Events.Send()`; java: `client.beta().sessions().events().send()`; php: `$client->beta->sessions->events->send()`; ruby: `client.beta.sessions.events.send_()`) 会发送一个[发送会话事件](https://platform.claude.com/docs/zh-CN/api/beta/sessions/events/send)的请求，其 span 名称为 [`anthropic.sessions.events.send`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-sessions-events-send)。
+* **请求的 span**（“span”（跨度））以请求的 API 方法命名：`anthropic.` 后接该方法在 API 参考中的路径，用点代替斜杠，且不含 `beta`。例如，`client.beta.sessions.events.send()` (csharp, go: `client.Beta.Sessions.Events.Send()`; java: `client.beta().sessions().events().send()`; php: `$client->beta->sessions->events->send()`; ruby: `client.beta.sessions.events.send_()`) 会发送一个[发送会话事件](https://platform.claude.com/docs/zh-CN/api/beta/sessions/events/send)的请求，其 span 名称为 [`anthropic.sessions.events.send`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-sessions-events-send)。
 * **工具 span** 的名称由固定名称、一个空格和工具名称组成，例如 [`anthropic.tool_use bash`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use)。
 
 ## Span 状态
@@ -268,6 +268,8 @@ API 可能会多次处理同一个请求，因此一个请求可能有多个 spa
   * 此轮次启动的结果评估的每次迭代对应一个 [`anthropic.session.outcome_evaluation`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-outcome-evaluation) span。
 
 轮次在其线程进入 `running` 状态时开始，在线程离开该状态时结束。
+
+对于因工作流运行结束而开始的轮次，即使会话的请求关闭了[采样标志](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)，API 也会发出该轮次的 span 及其下的 span。
 
 | 属性 | 类型 | 描述 |
 | ----- | ----- | ----- |

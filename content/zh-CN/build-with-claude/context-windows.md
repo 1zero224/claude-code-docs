@@ -274,7 +274,7 @@ Claude Sonnet 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com
 
 ## 上下文窗口溢出行为
 
-如果仅输入就已超过模型的上下文窗口，API 会在所有模型上返回 400 `invalid_request_error`（"prompt is too long"）。
+如果仅输入就已超过模型的上下文窗口，API 会在所有模型上返回 400 `invalid_request_error`（“prompt is too long”）。
 
 在 Claude 4.5 及更新的模型上，如果输入令牌加上 `max_tokens` 超过上下文窗口大小，API 会接受该请求。如果生成随后达到上下文窗口限制，它会以 `stop_reason: "model_context_window_exceeded"` 停止。在更早的模型上，API 会改为返回[验证错误](https://platform.claude.com/docs/zh-CN/api/errors)。要在这些模型上选择启用 `model_context_window_exceeded` 行为，请使用 `model-context-window-exceeded-2025-08-26` beta 标头。详情请参阅[停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)。
 

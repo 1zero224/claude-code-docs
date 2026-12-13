@@ -369,7 +369,7 @@ Shell 模式：
 * 在空提示上按 `Escape`、`Backspace` 或 `Ctrl+U` 退出
 * 将以 `!` 开头的文本粘贴到空提示中会自动进入 shell 模式，与输入的 `!` 行为匹配
 
-除非您的会话是[严格沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)下列出的会话之一，即使您已启用沙箱隔离，您在 shell 模式中输入的命令也会在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)外运行，因为沙箱适用于 Claude 运行的命令。
+启用沙箱隔离时，在大多数会话中，您在 shell 模式中输入的命令会在[沙箱外](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)运行。
 
 一旦命令输出出现在会话记录中，Claude 会自动对其进行回复，因此您可以运行 `! npm test` 并获得失败原因的解释，无需再发送提示词。该回复的成本与发送普通提示词相同。若要改为仅将输出添加到上下文而不回复，请在 `settings.json` 中将 [`respondToBashCommands`](https://code.claude.com/docs/zh-CN/settings-reference#respondtobashcommands) 设置为 `false`。
 

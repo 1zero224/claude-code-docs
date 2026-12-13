@@ -30,7 +30,7 @@ In "Manually approve," Claude checks with you before it acts. What that looks li
 
 Claude creates a plan from your prompt, which you can approve before Claude starts. The plan specifies which websites you're allowing Claude to access, as well as the approach it will follow:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1797028200&amp;signature=e7f804f793d900fe25fe756e0ea02c07ce160146cda5df6e2df65343396da500&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMVN%2Foq1gN0ADj5oqFDiDdSkfjv8g3Rl5MYi%0ANIpeqrYIRRN%2FENYlATE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1843320727/8d1c859ae9b8e0cdb536d024bf40/9bc3d239-8eb6-4bae-a032-a236f88ee606?expires=1797192900&amp;signature=d7cbc9b7e4e210abdff60cf5c843344dc16d0204b58a2d95ee5b446ae28ee4e3&amp;req=dSgjFcp8nYZdXvMW1HO4zYqyZMVM9YC%2BgN0ADj5oqFAC7P4Mur%2Fr9oigf4rW%0ANWdFwj5RqP8DoXFcQHA%3D%0A)
 
 Note that Claude will only use the websites listed in the plan, so you’ll need to manually approve any additional access requests.
 
@@ -66,7 +66,7 @@ Only use Skip when you completely trust every action, connector, file, app, etc.
 
 There are some websites on which Claude requires approval for every action. If you navigate to one of these sites, a **New permissions required** prompt will appear in the extension side panel, Claude Cowork, or Claude Code where Claude will ask for permission before accessing the page or taking any action.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1797028200&amp;signature=a85367e23b9c386b4132fa82d6a3c6ed3f7da605b58bba0d2515c760f6b6ca0b&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2FwiiTu7A4lHPBihAUQK5PLORFh16J5X4pw%0AONdG%2BFLGuIK9x1UOQKQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604970825/d7b961271be69e7541b406df1efd/d845324e-6b4a-4f54-83b9-0bea86ec09c6?expires=1797192900&amp;signature=1fc8bbaf80772edb5f9884948dac4d58f5a08e787f18b72688cd818bb55f1a97&amp;req=diYnEsB5nYldXPMW1HO4zZ3Nq2FxgS7l7A4lHPBihAXOz%2BGjuBzgNwJGJjH3%0AZ11lLMdsRGq%2BClrOy5U%3D%0A)
 
 ### Permission options
 

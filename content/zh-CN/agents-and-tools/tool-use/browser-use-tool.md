@@ -34,7 +34,7 @@ featureMetadata:
   **从 SDK 工具集开始：** Python 和 TypeScript SDK 提供了一个浏览器工具集类，目前处于 beta 阶段。您可以从[合作伙伴的集成](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-sdk#partner-integrations)开始，或参阅[使用 SDK 工具集进行浏览器和计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-sdk)。请将本页用作工具参考，或在您自行处理工具调用时使用。
 </Note>
 
-浏览器使用工具让 Claude 能够在您的应用程序所运行的浏览器中导航、读取网页并与之交互。Claude 既可以通过页面结构（"accessibility tree"（无障碍树）、元素、表单和标签页）来处理页面，也可以通过屏幕截图和视口坐标来处理页面。
+浏览器使用工具让 Claude 能够在您的应用程序所运行的浏览器中导航、读取网页并与之交互。Claude 既可以通过页面结构（“accessibility tree”（无障碍树）、元素、表单和标签页）来处理页面，也可以通过屏幕截图和视口坐标来处理页面。
 
 该工具是 Anthropic 定义的[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)：在 `tools` 中添加一个 `browser_toolset_20260801` 条目，默认即可为 Claude 提供 27 个成员工具，例如 `navigate`、`read_page`、`left_click` 和 `screenshot`；当您[启用可选成员](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#enable-optional-member-tools)时，还会再增加四个。您的应用程序会在自己的浏览器自动化环境中执行每一次调用；Anthropic 一侧不执行任何操作。该工具目前在 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/tools) 中不可用。
 
@@ -1571,7 +1571,7 @@ API 会校验工具集条目以及对话中的每个成员 `tool_use` 和 `tool_
 * **仅支持完整输入流式传输：**&#x5F53;您使用 “streaming”（流式传输）时，每个成员的 `input` 会作为一个完整的 `input_json_delta` 到达（[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)）。
 * **元素引用为尽力而为：**&#x9AD8;度动态的页面（虚拟化列表、canvas 渲染的界面、滚动时重新渲染的页面）可能不会暴露稳定的引用，在这些情况下 Claude 会回退到使用截图和坐标点击。
 * **`read_console` 和 `read_network` 取决于您的浏览器自动化：**&#x5B83;们只报告浏览器自动化能够捕获的内容，并且只从其附加到标签页的那一刻开始。
-* **通用智能体限制同样适用：**"latency"（延迟）、视觉准确性和 “prompt injection”（提示注入）风险都沿袭自计算机使用（请参阅计算机使用工具的[限制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#understand-computer-use-limitations)），并且其在[通过提示优化模型性能](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#optimize-model-performance-with-prompting)、[管理截图历史](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#manage-screenshot-history)和[遵循实施最佳实践](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#follow-implementation-best-practices)（操作延迟、操作验证和日志记录）下的指导同样适用于浏览器执行器。
+* **通用智能体限制同样适用：**“latency”（延迟）、视觉准确性和 “prompt injection”（提示注入）风险都沿袭自计算机使用（请参阅计算机使用工具的[限制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#understand-computer-use-limitations)），并且其在[通过提示优化模型性能](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#optimize-model-performance-with-prompting)、[管理截图历史](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#manage-screenshot-history)和[遵循实施最佳实践](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#follow-implementation-best-practices)（操作延迟、操作验证和日志记录）下的指导同样适用于浏览器执行器。
 
 ## 定价和数据保留
 

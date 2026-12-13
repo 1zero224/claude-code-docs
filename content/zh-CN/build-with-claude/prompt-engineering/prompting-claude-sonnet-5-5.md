@@ -26,7 +26,7 @@ description: Claude Sonnet 5.5 特有的提示模式：effort、主动性与范�
 
 ## 校准 effort
 
-[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）是控制 Claude Sonnet 5.5 思考量的主要手段，并由此影响质量、"latency"（延迟）和成本。其级别已重新校准：某个级别产生的思考量与 Claude Sonnet 5 上相同级别并不相同。请针对您自己的评估重新进行一轮测试，而不是沿用您在 Claude Sonnet 5 上使用的设置。除非您的工作负载是智能体型或对延迟敏感的，否则请从 `high`（Claude API 上的默认值）开始。对于智能体编码和多步骤工具使用，明确定义的任务从 `medium` 开始，更难或更长的任务改用 `high`。对于聊天和其他对延迟敏感的工作，从 `medium` 或 `low` 开始，因为更高的 effort 意味着回复开始前需要等待更长时间。如果质量需要，再提高 effort。
+[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）是控制 Claude Sonnet 5.5 思考量的主要手段，并由此影响质量、“latency”（延迟）和成本。其级别已重新校准：某个级别产生的思考量与 Claude Sonnet 5 上相同级别并不相同。请针对您自己的评估重新进行一轮测试，而不是沿用您在 Claude Sonnet 5 上使用的设置。除非您的工作负载是智能体型或对延迟敏感的，否则请从 `high`（Claude API 上的默认值）开始。对于智能体编码和多步骤工具使用，明确定义的任务从 `medium` 开始，更难或更长的任务改用 `high`。对于聊天和其他对延迟敏感的工作，从 `medium` 或 `low` 开始，因为更高的 effort 意味着回复开始前需要等待更长时间。如果质量需要，再提高 effort。
 
 较低的 effort 还会改变模型完成智能体工作的方式。在 `low` 级别下，它会保持思考简短，并且可能跳过对更改的验证。请参阅[编码任务中的验证](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#verification-on-coding-tasks)。在 `low` 和 `medium` 级别下，对于长时间的智能体任务，它更有可能在完成工作之前停下来与用户确认。请参阅[引导主动性与范围](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#steer-initiative-and-scope)。
 

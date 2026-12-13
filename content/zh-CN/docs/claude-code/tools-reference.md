@@ -214,7 +214,7 @@ Claude Code 在命令运行时将命令的输出流式传输到工作文件；�
 时间限制从命令进入后台的时刻开始计算：
 
 * Claude 在后台启动的命令获得 30 分钟，或 Claude 使用 `run_in_background` 传递的 `timeout`，最多 2 小时
-* 在前台启动、然后在达到其超时时移到后台的命令，从移动时起获得 30 分钟
+* 在前台启动、然后在达到其超时时移到后台的命令，从移动时起获得 30 分钟。如果 Claude 请求的 `timeout` 超过[前台上限](#timeout-and-output-limits)，则当未用完的部分更长时，命令获得该部分，最多 2 小时
 
 在使用 `-p` 标志且以文本形式（而不是使用 `--input-format stream-json`）传递提示词的运行中，两个默认值都是 10 分钟而不是 30 分钟。
 
@@ -347,7 +347,7 @@ Glob 支持标准 glob 语法，包括用于递归目录匹配的 `**`：
 * `src/**/*.ts` 匹配 `src/` 下的所有 `.ts` 文件
 * `*.{json,yaml}` 匹配当前目录中的 `.json` 和 `.yaml` 文件
 
-结果按修改时间排序，最多限制 100 个文件。如果达到上限，Claude 会在结果中看到截断标志，可以缩小模式范围。
+结果按修改时间排序，并有数量上限。如果达到上限，Claude 会在结果中看到截断标志，可以缩小模式范围。
 
 Glob 默认不遵守 `.gitignore`，因此它会找到被 gitignore 的文件和跟踪的文件。这与 [Grep](#grep-tool-behavior) 不同，后者会跳过被 gitignore 的文件。要使 Glob 遵守 `.gitignore`，请在启动 Claude Code 前设置 `CLAUDE_CODE_GLOB_NO_IGNORE=false`。
 
@@ -499,7 +499,7 @@ PowerShell 工具让 Claude 能够原生运行 PowerShell 命令。在 Windows �
 }
 ```
 
-在 Windows 上，将变量设置为 `0` 以关闭该工具。在 Linux、macOS 和 WSL 上，该工具需要 PowerShell 7 或更高版本：安装 `pwsh` 并确保它在您的 `PATH` 中。
+在 Linux、macOS 和 WSL 上，该工具需要 PowerShell 7 或更高版本：安装 `pwsh` 并确保它在您的 `PATH` 中。
 
 在 Windows 上，Claude Code 自动检测 PowerShell 7+ 的 `pwsh.exe`，如果没有则回退到 PowerShell 5.1 的 `powershell.exe`。启用该工具后，Claude 将 PowerShell 视为主 shell。当安装了 Git Bash 时，Bash 工具仍可用于 POSIX 脚本。
 
@@ -566,7 +566,7 @@ Read 处理多种文件类型，不仅仅是纯文本：
 
   Read 会拒绝读取大于 128 MB 的图像文件，并返回一个错误，告诉 Claude 调整图像大小或导出一个较小的副本，然后读取该副本。如果 Claude 在遇到该错误后停止而没有这样做，请参阅 [File is too large to read as an image](https://code.claude.com/docs/zh-CN/errors.md#file-is-too-large-to-read-as-an-image)。
 * **PDF**：Claude 完整读取短 `.pdf` 文件。对于超过 10 页的 PDF，它使用 `pages` 参数按范围读取，例如 `"1-5"`，一次最多 20 页。页面范围读取使用 poppler-utils 中的 `pdftoppm` 呈现页面，因此在 macOS 上使用 `brew install poppler` 安装，在 Debian 和 Ubuntu 上使用 `apt-get install poppler-utils` 安装。在 Windows 和其他平台上，安装一个将 `pdftoppm` 放在 `PATH` 上的 poppler 构建。没有它，页面范围读取会失败并显示 `pdftoppm is not installed`。
-* **Jupyter 笔记本**：`.ipynb` 文件返回所有单元格及其输出，包括代码、markdown 和可视化。如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。Claude Code 拒绝读取超过 100 MB 的笔记本文件；错误会告诉 Claude 如何改为读取笔记本的一部分，例如使用 shell 命令读取单元格的一个切片。
+* **Jupyter 笔记本**：`.ipynb` 文件返回所有单元格及其输出，包括代码、markdown 和可视化。如果笔记本的单元格总量超过 256 KB，或超过 [token 限制](#large-files)，则会返回错误。在 v2.1.346 或更高版本中，Claude 随后可以使用 `offset` 和 `limit` 读取其中一定范围的单元格。Read 会拒绝读取超过 100 MB 的笔记本文件。
 
 Read 仅读取文件，不读取目录。Claude 使用 shell 命令（如 `ls`）列出目录内容。
 
@@ -695,7 +695,7 @@ Claude 使用 WebFetch 在网页上查找信息。URL 可以来自您，也可�
 | 其子域名 | `WebFetch(domain:*.example.com)` |
 | 所有网站 | `WebFetch` 或 `WebFetch(domain:*)`。请参阅[两者的区别](https://code.claude.com/docs/zh-CN/permissions.md#allow-or-deny-every-fetch)。 |
 
-有了 `domain:` 允许规则，[沙箱中的 Bash 命令](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)也可以访问该域名，除非[沙箱锁定](https://code.claude.com/docs/zh-CN/sandboxing.md#keep-developers-from-widening-the-policy)使沙箱忽略该规则。
+有了 `domain:` 允许规则，[沙箱中的 Bash 命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)也可以访问该域名，除非某个设置（例如托管的 [`allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/sandbox-admin-config#keep-developers-from-widening-the-policy) 键）使沙箱隔离忽略该规则。
 
 ### 阻止网站或关闭 WebFetch
 

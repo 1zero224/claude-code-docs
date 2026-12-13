@@ -51,8 +51,26 @@ Beta 和研究预览功能可能不在客户管理的加密密钥（CMEK）的�
 | 数据 | 详情 |
 | ----- | ----- |
 | 密钥设置之前的现有数据 | 在[您的密钥生效](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)之前写入的数据。 |
+| 密钥设置之前的搜索索引 | 在您的密钥生效之前编入索引的内容将保持使用 Anthropic 的密钥加密，直到其被更新或删除。撤销您的密钥不会锁定这些内容。请参阅[搜索与您的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#search-and-your-key)。 |
 | 独立的 Claude Design 应用（正在弃用） | 位于 claude.ai/design 的独立 Claude Design 应用不支持 CMEK，其数据可能不使用您的密钥加密。该独立应用即将关闭。对话和**Artifacts**标签页中的 Claude Design 内容使用您的密钥加密，如[使用您的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#encrypted-with-your-key)中所列。 |
 | 个人偏好和 Cowork 全局指令 | Cowork **全局指令**以及[个人偏好](https://claude.ai/new#settings/account)中的 **Claude 指令**部分。这些在账户级别设置，并在用户所属的所有组织之间共享。 |
 | 您组织中用户的账户数据 | 包括姓名、电子邮件地址、头像和设备名称。 |
 | 保存的记录 | Anthropic 可以[在三种有限的情况下](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)保存特定记录。 |
+| 请求 URL 中的搜索词 | [部分搜索](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#search-and-your-key)会在请求 URL 中发送输入的搜索词，因此这些搜索词可能会被记录在不受您的密钥保护的日志中。 |
 | Claude Code 遥测 | 当 Claude Code 通过 LLM 网关或代理（自定义的 `ANTHROPIC_BASE_URL`）连接时，CMEK 不适用于 Claude Code 的运营遥测数据。要关闭此遥测，请将 `DISABLE_TELEMETRY` 环境变量设置为 `1`，如 Claude Code 文档中的[遥测服务](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services)部分所述。 |
+
+### 搜索与您的密钥
+
+您的密钥在添加后最多一天内生效。此后添加或更新的聊天和项目文件将使用您的密钥编入索引。
+
+以下内容在下次更新之前可能不会出现在搜索结果中：
+
+* 在您添加密钥当天添加的内容。
+* 如果您在 2026 年 12 月 10 日之前添加了密钥，则为从密钥设置到该日期之间添加的内容。
+
+云端的 Cowork 会话（包括计划任务的云端运行）不会编入索引，因此搜索仅匹配其标题。
+
+在请求 URL 中发送输入的搜索词的搜索包括：
+
+* 在网页端和应用中按名称查找项目、artifacts 或成员等项目的搜索框。移动应用侧边菜单中的搜索面板就是其中之一。
+* 低于 1.260916 版本的 Claude for iOS 和低于 1.261123 版本的 Claude for Android 中的聊天搜索。请更新这些应用，以使聊天搜索词不出现在 URL 中。

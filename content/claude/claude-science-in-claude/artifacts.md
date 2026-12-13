@@ -35,7 +35,9 @@ Ask Claude for a report of your analysis, with numbers footnoted to their source
 
 ## Edit a LaTeX document
 
-Open a `.tex` file that Claude sent you to see its **Source**, and its **PDF** if Claude compiled one. To change it, select **Edit**, make your changes, then select **Done**. Claude saves the file and compiles a new PDF. If Claude made the file on [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md), **Done** saves your changes without compiling them, so ask Claude for a new PDF.
+Open a `.tex` file that Claude sent you to see its **Source**, and its **PDF** if Claude compiled one. For a file made in the cloud, select **Make PDF** if there's no PDF, or **Recompile** if the PDF is out of date.
+
+To change the document, select **Edit**, make your changes, then select **Done**. Claude saves the file and compiles a new PDF. If Claude made the file on [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md), **Done** saves your changes without compiling them, so ask Claude for a new PDF.
 
 ## See how a result was made
 

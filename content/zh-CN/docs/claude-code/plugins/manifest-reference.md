@@ -444,7 +444,7 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 | `default` | 否 | 当用户不提供任何内容时使用的值：字符串、数字、布尔值或字符串数组 |
 | `options` | 否 | 对于 `string`，字段接受的值，在 `/config` 中显示为选择器。参见[将字段限制为固定选项](#limit-a-field-to-fixed-options)。需要 Claude Code v2.1.271 或更高版本 |
 | `multiple` | 否 | 对于 `string`，允许字符串数组 |
-| `sensitive` | 否 | 如果 `true`，掩盖输入并将值存储在安全存储中而不是 `settings.json` |
+| `sensitive` | 否 | 如果 `true`，掩盖输入并将值存储在 [Claude Code 的凭据存储](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)中，而不是 `settings.json` |
 | `min` / `max` | 否 | `number` 的边界 |
 
 每个启用的 plugin 的每个选项也显示为 `/config` 面板中的一行，除了 `sensitive` 选项和 `multiple` 列表。`/config` 行需要 Claude Code v2.1.269 或更高版本。
@@ -495,7 +495,7 @@ manifest 中的每个组件路径相对于 plugin 根目录，必须以 `./` 开
 
 ### 值的存储位置
 
-非敏感值保存在用户 `settings.json` 中的 [`pluginConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#pluginconfigs) 下。敏感值转到平台的安全凭证存储。[设置页面](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)列出从哪些设置文件读取 `pluginConfigs`。
+非敏感值保存在用户 `settings.json` 中的 [`pluginConfigs`](https://code.claude.com/docs/zh-CN/settings-reference#pluginconfigs) 下。敏感值则转到 [Claude Code 的凭据存储](https://code.claude.com/docs/zh-CN/settings-reference.md#pluginconfigs)。
 
 ### 引用保存的值
 

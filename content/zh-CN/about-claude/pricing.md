@@ -94,7 +94,7 @@ Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that
 | **税费** | 税前计量；由 AWS Marketplace 处理税费 |
 | **成本可见性** | 在 Claude Console 中提供实时明细（通过 AWS Console 访问）；AWS Cost Explorer 显示汇总的 CCU |
 
-**CCU:** Claude Consumption Unit（Claude 消耗单位）。CCU 是仅用于 Marketplace 平台开具发票的计量单位。如果客户通过某些 Marketplace 平台（例如 Claude Platform on AWS）访问服务，则用量将以 Claude Consumption Units（"CCU"）而非按 MTok 开具发票。一百（100）CCU 代表服务应付费用 1.00 美元，该费用按照 [Claude 定价页面的 API 部分](https://claude.com/pricing#api)中的适用价格计算，并已应用任何折扣。
+**CCU:** Claude Consumption Unit（Claude 消耗单位）。CCU 是仅用于 Marketplace 平台开具发票的计量单位。如果客户通过某些 Marketplace 平台（例如 Claude Platform on AWS）访问服务，则用量将以 Claude Consumption Units（“CCU”）而非按 MTok 开具发票。一百（100）CCU 代表服务应付费用 1.00 美元，该费用按照 [Claude 定价页面的 API 部分](https://claude.com/pricing#api)中的适用价格计算，并已应用任何折扣。
 
 ### 推理地理位置
 
@@ -123,7 +123,7 @@ Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that
 | **税费** | 税前计量；由 Azure Marketplace 处理税费 |
 | **成本可见性** | Azure Cost Management 显示汇总的 CCU |
 
-**CCU:** Claude Consumption Unit（Claude 消耗单位）。CCU 是仅用于 Marketplace 平台开具发票的计量单位。如果客户通过某些 Marketplace 平台（例如 Claude Platform on AWS、Claude in Microsoft Foundry）访问服务，则用量将以 Claude Consumption Units（"CCU"）而非按 MTok 开具发票。一百（100）CCU 代表服务应付费用 1.00 美元，该费用按照 [Claude 定价页面的 API 部分](https://claude.com/pricing#api)中的适用价格计算，并已应用任何折扣。
+**CCU:** Claude Consumption Unit（Claude 消耗单位）。CCU 是仅用于 Marketplace 平台开具发票的计量单位。如果客户通过某些 Marketplace 平台（例如 Claude Platform on AWS、Claude in Microsoft Foundry）访问服务，则用量将以 Claude Consumption Units（“CCU”）而非按 MTok 开具发票。一百（100）CCU 代表服务应付费用 1.00 美元，该费用按照 [Claude 定价页面的 API 部分](https://claude.com/pricing#api)中的适用价格计算，并已应用任何折扣。
 
 ### 推理地理位置
 

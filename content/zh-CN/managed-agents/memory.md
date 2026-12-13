@@ -41,7 +41,7 @@ featureMetadata:
       note: 在 Claude Models on Google Cloud (Anthropic managed) 上，自托管环境中的会话不支持记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
 ---
 
-默认情况下，每个 Managed Agents 会话都以全新的上下文开始。当会话结束时，智能体积累的任何状态都会消失。"Memory store"（记忆存储）让智能体能够跨会话携带信息：用户偏好、项目约定、先前的错误以及领域上下文。
+默认情况下，每个 Managed Agents 会话都以全新的上下文开始。当会话结束时，智能体积累的任何状态都会消失。“Memory store”（记忆存储）让智能体能够跨会话携带信息：用户偏好、项目约定、先前的错误以及领域上下文。
 
 <Note>
   不要在记忆存储请求中将 `agent-memory-2026-07-22` 与 `managed-agents-2026-04-01` 组合使用：同时发送两者会返回 `400` 错误。如果您的代码显式设置了 beta 请求头，请在记忆存储调用中将 `managed-agents-2026-04-01` 替换为 `agent-memory-2026-07-22`，而不是添加第二个 beta。会话端点（包括将记忆存储附加到会话）使用 `managed-agents-2026-04-01`。在 Amazon Bedrock 上，记忆存储请求同样使用 `managed-agents-2026-04-01`。请勿在该平台上发送 `agent-memory-2026-07-22`。

@@ -869,7 +869,7 @@ data: {"type": "content_block_start", "index": 2, "content_block": {"type": "too
 * 编写清晰、具有描述性的工具名称和描述。
 * 在工具名称中使用一致的命名空间：按服务或资源添加前缀（例如 `github_`、`slack_`），以便一次搜索即可匹配整个组。
 * 在描述中使用与用户描述任务方式相匹配的关键词。
-* 添加一个描述可用工具类别的 “system prompt”（系统提示）部分："You can search for tools to interact with Slack, GitHub, and Jira."
+* 添加一个描述可用工具类别的 “system prompt”（系统提示）部分：“You can search for tools to interact with Slack, GitHub, and Jira.”
 * 监控 Claude 发现了哪些工具，以完善您的描述。
 
 ## 用量

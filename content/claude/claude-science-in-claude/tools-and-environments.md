@@ -31,6 +31,17 @@ On your own computer, Claude can use Python and R with common packages. R downlo
 
 Claude Science doesn't work in Incognito chats.
 
+## Use a package mirror
+
+In the [virtual machine on your own computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), Claude can install Python and conda packages from your organization's mirror. This needs Claude desktop app version 19.9903.1 or later. Mirrors with an internal host name, such as one ending in `.internal` or `.local`, aren't supported. On Team and Enterprise plans, Claude may not reach a mirror at a private network address.
+
+1. Save the mirror's addresses:
+   * **Pro, Max, and Ultra**: in the Claude desktop app, go to **Settings > Capabilities** and fill in **Package mirror**.
+   * **Team and Enterprise**: an Owner goes to [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), opens **Claude Science desktop app settings**, and fills in **Organization package mirror**. This setting is available to organizations that have the [Claude Science desktop app turned on](https://claude.com/docs/claude-science/enable-claude-science.md).
+2. In **Settings > Capabilities**, turn on **Use the internet while making files** (in some accounts, **Allow network egress**). If allowed sites are set to **None**, add the mirror's host. On Team and Enterprise plans, an Owner does this in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities).
+3. If the mirror needs a login, each person adds the line `machine MIRROR_HOST login USERNAME password TOKEN` to `.claude-science/conda/.netrc` in their home folder. Create the file if needed, and make it readable only by that person.
+4. Restart the Claude desktop app on each computer.
+
 ## Data between steps
 
 While Claude works, your data stays loaded from one step to the next. Build on earlier results or try new ideas without waiting for large files to load again. When a chat is idle, data loaded in memory may be cleared, and Claude can load it again. Data stays loaded longer when code runs on your own computer.

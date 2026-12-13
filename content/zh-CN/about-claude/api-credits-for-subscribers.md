@@ -93,7 +93,7 @@ Claude Max、Ultra 和 Team 计划包含每月的 Claude API 额度。要领取�
 ## 额度的使用方式
 
 * **发放时间。** 在每个计费周期，额度会在您的计划付款处理完成后不久发放。对于年度计划，额度按月发放。
-* **使用顺序。** 系统会先使用计划包含的额度，然后再使用您购买的额度。"Auto-reload"（自动充值）仅基于您购买的余额。当该余额达到您设定的阈值时就会充值，即使计划包含的额度仍有剩余。
+* **使用顺序。** 系统会先使用计划包含的额度，然后再使用您购买的额度。“Auto-reload”（自动充值）仅基于您购买的余额。当该余额达到您设定的阈值时就会充值，即使计划包含的额度仍有剩余。
 * **到期。** 未使用的额度会在每个计费周期结束时（年度计划则为每月）到期，且不可结转。
 * **共享。** 关联组织中[适用产品](https://platform.claude.com/docs/zh-CN/about-claude/api-credits-for-subscribers#what-the-credits-cover)的所有用量都从同一余额中扣除。要限制某个项目的支出，请为其单独创建一个工作区，并设置该工作区的 “spend limit”（[支出限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)）。
 * **可见性。** 您的额度会显示在 Console 中[账单](https://platform.claude.com/spending/billing)页面（`platform.claude.com/spending/billing`）的**促销额度**部分，并附有金额和到期日期。

@@ -419,7 +419,7 @@ visual hierarchy, and engaging animations where appropriate.
 <Accordion title="消除开场白">
   诸如 `Here is the requested summary:\n` 之类的预填充曾被用于跳过介绍性文字。
 
-  **迁移方法：**&#x5728;系统提示中使用直接指令："直接回答，不要开场白。不要以'以下是……’、'根据……’等短语开头。"或者，指示模型在 XML 标签内输出、使用结构化输出，或使用工具调用。如果偶尔仍有开场白漏出，请在后处理中将其去除。
+  **迁移方法：**&#x5728;系统提示中使用直接指令："直接回答，不要开场白。不要以'以下是……'、'根据……'等短语开头。"或者，指示模型在 XML 标签内输出、使用结构化输出，或使用工具调用。如果偶尔仍有开场白漏出，请在后处理中将其去除。
 </Accordion>
 
 <Accordion title="避免不当拒绝">
@@ -868,7 +868,7 @@ doubt, respond directly.
 * **让 Claude 进行自我检查。** 附加类似"在完成之前，请对照 \[测试标准] 验证您的答案。"的内容。这可以可靠地发现错误，尤其是在编码和数学方面。Claude Opus 5 是个例外：它无需明确指令就能很好地验证自己的工作，而从为早期模型调优的提示中沿用的验证指令可能会导致过度验证，增加令牌消耗和延迟。在 Claude Opus 5 上，请删除这些指令，而不是改写它们。请参阅[任务范围与过度验证](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification)。
 
 <Note>
-  当扩展思考被禁用时，Claude Opus 4.5 对 “think” 一词及其变体特别敏感。在这种情况下，请考虑使用 “consider”、"evaluate" 或 “reason through” 等替代词。
+  当扩展思考被禁用时，Claude Opus 4.5 对 “think” 一词及其变体特别敏感。在这种情况下，请考虑使用 “consider”、“evaluate” 或 “reason through” 等替代词。
 </Note>
 
 <Info>

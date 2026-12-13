@@ -208,7 +208,7 @@ featureMetadata:
 | Claude Mythos 5.2 | `claude-mythos-5-2-fast` |
 | Claude Opus 5.5 | `claude-opus-5-5-fast` |
 
-在标准模型（例如 `claude-opus-5-5`）的部署上设置 `speed` 的请求会返回错误。
+如果部署不支持某个 `speed` 值，即使模型支持该速度，该部署也会返回错误。例如，`claude-opus-5-5` 部署会拒绝 `"fast"`，因此请改用 `claude-opus-5-5-fast`。
 
 ## 速率限制
 

@@ -282,7 +282,7 @@ SDK 中没有 `auth` 和 `agent_token_header` 字段。在 SDK 代码中，请�
 
 ## 环境变量凭据
 
-借助[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)，智能体的命令可以调用某个服务，而沙箱只持有该密钥的占位符。"egress gateway"（出站网关）会将真实值放入发往该凭据所列主机的请求中。
+借助[环境变量凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)，智能体的命令可以调用某个服务，而沙箱只持有该密钥的占位符。“egress gateway”（出站网关）会将真实值放入发往该凭据所列主机的请求中。
 
 该网关 `cma-egress` 是发布归档中的一个代理，位于您的沙箱和互联网之间。它默认处于关闭状态，您的服务器仅在启用网关时才接受这些凭据。
 

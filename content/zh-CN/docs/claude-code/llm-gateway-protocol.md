@@ -191,7 +191,7 @@ Claude Code 读取这些响应头来检测停滞的流、决定是否以及何�
 
 ## 系统提示归属块
 
-Claude Code 在系统提示前面加上一个短的归属块，其中包含客户端版本和从对话派生的指纹。`api.anthropic.com` 端点在该块未经修改地作为第一个系统块到达时，会在处理前将其删除，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示的一部分接收。
+Claude Code 在系统提示词前面加上一个短的归属块，其中包含客户端名称和版本以及从对话派生的指纹。`api.anthropic.com` 端点在该块未经修改地作为第一个系统块到达时，会在处理前将其删除，因此它不会影响第一方提示缓存。任何其他上游都会将其作为提示词的一部分接收。
 
 该删除是位置相关的，因此只有在网关原样转发 `system` 数组时才有效。要在不丢失其他系统内容的情况下将该块排除在提示词之外，请执行以下操作：
 
@@ -313,6 +313,12 @@ Claude Code 将 `ANTHROPIC_BASE_URL` gateway 视为 Anthropic 格式端点，并
 当[自动模式的服务器端检查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review)未作用于交互式终端会话时，Claude Code 会在其自身的部分分类器请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `"fallback_check":1`。如果您的网关原封不动地转发 `metadata.user_id` 和 API 的响应，则无需针对此键做任何更改。不要拒绝带有该键的请求：在某些拒绝之后，Claude Code 会拒绝该请求正在检查的操作。
 
 如果 [API 已停止接受来自某个组织的此类请求](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#stop-approval-prompts-behind-a-gateway)，它会返回一个 `error.details.error_code` 为 `auto_mode_gateway_check_retired` 的 `400`。随后 Claude Code 会请开发者批准该操作。如果您的网关会重写错误，请保留 `400` 状态，并在 `error.details.error_code` 或错误消息中保留 `auto_mode_gateway_check_retired`。
+
+### `metadata.user_id` 中的 `cc_entrypoint`
+
+Claude Code 可能会在通过网关发送的请求中，向 `metadata.user_id` 中的 JSON 字符串添加 `cc_entrypoint` 键。其值为[系统提示词归属块](#system-prompt-attribution-block)中的客户端名称，例如 `cli` 或 `sdk-ts`。不带该键的请求也会成功。若要将该名称传递给上游，请原封不动地转发 `metadata.user_id`。需要 Claude Code v2.1.346 或更高版本。
+
+当 Claude Code 以 `CLAUDE_CODE_ATTRIBUTION_HEADER=0` 运行时，它会同时省略该键和归属块。
 
 ### 禁用预发布功能
 

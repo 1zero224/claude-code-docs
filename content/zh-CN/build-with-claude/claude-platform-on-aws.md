@@ -16,7 +16,7 @@ Claude 模型运行在 Anthropic 管理的基础设施上。这是一项用于�
 
 Anthropic 使用 AWS 基础设施来处理您的 API 请求、运行模型推理，并存储您的工作区内容（例如提示、输出、文件、Skills 和批处理）。对于在 2026 年 9 月 18 日 00:00 UTC 之前创建的工作区，Anthropic 可能会在 AWS 之外处理请求、存储数据和运行推理。无论哪种情况，子服务都可能在不另行通知的情况下发生变化。为每个请求设置 [`inference_geo`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#data-residency) 参数，可将推理固定在特定地理位置。
 
-Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。"Zero Data Retention"（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表，为您的组织启用该功能。
+Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。“Zero Data Retention”（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表，为您的组织启用该功能。
 
 ## Claude Platform on AWS 与 Amazon Bedrock 对比
 
@@ -585,7 +585,7 @@ Claude Platform on AWS 直接使用 Claude API 端点，这意味着您可以获
 * **思考：** [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)、[effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)，以及在支持它的模型上的 “extended thinking”（[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)），均使用与 Claude API 相同的参数。
 * **流式传输：** 完整的 SSE “streaming”（流式传输）支持，可提供实时响应。
 * **批处理：** 为高吞吐量工作负载提交批处理请求。
-* **提示缓存：** 缓存工具、"system prompt"（系统提示）和消息历史记录，以降低 “latency”（延迟）和成本。所有 “prompt caching”（提示缓存）功能（5 分钟 TTL、1 小时 TTL 和自动缓存）均可用。
+* **提示缓存：** 缓存工具、“system prompt”（系统提示）和消息历史记录，以降低 “latency”（延迟）和成本。所有 “prompt caching”（提示缓存）功能（5 分钟 TTL、1 小时 TTL 和自动缓存）均可用。
 * **Files API：** 跨请求上传和引用文件。
 * **客户管理的加密密钥（CMEK）：** [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek) 仅支持 [AWS KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms) 密钥。无法注册 Google Cloud KMS 和 Azure Key Vault 密钥。该密钥必须是与其所附加工作区位于同一 AWS 账户和区域中的单区域 KMS 密钥，并且其密钥策略必须向 `aws-external-anthropic.amazonaws.com` 服务主体授予访问权限；请参阅[在 Claude Platform on AWS 上设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws)。在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中注册和附加密钥；外部密钥端点也可使用，通过 [IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys)进行授权。没有单独的验证步骤：当您将密钥附加到工作区时会隐式验证该密钥（附加调用会执行一轮加密/解密），因此密钥策略问题会在附加时而不是注册时显现。
 * **Compliance API：** 拥有 Admin 角色和 `UpdateComplianceSettings` IAM 操作时，您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。开启后，您可以使用 AWS 凭证读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
@@ -1176,7 +1176,7 @@ Anthropic 建议至少以 30 天滚动周期记录您的活动，以便了解使
 
 ## 从 Amazon Bedrock 迁移
 
-如果您目前在 Bedrock 上使用 Claude，迁移到 Claude Platform on AWS 需要对您的集成进行全面更改。SigV4 签名仍然受支持，但签名上下文、基础 URL、API 格式、模型 ID、SDK 客户端和软件包、"streaming"（流式传输）格式、请求标头以及区域可用性都会发生变化。Claude Platform on AWS 还会预配一个新的 Anthropic 组织。下表总结了这些差异。
+如果您目前在 Bedrock 上使用 Claude，迁移到 Claude Platform on AWS 需要对您的集成进行全面更改。SigV4 签名仍然受支持，但签名上下文、基础 URL、API 格式、模型 ID、SDK 客户端和软件包、“streaming”（流式传输）格式、请求标头以及区域可用性都会发生变化。Claude Platform on AWS 还会预配一个新的 Anthropic 组织。下表总结了这些差异。
 
 ### 变化内容
 

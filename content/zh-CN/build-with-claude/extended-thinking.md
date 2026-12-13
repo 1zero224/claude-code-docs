@@ -30,7 +30,7 @@ featureMetadata:
 
 手动模式下的 “extended thinking”（扩展思考）让您可以直接控制 Claude 的思考量。您在每个请求上通过 `thinking: {type: "enabled", budget_tokens: N}` 设置思考令牌预算，Claude 会在开始给出最终答案之前依据该预算进行思考。当您的工作负载需要可预测的延迟或对思考成本的精确控制时，手动模式仍然很有用。本页介绍如何设置和调整预算、手动模式如何与交错思考和 “prompt caching”（提示缓存）交互，以及如何迁移到自适应思考。
 
-要了解思考本身的工作原理，包括思考块和响应结构、`display` 参数、"streaming"（流式传输）、结合 “tool use”（工具使用）的思考以及加密，请参阅[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。
+要了解思考本身的工作原理，包括思考块和响应结构、`display` 参数、“streaming”（流式传输）、结合 “tool use”（工具使用）的思考以及加密，请参阅[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。
 
 ## 支持的模型
 

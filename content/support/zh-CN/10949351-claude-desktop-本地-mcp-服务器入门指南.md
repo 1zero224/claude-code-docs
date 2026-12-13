@@ -48,7 +48,7 @@
 
 自定义桌面扩展上传允许团队和企业计划利用公共目录中不可用的特定于组织的工作流。创建自定义桌面扩展后，所有者和主要所有者可以导航到**设置 > 桌面应用**，在**扩展**旁边选择“管理”（或在较旧的设置布局中选择**设置 > 扩展**），然后点击“高级设置”以访问**扩展开发者**部分：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1681607607/ba6e379d2769d190f0970a0adaed/AD_4nXd4aZkqjJFpiXMPF28Pih7HmSJ9pPsnoWAfVgiLdFRFiTkO92YtXteIjvDHaPl7T0tjfpRTBOlyrMbQ_aciCNDgfIuEvV3szmKvt72x5O51DMSClXOYWk1JIRIzylwkj3joXqZcLw?expires=1797028200&amp;signature=2e280abe8246de06ad7b07836213eea3d3f5c584b5325d7e02fe19afd2e014f4&amp;req=dSYvF89%2BmodfXvMW1HO4zWbPxUd%2FNTUwHn9K2IaIG2JDmiokdZKOpj1HpHXb%0A5osNSKD0Ss0kz7xcxgg%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1681607607/ba6e379d2769d190f0970a0adaed/AD_4nXd4aZkqjJFpiXMPF28Pih7HmSJ9pPsnoWAfVgiLdFRFiTkO92YtXteIjvDHaPl7T0tjfpRTBOlyrMbQ_aciCNDgfIuEvV3szmKvt72x5O51DMSClXOYWk1JIRIzylwkj3joXqZcLw?expires=1797193800&amp;signature=6b58773628f7c452f37eff25607c1d54fe3e073e2e6cfd10e6efe1cbd13d3285&amp;req=dSYvF89%2BmodfXvMW1HO4zWbPxUd%2BPj46Hn9K2IaIG2KHE6euMpcAn6HVaWUY%0AkiHjnLiQrtZZzIDqG9Q%3D%0A)
 
 点击“安装扩展…”并选择 .mcpb 文件。按照提示安装和配置您的自定义桌面扩展。有关更深入的信息，请参阅我们的[桌面扩展开发者文档](https://github.com/anthropics/mcpb)。
 

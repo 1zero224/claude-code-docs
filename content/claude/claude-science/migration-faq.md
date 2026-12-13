@@ -104,13 +104,13 @@ On Team and Enterprise, your admin may need to allow adding your work first. Org
 > * You can set up remote compute, like clusters and lab machines (Pro, Max, and Ultra, or Team and Enterprise where it's available, once your admin turns it on). It now connects over HTTPS with remote control, which we recommend, or over SSH.
 > * Permissions you gave the app. Add folders from the + menu in the Claude desktop app, choose Auto or Manual in the chat box, and choose "Always allow" for connector actions when Claude asks. The same choice is in Plugins or Customize > Connectors, whichever your sidebar shows. On Team and Enterprise, your admin may limit these options.
 > * Websites you allowed (Team and Enterprise). Copy your list, or find it in the full report you can download after adding, and ask your admin to add them.
+> * Package mirror settings saved on your computer. You can [use a package mirror](https://claude.com/docs/claude-science-in-claude/tools-and-environments.md#use-a-package-mirror) in the virtual machine on your own computer.
 > * Modal connections. New [plugin](https://claude.ai/directory/modal) for Modal available in the Claude Directory. You keep your Modal account, images, and data.
 > * BioNeMo NIM connections. New plugin for BioNeMo NIM coming soon from NVIDIA. Check the Claude Directory for updates.
 >
 > **Doesn't come over, and isn't available in Claude yet:**
 >
 > * Saved credentials, like API keys and passwords. Some services let you sign in instead.
-> * Package mirror settings.
 >
 > **Doesn't come over, and stays where it is:**
 >
@@ -136,11 +136,11 @@ On Team and Enterprise, your admin may need to allow adding your work first. Org
 
 > [accordion] Can Claude Science run code on my own computer?
 >
-> Yes, [through the Claude desktop app](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer) on a Mac, or a Windows PC with an Intel or AMD processor. Intel Macs need desktop app version 19.9903 or later. On Enterprise, your admin needs to turn it on first. To help protect your computer, code runs by default in a virtual machine, separate from your other software and from files you haven't added. Claude can read folders you add to the chat. On Pro, Max, and Ultra, you can run code directly on an Apple silicon Mac to use its GPU and installed software, but your files are less protected than in the virtual machine. Otherwise, for large files, large jobs, or GPUs, [connect a server or cluster](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster) instead. When you connect your own Apple silicon Mac or Linux computer the same way, Claude works with large files where they are and uses the computer's GPU. The connection command doesn't work in Windows Subsystem for Linux (WSL) yet. Instead, [connect to WSL over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-to-wsl-on-windows), where shell commands run without a sandbox.
+> Yes, [through the Claude desktop app](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer) on a Mac, or a Windows PC with an Intel or AMD processor. Intel Macs need desktop app version 19.9903 or later. On Enterprise, your admin needs to turn it on first. To help protect your computer, code runs by default in a virtual machine, separate from your other software and from files you haven't added. Claude can read folders you add to the chat. On Pro, Max, and Ultra, you can run code directly on an Apple silicon Mac to use its GPU and installed software, but your files are less protected than in the virtual machine. Otherwise, for large files, large jobs, or GPUs, [connect a server or cluster](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster) instead. When you connect your own Apple silicon Mac or Linux computer the same way, Claude works with large files where they are and uses the computer's GPU. On Windows, [connect to Windows Subsystem for Linux (WSL)](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-to-wsl-on-windows).
 
 > [accordion] Can I connect my lab's server or cluster?
 >
-> Yes, if it runs Linux or is an Apple silicon Mac. You connect it by [running one command on it](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster), even if you'd already connected it to the Claude Science app. On Team and Enterprise, your admin needs to turn this on first, and it isn't available to every organization yet. Code on the machine runs in a [sandbox](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#turn-off-the-sandbox) by default. This helps keep your machine and data safe by limiting which files and sites the code can reach. If a firewall blocks the command, [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh) instead, where shell commands run without a sandbox.
+> Yes, if it runs Linux (including [WSL](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-to-wsl-on-windows)) or is an Apple silicon Mac. You connect it by [running one command on it](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster), even if you'd already connected it to the Claude Science app. On Team and Enterprise, your admin needs to turn this on first, and it isn't available to every organization yet. Code on the machine runs in a [sandbox](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#turn-off-the-sandbox) by default. This helps keep your machine and data safe by limiting which files and sites the code can reach. If a firewall blocks the command, [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh) instead, where shell commands run without a sandbox.
 
 > [accordion] What if I can't use Claude Science in Claude, or add my work, yet?
 >
@@ -180,7 +180,18 @@ On Team and Enterprise, your admin may need to allow adding your work first. Org
 >    * **Windows:** Paste `%USERPROFILE%\.claude-science\orgs` in File Explorer's address bar, then search for `*figure*`.
 > 2. Copy the files you need. Each version is a separate file, with a name like `v1a2b3c4d_Figure2.png`. Don't move, rename, or edit the originals, so you can still add them to Claude.
 >
-> These steps don't include chats. If you can't add your chats to Claude, see [What if my organization doesn't allow adding my app work to Claude?](#what-if-my-organization-doesnt-allow-adding-my-app-work-to-claude)
+> These steps don't include chats. See [How do I read my chats without the app?](#how-do-i-read-my-chats-without-the-app)
+
+> [accordion] How do I read my chats without the app?
+>
+> Add them to Claude at [claude.ai/move-claude-science](https://claude.ai/move-claude-science). If you can't, and your organization allows [Claude Code](https://code.claude.com/docs/en/overview), it can save your chats as files on your computer.
+>
+> 1. Quit the standalone Claude Science app, and start Claude Code on the same computer or server.
+> 2. Paste this prompt. If you [chose another location](#what-if-i-used-another-computer-or-a-server-or-uninstalled-the-app), name its **orgs** folder too.
+>
+> ```text wrap theme={null}
+> Export all my Claude Science app chats from the operon-cli.db files in ~/.claude-science/orgs to Markdown in a new folder. Work from copies, including any -wal files, and don't change the originals.
+> ```
 
 > [accordion] Do Claude Science plugins work in Claude Code?
 >
@@ -233,7 +244,7 @@ On Team and Enterprise, your admin may need to allow adding your work first. Org
 
 > [accordion] Do my organization's app settings carry over automatically?
 >
-> Mostly no. For most Team organizations, the app's setting for previously saved work carries over to **Allow members to add previous Claude Science app work** until you first go through **Set up**, where it starts on. Review plugins, connectors, network access, and memory when you set up Claude Science in Claude. Modal, NVIDIA BioNeMo NIM, package mirror, and custom connector settings don't come over.
+> Mostly no. For most Team organizations, the app's setting for previously saved work carries over to **Allow members to add previous Claude Science app work** until you first go through **Set up**, where it starts on. Review plugins, connectors, network access, and memory when you set up Claude Science in Claude. Modal, NVIDIA BioNeMo NIM, and custom connector settings don't come over. Your organization's [package mirror](https://claude.com/docs/claude-science-in-claude/tools-and-environments.md#use-a-package-mirror) carries over to the virtual machine on members' computers, unless it has an internal host name.
 
 > [accordion] Which data and reporting controls apply?
 >

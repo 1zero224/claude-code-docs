@@ -40,7 +40,7 @@ Follow these steps to connect Claude in Chrome in your desktop app:
 
 4. Toggle the connector on, then download and install the extension if you haven’t already.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797028200&amp;signature=29d2c2cb466114b74c43bc08bd75d0e8267db41f054702b64130b75ca8e10ed8&amp;req=diYnEsB9noleWPMW1HO4zUOPbfvGlOqPnt%2F2nPMwUPjwazq48SAm7aU8D%2FyE%0A018ySHC4ZgemfsbS8yM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797193800&amp;signature=dc26a07937ff40c623899e30a45f6accbd5e98cb32c588ec337a416d0d84d991&amp;req=diYnEsB9noleWPMW1HO4zUOPbfvHn%2BGFnt%2F2nPMwUPidd4HZoz%2BEts2hRRWt%0Ag1xSGGWa0QgyAVjGdGs%3D%0A)
 
 Completing these steps will add Claude in Chrome to the “Connectors” drop-down on your chats with Claude. This is disabled by default, so you’ll need to enable it manually for each conversation.
 

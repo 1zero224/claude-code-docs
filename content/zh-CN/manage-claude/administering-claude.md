@@ -13,7 +13,7 @@ description: 了解您拥有哪种 Claude 组织、其各部分如何协同运�
 * **Claude Console 组织：** 您在 [Claude Console](https://platform.claude.com/settings/organization) 中管理它。
 * **Claude Enterprise 组织：** 您在 claude.ai 的[组织设置](https://claude.ai/admin-settings)中管理它。
 
-使用 Claude Enterprise 的公司通常还拥有一个 **“parent organization”（父组织）**。它包含"linked organizations"（关联组织），这些组织可以是 Claude Console 组织或 Claude Enterprise 组织。"Single sign-on"（单点登录）在父组织上为所有关联组织统一设置。某些功能（例如 Compliance API）只需在父组织上开启一次，即适用于每个关联组织。Claude Console 组织也可以独立存在，没有父组织。
+使用 Claude Enterprise 的公司通常还拥有一个 **“parent organization”（父组织）**。它包含"linked organizations"（关联组织），这些组织可以是 Claude Console 组织或 Claude Enterprise 组织。“Single sign-on”（单点登录）在父组织上为所有关联组织统一设置。某些功能（例如 Compliance API）只需在父组织上开启一次，即适用于每个关联组织。Claude Console 组织也可以独立存在，没有父组织。
 
 ![使用 Claude Enterprise 时，父组织包含关联组织。Claude Console 组织包含工作区。](https://platform.claude.com/docs/zh-CN/images/admin-organization-structure.svg)
 

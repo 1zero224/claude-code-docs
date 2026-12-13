@@ -287,7 +287,7 @@ Bash 规则匹配 Claude 编写的命令文本，在 Claude Code 分割[复合�
 | `Bash(rm *)` | `rm -rf build/` | `/bin/rm -rf build/`、`bash -c 'rm -rf build/'` |
 | `Bash(git push *)` | `git push origin main` | `git -C . push origin main`、`git -c push.default=current push origin main` |
 
-您的其他规则和权限模式决定最后一列中的命令。
+您的其他规则和权限模式决定最后一列中的命令。与 Bash 规则一样，[PowerShell 规则](#powershell)也不是安全边界。
 
 对于不依赖于命令文本的文件系统和网络强制执行，使用[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。要在运行前使用您自己的逻辑检查完整的命令文本，使用[PreToolUse hook](#extend-permissions-with-hooks)。
 
@@ -328,7 +328,7 @@ Bash 规则匹配 Claude 编写的命令文本，在 Claude Code 分割[复合�
 >
 > 为了更可靠的 URL 过滤，请考虑：
 >
-> * **限制 Bash 网络工具**：使用 deny 规则阻止 `curl`、`wget` 和类似命令，然后对允许的域使用带有 `WebFetch(domain:github.com)` 权限的 WebFetch 工具。Deny 规则不匹配按路径调用的同一程序或在 `sh -c` 内部调用的程序，因此当限制必须成立时，将其与[沙箱网络允许列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)配对；请参阅[Bash 规则不匹配的内容](#bash-rule-limits)
+> * **限制 Bash 网络工具**：使用 deny 规则阻止 `curl`、`wget` 和类似命令，然后对允许的域使用带有 `WebFetch(domain:github.com)` 权限的 WebFetch 工具。Deny 规则不匹配按路径调用的同一程序或在 `sh -c` 内部调用的程序，因此请将其与[沙箱网络允许列表](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)配对；请参阅[Bash 规则不匹配的内容](#bash-rule-limits)
 > * **使用 PreToolUse hook**：实现一个 hook 来验证 Bash 命令中的 URL 并阻止不允许的域
 > * **添加 CLAUDE.md 指导**：在 `CLAUDE.md` 中描述您允许的 curl 模式。这会影响 Claude 尝试的内容，但不会强制执行边界，因此请将其与上述选项之一配对
 >
@@ -393,7 +393,7 @@ Claude Code 在 v2.1.290 及更高版本中检查粘贴的图片路径和目录�
 > * 读取文件而不命名它们的命令，如从保存该文件的目录运行的 `grep -r pattern .`
 > * 间接读取或写入文件的子进程，如自行打开文件的 Python 或 Node 脚本
 >
-> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandboxing.md#turn-off-the-retry-with-strict-sandbox-mode)。
+> 要对沙箱中的 shell 命令添加操作系统级别的限制，请[启用沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)并[关闭非沙箱重试](https://code.claude.com/docs/zh-CN/sandbox-setup.md#turn-off-the-retry-with-strict-sandbox-mode)。
 
 #### `Write(path)`、`Glob(path)` 和 `Grep(path)` 规则不匹配
 
@@ -583,7 +583,7 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 #### 允许或拒绝每次获取
 
-裸 `WebFetch` 规则是没有 `domain:` 部分的工具名称，如 `"deny": ["WebFetch"]`。它和 `WebFetch(domain:*)` 都涵盖每个 URL，但 Claude Code 以不同方式应用它们，只有 `domain:` 形式也将其域添加到沙箱的[允许或拒绝的域列表](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)。该部分列出沙箱支持的通配符形式和添加裸 `*` 的版本。
+裸 `WebFetch` 规则是没有 `domain:` 部分的工具名称，如 `"deny": ["WebFetch"]`。它和 `WebFetch(domain:*)` 都涵盖每个 URL，但 Claude Code 以不同方式应用它们。只有您设置中的 `domain:` 形式还会将其域添加到沙箱的[允许或拒绝的域列表](https://code.claude.com/docs/zh-CN/settings-reference.md#sandbox-network-alloweddomains)。
 
 每行显示规则在 `allow` 列表中和 `deny` 列表中的作用：
 
@@ -608,7 +608,7 @@ WebFetch 规则使用 `domain:` 前缀并针对请求的 URL 的主机名进行�
 
 当您要求 Claude 获取页面时，它无需提示即可获取。当您要求它对沙箱允许列表外的主机运行[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md) `curl` 时，Claude Code 仍然会提示您该主机，因为裸规则没有将主机添加到允许列表。
 
-在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude 改为在命令的[每个命令允许的域](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)中命名主机以供分类器审查。
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude 改为在命令的[每个命令允许的域](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)中命名主机以供分类器审查。
 
 ### MCP
 
@@ -708,6 +708,16 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 
 在计划模式中，处理 `tool.check` 的 mod 同样无法批准文件编辑或其他非只读调用，但它仍然可以阻止此类调用。要解除对 hook 和 mod 批准的这一限制，请[批准计划](https://code.claude.com/docs/zh-CN/permission-modes.md#review-and-approve-a-plan)或切换到其他权限模式。
 
+### 自动模式中的 hook 批准
+
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，Claude Code 会忽略 skill、命令或子代理中的 `PreToolUse` 或 `PermissionRequest` hook 返回的 `"allow"`。这些 hook 仍然可以拒绝调用，并且[带有 `updatedInput` 的 `"allow"`](https://code.claude.com/docs/zh-CN/hooks#allow-with-updatedinput) 对 `AskUserQuestion` 和 `ExitPlanMode` 仍然有效。此限制需要 Claude Code v2.1.345 或更高版本。
+
+要为您信任的 hook 解除此限制，请将该 hook 移至[设置文件](https://code.claude.com/docs/zh-CN/hooks.md#hook-locations)。如果您的组织阻止您自己的 hook，请让管理员将该 hook 添加到托管设置中。
+
+> [!WARNING]
+>
+> 移动之后，无论其所属的 skill、命令或子代理是否处于活动状态，该 hook 都会在匹配的调用上运行，并且它允许的调用可以跳过[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)。
+
 ## 工作目录
 
 默认情况下，Claude 可以访问启动它的目录中的文件。该目录是会话的主工作目录，直到您[使用 `/cd` 移动会话](#move-the-session-to-another-directory)。您可以扩展此访问：
@@ -786,23 +796,25 @@ Claude Code 从当前工作目录及其父目录、您在 `~/.claude/` 的用户
 
 ## 权限如何与沙箱交互
 
-权限和[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)是互补的安全层：
+权限和[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)协同工作：
 
 * **权限**控制 Claude Code 可以使用哪些工具以及它可以访问哪些文件或域。它们适用于 Bash、Read、Edit、WebFetch、MCP 和其他工具。只要还有任何其他工具存在，deny 或 ask 规则就无法阻止 [`EndConversation`](https://code.claude.com/docs/zh-CN/tools-reference#endconversation-tool-behavior)。
-* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程。
+* **沙箱隔离**提供 OS 级别的强制执行，限制 shell 命令的文件系统和网络访问。它适用于 Bash、PowerShell 和 [Monitor](https://code.claude.com/docs/zh-CN/tools-reference.md#monitor-tool) 工具命令及其子进程，并且它[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md#limitations)。
 
-使用两者进行深度防御，因为即使提示词注入绕过 Claude 的决策制定，沙箱限制仍然适用。Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://code.claude.com/docs/zh-CN/sandboxing.md#permission-rules)的路径和域合并到最终的沙箱配置中。
+Claude Code 会将来自沙箱设置和[您设置中的权限规则](https://code.claude.com/docs/zh-CN/sandbox-reference.md#permission-rules)的路径和域合并到最终的沙箱配置中。
 
-当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令将直接执行，不会弹出确认提示。即使存在单独的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱边界会取代针对整个工具的确认提示。
+当您启用沙箱隔离并将 [`sandbox.autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) 设置为 `true` 时，在沙箱中运行的 Bash 命令无需确认提示即可运行。即使存在单独的 `Bash` ask 规则或[等效的 `Bash(*)` 形式](#match-all-uses-of-a-tool)，这一点同样适用：沙箱会取代针对整个工具的确认提示。
 
 在[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)中，Claude Code 跳过此替代。没有 ask 规则时，[内置只读命令](#read-only-commands)仍然无需提示即可运行，任何其他 shell 命令在您仍在计划时通过常规权限流程；请参见[计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)了解 Claude Code 如何在那里控制命令。使用裸 `Bash` ask 规则时，每个 Bash 命令都会提示，包括沙箱化的只读命令，与沙箱隔离之外相同。
 
 这些检查仍然适用：
 
 * 内容范围的 ask 规则（如 `Bash(git push *)`）仍然强制提示
-* 其他沙箱化的命令也可能通过常规权限流程，如[自动允许模式](https://code.claude.com/docs/zh-CN/sandboxing.md#auto-allow-mode)中所述
+* 其他沙箱化的命令也可能通过常规权限流程，如[自动允许模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)中所述
 
-不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守裸 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandboxing.md#sandbox-modes)以更改此行为。
+不会在沙箱中运行的命令（如排除的命令）按照通常的方式遵守裸 `Bash` ask 规则。请参见[沙箱模式](https://code.claude.com/docs/zh-CN/sandbox-setup.md#sandbox-modes)以更改此行为。
+
+在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)中，`sandbox.autoAllowBashIfSandboxed` 不会批准命令，因此裸 `Bash` ask 规则适用于每个 Bash 命令。这需要 Claude Code v2.1.345 或更高版本。若要改由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)决定，请删除该规则或将其缩小到特定命令，例如 `Bash(git push *)`。
 
 ## 托管设置
 

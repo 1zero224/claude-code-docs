@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-c
 description: 在 Claude Platform 上平衡成本与智能，附有提示缓存、effort、模型选择、输出上限和多模型策略的实测结果。
 ---
 
-能力最强的模型在大规模使用时可能过于昂贵，而成本最低的模型可能在质量上有所欠缺。Claude Platform 让您可以直接控制这种权衡。您可以为每个请求选择模型、"effort"（努力程度）级别和架构，从而将工作负载放置在"cost-to-intelligence frontier"（成本-智能前沿）上几乎任何位置。
+能力最强的模型在大规模使用时可能过于昂贵，而成本最低的模型可能在质量上有所欠缺。Claude Platform 让您可以直接控制这种权衡。您可以为每个请求选择模型、“effort”（努力程度）级别和架构，从而将工作负载放置在"cost-to-intelligence frontier"（成本-智能前沿）上几乎任何位置。
 
 成本与智能通常被描绘为一条前沿曲线，其中一方以另一方为代价。本页的第一组杠杆通过在不影响质量的情况下削减成本，将工作负载推向这条前沿；只有第二组杠杆是沿着前沿移动：
 
@@ -14,7 +14,7 @@ description: 在 Claude Platform 上平衡成本与智能，附有提示缓存�
 
 这些杠杆分为两类：
 
-* **免费收益**在不影响质量的情况下削减支出："prompt caching"（提示缓存）、"token hygiene"（令牌精简）、针对您正在运行的模型进行提示审计，以及对可以等待最多 24 小时的工作使用享受 50% 折扣的[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)。
+* **免费收益**在不影响质量的情况下削减支出：“prompt caching”（提示缓存）、“token hygiene”（令牌精简）、针对您正在运行的模型进行提示审计，以及对可以等待最多 24 小时的工作使用享受 50% 折扣的[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)。
 * **权衡**以成本换取智能：模型选择、努力程度、输出上限和会话预算、已用时间计时，以及多模型架构。
 
 [工作区支出限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-lower-limits-for-workspaces)是这两类杠杆的兜底：参见[设置预算和输出上限](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#set-budgets-and-output-caps)。

@@ -34,7 +34,7 @@ featureMetadata:
     Microsoft Foundry: beta
 ---
 
-使用 “message thread”（消息线程）时，请求更小，并且随着对话增长，"time to first token"（首个令牌时间）保持更低、更稳定。线程在较长的智能体循环中最有帮助。没有线程时，每一轮都会重新上传整个对话，API 也会重新验证并对其全部进行分词。使用线程后，大部分工作只涉及新的一轮。
+使用 “message thread”（消息线程）时，请求更小，并且随着对话增长，“time to first token”（首个令牌时间）保持更低、更稳定。线程在较长的智能体循环中最有帮助。没有线程时，每一轮都会重新上传整个对话，API 也会重新验证并对其全部进行分词。使用线程后，大部分工作只涉及新的一轮。
 
 消息线程会在服务器上短时间保留一段对话。您只需发送一次完整对话、您的系统提示和您的工具。在之后的每一轮中，您发送新消息以及上一个响应的 `id`，而不是完整对话。API 会在调用模型之前重建对话。您需要在 Messages API 请求中添加 [`thread`](https://platform.claude.com/docs/zh-CN/api/beta/messages/create#create.thread) 参数和一个 beta 标头。响应就是通常的消息。
 

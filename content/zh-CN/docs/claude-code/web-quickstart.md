@@ -126,7 +126,7 @@ gh auth login
 
 确认提示以将您的 `gh` 令牌发送到您的 Claude 账户。成功后，Claude Code 打印 `Connected as <your-github-username>` 并在您的浏览器中打开 [claude.ai/code](https://claude.ai/code)。
 
-如果您还没有云环境，`/web-setup` 会创建一个具有默认 **Limited** 网络访问且没有设置脚本的环境。您可以[稍后编辑环境或添加变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)。`/web-setup` 完成后，您可以使用 [`--cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 从终端启动云端会话，或使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines) 设置定期任务。
+如果您还没有云环境，`/web-setup` 会创建一个具有默认 **Limited** 网络访问且没有设置脚本的环境，除非您的组织已[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#if-your-organization-turned-off-personal-environments)。您可以[稍后编辑环境或添加变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)。`/web-setup` 完成后，您可以使用 [`--cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 从终端启动云端会话，或使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines) 设置定期任务。
 
 #### 删除 `/web-setup` 令牌
 
@@ -248,7 +248,9 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 ### 使用 `--cloud` 时出现 "Could not create a cloud environment" 或 "No cloud environment available"
 
-云会话功能如果您没有云环境，会自动创建一个默认的云环境。如果您看到 "Could not create a cloud environment"，自动创建失败。如果您看到 "No cloud environment available"，您的 CLI 早于自动创建。在任何一种情况下，在 Claude Code CLI 中运行 `/web-setup`，或从 [claude.ai/code](https://claude.ai/code) 的[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)添加环境。
+如果您的组织已[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#if-your-organization-turned-off-personal-environments)，请选择[组织共享](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)或[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)环境。
+
+否则，如果您没有云环境，云端会话功能会自动创建一个默认的云环境。如果您看到 "Could not create a cloud environment"，自动创建失败。如果您看到 "No cloud environment available"，您的 CLI 早于自动创建。在任何一种情况下，在 Claude Code CLI 中运行 `/web-setup`，或从 [claude.ai/code](https://claude.ai/code) 的[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)添加环境。
 
 ### 设置脚本失败
 

@@ -367,7 +367,7 @@ Claude Code 会从缓存的设置中读取服务器下发的值。要在不依�
 
 * **Shell 命令设置**：执行 shell 命令的设置，例如 `apiKeyHelper`、`statusLine` 和 `otelHeadersHelper`
 * **沙箱二进制文件设置**：`sandbox.bwrapPath`、`sandbox.socatPath` 和 `sandbox.ripgrep`。这些设置各自指向一个可执行文件，Claude Code 会运行该可执行文件
-* **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则或 `"preset": "standard"` 的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据。在 v2.1.251 之前，Claude Code 无需批准即可应用这些设置
+* **沙箱网络和隔离设置**：允许沙箱代理读取、重新路由流量或对流量进行身份验证，或削弱沙箱隔离的[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)设置：`sandbox.network.tlsTerminate`、`sandbox.network.httpProxyPort`、`sandbox.network.socksProxyPort`、`sandbox.credentials`、`sandbox.allowAppleEvents`、`sandbox.allowNestedUserNamespaces`、`sandbox.allowNewRepositories`、`sandbox.enableWeakerNestedSandbox`、`sandbox.enableWeakerNetworkIsolation`、`sandbox.filesystem.disabled`、`sandbox.network.allowAllUnixSockets`、`sandbox.network.allowUnixSockets` 和 `sandbox.network.allowMachLookup`。仅包含 `deny` 规则或 `"preset": "standard"` 的 `sandbox.credentials` 块不需要批准，因为它只限制沙箱，而不会向代理提供凭据
 * **自定义环境变量**：需要用户批准的下发 `env` 变量，例如代理和 base-URL 变量；请参阅[环境变量和批准对话框](#environment-variables-and-the-approval-dialog)
 * **Hook 配置**：任何 hook 定义
 

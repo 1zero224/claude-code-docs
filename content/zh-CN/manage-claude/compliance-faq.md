@@ -88,7 +88,7 @@ description: 关于 Compliance API 访问、作用域、保留期限和集成的
     这取决于产品：
 
     * **Cowork：** 任务的运行以[远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)的形式出现，其所有者与该任务相同。会话的 `scheduled_task_id` 字段标识启动该会话的那次运行所属的任务。
-    * **Claude Code：** [云端定时任务](https://code.claude.com/docs/zh-CN/routines)的每次运行都属于 Claude Code 云端会话，因此会话端点不会将其返回，除非该运行发生在[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的对话或线程中。
+    * **Claude Code：** [云端定时任务](https://code.claude.com/docs/zh-CN/routines)的每次运行都属于 Claude Code 云端会话，因此会话端点通常不会将其返回。会话端点可以返回属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中某个项目的运行（请参阅 [`project_ids[]` 筛选器](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)）。
 
     请参阅[计划任务的限制](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#limits-for-scheduled-tasks)。
   </Accordion>

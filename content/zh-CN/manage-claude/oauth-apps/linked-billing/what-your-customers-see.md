@@ -46,10 +46,12 @@ featureMetadata:
 
 | 界面 | 用户的操作 |
 | ----- | ----- |
-| **Select an organization** | 选择要关联的 Claude 组织（仅在有多个选项时出现） |
-| **How billing works** | 阅读说明：该组织按自己的费率为此用量付费，然后点击 **Continue** |
+| **Select an organization** | 选择要关联的 Claude 组织 |
+| **How it works** | 阅读说明：该组织按自己的费率为此用量付费，然后点击 **Continue** |
 | **Set a monthly spend limit** | 以整数美元输入您的应用的支出上限，或点击 **Continue without a limit** 并确认 |
 | 最后一个界面 | 查看您的应用可以执行的操作（包括上限），然后点击 **Link and authorize** |
+
+如果用户只属于一个 Claude Platform 组织，批准页面会跳过 **Select an organization** 界面。仅有 Claude 订阅的组织不算在内。属于多个 Claude Platform 组织的用户即使其中只有一个可以关联，也可能看到该界面。此时该界面还会列出无法关联的组织。
 
 在 **Set a monthly spend limit** 界面上，金额字段初始为空。**Continue without a limit** 不会保存新的上限。客户之前为您的应用保存的上限仍然适用。如果没有，则适用其[默认上限](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/what-your-customers-see#spend-caps)。在您的应用上线之前，适用其他规则：请参阅[测试期间的上限](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#caps-while-testing)。
 

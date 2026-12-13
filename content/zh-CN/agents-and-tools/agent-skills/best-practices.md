@@ -696,9 +696,9 @@ This endpoint is no longer supported.
 
 **不好 - 不一致：**
 
-* 混用 “API endpoint”、"URL"、"API route"、"path"
-* 混用 “field”、"box"、"element"、"control"
-* 混用 “extract”、"pull"、"get"、"retrieve"
+* 混用 “API endpoint”、“URL”、“API route”、“path”
+* 混用 “field”、“box”、“element”、“control”
+* 混用 “extract”、“pull”、“get”、“retrieve”
 
 一致性有助于 Claude 解析和遵循指令。
 
@@ -862,7 +862,7 @@ Follow this style: type(scope): brief description, then detailed explanation.
 
 ### 与 Claude 一起迭代开发 Skills
 
-最有效的 Skill 开发流程会让 Claude 本身参与其中。与一个 Claude 实例（"Claude A"）合作创建一个供其他实例（"Claude B"）使用的 Skill。Claude A 帮助您设计和改进指令，而 Claude B 在真实任务中测试这些指令。这之所以有效，是因为 Claude 模型既能编写有效的智能体指令，又能识别智能体需要哪些信息。
+最有效的 Skill 开发流程会让 Claude 本身参与其中。与一个 Claude 实例（“Claude A”）合作创建一个供其他实例（“Claude B”）使用的 Skill。Claude A 帮助您设计和改进指令，而 Claude B 在真实任务中测试这些指令。这之所以有效，是因为 Claude 模型既能编写有效的智能体指令，又能识别智能体需要哪些信息。
 
 **创建新 Skill：**
 

@@ -827,15 +827,7 @@ On Windows, you can install the CLI inside [Windows Subsystem for Linux (WSL)](h
     </CodeGroup>
 
     <Tip>
-      This quickstart uses a cloud environment. To decide whether to run tools on your own infrastructure with a 
-
-      [self-hosted sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes)
-
-       instead, see 
-
-      [Choosing an agent environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment)
-
-      .
+      This quickstart uses a cloud environment. To decide whether to run tools on your own infrastructure with a [self-hosted sandbox](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes) instead, see [Choosing an agent environment](https://platform.claude.com/docs/en/managed-agents/choosing-an-environment).
     </Tip>
   </Step>
 

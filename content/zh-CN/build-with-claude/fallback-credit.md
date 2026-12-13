@@ -30,7 +30,7 @@ featureMetadata:
     Microsoft Foundry: beta
 ---
 
-提示缓存是按模型划分的。当某个模型拒绝请求而您在另一个模型上重试时，已为第一个模型缓存的对话前缀必须完整写入新模型的缓存。缓存写入的费用高于缓存读取。"Fallback credit"（回退抵扣）可以消除这笔额外费用。拒绝响应会携带一个抵扣令牌，您在重试时回传该令牌，重试就会按照对话从一开始就在新模型上进行的方式计费。
+提示缓存是按模型划分的。当某个模型拒绝请求而您在另一个模型上重试时，已为第一个模型缓存的对话前缀必须完整写入新模型的缓存。缓存写入的费用高于缓存读取。“Fallback credit”（回退抵扣）可以消除这笔额外费用。拒绝响应会携带一个抵扣令牌，您在重试时回传该令牌，重试就会按照对话从一开始就在新模型上进行的方式计费。
 
 只有当您自行构建重试时（通过原始 HTTP 或使用自定义重试逻辑），才需要阅读本页。[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)和[配合 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)会自动应用回退抵扣。如果您使用其中任一方式，请跳过本页。
 

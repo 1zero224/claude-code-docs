@@ -103,11 +103,7 @@ pip install anthropic streamlit python-dotenv
 
    * 提供有关电动汽车保险覆盖范围的信息
      <Note>
-       这将要求 Claude 在其上下文中拥有必要的信息，并且可能意味着需要 
-
-       [RAG 集成](https://platform.claude.com/cookbook/capabilities-retrieval-augmented-generation-guide)
-
-       。
+       这将要求 Claude 在其上下文中拥有必要的信息，并且可能意味着需要 [RAG 集成](https://platform.claude.com/cookbook/capabilities-retrieval-augmented-generation-guide)。
      </Note>
    * 回答与电动汽车保险独特需求相关的问题
    * 回答有关报价或保险详情的后续问题
@@ -187,7 +183,7 @@ pip install anthropic streamlit python-dotenv
 
 模型的选择取决于成本、准确性和响应时间之间的权衡。
 
-对于客户支持聊天，Claude Opus 5.5 非常适合在智能、"latency"（延迟）和成本之间取得平衡，包括需要在长时间、多步骤对话中进行深度推理的最复杂支持场景。然而，如果您的对话流程包含多个提示，涉及 RAG、工具使用或长上下文提示，Claude Haiku 5.5 可能更适合优化延迟。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 是其控制速度的主要手段：`low` 是最快的级别，适合聊天和简短的工具任务。
+对于客户支持聊天，Claude Opus 5.5 非常适合在智能、“latency”（延迟）和成本之间取得平衡，包括需要在长时间、多步骤对话中进行深度推理的最复杂支持场景。然而，如果您的对话流程包含多个提示，涉及 RAG、工具使用或长上下文提示，Claude Haiku 5.5 可能更适合优化延迟。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 是其控制速度的主要手段：`low` 是最快的级别，适合聊天和简短的工具任务。
 
 ### 构建强大的提示
 
@@ -203,15 +199,7 @@ insurance. You can also help customers get quotes for their insurance needs."""
 ```
 
 <Tip>
-  虽然您可能倾向于将所有信息放在系统提示中，以此将指令与用户对话分开，但实际上，当大部分提示内容写在第一个 
-
-  `User`
-
-   轮次中时，Claude 的表现最好（唯一的例外是角色提示）。请在
-
-  [使用系统提示为 Claude 赋予角色](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)
-
-  中了解更多信息。
+  虽然您可能倾向于将所有信息放在系统提示中，以此将指令与用户对话分开，但实际上，当大部分提示内容写在第一个 `User` 轮次中时，Claude 的表现最好（唯一的例外是角色提示）。请在[使用系统提示为 Claude 赋予角色](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#give-claude-a-role)中了解更多信息。
 </Tip>
 
 最好将复杂的提示分解为多个小节，并一次编写一个部分。对于每项任务，通过遵循逐步流程来定义 Claude 出色完成任务所需的提示部分，您可能会取得更大的成功。对于这个汽车保险客户支持示例，您将从"问候和一般指导"任务开始，逐一编写提示的所有部分。这也使调试提示变得更容易，因为您可以更快地调整整体提示的各个部分。

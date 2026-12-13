@@ -24,7 +24,7 @@ Voice mode transforms how you interact with Claude by:
 
 2. Tap the sound wave symbol in the lower right corner of the chat window to activate voice mode:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2042358620/1bf2311353615c1c494da1312a17/124b93a8-0a9b-4c84-9d1f-ede6ca3498dd?expires=1797028200&amp;signature=fb364763db5233dd8292381979dd37176db7ab905751fd6f2f478e45000d2138&amp;req=diAjFMp7lYddWfMW1HO4zZyGr8lyuV8SF6uXnTLMvvAnVXnEnRprA%2B1vz243%0Asj9%2F%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2042358620/1bf2311353615c1c494da1312a17/124b93a8-0a9b-4c84-9d1f-ede6ca3498dd?expires=1797192900&amp;signature=461d7aac5c445a69d8b8cc5e7c8228a38e644196968a0378b370f646d91785ef&amp;req=diAjFMp7lYddWfMW1HO4zZyGr8lzslUZF6uXnTLMvvAt3IRx7BjlslvBRw6n%0AOfgG%0A)
 
 3. Start talking and see your prompt automatically populate in the chat input.
 
@@ -32,7 +32,7 @@ Voice mode transforms how you interact with Claude by:
 
 5. Claude will remain in voice mode until you click the “Stop” button in the lower right corner of the chat window:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2042352060/162f9e61f7fbeb689201dfc1cac1/6a7fafb2-31df-43be-a43f-0059d735e3c4?expires=1797028200&amp;signature=681c8a2014774f7a14299911fc817baf337a670c113f2d6b6d58ef5823d4c035&amp;req=diAjFMp7n4FZWfMW1HO4zU6VRPrKSrRrxNdRzYWrfF7PMXrjIeIyMAM6Skws%0AZOT7gzO9hg5E1njk0lM%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2042352060/162f9e61f7fbeb689201dfc1cac1/6a7fafb2-31df-43be-a43f-0059d735e3c4?expires=1797192900&amp;signature=a02a993c722009931dd457108e48542b09df5c4691cda2966a77dc1c6832c7ab&amp;req=diAjFMp7n4FZWfMW1HO4zU6VRPrLQb5gxNdRzYWrfF6YWWnn1tkhOP9ujnyT%0AAU3SoB0Yfl8gScLT70c%3D%0A)
 
 ### On mobile (iOS and Android)
 

@@ -153,10 +153,10 @@ Claude Code 在这些终端会话中既不下载也不加载同步插件，即�
 
 #### 控制哪些同步插件加载
 
-您可以逐个关闭同步插件，除了您的组织要求的插件，或关闭机器上的每个同步插件：
+您可以逐个关闭同步插件（您的组织要求的插件除外），或关闭每个同步插件：
 
-* **一个插件**：在您的 shell 中运行 `claude plugin disable <name>@synced`，会话中 `/plugin` **Installed** 选项卡都在您的用户级[`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins)中保存 `"<name>@synced": false`。要在每个环境中将插件排除在项目之外，请在项目的已提交 `.claude/settings.json` 中设置相同的键
-* **机器上的每个同步插件**：在您的用户设置中设置 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins) 为 `false`，或您的组织在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置它。Claude Code 停止下载，下次启动时，它将已同步的插件移到 `~/.claude/plugins/.trash/`，不再加载它们。如果您的组织在 claude.ai 上关闭技能，插件也会停止同步
+* **一个插件**：在您的 shell 中运行 `claude plugin disable <name>@synced`，或在会话中使用 `/plugin` 的 **Installed** 选项卡，两者都会在您的用户级 [`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins) 中保存 `"<name>@synced": false`。要让该插件不在某个项目的终端会话中加载，请在项目已提交的 `.claude/settings.json` 中设置相同的键
+* **某台机器终端会话中的每个同步插件**：在您的用户设置中将 [`syncClaudeAiPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiplugins) 设置为 `false`，或由您的组织在[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)中设置它。Claude Code 停止下载，下次启动时，它将已同步的插件移到 `~/.claude/plugins/.trash/`，不再加载它们。如果您的组织在 claude.ai 上关闭了 **Plugins and skills** 设置，插件也会停止同步
 * **您的组织要求的插件**：您的组织在 claude.ai 上标记为必需的插件即使您之前禁用了它也会加载。`claude plugin disable` 拒绝它，显示 `Plugin "<name>@synced" is required by your organization and can't be disabled here. Contact your admin to change it.`，`claude plugin list` 将其标记为 `required by your org`
 
 有关在 claude.ai 上删除插件，请参阅[管理已安装的插件](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-installed-plugins)。

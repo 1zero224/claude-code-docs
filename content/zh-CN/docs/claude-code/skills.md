@@ -264,7 +264,7 @@ Claude Code 从您的账户下载同步 skill，而不是读取您在会话运�
 * **当您或 Claude 在会话中工作时**：大约每 10 分钟运行一次检查。
 * **当会话空闲时**：大约每 40 分钟运行一次检查。当您再次在会话中输入时，如果上次检查已超过 10 分钟，Claude Code 会在几分钟内进行检查。
 
-同步永远不会延迟启动，因为 Claude 仅在调用 skill 时等待其下载。因此，短 [非交互式](https://code.claude.com/docs/zh-CN/headless.md) 运行可能在新添加的 skill 下载之前完成，在这种情况下，稍后的会话会下载它。要使非交互式运行下载您的 skill 并在回答提示词之前等待列表，请将 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。在 v2.1.273 之前，终端会话仅在设置了此变量的 `-p` 运行中下载它们。
+短 [非交互式](https://code.claude.com/docs/zh-CN/headless.md) 运行可能在新添加的 skill 下载之前完成，在这种情况下，稍后的会话会下载它。要使非交互式运行下载您的 skill 并在回答提示词之前等待列表，请将 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 设置为 `1`。
 
 在不设置 [`CLAUDE_CODE_SYNC_SKILLS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 的情况下，终端会话要同步 skill，需要同时满足以下两项：
 
@@ -280,19 +280,17 @@ Claude Code 从您的账户下载同步 skill，而不是读取您在会话运�
 
 如果您在会话期间使用 `/login` 登录，请重新启动 Claude Code 以开始同步。
 
-较早会话同步的 skills 保留在磁盘上。Claude Code 在稍后登录到同一账户的会话中加载它们，即使它无法到达 claude.ai。
-
 Claude Code 下载同步 skills，从不上传它们。如果您或 Claude 编辑 `~/.claude/skills/synced/` 下的文件，更改不会保存到您的 claude.ai 账户，稍后的同步可能会覆盖或删除它。要更改同步 skill，请在 claude.ai 上更新它；下一次同步会下载新版本。
 
 要查看哪些 skills 已同步，请运行 `/skills`。菜单在 `claude.ai sync` 下列出它们。
 
 Anthropic 的某些 skills，例如 `pdf` 和 `xlsx`，总是同步。对于其余的，在 claude.ai 上的 skills 设置中打开或关闭 skill 以更改是否同步。
 
-要停止在机器上同步，请在您的用户设置中将 [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) 设置为 `false`。Claude Code 停止下载，下次启动时它会将已同步的 skills 移动到 `~/.claude/skills/.trash/`，不再加载它们。您的组织可以通过在 claude.ai 上关闭 Skills 来为所有人关闭同步。要在保持 Skills 打开的情况下停止同步，它可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中设置相同的键。
+#### 关闭 skill 同步
 
-> [!NOTE]
->
-> 如果您的组织在 claude.ai 上关闭 Skills，Claude Code 会删除下载的 skill，它们停止加载。删除的 skill 移动到 `~/.claude/skills/.trash/`，在 Claude Code [删除它们](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 之前，您可以恢复这些文件。一旦您的组织重新打开 Skills，Claude Code 会在下一次同步时下载您启用的 skill。
+要在某台机器的终端会话中停止下载您的 claude.ai skill，请在您的用户设置中将 [`syncClaudeAiSkills`](https://code.claude.com/docs/zh-CN/settings-reference#syncclaudeaiskills) 设置为 `false`。组织可以在 [托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md) 中设置相同的键。
+
+要为所有人停止同步，组织可以在 claude.ai 上关闭 **Plugins and skills** 设置。下载的 skill 随后会停止加载并移动到 `~/.claude/skills/.trash/`，在 Claude Code [删除它们](https://code.claude.com/docs/zh-CN/claude-directory.md#cleaned-up-automatically) 之前，您可以恢复这些文件。
 
 #### 当同步 skill 名称与另一个命令匹配时
 
@@ -317,11 +315,7 @@ Claude Code 标记同步 skills，以便您可以看出它们来自何处。`/sk
 
 #### 为同步 skills 保留的名称
 
-Claude Code 保留名称 `anthropic-skills` 和该命名空间内的每个名称（例如 `anthropic-skills:pdf`），用于从 claude.ai 同步的 skill。该名称在每个会话中都是保留的。
-
-* **Skill 文件夹、frontmatter `name`、`.claude/commands/` 中的文件或子文件夹，或 [保存的工作流](https://code.claude.com/docs/zh-CN/workflows.md#save-the-workflow-for-reuse)**：它不加载。[启动通知](https://code.claude.com/docs/zh-CN/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) 命名要重命名或编辑的第一项。
-* **名为 `anthropic-skills` 的插件**：它加载。当其 skills 之一和同步 skill 都命名为 `<name>` 时，`/anthropic-skills:<name>` 运行同步 skill。
-* **名为 `anthropic-skills` 的 MCP 服务器**：它连接并且其工具有效，但 [其提示不显示为命令](https://code.claude.com/docs/zh-CN/mcp.md#use-mcp-prompts-as-commands)。在您的 MCP 配置中重命名服务器以列出它们。
+Claude Code 保留名称 `anthropic-skills` 以及以 `anthropic-skills:` 开头的名称，用于从您的 claude.ai 账户同步的 skill。在插件外使用这些名称之一的 skill、自定义命令或 [保存的工作流](https://code.claude.com/docs/zh-CN/workflows.md#save-the-workflow-for-reuse) 不会加载。[启动通知](https://code.claude.com/docs/zh-CN/errors.md#a-skill-command-or-workflow-wasnt-loaded-because-its-name-is-reserved) 会指出要重命名或编辑的第一项。
 
 #### Claude Code 如何处理同步 skill 的 frontmatter
 

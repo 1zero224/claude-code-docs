@@ -20,7 +20,7 @@ Claude Sonnet 5.5 提供了速度与智能的最佳组合。有五项破坏性�
 | ----- | ----- | ----- |
 | Claude Sonnet 5.5 | claude-sonnet-5-5 | 速度与智能的最佳组合 |
 
-“[Adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)”（自适应思考）默认开启，"[effort parameter](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)"（努力程度参数）用于控制思考深度。该参数在 Claude API 上的默认值为 `high`。"tokenizer"（分词器）与 Claude Sonnet 5 相同，因此相同的文本会产生相同的令牌数。有关 “context window”（上下文窗口）、输出限制、知识截止日期和价格，请参阅 [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) 模型页面。
+“[Adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)”（自适应思考）默认开启，“[effort parameter](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)”（努力程度参数）用于控制思考深度。该参数在 Claude API 上的默认值为 `high`。“tokenizer”（分词器）与 Claude Sonnet 5 相同，因此相同的文本会产生相同的令牌数。有关 “context window”（上下文窗口）、输出限制、知识截止日期和价格，请参阅 [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) 模型页面。
 
 有关所有当前模型，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
 

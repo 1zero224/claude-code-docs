@@ -541,15 +541,17 @@ Until September 23, 2026, Anthropic's server sent usage events to Segment, a
 third-party analytics service. These included the text of rating comments and
 any job role a user typed during onboarding or in a later survey.
 
-With a Claude account sign-in, the add-in stops sending usage events and error
-reports for an organization whose Claude settings turn off third-party
-analytics. Usage events go to Anthropic rather than to a third party, and the
-setting still stops them. The add-in applies the setting once it has loaded the
-organization's settings, so events from before that point, such as those during
-sign-in, can still be sent.
+With a Claude account sign-in, the add-in stops sending error reports and most
+usage events for an organization whose Claude settings turn off third-party
+analytics. Usage events go to Anthropic rather than to a third party. The
+add-in applies the setting once it has loaded the organization's settings, so
+events from before that point, such as those during sign-in, can still be sent.
 
 The setting does not stop the following:
 
+* A small set of usage events that can stay on after the add-in loads the
+  organization's settings. These carry no conversation content, file contents,
+  or file names.
 * The session records that Sentry keeps, which count sessions and crashes. They
   can include the user's account ID, and the add-in sends each with the
   browser's user agent string.

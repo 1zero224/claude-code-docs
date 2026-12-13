@@ -12,6 +12,10 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 11 日
+
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 可以删除新版项目体验中的项目及其文件。删除此类项目也会删除其远程会话，这可能会影响在这些会话中继续进行的聊天。请先导出您必须保留的内容。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
+
 ### 2026 年 12 月 10 日
 
 * 您现在可以使用 Admin API 管理用于对 Claude Enterprise 组织的用量和成本进行分类的 “project tags”（项目标签）。您可以列出您的 “tag keys”（标签键），向标签键的列表中添加值，并从您自己的系统中为 claude.ai 项目设置标签。用于项目标签的 Admin API 目前处于 beta 阶段。请参阅[使用项目标签对 Claude Enterprise 用量和成本进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)。
@@ -358,7 +362,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * 在 Claude Opus 5 上，仅当 effort 为 `high` 或更低时才允许禁用思考：在 effort 为 `xhigh` 或 `max` 时使用 `thinking: {"type": "disabled"}` 会返回 400 错误。这是相对于 Claude Opus 4.8 的 breaking change（破坏性变更）。请参阅 [effort 与思考](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-with-thinking)。
 * [Effort（努力程度）](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)是引导 Claude Opus 5 的主要控制手段：该模型支持完整的级别阶梯（`low`、`medium`、`high`、`xhigh`、`max`），其中 `max` 用于对能力要求极高的工作。
 * “Mid-conversation tool changes”（对话中途工具变更）现已在 Claude Fable 5、Claude Mythos 5、Claude Opus 4.8 和 Claude Opus 5 上进入 beta 阶段：您可以在对话轮次之间添加或移除工具，同时保留提示缓存。请在请求中包含 `mid-conversation-tool-changes-2026-07-01` beta header（beta 标头）。
-* `fallbacks` 参数现在支持 `"default"` 模式，该模式会按拒绝类别应用 Anthropic 推荐的回退模型。"Server-side fallback"（服务器端回退）目前处于 beta 阶段，`"default"` 模式需要 `server-side-fallback-2026-07-01` beta 标头。请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
+* `fallbacks` 参数现在支持 `"default"` 模式，该模式会按拒绝类别应用 Anthropic 推荐的回退模型。“Server-side fallback”（服务器端回退）目前处于 beta 阶段，`"default"` 模式需要 `server-side-fallback-2026-07-01` beta 标头。请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 * 我们已移除 Claude Opus 4.7 的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。现在对 `claude-opus-4-7` 使用 `speed: "fast"` 的请求会返回错误；与 Claude Opus 4.6 不同，这些请求不会回退到标准速度。Claude Opus 4.7 本身仍可以标准速度使用。要继续使用快速模式，请迁移到 [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) 或 Claude Opus 4.8。有关更多信息，请参阅[快速模式的模型可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#supported-models)。
 
 ### 2026 年 7 月 22 日
@@ -605,7 +609,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * 我们[推出了 Claude Sonnet 4.6](https://www.anthropic.com/news/claude-sonnet-4-6)，这是我们最新的平衡型模型，为日常任务兼顾速度与智能。Sonnet 4.6 在消耗更少令牌的同时提供了更好的智能体搜索性能。Sonnet 4.6 支持[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)以及 [1M 令牌上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)（目前为 beta 版）。有关详细信息，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
 * API [代码执行](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)现在**与网络搜索或网页获取一起使用时免费**。沙箱化的代码执行可提升模型能力和令牌效率。有关单独使用的情况，请参阅[定价详情](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#usage-and-pricing)。
 * [网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)和[编程式工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling)现已可用，无需 beta 标头。网络搜索和网页获取现在支持[动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool#dynamic-filtering)，它使用代码执行在结果进入上下文窗口之前对其进行过滤，以获得更好的性能并降低令牌成本。
-* [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)、[Web fetch 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool)、[工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool)、["tool use"（工具使用）示例](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples)和[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)不再需要 beta 标头。
+* [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)、[Web fetch 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool)、[工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool)、[“tool use”（工具使用）示例](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples)和[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)不再需要 beta 标头。
 
 ### 2026 年 2 月 7 日
 

@@ -95,7 +95,7 @@ featureMetadata:
 * 对话（或之前的工具结果）中提供了 URL
 * 用户在没有 URL 的情况下指明了特定资源（某篇特定文章、README、定价页面或文档章节），并且同时启用了[网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)，使 Claude 能够先定位该资源（请参阅[组合搜索和获取](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#combined-search-and-fetch)）
 
-对于不引用特定页面的常识性或开放式问题，Claude **不会**执行获取。"总结这篇文章：`<url>`"会触发获取。"REST API 设计的最佳实践是什么？"则会被直接回答。
+对于不引用特定页面的常识性或开放式问题，Claude **不会**执行获取。"总结这篇文章：`<url>`"会触发获取。“REST API 设计的最佳实践是什么？”则会被直接回答。
 
 ### 动态过滤
 

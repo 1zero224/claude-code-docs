@@ -825,7 +825,7 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
     | 创建凭证 | 如果您提供了该对象，其中省略的任何字段默认为 `false`：`{"header": true}` 会创建一个仅限请求头的凭证。完全省略该对象则两个位置都会启用。 |
     | 更新凭证 | 字段逐个合并：`{"body": false}` 会禁用请求体替换，并保持 `header` 不变。 |
 
-    凭证必须至少启用一个位置，因此会导致两个位置都被禁用的创建或更新操作将返回 400 错误。为 `injection_location` (java, php: `injectionLocation`; csharp, go: `InjectionLocation`) 对象或其任一字段显式传入 `null` 也会返回 400 错误（"omit the field instead"，即请改为省略该字段）。响应始终返回两个字段及其解析后的值。
+    凭证必须至少启用一个位置，因此会导致两个位置都被禁用的创建或更新操作将返回 400 错误。为 `injection_location` (java, php: `injectionLocation`; csharp, go: `InjectionLocation`) 对象或其任一字段显式传入 `null` 也会返回 400 错误（“omit the field instead”，即请改为省略该字段）。响应始终返回两个字段及其解析后的值。
 
     位于已禁用位置的占位符既不会被替换，也不会被移除。请求会在该位置携带字面的不透明占位符字符串发送给第三方。如果到达第三方的请求中包含字面的占位符字符串，则说明要么该凭证禁用了该位置，要么目标主机不在凭证 `networking` (csharp, go: `Networking`) 中的 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 覆盖范围内。
 

@@ -67,6 +67,7 @@ Claude Code CLI 可在每个提供商上运行。有关每个提供商的设置�
 * [Artifacts](https://code.claude.com/docs/zh-CN/artifacts.md)：Pro、Max、Ultra、Team 和 Enterprise 套餐
 * [语音听写](https://code.claude.com/docs/zh-CN/voice-dictation.md)
 * [`/access` 命令](https://code.claude.com/docs/zh-CN/commands#all-commands)
+* [`/eval-builder` 命令](https://code.claude.com/docs/zh-CN/eval-builder)
 
 Desktop 是部分例外：[网关路由可以在应用中或由管理员配置](https://code.claude.com/docs/zh-CN/llm-gateway-connect.md#desktop-app)。[Claude Desktop on 3P](https://claude.com/docs/third-party/claude-desktop/overview) 还可以在 Amazon Bedrock、Google Cloud's Agent Platform、Microsoft Foundry 或自托管 LLM 网关上运行 Code 选项卡。它还可以使用 Anthropic Console API 密钥在 [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api) 上运行 Code 选项卡。有关这些功能的按计划可用性，请参阅[按订阅计划的可用性](#availability-by-subscription-plan)。
 

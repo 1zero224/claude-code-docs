@@ -6,7 +6,7 @@ description: 编写一个完整的 Messages API 循环，在后台运行慢速�
 
 在本教程中，您将为[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)构建一个直接调用 Messages API 的完整循环。您将学习如何在后台运行慢速工具、应答等待调用、发送后续结果，以及结束您所停止的调用。整个过程大约需要 15 分钟。
 
-请先阅读异步工具页面。从[异步工具的工作原理](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#how-async-tools-work)开始。该页面解释了"running result"（运行中结果）、"wait call"（等待调用）和"late result"（后续结果），并列出了[支持异步工具的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。SDK 的 [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)（工具运行器）不支持异步工具，因此该循环会自行调用 API。
+请先阅读异步工具页面。从[异步工具的工作原理](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#how-async-tools-work)开始。该页面解释了"running result"（运行中结果）、“wait call”（等待调用）和"late result"（后续结果），并列出了[支持异步工具的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools#availability-feature-support)。SDK 的 [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)（工具运行器）不支持异步工具，因此该循环会自行调用 API。
 
 该程序有一个慢速工具 `run_tests`，它在后台运行。它还有一个快速工具 `list_packages`，它会立即应答。两者都是替身：慢速工具会休眠 10 秒并返回一个固定的摘要。该程序不发送任何[进度更新](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/manage-async-tool-calls#send-progress-updates)。
 

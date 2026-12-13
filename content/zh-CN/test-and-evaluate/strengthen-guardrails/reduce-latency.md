@@ -207,19 +207,11 @@ description: 通过选择更快的模型（例如 Claude Haiku 5.5）、精简�
 * **清晰而简洁：** 力求在提示中清晰、简洁地传达您的意图。避免不必要的细节或冗余信息，同时请记住，[Claude 缺乏关于您用例的上下文](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct)，如果指令不清晰，它可能无法做出您预期的推断。
 * **要求更简短的响应：** 直接要求 Claude 保持简洁。如果 Claude 输出的内容过长，请要求 Claude [减少冗长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#communication-style-and-verbosity)。
   <Tip>
-    由于 LLM 计算的是
-
-    [令牌](https://platform.claude.com/docs/zh-CN/about-claude/glossary#tokens)
-
-    而非单词，因此要求精确的字数或字数限制，不如要求段落数或句子数限制那样有效。
+    由于 LLM 计算的是[令牌](https://platform.claude.com/docs/zh-CN/about-claude/glossary#tokens)而非单词，因此要求精确的字数或字数限制，不如要求段落数或句子数限制那样有效。
   </Tip>
 * **设置适当的输出限制：** 使用 `max_tokens` 参数为生成响应的最大长度设置硬性限制。这可以防止 Claude 生成过长的输出。
   <Note>
-    当响应达到 
-
-    `max_tokens`
-
-     个令牌时，API 会将其截断，可能会在句子中间或单词中间被切断。这是一种较为粗暴的技术，可能需要后处理。它通常最适用于答案出现在开头的多项选择或简答类响应。
+    当响应达到 `max_tokens` 个令牌时，API 会将其截断，可能会在句子中间或单词中间被切断。这是一种较为粗暴的技术，可能需要后处理。它通常最适用于答案出现在开头的多项选择或简答类响应。
   </Note>
 
 在提示清晰度、输出质量和令牌数量之间找到合适的平衡可能需要一些实验。

@@ -507,6 +507,8 @@ Claude Code 为每个工作流 Agent 选择模型的顺序与[为子代理选择
 
 要为整个组织关闭工作流，请在[托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)中设置 `"disableWorkflows": true`，或使用 [Claude Code 管理设置](https://claude.ai/admin-settings/claude-code)页面上的开关。
 
+如果您仅使用管理设置开关或[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，当 `ANTHROPIC_BASE_URL` 指向 LLM 网关时，工作流仍然可以运行。有关需要部署的设置，请参阅[在网关会话中保持关闭动态工作流](https://code.claude.com/docs/zh-CN/llm-gateway#keep-dynamic-workflows-off-in-gateway-sessions)。
+
 工作流被禁用时：
 
 * `/workflows` 进度视图、工作流命令以及 `/workflow-authoring` skill 不可用

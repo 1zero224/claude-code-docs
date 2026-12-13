@@ -616,27 +616,7 @@ SDK 会在每个请求中使用您应用程序的传播器，通过 `traceparent
     ```
 
     <Warning>
-      如果您使用 
-
-      `@opentelemetry/instrumentation-undici`
-
-      （
-
-      `@opentelemetry/auto-instrumentations-node`
-
-       包含该库），请设置 
-
-      `propagation: false`
-
-      。否则，一个 
-
-      [undici 插桩错误](https://github.com/open-telemetry/opentelemetry-js-contrib/issues/3711)
-
-      会为每个请求添加第二个 
-
-      `traceparent`
-
-       请求头，从而使 trace 上下文无效。
+      如果您使用 `@opentelemetry/instrumentation-undici`（`@opentelemetry/auto-instrumentations-node` 包含该库），请设置 `propagation: false`。否则，一个 [undici 插桩错误](https://github.com/open-telemetry/opentelemetry-js-contrib/issues/3711)会为每个请求添加第二个 `traceparent` 请求头，从而使 trace 上下文无效。
     </Warning>
   </CodeGroupItem>
 

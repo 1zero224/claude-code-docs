@@ -288,7 +288,7 @@ Claude Code 将来自 [managed settings](https://code.claude.com/docs/zh-CN/serv
 
 ## 暂停 shell 允许规则
 
-在自动模式下，Claude Code 会丢弃[广泛的允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，例如 `Bash(*)`。默认情况下，narrow Bash 和 PowerShell 允许规则（如 `Bash(npm test)`）保持有效。Claude Code 在分类器运行之前解析它们，除非命令携带[按命令允许的域](https://code.claude.com/docs/zh-CN/sandboxing.md#per-command-allowed-domains-in-auto-mode)。narrow 规则仍然可以让破坏性参数在分类器看不到的情况下通过，例如规则前缀未预期的脚本路径或标志。
+在自动模式下，Claude Code 会丢弃[广泛的允许规则](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)，例如 `Bash(*)`。默认情况下，窄范围的 Bash 和 PowerShell 允许规则（如 `Bash(npm test)`）保持有效。Claude Code 在分类器运行之前解析它们，除非命令携带[按命令允许的域](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode)。窄范围的规则仍然可以让破坏性参数在分类器看不到的情况下通过，例如规则前缀未预期的脚本路径或标志。
 
 将 `autoMode.classifyAllShell` 设置为 `true`，以在自动模式处于活动状态时，以及在[分类器审查命令时的计划模式](https://code.claude.com/docs/zh-CN/permission-modes.md#analyze-before-you-edit-with-plan-mode)下，暂停您的 Bash 和 PowerShell 允许规则。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#permission-checks) 会话中，即使启用了此设置，分类器也会审查运行这些命令的代码。
 

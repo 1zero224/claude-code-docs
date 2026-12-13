@@ -8,7 +8,7 @@ description: 开启风险检测，让 Claude 每天审查您的智能体会话�
 
 风险检测会在您自托管的 Claude Managed Agents 服务器上的智能体执行有风险的操作时通知您。
 
-它会检查多种风险类别，包括 “data exfiltration”（数据外泄）、凭据滥用、"prompt injection"（提示注入）和 “sandbox escape”（沙箱逃逸）。每项发现都会显示智能体执行了什么操作、相关证据以及建议的修复方法。
+它会检查多种风险类别，包括 “data exfiltration”（数据外泄）、凭据滥用、“prompt injection”（提示注入）和 “sandbox escape”（沙箱逃逸）。每项发现都会显示智能体执行了什么操作、相关证据以及建议的修复方法。
 
 <CardGroup cols={2}>
   <Card title="为您的智能体开启风险检测" icon="shield" href="https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/risk-detection/setup">

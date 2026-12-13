@@ -37,7 +37,7 @@ featureMetadata:
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
-默认情况下，智能体的响应文本以缓冲的 `agent.message` 事件形式到达[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。每个事件仅在生成它的模型请求完成后才会发出。"Event deltas"（事件增量）让您可以在模型仍在生成文本时，以实时预览的方式增量渲染该文本。
+默认情况下，智能体的响应文本以缓冲的 `agent.message` 事件形式到达[会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。每个事件仅在生成它的模型请求完成后才会发出。“Event deltas”（事件增量）让您可以在模型仍在生成文本时，以实时预览的方式增量渲染该文本。
 
 预览是一种尽力而为的显示辅助手段，缓冲的 `agent.message` 始终是权威记录。忽略预览的客户端仍会收到完整、正确的流。
 

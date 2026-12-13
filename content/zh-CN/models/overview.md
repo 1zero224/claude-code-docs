@@ -22,7 +22,7 @@ Claude 是由 Anthropic 开发的一系列最先进的大型语言模型。比�
 
 ## 最新模型
 
-如果您不确定该使用哪个模型，对于大多数工作负载，建议从 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) 开始。对于要求较高的推理任务和长周期的 “agentic”（智能体）工作，或者当您在较高 effort 级别下对 Claude Opus 5.5 进行的 “evals”（评估）仍未达到要求时，请使用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。所有当前模型均支持文本和图像输入、文本输出、多语言能力、"vision"（视觉）以及 “tool use”（工具使用）。
+如果您不确定该使用哪个模型，对于大多数工作负载，建议从 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) 开始。对于要求较高的推理任务和长周期的 “agentic”（智能体）工作，或者当您在较高 effort 级别下对 Claude Opus 5.5 进行的 “evals”（评估）仍未达到要求时，请使用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。所有当前模型均支持文本和图像输入、文本输出、多语言能力、“vision”（视觉）以及 “tool use”（工具使用）。
 
 | Feature | Claude Fable 5.2 | Claude Opus 5.5 | Claude Sonnet 5.5 | Claude Haiku 5.5 |
 | :---- | :---- | :---- | :---- | :---- |

@@ -468,7 +468,7 @@ MCP 工具遵循命名模式 `mcp__<server>__<tool>`，例如：
 | `Bash(rm *)` | `echo $(date)` | 否 | 没有子命令匹配 `rm *` |
 | `Bash(git push *)` | `echo $(date)` | 是 | 指定超过命令名称的模式在 `$()`、反引号或 `$VAR` 上无论如何都运行 hook |
 
-当 Claude Code 无法将 Bash 输入拆分为子命令时，无论模式如何，它都会运行您的 hook。因为 `if` 过滤是尽力而为的，使用 [权限系统](https://code.claude.com/docs/zh-CN/permissions.md) 而不是 hook 来强制执行硬允许或拒绝。
+当 Claude Code 无法将 Bash 输入拆分为子命令时，它会在不应用该模式的情况下运行您的 hook。由于 `if` 过滤是尽力而为的，请使用 [权限系统](https://code.claude.com/docs/zh-CN/permissions.md) 而不是 hook 来强制执行允许或拒绝。
 
 #### 命令 hook 字段
 
@@ -1519,7 +1519,7 @@ Setup hook 可以访问 `CLAUDE_ENV_FILE`。如果您的 hook 将变量写入该
 
 在 `CLAUDE.md` 或 `.claude/rules/*.md` 文件被加载到上下文时触发。对于立即加载的文件，此事件在会话开始时触发；之后在文件被延迟加载时会再次触发，例如当 Claude 访问包含嵌套 `CLAUDE.md` 的子目录时，或者带有 `paths:` frontmatter 的条件规则匹配时。该 hook 不支持阻止或决策控制。它出于可观测性目的异步运行。
 
-在 v2.1.345 或更高版本中，当 Claude [直接读取 `AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#agents-md) 时，`InstructionsLoaded` 事件也会触发，但 Claude [在子目录中工作时](https://code.claude.com/docs/zh-CN/memory.md#when-claude-code-reads-agents-md)读取的 `AGENTS.md` 除外。
+在 v2.1.346 或更高版本中，当 Claude [直接读取 `AGENTS.md`](https://code.claude.com/docs/zh-CN/memory#agents-md) 时，`InstructionsLoaded` 事件也会触发。
 
 匹配器针对 `load_reason` 运行。例如，使用 `"matcher": "session_start"` 仅对会话开始时加载的文件触发，或使用 `"matcher": "path_glob_match|nested_traversal"` 仅对延迟加载触发。
 
@@ -2117,7 +2117,9 @@ Windows 上的 `Write` 调用传入的内容如下：
 
 #### PreToolUse 决策控制
 
-`PreToolUse` hook 可以控制工具调用是否继续。与其他使用顶层 `decision` 字段的 hook 不同，PreToolUse 在 `hookSpecificOutput` 对象中返回其决策。这为它提供了更丰富的控制：四种结果（允许、拒绝、询问或延迟），以及在执行前修改工具输入的能力。要允许或重写 Monitor 命令，请参阅[匹配 Monitor 命令](#match-monitor-commands)。
+`PreToolUse` hook 可以控制工具调用是否继续。与使用顶层 `decision` 字段的其他 hook 不同，PreToolUse 在 `hookSpecificOutput` 对象中返回其决策。这为它提供了更丰富的控制：四种结果（允许、拒绝、询问或推迟），以及在执行前修改工具输入的能力。
+
+要允许或重写 Monitor 命令，请参阅[匹配 Monitor 命令](#match-monitor-commands)。如果您的 hook 位于 skill、命令或子代理中，请参阅[自动模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-auto-mode)。
 
 | 字段 | 说明 |
 | :- | :- |
@@ -2171,7 +2173,7 @@ a hook changed this call's input after auto mode reviewed it
 
 在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)下，PreToolUse hook 返回的 `"ask"` 通常会将工具调用发送到权限提示，而不由[分类器](https://code.claude.com/docs/zh-CN/permission-modes.md#how-the-classifier-evaluates-actions)决定。某些调用会走不同的路径：
 
-* **Claude Code 自身检查也会标记的调用**：包括对[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)的写入，以及请求[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)的命令。分类器可能在任何提示出现之前就拒绝此类调用。如果分类器批准，该调用通常仍会进入提示。
+* **同样被 Claude Code 自身检查标记的调用**：包括对[受保护路径](https://code.claude.com/docs/zh-CN/permission-modes.md#protected-paths)的写入，以及请求[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)的命令。分类器可以在任何提示出现之前拒绝此类调用。如果分类器批准，该调用通常仍会进入提示。
 * **`SubagentHandback` 调用**：此工具用于交付子代理的报告。它不会出现提示，即使分类器反对，该调用也会运行。
 
 要阻止 `SubagentHandback` 调用，请返回 `"deny"`。随后 Claude Code 会告知子代理其报告未交付，并让其再次调用该工具，最多三次。如果您的 hook 持续拒绝，子代理将在未通过此工具交付报告的情况下结束，而等待它的对话会收到一条说明此情况的提示。
@@ -2318,7 +2320,7 @@ PreToolUse hook 会在每次工具调用之前运行，无论该调用是否需�
 
 | 字段 | 描述 |
 | :- | :- |
-| `behavior` | `"allow"` 授予权限，`"deny"` 拒绝权限。除非有 mod 覆盖了 deny 规则，否则 hook 无法批准 deny 规则拒绝的内容：请参阅[规则、hook 和 mod 之间的优先级](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods) |
+| `behavior` | `"allow"` 授予权限，`"deny"` 拒绝权限。hook 无法批准被拒绝规则拒绝的内容，除非某个 mod 覆盖了该规则：请参阅[规则、hook 和 mod 之间的优先级](https://code.claude.com/docs/zh-CN/permissions.md#precedence-among-rules-hooks-and-mods)。对于 skill、命令或子代理中的 hook，请参阅[自动模式下的 hook 批准](https://code.claude.com/docs/zh-CN/permissions.md#hook-approvals-in-auto-mode) |
 | `updatedInput` | 仅用于 `"allow"`：在执行前修改工具的输入参数。它会替换整个输入对象，因此请将未更改的字段与修改后的字段一起包含在内。修改后的输入会根据 deny 和 ask 规则重新评估。`AskUserQuestion` 和 `ExitPlanMode` [需要此字段](#allow-with-updatedinput) |
 | `updatedPermissions` | 仅用于 `"allow"`：要应用的[权限更新条目](#permission-update-entries)数组，例如添加允许规则或更改会话权限模式 |
 | `message` | 仅用于 `"deny"`：告诉 Claude 权限被拒绝的原因 |
@@ -2682,7 +2684,7 @@ PermissionDenied hook 可以告诉模型它可以重试被拒绝的工具调用�
 
 | 匹配器 | 触发时机 |
 | :- | :- |
-| `permission_prompt` | Claude 需要您批准某次工具使用或沙箱命令的[网络请求](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)，且提示已等待约六秒 |
+| `permission_prompt` | Claude 需要您批准工具使用或沙箱中命令的[网络请求](https://code.claude.com/docs/zh-CN/sandbox-setup.md#network-isolation)，且提示已等待约六秒 |
 | `idle_prompt` | Claude 在约 60 秒前完成回复，此后您未曾输入 |
 | `auth_success` | 身份验证完成 |
 | `auth_storage_failure` | 您的登录已完成，但 Claude Code 无法将新凭据保存到其[凭据存储](https://code.claude.com/docs/zh-CN/authentication.md#credential-management)中。代替 `auth_success` 触发 |

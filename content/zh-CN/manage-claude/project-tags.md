@@ -7,7 +7,7 @@ featureMetadata:
   betaHeader: ce-project-tags-2026-10-09
 ---
 
-假设您的财务团队询问每个项目的支出属于哪个成本中心。"Project tag"（项目标签）是您的组织附加在 claude.ai 项目上的标签，例如将 `cost_code` 设置为 `CC-4410`。项目标签让您可以按组织已在使用的代码对 Claude Enterprise 用量和成本进行分类。Admin API 让您自己的系统能够设置它们。
+假设您的财务团队询问每个项目的支出属于哪个成本中心。“Project tag”（项目标签）是您的组织附加在 claude.ai 项目上的标签，例如将 `cost_code` 设置为 `CC-4410`。项目标签让您可以按组织已在使用的代码对 Claude Enterprise 用量和成本进行分类。Admin API 让您自己的系统能够设置它们。
 
 ## 何时使用项目标签
 

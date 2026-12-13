@@ -19,6 +19,8 @@ Anthropic 从这些固定 IP 地址向您的系统发送请求（例如，向您
 
 所有 Anthropic 客户共享这些出站地址。来自这些地址的请求仅表明它经由 Anthropic 发出，而不能表明是哪个客户发送的，因此请勿将它们用作您唯一的访问控制手段。
 
+在 Claude Platform on AWS 上，[OpenTelemetry 追踪数据投递](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-and-health)来自其他地址，这些地址可能会发生变化。
+
 ### IPv4
 
 ```text wrap

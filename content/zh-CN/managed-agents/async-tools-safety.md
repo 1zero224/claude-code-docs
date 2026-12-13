@@ -41,7 +41,7 @@ featureMetadata:
 
 ## 将工具输出视为不可信
 
-工具的结果可能携带来自您控制范围之外的文本，例如工单、电子邮件或抓取的页面，并且脚本可以将该文本传递给智能体。能够影响该文本的攻击者可能会试图改变智能体的行为方向（"indirect prompt injection"（间接提示注入））。在某个调用处于打开状态期间，智能体也可能将此类文本误认为是该调用的结果。
+工具的结果可能携带来自您控制范围之外的文本，例如工单、电子邮件或抓取的页面，并且脚本可以将该文本传递给智能体。能够影响该文本的攻击者可能会试图改变智能体的行为方向（“indirect prompt injection”（间接提示注入））。在某个调用处于打开状态期间，智能体也可能将此类文本误认为是该调用的结果。
 
 不要依赖智能体对结果的解读来暂缓有风险的步骤。如需进一步加固，请参阅[让不受信任的输入远离强大的工具](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-untrusted-input-away-from-powerful-tools)。
 

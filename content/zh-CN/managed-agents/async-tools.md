@@ -65,7 +65,7 @@ featureMetadata:
 * [为异步工具构建客户端](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-tutorial)：您想通过构建一个完整的程序来学习。
 * [安全使用异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-safety)：您的智能体会执行有风险的步骤，或者您依赖审批。
 * [管理使用异步工具的会话](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-manage)：您的客户端已能正常工作，您想在调用运行期间发送消息、提前结束工作或重新连接。
-* [异步工具与其他会话功能](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-features)：您使用了其他功能，例如子智能体、"outcomes"（结果）或计划部署。
+* [异步工具与其他会话功能](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-features)：您使用了其他功能，例如子智能体、“outcomes”（结果）或计划部署。
 * [异步工具的脚本和线程规则](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules)：您需要某条确切的规则，例如调用的时间限制、线程何时进入空闲状态，或智能体停止时脚本会发生什么。
 * [使用异步工具的会话中的错误](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-errors)：某个请求失败，或会话报告了错误。
 

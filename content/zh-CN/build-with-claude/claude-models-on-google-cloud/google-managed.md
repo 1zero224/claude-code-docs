@@ -89,7 +89,7 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
 
 ## 发起请求
 
-发往 Claude Models on Google Cloud (Google managed) 的请求会发送到以 `:rawPredict` 结尾的 Agent Platform 端点 URL。"Streaming"（流式传输）请求则改用 `:streamRawPredict`。
+发往 Claude Models on Google Cloud (Google managed) 的请求会发送到以 `:rawPredict` 结尾的 Agent Platform 端点 URL。“Streaming”（流式传输）请求则改用 `:streamRawPredict`。
 
 请求与 [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 请求几乎完全相同，主要有两点区别：
 

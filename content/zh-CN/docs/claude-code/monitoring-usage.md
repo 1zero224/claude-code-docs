@@ -1128,7 +1128,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
 * 某项检查拒绝了工具调用或要求显示权限提示，[无安全事件的调用](#calls-without-a-safety-event)除外
-* [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求
+* [沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)拒绝某个连接或请求
 * hook 阻止了某个结果或轮次结束
 
 该事件与其他事件一起导出，没有单独的设置。该事件自身的属性不包含命令文本、文件路径、主机名或 MCP 服务器和工具名称。该记录还携带每个事件都有的[标准属性](#standard-attributes)，其中可能包括 `workspace.host_paths` 和[仓库属性](#repository-attributes)。要查看事件背后的命令或 MCP 工具，请设置 `OTEL_LOG_TOOL_DETAILS=1` 并读取匹配的 `tool_decision` 事件上的 `tool_parameters`。
@@ -1191,9 +1191,9 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 | `"auto_mode_no_verdict"` | 没有可用的[分类器判定结果](https://code.claude.com/docs/zh-CN/errors.md#auto-mode-cannot-determine-the-safety-of-an-action)，例如在请求失败之后 | `reason_code` |
 | `"safety_check"` | 内置安全检查，例如针对在您的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外进行的 Read、Edit 或 Write | `circuit_breaker` |
 | `"static_analysis"` | Bash 或 Monitor 命令的编写方式，例如过于复杂而无法分析的命令 | `reason_code` |
-| `"sandbox_override"` | [在沙箱之外运行命令](https://code.claude.com/docs/zh-CN/sandboxing.md#the-unsandboxed-retry-escape-hatch)的提示 | `reason_code` |
+| `"sandbox_override"` | [在沙箱之外运行命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)的提示 | `reason_code` |
 | `"user_rejected"` | 有人拒绝或关闭了[无类别](#prompts-with-no-category)的提示或仅由 hook 要求的提示，或者 `canUseTool` 回调或 `--permission-prompt-tool` 工具拒绝了这样的提示 | `decision_source` |
-| `"sandbox_network"` | 调用已运行，且[沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandboxing.md#network-isolation)拒绝了某个连接或请求 | `sandbox_violation_count` |
+| `"sandbox_network"` | 该调用已运行，且[沙箱的网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)拒绝了某个连接或请求 | `sandbox_violation_count` |
 | `"sandbox_other"` | 与 `"sandbox_network"` 类似，但没有任何被拒绝的目标可识别为主机名或 IP 地址 | `sandbox_violation_count` |
 | `"hook_review"` | hook [阻止了调用的结果](https://code.claude.com/docs/zh-CN/hooks.md#posttooluse-decision-control)或[轮次结束](https://code.claude.com/docs/zh-CN/hooks.md#stop-decision-control) | `hook_event` |
 | `"other"` | 其他值均无法描述的拒绝 | `reason_code` |

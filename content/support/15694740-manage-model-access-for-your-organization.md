@@ -18,6 +18,8 @@ Model access and effort limits are determined at two levels:
 
 The organization setting is the ceiling. A role can't grant access to a model that's disabled for the organization, and a role can't allow an effort level higher than the organization's cap. When the feature first becomes available, every model is enabled and set to its highest effort level at both levels, so nothing changes for your members until you adjust these settings.
 
+The automated safety check that reviews Claude's actions before they run can use a model that Anthropic chooses, even if that model is disabled for your organization or a member's role. This doesn't make the model available to members. Claude Tag is an exception in some cases: if a model its safety check uses is disabled for your organization or a member's role, some tasks may not run.
+
 **Note:** Haiku models are always available to every member and can’t be disabled. This guarantees members always have at least one model to fall back to.
 
 ## Who each level affects
@@ -42,7 +44,7 @@ The organization setting is the ceiling. A role can't grant access to a model th
 
 If any custom role uses the model you’re disabling as its default, you’ll be prompted to change that role’s default before the change can be saved.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1797028200&amp;signature=b6a0c2e0c6007fa14bd1b6e307d5a17977b9c170b92cba9395aea91172b98afd&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsI7FRFBVAod9uc510lwOZdAhF4fz8VJUyLuO%0A1KIBzAI7OwRmEZw0g2M%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693922/bfc5de6626eb19dca1d7caf818ca/c3cd8bb6-f86c-4d01-92da-6ae4ca966662?expires=1797192900&amp;signature=33de37df8d763f49b60015b89f99fcf583b86872b1104c1f386cca7843a322e6&amp;req=diUmEs93nohdW%2FMW1HO4zTqNsI7ET1peAod9uc510ly4nI6pYPs6NvxPxYHv%0AoZY5N6KUUiGUafeQKqE%3D%0A)
 
 ---
 
@@ -76,7 +78,7 @@ If any custom role has an effort cap higher than the new organization cap for th
 
 Only models the role grants access to can be selected as that role’s default model.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1797028200&amp;signature=67a1e1af73d94dc025f9eff6a363947491d1308917daaabc4ec1dc2e48d2b531&amp;req=diUmEs93nohdWvMW1HO4zYj9SPID74m%2FXsqpNqvyFRLo0fXBOkS8Y%2BmbRvCM%0AKr%2BmxOF85juX6VT%2B3YQ%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693923/880665a87dbd4776cf19d6063a37/29d30c6d-f9fc-408c-8c72-4320c6d88d14?expires=1797192900&amp;signature=afcd88475c51d15e415aeb76751ce48f4db6bec79ac32415bc1e2d8f36259b72&amp;req=diUmEs93nohdWvMW1HO4zYj9SPIC5IO0XsqpNqvyFRLAkj30LzUau49cWWsd%0AkhWG6fnteuLf2oKBP2Q%3D%0A)
 
 ---
 
@@ -94,7 +96,7 @@ Effort limits determine how much computation members on a role can apply per res
 
 5. Click "Save" to save your changes.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1797028200&amp;signature=f297f18c1a27801a977ebb9303b04852bc548a68e89b53e17ce599d3a91b819d&amp;req=diUmEs93nohdXvMW1HO4ze1xBzS8cbEbDeA1RkowXUEOsidi%2FHIVW3zePRss%0AhGR9gdHZcDfxhPw0Gk0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2514693927/7a25673b3b075d72adb3cdc371e3/d2d7cd8d-a713-4e91-a706-f589ac46a9fe?expires=1797192900&amp;signature=7755b9a5ac662f15ddefb0dd9b1caa73c8130335afa803dccef4f0145aeee3ed&amp;req=diUmEs93nohdXvMW1HO4ze1xBzS9ersQDeA1RkowXUGIIsEGkzeY1Hnb0gGm%0Ajw%2Fj1Z4XWA9F8qFFfMk%3D%0A)
 
 Members on the role see only effort levels at or below the cap in their model menu. Note that available effort levels differ depending on the model, and some models don’t support effort level settings at all. For an explanation of each level, see **[Change the model, effort, and thinking settings](https://support.claude.com/en/articles/8664678)**.
 

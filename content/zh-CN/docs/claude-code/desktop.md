@@ -90,7 +90,7 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 
 ### 选择权限模式
 
-权限模式控制 Claude 在会话期间的自主程度：它是否在编辑文件、运行命令或两者之前询问。您可以随时使用输入框下方一行中的模式选择器切换权限模式。要自己批准每项更改，请切换到 Manual。
+权限模式控制 Claude 是否在编辑文件、运行命令或两者之前询问。使用输入框下方一行中的模式选择器切换权限模式。要自己批准每项更改，请切换到 Manual。
 
 要为新的本地会话设置默认权限模式，请将 `permissions.defaultMode` 添加到您的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#where-settings-live)。您在本地会话中选择的模式会按文件夹被记住，并优先于项目 `.claude/` 设置中的 `defaultMode`。新的本地会话仍可能以 `~/.claude/settings.json` 或托管设置中的 `defaultMode` 启动，因此请在发送第一条消息之前检查选择器。如果您选择 Plan，它仅适用于当前会话。
 

@@ -58,15 +58,7 @@ description: 通过指定精确格式、预填充响应、使用示例进行约�
 ## 预填充 Claude 的响应
 
 <Note>
-  Claude 4.6 及更高版本的模型以及 
-
-  [Claude Mythos Preview](https://anthropic.com/glasswing)
-
-   不支持预填充。请在支持的模型上改用
-
-  [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
-
-  ，或改用系统提示指令。
+  Claude 4.6 及更高版本的模型以及 [Claude Mythos Preview](https://anthropic.com/glasswing) 不支持预填充。请在支持的模型上改用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，或改用系统提示指令。
 </Note>
 
 使用您想要的格式预填充 `Assistant` 轮次。这个技巧可以绕过 Claude 友好的开场白，并强制执行您的结构。

@@ -718,6 +718,12 @@ featureMetadata:
 
 如果该版本已被缓存，则只有校验和查询会失败。在这种情况下，请跳过上述两个步骤，让智能体运行 `go env -w GONOSUMDB=go.example.com`。如果您同时设置了两者，请同样在 `GONOSUMDB` 中列出每个 `GOPRIVATE` 主机。`packages` (csharp, go: `Packages`) 中的 Go 模块会在智能体能够设置其中任何一个之前安装，因此请在会话期间安装来自其他主机的模块。
 
+#### 从受限沙箱调用 Claude API
+
+如果 `allowed_hosts` (java, php: `allowedHosts`; csharp, go: `AllowedHosts`) 允许 `limited` 沙箱中的代码访问 `api.anthropic.com`，则该代码可以调用 Claude API。API 会拒绝其中的部分调用，具体取决于调用执行的操作以及拥有其密钥的组织。在 2026 年 12 月 14 日之前，被拒绝的调用会更少。有关这些调用、它们的错误以及如何迁移它们，请参阅[受限沙箱中的 Claude API 限制](https://platform.claude.com/docs/zh-CN/managed-agents/limited-sandbox-api-calls)。
+
+在任何环境中，都不要向智能体提供 Claude API 的 API 密钥或访问令牌，即使存放在 vault 中也不行。原因请参阅安全指南中的[将凭据保存在保管库中](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#keep-credentials-in-vaults)部分。
+
 #### 不受限网络的风险
 
 使用 `unrestricted` 网络时，沙箱中的代码可以向互联网上的任何主机发送请求，但通用安全阻止列表中的主机除外。在选择此模式之前，请考虑智能体可以利用这种访问权限做什么：

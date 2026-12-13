@@ -75,13 +75,17 @@ Then ask again. If Claude still can't reach the site, wait a few minutes and sta
 
 Saved credentials, like API keys and passwords, aren't available in Claude yet. Some services let you sign in through a connector instead.
 
+## When code runs out of memory
+
+If code in the virtual machine on your own computer fails with **Out of memory** or `failed: oom`, [raise the memory limit](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), then ask Claude to try again.
+
 ## When your server, lab machine, or cluster doesn't connect
 
 Try these fixes for [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster):
 
 * **The machine isn't in the list, or stops responding**: run the **Add compute** command on it again. Check that you signed in there with the same Claude account and organization. Signing out of Claude Code doesn't change the account, so to switch accounts, add `--switch-account` to the end of the **Add compute** command.
 * **Claude says the chat can't use the machine**: start a new chat on [claude.ai](https://claude.ai) in your browser.
-* **You're connecting Windows Subsystem for Linux (WSL)**: remote control doesn't work there yet, so [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-to-wsl-on-windows) instead. For smaller jobs, use the [virtual machine on your PC](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer).
+* **You're connecting Windows Subsystem for Linux (WSL)**: run the **Add compute** command in the Ubuntu terminal, and leave it open. If that doesn't work, [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-to-wsl-on-windows) instead. For smaller jobs, use the [virtual machine on your PC](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer).
 * **You need `sudo` and don't have it**: ask the machine's admin to run the line shown in the terminal. It installs bubblewrap, which sandboxes Claude's code. Then run the **Add compute** command again.
 * **The machine is behind a firewall**: allow outbound HTTPS to `api.anthropic.com`, `platform.claude.com`, `claude.ai`, and `downloads.claude.ai`. To install packages, also allow `pypi.org`, `files.pythonhosted.org`, `conda.anaconda.org`, `github.com`, and `*.githubusercontent.com`. If the firewall can't allow these sites, [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh) instead.
 * **Your cluster doesn't let programs keep running on the login node**: start a job with `srun --pty bash -l`, and run the command there. The compute node needs internet access, and the connection ends when the job does.

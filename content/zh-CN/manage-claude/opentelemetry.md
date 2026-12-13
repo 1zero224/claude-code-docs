@@ -47,7 +47,7 @@ featureMetadata:
 
 Claude API 和 SDK 可以使用 [OpenTelemetry](https://opentelemetry.io/)（OTel）追踪您的 Messages API 请求、工具使用和 Managed Agents 会话。您可以在已有的可观测性平台中查看这些追踪。您可以使用它们调试失败或缓慢的请求、跟踪令牌消耗和延迟，并基于真实流量构建评估。您还可以在应用程序自身的追踪中看到每个请求，并将其关联到发送该请求的用户或功能。
 
-OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标准。"trace"（追踪）是一个请求在您的系统中的完整记录。"span"（跨度）是追踪中的一个步骤，例如一次模型请求或一次工具使用。API 和 SDK 使用 [GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)中的属性，因此支持这些约定的平台无需额外设置即可识别这些 span。
+OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标准。“trace”（追踪）是一个请求在您的系统中的完整记录。“span”（跨度）是追踪中的一个步骤，例如一次模型请求或一次工具使用。API 和 SDK 使用 [GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)中的属性，因此支持这些约定的平台无需额外设置即可识别这些 span。
 
 ## 入门
 
@@ -65,7 +65,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
   </Card>
 
   <Card title="设置 API 追踪" icon="cloud" href="https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api" layout="horizontal">
-    在 Claude Console 中添加目标。
+    在 Claude Console 中或使用 Admin API 添加目标。
   </Card>
 
   <Card title="Span 参考" icon="book" href="https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans" layout="horizontal">
@@ -84,7 +84,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 | 由[工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)运行的客户端工具 | ✅ | — | ✅ |
 | [自托管沙箱](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#trace-a-self-hosted-sandbox)中的工具 | ✅ | — | ✅ |
 | 其他 API 请求，例如上传文件 | ✅ | — | ✅ |
-| 设置 | [代码](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk) | [Console](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) | 两者 |
+| 设置 | [在代码中设置 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk) | [Console 或 Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) | 两者 |
 | 所需权限 | 无 | [管理员](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#what-you-need) | [管理员](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#what-you-need) |
 | 覆盖范围 | 使用 SDK 的客户端 | 任何客户端 | 任何客户端 |
 | 云平台支持 | 请参阅 [SDK 追踪的可用性](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#feature-availability) | Claude API<br />Claude Platform on AWS | Claude API<br />Claude Platform on AWS |

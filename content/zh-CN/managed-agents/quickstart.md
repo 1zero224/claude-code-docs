@@ -827,15 +827,7 @@ featureMetadata:
     </CodeGroup>
 
     <Tip>
-      本快速入门使用云环境。要决定是否改为通过
-
-      [自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)
-
-      在您自己的基础设施上运行工具，请参阅
-
-      [选择智能体环境](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment)
-
-      。
+      本快速入门使用云环境。要决定是否改为通过[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)在您自己的基础设施上运行工具，请参阅[选择智能体环境](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment)。
     </Tip>
   </Step>
 

@@ -35,7 +35,7 @@ Claude Opus 5.5 生成输出令牌的速度比 Claude Opus 5 快 30% 以上，�
 
 ## 校准 effort
 
-[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）是控制 Claude Opus 5.5 思考量的主要手段，而且由于思考始终处于开启状态，在权衡智能、"latency"（延迟）和成本时，它是首先需要调整的设置。从 `medium` 开始（这是 Claude Opus 5.5 的默认值；Claude Opus 5 的默认值为 `high`），显式设置该值，并针对您自己的评估测试多个级别，而不是沿用您在 Claude Opus 5 上使用的设置。不同模型之间，相同名称的 effort 级别并不对应相同的思考量：在 Anthropic 的测试中，Claude Opus 5.5 在 `medium` 下的编码和知识工作评估表现达到或超过了 Claude Opus 5 在 `high` 下的表现，而在若干编码评估中，`low` 的表现也接近这一水平，且成本低得多。请参阅 [Claude Opus 5.5 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-opus-5-5)。
+[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）是控制 Claude Opus 5.5 思考量的主要手段，而且由于思考始终处于开启状态，在权衡智能、“latency”（延迟）和成本时，它是首先需要调整的设置。从 `medium` 开始（这是 Claude Opus 5.5 的默认值；Claude Opus 5 的默认值为 `high`），显式设置该值，并针对您自己的评估测试多个级别，而不是沿用您在 Claude Opus 5 上使用的设置。不同模型之间，相同名称的 effort 级别并不对应相同的思考量：在 Anthropic 的测试中，Claude Opus 5.5 在 `medium` 下的编码和知识工作评估表现达到或超过了 Claude Opus 5 在 `high` 下的表现，而在若干编码评估中，`low` 的表现也接近这一水平，且成本低得多。请参阅 [Claude Opus 5.5 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-opus-5-5)。
 
 在给定级别下，Claude Opus 5.5 每个轮次的思考量往往多于 Claude Opus 5，在 `xhigh` 和 `max` 下尤其如此。如果您保留为 Claude Opus 5 设置的 `effort` 值，预计轮次会更长，输出令牌会更多。以下三项调整会有所帮助：
 

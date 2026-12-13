@@ -14,7 +14,7 @@ description: 通过 Compliance API 访问 claude.ai 组织的聊天内容、文�
   **前提条件：** 在组织范围内列出聊天无需前提条件。若要将聊天列表筛选到特定用户，您需要从[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)获取用户 ID。本页面上的其他端点直接接受资源 ID。
 </Check>
 
-本页面上的端点向合规审查人员公开 Claude Enterprise 的聊天内容、文件上传、项目和项目附件。它们支持 “eDiscovery”（电子取证）导出、"data loss prevention"（数据丢失防护），即 DLP 的执行，以及账户删除响应。聊天、文件和项目内容的保留时长取决于您组织的保留策略。当用户在 claude.ai 中删除聊天时，其消息内容、附加文件、工具生成的文件和 artifacts 会随之一并删除，但[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)中所述的情况除外。Compliance API 仍会列出该聊天，其 `deleted_at` 字段已填充且 `name` 为空，并返回不含内容的消息。已被硬删除的聊天（通过 Compliance API 本身删除，或在组织的保留窗口到期后删除）无法检索。
+本页面上的端点向合规审查人员公开 Claude Enterprise 的聊天内容、文件上传、项目和项目附件。它们支持 “eDiscovery”（电子取证）导出、“data loss prevention”（数据丢失防护），即 DLP 的执行，以及账户删除响应。聊天、文件和项目内容的保留时长取决于您组织的保留策略。当用户在 claude.ai 中删除聊天时，其消息内容、附加文件、工具生成的文件和 artifacts 会随之一并删除，但[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)中所述的情况除外。Compliance API 仍会列出该聊天，其 `deleted_at` 字段已填充且 `name` 为空，并返回不含内容的消息。已被硬删除的聊天（通过 Compliance API 本身删除，或在组织的保留窗口到期后删除）无法检索。
 
 这两个作用域仅授予在 claude.ai 中创建的 Compliance Access Key（`sk-ant-api01-...`）；请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access) 以配置一个。`read:compliance_user_data` 作用域涵盖检索操作；`delete:compliance_user_data` 仅在使用删除端点时需要。聊天、文件、项目和附件端点不对 Admin API 密钥（`sk-ant-admin01-...`）开放；使用 Admin API 密钥进行身份验证的调用会返回 [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden)。
 
@@ -347,7 +347,7 @@ curl --fail-with-body -sS -G \
 * **对话：** 它包含远程会话而非聊天。其 `chats_count` 统计这些会话，最多 5,000 个。若要检索它们，请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。
 * **文件：** 每次保存文件都会为其分配一个新 ID，之前的 ID 随后会返回 404。该 404 并不意味着文件已不存在。若要获取当前 ID，请再次调用[列出项目附件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/attachments/list)。
 * **已删除的项目：** 当用户删除新版项目体验中的项目时，API 将不再返回该项目及其文件，并且其会话也会随之一并删除。请参阅[保留与删除](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retention-and-deletion)。用户删除的经典项目仍会被列出，并设置 `deleted_at`。
-* **删除请求：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)和[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)无法删除新版项目体验中的项目或其文件。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。
+* **删除请求：** 请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
 ## 删除内容
 
@@ -355,12 +355,12 @@ curl --fail-with-body -sS -G \
   每次成功的删除都是永久性的。没有恢复窗口。删除并不总是会移除所有相关内容。请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
 </Warning>
 
-Compliance API 为聊天、文件、项目文档和整个项目提供了删除端点。使用删除聊天端点删除的聊天无法恢复，并且此后不再出现在列表响应中。这些端点无法删除[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目或其文件。
+Compliance API 为聊天、文件、项目文档和整个项目提供了删除端点。使用删除聊天端点删除的聊天无法恢复，并且此后不再出现在列表响应中。
 
 * [删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)：同时删除该聊天的消息以及附加到这些消息的所有文件。
 * [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)：可处理聊天文件和项目文件。
 * [删除项目文档](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/documents/delete)：按 ID 删除单个项目文档。
-* [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)：对于经典项目，请参阅[删除项目前先分离聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#detach-chats-before-deleting-a-project)。
+* [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)：对于经典项目，请参阅[删除项目前先分离聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#detach-chats-before-deleting-a-project)。对于新版项目体验中的项目，请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
 对于统一 Claude 体验中的聊天，[删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)还会删除为该聊天启动的云端会话。它不会删除由这些会话启动的会话。
 
@@ -399,6 +399,7 @@ curl --fail-with-body -sS -X DELETE \
 * **云端的文件副本：** [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除聊天的云端会话中该文件的副本。删除聊天会删除为该聊天启动的会话，但不会删除由这些会话启动的会话。
 * **用于代码执行的文件副本：** 对于上传到已开启代码执行的聊天中的文件，[删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)不会删除该聊天为运行代码而保留的副本。若要删除该副本，请删除使用该文件的每个聊天。
 * **计划任务：** [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)不会删除经典项目中的 Cowork 计划任务，并且没有任何 Compliance API 端点可以删除它们。拥有任务的用户可以在 claude.ai 中删除它。
+* **新版项目体验中的项目：** 删除此类项目或其文件后，可能会保留部分内容。请参阅[删除可能保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-the-delete-can-leave)。
 
 聊天被删除后，没有任何端点会按聊天列出剩余的文件。若要删除 Claude 提供给用户的文件：
 
@@ -419,6 +420,82 @@ curl --fail-with-body -sS -X DELETE \
 ```
 
 若要解决此问题，请使用 `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` 列出该项目的聊天（`project_ids[]` 筛选器需要至少一个 `user_ids[]` 值；通过[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)枚举 ID），使用 `DELETE /v1/compliance/apps/chats/{claude_chat_id}` 删除每一个聊天（或在 claude.ai 中将其移出项目），然后重试项目删除。
+
+### 删除新版项目体验中的项目或文件
+
+以下端点用于删除新版项目体验中的项目或其某个附件：
+
+* [删除项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/delete)会删除项目，连同其远程会话、附件以及 Claude 为其保留的记忆。正在运行的会话会停止。
+* [删除文件](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/files/delete)会根据文件的当前 ID 删除项目的某个附件。如果您必须保留该文件，请先将其导出。
+
+任一调用成功后，Compliance API 将不再返回其删除的内容。存储的内容随后会被擦除。有关可能保留的内容，请参阅[删除可能保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-the-delete-can-leave)。
+
+若要删除项目：
+
+<Steps>
+  <Step title="导出您必须保留的内容">
+    从以下来源导出：
+
+    * [项目会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。会话列表可能会遗漏部分较旧的会话，而删除操作仍可能移除它们。
+    * [项目附件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-projects-and-attachments)。
+    * 项目所有者的聊天。若要找到这些聊天，请调用[列出聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/list)，在 `user_ids[]` 中传入所有者的 ID，且不传入 `project_ids[]`。请参阅[删除可能影响的聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#chats-the-delete-can-affect)。
+  </Step>
+
+  <Step title="删除项目">
+    调用删除项目。如果调用失败，请参阅与其响应对应的章节：
+
+    * **403：** [删除被组织设置拒绝](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-refused-by-organization-settings)
+    * **409：** [阻止删除的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#sessions-that-block-the-delete)
+    * **超时、429 或 5xx：** [部分删除与重试](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#partial-deletes-and-retries)
+  </Step>
+
+  <Step title="确认删除">
+    删除返回 200 表示项目已不存在。如果您最后一次删除调用未返回 200，请调用[获取项目详情](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/retrieve)。请使用具有读取作用域且涵盖该项目所属组织的密钥。
+
+    | 获取项目详情返回 | 含义 |
+    | ----- | ----- |
+    | 该项目 | 项目尚未被删除。 |
+    | 404（如果[列出项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/list)等读取操作在删除前刚刚返回过该项目） | 项目通常已不存在。 |
+    | 403 或任何其他 404 | 该响应无法表明项目是否已不存在。 |
+  </Step>
+</Steps>
+
+#### 删除可能影响的聊天
+
+删除项目可能会影响两类聊天。这些聊天可能位于任何项目中，也可能不属于任何项目，且删除响应不会列出它们。
+
+* **已升级的经典项目中的聊天：** 这些聊天可能会在云端会话中继续进行。[升级经典项目](https://code.claude.com/docs/zh-CN/claude-projects#members-keep-classic-projects)会将所有者在其中的大部分会话移至新项目。删除项目可能会删除其中部分会话。
+
+  会话已被删除的聊天会保留，[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)仍会返回其消息。但该聊天可能无法再接收新消息，并可能丢失[仅由其会话保存的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。若要删除此类聊天，请使用[删除聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/delete)。
+
+* **从 Cowork 会话中打开的聊天：** 如果项目所有者从删除操作移除的某个 Cowork 会话中打开了聊天，该聊天可能无法再接收消息。请不要依赖此类聊天在调用后仍然保留。
+
+#### 删除可能保留的内容
+
+删除项目可能会保留以下内容：
+
+* **远程会话：** 项目的部分远程会话可能会保留。
+* **升级之前的会话：** [从经典项目升级](https://code.claude.com/docs/zh-CN/claude-projects#members-keep-classic-projects)之前的会话可能会保留。在删除之前，API 会将这些会话列在新项目下。
+* **计划任务：** 删除操作会结束项目的部分计划任务，而其他计划任务可能会继续运行。拥有任务的用户可以在 claude.ai 中删除它。
+* **已发布的 artifacts 和本地文件：** 这些会话发布的 artifacts 会保留。这些会话留在用户计算机或自托管运行器上的文件也会保留。
+* **上传：** 当用户将文件附加到项目中的消息时，项目会保存其自己的副本。删除项目或该副本后，用户上传的文件可能仍会保留。
+* **聊天：** 部分聊天可能会保留。请参阅[删除可能影响的聊天](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#chats-the-delete-can-affect)。
+
+#### 部分删除与重试
+
+删除包含大量会话的项目可能需要多次调用。429 或不带错误代码的 503 可能会在部分会话已被删除之后出现。这些会话会保持已删除状态。
+
+在调用未返回 200 后，请按第一个匹配的行处理：
+
+| 结果 | 处理方式 |
+| ----- | ----- |
+| `x-should-retry: false` 标头 | 不要重复调用。 |
+| 超时或 5xx 响应 | 使用退避策略重复调用。 |
+| 429 | 至少等待 `retry-after` 秒，然后重复调用。如果 429 再次出现，请进行退避。 |
+
+#### 阻止删除的会话
+
+当项目包含会阻止删除的会话时，删除项目会返回 409 Conflict 且不会删除任何内容。例如，连接到所有者计算机的线程的会话。拥有超过 5,000 个会话的项目也可能会以这种方式被拒绝。请参阅[项目包含此 API 无法删除的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#project-has-sessions-this-api-cannot-delete)。
 
 ## 后续步骤
 

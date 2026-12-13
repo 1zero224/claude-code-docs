@@ -6,7 +6,7 @@ description: 一个开源的 Agent Skill，为 Claude 提供最新的 API 参考
 
 `claude-api` 技能是一个开源的 [Agent Skill](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview)，为 Claude 提供详细且最新的参考资料，用于在以下两个 Anthropic 平台上构建应用程序：
 
-* **Messages API：** 用于单次请求、"streaming"（流式传输）聊天、"tool use"（工具使用）、批处理、"prompt caching"（提示缓存）、结构化输出和自定义智能体循环的主要平台
+* **Messages API：** 用于单次请求、“streaming”（流式传输）聊天、“tool use”（工具使用）、批处理、“prompt caching”（提示缓存）、结构化输出和自定义智能体循环的主要平台
 * **Claude Managed Agents（beta）：** 由 Anthropic 托管的平台，用于服务器管理的有状态智能体，提供 Anthropic 托管的工具执行、持久化智能体配置以及每个会话独立的沙箱
 
 它为 Messages API 和 Managed Agents 覆盖了八种编程语言：Python、TypeScript、C#、Go、Java、PHP、Ruby 和 cURL。

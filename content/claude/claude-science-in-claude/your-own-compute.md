@@ -19,7 +19,7 @@ Claude can run code in three places:
 | | Anthropic's cloud (default) | Your own computer | Server, lab machine, or cluster |
 | - | - | - | - |
 | **Best for** | Quick analyses and small datasets | Keeping data loaded longer | Large or long-running jobs |
-| **What you need** | Nothing to set up | Mac, or Windows PC with an Intel or AMD processor. Intel Macs need desktop app version 19.9903 or later. | Linux machine or Apple silicon Mac |
+| **What you need** | Nothing to set up | Mac, or Windows PC with an Intel or AMD processor. Intel Macs need desktop app version 19.9903 or later. | Linux machine, Apple silicon Mac, or [Windows PC with WSL](#connect-to-wsl-on-windows) |
 | **Files Claude can use** | Files you attach to the chat | Files you attach to the chat, and folders you add | Files you attach to the chat, and files in folders you name |
 | **GPUs** | No | Only on an Apple silicon Mac, [outside the virtual machine](#on-your-own-computer) | NVIDIA and Apple silicon GPUs |
 
@@ -29,7 +29,7 @@ In the [Claude desktop app](https://claude.com/download), go to **Settings > Cap
 
 To help protect your computer, code runs by default in a virtual machine, separate from your other software and from files you haven't added. Unless you raise its limits, it can use up to 4 processor cores and 4 GB of memory, or up to 8 GB if your computer has more than 16 GB.
 
-To raise these limits, open a chat that uses your computer in the desktop app. Select the computer icon (**Compute**) at the top, then select your computer. Choose a **Memory limit** and **Processor limit**, then restart the app. If you need more, connect [a server, lab machine, or cluster](#on-a-server-lab-machine-or-cluster), or tell us what you need at [claude-science-feedback@anthropic.com](mailto:claude-science-feedback@anthropic.com).
+To raise these limits, open a chat that uses your computer in the desktop app. Select the computer icon (**Compute**) at the top right, then select your computer under **Remote compute**. Choose a **Memory limit** and **Processor limit**, then restart the app. If you need more, connect [a server, lab machine, or cluster](#on-a-server-lab-machine-or-cluster), or tell us what you need at [claude-science-feedback@anthropic.com](mailto:claude-science-feedback@anthropic.com).
 
 Select **+** in the message box, then **Add folder**, to let code in the virtual machine read a folder. This needs desktop app version 18.57950 or later.
 
@@ -37,7 +37,7 @@ On Pro, Max, and Ultra plans, you can run code directly on an Apple silicon Mac,
 
 To use all of your computer's cores and memory, use its GPU, or read large files from your folders, connect your Apple silicon Mac or Linux computer with [remote control](#connect-with-remote-control), and on Linux, answer yes when setup asks about an NVIDIA GPU. Code then runs in a sandbox instead of a virtual machine. The sandbox helps keep your computer and data safe by limiting which files and sites the code can reach.
 
-On Windows, [connect to WSL over SSH](#connect-to-wsl-on-windows) for large files, large jobs, or your NVIDIA GPU.
+On Windows, [connect to WSL](#connect-to-wsl-on-windows) for large files, large jobs, or your NVIDIA GPU.
 
 ## On a server, lab machine, or cluster
 
@@ -45,6 +45,8 @@ Choose how to connect your machine:
 
 * **Remote control (recommended)**: [run one command on the machine](#connect-with-remote-control) to connect it over HTTPS. Code runs in a [sandbox](#turn-off-the-sandbox) that limits which files and sites it can reach.
 * **SSH**: [connect from the Claude desktop app](#connect-over-ssh) if a firewall blocks remote control or you already use SSH. Claude runs shell commands as you, without a sandbox, and your computer needs to stay awake with the app open while Claude works.
+
+To run jobs on more than one server or cluster in the same chat, connect over SSH.
 
 ### Connect with remote control
 
@@ -55,7 +57,7 @@ Choose how to connect your machine:
 
 On a Slurm cluster, ask Claude to submit a Slurm job for large jobs or GPUs. To use several nodes or your own Slurm scripts, allow Claude to submit the job as you, outside the [sandbox](#turn-off-the-sandbox).
 
-To keep a Linux machine connected after you close the terminal, answer yes when setup asks to keep it running. If you connect a Mac, leave the terminal open to stay connected.
+To keep a Linux machine connected after you close the terminal, answer yes when setup asks to keep it running. If you connect a Mac or WSL, leave the terminal open to stay connected.
 
 In a new chat, Claude asks to use the machine you used last. Select **Allow**, or connect a different one from **Add compute**. If the machine doesn't connect, see [Troubleshooting](https://claude.com/docs/claude-science-in-claude/troubleshooting.md#when-your-server-lab-machine-or-cluster-doesn%E2%80%99t-connect). To see your machines, or get the steps to disconnect one from all chats, go to [**Settings > Capabilities**](https://claude.ai/settings/capabilities).
 
@@ -72,7 +74,7 @@ You can connect to Linux machines and Apple silicon Macs over SSH.
 3. Select **Connect** (or **Start new chat**, then send the message). When Claude asks, select **Allow**. Claude can then use the machine in your other chats in the app too.
 4. To run Claude Science code on the machine, also turn on [**Let Claude Science run code on this computer**](#on-your-own-computer). The code still runs on the machine you connected.
 
-Keep your computer awake and the app open while Claude works.
+Keep your computer awake and the app open while Claude works. Claude runs your own programs and Slurm jobs as shell commands, with no sandbox. If Claude Science's sandbox can't start on the machine, Claude runs analysis code that way too.
 
 With desktop app version 19.9903 or later, Claude Science code can use a Linux machine's NVIDIA GPUs. On a cluster, or if the code can't reach the GPU, ask Claude to use plain SSH commands for GPU work.
 
@@ -80,13 +82,15 @@ Claude can export an analysis, and copy files between the machine and the chat. 
 
 ### Connect to WSL on Windows
 
-To use Ubuntu in Windows Subsystem for Linux (WSL 2) on your own PC, connect to it over SSH. Shell commands run with no sandbox, and can change your Windows files too.
+To use Ubuntu in Windows Subsystem for Linux (WSL 2) on your own PC, [connect with remote control](#connect-with-remote-control) and run the command in the Ubuntu terminal. Code runs in a sandbox. Leave that terminal open to stay connected, and run the command again after a restart.
+
+You can also connect over SSH with these steps. Over SSH, shell commands run with no sandbox, and can change your Windows files too.
 
 1. In the Ubuntu terminal, run `sudo apt install openssh-server bubblewrap`, then `sudo service ssh start`.
 2. Run `hostname -I` there to get Ubuntu's address.
 3. Follow the steps to [connect over SSH](#connect-over-ssh). For the SSH host, enter your Ubuntu username and that address as `username@address`. Select **Trust and connect**, then enter your Ubuntu password.
 
-Keep the Ubuntu window open or minimized while Claude works. After a restart, open Ubuntu again. If Claude can't connect, run `hostname -I` there to check the address.
+Keep the Ubuntu window open or minimized while Claude works. After a restart, open Ubuntu again. If Claude can't connect over SSH, run `hostname -I` there to check the address.
 
 ### Turn off the sandbox
 
@@ -125,3 +129,5 @@ If your Enterprise organization uses [custom roles](https://claude.ai/admin-sett
 * Server, lab machine, or cluster: **Claude Code**, **Claude Code cloud sessions**, **Claude Code remote control**, and **Computer access**
 
 To let members [turn off the sandbox](#turn-off-the-sandbox), an Owner adds `"remoteTools": { "allowWithoutSandbox": true }` in [**Organization settings > Claude Code > Managed settings**](https://claude.ai/admin-settings/claude-code). Settings saved there [replace most Claude Code settings you deploy to devices](https://code.claude.com/docs/en/managed-settings#how-claude-code-combines-managed-sources), so copy those in too.
+
+To have members' computers install packages from your organization's mirror, see [Use a package mirror](https://claude.com/docs/claude-science-in-claude/tools-and-environments.md#use-a-package-mirror).

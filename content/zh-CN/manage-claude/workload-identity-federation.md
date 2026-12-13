@@ -49,7 +49,7 @@ description: 使用来自您自己的身份提供商的短期身份令牌（而�
 
 ## 工作原理
 
-1. **您的 IdP 向工作负载颁发 JWT。** 在大多数平台上，工作负载已可通过 Kubernetes 投射的服务账户令牌、Google Cloud 元数据服务器、"Azure Instance Metadata Service"（Azure 实例元数据服务），即 IMDS，或 GitHub Actions OIDC 端点获取 JWT。JWT 的 `iss` 声明标识提供商，其 `sub` 及其他声明标识具体的工作负载。
+1. **您的 IdP 向工作负载颁发 JWT。** 在大多数平台上，工作负载已可通过 Kubernetes 投射的服务账户令牌、Google Cloud 元数据服务器、“Azure Instance Metadata Service”（Azure 实例元数据服务），即 IMDS，或 GitHub Actions OIDC 端点获取 JWT。JWT 的 `iss` 声明标识提供商，其 `sub` 及其他声明标识具体的工作负载。
 2. **SDK 将 JWT 交换为 Anthropic 访问令牌。** SDK 使用 [RFC 7523](https://www.rfc-editor.org/rfc/rfc7523) `jwt-bearer` 授权类型将 JWT 发送到 `POST /v1/oauth/token`。Anthropic 根据颁发者的 JWKS 和联合规则的匹配条件验证 JWT。然后它返回一个短期的 `sk-ant-oat01-...` 令牌，该令牌代表规则的目标服务账户行事。
 3. **SDK 在每个请求中发送该令牌，并在其过期前刷新。** 您的应用程序代码在不提供 API 密钥的情况下构造客户端，并照常调用 API。SDK 会在令牌过期前重新执行交换。
 

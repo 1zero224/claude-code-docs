@@ -1188,11 +1188,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      在循环中调用 
-
-      `runner.generate_tool_call_response()`
-
-       以获取工具结果，并在运行器将其发送给 Claude 之前检查是否有错误。
+      在循环中调用 `runner.generate_tool_call_response()` 以获取工具结果，并在运行器将其发送给 Claude 之前检查是否有错误。
     </Note>
   </Tab>
 
@@ -1229,11 +1225,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      在循环中调用 
-
-      `runner.generateToolResponse()`
-
-       以获取工具结果，并在运行器将其发送给 Claude 之前检查是否有错误。
+      在循环中调用 `runner.generateToolResponse()` 以获取工具结果，并在运行器将其发送给 Claude 之前检查是否有错误。
     </Note>
   </Tab>
 
@@ -1340,15 +1332,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      Ruby 工具运行器没有返回工具结果的钩子。一旦 
-
-      `runner.next_message`
-
-       返回，工具结果就是 
-
-      `runner.params[:messages]`
-
-       中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里检查它们。
+      Ruby 工具运行器没有返回工具结果的钩子。一旦 `runner.next_message` 返回，工具结果就是 `runner.params[:messages]` 中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里检查它们。
     </Note>
   </Tab>
 </Tabs>
@@ -1392,15 +1376,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      调用 
-
-      `runner.generate_tool_call_response()`
-
-       获取工具结果，对其进行修改，然后将其传递给 
-
-      `runner.append_messages()`
-
-      ，这样运行器就不会追加原始结果。
+      调用 `runner.generate_tool_call_response()` 获取工具结果，对其进行修改，然后将其传递给 `runner.append_messages()`，这样运行器就不会追加原始结果。
     </Note>
   </Tab>
 
@@ -1437,11 +1413,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      调用 
-
-      `runner.generateToolResponse()`
-
-       获取工具结果，然后就地修改它。运行器会为您追加修改后的结果。
+      调用 `runner.generateToolResponse()` 获取工具结果，然后就地修改它。运行器会为您追加修改后的结果。
     </Note>
   </Tab>
 
@@ -1613,15 +1585,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     ```
 
     <Note>
-      Ruby 工具运行器没有返回工具结果的钩子。一旦 
-
-      `runner.next_message`
-
-       返回，工具结果就是 
-
-      `runner.params[:messages]`
-
-       中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里修改它们。
+      Ruby 工具运行器没有返回工具结果的钩子。一旦 `runner.next_message` 返回，工具结果就是 `runner.params[:messages]` 中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里修改它们。
     </Note>
   </Tab>
 </Tabs>

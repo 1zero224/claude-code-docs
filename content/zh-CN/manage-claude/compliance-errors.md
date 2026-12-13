@@ -31,7 +31,7 @@ Compliance API 以 [Claude API 错误](https://platform.claude.com/docs/zh-CN/ap
 | ----- | ----- | ----- |
 | [400 Bad Request](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#400-bad-request) | 否 | 修正请求，或者如果消息表明 Compliance API 未启用，则启用它，然后重新发送。如果 `error.details.error_code` 为 `transcript_page_read_limit_exceeded`（消息表明会话记录的某一页太大而无法读取），请不要重新发送相同的请求；[记录页面过大](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#transcript-page-too-large)说明了应改为如何处理。如果该代码为 `api_key_not_restricted_to_organization`，请按照[密钥未限定于该组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#key-not-restricted-to-the-organization)中的说明创建新密钥。 |
 | [401 Unauthorized](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#401-unauthorized) | 否 | 密钥无法识别、已被停用或已过期；重新启用或替换密钥，然后重新发送。 |
-| [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden) | 否 | 创建一个带有所缺作用域的密钥或使用正确的密钥类型，然后重新发送。 |
+| [403 Forbidden](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#403-forbidden) | 否 | 创建一个带有所缺作用域的密钥或使用正确的密钥类型，然后重新发送。对于项目或文件删除返回的 403，另请参阅[删除被组织设置拒绝](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-refused-by-organization-settings)。 |
 | [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found) | 通常否 | 如果消息中指明了某个资源，则通常表示该资源已被删除或从未存在；请将其从您的队列中移除。有关例外情况，请参阅[含义不同的 404](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found)。 |
 | [409 Conflict](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#409-conflict) | 否 | 请求与资源的当前状态冲突；解决冲突（例如解除子资源的关联），然后重试。 |
 | [429 Too Many Requests](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#429-too-many-requests) | 是，在 `retry-after` 之后 | 等待 `retry-after` 中指定的秒数，然后重试；不要推进您的游标。 |
@@ -195,7 +195,7 @@ The projects in project_ids[] have too many sessions to list by project. Send fe
 * 对于第二个正文，请不带该筛选器进行列出。根据每个会话的 `claude_project_id` 进行匹配。
 * 对于最后一个正文，请执行相同操作，或发送更少的项目。
 
-如该章节所述，不带筛选器的列表会遗漏一些较旧的会话。
+如该章节所述，不带筛选器的列表会遗漏一些会话。
 
 ### 无效的远程会话排序或筛选器
 
@@ -297,6 +297,8 @@ Compliance Access Key 的作用域在创建后不可更改。要添加作用域�
 
 独立的 Claude Console 组织是指没有父组织的组织。它无法创建 Compliance Access Key，因此需要此类密钥的修复方法不适用于它。借助在 Compliance API 启用期间创建的 Console Admin API 密钥，它可以查询活动源。在 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 对您的组织可用期间创建的 Console Admin API 密钥也可以访问该 API。任何其他 Console Admin API 密钥都会从该 API 收到 403 错误。如果该 API 对您的组织可用，请另外创建一个 [Console Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
 
+对于新版项目体验中的项目，项目删除和文件删除还可能返回与作用域无关的 403。它通常带有错误代码。请参阅[删除被组织设置拒绝](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-refused-by-organization-settings)。
+
 ### 作用域不足：活动源
 
 **类型：** `permission_error`
@@ -366,6 +368,42 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed: ['delete:com
 
 **修复：** [创建一个新的 Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并选中 `delete:compliance_user_data`。删除作用域与 `read:compliance_user_data` 是分开的，以便只读审计密钥无法删除内容。
 
+### 删除被组织设置拒绝
+
+**类型：** `permission_error`
+
+**错误代码：** `organization_requires_own_api_key` 或 `organization_compliance_restricted`，在 `error.details.error_code` 中返回
+
+```text wrap
+The project's organization has compliance settings under which only an API key created in that organization can delete this kind of project. Nothing was deleted.
+```
+
+```text wrap
+One of the organizations your API key reaches has compliance settings that do not allow this kind of project to be deleted through the Compliance API, so this request cannot tell whether the project exists. Nothing was deleted.
+```
+
+**原因：** 阻止删除的是某个组织的合规设置，而不是密钥的作用域。以下任一调用都可能发生这种情况：
+
+* 对新版项目体验中的项目调用 `DELETE /v1/compliance/apps/projects/{project_id}`
+* 对该项目的某个文件调用 `DELETE /v1/compliance/apps/chats/files/{claude_file_id}`
+
+上面展示的是项目删除的正文。文件删除的措辞有所不同，因此请通过错误代码来识别每个响应。
+
+不带错误代码的 403 的消息可能以 `Your API key can delete this kind of` 开头。它表示该密钥只能在其自身所属的组织中执行删除，而该组织并不拥有此项目。
+
+密钥可以在何处删除新版项目体验中的项目取决于密钥：
+
+* 2026 年 6 月之后在 claude.ai 中创建的 Compliance Access Key 仅能在其创建时所在的组织中删除这些项目。
+* [在 admin.claude.com 创建的](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#keys-under-centralized-management)密钥以及大多数适用于所有组织的较旧密钥，可以在您父组织下的任何组织中删除这些项目。
+
+**修复：** 按如下方式处理每个响应：
+
+* 对于 `organization_requires_own_api_key`，请使用仅涵盖该项目所属组织的 [Compliance Access Key](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 发送请求。
+* 对于 `organization_compliance_restricted`，不要重试。如果您需要删除这些内容，请联系您的 Anthropic 代表。
+* 对于不带错误代码的 403，请使用仅涵盖该项目所属组织的密钥发送请求。
+
+`organization_compliance_restricted` 响应以及不带错误代码的 403 也可能出现在先前的调用已删除该项目之后。要检查该项目是否已不存在，请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
+
 ## 404 Not Found
 
 如果 404 的消息中指明了某个资源或资源类型，则表示路径中的 ID 不存在或已被删除。Compliance API 的删除操作是永久的，因此对先前已知的 ID 返回 404 通常意味着内容已不存在。它已被 Compliance API 删除调用或保留策略移除。对于文件或 Artifact，也可能是用户在 claude.ai 中删除了其所属聊天。
@@ -376,6 +414,8 @@ Missing required scopes. Got: ['read:compliance_user_data'] Needed: ['delete:com
 * **Security posture 端点返回的仅为 `Not found` 的消息：** 它并不表示请求未通过身份验证。[Security posture 结果参考](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)列出了其原因。
 * **`Local sessions are not available.`：** 当这些端点对您的父组织不可用时，每次本地会话调用（包括列表调用）都会返回此消息。该响应与会话 ID 无关，并且可能是暂时的。请保留您队列中的 ID，并参阅[未找到本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-session-not-found)。
 * **`pending` 远程会话的消息端点返回的 404：** 仍在预配中的会话尚无会话记录。在会话启动之前，其消息端点会返回 404。请参阅[未找到远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#remote-session-not-found)。
+* **新版项目体验中的文件：** 文件最后一次保存之前的 ID 通常会返回 404，而该文件仍然存在。请参阅[未找到文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#file-not-found)。
+* **新版项目体验中的项目：** 并非所有此类项目都会由该 API 返回，因此 404 并不能证明该项目或其文件已不存在。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
 各修复方法中引用的活动类型字符串（例如 `claude_chat_created`）是可以传递给活动源 `activity_types[]` 筛选器的值。有关所有受支持的值，请参阅[查询合规活动](https://platform.claude.com/docs/zh-CN/api/compliance/activities/list)。
 
@@ -417,11 +457,21 @@ Chat conversation not found: 'claude_chat_01H5CWunD7RpVJ5bHa8RCkja'
 File not found: 0d3b8f72-6c1e-4a59-b2de-7f4c9a1e5b60
 ```
 
+```text wrap
+No file is found with the provided id.
+```
+
 **原因：** 该文件 ID 在您的密钥可读取的组织中不存在，或者该文件已被删除。在 claude.ai 中删除聊天通常也会删除附加到该聊天的文件，尽管聊天本身仍会出现在列表中。有关例外情况，请参阅[删除后保留的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#content-that-remains-after-a-delete)。
 
-该消息通过文件的底层 UUID 来标识文件，而不是请求中发送的 `claude_file_...` ID。对于附加到聊天的文件（`claude_file_...`）和项目文件，元数据、内容和删除端点都会返回此正文。
+元数据、内容和删除端点返回的正文取决于 ID 类型：
 
-**修复：** 与最近的 `claude_file_uploaded` 或 `claude_file_deleted` 活动进行核对。
+* **`claude_file_...` ID：** 第一个正文。它通过文件的底层 UUID 来标识文件，而不是请求中发送的 ID。
+* **`claude_proj_file_...` ID：** 第二个正文。每次保存都会为文件分配一个新 ID，因此最后一次保存之前的 ID 通常会返回此正文，即使该文件仍然存在。
+
+**修复：** 按照 ID 类型对应的步骤操作：
+
+* **`claude_proj_file_...` ID：** 使用 `GET /v1/compliance/apps/projects/{project_id}/attachments` 列出项目的附件，以找到该文件的当前 ID。
+* **`claude_file_...` ID：** 与最近的 `claude_file_uploaded` 或 `claude_file_deleted` 活动进行核对。
 
 核对时，还需检查该聊天的 `claude_chat_deleted` 活动，因为随聊天一起删除的文件没有 `claude_file_deleted` 活动。当您组织的保留策略删除某个聊天时，活动源不会记录 `claude_chat_deleted` 活动。
 
@@ -460,6 +510,8 @@ No project found with provided id, or it has already been deleted.
 ```
 
 **原因：** 该项目 ID 不存在或已被删除。项目详情、附件和协作者端点返回第一个正文；`DELETE /v1/compliance/apps/projects/{project_id}` 返回第二个正文。
+
+并非新版项目体验中的每个项目都会由该 API 返回，因此对于仍然存在的项目也可能出现这些错误。
 
 **修复：** 与最近的 `claude_project_created` 或 `claude_project_deleted` 活动进行核对。即使项目本身已不存在，活动源仍会继续公开该项目的生命周期事件。当您组织的保留策略删除某个项目时，活动源不会记录 `claude_project_deleted` 活动。
 
@@ -566,6 +618,34 @@ The "claude_proj_01KGp4eZNug9ri4kE35RSppq" project cannot be deleted as it has c
 
 **修复：** 使用 `GET /v1/compliance/apps/chats?user_ids[]={user_id}&project_ids[]={project_id}` 列出项目的聊天（`project_ids[]` 筛选器需要至少一个 `user_ids[]` 值；请通过[列出组织用户](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#list-organization-users)枚举 ID），使用 `DELETE /v1/compliance/apps/chats/{claude_chat_id}` 逐一删除，然后重试项目删除。
 
+### 项目包含此 API 无法删除的会话
+
+**类型：** `invalid_request_error`
+
+```text wrap
+The "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy" project was not deleted as it has sessions attached to it that this API cannot delete.
+```
+
+**原因：** 对新版项目体验中的项目调用了 `DELETE /v1/compliance/apps/projects/{project_id}`。以下任一情况都可能导致此错误：
+
+* 项目包含此端点无法删除的会话。例如连接到所有者计算机的线程，以及由其他用户拥有或发起的线程会话。
+* 有聊天连接到所有者的计算机。
+* 项目包含超过 5,000 个会话。
+
+此请求未删除任何内容。先前针对该项目的请求所删除的会话仍保持已删除状态。
+
+**修复：** 在消除原因之前，重试会返回相同的响应。对于连接到所有者计算机的线程，所有者可以执行以下操作之一：
+
+* 在 Claude 中将计算机与该线程断开连接。
+* 解决该线程。
+* 删除该线程。
+
+然后，再次发送删除请求。
+
+在大多数情况下，所有者可以改为在 Claude 中删除该项目。该删除操作也可能留下部分会话。
+
+如果两种方法都不奏效，请联系您的 Anthropic 代表，并附上 `request-id` 响应头。
+
 ## 429 Too Many Requests
 
 对 Compliance API 的请求限制为**每个[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api#how-the-compliance-api-works)每分钟 600 个请求**。该限制是一个在父组织下所有密钥（Compliance Access Keys 以及所有关联组织的 Admin API 密钥）之间以及所有 `/v1/compliance/*` 端点之间共享的预算。某些请求还会计入每个父组织的另一项限制。远程会话端点还有第二个请求预算，并且其列表对带有 `order_by=updated_at` 的请求有更低的限制。Security posture 端点有其自身更低的限制。对于没有父组织的独立 Claude Console 组织，这 600 个请求的预算适用于该组织本身，并在其 Admin API 密钥之间共享。如果您的集成需要更高的限制，请联系您的 Anthropic 代表。
@@ -604,6 +684,7 @@ anthropic-ratelimit-requests-reset: 2026-04-21T14:38:25Z
 * 远程会话端点的第二个请求预算。
 * 远程会话列表针对 `order_by=updated_at` 的限制。
 * Security posture 端点自身的限额。
+* 您父组织的单独删除预算。新版项目体验中的项目或文件删除可能会耗尽该预算。
 
 本节其余部分介绍第一项之后的各项限制。
 
@@ -612,6 +693,13 @@ anthropic-ratelimit-requests-reset: 2026-04-21T14:38:25Z
 身份验证失败的请求（缺失或无法识别的密钥，或使用 Claude API 密钥而非 Compliance Access Key 或 Admin API 密钥）会在速率限制器之前被拒绝，不消耗配额。缺少端点所需作用域的有效密钥会在返回 403 之前消耗一个配额单位。在 Security posture 上，作用域会在速率限制之前检查，因此该 403 不消耗配额。该端点还有其自身的更低限制，与共享限制一样以您的父组织为键。在该端点上，通过共享限制的请求也会计入该端点自身的限制，因此被该端点自身限制拒绝的请求仍然已占用共享限制中的一次请求。该端点的 `anthropic-ratelimit-requests-*` 响应头描述拒绝该请求的限制，否则描述剩余请求较少的那个限制。因 Security posture 对所请求的组织不可用、针对该组织 Security posture 页面已被关闭或该端点不为该组织提供服务而返回的 404 会同时计入两个限制。
 
 [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)仅计入共享限制。[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)在共享限制之上还有第二个请求预算，与共享限制一样以您的父组织为键。来自该预算的 429 带有一个始终为 `1` 的 `retry-after` 响应头（这是最短等待时间，而不是实际的重置时间）。该响应上的任何 `anthropic-ratelimit-*` 响应头描述的是共享限制而不是此预算，因此如果 429 重复出现，请使用指数退避。通过共享限制的带有 `order_by=updated_at` 的远程会话列表请求还会计入针对该排序的更低限制。其 `anthropic-ratelimit-requests-*` 响应头描述这两个限制中拒绝该请求的那个，否则描述两者中剩余请求较少的那个。有一种 429 并非来自任何请求预算：[服务器正忙于读取大型记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#server-busy-reading-large-transcripts)，只有本地会话消息端点会返回它。
+
+新版项目体验中的以下删除操作，除共享限制外，还会计入您父组织的删除预算：
+
+* 对新版项目体验中的项目执行的项目删除（`DELETE /v1/compliance/apps/projects/{project_id}`）
+* 对其某个文件执行的文件删除（`DELETE /v1/compliance/apps/chats/files/{claude_file_id}`）
+
+来自该预算的 429 带有值为 `1` 的 `retry-after` 响应头。这是最短等待时间，因此如果 429 重复出现，请使用指数退避。有关项目删除如何通过多次调用完成，请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
 如果您按计划轮询[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)，请将您的总请求速率（跨所有密钥、关联组织和并发工作进程）控制在共享限制以下。观察 `anthropic-ratelimit-requests-remaining`，以便在达到限制之前减速。有关在窗口轮询和游标驱动摄取之间进行选择，请参阅[设计您的合规集成](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-integration-patterns#choose-a-feed-consumption-pattern)。
 
@@ -637,7 +725,10 @@ Too many large session transcripts are being read at once. This is not a limit o
 
 * 一小部分[本地会话 503](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。它们取决于组织的设置或加密密钥，而非负载。
 * `error.details.error_code` 为 `deletion_not_run` 且带有 `x-should-retry: false` 的 503。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。
+* 代码为 `organization_data_location_unknown` 的 503。请参阅[删除未执行](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#delete-not-run)。
 * Security posture 的 503，它可能针对某一个组织反复出现。请参阅 [Security posture 错误](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#handle-errors)。
+
+在新版项目体验的项目删除和文件删除上，不带错误代码的 503 表示删除可能已部分或全部执行。请像超时后那样重试。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
 
 有关平台范围的重试语义，请参阅 [Claude API 错误](https://platform.claude.com/docs/zh-CN/api/errors)。
 
@@ -683,9 +774,25 @@ The local-sessions index cannot currently evaluate retention overrides for this 
 The delete was not run, and nothing was deleted.
 ```
 
-**原因：** 对[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目调用了 `DELETE /v1/compliance/apps/projects/{project_id}`，或对其某个文件调用了 `DELETE /v1/compliance/apps/chats/files/{claude_file_id}`。这些端点无法删除它们。
+**原因：** 以下删除之一无法执行：
 
-**修复：** 不要重试。响应带有 `x-should-retry: false`，重试会返回相同的响应。如果您需要删除这些内容，请联系您的 Anthropic 代表。
+* 对[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目执行的 `DELETE /v1/compliance/apps/projects/{project_id}`
+* 对其某个文件执行的 `DELETE /v1/compliance/apps/chats/files/{claude_file_id}`
+
+此请求未删除任何内容。但先前针对同一项目的请求可能已删除其部分会话。
+
+这些端点还可能返回错误代码为 `organization_data_location_unknown` 且正文如下的 503：
+
+```text wrap
+Anthropic cannot establish where an organization's data is stored, so nothing was deleted.
+```
+
+**修复：** 检查 `x-should-retry` 响应头：
+
+* 如果其为 `true`，请使用指数退避进行重试。该状况可能会持续一段时间。
+* 如果其为 `false`，不要重试，因为重试会返回相同的响应。对于 `organization_data_location_unknown`，该响应头始终为 `false`。
+
+先前的调用可能已经删除了该项目。要进行检查，请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。如果您仍需要删除这些内容，请联系您的 Anthropic 代表，并附上 `request-id` 响应头。
 
 ## 后续步骤
 

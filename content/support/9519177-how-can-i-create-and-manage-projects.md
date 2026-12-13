@@ -110,11 +110,11 @@ You can move a standalone chat into a project by clicking on the three-dot menu 
 
 Browse or search for the correct project in the **Move chat** modal that appears, then click on it to move the chat.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1797098400&amp;signature=6f73dc48188b5c29a388f90f5f16e9e19e5e4e423b99365b4d631b1c2020db7a&amp;req=dScvEsh3nYhaWPMW3nq%2BgaHJV1YElI0V%2FS%2BLKq4iewqVEzJ6SOQBcW1XoeC%2F%0AAsMDNgUbnJT2qa9PWK%2BeeI8e%2Bjs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784190951/34dc256ccd4c0cf74976f31062e6/55365cf2-059d-41b2-ac95-4b00c4389a76?expires=1797192900&amp;signature=87a06b0b54fc225042f08bf51ae19b555d0517b2d9ff7523b838ab2d36f2883f&amp;req=dScvEsh3nYhaWPMW1HO4zSMECyexwgsIgYbpTjViBxBycIYqkR4nwcpN8%2BtU%0A533%2FwSuJM4LrlKITtfw%3D%0A)
 
 You can also remove chats from projects, or move them between projects, using the same dropdown menu within the chat:
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1797098400&amp;signature=40be095da4cd4a8c05a15854b1f8c98a6bb50c3c930d87cea0c78f859fe94529&amp;req=dScvEsh2mIdXW%2FMW3nq%2BgcRackgj6lymAo5gXkUx%2BGHyL36lLR2R3fbGQSDK%0AMTxpnzY7KQpaCf%2B30VTKemcX1Wk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1784185682/8625eac15b9fa452f148a6c47250/c53a1bc4-a991-4684-a789-5447ed789d35?expires=1797192900&amp;signature=bb8aec9c7096b66a3fce3e638ca9a6354c9aac0221c91728968484e0eaca8012&amp;req=dScvEsh2mIdXW%2FMW1HO4zb6DufAtB0cDS2r1%2FGRlqOTtiikX7roEQRTjNfOj%0AHfXVToWNJkJJNpB7Wx0%3D%0A)
 
 ---
 

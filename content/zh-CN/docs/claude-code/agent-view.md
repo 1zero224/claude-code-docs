@@ -437,7 +437,7 @@ Skill、您自己的命令以及会展开为提示词的内置命令（如 `/ini
 
 如果您在某些类型的后台工作（例如子代理或工作流）正在运行时退出会话，`Background work is running` 对话框会警告这些工作将会停止。选择 `Move to background and exit` 可以像 `/background` 一样将会话移到后台并返回到您的 shell。当 Agent 视图 [已关闭](#turn-off-agent-view) 时不显示该选项。
 
-如果列表上的后台会话已使用该对话的名称，Claude Code 会为新行的名称编号，例如 `my-session (2)`，并保持现有行的名称不变。要重命名新行，请在 Agent 视图中选择它并按 `Ctrl+R`。
+如果列表中另一个后台会话已使用该对话的名称，Claude Code 会为新行的名称添加编号，例如 `my-session (2)`，而现有行的名称保持不变。要重命名新行，请在 Agent 视图中选中该行并按 `Ctrl+R`。
 
 #### 使用 /fork 复制会话
 
@@ -626,6 +626,7 @@ Claude Code 拒绝删除会话的原因之一是 [其 worktree 中有未推送�
 
 * 如果您自己创建了 worktree 并在其中启动了会话，该 worktree 会保留在磁盘上，由您决定保留还是移除。
 * 如果 Claude 在您的仓库内创建的 worktree 目录已不再有其 `.git` 文件，该目录会保留在磁盘上，由您自行移除。该 worktree 的分支会保留在仓库中，因此您会保留该分支上的提交。
+* 如果您看到 `worktree kept because session <id> also uses it`，说明另一个会话共享该 worktree。您删除的会话会从列表中移除，而该 worktree 会连同其未提交的更改保留在磁盘上。要移除该 worktree，请等到另一个会话完成，提交并推送您想保留的内容，然后也删除那个会话。
 
 ##### 在 Claude Code 拒绝后删除会话
 
@@ -1093,7 +1094,8 @@ Agent view 在研究预览期间发展迅速。如果您使用的是较旧的 Cl
 | v2.1.246 | [后台服务](#the-supervisor-process)从您的主目录启动，因此在 macOS 和 Linux 上，已被删除或移动的启动目录不再阻止启动。 |
 | v2.1.246 | `/fork` 会从本身作为副本启动且此后未记录新提示词的会话中[复制完整对话](#copy-the-session-with-%2Ffork)：您附加到的 `/fork` 副本、在 `←` 或 `/background` 将其移到后台后重新附加的会话，或使用 `claude --resume <id> --fork-session` 启动的会话。在此版本之前，如果您在向此类会话发送新提示词之前运行 `/fork`，Claude Code 会打印正常的确认信息，但以空对话启动副本。使用 `←` 或 `/background` 将此类会话移到后台也会以同样方式丢失对话。 |
 | v2.1.246 | 当您在刚调度的会话的工作进程仍在启动时打开它（例如在其行上按 `Enter`），Claude Code 会等待进程启动后再附加。在此版本之前，如果您在进程仍在启动时按 `Enter`，Claude Code 可能会停止会话并显示 [`Session <id> was stopped while the respawn was in flight`](https://code.claude.com/docs/zh-CN/errors#session-was-stopped-while-the-respawn-was-in-flight)。 |
-| v2.1.246 | 当您将已命名的会话[移到后台](#from-inside-a-session)时，Claude Code 只列出它一次；当您再次将同一对话移到后台时，它会为新行的名称编号，例如 `my-session (2)`，现有行保留其名称。在此版本之前，您按 `←` 的终端可能会在 `claude agents --json` 中显示为同名的第二个会话，如果您再次将同一对话移到后台，Claude Code 会以完全相同的名称添加另一行。 |
+| v2.1.246 | 当您将已命名的会话[移到后台](#from-inside-a-session)时，Claude Code 只列出它一次。在此版本之前，您按 `←` 的终端可能会在 `claude agents --json` 中显示为同名的第二个会话。 |
+| v2.1.246 | 当您再次将已命名的对话[移到后台](#from-inside-a-session)时，Claude Code 可能会为新行的名称编号，例如 `my-session (2)`，现有行保留其名称。在此版本之前，Claude Code 会以完全相同的名称添加另一行。 |
 | v2.1.239 | 启用 [vim 编辑器模式](https://code.claude.com/docs/zh-CN/interactive-mode.md#vim-editor-mode)时，在 agent view 的输入框中按 `Esc` 会从 INSERT 切换到 NORMAL 模式并保留您的文本，与主输入框一致。在此版本之前，`Esc` 会清除输入框。 |
 | v2.1.233 | 对于链接到 GitLab 合并请求的会话，Claude Code 会以 GitLab 的 `!1234` 引用语法写入该行的标签。您也可以将合并请求的 URL 粘贴到[调度输入框](#filter-sessions)中以选择该会话。在此版本之前，标签显示为 `#1234`，并且粘贴的合并请求 URL 仅在会话的第一个提示词包含该 URL 时才能匹配到会话。 |
 | v2.1.227 | 当另一个活跃的 Claude Code 会话正在某个 worktree 目录内运行时，[删除会话](#what-deleting-a-session-removes)会保留该会话及其 worktree。Agent view 会在行上显示 `not deleted` 并在页脚中显示原因，`claude rm` 会打印 `kept <id>` 及原因，其中会指明另一个会话的进程 ID。在此版本之前，即使另一个会话仍在其中工作，删除会话也会删除 worktree。 |

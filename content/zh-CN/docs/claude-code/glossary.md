@@ -323,7 +323,7 @@ Hook 配置有三个级别：
 
 ### Prompt injection
 
-嵌入在文件、网页或工具结果中的恶意指令，试图将 Claude 重定向到您并未要求的操作。Claude Code 的防御包括权限系统、命令注入检测和信任验证。在[自动模式](#auto-mode)中，一个服务器端探针会扫描工具结果中的可疑内容，并由一个分类器审查操作。
+嵌入在文件、网页或工具结果中的恶意指令，试图将 Claude 重定向到您并未要求的操作。Claude Code 的防御包括权限系统和信任验证。在[自动模式](#auto-mode)中，一个服务器端探针会扫描工具结果中的可疑内容，并由一个分类器审查操作。
 
 了解更多：[防止提示注入](https://code.claude.com/docs/zh-CN/security.md#protect-against-prompt-injection)
 
@@ -345,7 +345,7 @@ Hook 配置有三个级别：
 
 ### Sandboxing
 
-Bash 工具的操作系统级文件系统和网络隔离。命令在您预先定义的边界内运行。沙箱隔离是与 [permission rules](#permission-rule) 分开的一层。
+Bash 工具的操作系统级文件系统和网络隔离。沙箱隔离是与 [permission rules](#permission-rule) 分开的一层。
 
 了解更多：[Sandboxing](https://code.claude.com/docs/zh-CN/sandboxing.md)
 

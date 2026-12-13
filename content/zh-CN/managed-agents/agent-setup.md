@@ -37,7 +37,7 @@ featureMetadata:
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
-“Agent”（智能体）是一种可复用、带版本控制的配置，用于定义角色设定和能力。它将模型、"system prompt"（系统提示）、工具、MCP 服务器（"Model Context Protocol"，即 MCP）以及技能打包在一起，这些共同决定了 Claude 在会话期间的行为方式。
+“Agent”（智能体）是一种可复用、带版本控制的配置，用于定义角色设定和能力。它将模型、“system prompt”（系统提示）、工具、MCP 服务器（“Model Context Protocol”，即 MCP）以及技能打包在一起，这些共同决定了 Claude 在会话期间的行为方式。
 
 只需将智能体创建一次作为可复用资源，之后每次[启动会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)时通过 ID 引用它即可。智能体带有版本控制，更便于在众多会话之间进行管理。
 

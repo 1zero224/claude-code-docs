@@ -6,7 +6,7 @@ description: 了解 Anthropic 的 API 及相关功能如何保留数据，包括
 
 本页涵盖 Claude API（`api.anthropic.com`）、Claude Platform on AWS、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 以及 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)，在这些平台上，Anthropic 是数据处理方。在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，云提供商是数据处理方；有关其等效控制措施，请参阅这些平台的数据保留和合规文档。
 
-Anthropic 现在为 Claude API 提供三种数据处理安排：["legacy zero data retention"（旧版零数据保留），即 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)、[HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，以及 [Enterprise Frontier Safeguards（EFS ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)列出了每种安排所涵盖的 API 功能。有关这些安排之外的 Anthropic 标准保留政策，请参阅[商业数据保留政策](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)和[消费者数据保留政策](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)。
+Anthropic 现在为 Claude API 提供三种数据处理安排：[“legacy zero data retention”（旧版零数据保留），即 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)、[HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，以及 [Enterprise Frontier Safeguards（EFS ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)。[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)列出了每种安排所涵盖的 API 功能。有关这些安排之外的 Anthropic 标准保留政策，请参阅[商业数据保留政策](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)和[消费者数据保留政策](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data)。
 
 <Warning>
   EFS ZDR 处于 Beta 阶段。在 EFS ZDR 推出期间，如果您在我们的文档中（Enterprise Frontier Safeguards 指南之外）看到对"ZDR"的引用，这些引用指的是 Legacy ZDR。
@@ -105,7 +105,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 }
 ```
 
-错误消息会列出在请求中检测到的不符合资格的功能；请将其移除后重试。"without Zero Data Retention"这一措辞是 API 自身的表述，不会改变解决方法。对于在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)的"详细信息"列中注明不会被阻止的客户端工具，API 会接受相关请求，但这些工具仍不在 HIPAA 就绪范围内。
+错误消息会列出在请求中检测到的不符合资格的功能；请将其移除后重试。“without Zero Data Retention”这一措辞是 API 自身的表述，不会改变解决方法。对于在[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)的"详细信息"列中注明不会被阻止的客户端工具，API 会接受相关请求，但这些工具仍不在 HIPAA 就绪范围内。
 
 ### HIPAA 就绪入门
 

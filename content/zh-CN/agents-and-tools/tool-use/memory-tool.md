@@ -953,7 +953,7 @@ Claude 的工具描述已经告知它要保持记忆目录井然有序，因此�
 Note: when editing your memory folder, always try to keep its content up-to-date, coherent and organized. You can rename or delete files that are no longer relevant. Do not create new files unless necessary.
 ```
 
-您还可以指导 Claude 向记忆中写入的内容。例如："Only write down information relevant to \<topic> in your memory system."
+您还可以指导 Claude 向记忆中写入的内容。例如：“Only write down information relevant to \<topic> in your memory system.”
 
 ## 安全注意事项
 
