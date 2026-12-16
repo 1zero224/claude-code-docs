@@ -17,7 +17,7 @@ Many of the pieces of advice below are already part of the existing security con
 We’ll update this guidance as we and our Project Glasswing partners continue our cybersecurity work.
 ## **What to do now**
 ### **1. Close your patch gap**
-AI models are very effective at recognizing the signatures of known, already-patched vulnerabilities in unpatched systems. Reversing a patch into a working exploit is exactly the kind of mechanical analysis at which these models excel. This means that the window between a patch being published and an exploit becoming available is shrinking.
+AI models are very effective at recognizing the signatures of known, already-patched vulnerabilities in unpatched systems. Reversing a patch into a working exploit is exactly the kind of mechanical analysis at which these models excel. This means that the [window between a patch being published and an exploit becoming available](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition) is shrinking.
   - *Patch everything on the [CISA Known Exploited Vulnerabilities (KEV) catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) immediately. *This catalog contains vulnerabilities that are confirmed to be under active exploitation. Anything on this list which is reachable from a network should be treated as an emergency.
   - *Use [EPSS](https://www.first.org/epss/) to prioritize the rest. *Exploit Prediction Scoring System (EPSS) provides a daily-updated probability that a given Common Vulnerability and Exposure (CVE) will be exploited in the next 30 days. Patching the KEV list first and then everything above a chosen EPSS threshold will help you turn thousands of open CVEs into a manageable queue.
   - *Reduce time-to-patch on internet-exposed systems. *We recommend patching internet-facing applications within 24 hours of an exploit becoming available, and within days for other vulnerabilities.
@@ -105,6 +105,11 @@ This article was written by members of Anthropic’s Security Engineering and Re
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 14, 2026
+### Don't let infrastructure slow down your agent build
+Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
+Claude Platform
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
 Article Dec 11, 2026
 ### Giving defenders the advantage in the AI transition
 Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
@@ -119,9 +124,4 @@ Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
 Claude Platform Claude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
-Article Dec 7, 2026
-### How Anthropic's engineers turn ideas into AI agents
-The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
-Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)

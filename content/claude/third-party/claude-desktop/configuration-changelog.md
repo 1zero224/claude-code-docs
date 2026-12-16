@@ -16,6 +16,39 @@ agent:
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
 
+**v19.28495.1**
+
+2026-12-15
+
+This section also covers 19.28495.0, which some computers got first.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`mcpFileUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled) | `boolean` | Allow file uploads to managed MCP servers |
+| [`mcpFileDownloadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfiledownloadsenabled) | `boolean` | Allow file downloads from managed MCP servers |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "mcp": {
+    "fileUploadsEnabled": "<boolean>",
+    "fileDownloadsEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `inferenceGatewayOidc` and `inferenceIdpOidc`: new option `browserFallback`, to continue the sign-in in the browser when the operating system's account broker is missing or fails.
+* `inferenceCredentialKind`: `interactive` (Sign in with Google) now works with the provider `anthropicGoogleCloud`.
+* `usageTags` (beta): new options `chatsAndSessions` (`off`, `optional`, or `required`; `off` if unset) and `header`.
+* `toolSearchEnabled`: `false` now also leaves out the beta value `per-turn-control-2026-07-01`.
+* `sshHostAllowlist`: removing a host also closes open connections to it and ends the work running there.
+* `remoteFileDownloads`: `all` now also covers script files such as `.js`, `.ps1`, and `.bat`.
+* `sshHostAllowlist`, `sshConfigs`, `sshClientPath`, `sshTransport`, `sshHostSandboxUnavailable`, `remoteFileDownloads`, and `sshHostProgramsPreinstalled`: no longer beta. Defaults are unchanged.
+* `artifactsEnabled`, `artifactsDesignEnabled`, `artifactsSlidesEnabled`, `artifactsDesignSystemsEnabled`, and `artifactsDesignSystemPlugins`: no longer beta. Defaults are unchanged.
+
 **v19.9903.1**
 
 2026-12-10

@@ -624,7 +624,7 @@ Claude 搜索目录，发现 `get_weather` 并调用它。响应以 `stop_reason
 
 两种工具搜索变体（`regex` 和 `bm25`）都会搜索工具名称、描述、参数名称和参数描述。
 
-在内部，API 会将延迟工具排除在系统提示前缀之外。当 Claude 通过工具搜索发现一个延迟工具时，API 会在对话中内联追加一个 `tool_reference` 块，然后在将其传递给 Claude 之前将其展开为完整的工具定义。[严格模式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的语法（约束工具调用输出以匹配您的模式的规则）基于完整的工具列表构建，因此将 `defer_loading` 与严格模式一起使用不会导致 API 重新编译语法。
+在内部，API 会将延迟工具排除在系统提示前缀之外。当 Claude 通过工具搜索发现一个延迟工具时，API 会在对话中内联追加一个 `tool_reference` 块，然后在将其传递给 Claude 之前将其展开为完整的工具定义。[严格模式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)的语法基于完整的工具列表构建，因此将 `defer_loading` 与严格模式一起使用不会导致 API 重新编译语法。
 
 ## 响应格式
 

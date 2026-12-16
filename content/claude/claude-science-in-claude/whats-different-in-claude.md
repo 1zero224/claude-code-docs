@@ -29,7 +29,7 @@ This table compares the two in a few areas.
 | How you set it up | You installed it on macOS, Windows, or Linux | You turn it on at [claude.ai/science](https://claude.ai/science). On Team and Enterprise plans, an Owner turns it on first in [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science) |
 | Where code runs | On your computer or a Linux server, and on remote compute you connected | In the cloud by default, or on [your own computer, server, lab machine, or cluster](https://claude.com/docs/claude-science-in-claude/your-own-compute.md) |
 | Scientific databases | Featured connectors, on by default | Skills and connectors in the Claude Science plugins |
-| The Reviewer | Runs by itself after responses, except on Pro | You run it from the chat's activity panel |
+| The Reviewer | Runs by itself after responses, except on Pro | You run it from the chat's activity panel, or turn on [auto-review](https://claude.com/docs/claude-science-in-claude/core-concepts.md#auto-review), which draws down your usage faster |
 
 ## Alternatives for Claude Science desktop app features
 

@@ -56,7 +56,7 @@ Contact sales
 
 **3. 按照向导提示进行操作**
 
-选择您如何向 Google Cloud 进行身份验证：来自 `gcloud` 的应用默认凭证、服务账户密钥文件或已在您的环境中的凭证。向导会检测您的项目和区域，验证您的项目可以调用哪些 Claude 模型，并让您固定它们。它将结果保存到您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中，因此您无需自己导出环境变量。
+选择您如何向 Google Cloud 进行身份验证：来自 `gcloud` 的应用默认凭证、服务账户密钥文件或已在您的环境中的凭证。向导会询问您的项目和区域，验证您的项目可以调用哪些 Claude 模型，并让您固定它们。它将结果保存到您的[用户设置文件](https://code.claude.com/docs/zh-CN/settings.md)的 `env` 块中，因此您无需自己导出环境变量。
 
 登录后，您可以随时运行 `/setup-vertex` 来重新打开向导并更改您的凭证、项目、区域或模型固定。模型固定步骤从您当前固定的模型开始。向导会写入 `~/.claude/settings.json`，或在设置了 [`CLAUDE_CONFIG_DIR`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时写入 `$CLAUDE_CONFIG_DIR/settings.json`。
 
@@ -255,7 +255,7 @@ export ANTHROPIC_DEFAULT_HAIKU_MODEL='claude-haiku-4-5@20251001'
 
 当 Agent Platform 以会话模型在您的项目或区域中不可用为由拒绝该模型时，Claude Code 会将您的会话切换到另一个模型，您可以继续工作。您会看到一条以 `Switched to <fallback> because <model> is not available` 开头的消息。例如，当管理员在 [Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) 中禁用该模型，或者该模型在您的区域中不提供服务时，就会发生这种情况。
 
-如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。如果没有配置模型链，请求会在以下情况下失败：
+如果您配置了[备用模型链](https://code.claude.com/docs/zh-CN/model-config.md#fallback-model-chains)，Claude Code 会改为切换到您配置的备用模型。如果没有配置模型链，请求会在以下这类情况下失败：
 
 * 您的会话使用的是[固定模型](#5-pin-model-versions)
 * 您的会话仍在使用[您启动会话时所用的特定 Sonnet 或 Opus 版本](#start-a-session-on-a-specific-model)，例如通过 `--model` 标志指定的版本
@@ -297,7 +297,7 @@ Opus 4.6 和 Sonnet 4.6 在您选择其 `[1m]` 变体时可使用 1M 窗口。[�
 
 ## 故障排除
 
-如果您遇到"无法加载默认凭证"错误：
+如果您遇到"Could not load the default credentials"错误：
 
 * 运行 `gcloud auth application-default login` 来设置应用默认凭证
 * 将 `GOOGLE_APPLICATION_CREDENTIALS` 设置为服务账户密钥文件路径
@@ -307,7 +307,7 @@ Opus 4.6 和 Sonnet 4.6 在您选择其 `[1m]` 变体时可使用 1M 窗口。[�
 
 * 通过 [Cloud Console](https://cloud.google.com/docs/quotas/view-manage) 检查当前配额或请求增加配额
 
-如果您遇到"模型未找到"404 错误：
+如果您遇到"model not found"404 错误：
 
 * 确认模型在 [Model Garden](https://console.cloud.google.com/vertex-ai/model-garden) 中已启用
 * 验证该模型在您指定的位置可用。某些模型仅在 `global` 或多区域位置（如 `eu` 和 `us`）上提供，而不是在特定区域

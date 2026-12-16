@@ -24,7 +24,7 @@ Admin API 是位于 `https://api.anthropic.com/v1/organizations/` 下的一组�
 | [成员](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#members)和[邀请](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#invites) | 可用（请参阅 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 页面） | 可用（本页） |
 | [群组](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups) | 不可用 | 可用（本页） |
 | [自定义角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles) | 不可用 | 可用，只读（本页） |
-| [插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)和 [Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) | 不可用 | 以 beta 形式提供 |
+| [插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)和 [Claude Tag](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) | 不可用 | 可用。项目标签和 Claude Tag 处于 beta 阶段。 |
 | [IP 允许列表](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api) | 以 beta 形式提供 | 以 beta 形式提供 |
 | [支出限额](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api) | 不可用 | 可用 |
 | 用量和成本报告 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 提供 | 通过[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)以及 [Claude Enterprise 分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#get-access-to-the-claude-enterprise-analytics-api) 提供 |

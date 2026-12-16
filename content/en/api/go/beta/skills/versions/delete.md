@@ -197,7 +197,13 @@ Delete Skill Version
 
     default: skill_version_deleted
 
+  - `SkillVersionID string`
+
+    ID of the deleted Skill Version.
+
   - `ID string`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
@@ -250,6 +256,7 @@ func main() {
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```

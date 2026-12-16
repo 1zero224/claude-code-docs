@@ -93,6 +93,8 @@ Anthropic 推荐在应答中使用以下措辞，以告知 Claude 等待是如�
 If a message from the user follows that you have not answered and it needs a tool call, make that call now. Otherwise write your reply in a response with no call, even if you can only say that the work is still running. Do not call wait in that response.
 ```
 
+用户的消息也可能在 Claude 调用其他工具时到达。由于没有需要应答的等待调用，这段文本无处可放，Claude 的回复往往也不会到达您这里。如果该消息可以等待，请保留它，直到 Claude 只调用 `wait` 或结束其轮次。
+
 Claude 在 `wait` 调用之前的文本并不总是以 `text` 块的形式到达您这里：请参阅[向用户显示 Claude 的文本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/manage-async-tool-calls#show-claudes-text-to-the-user)。
 
 ## 发送后续结果
@@ -163,7 +165,7 @@ API 会向运行中结果和后续结果添加它自己的简短文本。这些�
 
 API 添加到结果中的文本为每个异步调用提供一个简短的引用。只有 Claude 使用该引用：它不是调用的 `id`，您也无需发送或解析它。它仍可能出现在 Claude 的响应或思考中。任何能够读取这些内容的人（例如您的用户）都能看到它。它并不能证明某个结果是真实的。
 
-## 实现细节和规则
+## 技术细节和规则
 
 ### 等待工具的字段
 

@@ -495,6 +495,8 @@ featureMetadata:
 
 如果获取的 PDF 会导致请求超出 [PDF 页数或大小限制](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support#check-pdf-requirements)，`web_fetch_tool_result` 将是一个带有 `content_too_large` 错误代码的错误。对话中已有的 PDF 和图像也会计入这些限制，因此移除它们可以使获取成功。
 
+获取还可能返回文本、HTML 和 PDF 以外的内容，例如 ZIP 文件。如果 API 估计此内容无法放入剩余的[上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)，结果可能是 `content_too_large` 错误。此检查不适用于来自[动态过滤](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#dynamic-filtering)的获取。
+
 在 Claude Managed Agents 上，智能体工具集的 `web_fetch` 条目也接受 `max_content_tokens`；请参阅[网页工具设置](https://platform.claude.com/docs/zh-CN/managed-agents/tools-web-restrictions#settings)。
 
 ### 缓存绕过
@@ -677,8 +679,8 @@ featureMetadata:
 * `url_not_in_prior_context`：URL 之前未在对话中出现，或仅出现在 `url_sources` 排除的来源中（请参阅 [URL 验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#url-validation)）
 * `url_not_accessible`：获取内容失败（HTTP 错误）
 * `too_many_requests`：超过速率限制
-* `unsupported_content_type`：不支持的内容类型（仅支持文本、HTML 和 PDF）
-* `content_too_large`：获取的 PDF 会导致请求超出 PDF 页数或大小限制（请参阅[内容限制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#content-limits)）
+* `unsupported_content_type`：不支持的内容类型（支持文本、HTML 和 PDF，且此范围可能会在不另行通知的情况下扩展，因此请勿依赖此错误来阻止其他类型）
+* `content_too_large`：获取的 PDF 会导致请求超出 PDF 页数或大小限制，或者文本、HTML 和 PDF 以外的内容无法放入上下文窗口（请参阅[内容限制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool#content-limits)）
 * `max_uses_exceeded`：超过网页获取工具的最大使用次数
 * `unavailable`：发生内部错误
 

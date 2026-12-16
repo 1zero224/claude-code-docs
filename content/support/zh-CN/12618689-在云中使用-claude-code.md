@@ -10,7 +10,7 @@
 
 云会话支持异步开发工作流程。在终端或编辑器中的本地会话中，您通常同步工作：您发出请求，等待 Claude 响应，审查更改，然后发出另一个请求。这种同步工作方式让您能够进行细粒度控制，但需要您在整个过程中保持关注。云会话的处理方式不同：您可以分配一个更大的任务，让 Claude 独立工作，然后稍后返回审查已完成的工作。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446157/07ec74cd46317f8278083a317841/6448f3ee-c6df-4417-8a13-90d8c2ca3d55?expires=1797193800&amp;signature=7ac7a0693ca794aa080f4608faf41a1398b0424924e1fda004a50d5fada5e0a3&amp;req=dScvEM16m4BaXvMW1HO4zR8%2BAVSBS55%2B7XrRA1YwWGvGdGMLB1hkeqm6Wpcb%0AR9BuuUR%2BIGUFXM8Gaq4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446157/07ec74cd46317f8278083a317841/6448f3ee-c6df-4417-8a13-90d8c2ca3d55?expires=1797384600&amp;signature=9ca3e9101f77d66eadc6b207d6b91a51547bb7cdbbe60883acb2db32335b939b&amp;req=dScvEM16m4BaXvMW1HO4zR8%2BAVSDSplw7XrRA1YwWGth%2BL9rB%2FoeGFROk5Ai%0AyqCqceI68Q6nXvZ5%2Bwc%3D%0A)
 
 您还可以并行运行多个任务。由于每个任务都在自己的隔离环境中运行，您可以让 Claude 同时处理多个不同的问题或存储库。每个任务独立进行，完成时创建自己的拉取请求。多个任务可以同时在同一存储库上工作。
 
@@ -20,13 +20,13 @@
 
 启动云会话时，Claude Code 会为您的工作创建一个隔离的虚拟机。您的 GitHub 存储库被克隆到此环境中，该环境预配置了常见的开发工具和语言生态系统。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446158/c092f1383826cb871493f74169d4/97b7cb98-5da2-438e-a920-e170b8b9790e?expires=1797193800&amp;signature=14c7b683ff560efabe4ab60e8df264842eb337ec3bc580db1349f731c32e9707&amp;req=dScvEM16m4BaUfMW1HO4zcR0rJE1hurI7DtpMiX%2FBYnodZgxEtO2xFGtlPZU%0ARKPge4IS%2BlfLFAceepI%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446158/c092f1383826cb871493f74169d4/97b7cb98-5da2-438e-a920-e170b8b9790e?expires=1797384600&amp;signature=b4556473d9b6b8935ae89eb86f9a8459f80a2c8a98fdcfb093779463a78593e7&amp;req=dScvEM16m4BaUfMW1HO4zcR0rJE3h%2B3G7DtpMiX%2FBYkAuLGMN8KRob7snTlR%0AWUf%2BJ9U0JXK%2FjTq%2F6uY%3D%0A)
 
 Claude 通过运行您在存储库配置中定义的任何设置命令来准备环境。这包括安装依赖项、设置数据库或运行项目需要的其他初始化步骤。如果您的任务需要网络访问（例如安装包或获取数据），您可以配置环境拥有的互联网访问级别。
 
 环境准备就绪后，Claude 开始处理您的任务。Claude 读取您的代码、进行更改、编写测试并运行命令来验证工作。如果需要，您可以通过网页界面监控进度并提供指导。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446156/83ecf0a5b98eddc9ffc9694c50f7/353589ce-b678-441d-8909-71b45fa2d065?expires=1797193800&amp;signature=5873a98384dafa8106204a57bddeb28d63daf19ee5d406ca5cebef75d2275eb8&amp;req=dScvEM16m4BaX%2FMW1HO4zVbcTWSC6sfGUQl3YqgIJdZdjmuza2mihK79yqHR%0AMnOBjquTmXG%2FDumo9Oc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1786446156/83ecf0a5b98eddc9ffc9694c50f7/353589ce-b678-441d-8909-71b45fa2d065?expires=1797384600&amp;signature=19306c57944596406425b310abe3bfd0772abd993b9acd872342126d2e67593e&amp;req=dScvEM16m4BaX%2FMW1HO4zVbcTWSA68DIUQl3YqgIJdYFjBevvOSStvJjvHK2%0AZplD348vVe%2Bjbh7mqjI%3D%0A)
 
 Claude 完成任务后，会将更改推送到 GitHub 存储库中的新分支。您会收到通知并可以审查更改，然后直接从界面创建拉取请求。拉取请求包含 Claude 的所有工作，可供您审查和进行任何其他您想要的更改。
 

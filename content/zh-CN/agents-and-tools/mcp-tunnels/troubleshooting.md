@@ -5,7 +5,7 @@ description: 诊断隧道栈中的连接、TLS、IP 验证和 OAuth 路由问题
 ---
 
 <Note>
-  “MCP tunnels”（MCP 隧道）目前处于"research preview"（研究预览）阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
 </Note>
 
 通过隧道的请求可能在三个层级之一失败；请按顺序诊断：到[隧道边缘（tunnel edge）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的出站连接、从 Anthropic 到您的[代理（proxy）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的[内层 TLS（inner TLS）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)，然后是通往[上游 MCP 服务器（upstream MCP server）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的路由和 IP 验证。

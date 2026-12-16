@@ -33,6 +33,14 @@ IDC Quanta customers who use Claude can add the IDC Quanta connector from within
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 15, 2026
+### Bringing Salesforce into Claude
+Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
+Claude Enterprise
+](https://claude.com/resources/articles/salesforce-in-claude)[
+Article Dec 14, 2026
+### Introducing the reseller program for the Claude Partner Network
+](https://claude.com/resources/articles/introducing-reseller-program)[
 Article Dec 2, 2026
 ### New ways to build with Claude on AWS
 Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give customers more choice in how they build agents and where they deploy Claude.
@@ -42,12 +50,4 @@ Article Nov 12, 2026
 ### J. Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
-](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
-Article Nov 9, 2026
-### JPMorganChase expands Claude Code to more employees across the firm
-Claude Code
-](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
-Article Oct 21, 2026
-### HCLTech joins the Claude Partner Network as a Global Premier partner
-HCLTech will bring Claude into the solutions it provides for banks, hospitals, telecom companies, and manufacturers.
-](https://claude.com/resources/articles/hcltech-joins-claude-partner-network)
+](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)

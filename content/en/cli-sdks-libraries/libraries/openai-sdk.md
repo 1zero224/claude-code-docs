@@ -204,14 +204,14 @@ To use the OpenAI SDK compatibility feature, you need to:
 
 Here are the most substantial differences from using OpenAI:
 
+* The Responses API (`POST /v1/responses`) is not supported. Use Chat Completions (`POST /v1/chat/completions`).
 * The `strict` parameter for function calling is ignored, which means the tool use JSON is not guaranteed to follow the supplied schema. For guaranteed schema conformance, use the native [Claude API with structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
 * `response_format` accepts only `json_schema` with `strict: true`. A request that sets `json_object` or `text` returns a 400 error.
 * On Claude 4.7 and later models and Claude Mythos Preview, a `temperature` below 1 or a `top_p` other than `0.99` returns a 400 error. Omit both fields.
 * On [some models](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk#simple-fields), a `tool_choice` that forces a tool call (`"required"` or a named function) returns a 400 error. Use `"auto"` instead.
 * `reasoning_effort` is ignored. For how thinking works through the compatibility layer, see [Thinking support](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk#thinking-support).
 * Audio and file inputs are not supported. A request that includes an `input_audio` or `file` content part returns a 400 error.
-* Prompt caching is not supported, but it is supported in the [Anthropic SDKs](https://platform.claude.com/docs/en/cli-sdks-libraries/overview).
-* The API doesn’t emit [OpenTelemetry spans](https://platform.claude.com/docs/en/manage-claude/opentelemetry) for requests through the compatibility layer. To get these spans, use the native Claude API.
+* Prompt caching is not supported. To use prompt caching, use the native [Claude API](https://platform.claude.com/docs/en/api/overview).
 * System/developer messages are hoisted and concatenated into the top-level `system` field, wherever they appear in the conversation. To add system instructions partway through a conversation, use [mid-conversation system messages](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages) in the native Claude API.
 * Depending on the model, text generated for a request that sets `temperature` or `top_p` to a value other than the Claude API’s default might not carry the [text watermark](https://platform.claude.com/docs/en/build-with-claude/text-watermark#sampling-settings). If you rely on the watermark, omit both parameters.
 
@@ -219,7 +219,7 @@ Most other unsupported fields are ignored without an error. [Request fields](htt
 
 ### Output quality considerations
 
-If you’ve adjusted your prompt extensively, it’s likely to be well-tuned to OpenAI specifically. Consider reworking it for Claude using the [prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) guide.
+If you’ve adjusted your prompt extensively, it’s likely to be well-tuned to OpenAI specifically. Consider reworking it for Claude using the [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) guide.
 
 ### System / developer message hoisting
 
@@ -256,7 +256,7 @@ The OpenAI SDK has no `thinking` parameter, so the following example sends it as
   ```
 
   ```csharp C#
-  // The .NET SDK has no extra_body parameter like Python's, so this example
+  // The .NET SDK has no parameter for extra body fields, so this example
   // sends the thinking parameter with the SDK's documented protocol method
   // (a raw JSON request body).
   BinaryData input = BinaryData.FromString("""
@@ -332,6 +332,7 @@ Rate limits follow Anthropic’s [standard limits](https://platform.claude.com/d
 | `temperature` | Between 0 and 1 (inclusive). Values greater than 1 are capped at 1. On Claude 4.7 and later models and Claude Mythos Preview, any value below 1 returns a 400 error, so omit it. See [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages). |
 | `n` | Must be exactly 1. Any other value returns a 400 error. |
 | `response_format` | Supported with limits. Only `json_schema` with `strict: true` is accepted, and the structured outputs [JSON Schema limitations](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#json-schema-limitations) apply. Any other value, including `json_object` and `text`, returns a 400 error. |
+| `response_format.json_schema.description` | Ignored. Put the text in a `description` inside `schema` instead. |
 | `logprobs` | Ignored |
 | `metadata` | Ignored |
 | `prediction` | Ignored |

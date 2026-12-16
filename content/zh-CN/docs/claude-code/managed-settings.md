@@ -58,7 +58,7 @@ agent:
 上述步骤中的文件是将托管设置放到机器上的四种方式之一。每种机制都携带与 `settings.json` 文件相同的策略键，因此[设置参考](https://code.claude.com/docs/zh-CN/settings-reference.md)适用于所有这些。少数键与特定源相关联，每个条目的 Scope 行说明了哪些：
 
 * **交付控制**：[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper)、[`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) 和 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior)
-* **网关登录键**：[`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值
+* **网关登录键**：[`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)、[`gatewayInternalNetworks`](https://code.claude.com/docs/zh-CN/settings-reference#gatewayinternalnetworks)、[`inferenceIdpOidc`](https://code.claude.com/docs/zh-CN/settings-reference#inferenceidpoidc) 和 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 的 `"gateway"` 值
 * **登录键**：[`enforceAnthropicSignIn`](https://code.claude.com/docs/zh-CN/settings-reference#enforceanthropicsignin) 和 [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids)
 
 使用托管设置文件或 MDM 配置文件时，其覆盖到的每个人都会获得同一个策略。要为一组开发者提供不同的策略，请将不同的文件或配置文件部署到该组。在 Enterprise 计划中，您还可以在服务器托管设置中[为每个组提供各自的配置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#give-groups-different-settings)。自托管 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)按 IdP 组交付托管设置。
@@ -137,7 +137,7 @@ Claude Code 首先合并 `managed-settings.json`，然后按字母顺序合并�
 
 当您的组织向同一台机器交付多个托管源时，[`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 键决定 Claude Code 对其他源的处理方式：
 
-* **`"first-wins"`，默认值**：Claude Code 使用提供至少一个策略键的最高排名源，并忽略其余源，而不是合并它们，除了 [从每个管理员源读取的键](#keys-read-from-every-admin-source) 中的键。Claude Code 不会对跳过的源显示警告；`/status` [命名它使用的源和跳过的源](#read-the-source-in-/status)。
+* **`"first-wins"`，默认值**：Claude Code 使用提供至少一个策略键的最高排名源，并忽略其余源，而不是合并它们，除了 [从每个管理员源读取的键](#keys-read-from-every-admin-source) 中的键。Claude Code 不会对跳过的源显示警告；`/status` [列出它使用的源和跳过的源](#read-the-source-in-/status)。
 * **`"merge"`**：Claude Code 应用每个提供策略键的管理员源，并按键的类型组合它们：在大多数键上，较高排名源的值适用，列表合并，锁采用最严格的值。[组合每个托管源](#compose-every-managed-source) 说明在哪里设置键以及每种键的组合方式。需要 Claude Code v2.1.242 或更高版本。
 
 两种设置以相同的方式对源进行排名。这些术语在本节中重复出现：
@@ -198,13 +198,13 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 * [`maxEffortLevel`](https://code.claude.com/docs/zh-CN/settings-reference#maxeffortlevel)，其中任何管理员源中的最低上限适用。如果开发人员在自己的设置或使用 `--settings` 中设置了较低的上限，Claude Code 会应用该上限；没有源可以提高上限。需要 Claude Code v2.1.267 或更高版本
 * `attribution` 中的提交 trailer 选择退出，或在已弃用的 `includeCoAuthoredBy` 中，来自任何层级
 * [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/server-managed-settings)
-* `env`，跨管理员源按变量合并：每个变量来自定义它的最高优先级源，因此较低源填充较高源未设置的变量。少数变量遵循自己的规则；[跨托管源的每个键例外](https://code.claude.com/docs/zh-CN/server-managed-settings.md#per-key-exceptions-across-managed-sources) 命名每一个。需要 Claude Code v2.1.223 或更高版本。在 v2.1.223 之前，Claude Code 仅应用选定源的整个 `env` 块
+* `env`，跨管理员源按变量合并：每个变量来自定义它的最高优先级源，因此较低源填充较高源未设置的变量。少数变量遵循自己的规则；[跨托管源的每个键例外](https://code.claude.com/docs/zh-CN/server-managed-settings.md#per-key-exceptions-across-managed-sources) 列出每一个。需要 Claude Code v2.1.223 或更高版本。在 v2.1.223 之前，Claude Code 仅应用选定源的整个 `env` 块
 
 [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) 有自己的规则：其条目的 Scope 注释说明机器上设置的列表如何与服务器管理的列表组合。需要 Claude Code v2.1.285 或更高版本。
 
 要了解机器托管设置中的 `customHeadersHelper` 命令何时优先于服务器管理的设置，请阅读 [设置参考中该键的 Scope 注释](https://code.claude.com/docs/zh-CN/settings-reference.md#customheadershelper)。
 
-当管理员源设置 `allowManagedMcpServersOnly` 或 `allowedMcpServers` 列表且该值不是生效的值时，`/status` 和 `claude doctor` 命名该源和键。
+当管理员源设置 `allowManagedMcpServersOnly` 或 `allowedMcpServers` 列表且该值不是生效的值时，`/status` 和 `claude doctor` 指出该源和键。
 
 #### 哪个托管源提供登录键
 
@@ -244,7 +244,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 
 ### 使用辅助程序计算策略
 
-[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 是您的 MDM 策略或托管设置文件命名的可执行文件，Claude Code 在启动时运行它来计算托管设置。当选定的源配置一个并且辅助程序发出 `managedSettings` 对象时，该输出改变 Claude Code 读取的内容：
+[`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 是您的 MDM 策略或托管设置文件指定的可执行文件，Claude Code 在启动时运行它来计算托管设置。当选定的源配置一个并且辅助程序发出 `managedSettings` 对象时，该输出改变 Claude Code 读取的内容：
 
 * **发出的 `managedSettings` 对象是会话的唯一托管设置**，包括对于 [它否则从每个管理员源读取的键](#keys-read-from-every-admin-source)，除了 [少数键](https://code.claude.com/docs/zh-CN/settings-reference.md#write-the-helper-output)
 
@@ -344,7 +344,7 @@ Claude Desktop 应用中的 [Cowork](https://claude.com/docs/cowork/overview) �
 
 Claude Code 对 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 发出的 `managedSettings` 更严格：它进行相同的条目修复，但任何幸存的 schema 违规都会导致整个 helper 运行失败，在启动时 Claude Code 拒绝启动，与 helper 以非零状态退出相同。
 
-当托管设置文件、drop-in 文件、MDM plist 或 HKLM 注册表值存在但无法解析为 JSON 对象时，Claude Code 拒绝启动并打印[命名源的错误](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)，即使另一个管理员源传递有效策略。每个源在以下情况下以这种方式失败：
+当托管设置文件、drop-in 文件、MDM plist 或 HKLM 注册表值存在但无法解析为 JSON 对象时，Claude Code 拒绝启动并打印[指出源的错误](https://code.claude.com/docs/zh-CN/errors.md#managed-settings-document-could-not-be-parsed)，即使另一个管理员源传递有效策略。每个源在以下情况下以这种方式失败：
 
 * **托管设置文件或 drop-in 文件**：文件不是有效的 JSON，或其顶级不是对象
 * **MDM plist**：macOS 的 `plutil` 报告 plist 格式错误，或其转换的内容不是 JSON 对象
@@ -369,7 +369,7 @@ Claude Code 对 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-ref
 
 #### 失败关闭的键
 
-当托管源设置具有单个限制性值的顶级键（例如 `allowManagedPermissionRulesOnly`、`disableAutoMode` 或 `skipDangerousModePermissionPrompt`）为 Claude Code 无法读取的内容时，该键读取为该值，直到您修复它。报告说该键 `was present but invalid`，并命名 Claude Code 将其视为的值。对于 `sandbox` 内的键，请参阅[`sandbox` 内的无效值](#invalid-values-inside-sandbox)。
+当托管源设置具有单个限制性值的顶级键（例如 `allowManagedPermissionRulesOnly`、`disableAutoMode` 或 `skipDangerousModePermissionPrompt`）为 Claude Code 无法读取的内容时，该键读取为该值，直到您修复它。报告说该键 `was present but invalid`，并指出 Claude Code 将其按哪个值处理。对于 `sandbox` 内的键，请参阅[`sandbox` 内的无效值](#invalid-values-inside-sandbox)。
 
 这些情况不会失败关闭：
 
@@ -377,7 +377,7 @@ Claude Code 对 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-ref
 * 无效的 `disableAllHooks`，即使是带引号的布尔值，也会被丢弃并带有警告，因为强制执行 `true` 也会卸载您自己的托管设置部署的 hook。
 * 对于规则涵盖的每个其他布尔设置项，字符串 `"true"` 或 `"false"` 读取为该布尔值，在 `/status` 中带有通知，要求您删除引号。
 
-Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktree` 和 `attribution` 块：
+Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribution` 块，而不是将其整体丢弃：
 
 * 其中的锁（例如 `permissions.disableBypassPermissionsMode`）读取为其限制性值。
 * 无效的 `permissions.defaultMode` 读取为 `default`。
@@ -391,10 +391,10 @@ Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktre
 | 字段 | 存在但无效时的行为 |
 | :- | :- |
 | `allowedMcpServers` | 强制执行为空的允许列表，直到修复该值，因此用户添加的 MCP 服务器都不被允许。您的组织通过 [`managedMcpServers`](https://code.claude.com/docs/zh-CN/settings-reference#managedmcpservers) 传递的服务器仍然加载，`managed-mcp.json` 服务器根据[跳过允许列表检查的服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#servers-that-skip-the-allowlist-check)加载。单个无效条目被剥离，有效子集被强制执行。 |
-| [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) | 强制执行为空的允许列表，直到修复该值，因此每个 API 提供商都被拒绝，Claude Code 在机器上不启动。如果只有单个条目不是已知的提供商名称，Claude Code 会丢弃并报告该条目并强制执行其余的。 |
-| `allowedHttpHookUrls` | Claude Code 强制执行空的托管[允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedhttphookurls)，直到您修复该值，因此 HTTP hook 仅在另一个设置文件列出其 URL 时运行。如果只有单个条目无效，Claude Code 会剥离该条目并强制执行其余的。 |
-| `httpHookAllowedEnvVars` | Claude Code 强制执行空的托管[允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#httphookallowedenvvars)，直到您修复该值，因此仅当另一个设置文件命名标头变量时才会插值。如果只有单个条目无效，Claude Code 会剥离该条目并强制执行其余的。 |
-| `allowedChannelPlugins` | Claude Code 强制执行空的允许列表，直到您修复该值，因此传递给 `--channels` 的任何频道插件都不被允许。如果只有单个条目无效，它会剥离该条目并强制执行其余的。 |
+| [`allowedProviders`](https://code.claude.com/docs/zh-CN/settings-reference#allowedproviders) | 强制执行为空的允许列表，直到修复该值，因此每个 API 提供商都被拒绝，Claude Code 在机器上不启动。如果只是个别条目不是已知的提供商名称，Claude Code 会丢弃并报告该条目并强制执行其余的。 |
+| `allowedHttpHookUrls` | Claude Code 强制执行空的托管[允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedhttphookurls)，直到您修复该值，因此 HTTP hook 仅在另一个设置文件列出其 URL 时运行。如果只是个别条目无效，Claude Code 会剥离该条目并强制执行其余的。 |
+| `httpHookAllowedEnvVars` | Claude Code 强制执行空的托管[允许列表](https://code.claude.com/docs/zh-CN/settings-reference.md#httphookallowedenvvars)，直到您修复该值，因此仅当另一个设置文件指定标头变量时才会插值。如果只是个别条目无效，Claude Code 会剥离该条目并强制执行其余的。 |
+| `allowedChannelPlugins` | Claude Code 强制执行空的允许列表，直到您修复该值，因此传递给 `--channels` 的任何频道插件都不被允许。如果只是个别条目无效，它会剥离该条目并强制执行其余的。 |
 | `strictKnownMarketplaces` | 强制执行为空的允许列表，直到修复该值，因此不允许任何[市场源](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)。无效或无法强制执行的单个条目（例如无法编译的 `hostPattern` 正则表达式）被剥离，有效子集被强制执行。 |
 | `availableModels` | 强制执行为空的允许列表，直到修复，因此只有默认模型可用；非字符串条目被剥离，有效子集被强制执行。 |
 | [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 视为 `exact`，直到修复该值。 |
@@ -402,9 +402,9 @@ Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktre
 | `forceLoginOrgUUID` | 在修复该值之前，不允许任何组织登录。 |
 | `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上的每个新[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
 | `crossSessionInbound` | 视为 `refuse`，最严格的值，因此入站[跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)被拒绝，直到修复该值。开发人员看到[警告](https://code.claude.com/docs/zh-CN/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)。 |
-| `deniedMcpServers` | 单个无效条目被剥离，有效子集被强制执行。完全无效的值被丢弃并带有警告，因为拒绝每个服务器会阻止策略从未命名的服务器。 |
+| `deniedMcpServers` | 单个无效条目被剥离，有效子集被强制执行。完全无效的值被丢弃并带有警告，因为拒绝每个服务器会阻止策略从未指定的服务器。 |
 | [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) | 非字符串条目被剥离，列表的其余部分被强制执行。完全无效的值被丢弃并带有警告，在修复之前不会阻止任何模型。 |
-| `blockedMarketplaces` | 单个无效条目被剥离，有效子集被强制执行。解析但永远无法匹配的条目（例如无法编译的 `hostPattern` 正则表达式）被保留并带有警告。在修复之前它不会阻止任何内容，但[市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)保持活跃。完全无效的值被丢弃并带有警告，因为阻止每个市场会阻止策略从未命名的源。 |
+| `blockedMarketplaces` | 单个无效条目被剥离，有效子集被强制执行。解析但永远无法匹配的条目（例如无法编译的 `hostPattern` 正则表达式）被保留并带有警告。在修复之前它不会阻止任何内容，但[市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install)保持活跃。完全无效的值被丢弃并带有警告，因为阻止每个市场会阻止策略从未指定的源。 |
 | `sandbox` | 当块内的一个值无效时，Claude Code 不会丢弃整个块。对于每种无效字段发生的情况，请参阅[`sandbox` 内的无效值](#invalid-values-inside-sandbox)。 |
 | `sandbox.credentials` | 可恢复的无效条目降级为 `mode: "deny"` 并带有警告；不可恢复的条目被剥离；有效条目保持强制执行。请参阅[托管设置中的无效凭据条目](https://code.claude.com/docs/zh-CN/settings-reference.md#invalid-credential-entries-in-managed-settings)。 |
 | `strictPluginOnlyCustomization` | 视为 `true`，锁定所有四个使用入口，当该值既不是布尔值也不是数组时。此版本不识别为使用入口的数组条目不锁定任何内容；状态注释计算此类条目，以便您可以检查它们是否有拼写错误。 |
@@ -420,7 +420,7 @@ Claude Code 按字段而不是整体修复 `permissions`、`autoMode`、`worktre
 
 当托管 `sandbox` 块中的一个值无效时，Claude Code 不会丢弃整个块，因为它独立验证每个字段。这种按字段处理需要 Claude Code v2.1.283 或更高版本。在 v2.1.283 之前的版本上，当 `credentials` 外的值无效时，Claude Code 会丢弃除 [`credentials`](https://code.claude.com/docs/zh-CN/settings-reference#invalid-credential-entries-in-managed-settings) 外的每个 `sandbox` 字段。
 
-您为无效字段获得的警告会命名该字段并告诉您它发生了什么。发生的情况取决于该字段控制的内容：
+您为无效字段获得的警告会指出该字段并告诉您它发生了什么。发生的情况取决于该字段控制的内容：
 
 * 如果您将布尔键设置为带引号的 `"true"` 或 `"false"`，该值计为该布尔值。而不是警告，`/status` 显示一个通知，要求您删除引号。
 * 如果 `failIfUnavailable` 无效，Claude Code 会丢弃该值而不是将其视为 `true`，因此无法读取的值永远不会停止整个设备群中的会话启动。
@@ -447,7 +447,7 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | [`blockedMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#blockedmarketplaces) | 市场源的阻止列表。被阻止的源在下载前被检查，因此它们永远不会接触文件系统。请参阅[托管市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
 | [`channelsEnabled`](https://code.claude.com/docs/zh-CN/settings-reference#channelsenabled) | 允许组织的[通道](https://code.claude.com/docs/zh-CN/channels.md)。请参阅[企业控制](https://code.claude.com/docs/zh-CN/channels.md#enterprise-controls)以获取每个计划上的默认值 |
 | [`disableCommandPluginSources`](https://code.claude.com/docs/zh-CN/settings-reference#disablecommandpluginsources) | 当 `true` 时，完全阻止[`command` 插件源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#command-plugin-source)，因此市场声明的命令永远不会运行。也阻止市场[`headersHelper` 命令](https://code.claude.com/docs/zh-CN/plugins/host-marketplace#authenticate-archive-downloads)，除了托管设置本身声明的市场。未设置时，遵循 `allowManagedHooksOnly`。需要 Claude Code v2.1.229 或更高版本，对 `headersHelper` 的阻止需要 v2.1.238 或更高版本 |
-| [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) | 控制[来自 claude.ai 连接器以外的 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。设置为 `false` 可为 Team 和 Enterprise 计划启用它们，设置为 `true` 可关闭它们。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本 |
+| [`disableDirectMcpSkills`](https://code.claude.com/docs/zh-CN/settings-reference#disabledirectmcpskills) | 控制[来自 claude.ai 连接器以外的 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。设置为 `false` 可为 Team 和 Enterprise 计划或[云提供商](https://code.claude.com/docs/zh-CN/mcp.md#mcp-skills-on-cloud-providers)启用它们，设置为 `true` 可关闭它们。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本，在云提供商上则需要 v2.1.347 或更高版本 |
 | [`disableSideloadFlags`](https://code.claude.com/docs/zh-CN/settings-reference#disablesideloadflags) | 在启动时拒绝 `--plugin-dir`、`--plugin-url`、`--agents` 和 `--mcp-config` 标志。在云会话中，Claude Code 删除服务器通过 `--mcp-config` 交付的 MCP 服务器，除了其[参考条目](https://code.claude.com/docs/zh-CN/settings-reference.md#disablesideloadflags)列出的例外，并启动会话。需要 Claude Code v2.1.193 或更高版本 |
 | [`forceRemoteSettingsRefresh`](https://code.claude.com/docs/zh-CN/settings-reference#forceremotesettingsrefresh) | 当 `true` 时，阻止 CLI 启动，直到远程托管设置被新鲜获取，如果获取失败则退出。请参阅[失败关闭强制执行](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup) |
 | [`managedMcpServers`](https://code.claude.com/docs/zh-CN/settings-reference#managedmcpservers) | 提供给每个用户的远程 MCP 服务器，与他们自己的一起。它提供服务器而不是锁定任何东西。请参阅[通过托管设置提供服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#provide-servers-through-managed-settings)。需要 Claude Code v2.1.259 或更高版本 |
@@ -458,8 +458,8 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) | 在启动时计算托管设置的可执行文件；请参阅[使用策略助手计算托管设置](https://code.claude.com/docs/zh-CN/settings-reference.md#policyhelper) |
 | [`sandbox.filesystem.allowManagedReadPathsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly) | 当 `true` 时，仅尊重来自托管设置的 `filesystem.allowRead` 路径。`denyRead` 仍然从所有源合并 |
 | [`sandbox.network.allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly) | 仅尊重托管 `allowedDomains` 和 `WebFetch(domain:...)` 允许规则；阻止其他域而不提示 |
-| [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) | 控制用户可以添加和安装插件的插件市场源。请参阅[托管市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
-| [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) | 阻止来自用户和项目源的 skills、agents、hooks 和 MCP 服务器；`true` 锁定所有四个，数组命名哪些 |
+| [`strictKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#strictknownmarketplaces) | 控制用户可以添加以及可以从中安装插件的插件市场源。请参阅[托管市场限制](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
+| [`strictPluginOnlyCustomization`](https://code.claude.com/docs/zh-CN/settings-reference#strictpluginonlycustomization) | 阻止来自用户和项目源的 skills、agents、hooks 和 MCP 服务器；`true` 锁定所有四个，数组指定哪些 |
 | [`wslInheritsWindowsSettings`](https://code.claude.com/docs/zh-CN/settings-reference#wslinheritswindowssettings) | 当在 HKLM 注册表或 `C:\Program Files\ClaudeCode` 下的文件中设置时，让 WSL 读取 Windows 策略链，仅当[没有 Windows 管理文档存在](#present-admin-documents)时读取 `/etc/claude-code`；条目给出顺序 |
 
 > [!NOTE]
@@ -472,7 +472,7 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 
 ## 为您的组织关闭遥测
 
-Claude Code 默认在使用 Anthropic API 的会话上发送 Anthropic 操作[遥测](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)，无论是直接、通过 LLM 网关还是通过自定义 `ANTHROPIC_BASE_URL`；[按 API 提供商的默认行为](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)说明哪些提供商发送它。要为每个开发者关闭它而不依赖每个人的 shell，通过托管设置的 `env` 块交付 `DISABLE_TELEMETRY`。此示例为策略到达的每个人设置 `DISABLE_TELEMETRY`：
+Claude Code 默认在使用 Anthropic API 的会话上向 Anthropic 发送操作[遥测](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)，无论是直接、通过 LLM 网关还是通过自定义 `ANTHROPIC_BASE_URL`；[按 API 提供商的默认行为](https://code.claude.com/docs/zh-CN/data-usage.md#default-behaviors-by-api-provider)说明哪些提供商发送它。要为每个开发者关闭它而不依赖每个人的 shell，通过托管设置的 `env` 块交付 `DISABLE_TELEMETRY`。此示例为策略到达的每个人设置 `DISABLE_TELEMETRY`：
 
 ```json theme={null}
 {

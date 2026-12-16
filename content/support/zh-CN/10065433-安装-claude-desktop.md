@@ -85,7 +85,7 @@ sudo apt update && sudo apt install claude-desktop
 
 - 计算机使用功能不可用。
 
-- 听写功能不可用。
+- 聊天中的听写功能可用，但 “听写新聊天消息” 快捷键不可用。
 
 - 快速输入（全局热键）在 X11 上可用。在原生 Wayland 上，它依赖于您桌面的 GlobalShortcuts 门户。
 
@@ -99,7 +99,7 @@ sudo apt update && sudo apt install claude-desktop
 
 - **稳定版：**默认版本。获得新版本的频率较低，经过更多测试，因此更可靠。修复和新功能比最新版本晚几天到达。
 
-- **最新版：**大约每天获得一个新版本，因此修复和新功能更快到达您。可能不如稳定版可靠。
+- **最新版：**大约每天获得一个新版本，因此修复和新功能更快到达。可能不如稳定版可靠。
 
 ### 将发布渠道更改为最新版
 
@@ -107,9 +107,9 @@ sudo apt update && sudo apt install claude-desktop
 
 1. 导航到 **设置 > 桌面应用**。
 
-2. 在 **发布渠道**下，选择 “最新版。”
+2. 在 **发布渠道** 下，选择 “最新版。”
 
-更改将在您使用的计算机上应用，下次 Claude Desktop 检查更新时生效。要立即检查，请关闭设置，然后在 Mac 上选择 **Claude > 检查更新**，或在 Windows 上选择 **帮助 > 检查更新**。当您使用最新版时，**关于 Claude** 会在版本号后显示 “latest”。
+更改将在您使用的计算机上应用，下次 Claude Desktop 检查更新时生效。要立即检查，请关闭设置，然后在 Mac 上选择 **Claude > 检查更新** 或在 Windows 上选择 **帮助 > 检查更新**。当您使用最新版时，**关于 Claude** 会在版本号后显示 “latest”。
 
 ### 将发布渠道更改为稳定版
 
@@ -117,37 +117,37 @@ sudo apt update && sudo apt install claude-desktop
 
 1. 导航到 **设置 > 桌面应用**。
 
-2. 在 **发布渠道**旁边，选择 “稳定版。”
+2. 在 **发布渠道** 旁边，选择 “稳定版。”
 
 **重要：**切换回稳定版不会替换您当前的版本。Claude Desktop 只会升级到更新的版本，因此您将保持最新版本，直到发布更新的稳定版本。在此之前，您不会收到稳定版更新，包括可能包含安全修复的紧急修复。如果最新版更新已下载，重启时仍会安装。不要重新安装 Claude Desktop 以加快恢复速度，因为重新安装可能会危及存储在计算机上的数据，特别是在 Windows 上。
 
 ## 如果您无法选择发布渠道
 
-- **您的计算机受管理：**如果您的 IT 团队在您的计算机上设置了任何 Claude 策略，**发布渠道**不会显示。Claude Desktop 遵循稳定版，即使您之前选择了最新版。
+- **您的计算机受管理：**如果您的 IT 团队在您的计算机上设置了任何 Claude 策略，**发布渠道** 不会显示。Claude Desktop 遵循稳定版，即使您之前选择了最新版。
 
-- **您使用较旧的安装程序安装了 Claude for Windows：****发布渠道**呈灰显状态。要更改发布渠道，请从 **[Claude 下载页面](https://claude.ai/download)**重新安装 Claude Desktop。重新安装可能会危及存储在计算机上的数据，因此请先保存您需要的任何内容。
+- **您使用较旧的安装程序安装了 Claude for Windows：****发布渠道** 呈灰显状态。要更改发布渠道，请从 **[Claude 下载页面](https://claude.ai/download)** 重新安装 Claude Desktop。重新安装可能会危及存储在计算机上的数据，因此请先保存您需要的任何内容。
 
 - **您的版本已过期：**更新到 Claude Desktop 4.29.0 或更高版本。
 
-- **您在云提供商上使用 Claude Desktop：****发布渠道**不显示。您的 IT 团队设置渠道。详细了解 **[发布渠道设置](https://claude.com/docs/third-party/claude-desktop/configuration#releasechannel)**。
+- **您在云提供商上使用 Claude Desktop：****发布渠道** 不显示。您的 IT 团队设置渠道。了解更多关于 **[发布渠道设置](https://claude.com/docs/third-party/claude-desktop/configuration#releasechannel)**。
 
 ---
 
 ## 桌面扩展
 
-桌面扩展改变了您将 Claude 连接到桌面应用程序和数据的方式。与浏览器扩展类似，这些安全的可安装软件包让您能够：
+桌面扩展改变了您将 Claude 连接到桌面应用程序和数据的方式。类似于浏览器扩展，这些安全的可安装软件包让您能够：
 
 - **一键将 Claude 连接到您的桌面应用**：安装与本地文件、日历、电子邮件和消息应用集成的扩展。
 
 - **访问精选的扩展目录**：直接在 Claude Desktop 中浏览已验证的扩展，包括文件系统访问和 iMessage 等选项。
 
-- **享受企业级安全**：扩展使用代码签名、API 密钥等敏感数据的加密存储以及企业策略控制。
+- **享受企业级安全**：扩展使用代码签名、敏感数据（如 API 密钥）的加密存储和企业策略控制。
 
-要探索桌面扩展，请在安装后导航到 Claude Desktop 应用中的 **设置 > 桌面应用**，并在 **扩展**旁边选择 “管理”（或在较旧的设置布局中选择 **设置 > 扩展**）。
+要探索桌面扩展，请导航到 **设置 > 桌面应用**，并在安装后在 Claude Desktop 应用中的 **扩展** 旁边选择 “管理”（或在较旧的设置布局中选择 **设置 > 扩展**）。
 
-**注意：**如果您是想在目录中列出桌面扩展（Claude Desktop 的本地 MCP 服务器）的开发者，请通过 **[桌面扩展提交表单](https://clau.de/desktop-extention-submission)**提交。要提交插件或远程连接器，请使用 **[开发者门户](https://claude.ai/directory/manage)**。有关每条路线接受的内容，请参阅 **[提交您的插件](https://claude.com/docs/plugins/submit)**。
+**注意：**如果您是想在目录中列出桌面扩展（Claude Desktop 的本地 MCP 服务器）的开发者，请通过 **[桌面扩展提交表单](https://clau.de/desktop-extention-submission)** 提交。要提交插件或远程连接器，请使用 **[开发者门户](https://claude.ai/directory/manage)**。请参阅 **[提交您的插件](https://claude.com/docs/plugins/submit)** 了解每条路线接受的内容。
 
-在我们的 **[Claude Desktop 上的本地 MCP 服务器入门](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)**文章中了解有关桌面扩展的更多信息。
+在我们的 **[Claude Desktop 本地 MCP 服务器入门](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)** 文章中了解更多关于桌面扩展的信息。
 
 ---
 
@@ -157,7 +157,7 @@ Claude Cowork 适用于所有付费计划（Pro、Max、Ultra、Team、Enterpris
 
 付费 Claude 计划的用户可以在 Claude Desktop 中访问 Cowork。Cowork 将 Claude Code 的代理功能带到可视界面，让您可以在不使用终端的情况下交付复杂的多步骤任务。
 
-**注意：**如果您的消息框没有显示 “聊天”和 “Cowork”选项，说明您使用的是新的 Claude 体验。Cowork 的功能可从任何对话中获得，任务在云中运行。使用计算机上的文件或应用的任务需要 Claude Desktop 打开。在 **[Claude Cowork 和聊天是一个 Claude](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)**中了解更多。
+**注意：**如果您的消息框没有显示 “聊天” 和 “Cowork” 选项，说明您使用的是新的 Claude 体验。Cowork 的功能可从任何对话中获得，任务在云中运行。使用计算机上的文件或应用的任务需要 Claude Desktop 打开。在 **[Claude Cowork 和聊天是一个 Claude](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude)** 中了解更多。
 
 使用 Cowork，Claude 可以：
 

@@ -1,7 +1,7 @@
 ---
 title: 严格工具使用
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use
-description: 通过语法约束采样，强制 Claude 的工具输入符合 JSON Schema。
+description: 强制 Claude 的工具输入符合 JSON Schema。
 featureMetadata:
   status: stable
   zdr:
@@ -36,7 +36,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-在工具定义上设置 `strict: true`，可以通过将模型的令牌采样约束为符合 schema 的输出（一种称为"grammar-constrained sampling"（语法约束采样）的技术），保证 Claude 的工具输入与您的 JSON Schema 匹配。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
+在工具定义上设置 `strict: true`，可以保证 Claude 的工具输入与您的 JSON Schema 匹配。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
 
 严格工具使用会验证工具参数，确保 Claude 使用类型正确的参数调用您的函数。在以下情况下使用严格工具使用：
 
@@ -1165,7 +1165,7 @@ featureMetadata:
   </Card>
 
   <Card title="结构化输出" icon="code-brackets" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs">
-    使用相同的语法约束采样获取经过验证的 JSON 响应。
+    获取经过验证的 JSON 响应。
   </Card>
 
   <Card title="定义工具" icon="hammer" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools">

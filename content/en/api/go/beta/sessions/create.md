@@ -1075,7 +1075,7 @@ Create Session
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -2293,7 +2293,7 @@ Create Session
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 

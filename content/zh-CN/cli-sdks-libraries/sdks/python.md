@@ -360,9 +360,7 @@ client.files.upload(
 
 ## 请求 ID
 
-> 有关调试请求的更多信息，请参阅[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。
-
-SDK 中的所有对象响应都提供一个 `_request_id` 属性，该属性取自 `request-id` 响应头，以便您记录失败的请求并将其报告给 Anthropic。
+大多数方法（例如 `client.messages.create()`）会返回一个带有 `_request_id` 属性的对象。SDK 根据 `request-id` 响应头设置该属性。向 Anthropic 报告请求时，请附上该值。
 
 ```python
 message = client.messages.create(
@@ -373,9 +371,9 @@ message = client.messages.create(
 print(message._request_id)  # for example, req_018EeWyXxfu5pfWkrYcMdjWG
 ```
 
-<Note>
-  与其他使用 `_` 前缀的属性不同，`_request_id` 属性是公开的。除非另有说明，所有其他带 `_` 前缀的属性、方法和模块都是私有的。
-</Note>
+尽管带有 `_` 前缀，`_request_id` 仍是公开的。除非另有说明，其他带 `_` 前缀的属性、方法和模块都是私有的。
+
+请在顶层对象上读取 `_request_id`。在嵌套对象或由流构建的消息上读取它会引发 `AttributeError`。在 `with client.messages.stream(...) as stream` 代码块中，请改为读取 `stream.request_id`。有关 `stream=True`、错误和其他结果，请参阅 API 错误页面的[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id) 部分。
 
 ## 重试
 
@@ -548,16 +546,18 @@ data = message.to_dict()
 
 ### 处理 null 与缺失字段
 
-在响应中，您可以区分显式为 `null` 的字段和未返回（缺失）的字段：
+当已记录的响应字段为 `null` 以及 API 未返回该字段（缺失）时，其值均为 `None`。要区分这两种情况，请检查 `model_fields_set`：
 
 ```python
+client = Anthropic()
+
 response = client.messages.create(
     model="claude-opus-5-5",
     max_tokens=1024,
     messages=[{"role": "user", "content": "Hello"}],
 )
-if response.my_field is None:
-    if "my_field" not in response.model_fields_set:
+if response.stop_sequence is None:
+    if "stop_sequence" not in response.model_fields_set:
         print("field was not in the response")
     else:
         print("field was null")
@@ -589,7 +589,7 @@ print(message.content)
 
 ### 流式响应体
 
-`.with_raw_response` 方式会在您发出请求时立即读取完整的响应体。如果要改为流式读取响应体，请使用 `.with_streaming_response`，它需要一个上下文管理器，并且只有在您调用 `.read()`、`.text()`、`.json()`、`.iter_bytes()`、`.iter_text()`、`.iter_lines()` 或 `.parse()` 时才会读取响应体。在异步客户端中，这些都是异步方法。
+要自行流式读取响应体，请将 `.with_streaming_response` 用作上下文管理器：
 
 ```python
 with client.messages.with_streaming_response.create(
@@ -604,6 +604,16 @@ with client.messages.with_streaming_response.create(
 ```
 
 需要使用上下文管理器，以确保响应能够被可靠地关闭。
+
+`.with_streaming_response` 仅在您调用如下方法之一时才会读取响应体：
+
+* **一次性读取：** `.read()`、`.text()` 或 `.json()`
+* **分块读取：** `.iter_bytes()`、`.iter_text()` 或 `.iter_lines()`
+* **作为该方法返回的对象读取：** `.parse()`
+
+在异步客户端中，请使用 `async with`，用 `async for` 遍历 `iter_` 方法，并 await 其他方法。
+
+相比之下，`.with_raw_response` 会在您发出请求时读取完整的响应体，除非该方法以流式方式返回结果（例如使用 `stream=True` 时）。要以事件形式流式传输 Claude 的输出，请参阅[流式响应](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/python#streaming-responses)部分。
 
 ### 日志记录
 
@@ -658,7 +668,6 @@ print(response.json())
 SDK 使用 [httpx2](https://httpx2.pydantic.dev) 发送请求，它是 `httpx` 的一个 API 兼容分支。要自定义 HTTP 客户端（包括代理和传输），请将您自己的 [httpx2 客户端](https://httpx2.pydantic.dev/api/#client)作为 `http_client` 传入：
 
 ```python
-import httpx2
 from anthropic import Anthropic, DefaultHttpxClient
 
 client = Anthropic(
@@ -666,10 +675,11 @@ client = Anthropic(
     base_url="http://my.test.server.example.com:8083",
     http_client=DefaultHttpxClient(
         proxy="http://my.test.proxy.example.com",
-        transport=httpx2.HTTPTransport(local_address="0.0.0.0"),
     ),
 )
 ```
+
+如果您同时向 `DefaultHttpxClient` 传递 `proxy` 和 `transport`，请求会经由代理发送，而不会使用该传输。
 
 您还可以使用 `with_options()` 按请求自定义客户端：
 

@@ -43,7 +43,7 @@ description: 查看您的密钥加密哪些 Claude Platform 数据、哪些功�
 | [用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles) | `name` 和 `metadata` 等配置文件字段。请勿在配置文件 `metadata` 中存储敏感个人数据。 |
 | [组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#if-your-default-workspace-uses-an-encryption-key)（测试版）：端点 URL 和事件类型 | 除名称、描述和签名密钥之外的所有字段。 |
 | Claude Console 反馈 | 成员选择通过**反馈**选项发送的评分和评论。没有任何设置可以将其关闭。 |
-| [OpenTelemetry 目标](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#add-a-destination)（测试版）请求头，例如您的可观测性平台的 API 密钥头 | 只写，绝不会在 API 响应中返回。 |
+| [OpenTelemetry 目标](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#add-a-destination)（测试版）设置，包括名称、端点 URL 和请求头 | 请求头的值为只写，绝不会在 API 响应中返回。 |
 | 您组织中用户的账户数据 | 包括姓名、电子邮件地址和头像。 |
 | 保存的记录 | Anthropic 可以[在三种有限的情况下](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)保存特定记录。 |
 | Claude Code 遥测 | 当 Claude Code 通过 LLM 网关或代理（自定义的 `ANTHROPIC_BASE_URL`）连接时，CMEK 不适用于 Claude Code 的运营遥测数据。要关闭此遥测，请将 `DISABLE_TELEMETRY` 环境变量设置为 `1`，如 Claude Code 文档中的[遥测服务](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services)部分所述。 |

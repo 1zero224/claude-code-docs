@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "URLs confirmed gone upstream. Kept so a page that died once does not report as a fresh failure on every later run, which would bury the failure that is actually new. An entry clears itself if the URL answers again -- but only while something still probes it. Entries whose local file was removed are no longer fetched, so they stay as a record of the restructure rather than a live check.",
-  "updated": "2026-12-13",
+  "updated": "2026-12-16",
   "urls": {
     "https://claude.com/docs/claude-science/annotations": {
       "since": "2026-09-01",
@@ -127,6 +127,10 @@
       "since": "2026-09-30",
       "reason": "moved -> https://claude.com/docs/claude-tag/overview"
     },
+    "https://code.claude.com/docs/en/communications-kit": {
+      "since": "2026-12-16",
+      "reason": "moved -> https://support.claude.com/en/articles/14555877-claude-code-communications-kit"
+    },
     "https://code.claude.com/docs/en/desktop-changelog": {
       "since": "2026-11-25",
       "reason": "moved -> https://code.claude.com/docs/en/desktop"
@@ -174,6 +178,10 @@
     "https://code.claude.com/docs/en/web-scheduled-tasks": {
       "since": "2026-11-25",
       "reason": "moved -> https://code.claude.com/docs/en/routines"
+    },
+    "https://code.claude.com/docs/zh-CN/communications-kit": {
+      "since": "2026-12-16",
+      "reason": "moved -> https://support.claude.com/zh-CN/articles/14555877-claude-code-\u901a\u4fe1\u5de5\u5177\u5305"
     },
     "https://modelcontextprotocol.io/community/auth/charter": {
       "since": "2026-08-25",
@@ -919,6 +927,10 @@
       "since": "2026-10-02",
       "reason": "moved -> https://platform.claude.com/docs/en/api/beta/organization/analytics/user_usage_report/list"
     },
+    "https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/set": {
+      "since": "2026-12-16",
+      "reason": "moved -> https://platform.claude.com/docs/en/api/beta/organization/plugins/installation_settings/update"
+    },
     "https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/create": {
       "since": "2026-10-02",
       "reason": "moved -> https://platform.claude.com/docs/en/api/beta/organization/rbac_groups/members/add"
@@ -1194,6 +1206,10 @@
     "https://platform.claude.com/docs/en/manage-claude/oauth-apps/branding-samples": {
       "since": "2026-11-25",
       "reason": "moved -> https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/link-button"
+    },
+    "https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/link-button": {
+      "since": "2026-12-16",
+      "reason": "moved -> https://platform.claude.com/docs/en/manage-claude/oauth-apps/buttons"
     },
     "https://platform.claude.com/docs/en/manage-claude/oauth-apps/oauth-reference": {
       "since": "2026-11-25",
@@ -1534,6 +1550,10 @@
     "https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/branding-samples": {
       "since": "2026-11-25",
       "reason": "moved -> https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button"
+    },
+    "https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button": {
+      "since": "2026-12-16",
+      "reason": "moved -> https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/buttons"
     },
     "https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/oauth-reference": {
       "since": "2026-11-25",

@@ -222,7 +222,7 @@ PAR 端点返回 HTTP 201，并附带 `request_uri` 和 `expires_in`。然后，
 
 | 错误 | 发生情况 |
 | ----- | ----- |
-| `invalid_request` | 缺少必需参数或参数无效，例如缺少 `state`、缺少 PKCE 质询，或者 `user_profile_id` 不是您组织中的有效用户配置文件 |
+| `invalid_request` | 缺少必需参数或参数无效，例如缺少 `state`、缺少 PKCE 质询，或者 `user_profile_id` 不是您组织中的活跃用户配置文件 |
 | `invalid_client` | 客户端 ID 未知，或客户端断言未通过[客户端断言声明](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/endpoints-and-parameters#client-assertion-claims)中的某项检查。Claude Console 中您应用的 **Client authentication history** 会说明哪项检查失败。 |
 | `invalid_scope` | 该作用域不允许用于此应用、计费连接的刷新请求发送了 `scope` 参数，或者 `billing:attribution` 已从您的应用中移除。在最后一种情况下，授权码交换也会消耗掉该授权码。 |
 | `invalid_grant` | 在授权码交换时：授权码已过期或已被使用、批准者已退出登录，或者授权码与 `redirect_uri` 或 `code_verifier` 不匹配。不匹配会消耗掉该授权码。 |
@@ -261,7 +261,7 @@ PAR 端点返回 HTTP 201，并附带 `request_uri` 和 `expires_in`。然后，
 | `501` | Anthropic 已关闭该端点 | 不要重试。请联系支持人员或您的客户团队。 |
 | `503` | 请求未完成，但已终止的内容保持终止状态 | 使用退避策略重试。使用相同的参数和新的客户端断言。 |
 
-在 `503` 之后重试会完成其余部分，其列表中不包含先前请求已终止的连接。使用 `connection_id` 时，可随时重试。使用 `user_profile_id` 时，请在一天内重试。超过一天后，重试仍会终止活跃连接，但不会撤销失败请求所终止连接的剩余部分，例如它们的 OAuth 令牌。要撤销这些内容，请发送每个已存储的 `connection_id`。
+在 `503` 之后重试会完成其余部分，其列表中不包含先前请求已终止的连接。使用 `connection_id` 时，可随时重试。使用 `user_profile_id` 时，请在一天内重试。超过一天后，重试仍会终止活跃连接。它不会撤销失败请求所终止连接的剩余部分，例如它们的 OAuth 令牌。要撤销这些内容，请发送每个已存储的 `connection_id`。
 
 ### 计费错误
 

@@ -12,15 +12,15 @@ agent:
 
 # Built-in browser and Claude in Chrome
 
-> Configuring Claude in Chrome and the built-in browser in Cowork and Code for Claude Desktop 3P
+> Configuring Claude in Chrome and the built-in browser in the Claude and Code tabs for Claude Desktop 3P
 
-In Claude Desktop on third-party (3P), Claude can work with web pages in Cowork and Code sessions through [Claude in Chrome](#claude-in-chrome) or through the [built-in browser](#built-in-browser). To learn how to use them, see [Use the built-in browser in Claude Cowork](https://support.claude.com/en/articles/16607400-use-the-built-in-browser-in-claude-cowork) and [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome).
+In Claude Desktop on third-party (3P), Claude can work with web pages in [tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) and Code sessions through [Claude in Chrome](#claude-in-chrome) or through the [built-in browser](#built-in-browser). To learn how to use them, see [Use the built-in browser](https://support.claude.com/en/articles/16607400-use-the-built-in-browser-in-claude-cowork) and [Get started with Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome).
 
 ## Claude in Chrome
 
 [Claude in Chrome](https://claude.com/chrome) is Anthropic's browser extension. It lets Claude work in the user's own Google Chrome or Microsoft Edge, with the tabs and sign-ins the user already has there. In Claude Desktop on 3P, it is available only to organizations managed from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md), because it relies on the work-account sign-in to Claude Desktop that only those organizations use. When the configuration comes from MDM, a local file, or a bootstrap server, use the [built-in browser](#built-in-browser) instead.
 
-When Claude in Chrome is on, Claude can open and work in tabs in the user's browser during Cowork and Code sessions. Model requests still go to your inference provider.
+When Claude in Chrome is on, Claude can open and work in tabs in the user's browser during tasks and Code sessions. Model requests still go to your inference provider.
 
 ### Turn on Claude in Chrome
 
@@ -30,17 +30,24 @@ Claude in Chrome also needs the **Allow local MCP servers** switch to stay on. T
 
 ### Set up Claude in Chrome on a device
 
-Users install [Claude in Chrome](https://claude.com/chrome) from the Chrome Web Store in Google Chrome or Microsoft Edge on macOS or Windows, or you deploy the extension to them with Chrome's management policies, as described under [Permissions required to install Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome). Each user signs in to the extension with the same work account they use in Claude Desktop. Claude Desktop then connects to the extension automatically, and Claude can use that browser in the user's Cowork and Code sessions.
+Users install [Claude in Chrome](https://claude.com/chrome) from the Chrome Web Store in Google Chrome or Microsoft Edge on macOS or Windows, or you deploy the extension to them with Chrome's management policies, as described under [Permissions required to install Claude in Chrome](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome). Each user signs in to the extension with the same work account they use in Claude Desktop. Claude Desktop then connects to the extension automatically, and Claude can use that browser in the user's tasks and Code sessions.
 
 ## Built-in browser
 
-When the built-in browser is on, Cowork and Code sessions show a **Browser** pane where users can open and sign in to any site. Except in an [SSH remote session](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) or a Code session in Windows Subsystem for Linux (WSL), Claude can use the pane to open pages, read them, click, type, fill in forms, take screenshots, and run JavaScript on a page.
+When the built-in browser is on, tasks and Code sessions show a **Browser** pane where users can open and sign in to any site. Except in an [SSH remote session](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) or a Code session in Windows Subsystem for Linux (WSL), Claude can use the pane to open pages, read them, click, type, fill in forms, take screenshots, and run JavaScript on a page.
 
 Before Claude acts on a site, Claude Desktop asks the user to approve the site. **Allow once** covers that page, and **Always allow** saves the site on the device until the user revokes it in **Settings**. After a user approves a site, Claude can read and interact with its pages as the user sees them, including pages behind the user's sign-in on that site.
 
-In Cowork and Code sessions, Claude Desktop keeps the password, one-time code, card, and Social Security number fields that it recognizes out of Claude's screenshots and page reads. In a Code session, Claude still sees these fields on a `localhost` page and in a local file. Requires Claude Desktop 6.28899.2 or later in Cowork sessions. Requires Claude Desktop 18.35363.0 or later in Code sessions. A script that Claude runs on a page can still read such a field. Where [**Auto mode**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) is available, its safety classifier reviews actions such as clicks, drags, and typing on a site in every permission mode, and can block them.
+In tasks and Code sessions, Claude Desktop keeps the password, one-time code, card, and Social Security number fields that it recognizes out of Claude's screenshots and page reads. In a Code session, Claude still sees these fields on a `localhost` page and in a local file. Requires Claude Desktop 6.28899.2 or later in tasks. Requires Claude Desktop 18.35363.0 or later in Code sessions. A script that Claude runs on a page can still read such a field.
 
-Pages load directly from the user's device, so your network's proxy, firewall, and DNS filtering apply to them. Sign-ins and cookies from the pane stay in the app's own browser storage on the device, separate from the user's other browsers. Cowork sessions keep them until the user clicks **Clear browsing data** in the pane's menu. Code sessions clear them when the app quits, unless the user sets **Keep cookies** in the pane's menu to **Shared** or **Per session**.
+Where [**Auto mode**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) is available, its safety classifier reviews actions such as clicks, drags, and typing on a site in every permission mode, and can block them. After Claude Code's built-in safety check [ends](https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode.md#keep-auto-mode-working-after-the-built-in-safety-check-ends), this review changes in Claude Desktop 19.9903.1 or later:
+
+* **In bypass permissions mode**: Claude's actions on a site run without a review. Claude Desktop doesn't ask for the user's approval in place of the review, even where Auto mode is turned off. To remove bypass permissions mode, set [`disableBypassPermissionsMode`](https://claude.com/docs/third-party/claude-desktop/configuration#disablebypasspermissionsmode) to `true`.
+* **In Manual, Accept edits, and Auto mode**: where Auto mode is available, [your model provider does the review](https://claude.com/docs/third-party/claude-desktop/gateway.md#auto-mode-checks). An action that doesn't get a review waits for the user's approval or doesn't run.
+
+  If [`builtinBrowserDefaultDomainPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowserdefaultdomainpolicy) is `block`, some actions in **Manual** and **Accept edits** mode can run without a review on the sites listed in [`builtinBrowserAllowedDomains`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowseralloweddomains).
+
+Pages load directly from the user's device, so your network's proxy, firewall, and DNS filtering apply to them. Sign-ins and cookies from the pane stay in the app's own browser storage on the device, separate from the user's other browsers. Tasks keep them until the user clicks **Clear browsing data** in the pane's menu. Code sessions clear them when the app quits, unless the user sets **Keep cookies** in the pane's menu to **Shared** or **Per session**.
 
 ### Turn on the built-in browser
 
@@ -59,7 +66,7 @@ If your devices use a [bootstrap server](https://claude.com/docs/third-party/cla
 | Unset or `allow` | Claude can open every site except the entries in [`builtinBrowserBlockedDomains`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowserblockeddomains) |
 | `block` | Claude can open only the entries in [`builtinBrowserAllowedDomains`](https://claude.com/docs/third-party/claude-desktop/configuration#builtinbrowseralloweddomains), except the sites that `builtinBrowserBlockedDomains` lists |
 
-The policy also governs sites that the site safety check flags for confirmation rather than blocks. Under the default `allow` policy, Claude asks the user before each of its actions on such a site. Under `block`, listing the site in `builtinBrowserAllowedDomains` is your organization vouching for it, so Claude works with it without asking before each action. For a site on your private network, Claude Desktop still asks before each action. Unless [`mcpPersistentAlwaysAllowEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcppersistentalwaysallowenabled) is `false`, the user can stop these questions for that site, in Cowork and Code sessions, by adding the site under **Allowed sites** in **Settings > Desktop app** or **Settings > Code**. In a scheduled task's run, Claude Desktop keeps asking.
+The policy also governs sites that the site safety check flags for confirmation rather than blocks. Under the default `allow` policy, Claude asks the user before each of its actions on such a site. Under `block`, listing the site in `builtinBrowserAllowedDomains` is your organization vouching for it, so Claude works with it without asking before each action. For a site on your private network, Claude Desktop still asks before each action. Unless [`mcpPersistentAlwaysAllowEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcppersistentalwaysallowenabled) is `false`, the user can stop these questions for that site, in tasks and Code sessions, by adding the site under **Allowed sites** in **Settings > Desktop app** or **Settings > Code**. In a scheduled task's run, Claude Desktop keeps asking.
 
 For example, this configuration lets Claude open only a documentation site and a wiki:
 

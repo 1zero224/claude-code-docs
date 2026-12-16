@@ -130,7 +130,7 @@ Anthropic 会在以下时间向客户发送电子邮件：
 ## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="Link your Claude organization 按钮" icon="code" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button">
+  <Card title="Link your Claude organization 按钮" icon="code" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/buttons#linked-billing">
     该按钮的 HTML、CSS、颜色和徽标
   </Card>
 

@@ -5,7 +5,7 @@ description: 使用 Anthropic Helm chart 在 Kubernetes 集群上安装隧道栈
 ---
 
 <Note>
-  “MCP tunnels”（MCP 隧道）目前处于"research preview"（研究预览）阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
 </Note>
 
 Anthropic Helm chart 将[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)作为单个 Deployment 安装，并将其附加到您的隧道上：可以是 chart 的设置钩子为您创建的隧道，也可以是您在 [Claude Console](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#create-a-tunnel) 中创建的现有隧道。

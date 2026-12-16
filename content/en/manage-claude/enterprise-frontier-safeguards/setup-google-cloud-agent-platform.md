@@ -11,3 +11,5 @@ Access Transparency doesn’t cover your Agent Platform requests.
 To set up EFS, contact your Anthropic account team for access and for the setup guide. Tell them first if data retention or data sharing is on for any Claude model in your projects. EFS covers only the endpoints and models that the setup guide lists, and it doesn’t cover batch prediction.
 
 Ask your account team about storage, keys, Transcripts, and Safety Cases too, because the other EFS pages describe the Claude Console. If you don’t have an account team, complete the [Enterprise Frontier Safeguards request form](https://claude.com/form/enterprise-frontier-safeguards).
+
+To use the Cyber Verification Program, check [what the program needs on this platform](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#agent-platform).

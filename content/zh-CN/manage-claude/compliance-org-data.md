@@ -319,9 +319,9 @@ curl --fail-with-body -sS \
 * 列出插件的安装设置及其共享
 * 列出插件市场和检索某个市场
 
-请在每个请求中发送 `anthropic-beta: ce-plugins-2026-09-01` 标头；如果没有该标头，这些端点会返回 404 Not Found（请参阅插件 API 的[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）。每次调用读取一个组织。覆盖父组织的密钥会读取创建该密钥时所在的关联组织。要[读取其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)，请传入 `organization_id` 查询参数（关联组织的 UUID 或其带 `org_` 前缀的 ID）。仅限于一个组织的密钥只能读取该组织。没有自身所属组织的密钥必须始终传入 `organization_id`。这些调用计入 Admin API 的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)，而不是 Compliance API 的速率限制。
+每次调用读取一个组织。覆盖父组织的密钥会读取创建该密钥时所在的关联组织。要[读取其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)，请传入 `organization_id` 查询参数（关联组织的 UUID 或其带 `org_` 前缀的 ID）。仅限于一个组织的密钥只能读取该组织。没有自身所属组织的密钥必须始终传入 `organization_id`。这些调用计入 Admin API 的[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)，而不是 Compliance API 的速率限制。
 
-创建或更改插件、其安装设置或市场设置需要带有 `write:plugins` 的 Admin API 密钥。在读取调用中，只有下载成员个人市场中插件的文件才会记录[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)事件（`claude_plugin_archive_accessed`）。有关每个端点、请求示例以及 [API 记录的事件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#activity-feed-events)，请参阅[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)指南。
+要创建、更改或删除插件，或更改其安装设置或市场设置，请使用带有 `write:plugins` 的 [Enterprise Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。在读取调用中，[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)只能记录其中一种：从成员个人市场下载插件的文件（`claude_plugin_archive_accessed`）。有关每个端点、请求示例以及 [API 记录的事件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#activity-feed-events)，请参阅[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)指南。
 
 ## 读取连接器和连接器请求
 

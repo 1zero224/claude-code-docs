@@ -24,7 +24,7 @@ The agents coordinated through Prove2Me, a platform designed by Tianyi Peng (who
 
 ## Harness
 
-We wanted to see whether a team of agents running on models like Fable 5.2 could produce this result without Prove2Me or a researcher directing the work, using a harness built from general-purpose tools.
+We wanted to see whether a team of agents running on models like Fable 5.2 could produce this result without Prove2Me or a researcher directing the work, using [a harness built from general-purpose tools](https://claude.dev/blog/unhobbling-agent-harnesses/).
 
 ### Tools
 

@@ -58,13 +58,14 @@ The credentialed request reaches your system, like the warehouse, and the result
 
 ### Agent Proxy
 
-For each outbound request from the sandbox, other than a GitHub API request or a git operation, Agent Proxy checks the destination against three allow layers. A request goes through if any one of them allows it, and a host that none of them allows is blocked. When a domain entry that applies to the channel names the host, the environment's network access setting alone doesn't let through an HTTP method that entry doesn't allow.
+For each outbound request from the sandbox, other than a GitHub API request or a git operation, Agent Proxy checks the destination against three allow layers. A request goes through if any one of them allows it and no [blocked domain](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) stops it. A host that none of them allows is blocked. If you allow only some methods or paths on a domain, the environment's network access no longer applies to that domain. For example, if you allow only `GET` on `example.com`, `POST` is blocked there even if the environment allows everything. Rules for `*` are the exception.
 
 | When the destination | Result |
 | :- | :- |
+| Is a [blocked domain](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) that applies to the channel, and no domain entry or connector at a [narrower scope](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) allows it | The proxy blocks the request. |
 | Matches a credential's rule, its [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) | The proxy attaches that credential and forwards the request. The credential isn't placed in the sandbox. |
-| Is an [allowed domain](https://claude.com/docs/claude-tag/admins/add-connections.md#allow-a-host-without-a-credential) that applies to the channel, requested with an HTTP method its domain entry allows, but matches no credential | The proxy forwards the request without a credential. |
-| Is allowed by the network access setting of the [environment](https://claude.com/docs/claude-tag/concepts/glossary.md#environment) the [scope](https://claude.com/docs/claude-tag/concepts/glossary.md#scope)'s sessions run on | The proxy forwards the request without a credential. |
+| Is an [allowed domain](https://claude.com/docs/claude-tag/admins/add-connections.md#allow-a-host-without-a-credential) that applies to the channel, requested with an HTTP method and path its domain entry allows, but matches no credential | The proxy forwards the request without a credential. |
+| Is allowed by the network access setting of the [environment](https://claude.com/docs/claude-tag/concepts/glossary.md#environment) the [scope](https://claude.com/docs/claude-tag/concepts/glossary.md#scope)'s sessions run on, and no domain entry limits that host | The proxy forwards the request without a credential. |
 | Matches none of these | The proxy blocks the request. |
 
 A new environment's network access level defaults to **Limited access**, so a fresh setup can reach a documented set of package registries and developer hosts before an admin has configured anything. The [cloud environments documentation](https://code.claude.com/docs/en/cloud-environments#default-allowed-domains) lists the covered hosts. To narrow that default, pin an environment with a stricter level, such as **No access**.

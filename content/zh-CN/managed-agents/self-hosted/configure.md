@@ -80,7 +80,7 @@ Entra ID 在两个方面与其他提供商不同。这两项设置都放在签�
 
 ## 让开发者从终端登录
 
-开发者可以通过您的身份提供商登录，然后以自己的身份使用 `ant` CLI，而无需服务器 API 密钥。前两步由您完成，第三步由每位开发者完成。
+开发者可以通过您的身份提供商登录，然后以自己的身份使用 `ant` CLI，而无需服务器 API 密钥。前两步由您完成，后两步由每位开发者完成。
 
 <Steps>
   <Step title="在您的身份提供商中注册应用程序">
@@ -115,9 +115,25 @@ Entra ID 在两个方面与其他提供商不同。这两项设置都放在签�
 
     服务器的 URL 必须使用 `https://`，或是指向 `localhost`、`127.0.0.1` 或 `::1` 的 `http://`。使用[其他重定向 URI](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#other-redirect-uris) 之一时，请在命令中添加相应的标志。
 
-    该命令会在浏览器中打开提供商的登录页面，然后写入一个名为 `cma-server` 的 `ant` CLI 配置文件。在任何 `ant` 命令中传入 `--profile cma-server`，或运行 `ant profile activate cma-server` 将该配置文件设为默认。
+    该命令会在浏览器中打开提供商的登录页面，然后写入一个名为 `cma-server` 的 `ant` CLI 配置文件。
+  </Step>
+
+  <Step title="将 ant CLI 指向服务器">
+    每位开发者为此服务器保留一个终端，并在其中将 `ANTHROPIC_BASE_URL` 设置为 `login` 所使用的 URL。新终端需要运行相同的命令：
+
+    ```bash
+    export ANTHROPIC_BASE_URL=https://cma.example.com
+    ```
+
+    如果不设置该变量，即使传入或激活了配置文件，`ant` 也可能将请求发送到 `api.anthropic.com` 而不是您的服务器。请求中的任何密钥、机密或其他数据也会一并发送到那里。例如，`ant beta:worker` 命令会忽略 `--profile`，而其他命令在执行 `ant auth logout` 后会停止使用活动配置文件。
+
+    不要在该终端中运行 Claude Code 或 `docker compose`，因为它们会读取同一个变量。
+
+    设置该变量后，`ant beta:worker` 命令会访问您的服务器。要在其他 `ant` 命令中使用该配置文件，请传入 `--profile cma-server`，或运行 `ant profile activate cma-server` 将其设为默认。
   </Step>
 </Steps>
+
+如果某位开发者的 worker 将其环境密钥发送到了 `api.anthropic.com`，请[替换该密钥](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#replace-an-environment-key-for-your-own-workers)。
 
 令牌过期后，开发者需再次运行 `login`。要改为让 `ant` CLI 续期令牌，请将 `offline_access` 添加到 `login_scopes`。
 

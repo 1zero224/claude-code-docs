@@ -49,6 +49,16 @@ Some plugins look things up on public websites. To reach them on a Pro, Max, or 
 
 To see the websites a plugin uses and the terms for its databases and software, open the plugin in **Plugins** or **Customize**, whichever your sidebar shows.
 
+### Allow a new site from a plugin update
+
+When a plugin update adds a site, the plugin updates, but the new site waits until it's allowed. Until then, anything that uses that site may not work.
+
+* **Pro, Max, and Ultra plans**: on claude.ai or in the Claude desktop app, go to [**Settings > Capabilities**](https://claude.ai/settings/capabilities). Select **Review…** on the notice about the new site, then select **Allow**.
+* **Team plans**: an Owner goes to [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), selects **Review…** on the notice about the new site, then selects **Allow**.
+* **Enterprise plans**: the new site can't be allowed this way yet.
+
+The wait applies to code that runs in the cloud. Code on [a server, lab machine, or cluster that you connect](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster) may reach a new site before it's allowed, for example [over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh) or with [the sandbox off](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#turn-off-the-sandbox). Code in the cloud may too, if your network settings already name that site.
+
 ## Use a skill
 
 Claude can load a skill when your task calls for it. To choose a skill yourself, type `/` in the message box and select it. To use one of the **Claude Science** plugin's skills, ask for what you want: "Use Claude Science to review the literature on this topic."

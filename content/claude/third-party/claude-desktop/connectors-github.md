@@ -24,7 +24,7 @@ Both connectors expose the same family of GitHub tools; they differ in where the
 | - | - | - |
 | Where the server runs | GitHub's infrastructure | On the user's device, bundled in the app |
 | Authentication | A personal access token you issue and distribute | OAuth device flow; no tokens to issue or distribute |
-| Credential handling | Token delivered through the entry's `headers` or a headers helper script | User signs in; the token is acquired and stored encrypted on the device |
+| Credential handling | Token delivered through a headers helper script | User signs in; the token is acquired and stored encrypted on the device |
 | GitHub Enterprise Server | Not available; github.com only | Supported; set `host` |
 | Tool surface controls | Per-tool [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers) | `toolsets`, `readOnly`, and per-tool [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers) |
 | Claude Desktop version | Any version that supports managed MCP servers | Requires a version that includes the bundled server |
@@ -42,7 +42,7 @@ GitHub hosts a copy of github-mcp-server on its own infrastructure. Claude Deskt
 }
 ```
 
-The `headersHelper` executable prints the request headers as a flat JSON object to stdout, for example `{"Authorization": "Bearer GITHUB_PAT"}`, and follows the execution model described under [short-lived credentials with a headers helper](https://claude.com/docs/third-party/claude-desktop/extensions.md#short-lived-credentials-with-a-headers-helper). Use it to fetch a per-user fine-grained token from your secrets manager. A static `headers` object also works, but it puts the same token on every device, so every session acts as that one identity; prefer the helper, a narrowly scoped fine-grained token, or the [local connector](#local-connector), which needs no tokens at all.
+The `headersHelper` executable prints the request headers as a flat JSON object to stdout, for example `{"Authorization": "Bearer GITHUB_PAT"}`, and follows the execution model described under [short-lived credentials with a headers helper](https://claude.com/docs/third-party/claude-desktop/managed-mcp-servers.md#short-lived-credentials-with-a-headers-helper). Use it to fetch a per-user fine-grained token from your secrets manager. If users share one token, every session acts as that one identity. Don't put the token in the entry's `headers` object, which is for values that aren't secret. To avoid issuing tokens, use the [local connector](#local-connector).
 
 Check the endpoint URL, the supported authentication methods, and the token scopes your tools need against [GitHub's github-mcp-server documentation](https://github.com/github/github-mcp-server), which is the source of truth for the hosted server.
 
@@ -67,7 +67,7 @@ A GitHub App works in place of an OAuth app: put its client ID in the entry's `c
 
 **2. Add the managed entry**
 
-In the Claude Desktop [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md), open **Connectors**, select **Add server**, and choose **GitHub** under the **Built-in** group. Enter the client ID from step 1, select **Test this connection** to verify that the bundled server starts and lists its tools, and select **Save**.
+In the Claude Desktop [in-app configuration window](https://claude.com/docs/third-party/claude-desktop/in-app-configuration.md), open **Connectors**, select **Add server**, and choose **GitHub** under **Built-in servers**. Enter the client ID from step 1, select **Test this connection** to verify that the bundled server starts and lists its tools, and select **Save**.
 
 If you manage configuration through JSON or a plist directly, add an entry to [`managedMcpServers`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers) with the `server` field set to `github`:
 
@@ -94,7 +94,7 @@ In the in-app configuration window, the GitHub form offers the client ID, GitHub
 
 **3. Allow the required network hosts**
 
-The server and the sign-in flow call GitHub from the device, so in addition to the [base egress hosts](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths), devices need outbound HTTPS access to:
+The server and the sign-in flow call GitHub from the device, so in addition to the [base egress hosts](https://claude.com/docs/third-party/claude-desktop/firewall.md), devices need outbound HTTPS access to:
 
 | Host | Purpose |
 | - | - |

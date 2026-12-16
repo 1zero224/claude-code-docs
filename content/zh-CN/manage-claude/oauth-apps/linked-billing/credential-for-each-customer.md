@@ -541,7 +541,7 @@ Claude Console 仅检查您的应用是否具有 `billing:attribution`、`offlin
 * 服务账户仍可管理用户配置文件，并发送由您付费的请求。
 * 要恢复默认设置，请关闭同一设置。
 
-## 实现细节、规则和特殊情况
+## 技术细节、规则和特殊情况
 
 本页其余部分是步骤背后的详细信息。内容涵盖刷新失败、完整刷新示例，以及 API 密钥或刷新如何影响正在运行的客户端。仅批准了已弃用作用域的客户没有自己的访问令牌：请参阅[如果您仍在使用已弃用的作用域](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#if-you-still-use-the-deprecated-scope)。
 
@@ -594,7 +594,7 @@ Claude Console 仅检查您的应用是否具有 `billing:attribution`、`offlin
 
 1. 暂停其他客户的刷新。
 2. 刷新一个客户。
-3. 只有在该刷新成功或收到 `4xx` 响应后，才恢复其余客户的刷新。
+3. 只有在该刷新返回新令牌后，才恢复其余客户的刷新。如果收到 `invalid_grant`，请尝试另一个客户。如果收到其他任何结果，请继续暂停其余客户的刷新，并按照上表处理。
 
 ### 完整刷新示例
 

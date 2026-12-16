@@ -1787,7 +1787,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
 
 <CardGroup cols={2}>
   <Card title="严格工具使用" icon="check" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use">
-    通过语法约束采样强制 Claude 的工具输入符合 JSON Schema。
+    强制 Claude 的工具输入符合 JSON Schema。
   </Card>
 
   <Card title="处理工具调用" icon="arrows-left-right" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls">

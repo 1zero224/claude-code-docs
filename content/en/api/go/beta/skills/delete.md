@@ -191,7 +191,13 @@ Delete Skill
 
     default: skill_deleted
 
+  - `SkillID string`
+
+    ID of the deleted Skill.
+
   - `ID string`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -243,6 +249,7 @@ func main() {
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```

@@ -12,6 +12,23 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 16 日
+
+* [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已涵盖 [advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)对其模型的调用。每次调用都有一个 [`anthropic.model_request`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-model-request) span，其中包含 advisor 的模型和令牌用量。
+* [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已涵盖 Managed Agents 会话中的 compaction（压缩）。压缩所使用的模型和令牌用量现在位于其模型请求的 span 上，因此请更新任何从压缩 span 读取这些信息的查询。请参阅 [`anthropic.compaction`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-compaction)。
+
+### 2026 年 12 月 15 日
+
+* Claude API 已开始拒绝更多来自网络访问权限为 `limited` 的 Claude Managed Agents 云沙箱的调用，例如使用其他组织的 API 密钥或令牌进行的调用。这些错误会分阶段影响沙箱。有关受影响的调用以及如何迁移这些调用，请参阅[受限沙箱中的 Claude API 限制](https://platform.claude.com/docs/zh-CN/managed-agents/limited-sandbox-api-calls)。
+* [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上可用。拥有 `roles/claude.admin` 角色后，您可以在 Claude Console 中或通过 Admin API 添加 OpenTelemetry 目标，API 会将您请求的 span 导出到该目标。请参阅 [适用于 Claude API 的 OpenTelemetry 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)。
+* [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已涵盖对 [OpenAI 兼容端点](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk) `POST /v1/chat/completions` 的请求，并提供 [`anthropic.chat.completions.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-chat-completions-create) span。设置为[完整内容](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)的目标也会接收这些请求的提示和响应。
+* [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现在涵盖 API 发送到您的 MCP 服务器的请求和通知，例如 `initialize`、`tools/list` 和 `tools/call`。每个请求或通知在 Messages API 上以及 Managed Agents 会话中都有一个 [MCP 客户端 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#mcp-client-spans)。您的服务器收到的 `traceparent` 会引用该 span。
+* [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform) 的最新版本包含破坏性变更：部分参数和属性现在是对象。将此类参数或属性设置为字符串会使 `terraform plan` 停止。将此类值与字符串进行比较不会产生错误，并且可能导致 Terraform 更改、销毁或创建资源。请参阅 [provider 的变更日志](https://github.com/anthropics/terraform-provider-anthropic/blob/main/CHANGELOG.md)，了解完整列表和操作步骤。
+
+### 2026 年 12 月 14 日
+
+* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api) 已结束 beta 阶段，不再需要 `ce-plugins-2026-09-01` beta 标头。不带该标头的请求必须包含有效的 `anthropic-version` 标头。其响应中的 `content_scan.reason` 值使用下划线代替连字符，例如用 `credential_exposure` 代替 `credential-exposure`。发送该标头的 SDK 和 `ant` CLI 版本会获得连字符形式的值，因此请在升级之前检查比较这些值的代码。Claude Enterprise 组织可以使用该 API 盘点其插件、从自己的流水线发布新版本，并控制谁可以使用每个插件。
+
 ### 2026 年 12 月 11 日
 
 * [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 可以删除新版项目体验中的项目及其文件。删除此类项目也会删除其远程会话，这可能会影响在这些会话中继续进行的聊天。请先导出您必须保留的内容。请参阅[删除新版项目体验中的项目或文件](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#delete-a-project-or-file-in-the-new-projects-experience)。
@@ -20,6 +37,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 * 您现在可以使用 Admin API 管理用于对 Claude Enterprise 组织的用量和成本进行分类的 “project tags”（项目标签）。您可以列出您的 “tag keys”（标签键），向标签键的列表中添加值，并从您自己的系统中为 claude.ai 项目设置标签。用于项目标签的 Admin API 目前处于 beta 阶段。请参阅[使用项目标签对 Claude Enterprise 用量和成本进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)。
 * API 在处理 [Message Batch](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中的请求时，会为这些请求发出 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch) span。大型批次可能会发送大量 span。使用 Full content 时，这些 span 包含请求的提示和回复。要为某个批次关闭这些 span，请在发送该批次的创建请求时附带一个 sampled 标志处于关闭状态的 `traceparent` 标头。
+* 您现在可以在用量和成本分析 API 中按 claude.ai 项目和"project tag"（项目标签）细分用量和成本。此功能目前处于 beta 阶段，面向可使用项目标签的 Claude Enterprise 组织。请参阅[按项目和项目标签报告用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)。
 
 ### 2026 年 12 月 9 日
 

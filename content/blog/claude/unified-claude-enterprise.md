@@ -53,26 +53,28 @@ Claude does agentic work in cloud sessions, each running in its own isolated vir
 Claude Enterprise pricing stays usage-based. The newest Claude models are more efficient than their predecessors: billed through usage, Claude Opus 5.5 [costs 40% less to run](https://claude.dev/blog/what-a-task-costs-on-opus-5-5/) than Claude Opus 5 on typical workloads, and Claude Sonnet 5.5 costs up to 30% less than Claude Sonnet 5 for most work.
 Depending on the task, agentic work can use more tokens than a quick chat. Claude Enterprise admins have four controls for managing this usage. Efficient mode is a new setting that keeps the unified Claude experience on Sonnet and Haiku models. Model entitlements set which models each role can use. [Spend limits](https://claude.com/resources/articles/giving-admins-more-visibility-and-control-over-claude-usage-and-spend) apply at the organization, group, and member level, and pooled group budgets give a group one shared monthly amount to draw from.
 ## Getting started
-The unified Claude experience is generally available today for Claude Enterprise plans. Admins can manage the rollout in Organization settings. Organizations that use zero data retention for Claude Code, a HIPAA-ready configuration, or customer-managed encryption keys stay on their current configuration.
+The unified Claude experience is generally available today for Claude Enterprise plans. Admins can manage the rollout in Organization settings. Organizations that use zero data retention for Claude Code stay on their current configuration.
+**Update, December 15, 2026:** The unified Claude experience is now available for Claude Enterprise organizations that use customer-managed encryption keys (CMEK) or a HIPAA-ready configuration. With CMEK, an Owner can turn it on today. [See what CMEK covers](https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-enterprise). With a HIPAA-ready configuration, the Primary Owner first applies the unified HIPAA configuration, and then an Owner can turn it on. [See what's covered for HIPAA](https://support.claude.com/en/articles/17318731-unified-claude-coverage-for-hipaa-customers).
 See the [admin setup guide](https://support.claude.com/en/articles/17444462) for details. If you're an existing Claude Enterprise customer, you'll receive an email about the rollout for your organization.
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
-Article Dec 10, 2026
-### Work has a new rhythm with Claude Duet
-Claude Duet is now out of research preview and available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. We're working to bring it to the EEA, the UK, and Switzerland next.
-Claude Duet
-](https://claude.com/resources/articles/claude-duet-waitlist-lifted)[
-Article Dec 9, 2026
-### Keep agents working while they wait for tools
-Claude Platform Claude Managed Agents
-](https://claude.com/resources/articles/async-tools)[
-Article Dec 9, 2026
-### Find and build on artifacts your coworkers share
-A new Explore page helps your team find what coworkers share, plus a public page for ideas
-Claude apps
-](https://claude.com/resources/articles/explore-artifacts)[
-Article Dec 9, 2026
-### Claude Enterprise supports Microsoft Purview sensitivity labels (MIP)
+Article Dec 15, 2026
+### Making Claude Science easier to use and share
+Researchers can now use Claude Science alongside their other projects and tools in Claude.
+Claude Science
+](https://claude.com/resources/articles/claude-science-easier-to-use-and-share)[
+Article Dec 15, 2026
+### Bringing Salesforce into Claude
+Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
+Claude Enterprise
+](https://claude.com/resources/articles/salesforce-in-claude)[
+Article Dec 14, 2026
+### Introducing a model router for Claude Enterprise
 Claude Enterprise Claude apps
-](https://claude.com/resources/articles/microsoft-purview-sensitivity-labels)
+](https://claude.com/resources/articles/auto-model-router)[
+Article Dec 14, 2026
+### Make your own phone widgets with Claude
+You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
+Claude apps
+](https://claude.com/resources/articles/make-widgets)

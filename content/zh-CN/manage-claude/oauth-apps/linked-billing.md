@@ -38,7 +38,7 @@ Linked billing 让您的客户通过他们自己的 Claude 组织为您产品中
 
 ## 工作原理
 
-假设 Acme 使用您的产品，并且已经为其自身的 Claude 使用量向 Anthropic 付费。您为 Acme 创建一个 “user profile”（[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)）：即您组织中代表该客户的一条记录。Acme 的某位人员在您的产品中点击 [Link your Claude organization 按钮](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button)。在 Claude 的批准页面上，他们批准您的应用。批准需要在 Acme 的 Claude 组织中拥有 Admin 或 Billing 角色。他们还可以为其设置每月 “spend cap”（[支出上限](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/what-your-customers-see#spend-caps)）。
+假设 Acme 使用您的产品，并且已经为其自身的 Claude 使用量向 Anthropic 付费。您为 Acme 创建一个 “user profile”（[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)）：即您组织中代表该客户的一条记录。Acme 的某位人员在您的产品中点击 [Link your Claude organization 按钮](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/buttons#linked-billing)。在 Claude 的批准页面上，他们批准您的应用。批准需要在 Acme 的 Claude 组织中拥有 Admin 或 Billing 角色。他们还可以为其设置每月 “spend cap”（[支出上限](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/what-your-customers-see#spend-caps)）。
 
 从那时起，您的后端以您应用的 [operator service account](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#service-account)（操作员服务账户）的身份发送 Acme 的 Claude API 请求，这是您 Claude 组织中的一个非人类账户。只有该账户可以向已关联的客户计费。客户自己的 OAuth 访问令牌也算作该账户，因此使用该令牌的请求只能向该客户计费，而不能向其他任何客户计费。您的后端会标记由 Acme 付费的请求，Anthropic 会按照 Acme 自己的费率将这些请求计费给 Acme 的组织，而不是您的组织。[Linked Billing Beta Terms](https://www.anthropic.com/legal/linked-billing-terms) 规定了如何向客户收费。
 

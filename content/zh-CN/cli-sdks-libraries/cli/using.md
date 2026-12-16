@@ -104,7 +104,7 @@ AGENT_ID=$(ant beta:agents create \
 
 ## 传递请求体
 
-合适的输入机制取决于数据的形态：对标量字段和简短的结构化值使用**标志**，对嵌套或多行的请求体通过管道传入 **stdin** 文档，并使用 **`@file` 引用**将文件内容拉入任意字符串或二进制字段。
+合适的输入机制取决于数据的形态。对标量字段和简短的结构化值使用**标志**。对嵌套或多行的请求体传入 **stdin** 文档。使用 **`@file` 引用**将文件内容拉入字符串或二进制字段。
 
 ### 标志
 
@@ -129,14 +129,7 @@ ant beta:agents create \
 
 ### Stdin
 
-通过管道将 JSON 或 YAML 文档传入 stdin 以提供完整的请求体。CLI 会发送文档中的每个字段，包括没有标志与之匹配的嵌套字段。它会将文档的字段与您的标志合并，标志优先。在此示例中，`version` 是之前的 `retrieve` 返回的乐观锁令牌：
-
-```bash
-echo '{"description": "Updated test agent.", "version": 1}' | \
-  ant beta:agents update --agent-id agent_011CYm1BLqPXpQRk5khsSXrs
-```
-
-Heredoc 的工作方式相同，便于编写多行 YAML。为分隔符加上引号（如 `<<'YAML'`）可禁用正文中的变量展开。
+要提供完整的请求体，请通过 stdin 传入 JSON 或 YAML 文档。CLI 会发送文档中的每个字段，包括没有标志与之匹配的嵌套字段。它会将文档的字段与您的标志合并，标志优先。对于多行 YAML，使用 heredoc 较为方便。请为分隔符加上引号（如 `<<'YAML'`），以禁用请求体内的变量展开。
 
 ```bash
 ant beta:agents create <<'YAML'
@@ -148,6 +141,8 @@ tools:
   - type: agent_toolset_20260401
 YAML
 ```
+
+如果文档由另一个命令生成，请将其保存到文件中，然后重定向该文件，如 `< body.json`。不要通过管道传入。如果文档到达得太晚，CLI 可能会在没有该文档的情况下发送请求，且不发出任何警告。
 
 CLI 会展开 stdin 文档中的[文件引用](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using#file-references)（例如 `@./notes.txt`）：它会读取文档中指定的文件，并在请求中发送其内容。
 

@@ -57,6 +57,10 @@ To set up [Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/m
     No, because the [Batch API](https://platform.claude.com/docs/en/build-with-claude/batch-processing) keeps no Transcript for your team to review. Send each request on its own through the Messages API instead, or send batches from a workspace that isn’t on EFS and has Anthropic Human Review on.
   </Accordion>
 
+  <Accordion title="Can I use the Cyber Verification Program with EFS or Legacy ZDR?">
+    With EFS, yes, on [some platforms](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#platforms). With Legacy ZDR, you need a [data retention exemption that covers the program](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#legacy-zdr).
+  </Accordion>
+
   <Accordion title="Does EFS support Anthropic’s Claude Managed Agents service?">
     No. Every workspace on EFS has [Anthropic Human Review](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review) off. Anthropic’s Claude Managed Agents service doesn’t run sessions or [dreams](https://platform.claude.com/docs/en/managed-agents/dreams) in a workspace with Anthropic Human Review off. A session that already exists in such a workspace stops accepting new messages. To run sessions or dreams, create them in a workspace that has Anthropic Human Review on.
   </Accordion>

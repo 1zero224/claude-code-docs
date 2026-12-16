@@ -12,4 +12,6 @@ To use [Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/mana
 
 To set up EFS, follow [AWS’s setup guide](https://docs.aws.amazon.com/bedrock/latest/userguide/anthropic-efs-enterprise-data-controls.html). Use it for storage, keys, and Safety Cases too, because the other pages in this guide describe the Claude Console.
 
+To use the Cyber Verification Program, check [what the program needs on this platform](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#amazon-bedrock).
+
 During the beta, some controls and data retention on Bedrock can differ from what this guide describes. Ask AWS for details.

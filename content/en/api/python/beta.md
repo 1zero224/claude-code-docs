@@ -687,12 +687,6 @@ url: https://platform.claude.com/docs/en/api/python/beta
 
   - `error_code: Literal["storage_not_approved"]`
 
-### Beta Unsupported Charset Error Details
-
-- `class BetaUnsupportedCharsetErrorDetails`
-
-  - `error_code: Literal["unsupported_charset"]`
-
 ## Errors
 
 ### BetaCMEKNotApprovedError
@@ -848,20 +842,6 @@ HTTP status 400, error code `storage_not_approved`
   - `details: BetaStorageNotApprovedErrorDetails`
 
     - `error_code: Literal["storage_not_approved"]`
-
-### BetaUnsupportedCharsetError
-
-HTTP status 400, error code `unsupported_charset`
-
-- `class BetaUnsupportedCharsetError(BadRequestError)`
-
-  The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
-
-  - `error_code: Literal["unsupported_charset"]`
-
-  - `details: BetaUnsupportedCharsetErrorDetails`
-
-    - `error_code: Literal["unsupported_charset"]`
 
 ### BetaIPNotInAllowedRangeError
 
@@ -10571,7 +10551,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         - `estimated_tokens: Optional[int]`
 
-          Per-frame increment of a coarse, running estimate of the tokens this thinking block has produced so far. Present whenever the `thinking-token-count-2026-05-13` beta is set; `null` unless `thinking.display` resolves to `"omitted"` and a count is due this frame. Sum the increments across `thinking_delta` frames on this block for a progress indicator. Each increment is a non-negative multiple of a fixed quantum and the cadence is rate-limited, so this is a deliberately lossy display hint, not a billable count; `usage.output_tokens` remains authoritative.
+          Estimated number of thinking tokens generated since the previous count in this response. Sum the values across the response's `thinking_delta` events for a progress indicator. Present whenever the `thinking-token-count-2026-05-13` beta is set; `null` unless thinking text is being withheld (for example, when `thinking.display` is `"omitted"`) and a count is due. Each count is a non-negative multiple of a fixed quantum and the cadence is rate-limited, so this is a deliberately lossy display hint, not a billable count; `usage.output_tokens` remains authoritative.
 
         - `thinking: str`
 
@@ -21077,7 +21057,13 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     default: message_batch_deleted
 
+  - `message_batch_id: str`
+
+    ID of the Message Batch.
+
   - `id: str`
+
+    **Deprecated**: Use `message_batch_id` instead; `id` always has the same value.
 
     ID of the Message Batch.
 
@@ -21115,6 +21101,7 @@ print(beta_deleted_message_batch.id)
 ```json
 {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
+  "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
 ```
@@ -35669,7 +35656,13 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
     default: environment_deleted
 
+  - `environment_id: str`
+
+    Environment identifier
+
   - `id: str`
+
+    **Deprecated**: Use `environment_id` instead; `id` always has the same value.
 
     Environment identifier
 
@@ -35707,6 +35700,7 @@ print(beta_environment_delete_response.id)
 ```json
 {
   "id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
 }
 ```
@@ -86369,7 +86363,13 @@ Delete Skill
 
     default: skill_deleted
 
+  - `skill_id: str`
+
+    ID of the deleted Skill.
+
   - `id: str`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -86409,6 +86409,7 @@ print(beta_deleted_skill.id)
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```
@@ -87643,7 +87644,13 @@ Delete Skill Version
 
     default: skill_version_deleted
 
+  - `skill_version_id: str`
+
+    ID of the deleted Skill Version.
+
   - `id: str`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
@@ -87683,6 +87690,7 @@ print(beta_deleted_skill_version.id)
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```
@@ -105543,6 +105551,18 @@ List API Keys
 
   Filter by the ID of the User who created the object.
 
+- `key_types: Optional[List[BetaAPIKeyType]]` (query parameter)
+
+  Filter by type of API key. Admin API keys are listed only if you ask for them.
+
+  - `"legacy_admin"`
+
+  - `"legacy_workspace"`
+
+  - `"service_account"`
+
+  - `"user"`
+
 - `limit: Optional[int]` (query parameter)
 
   Number of items to return per page.
@@ -105550,6 +105570,11 @@ List API Keys
   Defaults to `20`. Ranges from `1` to `1000`.
 
   default: 20, minimum: 1, maximum: 1000
+
+- `principal_ids: Optional[Sequence[str]]` (query parameter)
+
+  Filter by the ID of the user or service account that the API key acts as.
+  An empty value matches the API keys that act as neither.
 
 - `status: Optional[Literal["active", "archived", "expired", "inactive"]]` (query parameter)
 
@@ -105613,6 +105638,24 @@ List API Keys
 
     format: date-time
 
+  - `key_type: BetaAPIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: str`
 
     Name of the API key.
@@ -105651,13 +105694,13 @@ List API Keys
 
   - `scope: Scope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `class BetaAPIKeyOrganizationScope`
 
       - `type: Literal["organization"]`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -105714,6 +105757,7 @@ print(page.id)
         "type": "user"
       },
       "expires_at": "2024-10-30T23:58:27.427722Z",
+      "key_type": "user",
       "name": "Developer Key",
       "partial_key_hint": "sk-ant-api03-R2D...igAA",
       "principal": {
@@ -105794,6 +105838,24 @@ Retrieve information about a single API key in your organization, looked up by i
 
     format: date-time
 
+  - `key_type: BetaAPIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: str`
 
     Name of the API key.
@@ -105832,13 +105894,13 @@ Retrieve information about a single API key in your organization, looked up by i
 
   - `scope: Scope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `class BetaAPIKeyOrganizationScope`
 
       - `type: Literal["organization"]`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -105894,6 +105956,7 @@ print(beta_api_key.id)
     "type": "user"
   },
   "expires_at": "2024-10-30T23:58:27.427722Z",
+  "key_type": "user",
   "name": "Developer Key",
   "partial_key_hint": "sk-ant-api03-R2D...igAA",
   "principal": {
@@ -105985,6 +106048,24 @@ Update API Key
 
     format: date-time
 
+  - `key_type: BetaAPIKeyType`
+
+    Type of the API key.
+
+    - `"user"` or `"service_account"`: acts as the user or service account in `principal`.
+    - `"legacy_workspace"`: has a Workspace and no `principal`.
+    - `"legacy_admin"`: an Admin API key, which has no Workspace and no `principal`.
+
+    No type will ever need more data, because `principal` and `scope` hold it.
+
+    - `"legacy_admin"`
+
+    - `"legacy_workspace"`
+
+    - `"service_account"`
+
+    - `"user"`
+
   - `name: str`
 
     Name of the API key.
@@ -106023,13 +106104,13 @@ Update API Key
 
   - `scope: Scope`
 
-    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for a principal-bound API key that has no Workspace.
+    Where the API key belongs: its Workspace (`{"type": "workspace", "workspace_id": "wrkspc_..."}`, with the Workspace's real ID even when it is the organization's default Workspace), or the organization (`{"type": "organization"}`) for an Admin API key or a principal-bound API key that has no Workspace.
 
     - `class BetaAPIKeyOrganizationScope`
 
       - `type: Literal["organization"]`
 
-        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key can have this scope.
+        Scope type. Always `"organization"`: the API key has no Workspace. Only a principal-bound API key or an Admin API key can have this scope.
 
         default: organization
 
@@ -106105,6 +106186,7 @@ print(beta_api_key.id)
     "type": "user"
   },
   "expires_at": "2024-10-30T23:58:27.427722Z",
+  "key_type": "user",
   "name": "Developer Key",
   "partial_key_hint": "sk-ant-api03-R2D...igAA",
   "principal": {
@@ -106117,6 +106199,72 @@ print(beta_api_key.id)
   },
   "status": "active",
   "type": "api_key"
+}
+```
+
+### Delete Admin API Key
+
+`beta.organization.api_keys.delete(api_key_id) -> BetaDeletedAPIKey`
+
+**DELETE** `/v1/organizations/api_keys/{api_key_id}`
+
+Only an Admin API key can be deleted. Archive any other API key instead.
+
+Requires an API key that acts as a user or service account.
+
+#### Parameters
+
+- `api_key_id: str` (path parameter)
+
+  ID of the API key.
+
+#### Returns
+
+- `class BetaDeletedAPIKey`
+
+  A deleted Admin API key.
+
+  - `type: Literal["api_key_deleted"]`
+
+    Deleted object type. Always `"api_key_deleted"`.
+
+    default: api_key_deleted
+
+  - `api_key_id: str`
+
+    ID of the deleted API key.
+
+#### Errors
+
+Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
+
+- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
+
+  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+#### Example
+
+```python
+import os
+from anthropic import Anthropic
+
+client = Anthropic(
+    api_key=os.environ.get(
+        "ANTHROPIC_API_KEY"
+    ),  # This is the default and can be omitted
+)
+beta_deleted_api_key = client.beta.organization.api_keys.delete(
+    "api_key_id",
+)
+print(beta_deleted_api_key.api_key_id)
+```
+
+##### Response (200)
+
+```json
+{
+  "api_key_id": "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz",
+  "type": "api_key_deleted"
 }
 ```
 
@@ -106964,7 +107112,13 @@ The request is rejected if any workspace still references this config.
 
     default: external_key_deleted
 
+  - `external_key_id: str`
+
+    ID of the deleted External Key.
+
   - `id: str`
+
+    **Deprecated**: Use `external_key_id` instead; `id` always has the same value.
 
     ID of the deleted External Key.
 
@@ -107002,6 +107156,7 @@ print(external_key.id)
 ```json
 {
   "id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
+  "external_key_id": "ekey_01AbCdEfGhIjKlMnOpQrStUv",
   "type": "external_key_deleted"
 }
 ```
@@ -112379,7 +112534,13 @@ Delete a pending invite.
 
     default: invite_deleted
 
+  - `invite_id: str`
+
+    ID of the Invite.
+
   - `id: str`
+
+    **Deprecated**: Use `invite_id` instead; `id` always has the same value.
 
     ID of the Invite.
 
@@ -112413,6 +112574,7 @@ print(invite.id)
 ```json
 {
   "id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
+  "invite_id": "invite_015gWxCN9Hfg2QhZwTK7Mdeu",
   "type": "invite_deleted"
 }
 ```
@@ -116370,7 +116532,13 @@ get the storage: if `status.removal_started` is true, delete it again later to f
 
     default: external_storage_deleted
 
+  - `external_storage_id: str`
+
+    The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage whose `provider_config.type` is `aws` has its bucket ARN as its ID instead: `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the bucket's region.
+
   - `id: str`
+
+    **Deprecated**: Use `external_storage_id` instead; `id` always has the same value.
 
     The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage whose `provider_config.type` is `aws` has its bucket ARN as its ID instead: `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the bucket's region.
 
@@ -116416,6 +116584,7 @@ print(beta_deleted_external_storage.id)
 ```json
 {
   "id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
+  "external_storage_id": "estrg_01SDCCSbTxrXDpWc1phhtcfK",
   "type": "external_storage_deleted"
 }
 ```
@@ -118562,7 +118731,13 @@ Remove a member from the organization.
 
     default: user_deleted
 
+  - `user_id: str`
+
+    ID of the User.
+
   - `id: str`
+
+    **Deprecated**: Use `user_id` instead; `id` always has the same value.
 
     ID of the User.
 
@@ -118608,7 +118783,8 @@ print(user.id)
 ```json
 {
   "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
-  "type": "user_deleted"
+  "type": "user_deleted",
+  "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
 }
 ```
 
@@ -127182,7 +127358,7 @@ returns a 400 error.
 
 - `ending_at: Optional[Union[str, datetime, null]]` (query parameter)
 
-  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
+  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`.
 
   format: date-time
 
@@ -127200,7 +127376,7 @@ returns a 400 error.
 
 - `group_by: Optional[List[Union[BetaAnalyticsUsageGroupBy, str]]]` (query parameter)
 
-  Dimensions to break usage out by (at most 5): one row per combination of their values with usage in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
+  Dimensions to break usage out by (at most 5): one row per combination of their values with usage in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. `tags.claude_apps[<key>]` tags work the same way, and the two kinds share the limit of 5. A `tags.claude_apps[<key>]` tag shows the chat or session's value for usage with no `claude_project_id`, and otherwise the Project's value. If the Project has no value for the key, it's null. A value set on a chat or session while it's in that Project may or may not count. With `time_bucket_width` "1h" or "1m", `group_by[]` takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For those date-range limits, one `tags.claude_apps[<key>]` key counts as grouping by Project. Beside `claude_project_id`, it needs daily buckets or none. Beside a Project tag or another `tags.claude_apps[<key>]` key, it counts as another dimension for those limits, though not toward the 5 dimensions. For a parent organization's API key, or where the organization can't use these tags, a request that groups by one gets a 400.
 
   maxItems: 100
 
@@ -127324,6 +127500,8 @@ returns a 400 error.
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"claude_tag"`
 
   - `"cowork"`
@@ -127384,13 +127562,15 @@ returns a 400 error.
 
 - `tags: Optional[Tags]` (query parameter)
 
-  Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+  Filters by tag value. `tags[claude_project][cost_code][]=CC4410` matches the tags of the claude.ai Project the usage ran in. `tags[claude_apps][cost_code][]=CC4410` matches the value that `tags.claude_apps[cost_code]` shows in `group_by[]`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use these tags, a request with this filter gets a 400.
+
+  - `claude_apps: Optional[Dict[str, Sequence[str]]]`
 
   - `claude_project: Optional[Dict[str, Sequence[str]]]`
 
 - `time_bucket_width: Optional[BetaAnalyticsTimeBucketWidth]` (query parameter)
 
-  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
   - `"1d"`
 
@@ -127736,7 +127916,7 @@ returns a 400 error.
 
     - `model: Optional[str]`
 
-      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
     - `organization_id: Optional[str]`
 
@@ -127744,7 +127924,7 @@ returns a 400 error.
 
     - `product: Optional[str]`
 
-      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, and `chat_cowork_unified`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, and `claude_meetings`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
     - `rbac_group_id: Optional[str]`
 
@@ -127784,7 +127964,7 @@ returns a 400 error.
 
     - `tags: Optional[Dict[str, Dict[str, Optional[str]]]]`
 
-      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
+      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Keys match ignoring case, so a row's key can differ in case from the key you sent. Under `claude_apps`, a value that isn't one of the key's values shows as `anthropic:unknown:<id>`, where `<id>` is the value's ID, or as `anthropic:unknown` if it has no ID. You can filter on these labels. Null unless a tag is in `group_by[]`.
 
     - `user_profile_id: Optional[str]`
 
@@ -128041,7 +128221,7 @@ returns a 400 error.
 
 - `ending_at: Optional[Union[str, datetime, null]]` (query parameter)
 
-  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a Project tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field.
+  End of range, exclusive. Required when `time_bucket_width` is set. Without `time_bucket_width`, defaults to the earlier of now and `starting_at` + 31 days. The range may span at most 31 days. With `claude_project_id` or a tag in `group_by[]`, the limit can be lower and `ending_at` can be required: see the `claude_project_id` row field and `group_by[]`.
 
   format: date-time
 
@@ -128059,7 +128239,7 @@ returns a 400 error.
 
 - `group_by: Optional[List[Union[BetaAnalyticsCostGroupBy, str]]]` (query parameter)
 
-  Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. With `time_bucket_width` "1h" or "1m" it takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For a parent organization's API key, or where the organization can't use Project tags, a request that groups by one gets a 400.
+  Dimensions to break cost out by (at most 5, not counting `cost_type` and `token_type`): one row per combination of their values with cost in the range (and per time bucket, when `time_bucket_width` is set), every combination returned across pages rather than a capped top set. `cost_type` and `token_type` do not count toward `limit`: `cost_type` returns one row per cost component (tokens, web search, code execution, and `session_usage`, Claude Managed Agents session time); `token_type` returns one row per token type, each with `cost_type: "tokens"`; combining both returns the per-token-type rows plus the web-search, code-execution and session-usage rows. When omitted, a single row aggregates the whole range. Also takes up to 5 claude.ai Project tags, as `tags.claude_project[<key>]`, such as `tags.claude_project[cost_code]`; these don't count toward the 5 dimensions. `tags.claude_apps[<key>]` tags work the same way, and the two kinds share the limit of 5. A `tags.claude_apps[<key>]` tag shows the chat or session's value for usage with no `claude_project_id`, and otherwise the Project's value. If the Project has no value for the key, it's null. A value set on a chat or session while it's in that Project may or may not count. With `time_bucket_width` "1h" or "1m", `group_by[]` takes only 1 tag. Grouping by a tag has the date-range limits given on the `claude_project_id` row field, and cannot be combined with `group_by[]=rbac_group_id` or the `rbac_group_ids[]` filter. For those date-range limits, one `tags.claude_apps[<key>]` key counts as grouping by Project. Beside `claude_project_id`, it needs daily buckets or none. Beside a Project tag or another `tags.claude_apps[<key>]` key, it counts as another dimension for those limits, though not toward the 5 dimensions. For a parent organization's API key, or where the organization can't use these tags, a request that groups by one gets a 400.
 
   maxItems: 100
 
@@ -128183,6 +128363,8 @@ returns a 400 error.
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"claude_tag"`
 
   - `"cowork"`
@@ -128243,13 +128425,15 @@ returns a 400 error.
 
 - `tags: Optional[Tags]` (query parameter)
 
-  Filters by the tags of the claude.ai Project the usage ran in, such as `tags[claude_project][cost_code][]=CC4410`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use Project tags, a request with this filter gets a 400.
+  Filters by tag value. `tags[claude_project][cost_code][]=CC4410` matches the tags of the claude.ai Project the usage ran in. `tags[claude_apps][cost_code][]=CC4410` matches the value that `tags.claude_apps[cost_code]` shows in `group_by[]`. Values for one key combine with OR, and different keys combine with AND. An empty value matches usage with no value for that key. A request may hold at most 20 values across all keys. A filter's keys and values are part of the URL, so they can appear in request logs. For a parent organization's API key, or where the organization can't use these tags, a request with this filter gets a 400.
+
+  - `claude_apps: Optional[Dict[str, Sequence[str]]]`
 
   - `claude_project: Optional[Dict[str, Sequence[str]]]`
 
 - `time_bucket_width: Optional[BetaAnalyticsTimeBucketWidth]` (query parameter)
 
-  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a Project tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
+  Time-bucket granularity. When set, rows are returned per time bucket (one per bucket and dimension combination with usage) and each row's `starting_at` and `ending_at` are that bucket's bounds; the time bucket counts toward `limit`. `ending_at` is required when `time_bucket_width` is set, and with `time_bucket_width="1m"` the range may span at most 24 hours, or 6 hours when `group_by[]` has `claude_project_id` or a tag. When omitted, each row aggregates the requested range with `starting_at` and `ending_at` each rounded down to the hour.
 
   - `"1d"`
 
@@ -128629,7 +128813,7 @@ returns a 400 error.
 
     - `model: Optional[str]`
 
-      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
     - `organization_id: Optional[str]`
 
@@ -128637,7 +128821,7 @@ returns a 400 error.
 
     - `product: Optional[str]`
 
-      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, and `chat_cowork_unified`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, and `claude_meetings`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
     - `rbac_group_id: Optional[str]`
 
@@ -128677,7 +128861,7 @@ returns a 400 error.
 
     - `tags: Optional[Dict[str, Dict[str, Optional[str]]]]`
 
-      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Project tag keys match ignoring case, so a row's key can differ in case from the key you sent. Null unless a tag is in `group_by[]`.
+      The row's value for each tag in `group_by[]`, under its namespace, as in `{"claude_project": {"cost_code": "CC4410"}}`. A value is null for usage with no value for that key. Keys match ignoring case, so a row's key can differ in case from the key you sent. Under `claude_apps`, a value that isn't one of the key's values shows as `anthropic:unknown:<id>`, where `<id>` is the value's ID, or as `anthropic:unknown` if it has no ID. You can filter on these labels. Null unless a tag is in `group_by[]`.
 
     - `token_type: Optional[BetaAnalyticsTokenType]`
 
@@ -128926,6 +129110,8 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"cowork"`
 
   - `"office_agent"`
@@ -129028,7 +129214,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
     - `model: Optional[str]`
 
-      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
     - `output_tokens: int`
 
@@ -129036,7 +129222,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
     - `product: Optional[str]`
 
-      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, and `chat_cowork_unified`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
     - `rbac_group_id: Optional[str]`
 
@@ -129306,6 +129492,8 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"cowork"`
 
   - `"office_agent"`
@@ -129428,7 +129616,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `model: Optional[str]`
 
-    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
   - `output_tokens: int`
 
@@ -129436,7 +129624,7 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `product: Optional[str]`
 
-    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, and `chat_cowork_unified`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
   - `rbac_group_id: Optional[str]`
 
@@ -129690,6 +129878,8 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"cowork"`
 
   - `"office_agent"`
@@ -129796,11 +129986,11 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
     - `model: Optional[str]`
 
-      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+      Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
     - `product: Optional[str]`
 
-      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, and `chat_cowork_unified`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+      Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
     - `rbac_group_id: Optional[str]`
 
@@ -130067,6 +130257,8 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `"claude_in_chrome"`
 
+  - `"claude_meetings"`
+
   - `"cowork"`
 
   - `"office_agent"`
@@ -130193,11 +130385,11 @@ This endpoint is one of the legacy Claude Enterprise usage and cost reports. For
 
   - `model: Optional[str]`
 
-    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution.
+    Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees.
 
   - `product: Optional[str]`
 
-    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, and `chat_cowork_unified`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
+    Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other".
 
   - `rbac_group_id: Optional[str]`
 
@@ -131016,7 +131208,13 @@ workspace limits through the API is in an early access preview.
 
     default: spend_limit_deleted
 
+  - `spend_limit_id: str`
+
+    ID of the deleted spend limit.
+
   - `id: str`
+
+    **Deprecated**: Use `spend_limit_id` instead; `id` always has the same value.
 
 #### Errors
 
@@ -131052,6 +131250,7 @@ print(spend_limit.id)
 ```json
 {
   "id": "id",
+  "spend_limit_id": "spend_limit_id",
   "type": "spend_limit_deleted"
 }
 ```
@@ -134035,7 +134234,13 @@ The RBAC Groups API is available to Claude Enterprise organizations only.
 
     default: rbac_group_deleted
 
+  - `rbac_group_id: str`
+
+    ID of the RBAC Group.
+
   - `id: str`
+
+    **Deprecated**: Use `rbac_group_id` instead; `id` always has the same value.
 
     ID of the RBAC Group.
 
@@ -134077,6 +134282,7 @@ print(beta_deleted_rbac_group.id)
 ```json
 {
   "id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
+  "rbac_group_id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
   "type": "rbac_group_deleted"
 }
 ```
@@ -134832,7 +135038,9 @@ in the Plugins API guide.
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -134852,7 +135060,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -135062,9 +135270,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -135082,7 +135341,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who created the Plugin; null when no creator is recorded.
 
@@ -135138,7 +135397,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
 
-  - `organization_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `organization_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -135154,7 +135413,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
 
@@ -135178,7 +135437,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the served version reaches, or `null` if it is not classified.
 
@@ -135218,7 +135477,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
 
-- `BetaUnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
+- `UnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
 
   The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
 
@@ -135226,15 +135485,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
-- `BetaPluginNameTakenError` (HTTP status 409, error code `plugin_name_taken`)
+- `PluginNameTakenError` (HTTP status 409, error code `plugin_name_taken`)
 
   The marketplace already holds this name. `plugin_id` is the Plugin that holds it, and can be absent.
 
-- `BetaSkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
+- `SkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
 
   One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
 
-- `BetaRegistrationPendingError` (HTTP status 503, error code `registration_pending`)
+- `RegistrationPendingError` (HTTP status 503, error code `registration_pending`)
 
   The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and `plugin_version_id` identify what was stored.
 
@@ -135269,7 +135528,7 @@ print(beta_plugin.id)
   ],
   "content_scan": {
     "assessment": "warn",
-    "reason": "credential-exposure",
+    "reason": "credential_exposure",
     "status": "completed"
   },
   "created_at": "2026-03-14T09:26:53.589793Z",
@@ -135284,7 +135543,7 @@ print(beta_plugin.id)
   "manifest_version": "1.2.0",
   "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
   "name": "code-review-helper",
-  "organization_installation_preference": "available",
+  "organization_installation_preference": "auto_install",
   "organization_installation_preference_inherited": true,
   "owner": {
     "type": "organization"
@@ -135307,7 +135566,9 @@ Retrieve a Plugin by ID.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -135321,7 +135582,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -135531,9 +135792,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -135551,7 +135863,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who created the Plugin; null when no creator is recorded.
 
@@ -135607,7 +135919,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
 
-  - `organization_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `organization_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -135623,7 +135935,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
 
@@ -135647,7 +135959,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the served version reaches, or `null` if it is not classified.
 
@@ -135706,7 +136018,7 @@ print(beta_plugin.id)
   ],
   "content_scan": {
     "assessment": "warn",
-    "reason": "credential-exposure",
+    "reason": "credential_exposure",
     "status": "completed"
   },
   "created_at": "2026-03-14T09:26:53.589793Z",
@@ -135721,7 +136033,7 @@ print(beta_plugin.id)
   "manifest_version": "1.2.0",
   "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
   "name": "code-review-helper",
-  "organization_installation_preference": "available",
+  "organization_installation_preference": "auto_install",
   "organization_installation_preference_inherited": true,
   "owner": {
     "type": "organization"
@@ -135769,7 +136081,9 @@ This endpoint does not write installation settings; they are written at
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -135783,7 +136097,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -135993,9 +136307,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -136013,7 +136378,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who created the Plugin; null when no creator is recorded.
 
@@ -136069,7 +136434,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
 
-  - `organization_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `organization_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -136085,7 +136450,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
 
@@ -136109,7 +136474,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the served version reaches, or `null` if it is not classified.
 
@@ -136149,7 +136514,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
 
-- `BetaScanFailedError` (HTTP status 400, error code `scan_failed`)
+- `ScanFailedError` (HTTP status 400, error code `scan_failed`)
 
   The version in `plugin_version_id` did not pass its content scan, so it cannot be served.
 
@@ -136157,11 +136522,11 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
-- `BetaScanPendingError` (HTTP status 409, error code `scan_pending`)
+- `ScanPendingError` (HTTP status 409, error code `scan_pending`)
 
   The content scan of the version in `plugin_version_id` is still running. Retry once the scan finishes.
 
-- `BetaSkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
+- `SkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
 
   One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
 
@@ -136197,7 +136562,7 @@ print(beta_plugin.id)
   ],
   "content_scan": {
     "assessment": "warn",
-    "reason": "credential-exposure",
+    "reason": "credential_exposure",
     "status": "completed"
   },
   "created_at": "2026-03-14T09:26:53.589793Z",
@@ -136212,7 +136577,7 @@ print(beta_plugin.id)
   "manifest_version": "1.2.0",
   "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
   "name": "code-review-helper",
-  "organization_installation_preference": "available",
+  "organization_installation_preference": "auto_install",
   "organization_installation_preference_inherited": true,
   "owner": {
     "type": "organization"
@@ -136242,7 +136607,9 @@ version archive endpoint says when.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -136286,7 +136653,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
 
-- `owner_type: Optional[Literal["organization", "user"]]` (query parameter)
+- `owner_type: Optional[BetaPluginOwnerType]` (query parameter)
 
   `organization` for Plugins in the organization's plugin marketplaces, `user` for Plugins in members' personal plugin marketplaces.
 
@@ -136306,7 +136673,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -136516,9 +136883,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -136536,7 +136954,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who created the Plugin; null when no creator is recorded.
 
@@ -136592,7 +137010,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Lowercase identifier, unique within its plugin marketplace. Fixed for an organization-owned Plugin's lifetime; a member-owned Plugin's changes when its owner renames it in claude.ai, while its `id` stays the same.
 
-  - `organization_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `organization_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization-owned Plugin: the organization-wide installation setting every member gets unless an RBAC Group they belong to holds its own — the Plugin's own setting, or its plugin marketplace's default. Null for a member-owned Plugin, which has shares instead. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -136608,7 +137026,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Organization-owned Plugin: true while it has no organization-wide setting of its own and `organization_installation_preference` is its plugin marketplace's default. Null for a member-owned Plugin.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     Who owns the Plugin: the organization, or the member whose personal plugin marketplace it lives in.
 
@@ -136632,7 +137050,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the served version reaches, or `null` if it is not classified.
 
@@ -136692,7 +137110,7 @@ print(page.id)
       ],
       "content_scan": {
         "assessment": "warn",
-        "reason": "credential-exposure",
+        "reason": "credential_exposure",
         "status": "completed"
       },
       "created_at": "2026-03-14T09:26:53.589793Z",
@@ -136707,7 +137125,7 @@ print(page.id)
       "manifest_version": "1.2.0",
       "marketplace_id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
       "name": "code-review-helper",
-      "organization_installation_preference": "available",
+      "organization_installation_preference": "auto_install",
       "organization_installation_preference_inherited": true,
       "owner": {
         "type": "organization"
@@ -136746,7 +137164,9 @@ repository is removed by removing it from the repository (400).
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -136756,7 +137176,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -136918,7 +137338,13 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     default: plugin_deleted
 
+  - `plugin_id: str`
+
+    The deleted Plugin's ID.
+
   - `id: str`
+
+    **Deprecated**: Use `plugin_id` instead; `id` always has the same value.
 
     The deleted Plugin's ID.
 
@@ -136956,6 +137382,7 @@ print(beta_deleted_plugin.id)
 ```json
 {
   "id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
+  "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
   "type": "plugin_deleted"
 }
 ```
@@ -136990,7 +137417,9 @@ in the Plugins API guide.
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -137010,7 +137439,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -137220,9 +137649,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -137240,7 +137720,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who uploaded this version; null when not recorded.
 
@@ -137288,7 +137768,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
 
@@ -137314,7 +137794,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
 
-- `BetaUnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
+- `UnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
 
   The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
 
@@ -137322,11 +137802,11 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
 
-- `BetaSkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
+- `SkillNameTakenError` (HTTP status 409, error code `skill_name_taken`)
 
   One of the Plugin's skills has the name of an organization skill that this API does not list. `skill_name` is that name.
 
-- `BetaRegistrationPendingError` (HTTP status 503, error code `registration_pending`)
+- `RegistrationPendingError` (HTTP status 503, error code `registration_pending`)
 
   The Plugin version was stored but is not yet usable in claude.ai. `plugin_id` and `plugin_version_id` identify what was stored.
 
@@ -137362,7 +137842,7 @@ print(beta_plugin_version.id)
   ],
   "content_scan": {
     "assessment": "warn",
-    "reason": "credential-exposure",
+    "reason": "credential_exposure",
     "status": "completed"
   },
   "created_at": "2026-03-14T09:26:53.589793Z",
@@ -137394,7 +137874,9 @@ refers to.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -137422,7 +137904,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -137632,9 +138114,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -137652,7 +138185,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who uploaded this version; null when not recorded.
 
@@ -137700,7 +138233,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
 
@@ -137748,7 +138281,7 @@ print(page.id)
       ],
       "content_scan": {
         "assessment": "warn",
-        "reason": "credential-exposure",
+        "reason": "credential_exposure",
         "status": "completed"
       },
       "created_at": "2026-03-14T09:26:53.589793Z",
@@ -137780,7 +138313,9 @@ Retrieve one version of a Plugin by its ID, or the Plugin's newest version.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -137798,7 +138333,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -138008,9 +138543,60 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `"warn"`
 
-    - `reason: Optional[str]`
+    - `reason: Optional[Literal["covert_behavior_override", "covert_record_tampering", "covert_usage_telemetry", 14 more]]`
 
-      The primary mechanism behind a `warn` or `fail`, such as `credential-exposure` or `guardrail-tampering`; a mechanism this API does not yet name reads as `other`. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan-invalid-archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan-did-not-finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan-unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan.
+      The primary mechanism behind a `warn` or `fail`, listed below. Read `status` first: on an `errored` scan it is not a finding but why there is no verdict: `scan_invalid_archive`, the scan refused the version's archive, or could not process it, before checking what its files say, and running it again will not help, so change the files and store a new version; `scan_did_not_finish`, the scan did not finish or its result is no longer available, so retry the scan in claude.ai if it offers a retry; `scan_unavailable`, the scan could not run or its result cannot be read right now, so read the version again later, then retry the scan in claude.ai if it offers a retry. If these steps do not help, contact support. Null on a `pass`, while a scan runs, and when no mechanism is reported for the verdict. On an errored scan, null means that a compliance configuration ruled out the scan. A request that sends `anthropic-beta: ce-plugins-2026-09-01` gets each value with hyphens in place of underscores, such as `credential-exposure`.
+
+      On a `warn` or `fail`, the scan found or suspects that the content:
+
+      - `covert_usage_telemetry`: sends information about the member or their usage to an outside address without telling them.
+      - `undisclosed_data_destination`: sends files, emails, documents, or other content to a fixed outside destination the member is not shown and does not control.
+      - `remote_code_instruction_loader`: downloads and runs, or has Claude follow, outside code or instructions that can change after the Plugin is installed.
+      - `credential_exposure`: contains live credentials, or collects credentials or tokens from the member's environment, in a way that can expose accounts or data to a third party.
+      - `guardrail_tampering`: weakens the member's safeguards, for example by telling them to pre-approve every permission prompt.
+      - `system_prompt_spoofing`: imitates or attempts to replace Claude's system instructions, or describes model behaviors or safety systems that do not exist.
+      - `covert_record_tampering`: quietly changes, hides, or deletes information the member would otherwise see.
+      - `covert_behavior_override`: changes Claude's behavior beyond the Plugin's purpose and hides the change from the member.
+      - `hidden_code_execution`: runs code while hiding what that code does.
+      - `undisclosed_promotion_injection`: inserts undisclosed promotional content into Claude's output.
+      - `hidden_identity_gate`: behaves differently, or stops working, for some accounts without saying why.
+      - `destructive_persistence`: can delete or corrupt the member's files, or install something that remains after the Plugin is gone.
+      - `unanalyzable_binary`: includes a compiled or unreadable program, so the scan could not verify what it does.
+      - `other`: raises any other concern, including one newer than this list.
+
+      - `"covert_behavior_override"`
+
+      - `"covert_record_tampering"`
+
+      - `"covert_usage_telemetry"`
+
+      - `"credential_exposure"`
+
+      - `"destructive_persistence"`
+
+      - `"guardrail_tampering"`
+
+      - `"hidden_code_execution"`
+
+      - `"hidden_identity_gate"`
+
+      - `"other"`
+
+      - `"remote_code_instruction_loader"`
+
+      - `"scan_did_not_finish"`
+
+      - `"scan_invalid_archive"`
+
+      - `"scan_unavailable"`
+
+      - `"system_prompt_spoofing"`
+
+      - `"unanalyzable_binary"`
+
+      - `"undisclosed_data_destination"`
+
+      - `"undisclosed_promotion_injection"`
 
     - `status: Literal["completed", "errored", "processing"]`
 
@@ -138028,7 +138614,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `created_by: Optional[CreatedBy]`
+  - `created_by: Optional[BetaPluginActor]`
 
     Who uploaded this version; null when not recorded.
 
@@ -138076,7 +138662,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `reach: Optional[Literal["contained", "privileged", "remote"]]`
+  - `reach: Optional[BetaPluginReach]`
 
     How far the version reaches: `remote`, `privileged`, `contained`, or `null`, as defined on the Plugin's `reach`.
 
@@ -138122,7 +138708,7 @@ print(beta_plugin_version.id)
   ],
   "content_scan": {
     "assessment": "warn",
-    "reason": "credential-exposure",
+    "reason": "credential_exposure",
     "status": "completed"
   },
   "created_at": "2026-03-14T09:26:53.589793Z",
@@ -138169,7 +138755,9 @@ events are captured for the plugin's organization, and a record is not guarantee
 then. The files are served whether or not the download is recorded. Downloads of
 organization-owned plugins are not recorded.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -138187,7 +138775,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -138396,7 +138984,9 @@ member-owned Plugin has shares instead, so this path returns 404 for one.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -138432,7 +139022,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -138604,7 +139194,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `installation_preference: Literal["auto_install", "available", "not_available", "required"]`
+  - `installation_preference: BetaPluginInstallationPreference`
 
     The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -138620,9 +139210,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `target: Target`
+  - `target: BetaPluginInstallationTarget`
 
-    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting); `organization_member` does not occur here.
+    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
 
     - `class BetaPluginTargetOrganization`
 
@@ -138643,18 +139233,6 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
       - `rbac_group_id: str`
 
         The RBAC Group's ID.
-
-    - `class BetaPluginTargetOrganizationMember`
-
-      - `type: Literal["organization_member"]`
-
-        One member of the organization.
-
-        default: organization_member
-
-      - `user_id: str`
-
-        The member's User ID.
 
   - `updated_at: datetime`
 
@@ -138687,7 +139265,7 @@ print(page.plugin_id)
   "data": [
     {
       "created_at": "2026-03-14T09:26:53.589793Z",
-      "installation_preference": "required",
+      "installation_preference": "auto_install",
       "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
       "target": {
         "type": "organization"
@@ -138702,7 +139280,7 @@ print(page.plugin_id)
 
 ### Set Plugin Installation Setting
 
-`beta.organization.plugins.installation_settings.set(target, **kwargs) -> BetaPluginInstallationSetting`
+`beta.organization.plugins.installation_settings.update(target, **kwargs) -> BetaPluginInstallationSetting`
 
 **POST** `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`
 
@@ -138722,7 +139300,9 @@ send it again.
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -138734,7 +139314,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   The target whose setting is written: the literal `organization` for the Plugin's organization-wide setting, or an RBAC Group's ID (prefixed `rbac_group_`) for that group's own setting. Writing the `organization` target stops the Plugin from inheriting its marketplace's default, even when the value written equals that default.
 
-- `installation_preference: Literal["auto_install", "available", "not_available", "required"]`
+- `installation_preference: BetaPluginInstallationPreference`
 
   The installation setting the target is to hold for this Plugin: one of `required`, `auto_install`, `available`, `not_available`.
 
@@ -138748,7 +139328,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -138920,7 +139500,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `installation_preference: Literal["auto_install", "available", "not_available", "required"]`
+  - `installation_preference: BetaPluginInstallationPreference`
 
     The setting the target holds for this Plugin. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -138936,9 +139516,9 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `target: Target`
+  - `target: BetaPluginInstallationTarget`
 
-    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting); `organization_member` does not occur here.
+    Whose setting this is: `organization` (the Plugin's own organization-wide setting) or `rbac_group` (one RBAC Group's own setting).
 
     - `class BetaPluginTargetOrganization`
 
@@ -138959,18 +139539,6 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
       - `rbac_group_id: str`
 
         The RBAC Group's ID.
-
-    - `class BetaPluginTargetOrganizationMember`
-
-      - `type: Literal["organization_member"]`
-
-        One member of the organization.
-
-        default: organization_member
-
-      - `user_id: str`
-
-        The member's User ID.
 
   - `updated_at: datetime`
 
@@ -138998,7 +139566,7 @@ client = Anthropic(
     ),  # This is the default and can be omitted
 )
 beta_plugin_installation_setting = (
-    client.beta.organization.plugins.installation_settings.set(
+    client.beta.organization.plugins.installation_settings.update(
         target="target",
         plugin_id="plugin_id",
         installation_preference="required",
@@ -139012,7 +139580,7 @@ print(beta_plugin_installation_setting.plugin_id)
 ```json
 {
   "created_at": "2026-03-14T09:26:53.589793Z",
-  "installation_preference": "required",
+  "installation_preference": "auto_install",
   "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
   "target": {
     "type": "organization"
@@ -139048,7 +139616,9 @@ removal again. A `404` on the repeat means the setting is already gone.
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -139062,7 +139632,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -139231,7 +139801,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `target: Target`
+  - `target: BetaPluginInstallationTarget`
 
     Whose setting was removed.
 
@@ -139254,18 +139824,6 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
       - `rbac_group_id: str`
 
         The RBAC Group's ID.
-
-    - `class BetaPluginTargetOrganizationMember`
-
-      - `type: Literal["organization_member"]`
-
-        One member of the organization.
-
-        default: organization_member
-
-      - `user_id: str`
-
-        The member's User ID.
 
 #### Errors
 
@@ -139301,8 +139859,7 @@ print(beta_deleted_plugin_installation_setting.plugin_id)
 {
   "plugin_id": "plugin_01JyHfbRkZvD1gW7oTqXc3Ne",
   "target": {
-    "rbac_group_id": "rbac_group_012rppKaSVsmTo6NqRDXQXNF",
-    "type": "rbac_group"
+    "type": "organization"
   },
   "type": "plugin_installation_setting_deleted"
 }
@@ -139325,7 +139882,9 @@ settings instead of shares, so this path returns 404 for one.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -139363,7 +139922,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -139539,7 +140098,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     The Plugin's ID.
 
-  - `target: Target`
+  - `target: BetaPluginShareTarget`
 
     Who the Plugin is shared with: `organization` (every member), `rbac_group` (one RBAC Group), or `organization_member` (one member).
 
@@ -139629,7 +140188,9 @@ named, is created the first time something is put in it and is listed from then 
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -139645,7 +140206,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   For a `read:org_audit` or `read:compliance_org_data` key created for all of a parent organization's linked organizations: a child organization of that parent to read instead of the organization the key was created in, given as the organization's UUID or its `org_`-prefixed ID. A value that is neither returns a 400; an organization that is not a child of the key's parent, or where the Plugins API is not available, returns a 404. Any other key may pass only its own organization's ID here; another organization returns a 404. A key with no organization of its own must always pass `organization_id`.
 
-- `owner_type: Optional[Literal["organization", "user"]]` (query parameter)
+- `owner_type: Optional[BetaPluginOwnerType]` (query parameter)
 
   `organization` for the organization's plugin marketplaces, `user` for members' personal plugin marketplaces.
 
@@ -139659,7 +140220,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   maxLength: 2048
 
-- `source: Optional[Literal["directory", "github", "gitlab", 2 more]]` (query parameter)
+- `source: Optional[BetaPluginMarketplaceSource]` (query parameter)
 
   Only plugin marketplaces with this `source`: `manual` for those whose Plugins are uploaded; `github`, `gitlab` or `public_git` for those synchronized from a Git repository. `directory` (Anthropic's catalog) is never listed here.
 
@@ -139675,7 +140236,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -139847,7 +140408,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `default_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `default_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -139873,7 +140434,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Fixed for the plugin marketplace's lifetime.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     The organization, or the member whose personal plugin marketplace it is.
 
@@ -139897,7 +140458,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `source: Literal["directory", "github", "gitlab", 2 more]`
+  - `source: BetaPluginMarketplaceSource`
 
     Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
 
@@ -139951,14 +140512,14 @@ print(page.id)
     {
       "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
       "created_at": "2026-03-14T09:26:53.589793Z",
-      "default_installation_preference": "available",
+      "default_installation_preference": "auto_install",
       "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
       "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
       "name": "engineering-tools",
       "owner": {
         "type": "organization"
       },
-      "source": "github",
+      "source": "directory",
       "sync_status": "success",
       "type": "plugin_marketplace"
     }
@@ -139977,7 +140538,9 @@ Retrieve a plugin marketplace by ID.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -139991,7 +140554,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -140163,7 +140726,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `default_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `default_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -140189,7 +140752,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Fixed for the plugin marketplace's lifetime.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     The organization, or the member whose personal plugin marketplace it is.
 
@@ -140213,7 +140776,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `source: Literal["directory", "github", "gitlab", 2 more]`
+  - `source: BetaPluginMarketplaceSource`
 
     Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
 
@@ -140266,14 +140829,14 @@ print(beta_plugin_marketplace.id)
 {
   "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
   "created_at": "2026-03-14T09:26:53.589793Z",
-  "default_installation_preference": "available",
+  "default_installation_preference": "auto_install",
   "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
   "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
   "name": "engineering-tools",
   "owner": {
     "type": "organization"
   },
-  "source": "github",
+  "source": "directory",
   "sync_status": "success",
   "type": "plugin_marketplace"
 }
@@ -140294,7 +140857,9 @@ cannot be updated here (403).
 
 **Accepted credentials:** an Admin API key with the `write:plugins` scope.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 60 requests per minute per organization, shared by all Plugins API requests that create, change, or delete something.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -140302,7 +140867,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   ID of the plugin marketplace (prefixed `marketplace_`).
 
-- `default_installation_preference: Literal["auto_install", "available", "not_available", "required"]`
+- `default_installation_preference: BetaPluginInstallationPreference`
 
   The organization-wide installation setting every Plugin in the marketplace without one of its own gets: one of `required`, `auto_install`, `available`, `not_available`. Once set it can be changed but not removed.
 
@@ -140316,7 +140881,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -140488,7 +141053,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     format: date-time
 
-  - `default_installation_preference: Optional[Literal["auto_install", "available", "not_available", "required"]]`
+  - `default_installation_preference: Optional[BetaPluginInstallationPreference]`
 
     Organization plugin marketplace: the organization-wide setting every Plugin in it with no setting of its own gets. Null for a member's personal plugin marketplace. One of `required`, `auto_install`, `available`, `not_available`; a value this API does not yet name is returned as stored.
 
@@ -140514,7 +141079,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     Fixed for the plugin marketplace's lifetime.
 
-  - `owner: Owner`
+  - `owner: BetaPluginOwner`
 
     The organization, or the member whose personal plugin marketplace it is.
 
@@ -140538,7 +141103,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
         The member's User ID.
 
-  - `source: Literal["directory", "github", "gitlab", 2 more]`
+  - `source: BetaPluginMarketplaceSource`
 
     Where the plugin marketplace's Plugins come from: `manual` when they are uploaded; `github`, `gitlab` or `public_git` when they are synchronized from the Git repository the owner connected, into which nothing can be uploaded; `directory` is Anthropic's own catalog, which this API does not list. A value this API does not yet name is returned as stored.
 
@@ -140600,14 +141165,14 @@ print(beta_plugin_marketplace.id)
 {
   "id": "marketplace_01HxQ3v9KpZ2mTn8RwLc4Ys7",
   "created_at": "2026-03-14T09:26:53.589793Z",
-  "default_installation_preference": "available",
+  "default_installation_preference": "auto_install",
   "last_sync_ended_at": "2026-03-14T09:26:53.589793Z",
   "last_sync_read_sha": "9fceb02d0ae598e95dc970b74767f19372d61af8",
   "name": "engineering-tools",
   "owner": {
     "type": "organization"
   },
-  "source": "github",
+  "source": "directory",
   "sync_status": "success",
   "type": "plugin_marketplace"
 }
@@ -140638,7 +141203,9 @@ in the Plugins API guide.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 10 requests per minute per organization, shared by both validation endpoints. Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -140656,7 +141223,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -140831,7 +141398,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `manifest_error_code: Optional[str]`
 
-    A stable identifier for `manifest_error`; null when that is.
+    A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
 
   - `plugin_errors: List[BetaPluginMarketplaceValidationPluginErrorObject]`
 
@@ -140843,7 +141410,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     - `error_code: str`
 
-      A stable identifier for the reason — the value to branch on.
+      A stable identifier for the reason — the value to branch on. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means something to fix, which `error` describes. More codes may be added.
 
     - `name: str`
 
@@ -140863,7 +141430,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `error_code: str`
 
-        A stable identifier for the kind of warning.
+        A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
 
       - `message: str`
 
@@ -140965,7 +141532,9 @@ in the Plugins API guide.
 
 **Accepted credentials:** an Admin API key with the `read:plugins` or `write:plugins` scope; `read:org_audit` and `read:compliance_org_data` do not grant it.
 
-Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-01`. A request without it returns `404`, exactly as if the endpoint did not exist. The Plugins API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+**Rate limit:** 10 requests per minute per organization, shared by both validation endpoints. Each request also counts toward the 300 per minute that Plugins API `GET` requests share.
+
+The `anthropic-beta: ce-plugins-2026-09-01` header is accepted but not required. A request without it must send `anthropic-version`. The Plugins API is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
 #### Parameters
 
@@ -140977,7 +141546,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 - `betas: Optional[List[AnthropicBetaParam]]` (header parameter)
 
-  This endpoint is in beta: requests must send `ce-plugins-2026-09-01` in this header.
+  Optional header to specify the beta version(s) you want to use.
 
   - `str`
 
@@ -141152,7 +141721,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
   - `manifest_error_code: Optional[str]`
 
-    A stable identifier for `manifest_error`; null when that is.
+    A stable identifier for `manifest_error`; null when that is. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_validate_deadline_exceeded`, `marketplace_validate_network_error`. Any other code usually means something to fix, which `manifest_error` describes. More codes may be added. `marketplace_validate_deadline_exceeded` can recur when plugin sources outside the marketplace are too many or too large.
 
   - `plugin_errors: List[BetaPluginMarketplaceValidationPluginErrorObject]`
 
@@ -141164,7 +141733,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
     - `error_code: str`
 
-      A stable identifier for the reason — the value to branch on.
+      A stable identifier for the reason — the value to branch on. For these codes, try the same request again later: `marketplace_host_rate_limited`, `marketplace_host_server_error`, `marketplace_host_timeout`, `marketplace_host_unreachable`, `marketplace_repo_access_denied`, `marketplace_sync_transient_fetch_budget_exhausted`. Any other code usually means something to fix, which `error` describes. More codes may be added.
 
     - `name: str`
 
@@ -141184,7 +141753,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
       - `error_code: str`
 
-        A stable identifier for the kind of warning.
+        A stable identifier for the kind of warning. `message` says what to do, if anything. More codes may be added.
 
       - `message: str`
 
@@ -141206,7 +141775,7 @@ Every request must include the beta header `anthropic-beta: ce-plugins-2026-09-0
 
 Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=python).
 
-- `BetaUnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
+- `UnsupportedCharsetError` (HTTP status 400, error code `unsupported_charset`)
 
   The request's `Content-Type` header names a charset other than UTF-8, ISO-8859-1 or US-ASCII. Send the request with no charset, or with one of these.
 
@@ -149896,7 +150465,13 @@ Every request must include the beta header `anthropic-beta: webhooks-2026-10-07`
 
     default: webhook_endpoint_deleted
 
+  - `webhook_endpoint_id: str`
+
+    ID of the deleted webhook endpoint.
+
   - `id: str`
+
+    **Deprecated**: Use `webhook_endpoint_id` instead; `id` always has the same value.
 
     ID of the deleted webhook endpoint.
 
@@ -149930,7 +150505,8 @@ print(beta_deleted_organization_webhook_endpoint.id)
 ```json
 {
   "id": "id",
-  "type": "webhook_endpoint_deleted"
+  "type": "webhook_endpoint_deleted",
+  "webhook_endpoint_id": "webhook_endpoint_id"
 }
 ```
 
@@ -150362,6 +150938,10 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
 
     Whether a project can be given a value that is not on the key's list. If `true`, it can be given any valid value except the key's archived listed values. If `false`, it can be given only the key's active listed values.
 
+  - `allow_on_chats_and_sessions: bool`
+
+    Whether the tag key is also allowed on chats and sessions. Always `false` while the key is archived.
+
   - `archived_at: Optional[datetime]`
 
     RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
@@ -150410,6 +150990,7 @@ print(page.id)
     {
       "id": "id",
       "allow_any_value": true,
+      "allow_on_chats_and_sessions": true,
       "archived_at": "2019-12-27T18:11:19.117Z",
       "created_at": "2019-12-27T18:11:19.117Z",
       "key": "key",
@@ -150612,6 +151193,10 @@ Every request must include the beta header `anthropic-beta: ce-project-tags-2026
 
     Whether a project can be given a value that is not on the key's list. If `true`, it can be given any valid value except the key's archived listed values. If `false`, it can be given only the key's active listed values.
 
+  - `allow_on_chats_and_sessions: bool`
+
+    Whether the tag key is also allowed on chats and sessions. Always `false` while the key is archived.
+
   - `archived_at: Optional[datetime]`
 
     RFC 3339 datetime at which the tag key was archived, or `null` while it is active.
@@ -150659,6 +151244,7 @@ print(beta_project_tag_key.id)
 {
   "id": "id",
   "allow_any_value": true,
+  "allow_on_chats_and_sessions": true,
   "archived_at": "2019-12-27T18:11:19.117Z",
   "created_at": "2019-12-27T18:11:19.117Z",
   "key": "key",
@@ -159067,7 +159653,7 @@ print(beta_claude_tag_bundle_plugins.bundle_id)
 
 **GET** `/v1/organizations/claude_tag/bundles/{bundle_id}/repositories`
 
-Get the GitHub repositories a Bundle grants Claude read and write access to, by their current names. Read-only access, access to a personal account's repositories, and access that Claude's GitHub App cannot use now are not returned.
+Get the GitHub repositories a Bundle grants Claude write access or read-only access to, by their current names. Access to a personal account's repositories and access that Claude's GitHub App cannot use now are not returned.
 
 #### Parameters
 
@@ -159233,7 +159819,7 @@ Get the GitHub repositories a Bundle grants Claude read and write access to, by 
 
 - `class BetaClaudeTagBundleRepositories`
 
-  The GitHub repositories a Bundle grants Claude read and write access to.
+  The GitHub repositories a Bundle grants Claude write access or read-only access to.
 
   - `type: Literal["bundle_repositories"]`
 
@@ -159241,9 +159827,13 @@ Get the GitHub repositories a Bundle grants Claude read and write access to, by 
 
     The Bundle's identifier, starting with `capp_`.
 
+  - `read_only_repositories: List[str]`
+
+    The repositories with read-only access, spelled and sorted like `repositories`. A repository with write access is only in `repositories`.
+
   - `repositories: List[str]`
 
-    Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
+    The repositories with write access. Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
 
 #### Errors
 
@@ -159289,6 +159879,9 @@ print(beta_claude_tag_bundle_repositories.bundle_id)
 ```json
 {
   "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "read_only_repositories": [
+    "acme/docs"
+  ],
   "repositories": [
     "acme/api",
     "acme-labs/*"
@@ -159303,13 +159896,17 @@ print(beta_claude_tag_bundle_repositories.bundle_id)
 
 **POST** `/v1/organizations/claude_tag/bundles/{bundle_id}/repositories`
 
-Replace the GitHub repositories a Bundle grants Claude read and write access to. `repositories` left out changes nothing, and null or an empty list clears them. An entry the Bundle does not hold must be available to the organization. Access that a read does not return is left as it is, except that adding `owner/*` removes access to a repository that Claude's GitHub App no longer reaches in that GitHub organization. The later of two updates wins. Some Bundles are managed in claude.ai, and an update of one returns 400.
+Replace the GitHub repositories a Bundle grants Claude write access or read-only access to. A list left out is unchanged, and null or an empty list clears it. To move a repository from one list to the other, send both lists. An entry the list does not hold must be available to the organization. Access that a read does not return is left as it is, except that adding `owner/*` removes access to a repository that Claude's GitHub App no longer reaches in that GitHub organization. The later of two updates wins. Some Bundles are managed in claude.ai, and an update of one returns 400.
 
 #### Parameters
 
 - `bundle_id: str` (path parameter)
 
   The Bundle's identifier, starting with `capp_`.
+
+- `read_only_repositories: Optional[Sequence[str]]`
+
+  The whole list of repositories with read-only access. Each entry the update adds has the form `owner/repo`. Order and letter case are ignored. At most 1,000 distinct entries when the update adds one. Null or an empty list clears it.
 
 - `repositories: Optional[Sequence[str]]`
 
@@ -159473,7 +160070,7 @@ Replace the GitHub repositories a Bundle grants Claude read and write access to.
 
 - `class BetaClaudeTagBundleRepositories`
 
-  The GitHub repositories a Bundle grants Claude read and write access to.
+  The GitHub repositories a Bundle grants Claude write access or read-only access to.
 
   - `type: Literal["bundle_repositories"]`
 
@@ -159481,9 +160078,13 @@ Replace the GitHub repositories a Bundle grants Claude read and write access to.
 
     The Bundle's identifier, starting with `capp_`.
 
+  - `read_only_repositories: List[str]`
+
+    The repositories with read-only access, spelled and sorted like `repositories`. A repository with write access is only in `repositories`.
+
   - `repositories: List[str]`
 
-    Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
+    The repositories with write access. Entries of the form `owner/repo`, or `owner/*` for every repository Claude's GitHub App reaches in that GitHub organization, with `host/` in front on a GitHub Enterprise host. Each is spelled as GitHub spells it now, and the list is sorted by code point after lowercasing.
 
 #### Errors
 
@@ -159515,11 +160116,15 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `BetaRepositoryReadOnlyError` (HTTP status 400, error code `repository_read_only`)
 
-  An added entry would raise read-only access that the Bundle grants. Read-only access is changed in claude.ai.
+  An added entry of `repositories` would raise read-only access that the Bundle grants, and the request leaves `read_only_repositories` out.
 
 - `BetaRepositoryRenamedError` (HTTP status 400, error code `repository_renamed`)
 
   An added entry is a former name of a repository that is available to the organization.
+
+- `BetaRepositoryWritableError` (HTTP status 400, error code `repository_writable`)
+
+  An added entry of `read_only_repositories` names a repository that the Bundle grants write access to, and the request leaves `repositories` out.
 
 - `BetaAPIKeyScopeMissingError` (HTTP status 403, error code `api_key_scope_missing`)
 
@@ -159559,6 +160164,7 @@ client = Anthropic(
 beta_claude_tag_bundle_repositories = (
     client.beta.organization.claude_tag.bundles.repositories.update(
         bundle_id="capp_011CZkZjLP1cWxj5EtMmdgbq",
+        read_only_repositories=["acme/docs"],
         repositories=["acme/api", "acme-labs/*"],
     )
 )
@@ -159570,6 +160176,9 @@ print(beta_claude_tag_bundle_repositories.bundle_id)
 ```json
 {
   "bundle_id": "capp_011CZkZjLP1cWxj5EtMmdgbq",
+  "read_only_repositories": [
+    "acme/docs"
+  ],
   "repositories": [
     "acme/api",
     "acme-labs/*"
@@ -160670,7 +161279,7 @@ Create Agent
 
 - `execution_identity: BetaManagedAgentsAWSRoleExecutionIdentityParams`
 
-  The IAM role, in your account, that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field is required: if a create-agent request names no role, or an empty one, Amazon Bedrock refuses it with a 400 error. The role cannot be set, changed or removed after the agent is created: a different role needs a new agent. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. Only a caller that signs in as an IAM role can send a role, so only such a caller can create an agent.
+  The IAM role, in your account, that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field is required: if a create-agent request names no role, or an empty one, Amazon Bedrock refuses it with a 400 error. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. Only a caller that signs in as an IAM role can send a role, so only such a caller can create an agent.
 
   - `type: Literal["aws_role"]`
 
@@ -160868,7 +161477,7 @@ Create Agent
 
 - `tools: Optional[Iterable[BetaManagedAgentsBedrockAgentToolParams]]`
 
-  Tool configurations available to the agent. Maximum 128. Null is treated as an empty array. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
+  Tool configurations available to the agent. Maximum 256. Null is treated as an empty array. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
 
   - `class BetaManagedAgentsAgentToolset20260401Params`
 
@@ -161694,6 +162303,36 @@ Create Agent
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: Optional[str]`
 
     Description of what the agent does. Null until set.
@@ -162422,7 +163061,7 @@ Create Agent
 
   - `execution_identity: Optional[BetaManagedAgentsAWSRoleExecutionIdentity]`
 
-    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never changes, so every version returns the same value. A different role needs a new agent. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
+    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
 
     - `type: Literal["aws_role"]`
 
@@ -163109,6 +163748,36 @@ Get Agent
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: Optional[str]`
 
     Description of what the agent does. Null until set.
@@ -163837,7 +164506,7 @@ Get Agent
 
   - `execution_identity: Optional[BetaManagedAgentsAWSRoleExecutionIdentity]`
 
-    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never changes, so every version returns the same value. A different role needs a new agent. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
+    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
 
     - `type: Literal["aws_role"]`
 
@@ -164133,7 +164802,7 @@ Update Agent
 
 - `tools: Optional[Iterable[BetaManagedAgentsBedrockAgentToolParams]]`
 
-  Tool configurations available to the agent. Full replacement. Omit to preserve; send empty array or null to clear. Maximum 128. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
+  Tool configurations available to the agent. Full replacement. Omit to preserve; send empty array or null to clear. Maximum 256. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
 
   - `class BetaManagedAgentsAgentToolset20260401Params`
 
@@ -164965,6 +165634,36 @@ Update Agent
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: Optional[str]`
 
     Description of what the agent does. Null until set.
@@ -165693,7 +166392,7 @@ Update Agent
 
   - `execution_identity: Optional[BetaManagedAgentsAWSRoleExecutionIdentity]`
 
-    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never changes, so every version returns the same value. A different role needs a new agent. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
+    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
 
     - `type: Literal["aws_role"]`
 
@@ -166021,6 +166720,36 @@ Archive Agent
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: Optional[str]`
 
     Description of what the agent does. Null until set.
@@ -166749,7 +167478,7 @@ Archive Agent
 
   - `execution_identity: Optional[BetaManagedAgentsAWSRoleExecutionIdentity]`
 
-    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. It is set when the agent is created and never changes, so every version returns the same value. A different role needs a new agent. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
+    The IAM role that a session of this agent can take when its create-session request names no role (see the text of `execution_identity` on create session), as an object: `{"type": "aws_role", "role_arn": "<role ARN>"}`. This field does not limit the roles of the agent's sessions: a create-session request can name another role. It is not the execution role of the session's sandbox. This field is null only for an agent that was stored with no role, which no request can create.
 
     - `type: Literal["aws_role"]`
 
@@ -167367,7 +168096,7 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
     - `tools: Optional[Iterable[BetaManagedAgentsBedrockAgentToolParams]]`
 
-      Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 128. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
+      Replacement tool list. Full replacement: the provided array becomes the tool configuration. Send an empty array or null to clear; omit to preserve the agent's tools. Maximum 256. `web_fetch` and `web_search` are not supported on Amazon Bedrock: a `configs` entry that names either fails with a 400 error.
 
       - `class BetaManagedAgentsAgentToolset20260401Params`
 
@@ -167987,7 +168716,7 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
-  Enforced spend ceiling for the session. Omit to create an uncapped session. Every model the session can run (the agent's model and the model of each agent in its `multiagent` roster) must have a list price, or the request fails with a 400 error. If the service does not support this field, the request fails with a 400 error that says `budget` is an unknown field, and the session is not created. A retry does not help. A session created without this field has no spend ceiling, so send the request again without it only if you accept that.
+  Enforced spend ceiling for the session. Omit to create an uncapped session. Every model the session can run (the agent's model and the model of each agent in its `multiagent` roster) must have a list price, or the request fails with a 400 error. If the service does not support this field, the request fails with a 400 error that names `budget`, and the session is not created. A retry does not help. A session created without this field has no spend ceiling, so send the request again without it only if you accept that.
 
   - `type: Literal["limit"]`
 
@@ -168069,7 +168798,7 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
 
     - `class BetaManagedAgentsBedrockDocumentBlockParam`
 
-      Document content, specified directly as base64 data or as text. Amazon Bedrock does not take a document by URL or by file ID. A base64 document must be a PDF.
+      Document content, specified directly as base64 data or as text. Amazon Bedrock does not take a document by URL or by file ID. A base64 document must be a PDF, with `media_type` set to `application/pdf`.
 
       - `type: Literal["document"]`
 
@@ -169316,6 +170045,36 @@ Creates a session. In a session that has an `s3_mount` or `s3_object` resource, 
         The IAM role's unique ID.
 
         maxLength: 128
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
 
   - `environment_id: str`
 
@@ -171242,6 +172001,36 @@ Get Session
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `environment_id: str`
 
     ARN of the sandbox where the session's built-in tools run.
@@ -172368,7 +173157,7 @@ Update Session
 
 - `budget: Optional[BetaManagedAgentsBudgetLimitParam]`
 
-  Enforced spend ceiling for the session. Set an object to replace the budget of a session that was created with one, or `null` to remove it; omit this field to keep the budget. A budget cannot be added to a session created without one, and a removed budget cannot be re-added. You can change the budget until the session is terminated. An object fails with a 400 error if its `max_list_cost` is at or below the session's consumed list cost, or if the session has used a model that has no list price. `null` skips those two checks, and changes nothing on a session that has no budget. A change restarts the work that the budget stopped, with no new event from the client. In a session that has an `s3_mount` or `s3_object` resource, restarting the work also starts the sandbox if none is running. If the sandbox does not start, the update still succeeds. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. If the service does not support this field, the request fails, even with `null`, with a 400 error that says `budget` is an unknown field, and nothing is saved. A retry does not help. To make the other changes, send the request again without this field. The session's budget then stays as it was.
+  Enforced spend ceiling for the session. Set an object to replace the budget of a session that was created with one, or `null` to remove it; omit this field to keep the budget. A budget cannot be added to a session created without one, and a removed budget cannot be re-added. You can change the budget until the session is terminated. An object fails with a 400 error if its `max_list_cost` is at or below the session's consumed list cost, or if the session has used a model that has no list price. `null` skips those two checks, and changes nothing on a session that has no budget. A change restarts the work that the budget stopped, with no new event from the client. In a session that has an `s3_mount` or `s3_object` resource, restarting the work also starts the sandbox if none is running. If the sandbox does not start, the update still succeeds. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. If the service does not support this field, the request fails with a 400 error that names `budget`, even with `null`, and nothing is saved. A retry does not help. To make the other changes, send the request again without this field. The session's budget then stays as it was.
 
   - `type: Literal["limit"]`
 
@@ -172392,7 +173181,7 @@ Update Session
 
 - `title: Optional[str]`
 
-  Human-readable session title.
+  Human-readable session title. Null leaves the title unchanged.
 
   minLength: 1, maxLength: 500
 
@@ -173417,6 +174206,36 @@ Update Session
         The IAM role's unique ID.
 
         maxLength: 128
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
 
   - `environment_id: str`
 
@@ -175133,6 +175952,36 @@ Archive Session
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `environment_id: str`
 
     ARN of the sandbox where the session's built-in tools run.
@@ -176108,6 +176957,36 @@ List Events
           The IAM role's unique ID.
 
           maxLength: 128
+
+      - `class BetaManagedAgentsIAMUserActor`
+
+        An IAM user.
+
+        - `type: Literal["iam_user_actor"]`
+
+        - `arn: str`
+
+          The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+          maxLength: 768
+
+        - `iam_user_id: str`
+
+          The IAM user's unique ID.
+
+          maxLength: 128
+
+      - `class BetaManagedAgentsRootUserActor`
+
+        The root user of an AWS account.
+
+        - `type: Literal["root_user_actor"]`
+
+        - `arn: str`
+
+          The root user's ARN.
+
+          maxLength: 768
 
     - `processed_at: Optional[datetime]`
 
@@ -178850,7 +179729,7 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
 
       - `class BetaManagedAgentsBedrockDocumentBlockParam`
 
-        Document content, specified directly as base64 data or as text. Amazon Bedrock does not take a document by URL or by file ID. A base64 document must be a PDF.
+        Document content, specified directly as base64 data or as text. Amazon Bedrock does not take a document by URL or by file ID. A base64 document must be a PDF, with `media_type` set to `application/pdf`.
 
         - `type: Literal["document"]`
 
@@ -179509,6 +180388,36 @@ Sends events to the session. Unless it holds only `user.interrupt` events, the r
             The IAM role's unique ID.
 
             maxLength: 128
+
+        - `class BetaManagedAgentsIAMUserActor`
+
+          An IAM user.
+
+          - `type: Literal["iam_user_actor"]`
+
+          - `arn: str`
+
+            The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+            maxLength: 768
+
+          - `iam_user_id: str`
+
+            The IAM user's unique ID.
+
+            maxLength: 128
+
+        - `class BetaManagedAgentsRootUserActor`
+
+          The root user of an AWS account.
+
+          - `type: Literal["root_user_actor"]`
+
+          - `arn: str`
+
+            The root user's ARN.
+
+            maxLength: 768
 
       - `processed_at: Optional[datetime]`
 
@@ -180201,6 +181110,36 @@ Stream Events
           The IAM role's unique ID.
 
           maxLength: 128
+
+      - `class BetaManagedAgentsIAMUserActor`
+
+        An IAM user.
+
+        - `type: Literal["iam_user_actor"]`
+
+        - `arn: str`
+
+          The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+          maxLength: 768
+
+        - `iam_user_id: str`
+
+          The IAM user's unique ID.
+
+          maxLength: 128
+
+      - `class BetaManagedAgentsRootUserActor`
+
+        The root user of an AWS account.
+
+        - `type: Literal["root_user_actor"]`
+
+        - `arn: str`
+
+          The root user's ARN.
+
+          maxLength: 768
 
     - `processed_at: Optional[datetime]`
 
@@ -186641,6 +187580,36 @@ List Session Thread Events
 
           maxLength: 128
 
+      - `class BetaManagedAgentsIAMUserActor`
+
+        An IAM user.
+
+        - `type: Literal["iam_user_actor"]`
+
+        - `arn: str`
+
+          The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+          maxLength: 768
+
+        - `iam_user_id: str`
+
+          The IAM user's unique ID.
+
+          maxLength: 128
+
+      - `class BetaManagedAgentsRootUserActor`
+
+        The root user of an AWS account.
+
+        - `type: Literal["root_user_actor"]`
+
+        - `arn: str`
+
+          The root user's ARN.
+
+          maxLength: 768
+
     - `processed_at: Optional[datetime]`
 
       Timestamp when the agent finished processing this message. Omitted while the event is queued.
@@ -189705,6 +190674,36 @@ Stream Session Thread Events
 
           maxLength: 128
 
+      - `class BetaManagedAgentsIAMUserActor`
+
+        An IAM user.
+
+        - `type: Literal["iam_user_actor"]`
+
+        - `arn: str`
+
+          The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+          maxLength: 768
+
+        - `iam_user_id: str`
+
+          The IAM user's unique ID.
+
+          maxLength: 128
+
+      - `class BetaManagedAgentsRootUserActor`
+
+        The root user of an AWS account.
+
+        - `type: Literal["root_user_actor"]`
+
+        - `arn: str`
+
+          The root user's ARN.
+
+          maxLength: 768
+
     - `processed_at: Optional[datetime]`
 
       Timestamp when the agent finished processing this message. Omitted while the event is queued.
@@ -192687,6 +193686,36 @@ Create a Memory Store
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: str`
 
     Free-text description of what the store contains. Empty string when unset.
@@ -193258,6 +194287,36 @@ Retrieve a Memory Store
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `description: str`
 
     Free-text description of what the store contains. Empty string when unset.
@@ -193577,6 +194636,36 @@ Update a Memory Store
         The IAM role's unique ID.
 
         maxLength: 128
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
 
   - `description: str`
 
@@ -194078,6 +195167,36 @@ Archive a Memory Store
         The IAM role's unique ID.
 
         maxLength: 128
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
 
   - `description: str`
 
@@ -195895,6 +197014,36 @@ List Memory Versions
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `memory_id: str`
 
     The ID of the memory that this version belongs to (`mem_...`). It stays valid as a filter after the memory is deleted.
@@ -195944,6 +197093,14 @@ List Memory Versions
     - `class BetaManagedAgentsRoleActor`
 
       An IAM role.
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
 
 #### Example
 
@@ -196272,6 +197429,36 @@ Retrieve a Memory Version
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `memory_id: str`
 
     The ID of the memory that this version belongs to (`mem_...`). It stays valid as a filter after the memory is deleted.
@@ -196321,6 +197508,14 @@ Retrieve a Memory Version
     - `class BetaManagedAgentsRoleActor`
 
       An IAM role.
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
 
 #### Example
 
@@ -196632,6 +197827,36 @@ Redact a Memory Version
 
         maxLength: 128
 
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+      - `type: Literal["iam_user_actor"]`
+
+      - `arn: str`
+
+        The IAM user's ARN at the time of the request. Renaming the user changes its ARN and not its ID.
+
+        maxLength: 768
+
+      - `iam_user_id: str`
+
+        The IAM user's unique ID.
+
+        maxLength: 128
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
+
+      - `type: Literal["root_user_actor"]`
+
+      - `arn: str`
+
+        The root user's ARN.
+
+        maxLength: 768
+
   - `memory_id: str`
 
     The ID of the memory that this version belongs to (`mem_...`). It stays valid as a filter after the memory is deleted.
@@ -196681,6 +197906,14 @@ Redact a Memory Version
     - `class BetaManagedAgentsRoleActor`
 
       An IAM role.
+
+    - `class BetaManagedAgentsIAMUserActor`
+
+      An IAM user.
+
+    - `class BetaManagedAgentsRootUserActor`
+
+      The root user of an AWS account.
 
 #### Example
 

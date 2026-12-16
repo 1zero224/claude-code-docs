@@ -16,7 +16,7 @@ agent:
 
 Claude Desktop on third-party (3P) is a deployment mode of Claude Desktop that routes all model inference through a provider you configure: Google Cloud's Agent Platform, Amazon Bedrock, Microsoft Foundry, any compatible gateway you operate, or the Anthropic API directly.
 
-You get the full Claude Desktop experience (Chat, Cowork, and Code, including file creation, multi-step research, and sub-agent coordination) with inference and billing handled by the provider you choose. [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) combines Chat and Cowork into one experience.
+You get the full Claude Desktop experience (the Claude and Code tabs, including file creation, multi-step research, and sub-agent coordination) with inference and billing handled by the provider you choose. [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md) combines chats and longer tasks into one experience.
 
 ## Who it's for
 
@@ -24,7 +24,37 @@ Claude Desktop on 3P is designed for organizations whose security, regulatory, o
 
 How far a deployment is separated from Anthropic depends on the provider you choose. On Google Cloud's Agent Platform and Amazon Bedrock, the cloud provider processes conversation data in the regions that your configuration allows. On Microsoft Foundry, Anthropic operates the Claude models, and residency depends on the Foundry deployment type. Review [Data handling by provider](#data-handling-by-provider) and [Data residency and international deployment](#data-residency-and-international-deployment) before choosing a provider.
 
-If your organization can use Anthropic's first-party products directly, standard Claude Desktop with [Cowork](https://claude.com/docs/cowork/overview.md) on a Team or Enterprise plan is simpler to deploy and releases new features more quickly than Claude Desktop on 3P.
+If your organization can use Anthropic's first-party products directly, [standard Claude Desktop](https://claude.com/docs/cowork/overview.md) on a Team or Enterprise plan is simpler to deploy and releases new features more quickly than Claude Desktop on 3P.
+
+## Set up Claude Desktop on 3P
+
+You install the Claude Desktop app and give it a configuration that points to your inference provider.
+
+![Diagram of a deployment. The Enterprise Admin Console, an MDM profile, or a bootstrap server delivers your configuration to Claude Desktop on each user's device. Claude Desktop sends model requests to the inference provider that you choose.](https://mintcdn.com/claude-ai/OfGHVSmx8v2xN56x/images/third-party/diagrams/deployment-parts.svg?fit=max\&auto=format\&n=OfGHVSmx8v2xN56x\&q=85\&s=b496a93345c50a15306aebcfc60f508d)
+
+> [!NOTE]
+>
+> To try Claude Desktop on 3P before a rollout, [set up a single machine](https://claude.com/docs/third-party/claude-desktop/installation.md#single-machine-setup).
+
+**1. Check your devices**
+
+Review the [system requirements](https://claude.com/docs/third-party/claude-desktop/installation.md#system-requirements), then [check device readiness](https://claude.com/docs/third-party/claude-desktop/installation.md#check-device-readiness).
+
+**2. Prepare your inference provider**
+
+Follow the guide for an [LLM gateway](https://claude.com/docs/third-party/claude-desktop/gateway.md), [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md), [Amazon Bedrock Mantle](https://claude.com/docs/third-party/claude-desktop/mantle.md), [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md), [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md), or the [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md).
+
+**3. Allow network access**
+
+Allow the [required hosts](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths) through your firewall. If you plan to use the Enterprise Admin Console, also allow the [console's sign-in and configuration hosts](https://claude.com/docs/third-party/claude-desktop/admin-console.md#onboard-users). If your devices use a proxy, see [Network proxy](https://claude.com/docs/third-party/claude-desktop/network-proxy.md).
+
+**4. Deliver the configuration**
+
+[Choose a delivery model](https://claude.com/docs/third-party/claude-desktop/installation.md#choose-a-configuration-delivery-model), then follow the guide for the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md), [MDM](https://claude.com/docs/third-party/claude-desktop/mdm.md), or a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md). If your provider is the Claude API, use MDM or a bootstrap server.
+
+**5. Install the app**
+
+[Install Claude Desktop](https://claude.com/docs/third-party/claude-desktop/installation.md#install-the-app) on users' devices, then [verify the deployment](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment).
 
 ## Architecture
 
@@ -40,7 +70,7 @@ If your organization can use Anthropic's first-party products directly, standard
 ### Security posture
 
 * **Conversation content goes only to your configured endpoint.** The app sends prompts, responses, files, and tool outputs only to your configured inference endpoint and stores them only on the local machine. If you enable [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md), Claude Code runs those sessions on a remote host, which also receives that content, sends it to your endpoint, and stores it. What happens to that content at the endpoint depends on the provider, as described under [Data handling by provider](#data-handling-by-provider).
-* **Sandboxed tool execution.** In Cowork, shell commands run in the hardened Cowork VM, file access is scoped to your allowed folders, and web fetches are scoped to your egress allowlist. For Code sessions, see [Applied as managed policy](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy).
+* **Sandboxed tool execution.** In tasks, shell commands run in a hardened VM, file access is scoped to your allowed folders, and web fetches are scoped to your egress allowlist. For Code sessions, see [Sandbox and file access in Code sessions](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md).
 * **Auditable telemetry.** [Crash reports and product analytics](https://claude.com/docs/third-party/claude-desktop/telemetry.md#telemetry-categories) are scrubbed of conversation and user data before being sent to Anthropic, and can be fully disabled via configuration keys. Independently, you can export session activity to your own OpenTelemetry collector. The export is metadata only by default, with prompt and tool content available as an explicit opt-in. If you turn on [skill scanning](https://claude.com/docs/third-party/claude-desktop/extensions.md#skill-scanning), the export also carries records of scan results. A record's summary can quote the skill.
 * **Centrally managed.** Configuration is delivered through your existing MDM (Jamf, Intune, Workspace ONE, Group Policy), a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md), or the [admin console](https://claude.com/docs/third-party/claude-desktop/admin-console.md). End users can't edit a configuration that MDM delivers. End users can switch from that configuration to standard Claude Desktop by signing in to claude.ai. On Claude Desktop 2.37337.0 or later, a user who signs in to any organization that uses the admin console can move the device to that organization's configuration. To prevent both changes, restrict the device to Claude Desktop on 3P in the MDM profile, as described under [Restrict a device to one deployment mode](https://claude.com/docs/third-party/claude-desktop/mdm.md#restrict-a-device-to-one-deployment-mode).
 
@@ -101,6 +131,6 @@ Anthropic's API accessed through Microsoft Foundry (Hosted on Anthropic or Hoste
 >
 > Deploy MCP servers, plugins, skills, and hooks across your fleet.
 
-> [card] [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md)
+> [card] [Telemetry](https://claude.com/docs/third-party/claude-desktop/telemetry.md)
 >
-> What the app sends to Anthropic, how to turn it off, and the firewall allowlist you'll need.
+> What the app sends to Anthropic, how to turn it off, and where to find the firewall rules.

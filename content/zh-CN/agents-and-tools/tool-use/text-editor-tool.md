@@ -2006,7 +2006,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       ```python Python
       def safe_replace(file_path, old_text, new_text):
           """Replace text only if there's exactly one match."""
-          with open(file_path, "r") as f:
+          with open(file_path, "r", encoding="utf-8") as f:
               content = f.read()
 
           count = content.count(old_text)
@@ -2016,7 +2016,8 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
               return f"Error: Found {count} matches"
           else:
               new_content = content.replace(old_text, new_text)
-              with open(file_path, "w") as f:
+              # 对无效 Unicode 写入 ?，因为此处出错会导致文件为空
+              with open(file_path, "w", encoding="utf-8", errors="replace") as f:
                   f.write(new_content)
               return "Successfully replaced text"
       ```
@@ -2035,7 +2036,8 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
         } else if (count > 1) {
           return `Error: Found ${count} matches`;
         } else {
-          const newContent = content.replace(oldText, newText);
+          // 传入函数可使 newText 中的 $ 模式（如 $&）按原样保留
+          const newContent = content.replace(oldText, () => newText);
           await writeFile(filePath, newContent, "utf8");
           return "Successfully replaced text";
         }
@@ -2117,7 +2119,9 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
               return "Error: Found {$count} matches";
           } else {
               $newContent = str_replace($oldText, $newText, $content);
-              file_put_contents($filePath, $newContent);
+              if (file_put_contents($filePath, $newContent) === false) {
+                  return "Error: Can't write {$filePath}";
+              }
               return 'Successfully replaced text';
           }
       }

@@ -5,7 +5,7 @@ description: MCP 隧道部署的加固指南、凭证轮换、入侵响应和拆
 ---
 
 <Note>
-  “MCP tunnels”（MCP 隧道）目前处于"research preview"（研究预览）阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
 </Note>
 
 隧道架构提供了强大的默认设置（仅出站连接、端到端加密和 IP 验证），但您的[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的整体安全性还取决于您如何配置和运维它。本页介绍推荐的加固措施、入侵响应以及如何停用隧道。

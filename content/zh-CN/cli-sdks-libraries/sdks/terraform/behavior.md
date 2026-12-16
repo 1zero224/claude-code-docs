@@ -27,6 +27,8 @@ provider is pinned to organization_id = 00000000-...; refusing to plan or
 apply. Use credentials for that organization or update organization_id
 ```
 
+如果您切换组织，提供程序可能会因 `Resource belongs to another organization` 而停止，但如果规划会再次创建某个资源，应用该规划会将原始资源留在 Terraform 之外。
+
 提供程序仅从提供程序块中读取其 `organization_id` 和 `workspace_id` 参数。`ANTHROPIC_ORGANIZATION_ID` 和 `ANTHROPIC_WORKSPACE_ID` [联合身份环境变量](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#environment-variables)，以及配置文件中同名的设置，属于凭据。例如，配置文件的 `workspace_id` 指定要登录的工作区。
 
 ## 工作区锁定
@@ -42,7 +44,7 @@ provider "anthropic" {
 
 在 [Claude Console 的工作区](https://platform.claude.com/settings/workspaces)下找到该 ID。
 
-凭据决定提供程序在哪个工作区中操作，而 `workspace_id` 只是对其进行检查。如果凭据在不同的工作区中操作，提供程序会报错并停止。
+凭据决定提供程序在哪个工作区中操作，而 `workspace_id` 只是对其进行检查。如果凭据在不同的工作区中操作，提供程序会报错并停止。例外情况是限定于组织的[个人密钥或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)，它会在 `workspace_id` 所指定的工作区中操作。如果该密钥无法使用该工作区，提供程序会报错并停止。
 
 凭据在哪个工作区中操作取决于其类型及其 [OAuth 作用域](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#oauth-scopes)：
 
@@ -56,7 +58,7 @@ provider "anthropic" {
 
 最后两行中的凭据是组织级凭据。使用它们的块不能设置 `workspace_id`。
 
-某些[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)限定于组织，而不是某一个工作区。提供程序会将此类密钥视为组织级凭据。
+某些[个人密钥和服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)限定于组织，而不是某一个工作区。提供程序会将此类密钥视为组织级凭据，除非块设置了 `workspace_id`。设置 `workspace_id` 后，该密钥还可以管理[接受它的组织资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)。
 
 仅具有 `org:admin` 的登录不与任何工作区绑定。仅具有该作用域的联合身份令牌会与某个工作区绑定，但您无法使用 `workspace_id` 锁定它。要让此类令牌管理[组织 webhook](https://platform.claude.com/docs/zh-CN/manage-claude/organization-webhooks#before-you-begin)，该工作区必须是您组织的[默认工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)。表格第一行说明了联合身份令牌如何获得其工作区。
 
@@ -99,7 +101,7 @@ provider "anthropic" {
 | `anthropic_beta_memory` | 删除该文档。 | [使用智能体记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory) |
 | `anthropic_beta_deployment` | 永久归档该部署，从而结束其调度计划。 | [计划部署](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments) |
 
-每个 `beta_` 类型都会调用一个 beta API。提供程序在每次调用时都会发送该 API 的 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)。
+每个 `beta_` 类型都会调用一个 beta API。提供程序会发送对该 API 的每次调用都需要的任何 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)。要发送其他标头（例如单个参数所需的标头），请将其列在该类型的 `betas` 参数中（如果该类型有此参数）。
 
 ## 各资源的凭据
 
@@ -125,6 +127,8 @@ provider "anthropic" {
 
 限定于组织的[个人密钥或服务账户密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)无法通过提供程序管理 Managed Agents 资源。它也无法管理服务账户、工作区服务账户或联合身份资源。要管理工作区、工作区成员和外部密钥，其用户或服务账户需要具有组织管理员角色。该密钥可以读取 OpenTelemetry 目标，但无法创建、更改或销毁它们。如果某次 apply 撤销了某个目标在您的可观测性平台上使用的凭据，该密钥无法为该目标提供新凭据。随后，该目标的导出就会停止。
 
+如果提供程序块设置了 [`workspace_id`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#workspace-pin)，则对 Managed Agents 资源的限制不适用。
+
 ## 各云平台上的资源
 
 在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，提供程序块的 `workspace_id` 代替 `organization_id`，用于指定提供程序操作所在的工作区。该工作区必须在您运行 `terraform plan` 之前已存在。决定您的云凭据可以访问哪些内容的是您云平台的 IAM，而不是 `workspace_id`。
@@ -147,6 +151,7 @@ provider "anthropic" {
 您还可以使用以下内容：
 
 * `anthropic_beta_skill`
+* `anthropic_beta_workspace`
 * `anthropic_compliance_settings`
 * `anthropic_models` 数据源
 

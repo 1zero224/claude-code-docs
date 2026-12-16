@@ -57,6 +57,10 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
     不支持，因为 [Batch API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 不会保留供您的团队审查的对话记录。请改为通过 Messages API 单独发送每个请求，或者从不属于 EFS 且开启了 Anthropic Human Review 的工作区发送批处理。
   </Accordion>
 
+  <Accordion title="我可以将 Cyber Verification Program 与 EFS 或 Legacy ZDR 一起使用吗？">
+    使用 EFS 时，可以，但仅限[部分平台](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#platforms)。使用 Legacy ZDR 时，您需要一项[涵盖该计划的数据保留豁免](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#legacy-zdr)。
+  </Accordion>
+
   <Accordion title="EFS 是否支持 Anthropic 的 Claude Managed Agents 服务？">
     不支持。每个使用 EFS 的工作区都关闭了 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Review 的工作区中运行会话或[梦境](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)。此类工作区中已存在的会话将停止接受新消息。要运行会话或梦境，请在开启了 Anthropic Human Review 的工作区中创建它们。
   </Accordion>

@@ -1119,7 +1119,13 @@ Delete Skill
 
     For Skills, this is always `"skill_deleted"`.
 
+  - `String skillId`
+
+    ID of the deleted Skill.
+
   - `String id`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -1163,6 +1169,7 @@ public final class Main {
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```
@@ -1179,7 +1186,13 @@ public final class Main {
 
     For Skills, this is always `"skill_deleted"`.
 
+  - `String skillId`
+
+    ID of the deleted Skill.
+
   - `String id`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -2518,7 +2531,13 @@ Delete Skill Version
 
     For Skill Versions, this is always `"skill_version_deleted"`.
 
+  - `String skillVersionId`
+
+    ID of the deleted Skill Version.
+
   - `String id`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
@@ -2565,6 +2584,7 @@ public final class Main {
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```

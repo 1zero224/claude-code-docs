@@ -185,7 +185,13 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
     The type of response
 
+  - `environment_id: String`
+
+    Environment identifier
+
   - `id: String`
+
+    **Deprecated**: Use `environment_id` instead; `id` always has the same value.
 
     Environment identifier
 
@@ -218,6 +224,7 @@ puts(beta_environment_delete_response)
 ```json
 {
   "id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
 }
 ```

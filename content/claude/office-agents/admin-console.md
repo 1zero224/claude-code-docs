@@ -62,9 +62,12 @@ Ensure that:
   under "Desktop sign-in" on the Connection page.
 
 If your add-in gets gateway or Foundry credentials from Microsoft Entra ID
-or a bootstrap endpoint, keep that setup and leave sign-in off. A member who
-signs in to this organization stops using that setup. They need a token or
-key instead, and it doesn't renew.
+or a bootstrap endpoint, members who sign in to this organization stop using
+that setup.
+[Set up Microsoft sign-in](#set-up-microsoft-sign-in-for-foundry-or-a-gateway)
+first if you can. If you can't, or members use Excel, PowerPoint, or Word on
+the web, keep that setup and leave sign-in off. With sign-in on, those members
+may need a token or key that doesn't renew.
 
 ## Turn on sign-in
 
@@ -119,8 +122,79 @@ Give members the credential for your provider:
 * **Vertex AI**: a Google client ID and secret
 * **Bedrock**: no credential
 
-The add-in can't use Claude Desktop's sign-in or helper script for your
-provider.
+Members need no token or key where
+[Microsoft sign-in](#set-up-microsoft-sign-in-for-foundry-or-a-gateway)
+is set up and available.
+The add-in can't use Claude Desktop's other sign-ins or its helper script.
+
+## Set up Microsoft sign-in for Foundry or a gateway
+
+If your Connection page uses Microsoft Entra ID to sign in to Foundry or your
+gateway, the add-in can connect with the work account that's signed in to
+Office. It uses the Entra app on that page and renews the token itself. For
+Foundry, the page must name the resource, tenant ID, and client ID.
+
+This works only in Microsoft's commercial cloud. A gateway's issuer must be
+`https://login.microsoftonline.com/<tenant ID>/v2.0`. A gateway that takes
+an access token needs a scope for its own API. The scope must name the API by
+a URI, such as `api://example.com/.default`, or by the client ID of the Entra
+app on the Connection page, such as `<client ID>/.default`.
+
+Use an access token for your gateway if you can. An ID token lasts about an
+hour, and Office can keep returning it after it expires. The add-in waits up to
+30 minutes for a new one. A member who opens the add-in or sends a message in
+that time sees the connection form, and may not be able to connect until Office
+issues a new token. The message isn't sent. If they keep the add-in open, its
+text is usually back in the message box after they connect.
+
+Microsoft sign-in is available only where Office itself signs in for the
+add-in. Don't rely on it in Excel, PowerPoint, or Word on the web, or in
+versions of Office that don't support nested app authentication. Where it isn't
+available, members enter a gateway token or Foundry key in the form, and it
+doesn't renew. If your gateway or Foundry resource takes only Microsoft Entra
+tokens, those members have no lasting way to connect.
+
+> [!WARNING]
+>
+> Another Claude organization that a member authorizes can request the member's
+> tokens from any of your Entra apps that has the redirect URI below, and send
+> them to its own address. That covers ID tokens, and access tokens for
+> Azure AI or other APIs that the app has consent for. The tenant restrictions
+> in [Turn on sign-in](#turn-on-sign-in) limit this only for traffic through your
+> proxy.
+
+**1. Restrict sideloading**
+
+A sideloaded manifest can request tokens from an app that has the redirect
+URI in the next step. These settings limit sideloading, but may not block
+every way to do it:
+
+* **Excel, PowerPoint, and Word**: after you deploy the add-in,
+  [turn off Office Store access](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/manage-addins-in-the-admin-center),
+  then check that members still see the add-in.
+* **Outlook**: remove the
+  [My Custom Apps role](https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/add-ins-for-outlook/specify-who-can-install-and-manage-add-ins).
+
+**2. Add the redirect URI**
+
+In the Entra app registration, add a Single-page application platform with
+the redirect URI `brk-multihub://pivot.claude.ai`.
+
+If the app also has `https://pivot.claude.ai/msal-redirect.html`, remove
+it unless a manifest's or Bedrock's sign-in uses this app in Office on the
+web. This sign-in doesn't need it.
+
+**3. Grant consent and access**
+
+Grant admin consent for the app's permissions. A gateway that takes an ID
+token needs the Microsoft Graph delegated permissions `openid`, `profile`,
+`email`, and `User.Read`. For Foundry, the app needs the Azure Cognitive
+Services delegated permission `user_impersonation`, and members need the
+Cognitive Services User role on the resource.
+
+If Microsoft sign-in is available but the add-in can't sign in or renew the
+token by itself, it shows "Use your Microsoft account" above the connection
+form.
 
 ## Sign in as a member
 
@@ -153,6 +227,14 @@ Please sign in to <organization name> from the Claude add-in in Excel, PowerPoin
 5. If another Office app asks you to log in, repeat steps 2 to 4 in that app.
 
 If you see an error message, send a screenshot to your admin.
+```
+
+If you set up
+[Microsoft sign-in](#set-up-microsoft-sign-in-for-foundry-or-a-gateway), use
+this text for step 4:
+
+```text wrap theme={null}
+4. Return to the add-in. If it doesn't connect by itself, select "Use your Microsoft account". If that button isn't shown or doesn't connect you, enter the token or key from your admin and select "Continue".
 ```
 
 ## Change settings or turn off sign-in

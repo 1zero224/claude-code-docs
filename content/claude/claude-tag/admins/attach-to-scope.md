@@ -148,6 +148,19 @@ When two bundles each carry a credential for the same host:
 * Within the same scope, the order isn't admin-configurable. Avoid binding overlapping credentials at the same scope; if you can't predict which key acts, neither can a security review.
 * There is no fallback. If the winning credential gets a `401` or `403`, Claude does not retry with the next one.
 
+### Allowed and blocked domains
+
+When a [block](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain) and an allow for the same domain both apply to a channel, the scopes they apply at decide the result:
+
+| Where the domain is blocked | Where it's allowed | Result |
+| :- | :- | :- |
+| A channel, its workspace, or **Slack** | The same scope, by a domain entry or a connector | Claude can't reach it |
+| A narrower scope, such as the channel | A wider scope, such as **Slack** | Claude can't reach it |
+| A wider scope, such as **Slack** | A narrower scope, such as the channel, by a domain entry or a connector | Claude can make the requests that the narrower scope allows |
+| A channel, its workspace, or **Slack** | Only the [environment's network access setting](https://claude.com/docs/claude-tag/admins/add-connections.md#broad-web-access-through-the-environment) | Claude can't reach it |
+
+To keep a domain blocked across Slack, also check that no workspace or channel allows it. A `*` domain entry there allows it too, and so does a connector whose [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) include it.
+
 ### Repositories and plugins
 
 Repository grants and plugins from every bundle that applies are combined as a union; a channel gets every repo and plugin from any bundle in its chain. To see what applies to a channel, open its page from the **Channels** tab. Its **Claude's access** table lists everything that applies there, inherited items included, as [Add a single connector, repository, plugin, or skill](#add-a-single-connector-repository-plugin-or-skill) describes.

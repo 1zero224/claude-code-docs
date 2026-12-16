@@ -189,7 +189,13 @@ Delete Skill
 
     For Skills, this is always `"skill_deleted"`.
 
+  - `required string SkillID`
+
+    ID of the deleted Skill.
+
   - `required string ID`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -225,6 +231,7 @@ Console.WriteLine(betaDeletedSkill);
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```

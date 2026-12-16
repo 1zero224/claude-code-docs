@@ -111,6 +111,8 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 设置 HIPAA 就绪的 API 访问有两种方式。符合条件的组织可以使用 Anthropic 的标准 BAA 直接在 Claude Console 中启用；需要协商 BAA 的组织应与其客户团队合作。
 
+如果 Anthropic 有[该组织不处理 PHI 的记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)，则该组织无法通过上述任一方式启用 HIPAA 就绪。当您的公司为获得该组织的 EFS 而作出该确认时，Anthropic 会添加此记录。
+
 #### 在 Console 中启用（标准 BAA）
 
 具有 ZDR 安排的组织无法使用自助式 HIPAA 配置。有关 BAA 如何适用于具有 ZDR 的组织，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
@@ -137,10 +139,11 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 
 #### 获取在 Console 中启用的帮助
 
-如果您是组织管理员，应联系谁取决于 **HIPAA 合规**卡片：
+如果您是组织管理员，应采取的操作取决于 **HIPAA 合规**卡片：
 
 * 如果**启用**按钮处于禁用状态，请联系 [Anthropic 支持团队](https://support.claude.com)或您的客户团队。
-* 如果您看不到该卡片，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。Anthropic 会签署 BAA 并为您的组织启用 HIPAA 就绪。
+* 如果您的公司已确认该组织不处理 PHI，Claude Console 会隐藏该卡片。请为处理 PHI 的工作负载使用单独的组织。
+* 如果您因其他原因看不到该卡片，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。Anthropic 会签署 BAA 并为您的组织启用 HIPAA 就绪。
 
 #### 联系销售（自定义 BAA）
 

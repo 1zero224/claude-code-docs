@@ -1,442 +1,336 @@
 ---
-title: 文档
+title: 开始使用 Claude 构建
 url: https://platform.claude.com/docs/zh-CN/home
-description: Claude API 文档
+description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型进行构建。
 ---
 
 <HomePage>
-  <HomeHero
-    eyebrow="Claude Platform"
-    title="开始
-使用 Claude 构建"
-    subtitle="将 Claude 集成到您的应用程序中所需的一切。从第一次 API 调用到生产环境。"
-  >
-    <HomeQuickChip icon="Play" href="https://platform.claude.com/docs/zh-CN/get-started">
-      快速入门
-    </HomeQuickChip>
+  # 开始 使用 Claude 构建
 
-    <HomeQuickChip icon="Key" href="https://platform.claude.com/keys/api-keys">
-      在 Claude Console 中获取 API 密钥
-    </HomeQuickChip>
+  Claude Platform 让您能够以编程方式访问 claude.ai 和 Claude Code 中使用的同款 Claude 模型。
 
-    <HomeQuickChip icon="CodeBrackets" href="https://platform.claude.com/docs/zh-CN/api/overview">
-      API 参考
-    </HomeQuickChip>
+  <HomeQuickChip primary icon="Play" href="https://platform.claude.com/docs/zh-CN/get-started">
+    快速入门
+  </HomeQuickChip>
 
-    ```python Python
-    import anthropic
+  <HomeQuickChip icon="Key" href="https://platform.claude.com/keys/api-keys">
+    获取 API 密钥
+  </HomeQuickChip>
 
-    client = anthropic.Anthropic()
+  <HomePrompt icon="Agent" title="自动化工作" short="自动化" project="/claude-api 在此项目中，添加一个每晚对我们的支持队列进行分类处理的智能体。请先询问我您需要了解的信息。" fresh="/claude-api 构建一个每晚对我们的支持队列进行分类处理的智能体。为此新建一个项目。" explain="解释我将如何使用 Claude API 构建一个每晚对我们的支持队列进行分类处理的智能体" />
 
-    message = client.messages.create(
-        model="claude-opus-5-5",
-        max_tokens=1024,
-        messages=[
-            {
-                "role": "user",
-                "content": "Hello, Claude",
-            }
-        ],
-    )
-    for block in message.content:
-        if block.type == "text":
-            print(block.text)
-    ```
+  <HomePrompt icon="Chat" title="构建聊天工具" short="聊天" project="/claude-api 在此项目中，添加一个基于我们帮助中心文档的支持聊天机器人。请先询问我您需要了解的信息。" fresh="/claude-api 构建一个基于我们帮助中心文档的支持聊天机器人。为此新建一个项目。" explain="解释我将如何使用 Claude API 构建一个基于我们帮助中心文档的支持聊天机器人" />
 
-    ```typescript TypeScript
-    import Anthropic from "@anthropic-ai/sdk";
+  <HomePrompt icon="CodeBrackets" title="提取数据" short="提取" project="/claude-api 在此项目中，添加一个将上传的发票转换为结构化 JSON 的服务。请先询问我您需要了解的信息。" fresh="/claude-api 构建一个将上传的发票转换为结构化 JSON 的服务。为此新建一个项目。" explain="解释我将如何使用 Claude API 构建一个将上传的发票转换为结构化 JSON 的服务" />
 
-    const client = new Anthropic();
+  <HomePrompt icon="Edit" title="生成内容" short="生成" project="/claude-api 在此项目中，添加一个根据简报生成符合品牌风格的电子邮件文案的工具。请先询问我您需要了解的信息。" fresh="/claude-api 构建一个根据简报生成符合品牌风格的电子邮件文案的工具。为此新建一个项目。" explain="解释我将如何使用 Claude API 构建一个根据简报生成符合品牌风格的电子邮件文案的工具" />
 
-    const msg = await client.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 1024,
-      messages: [
-        {
-          role: "user",
-          content: "Hello, Claude"
-        }
-      ]
-    });
-    for (const block of msg.content) {
-      if (block.type === "text") {
-        console.log(block.text);
-      }
-    }
-    ```
+  ## 探索 Claude 模型
 
-    ```go Go
-    import "github.com/anthropics/anthropic-sdk-go/v2"
+  如果您不确定该使用哪个模型，对于大多数工作负载，建议从 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) 开始。对于要求较高的推理任务和长周期的 “agentic”（智能体）工作，或者当您在较高 effort 级别下对 Claude Opus 5.5 进行的 “evals”（评估）仍未达到要求时，请使用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。所有当前模型均支持文本和图像输入、文本输出、多语言能力、“vision”（视觉）以及 “tool use”（工具使用）。
 
-    client := anthropic.NewClient()
-    msg, _ := client.Messages.New(
-      context.TODO(),
-      anthropic.MessageNewParams{
-        Model:     anthropic.ModelClaudeOpus5_5,
-        MaxTokens: 1024,
-        Messages: []anthropic.MessageParam{
-          anthropic.NewUserMessage(
-            anthropic.NewTextBlock("Hello, Claude"),
-          ),
-        },
-      },
-    )
-    for _, block := range msg.Content {
-      if textBlock, ok := block.AsAny().(anthropic.TextBlock); ok {
-        fmt.Println(textBlock.Text)
-      }
-    }
-    ```
+  * [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (`claude-fable-5-2`) — Most capable — *For demanding reasoning and long-horizon agentic work* — $8 / input MTok, $40 / output MTok
+  * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (`claude-opus-5-5`) — Complex projects — *For long-running agentic coding and knowledge work* — $4 / input MTok, $20 / output MTok
+  * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (`claude-sonnet-5-5`) — Everyday tasks — *The best combination of speed and intelligence* — $2 / input MTok, $10 / output MTok
+  * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (`claude-haiku-5-5`) — Fastest — *适用于大批量、对延迟敏感的任务* — From $0.10 / input MTok, From $0.50 / output MTok
 
-    ```java Java
-    import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+  [比较模型](https://platform.claude.com/docs/zh-CN/models/overview)
 
-    var client = AnthropicOkHttpClient
-      .fromEnv();
+  ## 选择您的构建方式
 
-    var msg = client.messages().create(
-      MessageCreateParams.builder()
-        .model(Model.CLAUDE_OPUS_5_5)
-        .maxTokens(1024)
-        .addUserMessage("Hello, Claude")
-        .build()
-    );
-    for (var block : msg.content()) {
-      block.text().ifPresent(
-        textBlock -> System.out.println(textBlock.text()));
-    }
-    ```
+  在 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 上运行您自己的智能体循环，或者让 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 为您运行循环、工具和沙箱。
 
-    ```ruby Ruby
-    require "anthropic"
+  |  | Messages API | Claude Managed Agents |
+  | ----- | ----- | ----- |
+  | 它是什么 | 直接访问 Claude 模型 | 在托管基础设施上运行的预构建智能体框架 |
+  | 最适合 | 单轮响应和底层控制 | 复杂、长时间运行的智能体 |
+  | 智能体循环 | 您编写工具循环 | Anthropic 运行工具循环和多智能体编排 |
+  | 状态 | 您管理对话历史 | 会话为您保存历史记录和文件 |
+  | 沙箱 | 自带沙箱 | [由 Anthropic 托管](https://platform.claude.com/docs/zh-CN/managed-agents/environments)的 Linux 容器，或[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes) |
 
-    client = Anthropic::Client.new
+  [Messages API quickstart](https://platform.claude.com/docs/zh-CN/get-started), [Managed Agents quickstart](https://platform.claude.com/docs/zh-CN/managed-agents/quickstart)
 
-    msg = client.messages.create(
-      model: "claude-opus-5-5",
-      max_tokens: 1024,
-      messages: [{
-        role: "user",
-        content: "Hello, Claude"
-      }]
-    )
-    msg.content.each do |block|
-      puts block.text if block.type == :text
-    end
-    ```
+  ## 安装 SDK
 
-    ```php PHP
-    use Anthropic\Client;
+  Anthropic 为许多流行语言提供[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)，内置流式传输、重试和错误处理功能。
 
-    $client = new Client();
+  ### Python
 
-    $message = $client->messages->create(
-      model: "claude-opus-5-5",
+  * [Python SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/python)
+  * [PyPI](https://pypi.org/project/anthropic/)
+
+  ```bash
+  pip install anthropic
+  ```
+
+  ```python Python
+  import anthropic
+
+  client = anthropic.Anthropic()
+  message = client.messages.create(
+      model="claude-opus-5-5",
+      max_tokens=1024,
+      messages=[{"role": "user", "content": "Hello, Claude"}],
+  )
+  print(message.content)
+  ```
+
+  ### TypeScript
+
+  * [TypeScript SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript)
+  * [npm](https://www.npmjs.com/package/@anthropic-ai/sdk)
+
+  ```bash
+  npm install @anthropic-ai/sdk
+  ```
+
+  ```typescript TypeScript
+  import Anthropic from "@anthropic-ai/sdk";
+
+  const client = new Anthropic();
+  const message = await client.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "Hello, Claude" }]
+  });
+  console.log(message.content);
+  ```
+
+  ### C\#
+
+  * [C# SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/csharp)
+  * [NuGet](https://www.nuget.org/packages/Anthropic)
+
+  ```bash
+  dotnet add package Anthropic
+  ```
+
+  ```csharp C#
+  using Anthropic;
+  using Anthropic.Models.Messages;
+
+  var client = new AnthropicClient();
+  var message = await client.Messages.Create(new()
+  {
+      Model = Model.ClaudeOpus5_5,
+      MaxTokens = 1024,
+      Messages = [new UserMessageParam { Content = "Hello, Claude" }]
+  });
+  Console.WriteLine(message);
+  ```
+
+  ### Go
+
+  * [Go SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/go)
+  * [pkg.go.dev](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2)
+
+  ```bash
+  go get github.com/anthropics/anthropic-sdk-go/v2
+  ```
+
+  ```go Go
+  package main
+
+  import (
+  	"context"
+  	"fmt"
+  	"log"
+
+  	"github.com/anthropics/anthropic-sdk-go/v2"
+  )
+
+  func main() {
+  	client := anthropic.NewClient()
+  	hello := anthropic.NewTextBlock("Hello, Claude")
+  	params := anthropic.MessageNewParams{
+  		Model:     anthropic.ModelClaudeOpus5_5,
+  		MaxTokens: 1024,
+  		Messages:  []anthropic.MessageParam{anthropic.NewUserMessage(hello)},
+  	}
+  	message, err := client.Messages.New(context.TODO(), params)
+  	if err != nil {
+  		log.Fatal(err)
+  	}
+  	fmt.Println(message.Content)
+  }
+  ```
+
+  ### Java
+
+  * [Java SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/java)
+  * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
+
+  ```kotlin
+  implementation("com.anthropic:anthropic-java:3.22.0")
+  ```
+
+  ```java Java
+  import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+  import com.anthropic.models.messages.MessageCreateParams;
+  import com.anthropic.models.messages.Model;
+
+  static void main() {
+      var client = AnthropicOkHttpClient.fromEnv();
+      var message = client.messages().create(MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(1024)
+          .addUserMessage("Hello, Claude")
+          .build());
+      IO.println(message.content());
+  }
+  ```
+
+  ### PHP
+
+  * [PHP SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/php)
+  * [Packagist](https://packagist.org/packages/anthropic-ai/sdk)
+
+  ```bash
+  composer require "anthropic-ai/sdk" "guzzlehttp/guzzle:^7"
+  ```
+
+  ```php PHP
+  <?php
+
+  require 'vendor/autoload.php';
+
+  use Anthropic\Client;
+  use Anthropic\Messages\Model;
+
+  $client = new Client();
+  $message = $client->messages->create(
+      model: Model::CLAUDE_OPUS_5_5,
       maxTokens: 1024,
-      messages: [['role' => 'user',
-        'content' => 'Hello, Claude']],
-    );
-    foreach ($message->content as $block) {
-      if ($block->type === 'text') {
-        echo $block->text, PHP_EOL;
-      }
-    }
-    ```
+      messages: [['role' => 'user', 'content' => 'Hello, Claude']],
+  );
+  print_r($message->content);
+  ```
 
-    ```csharp C#
-    using Anthropic;
+  ### Ruby
 
-    var client = new AnthropicClient();
+  * [Ruby SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/ruby)
+  * [RubyGems](https://rubygems.org/gems/anthropic)
 
-    var msg = await client.Messages
-      .Create(new() {
-        Model = Model.ClaudeOpus5_5,
-        MaxTokens = 1024,
-        Messages = [new UserMessageParam {
-          Content = "Hello, Claude"
-        }]
-      });
-    foreach (var block in msg.Content)
-    {
-      if (block.TryPickText(out var textBlock))
-      {
-        Console.WriteLine(textBlock.Text);
-      }
-    }
-    ```
+  ```bash
+  bundle add anthropic
+  ```
 
-    ```bash cURL
-    curl https://api.anthropic.com/v1/messages \
-      -H "content-type: application/json" \
-      -H "x-api-key: $ANTHROPIC_API_KEY" \
-      -H "anthropic-version: 2026-10-21" \
-      -d '{
-        "model": "claude-opus-5-5",
-        "max_tokens": 1024,
-        "messages": [{
-          "role": "user",
-          "content": "Hello, Claude"
-        }]
-      }'
-    ```
+  ```ruby Ruby
+  require "anthropic"
 
-    ```bash CLI
-    ant messages create \
-      --model claude-opus-5-5 \
-      --max-tokens 1024 \
-      --message '{
-        role: user,
-        content: "Hello, Claude"
-      }'
-    ```
-  </HomeHero>
+  client = Anthropic::Client.new
+  message = client.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "Hello, Claude" }]
+  )
+  puts(message.content)
+  ```
 
-  <HomeSection>
-    <HomeSectionHeader label="平台" title="选择您的构建方式" description="选择与您的方法相匹配的开发者界面，以及适合您技术栈的基础设施。" />
+  ### CLI
 
-    <HomePlatformCards>
-      <HomePlatformCard title="Messages" description="直接访问模型。您构建每一轮对话、管理对话状态，并编写自己的工具循环。" pictogram="code-terminal">
-        <HomeCardLink icon="play" href="https://platform.claude.com/docs/zh-CN/get-started">
-          快速入门
-        </HomeCardLink>
+  * [CLI docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart)
+  * [Releases](https://github.com/anthropics/anthropic-cli/releases)
 
-        <HomeCardLink icon="book" href="https://platform.claude.com/docs/zh-CN/api/messages/create">
-          API 参考
-        </HomeCardLink>
+  ```bash
+  brew install anthropics/tap/ant
+  ```
 
-        <HomeCardLink icon="code-brackets" href="https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview">
-          客户端 SDK
-        </HomeCardLink>
-      </HomePlatformCard>
+  ```bash CLI
+  ant messages create \
+    --model claude-opus-5-5 \
+    --max-tokens 1024 \
+    --message '{role: user, content: "Hello, Claude"}'
+  ```
 
-      <HomePlatformCard title="Managed Agents" description="完全托管的智能体基础设施。在具有持久事件历史的有状态会话中部署和管理自主智能体。" pictogram="clouds">
-        <HomeCardLink icon="play" href="https://platform.claude.com/docs/zh-CN/managed-agents/quickstart">
-          快速入门
-        </HomeCardLink>
+  ### cURL
 
-        <HomeCardLink icon="book" href="https://platform.claude.com/docs/zh-CN/api/beta/sessions">
-          API 参考
-        </HomeCardLink>
+  * [API reference](https://platform.claude.com/docs/zh-CN/api/overview)
 
-        <HomeCardLink icon="brain" href="https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup">
-          定义您的智能体
-        </HomeCardLink>
-      </HomePlatformCard>
-    </HomePlatformCards>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/messages \
+    -H "Authorization: Bearer $(ant auth print-credentials --access-token)" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "content-type: application/json" \
+    -d '{
+      "model": "claude-opus-5-5",
+      "max_tokens": 1024,
+      "messages": [{"role": "user", "content": "Hello, Claude"}]
+    }'
+  ```
 
-    <HomePartnerLinks label="Claude 也可在以下云平台上使用：">
-      <HomeCloudPartnerLink icon="cloud" href="https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock">
-        Amazon Bedrock
-      </HomeCloudPartnerLink>
+  ## 探索功能
 
-      <HomeCloudPartnerLink icon="cloud" href="https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/overview">
-        Google Cloud
-      </HomeCloudPartnerLink>
+  将 Claude 连接到您的工具和数据，并控制其响应方式。完整列表请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
 
-      <HomeCloudPartnerLink icon="cloud" href="https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry">
-        Microsoft Foundry
-      </HomeCloudPartnerLink>
-    </HomePartnerLinks>
-  </HomeSection>
+  <HomeFeatures>
+    <HomeFeature title="自定义工具" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools" art="custom-tools">
+      Claude 请求调用它们；您的代码运行它们并返回结果。
+    </HomeFeature>
 
-  <HomeSection>
-    <HomeSectionHeader label="开发者旅程" title="从想法到生产" description="按照生命周期逐步进行，或直接跳转到您需要的内容。" />
+    <HomeFeature title="结构化输出" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs" art="structured-outputs">
+      使 Claude 的响应遵循您提供的 JSON schema，从而让输出有效且可解析。
+    </HomeFeature>
 
-    <HomeJourney>
-      <HomeJourneyTab label="Messages">
-        <HomeJourneyStep title="开始使用">
-          <HomeJourneyLink icon="play" href="https://platform.claude.com/docs/zh-CN/get-started">
-            快速入门
-          </HomeJourneyLink>
+    <HomeFeature title="Effort" href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort" art="effort">
+      控制 Claude 在响应上花费的令牌数量，在详尽程度与令牌效率之间进行权衡。
+    </HomeFeature>
 
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
-            连接到 API
-          </HomeJourneyLink>
+    <HomeFeature title="视觉" href="https://platform.claude.com/docs/zh-CN/build-with-claude/vision" art="vision">
+      Claude 可以读取和分析您发送给它的图像。
+    </HomeFeature>
 
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/models/overview">
-            选择模型
-          </HomeJourneyLink>
+    <HomeFeature title="MCP 连接器" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector" art="mcp-connector">
+      将 Claude 连接到远程 MCP 服务器，使其能够调用这些服务器的工具，而无需运行您自己的 MCP 客户端。
+    </HomeFeature>
 
-          <HomeJourneyLink icon="code-brackets" href="https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview">
-            安装 SDK
-          </HomeJourneyLink>
+    <HomeFeature tile title="流式传输" href="https://platform.claude.com/docs/zh-CN/build-with-claude/streaming" art="streaming" />
 
-          <HomeJourneyLink icon="message" href="https://platform.claude.com/playground">
-            在 Console playground 中试用 API
-          </HomeJourneyLink>
-        </HomeJourneyStep>
+    <HomeFeature tile title="计算机使用" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool" art="computer-use" />
 
-        <HomeJourneyStep title="构建">
-          <HomeJourneyLink icon="message" href="https://platform.claude.com/docs/zh-CN/api/messages/create">
-            Messages API
-          </HomeJourneyLink>
+    <HomeFeature tile title="快速模式" href="https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode" art="fast-mode" />
 
-          <HomeJourneyLink icon="brain" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking">
-            思考
-          </HomeJourneyLink>
+    <HomeFeature tile title="提示缓存" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching" art="prompt-caching" />
+  </HomeFeatures>
 
-          <HomeJourneyLink icon="image" href="https://platform.claude.com/docs/zh-CN/build-with-claude/vision">
-            视觉
-          </HomeJourneyLink>
+  ## 在您的云平台上使用 Claude
 
-          <HomeJourneyLink icon="tool" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview">
-            工具使用
-          </HomeJourneyLink>
+  保留您现有的账户和计费方式。
 
-          <HomeJourneyLink icon="compass" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool">
-            网页搜索
-          </HomeJourneyLink>
+  * [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock): 由 AWS 运营，位于 AWS 安全边界内。
+  * [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws): 由 Anthropic 运营，通过 AWS Marketplace 计费。
+  * [Claude Models on Google Cloud](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/overview): 由 Anthropic 或 Google 运营，通过 Google Cloud 计费。
+  * [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry): Azure 原生端点，通过 Azure Marketplace 计费。
 
-          <HomeJourneyLink icon="code" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool">
-            代码执行
-          </HomeJourneyLink>
+  ## 开始使用
 
-          <HomeJourneyLink icon="database" href="https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs">
-            结构化输出
-          </HomeJourneyLink>
+  1. **进行您的第一次 API 调用:** 设置您的环境，安装 SDK，并向 Claude 发送您的第一条消息。 [Go to the quickstart](https://platform.claude.com/docs/zh-CN/get-started)
+  2. **选择身份验证方式:** 根据代码的运行位置选择凭据。在您自己的机器上，使用 CLI 登录。在 CI 中或在配有身份提供商的服务器上，使用 Workload Identity Federation。在这两种方式都不适用的情况下（例如使用需要密钥的工具时），请使用开发者 API 密钥。 [Read the authentication guide](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)
+  3. **了解 Messages API:** 了解核心请求和响应结构，包括多轮对话、系统提示和停止原因。 [Read the Messages API guide](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+  4. **选择合适的模型:** 按能力和成本比较 Claude 模型，为您的用例选择最合适的模型。 [See the models overview](https://platform.claude.com/docs/zh-CN/models/overview)
+  5. **探索功能和工具:** 了解 Claude 能做什么：思考、网页搜索、文件处理、结构化输出等。 [Browse the features overview](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)
 
-          <HomeJourneyLink icon="lightning" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching">
-            提示缓存
-          </HomeJourneyLink>
+  ## 最新动态
 
-          <HomeJourneyLink icon="wifi-high" href="https://platform.claude.com/docs/zh-CN/build-with-claude/streaming">
-            流式传输
-          </HomeJourneyLink>
-        </HomeJourneyStep>
+  * December 16, 2026: [advisor 调用的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-advisor-call-spans) — API 追踪现已涵盖 advisor 工具对其模型的调用。
+  * December 16, 2026: [压缩的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-compaction-spans) — API 追踪现已涵盖 Managed Agents 会话中的 compaction（压缩）。
+  * December 15, 2026: [来自受限沙箱的 Claude API 调用](https://platform.claude.com/docs/zh-CN/release-notes/overview#managed-agents-limited-sandbox-api-calls) — Claude API 已开始拒绝更多来自网络访问权限为 limited 的 Claude Managed Agents 云沙箱的调用，例如使用其他组织的 API 密钥或令牌进行的调用。
+  * December 15, 2026: [Claude Models on Google Cloud (Anthropic managed) 上的 OpenTelemetry API 追踪](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-api-tracing-google-cloud) — API 追踪现已在 Claude Models on Google Cloud (Anthropic managed) 上可用。
+  * December 15, 2026: [OpenAI 兼容端点的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-chat-completions-spans) — API 追踪现已涵盖对 OpenAI 兼容端点 POST /v1/chat/completions 的请求，并提供 anthropic.chat.completions.create span。
 
-        <HomeJourneyStep title="评估与发布">
-          <HomeJourneyLink icon="lightbulb" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/overview">
-            提示最佳实践
-          </HomeJourneyLink>
+  [发布说明](https://platform.claude.com/docs/zh-CN/release-notes/overview)
 
-          <HomeJourneyLink icon="chart" href="https://platform.claude.com/docs/zh-CN/test-and-evaluate/develop-tests">
-            运行评估
-          </HomeJourneyLink>
+  ## 其他资源
 
-          <HomeJourneyLink icon="stack" href="https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing">
-            批量测试
-          </HomeJourneyLink>
+  * [Claude Cookbook](https://platform.claude.com/cookbook): 代码示例与模式
+  * [入门应用](https://github.com/anthropics/claude-quickstarts): 可在其基础上构建的可部署项目
+  * [课程](https://academy.claude.com/courses): 掌握 Claude 的互动课程
+  * [Claude Code](https://code.claude.com/docs): 智能体编码助手
 
-          <HomeJourneyLink icon="verified" href="https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/increase-consistency">
-            安全与防护
-          </HomeJourneyLink>
+  ## 后续步骤
 
-          <HomeJourneyLink icon="bolt" href="https://platform.claude.com/docs/zh-CN/api/rate-limits">
-            速率限制与错误
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="calculator" href="https://platform.claude.com/docs/zh-CN/about-claude/pricing">
-            成本优化
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-
-        <HomeJourneyStep title="运营">
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/administering-claude">
-            管理 Claude
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/keys/api-keys">
-            Claude Console 中的 API 密钥
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="chart" href="https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api">
-            用量监控
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide">
-            模型迁移
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-      </HomeJourneyTab>
-
-      <HomeJourneyTab label="Managed Agents">
-        <HomeJourneyStep title="开始使用">
-          <HomeJourneyLink icon="play" href="https://platform.claude.com/docs/zh-CN/managed-agents/quickstart">
-            快速入门
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/docs/zh-CN/manage-claude/authentication">
-            连接到 API
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="message" href="https://platform.claude.com/docs/zh-CN/managed-agents/onboarding">
-            在 Console 中构建
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-
-        <HomeJourneyStep title="定义您的智能体">
-          <HomeJourneyLink icon="brain" href="https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup">
-            智能体设置
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="tool" href="https://platform.claude.com/docs/zh-CN/managed-agents/tools">
-            工具
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies">
-            工具权限
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-
-        <HomeJourneyStep title="运行会话">
-          <HomeJourneyLink icon="wifi-high" href="https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming">
-            流式传输与事件
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="code-brackets" href="https://platform.claude.com/docs/zh-CN/api/beta/sessions">
-            Sessions API 参考
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-
-        <HomeJourneyStep title="运营">
-          <HomeJourneyLink icon="settings" href="https://platform.claude.com/docs/zh-CN/manage-claude/administering-claude">
-            管理 Claude
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="lock" href="https://platform.claude.com/keys/api-keys">
-            Claude Console 中的 API 密钥
-          </HomeJourneyLink>
-
-          <HomeJourneyLink icon="chart" href="https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api">
-            用量监控
-          </HomeJourneyLink>
-        </HomeJourneyStep>
-      </HomeJourneyTab>
-    </HomeJourney>
-  </HomeSection>
-
-  <HomeSection>
-    <HomeSectionHeader label="模型" title="Claude 模型家族" description="为您的用例选择合适的模型。" />
-
-    * [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) (`claude-fable-5-2`) — New — *For demanding reasoning and long-horizon agentic work* — Most capable · Research · Multi-day tasks
-    * [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) (`claude-opus-5-5`) — New — *For long-running agentic coding and knowledge work* — Complex projects · Agents · Coding
-    * [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) (`claude-sonnet-5-5`) — New — *The best combination of speed and intelligence* — Everyday tasks · Writing · Cost-efficient
-    * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (`claude-haiku-5-5`) — New — *For high-volume, latency-sensitive tasks such as classification, extraction, and routing* — Fastest · Lowest cost · High volume
-  </HomeSection>
-
-  <HomeSection last>
-    <HomeSectionHeader label="资源" title="继续学习" />
-
-    <CardGroup cols={3}>
-      <Card icon="graduation-cap" title="课程" href="https://academy.claude.com/courses">
-        掌握 Claude 的互动课程。
-      </Card>
-
-      <Card icon="book" title="Claude Cookbook" href="https://platform.claude.com/cookbook">
-        代码示例与模式。
-      </Card>
-
-      <Card icon="play" title="快速入门" href="https://github.com/anthropics/claude-quickstarts">
-        可部署的入门应用。
-      </Card>
-
-      <Card icon="star" title="最新动态" href="https://platform.claude.com/docs/zh-CN/release-notes/overview">
-        最新功能与更新。
-      </Card>
-
-      <Card icon="terminal" title="Claude Code" href="https://code.claude.com/docs">
-        您终端中的智能体编码助手。
-      </Card>
-    </CardGroup>
-  </HomeSection>
+  * [快速入门](https://platform.claude.com/docs/zh-CN/get-started): 向 Claude 进行您的第一次 API 调用。
+  * [功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview): 探索 Claude 的高级功能和能力。
+  * [API 参考](https://platform.claude.com/docs/zh-CN/api/overview): 查阅端点、请求头和速率限制。
+  * [定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing): 查看模型和功能的价格。
 </HomePage>

@@ -24,13 +24,25 @@ description: 为 Claude Platform 工作区开启 Enterprise Frontier Safeguards�
 
 首先，决定哪些[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)使用 Enterprise Frontier Safeguards。在 Claude Platform 上，EFS 涵盖[工作区中对每个模型的每个请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview#workspace-scope)。如需仅对部分流量使用 EFS，请使用单独的工作区。Default Workspace（默认工作区）无法使用 EFS。
 
+### 让 PHI 远离 EFS
+
+在 Claude Platform 上，接受条款仅会为不处理受保护健康信息（protected health information，PHI）的组织提供 EFS 访问权限。
+
 <Warning>
   EFS 不是[符合 HIPAA 条件的服务](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，不在您的"Business Associate Agreement"（业务伙伴协议），即 BAA 的涵盖范围内。请勿将"protected health information"（受保护的健康信息），即 PHI，发送到使用 EFS 的工作区。
 </Warning>
 
+在 [Verification Portal](https://portal.anthropic.com) 中，您需要确认哪些组织不处理 PHI。在该门户中创建或关联组织时通常包含此确认。Anthropic 会保留该确认的记录，这会产生三个影响：
+
+* **PHI 不得进入整个组织。** 仅使用单独的工作区是不够的，因此请在不获得 EFS 的组织中运行这些工作负载。
+* **该组织无法开启 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。**
+* **只有 [Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)可以删除该记录。** 删除该记录可能会终止该组织对 EFS 的访问权限，并导致其 API 请求失败。
+
 如果您的公司已签订 BAA 并且已拥有 EFS 的访问权限，请决定处理 PHI 的工作负载在何处运行。如果您的 BAA 覆盖范围依赖于 [Legacy Zero Data Retention（ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)安排，请继续为这些工作负载使用 Legacy ZDR 工作区。否则，请使用一个已开启 HIPAA 就绪的单独组织。要查看您的 BAA 涵盖哪些内容，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
 
 HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无法使用 EFS。在开启 HIPAA 就绪之前，请咨询您的 Anthropic 客户团队。
+
+### 检查您的其他选择
 
 然后，查看哪些步骤可以撤消，以及每个步骤还会改变什么。只有[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys)是可选的。
 
@@ -85,6 +97,8 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 只有符合资格的组织才能获得 Enterprise Frontier Safeguards。如需申请访问权限，请联系您的 Anthropic 客户团队。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。EFS 目前仅供您的组织内部使用。如果您的组织开启了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，则无法获得 EFS。EFS 无法与某些 Anthropic 访问计划结合使用，因此请告知您的 Anthropic 客户团队您的组织使用了哪些计划。
 
+您可以将 EFS 与 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program) 结合使用。
+
 接受条款所改变的不仅仅是您计划使用的工作区。请在接受之前阅读以下主要变化：
 
 <AccordionGroup>
@@ -111,24 +125,26 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 ### 接受条款
 
-Verification Portal 可能会询问您的公司如何使用您的组织以及与其关联的其他组织。它会在您接受条款之前询问。您的回答可能会立即生效：
+在您接受条款之前，Verification Portal 可能会询问您的组织以及与其关联的组织的情况：每个组织是否[处理 PHI](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)，以及您的公司如何使用它。请按照其提示操作。您关于用途的回答可能会立即生效：
 
 * **Internal use（内部使用）：** 只有您的团队使用 Claude，例如用于编码帮助。
 * **Customer use（供客户使用）：** 您企业以外的人员使用您的产品或服务，即使该产品或服务是免费的，或者您的最终用户无法向模型发送提示。切换到 **Customer use** 会终止仅限内部使用的访问权限，并可能阻止某些请求。
 
 <Warning>
-  您无法自行从 **Customer use** 切换回 **Internal use**。请[联系支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+  您无法自行从 **Customer use** 切换回 **Internal use**，也无法删除某个组织不处理 PHI 的记录。请[联系支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
 </Warning>
-
-某些从 **Internal use** 到 **Customer use** 的切换由支持团队处理。这类情况包括所属公司已接受条款的组织，以及拥有 [Cyber Verification Program](https://support.claude.com/en/articles/14604842) 访问权限或任何形式的[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)的组织。
 
 如果一个组织同时有这两种用途，请选择 **Customer use**。然后，将内部流量迁移到单独的 **Internal use** 组织，该门户可以为您创建或关联该组织。
 
 要接受条款，请前往 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面，并在 **Enterprise Frontier Safeguards** 卡片上点击 **Accept terms**。如果您在那里看不到 **Accept terms**，请登录 [Verification Portal](https://portal.anthropic.com)，选择您的组织，然后点击 **Accept terms**。
 
-如果您无法登录 Verification Portal，或在那里也看不到 **Accept terms**，请向您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
-
 如果您的组织已获得访问权限，[Programs](https://platform.claude.com/settings/programs) 页面会显示 **Enterprise Frontier Safeguards** 以及 **Configure** 按钮。
+
+某些情况需要额外的步骤：
+
+* 如果您无法登录 Verification Portal，或者在那里也看不到 **Accept terms**，请向您的 Anthropic 客户团队申请访问权限。
+* 如果某个关联组织不处理 PHI 但没有访问权限，请点击门户 **Enterprise Frontier Safeguards** 页面末尾的 **Change**，然后回答 PHI 问题。如果您看不到 **Change** 或该问题，请咨询您的客户团队。
+* 某些从 **Internal use** 到 **Customer use** 的切换由支持团队处理。这类情况包括所属公司已接受条款的组织，以及拥有 [Cyber Verification Program](https://support.claude.com/en/articles/14604842) 访问权限或任何形式的[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)的组织。
 
 ## 2. 添加云资源
 
@@ -161,7 +177,7 @@ Verification Portal 可能会询问您的公司如何使用您的组织以及与
 
     要为已有的工作区选择该卡片，请在[数据保留](https://platform.claude.com/data-controls/retention)页面顶部从**组织**切换到该工作区。您无法为 Default Workspace（默认工作区）选择 **Enterprise Frontier Safeguards**，因为它始终遵循您组织的数据保留设置。
 
-    如果该工作区处理 PHI，请不要将其迁移到 EFS。EFS 不是符合 HIPAA 条件的服务。您与 Anthropic 签订的 BAA 不涵盖 EFS（请参阅[规划您的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#plan-your-setup)）。
+    如果该工作区处理 PHI，请不要将其迁移到 EFS。请参阅[让 PHI 远离 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)。
 
     否则，选择 **Enterprise Frontier Safeguards** 卡片。如果 Claude Console 将该卡片标记为 **Ineligible**，该标记的工具提示会说明原因以及您该怎么做。
   </Step>

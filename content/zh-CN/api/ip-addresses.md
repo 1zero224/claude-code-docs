@@ -1,7 +1,7 @@
 ---
 title: IP 地址
 url: https://platform.claude.com/docs/zh-CN/api/ip-addresses
-description: Anthropic 服务对出站和入站连接均使用固定 IP 地址。这些地址不会在未通知的情况下更改。
+description: Anthropic 服务对出站和入站连接均使用固定 IP 地址。这些地址不会在未通知的情况下更改。部分流量使用其他地址。
 ---
 
 本页从 Anthropic 的角度，按流量方向对 Anthropic 的 IP 地址进行分组：
@@ -27,6 +27,31 @@ Anthropic 从这些固定 IP 地址向您的系统发送请求（例如，向您
 160.79.104.0/21
 153.61.208.0/20
 ```
+
+### 各类流量使用的范围
+
+`160.79.104.0/21` 承载多种流量。`153.61.208.0/20` 包含两个较小的范围：`153.61.208.0/21` 和 `153.61.216.0/21`。针对 `/20` 的规则同时涵盖这两个范围。仅针对 `160.79.104.0/21` 的规则不涵盖它们。
+
+每种流量都可能来自为其列出的任一范围。
+
+* **来自 `160.79.104.0/21` 或 `153.61.216.0/21`：**
+
+  * Git 托管服务
+  * 连接器
+  * Webhook
+  * 推理钩子
+  * 加密密钥服务
+  * 身份联合
+  * OpenTelemetry 追踪数据投递
+  * Claude Tag 的已连接服务
+
+* **文件下载：** `160.79.104.0/21` 或 `153.61.208.0/21`。
+
+此列表并未涵盖所有类型的流量。
+
+Claude 的托管浏览器使用 [claude.com/.well-known/sail](https://claude.com/.well-known/sail) 中 `Claude-Agent` 下列出的地址，这些地址可能会随时间变化。有关详细信息，请参阅 [Anthropic 托管的浏览器如何表明自身身份](https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf)。
+
+在 Claude Platform on AWS 以及其他一些云和区域上，部分调用来自未列出的地址，这些地址可能会发生变化。
 
 ## 入站 IP 地址
 

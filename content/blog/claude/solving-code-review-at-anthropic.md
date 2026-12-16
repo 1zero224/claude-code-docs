@@ -224,7 +224,7 @@ Most of the pieces to do this with your team exist today.
 
 ## Where this is going
 
-Code Review's [announcement](https://claude.com/resources/articles/code-review) said approving a pull request is still a human call; the product posts findings, not approvals. Our own repos go further, letting owners decide which low-risk changes merge on automated checks alone, and that line keeps moving.
+Code Review's [announcement](https://claude.com/resources/articles/code-review) said approving a pull request is still a human call; the product posts findings, not approvals. Our own repos go further, letting owners decide [which low-risk changes merge on automated checks alone](https://claude.dev/blog/our-prs-doubled-every-45-days/), and that line keeps moving.
 
 When a review misses something, we ask what the model didn't have in front of it and put the fix into a `CLAUDE.md`, a skill or a new check. The goal hasn't changed: less human time per change, and no more reverts than before.
 

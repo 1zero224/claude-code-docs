@@ -78,7 +78,7 @@ No per-device preparation is required. The sign-in experience uses a Google OAut
 
 #### How it works
 
-When `inferenceVertexOAuthClientId` and `inferenceVertexOAuthClientSecret` are both set, the app shows a **Sign in with Google Cloud** page at first launch. Clicking the button opens the system browser for a standard Google consent flow, and the app listens on a loopback address for the redirect. By default, the app requests the `openid`, `email`, `profile`, and `https://www.googleapis.com/auth/cloud-platform` scopes. On success, the app stores the user's Google refresh token encrypted with the operating system's secure storage (Keychain on macOS, DPAPI on Windows) and returns to Cowork.
+When `inferenceVertexOAuthClientId` and `inferenceVertexOAuthClientSecret` are both set, the app shows a **Sign in with Google Cloud** page at first launch. Clicking the button opens the system browser for a standard Google consent flow, and the app listens on a loopback address for the redirect. By default, the app requests the `openid`, `email`, `profile`, and `https://www.googleapis.com/auth/cloud-platform` scopes. On success, the app stores the user's Google refresh token encrypted with the operating system's secure storage (Keychain on macOS, DPAPI on Windows) and closes the sign-in page.
 
 The refresh token stays in the app. For each session, the app exchanges it at Google for a short-lived access token, gives the session that token, and renews it in the background. The app writes no credentials file and doesn't set `GOOGLE_APPLICATION_CREDENTIALS`. Hooks and MCP servers that run on the device, and commands in Code sessions, use the user's own `gcloud` credentials, if there are any, and not this sign-in. Before Claude Desktop 5.1231.0, the app wrote the refresh token to a `.gcp-credentials.json` file in each session's folder, and from that version on it deletes those files at launch.
 
@@ -128,7 +128,7 @@ Register the redirect URI with `127.0.0.1` rather than `localhost`, because the 
 
 > [!NOTE]
 >
-> If you manage this configuration from the Enterprise Admin Console, and developers sign in to your organization from Claude Code in the terminal, add a second redirect URI before they use Claude Code 2.1.345 or later. See [Register the redirect URI for in-app Workforce Identity sign-in](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#register-the-redirect-uri-for-in-app-workforce-identity-sign-in). If `inferenceVertexWorkforceAuthFlow` is `broker`, developers keep using their own Google Cloud credentials in the terminal, and you need the second URI only if you [allow browser sign-in](https://claude.com/docs/third-party/claude-desktop/entra-broker.md#allow-browser-sign-in-where-your-gateway-uses-the-entra-broker).
+> If you manage this configuration from the Enterprise Admin Console, and developers sign in to your organization from Claude Code in the terminal, add a second redirect URI before they use Claude Code 2.1.345 or later. See [Register the redirect URI for the terminal](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code.md#register-the-redirect-uri-for-the-terminal). If `inferenceVertexWorkforceAuthFlow` is `broker`, developers keep using their own Google Cloud credentials in the terminal, and you need the second URI only if you [allow browser sign-in](https://claude.com/docs/third-party/claude-desktop/entra-broker.md#allow-browser-sign-in-where-your-gateway-uses-the-entra-broker).
 
 Distribute the workforce-pool provider audience (`inferenceVertexWorkforceAudience`, in the form `//iam.googleapis.com/locations/global/workforcePools/POOL/providers/PROVIDER`) and the IdP OIDC client (`inferenceVertexWorkforceOidc`) in the managed configuration. The app then shows a **Sign in with Google Cloud** page on first launch. For the sign-in, the app runs an authorization-code-with-PKCE flow against your IdP in the system browser, exchanges the returned ID token for a Google Cloud access token at `sts.googleapis.com`, and stores the IdP refresh token encrypted with the operating system's secure storage. No `gcloud` CLI, helper script, or Google identity is required.
 
@@ -180,7 +180,7 @@ To check the connection with any credential kind, send a message through it:
 
 Set `inferenceProvider` to `vertex`, supply a project and region, and provide exactly one credential source.
 
-The region can be a single region such as `us-east5`, the `eu` or `us` multi-region, or `global`. The app routes inference to a different endpoint host for multi-regions and `global`; if you allowlist egress by hostname, see the [inference provider egress hosts](https://claude.com/docs/third-party/claude-desktop/telemetry.md#inference-provider).
+The region can be a single region such as `us-east5`, the `eu` or `us` multi-region, or `global`. The app routes inference to a different endpoint host for multi-regions and `global`; if you allowlist egress by hostname, see the [inference provider egress hosts](https://claude.com/docs/third-party/claude-desktop/firewall.md#inference-provider-hosts).
 
 [Entry labels](https://claude.com/docs/third-party/claude-desktop/configuration.md#entry-labels) says what each label means.
 
@@ -226,7 +226,7 @@ Consent required (A value that a bootstrap server delivers applies only after th
 
 Since 1.2581.0
 
-**Vertex OAuth client ID.** Desktop-app OAuth client ID. Enables Sign in with Google instead of a credentials file.
+**Google OAuth client ID.** Desktop-app OAuth client ID. Enables Sign in with Google instead of a credentials file.
 
 ***
 
@@ -234,7 +234,7 @@ Since 1.2581.0
 
 stringSince 1.2581.0
 
-**Vertex OAuth client secret.** Secret for the Desktop-app OAuth client above. Google does not treat such secrets as confidential, so the Admin Console can set it.
+**Google OAuth client secret.** Secret for the Desktop-app OAuth client above. Google does not treat such secrets as confidential, so the Admin Console can set it.
 
 ***
 
@@ -242,7 +242,7 @@ stringSince 1.2581.0
 
 stringSince 1.2581.0
 
-**Vertex OAuth scopes.** Override the Google OAuth scopes (space-separated). Leave blank for the default.
+**Google OAuth scopes.** Override the Google OAuth scopes (space-separated). The default uses claude.api, or cloud-platform on Vertex AI.
 
 ***
 
@@ -250,7 +250,7 @@ stringSince 1.2581.0
 
 stringSince 1.12603.0
 
-**Vertex OAuth login hint.** Pre-fill Google's account chooser and forward to your federated IdP. \{username} expands to the OS login name.
+**Google OAuth login hint.** Pre-fill Google's account chooser and forward to your federated IdP. \{username} expands to the OS login name.
 
 ***
 
@@ -381,4 +381,4 @@ With in-app Google sign-in, users can sign out by revoking the app from their Go
 
 ## Troubleshoot
 
-To check each key's value and whether the provider settings are valid, or to find out why the app doesn't enter 3P mode, see [Verifying the deployment](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). Application log locations are listed in [User identity and local data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives).
+To check each key's value and whether the provider settings are valid, see [Verifying the deployment](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). To find out why the app doesn't enter 3P mode, see [Troubleshoot installation and setup](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#the-app-shows-the-claude-ai-sign-in-screen). Application log locations are listed in [User identity and local data](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives).

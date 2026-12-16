@@ -189,7 +189,13 @@ Delete Skill
 
     For Skills, this is always `"skill_deleted"`.
 
+  - `String skillId`
+
+    ID of the deleted Skill.
+
   - `String id`
+
+    **Deprecated**: Use `skill_id` instead; `id` always has the same value.
 
     Unique identifier for the skill.
 
@@ -233,6 +239,7 @@ public final class Main {
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```

@@ -733,7 +733,7 @@ Download a skill version's content as a zip archive.
 
 ### Returns
 
-- `unnamed_schema_2: file path`
+- `unnamed_schema_3: file path`
 
 ### Example
 
@@ -1188,7 +1188,13 @@ Delete Skill Version
 
     For Skill Versions, this is always `"skill_version_deleted"`.
 
+  - `skill_version_id: string`
+
+    ID of the deleted Skill Version.
+
   - `id: string`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
@@ -1220,6 +1226,7 @@ ant beta:skills:versions delete \
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```
@@ -1236,7 +1243,13 @@ ant beta:skills:versions delete \
 
     For Skill Versions, this is always `"skill_version_deleted"`.
 
+  - `skill_version_id: string`
+
+    ID of the deleted Skill Version.
+
   - `id: string`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.

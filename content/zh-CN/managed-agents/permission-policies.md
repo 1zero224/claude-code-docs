@@ -238,7 +238,7 @@ featureMetadata:
       {
         agent_toolset_20260401 = {
           default_config = {
-            permission_policy = "always_ask"
+            permission_policy = { always_ask = {} }
           }
         }
       },
@@ -497,7 +497,7 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
         mcp_toolset = {
           mcp_server_name = "github"
           default_config = {
-            permission_policy = "always_allow"
+            permission_policy = { always_allow = {} }
           }
         }
       },
@@ -705,10 +705,10 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
       {
         agent_toolset_20260401 = {
           default_config = {
-            permission_policy = "always_allow"
+            permission_policy = { always_allow = {} }
           }
           configs = [
-            { bash = { permission_policy = "always_ask" } },
+            { bash = { permission_policy = { always_ask = {} } } },
           ]
         }
       },
@@ -1057,10 +1057,10 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
       {
         agent_toolset_20260401 = {
           default_config = {
-            permission_policy = "auto"
+            permission_policy = { auto = {} }
           }
           configs = [
-            { bash = { permission_policy = "always_ask" } },
+            { bash = { permission_policy = { always_ask = {} } } },
           ]
         }
       },
@@ -1068,7 +1068,7 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
         mcp_toolset = {
           mcp_server_name = "github"
           default_config = {
-            permission_policy = "auto"
+            permission_policy = { auto = {} }
           }
         }
       },

@@ -28,7 +28,7 @@ For example, when we read transcripts of our own internal usage of Claude Code, 
 
 Generally, Claude can interpret the user’s intent to get to the right answer, but Claude must think more carefully about these overlapping and conflicting messages before deciding what to do.
 
-And while these constraints were once needed to avoid worst case scenarios, we have since found we can delete many of them and let the model use surrounding context and judgement instead.
+And while these constraints were once needed to avoid worst case scenarios, we have since found [we can delete many of them](https://claude.dev/blog/unhobbling-agent-harnesses/) and let the model use surrounding context and judgement instead.
 
 Additionally, Claude Code now has many more tools. Claude used to rely on CLAUDE.md as a source of memory, information, and guidance. Now we have memory, artifacts, and skills, which Claude can use to create new ways of loading and sharing context across sessions.
 

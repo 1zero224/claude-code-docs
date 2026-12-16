@@ -141,7 +141,7 @@ resource "anthropic_workspace" "research" {
 
 要在 Terraform 创建的工作区中管理 [Managed Agents 资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#managed-agents-resources)，请使用两个配置。一次 `terraform apply` 无法既创建工作区又管理这些资源，因为 provider 会在计划之前进行身份验证，而凭据决定了工作区。第一个配置创建工作区及其联合规则，就像[示例：团队的工作区和 CI 身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#example-a-teams-workspace-and-ci-identity)那样。第二个配置使用该工作区的凭据运行。
 
-在第二个配置的 provider 块中设置 `workspace_id`，这样如果凭据在其他工作区中操作，provider 就会停止。
+在第二个配置的 provider 块中设置 `workspace_id`，这样如果凭据在其他工作区中操作，provider 就会停止。对于范围限定为组织的个人密钥或服务账户密钥，由 `workspace_id` 而不是凭据决定工作区。
 
 ## 多个身份
 

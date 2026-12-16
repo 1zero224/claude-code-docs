@@ -5,7 +5,7 @@ description: 使用本地 Docker Compose 部署将 Claude 连接到私有 MCP �
 ---
 
 <Note>
-  “MCP tunnels”（MCP 隧道）目前处于"research preview"（研究预览）阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
 </Note>
 
 本快速入门将引导您从创建隧道开始，直到 Claude 通过该隧道调用私有 MCP 服务器。它使用 Docker Compose 和[手动](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#credential-provisioning)凭据配置（credential provisioning），这是进行本地测试的最短路径。对于生产部署，请参阅[使用 Helm 部署](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm)或[使用 Docker Compose 部署](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose)。

@@ -31,6 +31,7 @@ featureMetadata:
     Amazon Bedrock: beta
     Amazon Bedrock (bedrock-runtime): beta
     Claude Platform on AWS: beta
+    Claude Models on Google Cloud (Anthropic managed): beta
     Claude Models on Google Cloud (Google managed): beta
     Microsoft Foundry: beta
 ---
@@ -76,26 +77,32 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 | 您获得的内容 | SDK 追踪 | API 追踪 | 两者结合 |
 | ----- | ----- | ----- | ----- |
 | [Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 请求 | ✅ | ✅ | ✅ |
+| [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#message-batches-api) 请求 | ✅ | ✅ | ✅ |
 | [Sessions API](https://platform.claude.com/docs/zh-CN/managed-agents/sessions) 请求 | ✅ | ✅ | ✅ |
 | 令牌用量（参见[令牌统计](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#count-tokens)） | ✅ | ✅ | ✅ |
 | 请求中的每次模型运行 | — | ✅ | ✅ |
 | [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 轮次 | — | ✅ | ✅ |
 | 由 API 运行的[服务器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools) | — | ✅ | ✅ |
+| 由 API 运行的 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)工具 | — | ✅ | ✅ |
 | 由[工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)运行的客户端工具 | ✅ | — | ✅ |
 | [自托管沙箱](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#trace-a-self-hosted-sandbox)中的工具 | ✅ | — | ✅ |
-| 其他 API 请求，例如上传文件 | ✅ | — | ✅ |
+| 来自 SDK 的其他请求，例如上传文件 | ✅ | — | ✅ |
 | 设置 | [在代码中设置 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk) | [Console 或 Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) | 两者 |
 | 所需权限 | 无 | [管理员](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#what-you-need) | [管理员](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#what-you-need) |
-| 覆盖范围 | 使用 SDK 的客户端 | 任何客户端 | 任何客户端 |
-| 云平台支持 | 请参阅 [SDK 追踪的可用性](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#feature-availability) | Claude API<br />Claude Platform on AWS | Claude API<br />Claude Platform on AWS |
+| 覆盖范围 | 使用 SDK 的客户端 | 任何客户端，包括 [OpenAI SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk) | 任何客户端，包括 [OpenAI SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk) |
+| 云平台支持 | 请参阅 [SDK 追踪的可用性](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#feature-availability) | Claude API<br />Claude Platform on AWS<br />Claude Models on Google Cloud (Anthropic managed) | Claude API<br />Claude Platform on AWS<br />Claude Models on Google Cloud (Anthropic managed) |
 
 对于 Claude Code、Agent SDK 或 Cowork，请参阅 [Claude Code 监控](https://code.claude.com/docs/en/monitoring-usage)、[Agent SDK 可观测性](https://code.claude.com/docs/en/agent-sdk/observability)或 [Cowork 活动监控](https://support.claude.com/en/articles/14477985-monitor-claude-cowork-activity-with-opentelemetry)。
 
 ## 将追踪发送到合作伙伴平台
 
-将追踪发送到任何接受 OTLP 的可观测性平台，包括以下合作伙伴：
+将追踪发送到任何接受 OpenTelemetry 协议（OTLP）的平台，包括以下合作伙伴：
 
 <CardGroup cols={3}>
+  <Card title="Amazon CloudWatch" image="https://platform.claude.com/docs/images/partner-logos/aws.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/aws-dark.svg" imageHeight={28} href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-OTLP-ClaudePlatformTraces.html">
+    监控与可观测性服务。
+  </Card>
+
   <Card title="Arize AI" image="https://platform.claude.com/docs/images/partner-logos/arize.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/arize-dark.svg" imageOffsetLeft={2} href="https://arize.com/docs/ax/integrations/platforms/claude-managed-agents/claude-managed-agents-tracing">
     面向 AI 的统一可观测性与评估平台。
   </Card>
@@ -104,7 +111,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
     面向智能体的主动可观测性平台。
   </Card>
 
-  <Card title="Databricks" image="https://platform.claude.com/docs/images/partner-logos/databricks.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/databricks-dark.svg" imageHeight={26} imageOffsetLeft={1} href="https://docs.databricks.com/aws/en/ai-gateway/unified-trace-table">
+  <Card title="Databricks" image="https://platform.claude.com/docs/images/partner-logos/databricks.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/databricks-dark.svg" imageHeight={26} imageOffsetLeft={1} href="https://docs.databricks.com/aws/en/ai-gateway/trace-claude-requests">
     面向可观测性与评估的统一 AI 控制平面。
   </Card>
 
@@ -136,6 +143,10 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
     LangSmith 智能体工程平台。
   </Card>
 
+  <Card title="Mixpanel" image="https://platform.claude.com/docs/images/partner-logos/mixpanel.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/mixpanel-dark.svg" imageHeight={28} href="https://docs.mixpanel.com/docs/agent-intelligence/integrations/claude">
+    将 Claude OTel 追踪发送到 Mixpanel，并与您的用户关联。
+  </Card>
+
   <Card title="New Relic" image="https://platform.claude.com/docs/images/partner-logos/new-relic.svg" imageHeight={27} imageOffsetLeft={1} href="https://docs.newrelic.com/docs/ai-monitoring/opentelemetry-ai-monitoring/#anthropic">
     智能可观测性平台。
   </Card>
@@ -146,6 +157,10 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 
   <Card title="Pydantic Logfire" image="https://platform.claude.com/docs/images/partner-logos/pydantic.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/pydantic-dark.svg" imageHeight={24} href="https://pydantic.dev/docs/logfire/integrations/llms/claude-platform/">
     生产级 AI 与通用可观测性。
+  </Card>
+
+  <Card title="Raindrop" image="https://platform.claude.com/docs/images/partner-logos/raindrop.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/raindrop-dark.svg" imageHeight={24} href="https://www.raindrop.ai/docs/integrations/claude-opentelemetry/">
+    智能体监控与模拟。
   </Card>
 
   <Card title="Sentry" image="https://platform.claude.com/docs/images/partner-logos/sentry.svg" imageDark="https://platform.claude.com/docs/images/partner-logos/sentry-dark.svg" imageHeight={25} href="https://sentry.io/cookbook/trace-claude-platform-with-opentelemetry/">
@@ -174,7 +189,7 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
   您的可观测性平台会根据其自身的访问和保留设置存储这些内容，因此请检查它们是否满足您组织的要求。
 </Info>
 
-如果您的组织与 Anthropic 之间存在 HIPAA、FERPA 或 K-12 数据处理限制，则无论目标的内容模式如何，目标都只导出元数据。SDK span 不受影响。
+如果您的组织与 Anthropic 之间存在 HIPAA 或 FERPA 数据处理限制，则无论目标的内容模式如何，目标都只导出元数据。它们还会省略 `user.id`、批处理请求的 `custom_id` 以及拒绝类别。SDK span 不受影响。
 
 启用[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)后，您仍然可以使用"完整内容"。对于 Messages API 请求，API 仅将导出的内容保留在内存中，直到将其传送到目标。[Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 不符合零数据保留的条件，并且在您使用 OpenTelemetry 时，其数据保留方式保持不变。
 
@@ -252,21 +267,16 @@ OpenTelemetry 是一个大多数可观测性平台都支持的供应商中立标
 
 ## 令牌统计
 
-要使每个令牌只计数一次，请对每个请求仅汇总一个来源的 span。当一个 Messages API 请求同时具有 SDK span 和 API span 时，请汇总其 API span。两者都命名为 `anthropic.messages.create`，因此请按类型区分它们：SDK span 为 `CLIENT`，其子级 API span 为 `SERVER`。
+一个请求的令牌可能出现在其多个 span 上。要使每个令牌只计数一次，请仅对以下 span 汇总 `gen_ai.usage.input_tokens` 和 `gen_ai.usage.output_tokens`：
 
-对于每个来源，请仅汇总以下 span，因为某些用量属性会在 API span 的多个层级上重复出现：
+* **API span：** [`anthropic.model_request`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-model-request)、[`anthropic.compaction`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-compaction) 和 [`anthropic.session.outcome_evaluation`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-outcome-evaluation)。
+* **SDK span：** 类型为 `CLIENT` 的 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create)，但仅限没有 API span 的请求。如果 API [压缩了请求的上下文](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)，还需加上该 span 的 `anthropic.usage.compaction.input_tokens` 和 `anthropic.usage.compaction.output_tokens`。
 
-* **SDK span：** 汇总 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span。如果请求包含 [compaction](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)（压缩），还需加上该 span 的 `anthropic.usage.compaction.input_tokens` 和 `anthropic.usage.compaction.output_tokens`，因为 `gen_ai.usage.*` 属性不包含压缩令牌。如果请求由[备用模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)处理，其 span 仅包含实际提供响应的模型的用量。
-* **Messages API 请求的 API span：** 汇总 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span 或其 [`anthropic.model_request`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-model-request) span，但不要两者都汇总。如果请求包含压缩，还需加上其 [`anthropic.compaction`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-compaction) span。不要再额外加上 `anthropic.messages.create` span 的 `anthropic.usage.compaction.*` 属性，因为它们包含相同的令牌。
-* **Managed Agents 会话的 API span：** 汇总 `anthropic.model_request` 和 [`anthropic.session.outcome_evaluation`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-outcome-evaluation) span。
+输入令牌已包含从提示缓存读取和写入提示缓存的令牌，因此不要再加上缓存属性。有关所有用量属性，请参阅[令牌用量](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#token-usage)。
 
 span 可能会多次到达，例如当投递被重试时。如果您的可观测性平台不会删除重复项，请按 trace ID 和 span ID 对每个 span 只计数一次。
 
-`gen_ai.usage.input_tokens` 已包含从提示缓存读取和写入提示缓存的令牌，因此不要再将缓存属性加到其中。有关所有用量属性，请参阅[令牌用量](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#token-usage)。
-
-<Note>
-  导出的 span 并不保证是 API 用量的完整记录。span 的交付是[尽力而为](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-and-health)的，因此 span 可能会丢失。调用方还可以关闭请求的 [`traceparent` 标头](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)中的采样标志，从而省略该请求的 span。要跟踪每个 API 密钥的用量（例如发现泄露的密钥），请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 并按 `api_key_id` 分组。它也会统计没有 span 的请求的用量。用量通常会在 4 小时内显示在其中（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
-</Note>
+不要依赖 span 作为 API 用量的完整记录。span 的交付是[尽力而为](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-and-health)的，并且调用方可以关闭请求的 [`traceparent` 标头](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)中的采样标志，从而省略该请求的 span。[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 也会统计没有 span 的请求，通常在 [4 小时内](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)。要在其中跟踪每个开发者 API 密钥的用量（例如发现泄露的密钥），请按 `api_key_id` 分组。
 
 ## 可用性
 
@@ -280,7 +290,7 @@ OpenTelemetry在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| Beta | 所有支持的平台 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -288,4 +298,4 @@ OpenTelemetry在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |

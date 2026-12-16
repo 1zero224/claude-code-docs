@@ -204,14 +204,14 @@ featureMetadata:
 
 以下是与使用 OpenAI 相比最显著的差异：
 
+* 不支持 Responses API（`POST /v1/responses`）。请使用 Chat Completions（`POST /v1/chat/completions`）。
 * 函数调用的 `strict` 参数会被忽略，这意味着工具使用的 JSON 不保证遵循所提供的 schema。如需保证 schema 一致性，请使用原生的[带结构化输出的 Claude API](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 * `response_format` 仅接受带有 `strict: true` 的 `json_schema`。设置 `json_object` 或 `text` 的请求会返回 400 错误。
 * 在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，低于 1 的 `temperature` 或 `0.99` 以外的 `top_p` 会返回 400 错误。请省略这两个字段。
 * 在[部分模型](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#simple-fields)上，强制进行工具调用的 `tool_choice`（`"required"` 或指定名称的函数）会返回 400 错误。请改用 `"auto"`。
 * `reasoning_effort` 会被忽略。有关思考如何通过兼容层工作，请参阅[思考支持](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#thinking-support)。
 * 不支持音频和文件输入。包含 `input_audio` 或 `file` 内容部分的请求会返回 400 错误。
-* 不支持提示缓存，但 [Anthropic SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 支持提示缓存。
-* 对于通过兼容层发出的请求，API 不会生成 [OpenTelemetry span](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)。如需获取这些 span，请使用原生 Claude API。
+* 不支持提示缓存。如需使用提示缓存，请使用原生 [Claude API](https://platform.claude.com/docs/zh-CN/api/overview)。
 * 系统/开发者消息无论出现在对话中的哪个位置，都会被提升并拼接到顶层 `system` 字段中。如需在对话中途添加系统指令，请在原生 Claude API 中使用[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
 * 根据模型的不同，如果请求将 `temperature` 或 `top_p` 设置为 Claude API 默认值以外的值，则为该请求生成的文本可能不带有[文本水印](https://platform.claude.com/docs/zh-CN/build-with-claude/text-watermark#sampling-settings)。如果您依赖水印，请省略这两个参数。
 
@@ -256,7 +256,7 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
   ```
 
   ```csharp C#
-  // .NET SDK 没有类似 Python 的 extra_body 参数，因此本示例
+  // .NET SDK 没有用于额外请求体字段的参数，因此本示例
   // 使用 SDK 文档中记载的协议方法发送 thinking 参数
   // （即原始 JSON 请求体）。
   BinaryData input = BinaryData.FromString("""
@@ -332,6 +332,7 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
 | `temperature` | 介于 0 和 1 之间（含边界）。大于 1 的值将被限制为 1。在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，任何低于 1 的值都会返回 400 错误，因此请省略此参数。请参阅[使用 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)。 |
 | `n` | 必须恰好为 1。任何其他值都会返回 400 错误。 |
 | `response_format` | 有限支持。仅接受带有 `strict: true` 的 `json_schema`，并且适用结构化输出的 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。任何其他值（包括 `json_object` 和 `text`）都会返回 400 错误。 |
+| `response_format.json_schema.description` | 忽略。请改为将文本放在 `schema` 内的 `description` 中。 |
 | `logprobs` | 忽略 |
 | `metadata` | 忽略 |
 | `prediction` | 忽略 |

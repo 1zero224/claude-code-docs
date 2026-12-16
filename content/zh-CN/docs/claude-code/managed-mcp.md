@@ -113,7 +113,7 @@ Claude Code 支持一系列限制级别。每个模式使用以下一个或多�
 当会话通过 `--mcp-config` 接收服务器，同时部署了 Claude Code 可以读取和解析的 `managed-mcp.json` 时，用户看到的内容在工作站和云会话之间有所不同：
 
 * 在工作站上，Claude Code 在启动时退出，显示 `You cannot dynamically configure MCP servers when an enterprise MCP config is present`。
-* 在部署了该文件的主机上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 会跳过 claude.ai 连接器以及云主机通过 `--mcp-config` 交付的其他服务器，[少数例外](#exclusive-control-with-managed-mcp-json)除外。[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)就是这样的主机之一。会话中没有任何内容告诉用户 Claude Code 跳过了哪些服务器。Claude Code 在其 stderr 上以警告的形式命名它们，自托管运行器在 `debug` 日志级别记录这些警告。
+* 在部署了该文件的主机上的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 会跳过 claude.ai 连接器以及云主机通过 `--mcp-config` 交付的其他服务器，[少数例外](#exclusive-control-with-managed-mcp-json)除外。[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#mcp-servers)就是这样的主机之一。会话中没有任何内容告诉用户 Claude Code 跳过了哪些服务器。Claude Code 在其 stderr 上以警告的形式列出它们，自托管运行器在 `debug` 日志级别记录这些警告。
 
 `--strict-mcp-config` 标志要求替换托管集合。如果用户在部署了这样的文件时传递它，Claude Code 在工作站和云会话中都会在启动时退出。
 
@@ -233,7 +233,7 @@ Claude apps 网关在启动时会执行相同的检查；请参阅[策略中的 
 
 ### `managedMcpServers` 的适用范围
 
-Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)所选定的托管来源中读取 `managedMcpServers`。当该来源将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"` 时，Claude Code 会改为提供来自每个管理员来源的服务器；当两个来源定义了相同名称时，以排名较高的来源的条目整体为准。Claude Code 从不从用户可写的 HKCU 注册表、[嵌入宿主提供的父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#parent-settings-from-embedding-hosts)，或用户、项目、本地设置文件中读取此键；在这些位置，它会丢弃该键并发出警告。
+Claude Code 从其根据 [Claude Code 如何组合托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)所选定的托管来源中读取 `managedMcpServers`。当该来源将 [`managedSourcesBehavior`](https://code.claude.com/docs/zh-CN/settings-reference#managedsourcesbehavior) 设置为 `"merge"` 时，Claude Code 会改为提供来自每个管理员来源的服务器；当两个来源定义了相同名称时，以排名较高的来源的条目整体为准。Claude Code 从不从用户可写的 HKCU 注册表、[嵌入宿主提供的父级设置](https://code.claude.com/docs/zh-CN/managed-settings.md#parent-settings-from-embedding-hosts)，或用户、项目、本地设置文件中读取此键；在这些设置文件中，它会丢弃该键并发出警告。
 
 在第三方部署上的 Claude Desktop 应用的 Code 标签页中，或在该应用的 Cowork 会话中，Claude Code 不会读取此键，因为 Claude Desktop 会自行提供并锁定这些会话的 MCP 服务器。当您的托管设置在这些场景中包含此键时，`/status` 和 `claude doctor` 会予以说明。
 
@@ -477,7 +477,7 @@ URL 支持 `*` 通配符，包括以 `*` 作为整个方案。主机名匹配不
 > | 名为 `github` 的 HTTP 服务器 | 允许：匹配名称 |
 > | 任何名为 `other` 的服务器 | 阻止：名称不匹配 |
 
-> [accordion] 带拒绝列表覆盖的允许列表
+> [accordion] 拒绝列表优先的允许列表
 >
 > ```json theme={null}
 > {

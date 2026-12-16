@@ -11,3 +11,5 @@ Access Transparency 不涵盖您的 Agent Platform 请求。
 要设置 EFS，请联系您的 Anthropic 客户团队以获取访问权限和设置指南。如果您项目中的任何 Claude 模型开启了数据保留或数据共享，请先告知他们。EFS 仅涵盖设置指南中列出的端点和模型，并且不涵盖批量预测。
 
 另外，也请向您的客户团队咨询存储、密钥、对话记录和 Safety Cases 相关事宜，因为其他 EFS 页面描述的是 Claude Console。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
+
+要使用 Cyber Verification Program，请查看[该计划在此平台上的要求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#agent-platform)。

@@ -5841,7 +5841,13 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     default: message_batch_deleted
 
+  - `message_batch_id: str`
+
+    ID of the Message Batch.
+
   - `id: str`
+
+    **Deprecated**: Use `message_batch_id` instead; `id` always has the same value.
 
     ID of the Message Batch.
 
@@ -5879,6 +5885,7 @@ print(beta_deleted_message_batch.id)
 ```json
 {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
+  "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
 ```
@@ -10183,7 +10190,13 @@ for batch in client.beta.messages.batches.results(
 
     default: message_batch_deleted
 
+  - `message_batch_id: str`
+
+    ID of the Message Batch.
+
   - `id: str`
+
+    **Deprecated**: Use `message_batch_id` instead; `id` always has the same value.
 
     ID of the Message Batch.
 

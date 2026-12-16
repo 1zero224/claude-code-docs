@@ -71,7 +71,9 @@ agent:
 
 > [!NOTE]
 >
-> 启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织无法使用 `/web-setup` 或其他云端会话功能。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织也无法启动云端会话。
+> 启用了[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)的组织无法使用 `/web-setup` 或其他云端会话功能。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织也无法启动云端会话。
+>
+> 如果您的组织已应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，则无法使用 `/web-setup`。应用[统一 HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md#cloud-sessions-and-remote-control-under-the-hipaa-configuration)后，所有者可以启用云端会话，因此请询问所有者是否已应用该配置以及云端会话是否已启用。
 
 ### 面向 Team 和 Enterprise 的快速设置
 
@@ -141,6 +143,10 @@ claude --cloud "Refactor the logger to use structured output"
 
 当您在开启[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的情况下运行 `claude --cloud` 时，Claude Code 可以将您的本地仓库打包并上传用于云端会话。例如，它会上传没有 git 远程的仓库，或未安装 Claude GitHub App 的 github.com 仓库，即使您已使用 `/web-setup` 连接了 GitHub。
 
+> [!NOTE]
+>
+> 应用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)后，Claude Code 会拒绝上传本地仓库。
+
 对于完整克隆，该捆绑包包括您在所有分支上的仓库历史记录，加上对已跟踪文件的未提交更改。
 
 敏感文件中的未提交更改如何处理取决于您的平台：
@@ -148,7 +154,7 @@ claude --cloud "Refactor the logger to use structured output"
 * **macOS、Linux 和 WSL**：Claude Code 会将名称类似于凭据或密钥的文件的未提交更改排除在上传之外。这涵盖 `.env` 文件、Terraform `*.tfvars` 文件以及密钥文件，例如 `id_rsa` 和 `*.pem`。它还会排除由 git 过滤器（例如 Git LFS）管理的文件的未提交更改。`Left on this machine:` 通知会列出被排除的文件，会话以每个文件的已提交版本启动，如果该文件没有任何已提交版本，则不包含该文件。
 * **原生 Windows**：对已跟踪文件的未提交更改会按原样上传，无论文件名称如何。在启动云端会话之前，请先 stash 或还原您不希望出现在云端会话中的编辑。
 
-要在 Claude Code 会克隆远程时上传捆绑包，请设置 `CCR_FORCE_BUNDLE=1`：
+要在 Claude Code 原本会从远程克隆时也改为上传捆绑包，请设置 `CCR_FORCE_BUNDLE=1`：
 
 ```bash theme={null}
 CCR_FORCE_BUNDLE=1 claude --cloud "Run the test suite and fix any failures"
@@ -523,7 +529,7 @@ Claude 可能会作为解决审查评论线程的一部分在 GitHub 上回复�
 ## 相关资源
 
 * [云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)：为云会话配置网络访问、环境变量和设置脚本
-* [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)：一个对话，Claude 在其中协调您的存储库上的并行云会话并报告结果
+* [Projects](https://code.claude.com/docs/zh-CN/claude-projects.md)：一个对话，Claude 在其中协调您的仓库上的并行云端会话并报告结果
 * [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md)：在云沙箱中运行深度多代理代码审查
 * [云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)：按计划、通过 API 调用或响应 GitHub 事件自动化工作
 * [Hooks 配置](https://code.claude.com/docs/zh-CN/hooks.md)：在会话生命周期事件处运行脚本

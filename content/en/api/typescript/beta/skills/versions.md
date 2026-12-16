@@ -384,6 +384,7 @@ console.log(betaDeletedSkillVersion.id);
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```
@@ -410,7 +411,12 @@ interface VersionDeleteParams {
 interface BetaDeletedSkillVersion {
   /** Deleted object type. For Skill Versions, this is always `"skill_version_deleted"`. */
   type: "skill_version_deleted";
-  /** Unique identifier for this Skill Version. The id addresses the version in paths and pins it in references. */
+  /** ID of the deleted Skill Version. */
+  skill_version_id: string;
+  /**
+   * Unique identifier for this Skill Version. The id addresses the version in paths and pins it in references.
+   * @deprecated Use `skill_version_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```

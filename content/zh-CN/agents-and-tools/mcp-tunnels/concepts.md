@@ -5,7 +5,7 @@ description: MCP 隧道部署各组成部分的规范名称、两种凭据配置
 ---
 
 <Note>
-  “MCP tunnels”（MCP 隧道）目前处于"research preview"（研究预览）阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
 </Note>
 
 本页定义了 [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)文档中使用的术语。多个组件在配置文件、容器镜像和正文中以不同名称出现；下表为每个组件给出一个规范名称，并列出您可能遇到的别名。

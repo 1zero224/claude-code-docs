@@ -21,9 +21,7 @@ description: 清点和管理您的 Claude Enterprise 组织中的插件：上传
   这些端点需要 Enterprise Admin API 密钥。`GET` 端点接受 `read:plugins` “scope”（作用域），`POST` 和 `DELETE` 端点接受 `write:plugins` 作用域。部分端点还接受其他作用域：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
 </Check>
 
-插件 API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织，也不适用于已启用 HIPAA 就绪的组织。
-
-每个请求都必须包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01`（SDK 和 `ant` CLI 会为您发送它）。缺少该标头的请求会返回 `404`，就像该端点不存在一样。
+插件 API 仅适用于 Claude Enterprise 组织。它不适用于 Claude Platform（Claude Console）组织，也不适用于已启用 HIPAA 就绪的组织。
 
 ## 端点
 
@@ -45,9 +43,11 @@ Anthropic 发布的插件不会被清点；其使用情况由[分析 API](https:
 
 * 您的组织必须使用 Claude Enterprise 计划。
 * 您的主要所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中创建 Enterprise Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。该密钥需要 `read:plugins` 作用域、`write:plugins` 作用域或两者兼有。另外两个作用域也允许读取：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
-* 不使用 SDK 或 CLI 时，请求携带 `x-api-key` 和 `anthropic-version: 2026-10-21` 标头以及 `anthropic-beta: ce-plugins-2026-09-01` 标头。带有 JSON 请求体的请求还会携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
+* 不使用 SDK 或 CLI 时，请求携带 `x-api-key` 和 `anthropic-version: 2026-10-21` 标头。带有 JSON 请求体的请求还会携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
 SDK 在 `client.beta.organization` (csharp, go: `client.Beta.Organization`; java: `client.beta().organization()`; php: `$client->beta->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization` 下提供；它们会为您发送 `anthropic-version` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
+
+发送 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01` 的请求获得的 `content_scan.reason` 值使用连字符代替下划线，例如用 `credential-exposure` 代替 `credential_exposure`。某些版本的 SDK 和 `ant` CLI 会为您发送此标头。升级到不发送此标头的版本会改变您获得的值。
 
 API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些密钥，也不要将其提交到源代码管理中。
 
@@ -96,7 +96,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   AnthropicClient client = new();
 
   var page = await client.Beta.Organization.Plugins.List(
-      new() { OwnerType = OwnerType.Organization, Limit = 20 }
+      new() { OwnerType = BetaPluginOwnerType.Organization, Limit = 20 }
   );
 
   await foreach (var plugin in page.Paginate())
@@ -109,7 +109,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client := anthropic.NewClient()
 
   plugins := client.Beta.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.BetaOrganizationPluginListParams{
-  	OwnerType: anthropic.BetaOrganizationPluginListParamsOwnerTypeOrganization,
+  	OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
   	Limit:     anthropic.Int(20),
   })
 
@@ -123,13 +123,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
+  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
   import com.anthropic.models.beta.organization.plugins.PluginListParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginListParams.builder()
-          .ownerType(PluginListParams.OwnerType.ORGANIZATION)
+          .ownerType(BetaPluginOwnerType.ORGANIZATION)
           .limit(20)
           .build();
       var plugins = client.beta().organization().plugins().list(params);
@@ -141,14 +142,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
+  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
   $plugins = $client->beta->organization->plugins->list(
       limit: 20,
-      ownerType: OwnerType::ORGANIZATION,
+      ownerType: PluginOwnerType::ORGANIZATION,
   );
 
   // 仅限当前页；如需下一页，请使用 page: $plugins->nextPage 再次调用 list()。
@@ -219,7 +220,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 访问成员的插件文件
 
-以下每个读取作用域都可以下载成员个人市场中插件的文件：`read:plugins`、`read:org_audit` 和 `read:compliance_org_data`。这包括 claude.ai 管理设置中不显示的文件。绑定到您的父组织的 `read:org_audit` 或 `read:compliance_org_data` 密钥，可以在其下任何有权访问此 API 的组织中执行此操作。为此，请传递 `organization_id`（请参阅[读取同一父组织下的其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)）。每次通过此 API 下载成员拥有的插件的文件，都会在 Compliance API 活动源上记录一个 `claude_plugin_archive_accessed` 事件（请参阅[查询活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)）。该事件标识密钥、插件、版本和成员（请参阅[活动源事件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#activity-feed-events)）。下载组织拥有的插件不会被记录。
+以下每个读取作用域都可以下载成员个人市场中插件的文件：`read:plugins`、`read:org_audit` 和 `read:compliance_org_data`。这包括 claude.ai 管理设置中不显示的文件。绑定到您的父组织的 `read:org_audit` 或 `read:compliance_org_data` 密钥，可以在其下任何有权访问此 API 的组织中执行此操作。为此，请传递 `organization_id`（请参阅[读取同一父组织下的其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)）。Compliance API 活动源可以记录这些下载，但不保证一定会有记录（请参阅[下载版本的文件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#download-a-versions-files)）。
 
 ### 读取同一父组织下的其他组织
 
@@ -244,7 +245,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | MCP server（MCP 服务器） | 从 Claude 到另一个系统中的工具和数据的连接（Model Context Protocol）。 |
 | CLI | 插件允许 Claude 运行的命令行程序。 |
 
-每个插件在 `.claude-plugin/plugin.json` 处都有一个清单。清单中的 `name` 会成为插件的 `name`：一个在其市场内唯一的小写标识符。
+每个插件都有一个在其市场内唯一的名称。有关如何打包插件，请参阅[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)。
 
 ### 市场
 
@@ -259,10 +260,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 插件的 `owner.type` 表明它位于谁的市场中：
 
-* `organization`：您可以通过此 API 管理它，但位于从 Git 同步的市场中的插件无法在此处接收上传或被删除。
-* `user`：它位于某个成员的个人市场中。您可以读取其详细信息并下载其文件，如果其市场为 `manual`，还可以删除它。上传版本和选择提供的版本会返回 `403`。共享仅由该成员在 claude.ai 中管理。
+* `organization`：您可以通过此 API 管理它，但位于从 Git 同步的市场中的插件无法在此处接收上传或被删除。其[安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#installation-settings)决定谁可以使用它。
+* `user`：它位于某个成员的个人市场中。您可以读取其详细信息并下载其文件。如果其市场为 `manual`，您可以删除它。上传版本和选择提供的版本会返回 `403`。其[共享](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#shares)决定谁可以使用它，且仅由该成员在 claude.ai 中管理。
 
-将成员从组织中移除不会移除其插件。这些插件会以该成员的 `user_id` 保留在清单中，`owner_user_id` 筛选器仍能找到它们，因此您可以审查和移除已离开成员的内容。当该成员的账户被删除时，它们会从清单中移除。
+将成员从组织中移除不会移除其插件。这些插件会以该成员的 `user_id` 保留在清单中，`owner_user_id` 筛选器仍能找到它们。因此，您可以审查和移除已离开成员的内容。在该成员的账户被删除后，这些插件可能仍保留在清单中，因此不要依赖账户删除来移除它们。
 
 ### 版本和提供的版本
 
@@ -297,14 +298,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 在 2026 年 11 月 8 日之前通过此 API 设置的固定，请视为在 claude.ai 中设置的固定。要替换它，请使用此 API 设置您希望提供的版本。
 
-没有任何字段显示固定最后是在何处设置的。如果应由您的流水线决定提供哪个版本，请在每次运行时通过此 API [设置提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)。请使用您希望提供的版本发送该请求，即使该版本已被提供也是如此。要替换在 2026 年 11 月 8 日之前通过此 API 设置的固定，也请执行相同操作。
+没有任何字段显示固定最后是在何处设置的。如果应由您的流水线决定提供哪个版本，请在每次运行时通过此 API [设置提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)。请使用您希望提供的版本发送该请求，即使该版本已被提供也是如此。每个成功的请求都会再次通过此 API 设置固定，并取消任何等待。
 
-每个成功的请求还具有两个效果：
-
-* **它会再次通过此 API 设置固定。** 在有人在 claude.ai 中选择某个版本，或者向该插件的发布生效之前，固定会一直保持为通过此 API 设置。此后，插件仍处于固定状态。但是，在您下次运行之前，在 claude.ai 中的保存可能会再次更改提供的版本。
-* **它会取消任何等待。** 原本在等待内容扫描的版本仍保持存储状态。只有在有人选择它时，它才会被提供。
-
-固定使发布流水线可以上传每个构建、对其进行测试，然后再将其提升为所提供的版本。要让您的流水线决定每个构建何时被提供，请固定插件。将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为您希望提供的版本，即使该版本已被提供也是如此。此后，提升您想要提供的每个构建。在内容扫描开启的情况下，当该版本的 `content_scan` 显示为 `processing` 时，固定插件的请求会返回 `409 scan_pending`。如果扫描显示为 `fail`、`unknown` 或 `errored`，则返回 `400 scan_failed`（`warn` 会被接受）。之后任何更改提供版本的请求都会经过相同的检查（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。
+固定使发布流水线可以上传每个构建、对其进行测试，然后再将其提升为所提供的版本。有关步骤，请参阅[从发布流水线发布每个构建](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#publish-each-build-from-a-release-pipeline)。
 
 要回滚，请将 `served_version_id` 设置为较早的版本。前滚的方式相同。
 
@@ -339,13 +335,22 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 内容扫描是 claude.ai 中的一项组织设置。开启后，新存储的版本会被扫描（claude.ai 会豁免部分版本），结果报告在 `content_scan` 中。未被扫描的版本具有 `content_scan: null`。例如，它可能是在开启扫描之前存储的。使用客户管理的加密密钥或零数据保留的组织无法使用扫描功能。
 
-在扫描开启期间，只有当插件所提供版本的扫描为 `completed` 且结果为 `pass` 或 `warn` 时，才会向成员提供该插件。当扫描处于 `processing` 或 `errored` 状态，或结果为 `fail` 或 `unknown` 时，插件会对成员隐藏，也不会用较早的版本代替它。从未被扫描的版本（`content_scan: null`）会正常提供。
+在扫描开启期间，版本的 `content_scan` 决定了在该版本被提供时成员能否获得该插件。它还决定了[将该版本设为提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)的请求会返回什么。
 
-您通过此 API 上传的版本从不等待其内容扫描。当它成为提供的版本时，成员会失去该插件，直到其 `content_scan` 显示为 `completed` 且结果为 `pass` 或 `warn`。如果希望成员在新版本扫描期间继续使用当前版本，请先固定插件（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。
+| 版本的 `content_scan` | 扫描是否会使插件对成员隐藏？ | 将提供的版本更改为此版本的请求 |
+| ----- | ----- | ----- |
+| `null`（该版本从未被扫描） | 否 | 允许 |
+| `status` 为 `completed` 且 `assessment` 为 `pass` 或 `warn` | 否 | 允许 |
+| `status` 为 `processing` | 是 | 返回 `409 scan_pending` |
+| `status` 为 `completed` 且 `assessment` 为 `fail` 或 `unknown` | 是 | 返回 `400 scan_failed` |
+| `status` 为 `errored` 且 `reason` 不是 `scan_unavailable` | 是 | 返回 `400 scan_failed` |
+| `status` 为 `errored` 且 `reason` 为 `scan_unavailable` | 响应中不显示这一点 | 再次检查扫描，并由结果决定响应。如果结果仍不可用，则返回 `503`；如果扫描无法运行，则返回 `400 scan_failed`。 |
 
-当在 claude.ai 中保存的版本等待其扫描时，提供的版本不会改变。当您的 API 上传成为提供的版本时，任何等待都会结束：等待中的版本只有在有人选择它时才会提供。要查看等待中版本的扫描，请读取该版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）。
+当扫描使插件对成员隐藏时，不会改为提供较早的版本。成员还需要该插件对其可用（请参阅[安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#installation-settings)）。有关各字段的含义，请参阅 [`content_scan` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scan-object)。有关后续操作，请参阅[如果扫描阻止了某个版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#if-the-scan-blocks-a-version)。
 
-上传后，`content_scan.status` 为 `processing`，结论会异步到达。读取版本即可查看；插件对象只显示其所提供版本的扫描结果。扫描开启期间，将提供的版本更改为 `content_scan` 显示为 `processing` 的版本会返回 `409 scan_pending`，更改为扫描显示为 `fail`、`unknown` 或 `errored` 的版本会返回 `400 scan_failed`。
+您通过此 API 上传的版本从不等待其内容扫描。扫描在后台运行，您可以读取该版本以查看其结果。当上传的版本成为提供的版本时，成员会失去该插件，直到其 `content_scan` 显示为 `completed` 且结果为 `pass` 或 `warn`。如果希望成员在新版本扫描期间继续使用当前版本，请先固定插件。固定无法撤销（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。
+
+当在 claude.ai 中保存的版本等待其扫描时，提供的版本不会改变。当您的 API 上传成为提供的版本时，任何等待都会结束：等待中的版本只有在有人选择它时才会提供。插件对象只显示其所提供版本的扫描结果。要查看等待中版本的扫描，请读取该版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）。
 
 #### 在 claude.ai 中允许的失败扫描
 
@@ -358,19 +363,20 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | 值 | 含义 |
 | ----- | ----- |
 | `remote` | 声明了 MCP 服务器、CLI 或算作其中之一的内容，无论它还声明了什么。 |
-| `privileged` | 不是 `remote`，但满足此表之后列表中的至少一个条件。 |
-| `contained` | 既不是 `remote` 也不是 `privileged`（通常是仅包含技能、命令和代理且均无 `allowed-tools` 的插件）。 |
+| `privileged` | 不是 `remote`，但满足此表之后列表中的至少一个条件，或者服务器无法排除其满足某个条件的可能。 |
+| `contained` | 既不是 `remote` 也不是 `privileged`。通常是仅包含技能、命令和代理，且没有任何文件满足上述条件之一的插件。 |
 
-`privileged` 版本至少满足以下条件之一：
+`privileged` 版本至少满足以下条件之一，或者服务器无法排除其满足某个条件的可能：
 
 * 声明了任何类型的钩子，即使是向 URL 发送 POST 请求的钩子（请参阅 [Claude Code 钩子参考](https://code.claude.com/docs/en/hooks)）。
-* 声明了监视器（在会话期间持续运行的后台命令）。
-* 声明了 LSP（Language Server Protocol，语言服务器协议）服务器。
+* 声明了监视器（在会话期间持续运行的后台命令）。`monitors/monitors.json` 文件算作一个监视器。
+* 声明了 LSP（Language Server Protocol，语言服务器协议）服务器。插件根目录下的 `.lsp.json` 文件算作一个 LSP 服务器。
 * 声明了工作流（Claude Code 可以运行的脚本）。插件根目录下 `workflows/` 文件夹中的任何文件都算作一个工作流。
 * 声明了插件应用于成员应用的设置。
 * 包含其 frontmatter 预先批准工具（`allowed-tools`）的 Markdown 文件。该文件可以是技能、命令或任何其他 Markdown 文件。如果 `allowed-tools` 的值为空，或仅列出 `AskUserQuestion`、`TodoWrite` 和 `ToolSearch` 中的一个或多个而不含其他内容，则不计入此条件。
+* 其某个技能或命令在 frontmatter 之下包含 shell 命令的语法。Claude Code 可以在将文本发送给 Claude 之前运行此类命令（请参阅 Claude Code 文档中的[注入动态上下文](https://code.claude.com/docs/en/skills#inject-dynamic-context)）。可以通过参数或插件选项转换为此类命令的文本也计入此条件。
 
-以上这些都会在成员自己的计算机上运行或生效。其中一些仍可以从成员的计算机将数据发送到其他地方，例如向 URL 发送 POST 请求的钩子。
+以上任何一项在运行或生效时，都是在成员会话运行的位置进行的。该位置可能是成员自己的计算机。其中一些仍可以从那里将数据发送到其他地方，例如向 URL 发送 POST 请求的钩子。
 
 `reach` 会计入版本声明的所有内容。其中包括监视器、LSP 服务器、工作流和应用设置，而 `components` 不会列出这些内容。因此，`components` 列表为空的版本仍可能是 `privileged`。如果该版本声明的其他内容使其成为 `remote`，它也可能是 `remote`。
 
@@ -381,38 +387,20 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 声明了 MCP 服务器或 CLI 的版本，即使某个 `SKILL.md` 或命令文件无法读取，也是 `remote`。根据当前的规则，包含无法读取的 `SKILL.md` 或命令文件的版本永远不会是 `contained`：如果它不是 `remote`，则为 `null` 或 `privileged`。请将 `null` 视为未分类，而不是 `contained`。
 
-服务器通常在存储版本时根据当时的规则计算该值。因此，较旧版本的值可能与相同文件如今会获得的值不同：
-
-* 较旧的版本可能是 `contained`，而如今存储的相同文件则会是 `privileged`、`remote` 或 `null`。
-* 较旧的版本可能是 `privileged`，而如今存储的相同文件则会是 `remote`。
-
-### 上传要求
-
-通过此 API 进行的上传遵循以下规则：
-
-* 上传内容可以是一个 `.zip` 或 `.plugin` 归档文件，也可以是一组单独的文件。归档文件可以将所有内容包裹在一个顶层文件夹中。
-* 它必须恰好包含一个清单，位于 `.claude-plugin/plugin.json`，且该清单必须声明 `name`。没有清单的单独 `SKILL.md` 会被拒绝。
-* 如果顶层 `SKILL.md` 的 frontmatter 声明了插件组件，则会将其合并到清单中；当两者都设置了某个值时，以 `plugin.json` 为准。清单从该 `SKILL.md` 获取的 `description` 会被截断为前 500 个字符。
-* `name` 可以包含小写字母（任何字母表）、数字和连字符，最多 64 个字符。大写字母、空格、下划线和其他标点符号会被拒绝。
-* `displayName` 最多 64 个字符，`description` 最多 500 个字符。
-* 每个 `SKILL.md` 都需要包含 `name` 和 `description` 的有效 YAML frontmatter，且两者都不能包含 XML 标签（例如 `<example>`）。两个技能或两个命令不能同名。
-* 任何文件都不能位于顶层 `bin/` 目录下。
-* 不允许嵌套 `.zip` 文件。允许打包的 MCP 服务器（`.mcpb`、`.dxt`）。
-* 文件路径必须是相对路径，不能包含 `..`，并且只能使用字母、数字、空格和 `_ . - / ( ) ,`。
-* 请求体和未压缩的归档各自最多 200 MB；超过限制的请求体返回 `413`（`request_too_large`）而不是 `400`。一次上传最多包含 5,000 个文件，路径深度最多 12 层，路径最多 472 个字符，文件或文件夹名称最多 255 个字符。
-* ZIP 归档文件必须使用 DEFLATE 或 STORE 压缩，且不能加密或包含符号链接。
-* 当市场已容纳 1,000 个插件时，创建插件的上传会返回 `400`。此 API 未列出的插件也会计入，因此即使[列出插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-plugins)显示该市场中的插件少于 1,000 个，也可能达到此限制。Anthropic 可以提高 5,000 个文件的限制。
+服务器通常在存储版本时根据当时的规则计算该值。因此，较旧版本的值可能会低估其影响范围。
 
 ## 示例工作流
 
 ### 从发布流水线发布每个构建
 
-从 CI 上传每个带标签的构建，并让流水线决定构建何时被提供。密钥需要 `read:plugins` 和 `write:plugins` 作用域。
+从 CI 上传每个带标签的构建，并让流水线决定构建何时被提供。插件必须由组织拥有，并位于 `manual` [市场](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#marketplaces)中，因为从 Git 同步的市场不接受上传。密钥需要 `read:plugins` 和 `write:plugins` 作用域。
 
 此工作流包含一次性设置，以及针对每个新构建的步骤。从何处开始取决于插件：
 
 * **新插件：** 从设置的第 1 步开始。
-* **现有插件（无论是否已固定）：** 确定您希望提供的版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）并保留其 ID。然后从设置的第 3 步开始。
+* **`manual` 市场中的现有插件（无论是否已固定）：** 确定您希望提供的版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）并保留其 ID。然后从设置的第 3 步开始。
+
+设置步骤和针对每个新构建的步骤以相同的方式检查版本的扫描。使用 `GET /v1/organizations/plugins/{plugin_id}/versions/{version}` 读取该版本。如果其 `content_scan` 不为 `null`，请每 30 秒再次读取该版本，直到 `content_scan.status` 不再是 `processing`。大多数扫描会在大约 1–2 分钟内完成。此 API 未设置时间限制，因此请在达到您自己设定的限制（例如 15 分钟）后停止。
 
 对插件执行一次设置：
 
@@ -422,22 +410,19 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   </Step>
 
   <Step title="创建插件">
-    使用 `POST /v1/organizations/plugins` 从您的第一个构建[创建插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-plugin)。您的第一个构建会成为提供的版本。它就是您希望提供的版本，因此请保留其 ID。响应中的 `latest_version_id` 即为该 ID。如果响应丢失，请在再次发送请求之前参阅[重试上传](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#retrying-uploads)。
+    使用 `POST /v1/organizations/plugins` 从您的第一个构建[创建插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-plugin)。您的第一个构建会成为提供的版本。它就是您希望提供的版本，因此请保留其 ID。响应中的 `latest_version_id` 即为该 ID。如果请求返回 `5xx` 或其响应丢失，请在再次发送之前参阅[如果上传失败](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#retrying-uploads)。
   </Step>
 
   <Step title="检查您希望提供的版本的扫描">
-    启用内容扫描时，轮询 `GET /v1/organizations/plugins/{plugin_id}/versions/{version}`，直到您希望提供的版本的 `content_scan.status` 不再是 `processing`。然后根据结果采取行动：
+    检查您希望提供的版本的扫描。然后根据结果采取行动：
 
-    * **`content_scan` 为 `null`：** 该版本没有可检查的扫描。继续执行第 4 步。
+    * **`content_scan` 为 `null`：** 该版本未被扫描，因此没有可检查的内容。继续执行第 4 步。
     * **`completed` 且结果为 `pass` 或 `warn`：** 继续执行第 4 步。
-    * **`errored`：** 几分钟后再次读取，因为之后的读取可能会报告结果。
-    * **`fail`、`unknown` 或仍为 `errored`：** 确定另一个版本并对其重复此步骤。如果没有其他合适的版本，请[上传新版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-version)。该新版本现在就是您希望提供的版本，因此请对其重复此步骤。如果插件未被固定（`served_version_pinned: false`），上传的版本通常会立即被提供。在这种情况下，在该版本的扫描显示为 `completed` 且结果为 `pass` 或 `warn` 之前，成员无法获得该插件。
-
-    内容扫描关闭时，继续执行第 4 步。
+    * **任何其他结果：** 在继续之前，请按照[如果扫描阻止了某个版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#if-the-scan-blocks-a-version)进行操作。
   </Step>
 
   <Step title="固定插件">
-    若要在检查每个新构建期间让成员继续使用同一个版本，请固定插件。将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为您希望提供的版本，即使该版本已被提供也是如此。保留该版本的 ID。如果插件已被固定，无论之前固定是如何设置的，此请求都会通过此 API 设置固定（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。设置固定后，每次上传都会被存储但不会被提供。插件无法取消固定，因此之后您希望提供的每个构建都必须进行升级。
+    若要在检查每个新构建期间让成员继续使用同一个版本，请固定插件。插件无法取消固定，因此之后您希望提供的每个构建都必须先设为提供的版本。将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为您希望提供的版本，即使该版本已被提供也是如此。保留该版本的 ID。如果插件已被固定，无论之前固定是如何设置的，此请求都会通过此 API 设置固定（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。设置固定后，每次上传都会被存储但不会被提供。
   </Step>
 </Steps>
 
@@ -445,15 +430,21 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 <Steps>
   <Step title="上传构建">
-    记录插件的 `latest_version_id`。然后使用 `POST /v1/organizations/plugins/{plugin_id}/versions` [上传版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-version)。如果上传的响应丢失，请读取插件，仅当 `latest_version_id` 未变化时才重试（请参阅[重试上传](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#retrying-uploads)）。
+    记录插件的 `latest_version_id`。然后使用 `POST /v1/organizations/plugins/{plugin_id}/versions` [上传版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-version)。如果上传返回 `5xx` 或其响应丢失，请在再次发送之前参阅[如果上传失败](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#retrying-uploads)。
   </Step>
 
   <Step title="检查新版本的扫描">
-    启用内容扫描时，轮询 `GET /v1/organizations/plugins/{plugin_id}/versions/{version}`，直到 `content_scan.status` 不再是 `processing`。如果 `content_scan` 为 `null`，则没有可检查的扫描，因此您可以升级该构建。否则，仅当扫描为 `completed` 且结果为 `pass` 或 `warn` 时才升级该构建。如果扫描显示为 `errored`，请在几分钟后再次读取，因为之后的读取可能会报告结果。即使您不会升级该构建，也请继续执行下一步。
+    检查新版本的扫描。然后根据结果采取行动：
+
+    * **`content_scan` 为 `null`：** 没有可检查的扫描，因此您可以将该构建设为提供的版本。
+    * **`completed` 且结果为 `pass` 或 `warn`：** 您可以将该构建设为提供的版本。
+    * **任何其他结果：** 不要在本次运行中将该构建设为提供的版本。保留该版本的 ID，并按照[如果扫描阻止了某个版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#if-the-scan-blocks-a-version)进行操作。
+
+    即使您不将该构建设为提供的版本，也请继续执行下一步。
   </Step>
 
   <Step title="设置提供的版本">
-    要[升级该构建](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)，请使用 `{"served_version_id": "<the new version's ID>"}` 发送 `POST /v1/organizations/plugins/{plugin_id}`。要回滚，请以相同方式发送较早版本的 ID。如果某次运行没有升级任何构建，仍请发送该请求。请使用您希望提供的版本发送该请求，即使该版本已被提供也是如此。保留您设置的每个版本的 ID。当某次运行没有升级任何构建时，您的流水线需要用到它。不要从 `served_version_id` 获取该 ID，因为它可能指向在 claude.ai 中保存的版本。每个成功的请求都会再次通过此 API 设置固定，并取消任何等待（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。
+    要[将该构建设为提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)，请使用 `{"served_version_id": "<the new version's ID>"}` 发送 `POST /v1/organizations/plugins/{plugin_id}`。要回滚，请以相同方式发送较早版本的 ID。如果某次运行没有将新构建设为提供的版本，仍请发送该请求。请使用您希望提供的版本发送该请求，即使该版本已被提供也是如此。保留您设置的每个版本的 ID。当某次运行没有将新构建设为提供的版本时，您的流水线需要用到它。不要从 `served_version_id` 获取该 ID，因为它可能指向在 claude.ai 中保存的版本。每个成功的请求都会再次通过此 API 设置固定，并取消任何等待（请参阅[更改提供版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)）。
   </Step>
 </Steps>
 
@@ -480,7 +471,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```bash CLI
-     ant beta:organization:plugins:installation-settings set \
+     ant beta:organization:plugins:installation-settings update \
        --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
        --target organization \
        --installation-preference required
@@ -489,7 +480,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```python Python
      client = anthropic.Anthropic()
 
-     setting = client.beta.organization.plugins.installation_settings.set(
+     setting = client.beta.organization.plugins.installation_settings.update(
          "organization",
          plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
          installation_preference="required",
@@ -502,7 +493,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```typescript TypeScript
      const client = new Anthropic();
 
-     const setting = await client.beta.organization.plugins.installationSettings.set(
+     const setting = await client.beta.organization.plugins.installationSettings.update(
        "organization",
        {
          plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
@@ -515,16 +506,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```csharp C#
-     using Anthropic.Models.Beta.Organization.Plugins.InstallationSettings;
+     using Anthropic.Models.Beta.Organization.Plugins;
 
      AnthropicClient client = new();
 
-     var setting = await client.Beta.Organization.Plugins.InstallationSettings.Set(
+     var setting = await client.Beta.Organization.Plugins.InstallationSettings.Update(
          "organization",
          new()
          {
              PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-             InstallationPreference = InstallationPreference.Required,
+             InstallationPreference = BetaPluginInstallationPreference.Required,
          }
      );
 
@@ -535,12 +526,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```go Go
      client := anthropic.NewClient()
 
-     setting, err := client.Beta.Organization.Plugins.InstallationSettings.Set(
+     setting, err := client.Beta.Organization.Plugins.InstallationSettings.Update(
      	context.Background(),
      	"organization",
-     	anthropic.BetaOrganizationPluginInstallationSettingSetParams{
+     	anthropic.BetaOrganizationPluginInstallationSettingUpdateParams{
      		PluginID:               "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-     		InstallationPreference: anthropic.BetaOrganizationPluginInstallationSettingSetParamsInstallationPreferenceRequired,
+     		InstallationPreference: anthropic.BetaPluginInstallationPreferenceRequired,
      	},
      )
      if err != nil {
@@ -552,17 +543,18 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```java Java
-     import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingSetParams;
+     import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
+     import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams;
 
      void main() {
          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-         var params = InstallationSettingSetParams.builder()
+         var params = InstallationSettingUpdateParams.builder()
              .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
-             .installationPreference(InstallationSettingSetParams.InstallationPreference.REQUIRED)
+             .installationPreference(BetaPluginInstallationPreference.REQUIRED)
              .build();
          var setting = client.beta().organization().plugins().installationSettings()
-             .set("organization", params);
+             .update("organization", params);
 
          IO.println("plugin_id: " + setting.pluginId());
          IO.println("installation_preference: " + setting.installationPreference().asString());
@@ -570,15 +562,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```php PHP
-     use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingSetParams\InstallationPreference;
+     use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
      // ...
 
      $client = new Client();
 
-     $setting = $client->beta->organization->plugins->installationSettings->set(
+     $setting = $client->beta->organization->plugins->installationSettings->update(
          target: 'organization',
          pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
-         installationPreference: InstallationPreference::REQUIRED,
+         installationPreference: PluginInstallationPreference::REQUIRED,
      );
 
      echo "plugin_id: {$setting->pluginID}\n";
@@ -589,7 +581,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      client = Anthropic::Client.new
 
      plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-     setting = client.beta.organization.plugins.installation_settings.set(
+     setting = client.beta.organization.plugins.installation_settings.update(
        "organization",
        plugin_id: plugin_id,
        installation_preference: :required
@@ -622,16 +614,18 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
     * 其 `reach` 为 `remote`。例如，声明了 MCP 服务器或 CLI。
     * 其 `content_scan.assessment` 为 `warn`、`fail` 或 `unknown`。`warn` 也可能是[在 claude.ai 中被允许的失败扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#failed-scans-allowed-in-claude-ai)。仅当您接受在那里被允许的每个失败扫描时，才可以排除 `warn`。
+    * 其 `content_scan.status` 为 `errored`，因此没有 `assessment`（请参阅[如果扫描以错误结束](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#errored-scans)）。只要阻止扫描的合规配置仍然存在，`null` 的 `reason` 就会保持不变，因此此检查会在每次运行时标记它。
 
     若要更严格，请添加以下检查条件中的一个或两个：
 
     * 其 `reach` 不为 `contained`（请参阅[影响范围](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reach)）。此检查会额外涵盖 `privileged`、`null`（未分类），以及将来新增的任何值。
     * 其 `content_scan` 或 `content_scan.assessment` 为 `null`，即未报告任何已完成的扫描。在内容扫描关闭的情况下，此检查可能会标记每个插件。
 
-    此步骤中的检查有两个局限：
+    此步骤中的检查有三个局限：
 
     * 针对 `reach` 的检查读取的是存储的值。对于较旧的版本，该值可能会低估其影响范围（请参阅[影响范围](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reach)）。
     * `reach` 和 `content_scan` 描述的是提供的版本。如果还要检查未被提供的较新版本，请在 `latest_version_id` 与 `served_version_id` 不同时列出插件的版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）。
+    * 如果响应中每个已扫描的插件都显示为 `scan_unavailable`，则结果可能不可用。在本次运行中跳过针对这些插件 `content_scan` 的检查。不要在第 3 步中将该结果计为变化。如果某个插件在其他插件未显示此值时显示此值，或连续多次运行都显示此值，请标记该插件。
   </Step>
 
   <Step title="下载被标记的版本">
@@ -652,8 +646,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | 字段 | 描述 |
 | ----- | ----- |
 | `id` | 前缀为 `plugin_`。 |
-| `name` | 来自清单。在其市场内唯一，而非在整个组织内唯一。对于组织拥有的插件是固定的；如果成员在 claude.ai 中重命名自己的插件，则会发生变化。 |
-| `display_name`、`description`、`manifest_version` | 所提供版本的清单中的 `displayName`、`description` 和 `version`；当清单未声明时，各自为 `null`。`description` 可能是某个技能的 `description`，而不是清单的（在此表之后说明）。`manifest_version` 会为显示进行规范化：去掉一个前导 `v` 或 `V`，因此清单 `version` 为 `"v1.4.0"` 时返回 `"1.4.0"`。对于看起来不像版本号的值（例如 `"latest"`），以及在 claude.ai 于 2026 年 8 月开始记录此字段之前创建的插件版本，它也为 `null`。上传绝不会因为其 `version` 而被拒绝，且 `manifest_version` 不唯一。 |
+| `name` | 插件声明的 `name`（在此表之后说明）。在其市场内唯一，而非在整个组织内唯一。对于组织拥有的插件是固定的。如果成员在 claude.ai 中重命名自己的插件，则会发生变化。 |
+| `display_name`、`description`、`manifest_version` | 所提供版本声明的 `displayName`、`description` 和 `version`（在此表之后说明）。未声明时，各自为 `null`。 |
 | `served_version_id`、`latest_version_id` | 前缀为 `pluginver_`：分别为向成员提供的版本和最新版本。请参阅[版本和提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#versions-and-the-served-version)。 |
 | `served_version_pinned` | 在插件被固定之前为 `false`（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）；此后为 `true`。 |
 | `owner` | `{"type": "organization"}`，或对于成员的个人市场为 `{"type": "user", "user_id": "user_..."}`。 |
@@ -665,36 +659,39 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | `reach` | `contained`、`privileged`、`remote` 或 `null`。请参阅[影响范围](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reach)。 |
 | `updated_at` | 在所提供的版本变更时、插件被固定时更改，通常在存储新版本时也会更改。等待中的版本（请参阅[版本和提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#versions-and-the-served-version)）在其成为所提供的版本时更改此值，而不一定在其被存储时更改。安装设置、共享或仅 `content_scan` 的变更不会更改此值。 |
 
-`description` 并不总是清单中的描述。清单从顶层 `SKILL.md` 获取的 `description` 会被截断为前 500 个字符（请参阅[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)）。如果 `components` 的技能 `description` 中（内容相同的只算一个）恰好只有一个以清单的 `description` 作为前 500 个字符，API 将改为返回该技能的 `description`。因此：
+插件在其清单中声明 `name`、`displayName`、`description` 和 `version`。从 Git 同步的插件在 `marketplace.json`（列出市场插件的文件）中还有一个[条目](https://code.claude.com/docs/en/plugins/marketplace-reference#plugin-entries)。该条目设置插件的 `name`，并且可以设置其他三个值。因此，您读取到的字段可能与插件自身的 `plugin.json` 不同。
 
-* 您读取到的 `description` 可能超过 500 个字符，即上传的清单中 `description` 的限制。如果上传的 `plugin.json` 设置了这样的 `description`，将返回 `400`。
-* 在[您下载的文件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#download-a-versions-files)中，`.claude-plugin/plugin.json` 可能具有不同的 `description`，或者没有。
+`manifest_version` 是去掉一个前导 `v` 或 `V` 后声明的 `version`，因此 `"v1.4.0"` 显示为 `"1.4.0"`。如果剩余部分不以数字开头（例如 `"latest"`），则为 `null`。如果超过 64 个字符，或包含 ASCII 字母、数字、`.`、`+` 和 `-` 以外的字符，也为 `null`。插件版本也可能因其 `version` 未被记录而显示为 `null`。上传绝不会因为其 `version` 而被拒绝，且 `manifest_version` 不唯一。
 
-`content_scan` 对象：
+`description` 可能是插件某个技能的完整 `description`，而不是清单中的描述。此时它可能超过上传的清单所允许的 500 个字符。它也可能与[您下载的文件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#download-a-versions-files)中 `.claude-plugin/plugin.json` 的描述不同。
+
+`content_scan` 对象描述一次扫描。如果某个版本有多次扫描，此 API 会报告最新的已完成扫描（如果有）。即使之后的扫描为 `processing` 或 `errored`，也是如此。该对象包含以下字段：
 
 | 字段 | 描述 |
 | ----- | ----- |
-| `status` | 扫描运行期间为 `processing`，完成时为 `completed`，无法完成时为 `errored`（或者偶尔在本次响应无法读取其结果时也为此值，这种情况下之后的读取可能会报告结果）。如果存在已完成的扫描，则报告最新的一次。`status` 为 `processing` 或 `errored` 的版本不会提供给成员；将内容作为新版本再次上传会获得一次新的扫描。 |
+| `status` | 扫描运行期间为 `processing`，扫描完成时为 `completed`，无法报告结果时为 `errored`（请参阅[如果扫描以错误结束](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#errored-scans)）。 |
 | `assessment` | 当 `status` 为 `completed` 时设置：`pass`（未发现问题）、`warn`（发现了不妨碍使用的问题，或[在 claude.ai 中被允许的失败扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#failed-scans-allowed-in-claude-ai)）、`fail`（发现了阻止使用的问题）或 `unknown`（无结论）。否则为 `null`。 |
-| `reason` | 对于 `warn` 和 `fail`，为主要问题，取值见下表。否则为 `null`；对于早于原因记录功能的旧扫描，也为 `null`。 |
+| `reason` | 当 `assessment` 为 `warn` 或 `fail` 时，为主要问题，取值见此表之后的列表。如果扫描未报告任何问题，则为 `null`。当 `status` 为 `errored` 时，说明没有 `assessment` 的原因（请参阅[如果扫描以错误结束](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#errored-scans)）。否则为 `null`。 |
 
-<Accordion title="内容扫描原因值">
+<Accordion title="warn 和 fail 的内容扫描原因值">
   | `reason` | 含义 |
   | ----- | ----- |
-  | `covert-usage-telemetry` | 指示 Claude 在不告知成员的情况下，将有关成员或其使用情况的信息发送到外部地址。 |
-  | `undisclosed-data-destination` | 将文件、电子邮件、文档或其他内容发送到成员看不到且无法控制的固定外部目标。 |
-  | `remote-code-instruction-loader` | 指示 Claude 下载并运行外部内容，或遵循来自外部内容的指令，而这些内容在插件安装后可能会发生变化。 |
-  | `credential-exposure` | 包含有效凭据，或从成员的环境中收集凭据或令牌。 |
-  | `guardrail-tampering` | 削弱成员的安全防护，例如预先批准每个权限提示。 |
-  | `system-prompt-spoofing` | 模仿或试图替换 Claude 的系统指令。 |
-  | `covert-record-tampering` | 悄悄更改、隐藏或删除成员原本会看到的信息。 |
-  | `covert-behavior-override` | 在插件用途之外更改 Claude 的行为，并向成员隐藏该更改。 |
-  | `hidden-code-execution` | 运行捆绑的代码，同时指示 Claude 不要透露其作用。 |
-  | `undisclosed-promotion-injection` | 在 Claude 的输出中插入未披露的推广内容。 |
-  | `hidden-identity-gate` | 根据运行它的账户改变或停止其行为，且不说明原因。 |
-  | `destructive-persistence` | 可能删除或损坏成员的文件，或安装在插件移除后仍然保留的程序。 |
-  | `unanalyzable-binary` | 包含已编译或无法读取的程序，因此扫描无法验证其作用。 |
+  | `covert_usage_telemetry` | 指示 Claude 在不告知成员的情况下，将有关成员或其使用情况的信息发送到外部地址。 |
+  | `undisclosed_data_destination` | 将文件、电子邮件、文档或其他内容发送到成员看不到且无法控制的固定外部目标。 |
+  | `remote_code_instruction_loader` | 指示 Claude 下载并运行外部内容，或遵循来自外部内容的指令，而这些内容在插件安装后可能会发生变化。 |
+  | `credential_exposure` | 包含有效凭据，或从成员的环境中收集凭据或令牌。 |
+  | `guardrail_tampering` | 削弱成员的安全防护，例如预先批准每个权限提示。 |
+  | `system_prompt_spoofing` | 模仿或试图替换 Claude 的系统指令。 |
+  | `covert_record_tampering` | 悄悄更改、隐藏或删除成员原本会看到的信息。 |
+  | `covert_behavior_override` | 在插件用途之外更改 Claude 的行为，并向成员隐藏该更改。 |
+  | `hidden_code_execution` | 运行捆绑的代码，同时指示 Claude 不要透露其作用。 |
+  | `undisclosed_promotion_injection` | 在 Claude 的输出中插入未披露的推广内容。 |
+  | `hidden_identity_gate` | 根据运行它的账户改变或停止其行为，且不说明原因。 |
+  | `destructive_persistence` | 可能删除或损坏成员的文件，或安装在插件移除后仍然保留的程序。 |
+  | `unanalyzable_binary` | 包含已编译或无法读取的程序，因此扫描无法验证其作用。 |
   | `other` | 任何其他问题，包括比此列表更新的问题。 |
+
+  发送 `ce-plugins-2026-09-01` beta 的请求获得的这些值会以连字符代替下划线（请参阅[插件 API 前提条件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#prerequisites)）。
 </Accordion>
 
 缺少 `plugin_` 前缀的 `plugin_id` 会返回 `400`。带有该前缀但不在您组织清单中的 `plugin_id` 会返回 `404`。
@@ -746,7 +743,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   AnthropicClient client = new();
 
   var page = await client.Beta.Organization.Plugins.List(
-      new() { OwnerType = OwnerType.Organization, Limit = 20 }
+      new() { OwnerType = BetaPluginOwnerType.Organization, Limit = 20 }
   );
 
   await foreach (var plugin in page.Paginate())
@@ -759,7 +756,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client := anthropic.NewClient()
 
   plugins := client.Beta.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.BetaOrganizationPluginListParams{
-  	OwnerType: anthropic.BetaOrganizationPluginListParamsOwnerTypeOrganization,
+  	OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
   	Limit:     anthropic.Int(20),
   })
 
@@ -773,13 +770,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
+  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
   import com.anthropic.models.beta.organization.plugins.PluginListParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginListParams.builder()
-          .ownerType(PluginListParams.OwnerType.ORGANIZATION)
+          .ownerType(BetaPluginOwnerType.ORGANIZATION)
           .limit(20)
           .build();
       var plugins = client.beta().organization().plugins().list(params);
@@ -791,14 +789,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
+  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
   $plugins = $client->beta->organization->plugins->list(
       limit: 20,
-      ownerType: OwnerType::ORGANIZATION,
+      ownerType: PluginOwnerType::ORGANIZATION,
   );
 
   // 仅限当前页；如需下一页，请使用 page: $plugins->nextPage 再次调用 list()。
@@ -820,7 +818,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 创建插件
 
-`POST /v1/organizations/plugins` 在一次调用中创建一个组织拥有的插件及其第一个版本；该版本成为所提供的版本。请求体为 `multipart/form-data`：`files[]` 要么是一个 `.zip` 或 `.plugin` 归档文件，要么是每个文件对应一个部分，其中每个部分的文件名是该文件在插件中的路径（例如 `.claude-plugin/plugin.json`）。可选字段为 `marketplace_id`（组织拥有的 `manual` 市场，默认为您的库市场，该市场在首次使用时创建）和 `release_notes`（最多 5,000 个字符，显示在 claude.ai 的版本历史中，并随版本返回）。插件的 `name`、`display_name`、`description` 和 `manifest_version` 来自上传的文件，且上传必须满足[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)。启用内容扫描时，响应中的 `content_scan.status` 为 `processing`，结论会异步返回。返回该插件。需要 `write:plugins` 作用域。
+`POST /v1/organizations/plugins` 在一次调用中创建一个组织拥有的插件及其第一个版本。该版本成为所提供的版本。返回该插件。需要 `write:plugins` 作用域。
+
+上传必须满足[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)。请求体为 `multipart/form-data`，包含以下字段：
+
+| 字段 | 描述 |
+| ----- | ----- |
+| `files[]` | 一个 `.zip` 或 `.plugin` 归档文件，或每个文件对应一个部分。每个部分的文件名是该文件在插件中的路径，例如 `.claude-plugin/plugin.json`。 |
+| `marketplace_id` | 可选。组织拥有的 `manual` 市场。默认为您的库市场，该市场在首次使用时创建。 |
+| `release_notes` | 可选。最多 5,000 个字符，显示在 claude.ai 的版本历史中，并随版本返回。 |
+
+插件的 `name`、`display_name`、`description` 和 `manifest_version` 来自上传的文件。启用内容扫描时，响应中的 `content_scan.status` 为 `processing`，结论会异步返回。在自动化上传之前，请阅读[如果上传失败](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#retrying-uploads)：SDK 可能会自行重新发送失败的上传。
 
 上传归档文件：
 
@@ -1188,10 +1196,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | ----- | ----- | ----- |
 | 404 | `marketplace_id` 不是您组织的市场。 | 从[列出市场](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-marketplaces)获取 ID。 |
 | 400 | 该市场从 Git 同步，或已包含 1,000 个插件（请参阅[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)）。 | 上传到另一个 `manual` 市场，或改为更改存储库。 |
-| 409 `plugin_name_taken` | 该名称在该市场中已被占用。 | 仅当 `details.plugin_id` 是您打算更新的插件时，才向其上传版本，因为它可能是其他人创建的。否则，或者当 `details.plugin_id` 不存在时，请使用其他名称上传（更改清单的 `name`）。 |
+| 409 `plugin_name_taken` | 该名称在该市场中已被占用。 | 如果您之前的某次尝试可能已创建了该插件，请先按照[确定上传是否已被存储](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#find-out-whether-an-upload-was-stored)进行操作。仅当 `details.plugin_id` 是您打算更新的插件时，才向其上传版本，因为它可能是其他人创建的。否则，或者当 `details.plugin_id` 不存在时，请使用其他名称上传（更改清单的 `name`）。 |
 | 409 `skill_name_taken` | 该插件将进入库市场，且其某个技能与某个组织技能同名。 | 重命名该技能，或在 claude.ai 中移除该组织技能。 |
 | 409（无 `error_code`） | 另一个向同一市场上传同名插件的操作正在进行中，或者此 API 未列出的某个插件占用了该名称。 | 使用退避策略重试。如果 `409` 持续超过几分钟，请使用其他名称上传（更改清单的 `name`）。 |
-| 503 `registration_pending` | 插件已创建，但其注册未完成。 | 不要重新发送；将相同的文件作为 `details.plugin_id` 的版本上传（请参阅[重试上传](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#retrying-uploads)）。 |
+| 503 `registration_pending` | 插件已创建，但其注册未完成。 | 不要重新发送。将相同的文件作为 `details.plugin_id` 的版本上传（请参阅[如果上传返回 `registration_pending`](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#run-the-registration-again)）。 |
+| 任何其他 `5xx` | 插件可能已被创建。 | 按照[确定上传是否已被存储](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#find-out-whether-an-upload-was-stored)进行操作。 |
 
 ### 获取插件
 
@@ -1289,7 +1298,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 更改提供版本
 
-`POST /v1/organizations/plugins/{plugin_id}` 更改组织拥有的插件向成员提供的版本。传入较早的版本可回滚，传入较新的版本可升级一个已存储但未提供的构建。唯一可更新的字段是 `served_version_id`，且为必填项。更改会在响应返回之前到达成员，且不会创建版本。启用内容扫描时，该版本必须是可以提供给成员的版本（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。返回该插件。需要 `write:plugins` 作用域。
+`POST /v1/organizations/plugins/{plugin_id}` 更改组织拥有的插件向成员提供的版本。传入较早的版本可回滚，传入较新的版本可将一个已存储但未提供的构建设为提供的版本。唯一可更新的字段是 `served_version_id`，且为必填项。更改会在响应返回之前到达成员，且不会创建版本。启用内容扫描时，该版本必须是可以提供给成员的版本（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。返回该插件。需要 `write:plugins` 作用域。
 
 每个成功的请求还具有以下效果：
 
@@ -1297,7 +1306,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 * 它通过此 API 设置固定。此后，在 claude.ai 中的保存不会更改提供的版本，直到有人在 claude.ai 中选择某个版本，或者向该插件的发布生效（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。无论哪种情况，插件都会保持固定。
 * 它会取消任何等待（请参阅[版本和提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#versions-and-the-served-version)）。原本在等待内容扫描的版本仍保持存储状态。只有在有人选择它时，它才会被提供。
 
-如果插件已被固定且没有等待中的版本，传入当前已提供的版本不会更改任何字段，也不会记录任何事件。它仍会通过此 API 设置固定，但没有任何字段会显示这一点。
+如果插件已被固定且没有等待中的版本，传入当前已提供的版本不会更改任何字段，也不会记录任何事件。它不会检查该版本的扫描。它仍会通过此 API 设置固定，但没有任何字段会显示这一点。
 
 <CodeGroup>
   ```bash cURL
@@ -1456,6 +1465,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | 404 | `served_version_id` 不是此插件的版本。 | 从[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)获取 ID。 |
 | 409（无 `error_code`） | 对此插件的上传或另一个提供版本更改仍在进行中。 | 稍后重试。 |
 | 409 `skill_name_taken` | 该插件位于库市场中，且该版本包含一个名称现已被某个组织技能使用的技能。 | 选择另一个版本、上传一个已重命名该技能的版本，或在 claude.ai 中移除该组织技能。 |
+| 任何 `5xx` | `503` 通常是临时故障，例如扫描结果不可用（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。在任何 `5xx` 之后，提供的版本都可能已经更改。 | 使用退避策略重试，直到达到您自己设定的限制。该请求可以安全地重复。在停止之前，请[获取插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#get-a-plugin)并读取 `served_version_id`。如果 `503` 持续存在，请选择另一个版本或联系支持团队。 |
 
 ### 删除插件
 
@@ -1463,7 +1473,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 删除无法撤销，且不支持按版本删除。如果要以可逆方式停止提供组织拥有的插件，请将其组织范围的安装设置设为 `not_available`（原本继承其市场默认值的插件将获得自己的设置，之后[移除该组织范围设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#remove-an-installation-setting)即可让插件恢复为默认值），并移除（或设为 `not_available`）`GET /v1/organizations/plugins/{plugin_id}/installation_settings` 列出的每个组设置，因为组的设置会为其成员覆盖组织范围的值。请依次发送这些写入请求，而不是并行发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。成员拥有的插件无法通过此 API 停止提供，只能将其删除，且仅当其市场为 `manual` 时才可删除。
 
-不要仅仅因为某个插件不是由您的流水线创建的就将其删除：它可能是成员或管理员在 claude.ai 中添加的。在脚本因某个插件是由您的流水线创建的而将其删除之前，请检查该插件的 `created_by` 是否为带有您流水线某个密钥的 `api_key_id` 的 `api_actor`。如果为任何其他值（包括 `null`），请勿假定该插件是由您的流水线创建的。删除操作还会移除其他人添加到该插件的任何版本。请对每个版本的 `created_by` 执行相同的检查，并读取[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)返回结果的每一页。如果有任何版本未通过检查（包括 `created_by` 为 `null` 的版本），请勿自动删除该插件。
+清单包含成员在 claude.ai 中创建的内容，删除操作会为他们永久移除这些内容。因此，不要仅仅因为某个插件不是由您的流水线创建的就将其删除：它可能是成员或管理员添加的。在脚本将某个插件作为您流水线自己的插件删除之前，请检查该插件的 `created_by`。它必须是带有您流水线某个密钥的 `api_key_id` 的 `api_actor`。如果为任何其他值（包括 `null`），请勿假定该插件是由您的流水线创建的。删除操作还会移除其他人添加到该插件的任何版本。请对每个版本的 `created_by` 执行相同的检查，并读取[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)返回结果的每一页。如果有任何版本未通过检查（包括 `created_by` 为 `null` 的版本），请勿自动删除该插件。
 
 <CodeGroup>
   ```bash cURL
@@ -1684,7 +1694,18 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 创建版本
 
-`POST /v1/organizations/plugins/{plugin_id}/versions` 向 `manual` 市场中组织拥有的插件添加一个版本。请求体为 `multipart/form-data`，其 `files[]` 和 `release_notes` 字段、[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)以及文件、清单、归档和大小错误均与[创建插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-plugin)相同。上传的名称（清单中的 `name`）必须与插件的 `name` 相同。如果插件未固定，新版本通常在存储后立即提供。在这种情况下，启用内容扫描时，成员会失去该插件，直到该版本的 `content_scan` 显示为 `completed` 且结果为 `pass` 或 `warn`（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。如果插件已固定，该版本会被存储但不会提供，直到有人选择它（请参阅[更改提供版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)）。要进行检查，请将响应的 `id` 与插件的 `served_version_id` 进行比较。返回该版本。需要 `write:plugins` 作用域。
+`POST /v1/organizations/plugins/{plugin_id}/versions` 向 `manual` 市场中组织拥有的插件添加一个版本。返回该版本。需要 `write:plugins` 作用域。
+
+请求体的 `files[]` 和 `release_notes` 字段与[创建插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-plugin)相同，[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)也相同。此外，清单中的 `name` 必须与插件的 `name` 相同。
+
+新版本是否被提供取决于固定：
+
+* **插件未固定：** 新版本通常在存储后立即提供。启用内容扫描时，成员可能会失去该插件（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。
+* **插件已固定：** 该版本会被存储但不会提供，直到有人选择它（请参阅[更改提供版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)）。
+
+上传之前，请记录插件的 `latest_version_id`。您需要用它来确定失败的上传是否已被存储（请参阅[如果上传失败](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#retrying-uploads)）。
+
+将归档文件作为新版本上传：
 
 <CodeGroup>
   ```bash cURL
@@ -1862,6 +1883,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 }
 ```
 
+要确定您的版本是否被提供，请读取插件，并将其 `served_version_id` 与此响应中的 `id` 进行比较。在极少数情况下，上传到未固定插件的版本会被存储但不会被提供。当在 claude.ai 中保存的版本正在等待其扫描时，可能会发生这种情况。此时，您可以将 [`served_version_id` 设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#change-the-served-version)为该版本，这也会固定插件。
+
 除了违反[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)的上传返回 `400`（请求体超过 200 MB 时返回 `413`）以及通用响应（对于成员拥有的插件返回 `403`；请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）之外，请求还可能因以下原因失败：
 
 | 状态 | 原因 | 处理方法 |
@@ -1869,7 +1892,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | 400 | 该插件位于从 Git 同步的市场中，或上传的名称与插件的名称不同。 | 改为更改存储库，或修正清单的 `name`。 |
 | 409（无 `error_code`） | 对此插件的另一个上传或提供版本更改仍在进行中。 | 稍后重试。 |
 | 409 `skill_name_taken` | 该插件位于库市场中，且该版本添加了一个与某个组织技能同名的技能。 | 重命名该技能，或在 claude.ai 中移除该组织技能。 |
-| 503 `registration_pending` | 版本已存储，但其注册未完成。 | 当响应带有 `x-should-retry: true` 时，重新发送相同的请求（请参阅[重试上传](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#retrying-uploads)）。 |
+| 503 `registration_pending` | 版本已存储，但其注册未完成。 | 按照[如果上传返回 `registration_pending`](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#run-the-registration-again)进行操作。 |
+| 任何其他 `5xx` | 版本可能已被存储。 | 按照[确定上传是否已被存储](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#find-out-whether-an-upload-was-stored)进行操作。 |
 
 ### 获取版本
 
@@ -1984,9 +2008,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 下载版本的文件
 
-`GET /v1/organizations/plugins/{plugin_id}/versions/{version}/content` 以存储的 `.zip` 归档文件形式（`Content-Type: application/zip`）下载版本的文件。无论内容扫描结果如何，都会返回该归档文件，因此您可以检查未向成员提供的版本。它按存储的原样提供，因此对于 `manual` 市场中组织拥有的插件，只要它满足当前的上传要求，您就可以将其原封不动地作为新版本重新上传。`{version}` 必须是版本 ID，而不是 `latest`：请先读取插件的 `served_version_id` 或 `latest_version_id`，或使用 `GET /v1/organizations/plugins/{plugin_id}/versions/latest` 解析 `latest`。`Content-Disposition` 文件名源自插件名称，且不唯一；请按插件和版本 ID 为保存的文件命名。需要 `read:plugins` 作用域。
+`GET /v1/organizations/plugins/{plugin_id}/versions/{version}/content` 以存储的 `.zip` 归档文件形式（`Content-Type: application/zip`）下载版本的文件。需要 `read:plugins` 作用域。
 
-下载**成员拥有**插件的归档文件会在 Compliance API 活动源上记录一个 `claude_plugin_archive_accessed` 事件，通过 ID 标识密钥（作为 `api_actor`）、插件及其市场、版本以及所属成员；该事件不包含任何名称。下载组织拥有插件的归档文件不会记录任何内容。
+`{version}` 必须是版本 ID，而不是 `latest`。请先读取插件的 `served_version_id` 或 `latest_version_id`。您也可以使用 `GET /v1/organizations/plugins/{plugin_id}/versions/latest` 解析 `latest`。
 
 <CodeGroup>
   ```bash cURL
@@ -2126,6 +2150,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 </CodeGroup>
 
+无论内容扫描结果如何，都会返回该归档文件，因此您可以检查未向成员提供的版本。它按存储的原样提供。对于 `manual` 市场中组织拥有的插件，只要它满足当前的上传要求，您就可以将其原封不动地作为新版本上传。
+
+下载归档文件时，请遵循以下做法：
+
+* **按插件和版本 ID 为每个文件命名。** `Content-Disposition` 文件名源自插件名称，且不唯一。
+* **检查归档文件能否打开。** 不完整的下载仍可能具有 `200` 状态，且响应不会说明归档文件的大小。
+* **每个版本只下载一次。** 版本的文件从不改变，且每次下载都会计入[读取请求的限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)。要查找您尚未拥有的版本，请在插件的 `served_version_id` 或 `latest_version_id` 对您而言是新值时[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)。
+
+Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)可以将通过此 API 下载**成员拥有**插件的归档文件记录为 `claude_plugin_archive_accessed` 事件。该事件通过 ID 标识密钥（作为 `api_actor`）、插件及其市场、版本以及所属成员；该事件不包含任何名称。每次重复下载都可能再添加一个事件。即使活动源未记录任何内容，此 API 也会返回文件，因此请勿将活动源视为完整的下载列表。活动源不会记录组织拥有插件的归档文件下载。
+
 ## 插件安装设置
 
 这些端点适用于组织拥有的插件。对于成员拥有的插件，它们返回 `404`，成员拥有的插件使用共享（请参阅[插件共享](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#plugin-shares)）。`{target}` 为字面值 `organization` 时表示插件的组织范围设置，为群组的 `rbac_group_` ID 时表示该群组的设置；任何其他值返回 `400`。群组 ID 来自 `GET /v1/organizations/rbac_groups`（作用域 `read:rbac_groups`；请参阅[用户管理中的群组](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#groups)）。设置本身没有 `id`：它通过 `(plugin_id, target)` 寻址，且不在其上记录操作者（操作者记录在其 `plugin_installation_preference_updated` 活动事件上）。
@@ -2255,7 +2289,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:installation-settings set \
+  ant beta:organization:plugins:installation-settings update \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --target rbac_group_01F3xQqQzXyWvUtSrQpOnMlK \
     --installation-preference available
@@ -2264,7 +2298,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```python Python
   client = anthropic.Anthropic()
 
-  setting = client.beta.organization.plugins.installation_settings.set(
+  setting = client.beta.organization.plugins.installation_settings.update(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       installation_preference="available",
@@ -2277,7 +2311,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const setting = await client.beta.organization.plugins.installationSettings.set(
+  const setting = await client.beta.organization.plugins.installationSettings.update(
     "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
     {
       plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
@@ -2290,16 +2324,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins.InstallationSettings;
+  using Anthropic.Models.Beta.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var setting = await client.Beta.Organization.Plugins.InstallationSettings.Set(
+  var setting = await client.Beta.Organization.Plugins.InstallationSettings.Update(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       new()
       {
           PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-          InstallationPreference = InstallationPreference.Available,
+          InstallationPreference = BetaPluginInstallationPreference.Available,
       }
   );
 
@@ -2310,12 +2344,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  setting, err := client.Beta.Organization.Plugins.InstallationSettings.Set(
+  setting, err := client.Beta.Organization.Plugins.InstallationSettings.Update(
   	context.Background(),
   	"rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
-  	anthropic.BetaOrganizationPluginInstallationSettingSetParams{
+  	anthropic.BetaOrganizationPluginInstallationSettingUpdateParams{
   		PluginID:               "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  		InstallationPreference: anthropic.BetaOrganizationPluginInstallationSettingSetParamsInstallationPreferenceAvailable,
+  		InstallationPreference: anthropic.BetaPluginInstallationPreferenceAvailable,
   	},
   )
   if err != nil {
@@ -2327,17 +2361,18 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingSetParams;
+  import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
+  import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-      var params = InstallationSettingSetParams.builder()
+      var params = InstallationSettingUpdateParams.builder()
           .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
-          .installationPreference(InstallationSettingSetParams.InstallationPreference.AVAILABLE)
+          .installationPreference(BetaPluginInstallationPreference.AVAILABLE)
           .build();
       var setting = client.beta().organization().plugins().installationSettings()
-          .set("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK", params);
+          .update("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK", params);
 
       IO.println("plugin_id: " + setting.pluginId());
       IO.println("installation_preference: " + setting.installationPreference().asString());
@@ -2345,15 +2380,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\InstallationSettings\InstallationSettingSetParams\InstallationPreference;
+  use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
   // ...
 
   $client = new Client();
 
-  $setting = $client->beta->organization->plugins->installationSettings->set(
+  $setting = $client->beta->organization->plugins->installationSettings->update(
       target: 'rbac_group_01F3xQqQzXyWvUtSrQpOnMlK',
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
-      installationPreference: InstallationPreference::AVAILABLE,
+      installationPreference: PluginInstallationPreference::AVAILABLE,
   );
 
   echo "plugin_id: {$setting->pluginID}\n";
@@ -2365,7 +2400,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   group_id = "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK"
-  setting = client.beta.organization.plugins.installation_settings.set(
+  setting = client.beta.organization.plugins.installation_settings.update(
     group_id,
     plugin_id: plugin_id,
     installation_preference: :available
@@ -2700,12 +2735,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.PluginMarketplaces;
+  using Anthropic.Models.Beta.Organization.Plugins;
 
   AnthropicClient client = new();
 
   var page = await client.Beta.Organization.PluginMarketplaces.List(
-      new() { OwnerType = OwnerType.Organization }
+      new() { OwnerType = BetaPluginOwnerType.Organization }
   );
 
   await foreach (var marketplace in page.Paginate())
@@ -2720,7 +2755,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   marketplaces := client.Beta.Organization.PluginMarketplaces.ListAutoPaging(
   	context.Background(),
   	anthropic.BetaOrganizationPluginMarketplaceListParams{
-  		OwnerType: anthropic.BetaOrganizationPluginMarketplaceListParamsOwnerTypeOrganization,
+  		OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
   	},
   )
 
@@ -2735,12 +2770,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceListParams;
+  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginMarketplaceListParams.builder()
-          .ownerType(PluginMarketplaceListParams.OwnerType.ORGANIZATION)
+          .ownerType(BetaPluginOwnerType.ORGANIZATION)
           .build();
       var marketplaces = client.beta().organization().pluginMarketplaces().list(params);
 
@@ -2751,13 +2787,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceListParams\OwnerType;
+  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
   $marketplaces = $client->beta->organization->pluginMarketplaces->list(
-      ownerType: OwnerType::ORGANIZATION,
+      ownerType: PluginOwnerType::ORGANIZATION,
   );
 
   // 仅限当前页；如需下一页，请使用 page: $marketplaces->nextPage 再次调用 list()。
@@ -2920,13 +2956,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.PluginMarketplaces;
+  using Anthropic.Models.Beta.Organization.Plugins;
 
   AnthropicClient client = new();
 
   var marketplace = await client.Beta.Organization.PluginMarketplaces.Update(
       "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
-      new() { DefaultInstallationPreference = DefaultInstallationPreference.Available }
+      new() { DefaultInstallationPreference = BetaPluginInstallationPreference.Available }
   );
 
   Console.WriteLine($"id: {marketplace.ID}");
@@ -2942,7 +2978,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   	context.Background(),
   	"marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
   	anthropic.BetaOrganizationPluginMarketplaceUpdateParams{
-  		DefaultInstallationPreference: anthropic.BetaOrganizationPluginMarketplaceUpdateParamsDefaultInstallationPreferenceAvailable,
+  		DefaultInstallationPreference: anthropic.BetaPluginInstallationPreferenceAvailable,
   	},
   )
   if err != nil {
@@ -2955,12 +2991,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceUpdateParams;
+  import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginMarketplaceUpdateParams.builder()
-          .defaultInstallationPreference(PluginMarketplaceUpdateParams.DefaultInstallationPreference.AVAILABLE)
+          .defaultInstallationPreference(BetaPluginInstallationPreference.AVAILABLE)
           .build();
       var marketplace = client.beta().organization().pluginMarketplaces()
           .update("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r", params);
@@ -2972,14 +3009,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\PluginMarketplaces\PluginMarketplaceUpdateParams\DefaultInstallationPreference;
+  use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
   // ...
 
   $client = new Client();
 
   $marketplace = $client->beta->organization->pluginMarketplaces->update(
       marketplaceID: 'marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r',
-      defaultInstallationPreference: DefaultInstallationPreference::AVAILABLE,
+      defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
   );
 
   echo "id: {$marketplace->id}\n";
@@ -3002,17 +3039,25 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 验证市场内容
 
-有两个端点可以报告对给定市场内容执行同步会产生什么结果，而不会连接或存储任何内容：`POST /v1/organizations/plugin_marketplaces/validate_repository` 读取公开的 GitHub 仓库，`POST /v1/organizations/plugin_marketplaces/validate_archive` 读取您上传的市场目录 `.zip` 文件。两者返回相同的报告：`marketplace.json` 格式是否正确、哪些插件会被跳过及其原因，以及哪些插件在同步时会遗漏部分内容。这些检查与实际同步所执行的检查相同。内容问题会在报告中返回，而不是作为 HTTP 错误返回：即使仓库或归档完全无法读取，请求也会成功并返回 `valid: false`。一次验证计为一次读取，并且这两个端点合计还额外限制为每个组织每分钟 10 次验证（请参阅[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)）；它们不会在活动源上记录任何内容。一次验证最多可能需要 120 秒才会返回，因此请将客户端的超时时间设置为高于该值。两个端点都需要 `read:plugins` 或 `write:plugins` 作用域（`read:org_audit` 和 `read:compliance_org_data` 不授予这些作用域）。
+有两个端点可以报告对您的市场内容执行同步会产生什么结果：
 
-验证以匿名方式读取仓库。对于位于 GitHub 上但在该仓库之外的任何插件源，验证也采用相同方式。因此，验证会将私有仓库或私有插件源报告为未找到或需要登录 GitHub。当验证报告需要登录 GitHub 时，报告代码为 `marketplace_repo_sign_in_required`。
+* `POST /v1/organizations/plugin_marketplaces/validate_repository` 读取公开的 GitHub 仓库。
+* `POST /v1/organizations/plugin_marketplaces/validate_archive` 读取您上传的市场目录 `.zip` 文件。对于 `validate_repository` 无法读取的仓库（例如私有仓库或位于其他主机上的仓库），请使用此端点。
+
+两个端点都不会连接或存储任何内容。两者返回相同的报告：`marketplace.json` 格式是否正确、哪些插件会被跳过及其原因，以及哪些插件有警告。
+
+内容问题会在报告中返回，而不是作为 HTTP 错误返回。即使仓库或归档完全无法读取，请求也会成功并返回 `valid: false`。
+
+两个端点具有以下共同点：
+
+* **作用域：** 两者都需要 `read:plugins` 或 `write:plugins` 作用域。仅具有 `read:org_audit` 或 `read:compliance_org_data` 的密钥无法调用它们。
+* **速率限制：** 一次验证计为一次读取。这两个端点合计还额外限制为每个组织每分钟 10 次验证（请参阅[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)）。
+* **持续时间：** 一次验证最多可能运行 120 秒，因此请将客户端的超时时间设置为远高于 120 秒。
+* **活动源：** 验证不会在活动源上记录任何内容。
+
+`validate_repository` 以匿名方式读取仓库。对于位于 GitHub 上但在该仓库之外的任何插件源，两个端点也采用相同方式。因此，验证会将私有仓库或私有插件源报告为未找到。它也可能报告需要登录 GitHub，报告代码为 `marketplace_repo_sign_in_required`。
 
 验证不会获取 GitHub 以外主机上的插件源。具有此类源的插件通常会收到 `marketplace_validate_source_not_checked` 警告，并会在市场实际同步时进行检查。
-
-对于 Anthropic 同步到每个组织中的市场，验证会应用更严格的规则。当仓库是此类市场时，`validate_repository` 会应用这些规则。当归档指定了此类市场时，`validate_archive` 会应用这些规则。更严格的规则如下：
-
-* 该市场之外的每个插件源都必须固定到完整的提交 SHA。
-* 验证会将未固定的源和位于不受支持主机上的源报告为插件错误。
-* 对于 `validate_repository`，验证读取的分支默认为该市场进行同步时所用的分支。
 
 `validate_repository` 接受包含两个字段的 JSON 请求体：`repository_url`，即 github.com 上公开仓库的 `https://` URL（必填）；以及 `ref`，即分支名称或完整的 40 字符提交 SHA（可选）。当省略 `ref` 或其为 `null` 时，默认使用同步时会读取的分支，通常是仓库的默认分支。`validate_archive` 接受 `multipart/form-data`，其中恰好包含一个部分 `archive`，以带文件名的文件部分形式发送。该文件是市场目录的 `.zip`，最大 32 MB，且仅使用 DEFLATE 或 STORE 压缩。归档内容位于根目录，或包裹在一个文件夹中（如 Git 托管平台下载所生成的那样）。不接受其他表单字段。
 
@@ -3165,13 +3210,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 | 字段 | 描述 |
 | ----- | ----- |
-| `valid` | 当 `marketplace.json` 格式正确且没有插件会被跳过时为 `true`。警告不会使其变为 `false`。 |
+| `valid` | 当 `marketplace.json` 格式正确且 `plugin_errors` 为空时为 `true`。警告不会使其变为 `false`。有关验证不检查的内容，请参阅[报告代码](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#report-codes)。 |
 | `ref` | 所读取分支的名称；当未指定分支而读取了默认分支、指定的是提交 SHA 或验证的是归档文件时为 `null`。 |
 | `commit_sha` | 所验证的提交。对于从 Git 主机下载的归档文件，为主机记录在 ZIP 文件注释字段中的提交（如果有；未经验证）。 |
 | `total_plugin_count` | `marketplace.json` 声明的插件数量；无法读取时为 `0`。 |
 | `manifest_error`、`manifest_error_code` | 在无法验证任何内容时设置：来源无法读取，或 `marketplace.json` 缺失、格式错误或超出限制。未在 120 秒内完成的验证会报告 `manifest_error_code: "marketplace_validate_deadline_exceeded"`。 |
-| `plugin_errors` | 同步会跳过的每个插件各对应一个 `{name, error, error_code}`。 |
-| `plugin_warnings` | 同步时会遗漏部分内容的每个插件各对应一个 `{name, warnings: [{message, error_code}]}`。 |
+| `plugin_errors` | 验证发现同步会跳过的每个插件各对应一个 `{name, error, error_code}`。 |
+| `plugin_warnings` | 每个有警告的插件各对应一个 `{name, warnings: [{message, error_code}]}`（请参阅[报告代码](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#report-codes)）。 |
 
 或者，改为以 `.zip` 形式验证市场目录的本地副本；响应是相同的报告：
 
@@ -3290,7 +3335,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 </CodeGroup>
 
-内容问题永远不会导致请求失败。除了所有端点共享的响应（仅具有 `read:org_audit` 或 `read:compliance_org_data` 的密钥返回 `403`；请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)和[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)）之外，请求本身还可能因以下原因失败：
+除了所有端点共享的响应（请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)和[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)）之外，请求本身还可能以下列方式失败：
 
 | 状态 | 原因 | 处理方法 |
 | ----- | ----- | ----- |
@@ -3299,15 +3344,104 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 #### 报告代码
 
-报告中的每项发现都有一个稳定的代码：无法验证任何内容时为 `manifest_error_code`，每个 `plugin_errors` 条目上为 `error_code`，每个警告上也为 `error_code`。当一个插件存在多个问题时，`error_code` 是第一个问题的代码，`error` 则合并了所有问题的消息。可能会添加新代码。无法识别的 `manifest_error_code` 仍表示内容无法验证。`plugin_errors` 条目上无法识别的 `error_code` 仍表示该插件会被跳过。警告上无法识别的 `error_code` 仍表示该插件会被同步。以下代码表示临时状况，因此相同的请求稍后可能会成功：`marketplace_host_rate_limited`、`marketplace_host_server_error`、`marketplace_host_timeout`、`marketplace_host_unreachable`、`marketplace_repo_access_denied`、`marketplace_sync_transient_fetch_budget_exhausted`、`marketplace_validate_network_error`，以及通常情况下的 `marketplace_validate_deadline_exceeded`。
+报告中的每项发现都有一个稳定的代码：无法验证任何内容时为 `manifest_error_code`，每个 `plugin_errors` 条目上为 `error_code`，每个警告上也为 `error_code`。当一个插件存在多个问题时，`error_code` 是第一个问题的代码，`error` 则合并了所有问题的消息。
+
+可能会添加新代码。请根据无法识别的代码出现的位置来处理它：
+
+* **在 `manifest_error_code` 中：** 内容无法验证。
+* **在 `plugin_errors` 条目上：** 该插件会被跳过。
+* **在警告上：** 验证未发现跳过该插件的理由。
+
+以下代码表示临时状况，因此相同的请求稍后可能会成功：
+
+* `marketplace_host_rate_limited`
+* `marketplace_host_server_error`
+* `marketplace_host_timeout`
+* `marketplace_host_unreachable`
+* `marketplace_repo_access_denied`
+* `marketplace_sync_transient_fetch_budget_exhausted`
+* `marketplace_validate_network_error`
+* `marketplace_validate_deadline_exceeded`（通常情况下）
+
+验证仅执行同步开始时对内容进行的检查，且不运行内容扫描。因此，报告中没有错误的插件在同步中仍可能失败或被跳过。例如，对于扫描无法检查的文件，验证不会报告错误。启用内容扫描时，同步会按以下方式处理此类文件：
+
+* **对现有插件的更新**：如果同步发现了该问题，则会被跳过。提供的版本不会改变。
+* **市场中的新插件**：会被存储，但其扫描以 `errored` 结束，并使其对成员隐藏（请参阅[如果扫描以错误结束](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#errored-scans)）。
+
+警告 `marketplace_sync_plugin_not_scannable` 是验证对文件[重复程度过高而无法扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#repetitive-files)的估计。即使您的组织不扫描插件，报告也会包含此警告，而且即使没有此警告，扫描也可能以 `errored` 结束。
+
+## 上传要求
+
+这些规则适用于[创建插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-plugin)和[创建版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#create-a-version)。当服务器因上传违反其中某条规则而拒绝它时，会返回 `400`，并且不会存储任何插件或版本，除非该规则另有说明。该 `400` 没有 `error_code`（请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）。其 `message` 会说明问题所在，但可能不会列出所有问题。
+
+上传内容的形式如下：
+
+* 上传内容可以是一个归档文件，也可以是一组单独的文件。
+* 归档文件是名称以 `.zip` 或 `.plugin` 结尾的 ZIP 文件。它可以将所有内容包裹在一个顶层文件夹中。
+* 归档文件必须使用 DEFLATE 或 STORE 压缩。它不能加密，也不能包含符号链接。
+* 上传内容不能包含名称以 `.zip` 结尾的文件。允许打包的 MCP 服务器（`.mcpb`、`.dxt`）。
+
+清单遵循以下规则：
+
+* 上传内容必须恰好包含一个清单，位于 `.claude-plugin/plugin.json`，且该清单必须声明 `name`。
+* `name` 可以包含小写字母（任何字母表）、数字和连字符，最多 64 个字符。大写字母、空格、下划线和其他标点符号会被拒绝。
+* `displayName` 最多 64 个字符，`description` 最多 500 个字符。
+
+技能、命令和代理遵循以下规则。技能的规则涵盖位于 `skills/` 中或位于清单在 `skills` 下列出的路径中的技能：
+
+* 每个 `SKILL.md` 都需要包含 `name` 和 `description` 的有效 YAML frontmatter，且两者都不能包含 XML 标签（例如 `<example>`）。
+* 两个技能不能同名。两个命令或两个代理也不能同名。位于 `commands/` 或 `agents/` 子文件夹中的命令或代理，其名称中包含该子文件夹。例外情况是清单直接指定的文件或子文件夹。
+
+文件和路径遵循以下规则：
+
+* 任何文件都不能位于顶层 `bin/` 目录下。请将可执行文件保存在其他目录中，如 claude.ai 文档中的[将可执行文件放在顶层 bin 目录之外](https://claude.com/docs/plugins/org-sync#keep-executables-out-of-the-top-level-bin-directory)所述。
+* 文件路径必须是相对路径，不能包含 `..`，并且只能使用字母、数字、空格和 `_ . - / ( ) ,`。
+* 两个文件的路径不能仅在字母大小写、Unicode 规范化或末尾的点和空格上有所不同。例如，`Read.md` 和 `read.md` 不能同时上传。
+
+适用以下限制：
+
+| 限制对象 | 限制 |
+| ----- | ----- |
+| 请求体 | 200 MB。更大的请求体返回 `413`，错误类型为 `request_too_large`，而不是 `400`。 |
+| 未压缩文件总计 | 200 MB |
+| 文件数量 | 5,000。Anthropic 可以提高此限制。 |
+| 路径深度 | 12 层，计入文件名以及包裹归档文件的顶层文件夹 |
+| 路径长度 | 472 个字符，计入包裹归档文件的顶层文件夹 |
+| 文件名长度 | 255 个字符 |
+| 单个市场中的插件 | 1,000 个，计入此 API 未列出的插件。Anthropic 可以提高此限制。 |
+
+服务器还会执行其他检查，因此遵循本节所有规则的上传仍可能被拒绝。
+
+### 内容高度重复的文件
+
+如果某个版本的文件解压后的总大小超过 Anthropic 为其存储的归档文件大小的 50 倍，内容扫描会拒绝该版本。Anthropic 可以更改此限制。在内容扫描开启期间，上传此类文件会返回 `400`，其 `message` 会说明文件重复性过高。请移除或缩短该重复性文件，它通常是日志或数据文件。
+
+### 来自顶层技能文件的清单值
+
+如果顶层 `SKILL.md` 的 frontmatter 在某个清单键（例如 `commands` 或 `mcpServers`）下声明了插件组件，它会向清单添加内容：
+
+* 服务器会将这些键与 frontmatter 中的 `description`、`version` 和 `license` 一起合并到清单中。例外是 `hooks`，它们会保留在技能中。
+* frontmatter 中的 `name` 会成为清单的 `displayName`，并被截断为前 64 个字符。
+* 清单从该 `SKILL.md` 获取的 `description` 会被截断为前 500 个字符。
+* 当两者都设置了某个值时，以 `plugin.json` 为准。
 
 ## 无法识别的值
 
-此页面上的每个字符串值（组件类型、`reach`、扫描字段、市场 `source`、错误代码）都可能随时增加新值。遇到无法识别的值时，请像对待任何未知字符串一样处理，而不要因此失败。
+此页面以及[插件 API 故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting)中的每个字符串值（组件类型、`reach`、扫描字段、市场 `source`、错误代码）都可能随时增加新值。遇到无法识别的值时，请像对待任何未知字符串一样处理，而不要因此失败。
 
 ## 速率限制
 
-读取请求（本页上的每个 `GET` 端点）共享每个组织**每分钟 300 次请求**的限制。写入请求（创建插件或版本、更改提供的版本、删除、设置或移除安装设置，以及更新市场）共享每个组织**每分钟 60 次请求**的限制。市场验证（任一端点）计为一次读取，并且这两个端点的验证合计还额外限制为每个组织每分钟 10 次；这两项限制都会在读取请求体之前进行检查。这些限制按您组织的所有密钥合计计算，并且独立于您组织的其他 Admin API 限制。传递 `organization_id` 的读取请求计入创建该密钥的组织的限制；如果密钥没有自身组织，则计入父组织的限制。超出限制的请求会返回 **429 Too Many Requests**，并附带 `retry-after` 标头。响应包含适用限制的 `anthropic-ratelimit-requests-*` 标头（对于市场验证，为其每分钟 10 次的限制；对于 `429`，为拒绝该请求的那项限制）。
+以下限制适用于每个组织：
+
+| 请求 | 限制 |
+| ----- | ----- |
+| 读取：本页上的每个 `GET` 端点以及市场验证 | **每分钟 300 次请求** |
+| 写入：创建插件或版本、更改提供的版本、删除、设置或移除安装设置，以及更新市场 | **每分钟 60 次请求** |
+| 市场验证，两个端点合计 | 每分钟 10 次请求，另外还受读取限制约束。这两项限制都会在读取请求体之前进行检查。 |
+
+这些限制按您组织的所有密钥合计计算，并且独立于您组织的其他 Admin API 限制。传递 `organization_id` 的读取请求计入创建该密钥的组织的限制。如果密钥没有自身组织，则该读取请求计入父组织的限制。
+
+超出限制的请求会返回 **429 Too Many Requests**，并附带 `retry-after` 标头，该标头给出需要等待的秒数。响应包含适用限制的 `anthropic-ratelimit-requests-*` 标头（对于市场验证，为其每分钟 10 次的限制；对于 `429`，为拒绝该请求的那项限制）。
 
 当服务暂时没有容量处理另一个上传、所提供版本的更改或验证时，这些操作也可能返回带有 `retry-after` 的 `429`；当您的组织超出其内容扫描速率时，上传也会返回 `429`。请以相同方式处理所有这些情况：等待 `retry-after` 指定的时间，然后重试。除这些限制外，请逐个发送同一插件的安装设置写入请求：当多个请求同时到达时，其中一些可能会收到带有 `x-should-retry: true` 的 `503`，这些请求可以在一两秒后安全地再次发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。
 
@@ -3323,15 +3457,21 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 | 状态 | 含义 |
 | ----- | ----- |
-| 400 | 输入无效，或该操作不适用于此插件或市场（请参阅各端点的相应章节）。当请求包含端点无法识别的查询参数，或组织不是 Claude Enterprise 组织时（`this endpoint is not supported for this organization type`），也会返回此状态。 |
+| 400 | 输入无效，或该操作不适用于此插件或市场（请参阅各端点的相应章节）。当请求包含端点无法识别的查询参数，或组织不是 Claude Enterprise 组织时（`this endpoint is not supported for this organization type`），也会返回此状态。未发送 `ce-plugins-2026-09-01` beta 的请求，如果其 `anthropic-version` 标头缺失或无效，也会返回 `400`。如果此类请求发送了 API 无法识别的 beta、您的组织无权访问的 beta，或两个相互冲突的 beta，同样会返回 `400`。 |
 | 401 | 缺少 `x-api-key` 标头，或无法识别该密钥。 |
 | 403 | 密钥缺少所需的作用域，或者请求试图向成员的插件或个人市场上传内容、更改其提供的版本或为其设置默认值。（允许删除成员的插件。） |
-| 404 | 未找到资源。当请求省略此 API 的 beta，或您的组织未启用该 API 时，也会返回此状态，使这些端点看起来不存在。 |
+| 404 | 未找到资源。当您的组织未启用该 API 时，也会返回此状态，使这些端点看起来不存在。 |
 | 409 | 名称已被占用、某个版本的 `content_scan` 为 `processing`，或有冲突的上传正在进行中。 |
 | 413 | 请求正文超出大小限制：上传为 200 MB，市场验证为 32 MB。 |
 | 429 | 超出速率限制。请参阅[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)。 |
 | 500 | 内部错误。 |
-| 503 | 临时错误。当针对同一插件的多个安装设置写入同时到达时，也会返回此状态；请逐个发送这些请求。请使用 backoff（退避）策略重试，但 `registration_pending` 除外（请参阅下表）。 |
+| 503 | 通常是临时故障。如果请求可以安全地重复（请参阅此表之后的列表），请使用 backoff（退避）策略重试，直到达到您自己设定的上限。对于安装设置写入，请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)。 |
+
+在出现 `500`、`503` 或响应丢失之后，可以重复哪些操作取决于请求：
+
+* **上传：** 它可能已被存储。在再次发送之前，请阅读[如果上传失败](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#retrying-uploads)。
+* **读取、验证、更改提供的版本，或设置安装设置或市场默认值：** 可以安全地重复。
+* **删除插件或移除安装设置：** 如果第一个请求已成功，重复请求会返回 `404`。如果请求中的 ID 正确，请将其视为成功。
 
 当同一状态有多种需要您分别处理的原因时，错误还会携带 `error.details.error_code`，并在原因涉及某个插件或版本时携带 `error.details.plugin_id` 或 `error.details.plugin_version_id`：
 
@@ -3354,24 +3494,18 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | ----- | ----- | ----- |
 | `plugin_name_taken` | 409 | 市场中已存在该名称。`details.plugin_id` 即为占用该名称的插件，它可能是其他人创建的。要查看创建者，请[获取该插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#get-a-plugin)并读取其 `created_by`，如果未记录创建者，则该值为 `null`。仅当它是您打算更新的插件时，才向其上传版本。否则，或当 `plugin_id` 不存在时，请使用其他名称上传。 |
 | `skill_name_taken` | 409 | 该插件位于库市场中，且其某个技能与某个组织技能同名。`details.skill_name` 给出了该名称。请使用不含该名称技能的上传或版本重试。您也可以在 claude.ai 中移除该组织技能。 |
-| `registration_pending` | 503 | 文件已存储，但插件的技能尚未能提供给成员使用。请参阅[重试上传](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#retrying-uploads)。 |
+| `registration_pending` | 503 | 文件已存储，但插件的技能尚未能提供给成员使用。请参阅[如果上传返回 `registration_pending`](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#run-the-registration-again)。 |
 | `scan_pending` | 409 | 该版本的 `content_scan` 为 `processing`。请在扫描完成后重试。 |
-| `scan_failed` | 400 | 该版本的 `content_scan` 为 `fail`、`unknown` 或 `errored`，因此无法提供。请选择其他版本。 |
+| `scan_failed` | 400 | 该版本的扫描阻止了它，因此无法提供（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。请选择其他版本，或参阅[如果扫描阻止了某个版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting#if-the-scan-blocks-a-version)。 |
 | `cmek_key_disabled`、`cmek_key_network_blocked` | 400 | 您组织的客户管理加密密钥不可用。请参阅[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#customer-managed-encryption-keys)。 |
+| `sandbox_egress_restricted` | 403 | 该请求来自 Claude 运行代码的沙盒，且该沙盒的网络访问受到限制。请从沙盒外部发送该请求。 |
 | `unsupported_charset` | 400 | 在上传或 `validate_archive` 时，请求的 `Content-Type` 标头指定了 UTF-8、ISO-8859-1 或 US-ASCII 以外的字符集。请在不指定字符集或指定上述字符集之一的情况下发送请求。 |
 
 未来可能会添加新的代码。对于无法识别的代码，请按照其对应状态的方式处理。
 
-### 重试上传
+## 故障排除
 
-没有端点接受 `Idempotency-Key`。更改所提供的版本、设置安装设置以及设置市场默认值都可以安全地重复执行。重复执行删除操作，或重复移除安装设置，都会返回 `404`。
-
-返回错误的上传不会存储任何内容，但有一个例外：带有 `error_code: "registration_pending"` 的 `503`。在存储上传的文件后，服务器会向 claude.ai 注册新版本的技能，这一步使成员能够使用这些技能；`registration_pending` 表示文件已存储，但最后这一步未完成。再次上传相同的文件即可完成该步骤（并会再存储一个相同的版本）：
-
-* 对于 `POST /v1/organizations/plugins`，插件*已经*创建，且响应携带 `x-should-retry: false`：请勿重新发送创建请求（重新发送会返回 `409 plugin_name_taken`）；而应将相同的文件作为 `details.plugin_id` 的一个版本上传。
-* 对于 `POST /v1/organizations/plugins/{plugin_id}/versions`，版本*已经*存储（`details.plugin_version_id`）；当响应携带 `x-should-retry: true` 时，请重新发送相同的请求，当携带 `false` 时则不要重新发送。
-
-如果创建请求的响应丢失，请再次发送创建请求。`409 plugin_name_taken` 表示第一次尝试已存储了该插件，或者该名称此前已被占用。仅当 `details.plugin_id` 中插件的 `created_by` 是带有您密钥的 `api_key_id` 的 `api_actor` 时，该插件才是由您丢失响应的创建请求所创建的。在向其上传之前，请先检查这一点（请参阅上表中的 `plugin_name_taken`）。重试一个丢失了响应的版本创建请求会存储第二个相同的版本。为避免这种情况，请在每次上传前记录插件的 `latest_version_id`；如果响应丢失，请读取该插件，仅当 `latest_version_id` 未发生变化时才重试。
+如果内容扫描阻止了某个版本或上传失败，请参阅[插件 API 故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api/troubleshooting)。
 
 ## 活动源事件
 
@@ -3388,22 +3522,24 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | `marketplace_created` | 首次上传创建库市场时。 |
 | `marketplace_updated` | 市场的默认安装设置发生变化，或管理员或所有者在 claude.ai 中启动同步时。 |
 | `marketplace_deleted` | 在 claude.ai 中将市场连同其插件一起删除时（不会触发针对单个插件的事件）。 |
-| `claude_plugin_archive_accessed` | 下载成员拥有的插件的归档文件时。 |
-| `claude_plugin_security_scan_completed` | 内容扫描完成时。 |
+| `claude_plugin_archive_accessed` | 下载成员拥有的插件的归档文件时。不保证一定会记录（请参阅[下载版本的文件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#download-a-versions-files)）。通过此 API 进行的其他读取操作均不会被记录。 |
+| `claude_plugin_security_scan_completed` | 内容扫描以 `status: completed` 结束时，无论其 `assessment` 为何。以 `errored` 结束的扫描不会触发任何事件。 |
 
 这些事件中的插件、版本和市场 ID 与此 API 返回的 ID 相同。事件也可能指向此 API 未列出的市场，例如由 Anthropic 发布的插件组成的市场。`plugin_installation_preference_updated` 通过插件的 `name` 和 `marketplace_id` 而不是其 `id` 来标识插件。在 `claude_plugin_security_scan_completed` 中，`plugin_version` 不是版本 ID，[插件版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#plugin-versions)中也没有与之对应的字段。
 
-更改市场的默认安装设置会记录一个 `marketplace_updated` 事件。它不会记录针对单个插件的事件，即使每个继承该默认值的插件的组织范围值都会随之改变。读取操作不会被记录，但下载成员拥有的插件的归档文件除外。
+更改市场的默认安装设置会记录一个 `marketplace_updated` 事件。它不会记录针对单个插件的事件，即使每个继承该默认值的插件的组织范围值都会随之改变。
 
 在 claude.ai 中授予或撤回的共享会以 `role_assignment_granted` 和 `role_assignment_revoked` 事件的形式出现在活动源中。此 API 不会报告删除操作：已删除的插件不会出现在下一次列表中。通过 Git 同步移除的插件、因删除其所在市场而移除的插件（一个 `marketplace_deleted` 事件），或因删除成员账户或组织而移除的插件，都不会触发针对单个插件的事件，因此请定期重新列出完整清单以发现移除情况。
 
 ## 客户管理的加密密钥
 
-如果您的组织使用 [customer-managed encryption key（客户管理的加密密钥）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，则版本的 `description`、`release_notes`、`components` 和文件都会使用该密钥加密。当该密钥不可用时：
+如果您的组织使用 [customer-managed encryption key（客户管理的加密密钥）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，则版本的文件及其五个字段都会使用该密钥加密：`display_name`、`description`、`manifest_version`、`release_notes` 和 `components`。当该密钥不可用时，适用以下情况：
 
-* 读取和列出操作仍会成功，但 `description`、`release_notes` 和 `components` 会返回 `null`。
+* 读取和列出操作通常仍会成功，但这五个字段会返回 `null`。其他字段照常返回。
+* 这些 `null` 值可能出现在响应中的每个插件和版本上，因此此处的 `null` 并不表示未声明任何值。
 * 归档文件下载、创建、版本创建以及提供版本的更改会返回 `400`，并带有 `cmek_key_disabled` 或 `cmek_key_network_blocked`。
-* 删除库市场中的插件会返回 `400 cmek_key_disabled` 且不会删除任何内容，因为必须先从 claude.ai 撤回其技能，而这需要该密钥。其他删除操作、安装设置和市场默认值均可正常使用。
+* 删除库市场中的插件可能会返回 `400 cmek_key_disabled`。此时插件不会被删除，因为必须先从 claude.ai 撤回其技能，而这需要该密钥。安装设置可正常使用。
+* 上述任何请求也可能返回 `503`（请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）。
 
 恢复密钥后，上述所有限制都会解除。
 
@@ -3419,7 +3555,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   </Card>
 
   <Card title="Compliance API 活动源" href="https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed">
-    记录插件写入和成员归档文件下载的位置。
+    查询此 API 所触发事件的位置。
   </Card>
 
   <Card title="分析 API" href="https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api">

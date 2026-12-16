@@ -313,7 +313,7 @@ The `web_search` and `web_fetch` entries also accept domain lists, a cap on fetc
 
 The SDK types each `configs` (csharp, go: `Configs`) entry by tool. The type is a union with one member for each built-in tool, discriminated by `type` (csharp, go: `Type`).
 
-In Go, Java, C#, and PHP, you construct entries from typed values rather than plain dictionaries or hashes. In those SDKs, the element type of `configs` (csharp, go: `Configs`) is the union itself, so build each entry from its per-tool member type.
+If your SDK takes typed values rather than plain dictionaries or hashes, the element type of `configs` (csharp, go: `Configs`) is the union itself. Build each entry from its per-tool member type.
 
 You can omit `type` (csharp, go: `Type`) when you construct an entry, because the server infers it from `name` (csharp, go: `Name`). Responses always include it. This typing does not change the JSON that an entry serializes to. A request whose entries set only `name`, `enabled`, and `permission_policy` is valid with or without `type`.
 

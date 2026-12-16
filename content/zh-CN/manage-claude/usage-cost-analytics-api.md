@@ -22,6 +22,7 @@ description: 按模型、工作区、API 密钥、操作者等维度查询您的
 使用此 API 可以：
 
 * **归因支出：** 按工作区、API 密钥、模型、服务层级或发出每个请求的身份细分成本和令牌用量。
+* **按项目分摊费用：** 在 Claude Enterprise 组织中，按 [claude.ai 项目和项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)细分成本和令牌用量。
 * **找出最大消耗者：** 按令牌数、请求数或成本对结果排序，以回答诸如"本月哪些 API 密钥支出最多？"之类的问题。
 * **构建时间序列：** 将结果拆分为每日、每小时或每分钟的时间桶，用于仪表板和财务报告。
 * **一次集成：** 相同的端点、参数和响应字段同时适用于 Claude Console 和 Claude Enterprise 组织。
@@ -266,7 +267,13 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * **默认按排名排序：** `order_by` 指标在整个时间范围内对行进行排名，默认从大到小。`order=asc` 可反转顺序。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前。`order=asc` 会将最早的放在前面。每个时间桶内数值最大的行在前。近期的时间桶也可能因为其数据尚未到达而没有任何行（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
 * **筛选器可与分组配合使用：** 大多数可用于分组的维度都有对应的方括号表示法列表筛选器，例如 `models[]=claude-opus-5-5`。重复该参数即可传递多个值，最多 100 个。同一筛选器的多个值以 OR 组合，不同筛选器以 AND 组合。筛选器和 `group_by[]` 相互独立；您可以按任何维度进行筛选，无论是否按其分组，反之亦然。
 
-`model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容；例外是 `rbac_group_id`，当您的组织无法使用团队功能时，它会返回错误。对于除父组织密钥以外的任何调用方，`organization_id` 及其 `organization_ids[]` 筛选器也会改为返回错误；请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。[用量](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list) 和 [成本](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list) 的 API 参考列出了所有维度、筛选器和值。
+`model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容。以下维度则会改为返回错误：
+
+* **`rbac_group_id`：** 当您的组织无法使用团队功能时，它会返回错误。
+* **`organization_id`：** 对于除父组织密钥以外的任何调用方，该维度及其 `organization_ids` (curl: `organization_ids[]`; java: `organizationIds`; php: `organizationIDs`; csharp: `OrganizationIds`; go: `OrganizationIDs`) 筛选器都会返回错误。请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。
+* **`claude_project_id` 和项目标签：** 除[有权使用项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags#before-you-begin)的 Claude Enterprise 组织外，按其中任一项进行分组或筛选都会返回 `400` 错误。[父组织密钥另有单独的规则](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#if-you-use-a-parent-organizations-key)适用。
+
+[用量端点](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list)和[成本端点](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list)的 API 参考列出了所有维度、筛选器和值。
 
 ### 操作者
 
@@ -785,6 +792,7 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * 时间戳采用带 UTC 偏移量的 RFC 3339 格式，例如 `2026-09-01T00:00:00Z`。`starting_at` 包含在内，`ending_at` 不包含在内。
 * `starting_at` 必须在 2026 年 1 月 1 日或之后，且在过去 365 天内。单个请求最多可跨越 31 天；`ending_at` 默认为 `starting_at` 之后 31 天或当前时间，以较早者为准。
 * 只要设置了 `time_bucket_width`，就必须提供 `ending_at`；使用 `time_bucket_width=1m` 时，单个请求最多可跨越 24 小时。
+* 按 claude.ai 项目或项目标签分组的请求在范围、时间桶和 `ending_at` 方面有其自身的限制。请参阅[按项目或项目标签分组的限制](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#limits-on-grouping)。
 * 范围的两端都会向下取整到 UTC 时间桶边界，未设置 `time_bucket_width` 时则取整到整点。例如，使用 `time_bucket_width=1h` 时，`2026-09-01T10:43:00Z` 的 `starting_at` 会被视为 `2026-09-01T10:00:00Z`，`2026-09-01T15:43:00Z` 的 `ending_at` 会被视为 `2026-09-01T15:00:00Z`，因此响应覆盖 UTC 时间 10:00 至 15:00。
 
 ## 数据新鲜度
@@ -1412,6 +1420,7 @@ bucket_width=1d" \
 * 在用量和成本上，均可将 `actor` 或 `actor_type` 与其他维度一起分组
 * 按您选择的指标在整个时间范围内对行进行排名，或按时间桶排序
 * 一次集成即可同时服务 Claude Console 组织
+* [按 claude.ai 项目和项目标签划分的用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)（如果您的组织有权使用项目标签）
 
 您的密钥、最早日期、365 天回溯期和 31 天跨度、筛选器和维度的名称及值（`user_ids[]` 和 Claude Tag 产品值除外）、用户 `actor` 字段、指标和金额字段、`data_refreshed_at`、游标规则以及[组织级速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#working-with-the-api)均保持不变。唯一新增的标头是 `analytics-usage-cost-2026-08-24` beta 标头。变化如下：
 

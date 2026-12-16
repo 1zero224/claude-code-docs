@@ -41,7 +41,7 @@ If the user has not yet signed in, or the fetch fails with no cached response fr
 
 ### Availability
 
-The full response is held **in memory only**. If your bootstrap server is unreachable when Claude Desktop launches, the user stays in the degraded sign-in state until the server recovers. On Claude Desktop 3.6556.1 or later, the Cowork tasks, Code sessions, projects, and scheduled tasks already on the device stay listed during that time. On those versions, scheduled tasks don't run until the app gets its configuration from your server, and then each task that missed a run runs once. A failed refetch *during* a running session keeps the in-memory response and retries, so an outage that starts mid-session does not disrupt active users until they relaunch.
+The full response is held **in memory only**. If your bootstrap server is unreachable when Claude Desktop launches, the user stays in the degraded sign-in state until the server recovers. On Claude Desktop 3.6556.1 or later, the tasks, Code sessions, projects, and scheduled tasks already on the device stay listed during that time. On those versions, scheduled tasks don't run until the app gets its configuration from your server, and then each task that missed a run runs once. A failed refetch *during* a running session keeps the in-memory response and retries, so an outage that starts mid-session does not disrupt active users until they relaunch.
 
 Each device also keeps a small record from the last response it applied, and applies the settings in that record at the next launch until the app applies a new response. Signing out of Claude Desktop deletes the record. It holds only these values, when the response sets them:
 
@@ -50,7 +50,7 @@ Each device also keeps a small record from the last response it applied, and app
 * Some restrictions that the response turns on, such as `isLocalDevMcpEnabled` set to `false`
 * On Claude Desktop 7.37095.0 or later, [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) set to `true`. Updates then stay blocked at each launch, with no time limit, until the app gets a usable response from your server at a launch, and that response leaves out the key or sets the key to `false`. The block ends at that launch or at the next launch. A `401`, a `5xx`, or a response to a request with nobody signed in doesn't end it, but signing out does.
 
-The record holds no credentials, inference provider settings, MCP servers, or other lists, such as the folders the app may use. It also doesn't hold whether Chat, Cowork, and Code are available.
+The record holds no credentials, inference provider settings, MCP servers, or other lists, such as the folders the app may use. It also doesn't hold whether the Claude and Code tabs are available.
 
 On macOS and Windows, where machine-wide device management sets `bootstrapUrl` to a server of your own, Claude Desktop checks for updates only after the app has applied a response from that server in that OS user account. Signing out doesn't stop the checks. So at the first launch in each OS user account, and after you point `bootstrapUrl` at another host, the app gets no update until it applies a response, which takes a sign-in where your server asks for one. Until then, **Check for Updates…** shows a message that begins "Your organization’s settings haven’t loaded yet". If users can't sign in with the version that they have, distribute a newer version through your MDM.
 
@@ -154,7 +154,7 @@ The bootstrap request is always authenticated: either each user signs in and the
 
 **1. Register a public client in your identity provider**
 
-Register a native or public application with a loopback redirect URI and no client secret. The registration is identical to the one used for [gateway single sign-on](https://claude.com/docs/third-party/claude-desktop/gateway.md#set-up-single-sign-on); if you already have that, reuse it. See the [provider notes](#provider-notes) below for redirect-URI specifics.
+Register a native or public application with a loopback redirect URI and no client secret. The registration is identical to the one used for [gateway single sign-on](https://claude.com/docs/third-party/claude-desktop/gateway-sso.md#set-up-single-sign-on); if you already have that, reuse it. See the [provider notes](#provider-notes) below for redirect-URI specifics.
 
 For Microsoft Entra ID, also set an **Application ID URI** on the registration (App registration → **Expose an API** → **Set**; accept the default `api://CLIENT_ID`). The `CLIENT_ID/.default` scope in the next step does not resolve without it.
 
@@ -199,7 +199,7 @@ Install Claude Desktop on an admin workstation (see [Installation](https://claud
 | Bootstrap OIDC parameters → Scopes | `openid offline_access YOUR_CLIENT_ID/.default` |
 | Bootstrap OIDC parameters → Redirect port | leave empty for Entra; set for Okta |
 
-Click **Sign in** to test against your typed values. Once authenticated, the card shows the keys your server supplied. Click **Export** and choose the template format your MDM expects (such as `.mobileconfig`, ADMX, or `.reg`). See [Deploy the configuration](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) for per-platform instructions.
+Click **Sign in** to test against your typed values. Once authenticated, the card shows the keys your server supplied. Click **Export** and choose the format your MDM expects, such as `.mobileconfig` or `.reg`. An ADMX template holds no values, so with ADMX you enter them in your management console. See [Deploy the configuration](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) for per-platform instructions.
 
 #### Provider notes
 
@@ -211,7 +211,7 @@ Click **Sign in** to test against your typed values. Once authenticated, the car
 
 Register the redirect URI with `127.0.0.1` rather than `localhost`, because the app sends `http://127.0.0.1:<port>/callback` by default. If your identity provider accepts only `localhost` in a registered redirect URI, set the `redirectHost` field of [`bootstrapOidc`](https://claude.com/docs/third-party/claude-desktop/configuration#bootstrapoidc) to `localhost` and register `http://localhost/callback` instead, or `http://localhost:<port>/callback` when you set a redirect port.
 
-Authentication for inference is independent of bootstrap and depends on what your response provisions; see the relevant provider page ([gateway SSO](https://claude.com/docs/third-party/claude-desktop/gateway.md#single-sign-on-with-your-identity-provider), [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md), [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md), [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md)).
+Authentication for inference is independent of bootstrap and depends on what your response provisions; see the relevant provider page ([gateway SSO](https://claude.com/docs/third-party/claude-desktop/gateway-sso.md), [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md), [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md), [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md)).
 
 ### Bootstrap server as authorization server (device code)
 
@@ -340,9 +340,9 @@ Each configuration key in both schemas carries an `x-availableInVersion` annotat
 
 > [!NOTE]
 >
-> Organization plugins and skills can be delivered over the network by returning `allowedPluginMarketplaces` in the bootstrap response (see [Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-marketplaces-admin)), or through the filesystem `org-plugins/` directory described in [Connectors and extensions](https://claude.com/docs/third-party/claude-desktop/extensions.md).
+> Organization plugins and skills can be delivered over the network by returning `allowedPluginMarketplaces` in the bootstrap response (see [Plugin marketplaces](https://claude.com/docs/third-party/claude-desktop/plugin-marketplaces.md)), or through the filesystem `org-plugins/` directory described in [Deploy plugins from a directory](https://claude.com/docs/third-party/claude-desktop/organization-plugins.md).
 
-A small set of keys, labeled **MDM only** in the [configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration.md), are read from the device only. The app ignores them in your server's response:
+A small set of keys, labeled **MDM only** in the [configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration.md), are read from the device only. The app ignores them in your server's response. They include these keys:
 
 * `bootstrapUrl`, `bootstrapOidc`, `bootstrapHeaders`, `bootstrapHeadersHelper`, `bootstrapEnabled`, and `trustBootstrapDelivery`: these keys tell the app which bootstrap server to use, how to sign in to it, and whether to trust it, so the server can't change them.
 * `egressProxyUrl` and `egressProxyPacUrl`: the app may need the [network proxy](https://claude.com/docs/third-party/claude-desktop/network-proxy.md#pin-a-proxy-from-managed-configuration) to reach your endpoint in the first place, so these keys are read from device management or the local configuration file only.

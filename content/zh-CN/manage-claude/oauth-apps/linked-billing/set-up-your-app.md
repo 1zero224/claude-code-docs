@@ -73,12 +73,25 @@ featureMetadata:
 
 ## 设置客户端身份验证
 
-您的后端通过客户端断言（client assertion）证明向 `auth.claude.com` 发出的请求来自您的应用：客户端断言是由您的身份提供商颁发给您后端的短期 JWT。Anthropic 不会为 OAuth 应用颁发客户端密钥。要设置客户端身份验证：
+您的后端通过发送客户端断言（client assertion）来证明向 `auth.claude.com` 发出的请求来自您的应用。客户端断言是由您的身份提供商颁发给您后端的短期 JWT。要设置客户端身份验证，请按照以下步骤操作：
 
-1. 在应用的 **Client authentication** 选项卡上，选择您的 **Identity provider**，即为您后端的令牌签名的颁发者，例如 AWS、Google Cloud 或 Kubernetes。如需添加，请点击 **Register a new issuer**，填写相关信息，然后点击 **Register**，或参阅[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)。
-2. 设置一个 **Subject pattern**（主体模式），您后端令牌的 `sub` 声明须与之匹配，或在 **Advanced match options** 下设置声明条件。`auth.claude.com` 会接受来自您身份提供商且与这些条件匹配的任何令牌，因此请在后端允许的范围内尽可能收窄这些条件。有关模式的语法，请参阅[规则匹配语义](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#rule-matching-semantics)。
-3. 点击 **Save**。该选项卡随后会显示 **Expected audience**。
-4. 让您的身份提供商为您后端颁发客户端断言，其 `aud` 声明须与该受众完全一致。请保持较短的有效期，不超过您颁发者的[最长有效期](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#jwt-verification)（默认为 1 小时）：任何截获客户端断言的人都可以在其过期前使用它。
+<Steps>
+  <Step title="选择您的身份提供商">
+    在应用的 **Client authentication** 选项卡上，选择您的 **Identity provider**，即为您后端的令牌签名的颁发者，例如 AWS、Google Cloud 或 Kubernetes。如需添加，请点击 **Register a new issuer**，填写相关信息，然后点击 **Register**，或参阅[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)。
+  </Step>
+
+  <Step title="设置匹配哪些令牌">
+    设置一个 **Subject pattern**（主体模式），您后端令牌的 `sub` 声明须与之匹配，或在 **Advanced match options** 下设置声明条件。`auth.claude.com` 会接受来自您身份提供商且与这些条件匹配的任何令牌，因此请在后端允许的范围内尽可能收窄这些条件。有关模式的语法，请参阅[规则匹配语义](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#rule-matching-semantics)。
+  </Step>
+
+  <Step title="保存设置">
+    点击 **Save**。该选项卡随后会显示 **Expected audience**。
+  </Step>
+
+  <Step title="颁发客户端断言">
+    让您的身份提供商为您后端颁发客户端断言，其 `aud` 声明须与该受众完全一致。请保持较短的有效期，不超过您颁发者的[最长有效期](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#jwt-verification)（默认为 1 小时）：任何截获客户端断言的人都可以在其过期前使用它。
+  </Step>
+</Steps>
 
 有关客户端断言必须包含的所有声明，请参阅[客户端断言声明](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/endpoints-and-parameters#client-assertion-claims)。
 
@@ -234,7 +247,7 @@ featureMetadata:
 ## 后续步骤
 
 <CardGroup cols={1}>
-  <Card title="Link your Claude organization 按钮" icon="link" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button">
+  <Card title="Link your Claude organization 按钮" icon="link" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/buttons#linked-billing">
     将客户从您的产品引导至批准您应用的按钮
   </Card>
 </CardGroup>

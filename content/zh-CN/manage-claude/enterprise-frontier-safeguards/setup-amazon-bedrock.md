@@ -12,4 +12,6 @@ description: 查找 AWS 提供的 Amazon Bedrock 上 Enterprise Frontier Safegua
 
 要设置 EFS，请遵循 [AWS 的设置指南](https://docs.aws.amazon.com/bedrock/latest/userguide/anthropic-efs-enterprise-data-controls.html)。存储、密钥和 Safety Cases 也请参考该指南，因为本指南中的其他页面描述的是 Claude Console。
 
+要使用 Cyber Verification Program，请查看[该计划在此平台上的要求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#amazon-bedrock)。
+
 在测试期间，Bedrock 上的某些控制措施和数据保留可能与本指南所述有所不同。请向 AWS 咨询详细信息。

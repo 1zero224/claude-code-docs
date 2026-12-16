@@ -1990,7 +1990,13 @@ Delete an environment by ID. Returns a confirmation of the deletion.
 
     default: environment_deleted
 
+  - `EnvironmentID string`
+
+    Environment identifier
+
   - `ID string`
+
+    **Deprecated**: Use `environment_id` instead; `id` always has the same value.
 
     Environment identifier
 
@@ -2040,6 +2046,7 @@ func main() {
 ```json
 {
   "id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
+  "environment_id": "env_011CZkZ9X2dpNyB7HsEFoRfW",
   "type": "environment_deleted"
 }
 ```
@@ -2748,7 +2755,13 @@ func main() {
 
     default: environment_deleted
 
+  - `EnvironmentID string`
+
+    Environment identifier
+
   - `ID string`
+
+    **Deprecated**: Use `environment_id` instead; `id` always has the same value.
 
     Environment identifier
 

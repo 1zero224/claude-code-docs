@@ -18,7 +18,7 @@ When Claude Fable 5 ran the eval, the model achieved 72.9% at Max effort, settin
 ![](https://assets.claude.com/8b8cb7801781a34490492fc4c41ccc385ab53db6.png)Claude Fable 5 achieved 72.9% at Max effort, setting a new high.
 But when Schmidt was using the model on his own engineering workflows and personal tests, he'd stopped having to repeat his goals. The constant babysitting—reminding the model of context, spelling out the solution, auditing the results—wasn't necessary anymore. He could hand over a problem, from the gnarly refactor he was putting off to reasoning about nuanced edge cases, and Claude Fable 5 could solve it.
 "I don't feel like I have to bootstrap Claude Fable 5 to understand the world I exist in and the problem I'm trying to solve," Schmidt says. "The model just has a sense of it out-of-the-box."
-### **Reasoning about the entire mission**
+## **Reasoning about the entire mission**
 When Schmidt's team runs a new model through CursorBench, the right answer is table stakes. What they're scoring is whether the model understood what it was being asked.
 "Many evals look like this: here's a well-defined problem, here are the constraints, go fix it. But the prompts we get from real users don't really look like that," Schmidt says. "The model has to infer that the user has a problem and what they're trying to convey, identify the root cause, fix it, validate the fix, and report back."
 Claude Fable 5 scored so well on these ambiguous tasks, the Cursor team started to feel suspicious.
@@ -30,7 +30,7 @@ He re-ran the experiment with the same blank-slate prompt, this time using Claud
 "Fable decided it wouldn’t go to the moon on its first attempt. It wanted to do an initial mission just to go into orbit and collect telemetry, then use that to inform the next trip." A few attempts later, the engine noise on his second monitor stopped. There was a lander on the moon. The whole run took a couple of hours, against Opus's twelve-plus with no result.
 "With Opus, it was doing local reasoning—thinking about what just happened and what's immediately about to happen," Schmidt says. "With Fable it's global reasoning. It's thinking about the entire mission."
 ![](https://assets.claude.com/cdc5e194c3277938170585d55d18afe7d22478d0.jpg)Cursor runs all models through CursorBench, their internal benchmark for evaluating models on tasks that simulate real developer work.
-### **When to reach for the global optimum**
+## **When to reach for the global optimum**
 Schmidt has settled on a simple rule for when to use Claude Fable 5 over cheaper, less intelligent models.
 "If you have a good sense of what the path from A to B looks like, you might not need Fable. If you're at A and you have no idea where B is, Fable is an excellent choice,” he says. "When I want to build something the right way, Fable is the first model I think of."
 Claude Fable 5 has also allowed his team to focus on projects the team had previously shelved—rewrites everyone agreed would be better but nobody could justify spending weeks on—because the model can carry enough of the skeleton. "It lowers the activation energy to work on these types of tasks," Schmidt says. "It lets us move in search of a global optimum rather than a local one."
@@ -38,13 +38,18 @@ It also changes how the team coordinates. Cursor runs lean, with intense individ
 To balance cost and performance, his team pairs Claude Fable 5 with faster, lighter models for routine work and brings it in for the problems where capability is the constraint. In that configuration, he says, the combination is the most effective setup they've run.
 “If I'm getting into a really gnarly problem–the p99 of problems–the thing I'm trying to optimize for is time to solution,” he says. “And I think Fable is the best model for solving our hardest problems.”
 ![](https://assets.claude.com/a08b3837ddcf70004bcf1de06e30450112d4d5eb.jpg)Nate Schmidt tests new models across various evaluations, including putting it through the paces in a space-flight simulator.
-### **What's next**
+## **What's next**
 Despite putting the model through its paces on CursorBench and sending it to the moon, Schmidt is still looking for Claude Fable 5’s limits. Next, he wants to see how long the model can manage a back-end system unattended; days-to-weeks runs are his next experiment. Inside Cursor, the team is using the model to hunt performance bottlenecks and user pain points proactively rather than waiting for reports, and to build the more sophisticated, closer-to-reality eval environments that will measure whatever comes next.
 "There's a class of problems people weren't even thinking about because it didn't seem approachable," he says. "With Fable, I'm excited to push at that."
 ***Get started with [Claude Fable](http://anthropic.com/news/claude-fable-5-mythos-5)*.**
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 14, 2026
+### Don't let infrastructure slow down your agent build
+Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
+Claude Platform
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
 Article Dec 11, 2026
 ### Giving defenders the advantage in the AI transition
 Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
@@ -59,9 +64,4 @@ Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
 Claude Platform Claude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
-Article Dec 7, 2026
-### How Anthropic's engineers turn ideas into AI agents
-The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
-Claude Platform
-](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)

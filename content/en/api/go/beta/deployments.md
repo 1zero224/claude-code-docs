@@ -331,7 +331,7 @@ Create Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -975,7 +975,7 @@ Create Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -1817,7 +1817,7 @@ List Deployments
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -2617,7 +2617,7 @@ Get Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -3150,7 +3150,7 @@ Update Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -3794,7 +3794,7 @@ Update Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -4593,7 +4593,7 @@ Archive Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -5844,7 +5844,7 @@ Pause Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -6643,7 +6643,7 @@ Unpause Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -7328,7 +7328,7 @@ func main() {
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -8482,7 +8482,7 @@ func main() {
 
       - `Type Commit`
 
-      - `Sha string`
+      - `SHA string`
 
         Full commit SHA to check out.
 
@@ -8640,7 +8640,7 @@ func main() {
 
         - `Type Commit`
 
-        - `Sha string`
+        - `SHA string`
 
           Full commit SHA to check out.
 

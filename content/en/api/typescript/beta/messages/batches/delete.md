@@ -33,6 +33,7 @@ console.log(betaDeletedMessageBatch.id);
 ```json
 {
   "id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
+  "message_batch_id": "msgbatch_013Zva2CMHLNnXjNJJKqJ2EF",
   "type": "message_batch_deleted"
 }
 ```
@@ -58,6 +59,11 @@ interface BetaDeletedMessageBatch {
   /** Deleted object type. For Message Batches, this is always `"message_batch_deleted"`. */
   type: "message_batch_deleted";
   /** ID of the Message Batch. */
+  message_batch_id: string;
+  /**
+   * ID of the Message Batch.
+   * @deprecated Use `message_batch_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```

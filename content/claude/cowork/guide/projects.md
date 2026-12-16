@@ -87,6 +87,12 @@ To archive, open the project's menu in the sidebar and choose **Archive**.
 
 If your organization deploys Claude Desktop with its own model provider, archiving keeps the project's name, instructions, links, and memory. To bring the project back, open the **Archived** tab on the Projects page and choose **Unarchive**.
 
+## Change the storage folder
+
+When you change the storage folder in Settings, Claude Desktop copies your files to the folder you choose. The old folder keeps its files.
+
+If the folder you choose already has a different file with the same name, Claude Desktop moves that file to a subfolder whose name starts with `Replaced files`. Check that subfolder for edits you want to keep before you delete it. Versions released before December 17, 2026 may overwrite the file instead, so choose an empty folder with those versions.
+
 ## Related
 
 * [Run tasks in the background with Dispatch](https://claude.com/docs/cowork/guide/dispatch.md) to run work inside a project without watching each step

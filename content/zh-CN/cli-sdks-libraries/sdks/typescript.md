@@ -29,7 +29,7 @@ npm install @anthropic-ai/sdk
 * Vercel Edge Runtime。
 * Jest 28 或更高版本，使用 `"node"` 环境（目前不支持 `"jsdom"`）。
 * Nitro v2.6 或更高版本。
-* Web 浏览器：默认禁用，以避免暴露您的秘密 API 凭据（请参阅 [API 密钥最佳实践](https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure)）。通过将 `dangerouslyAllowBrowser` 显式设置为 `true` 来启用浏览器支持。
+* Web 浏览器：默认禁用，以避免暴露您的 API 凭据（请参阅[浏览器使用](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#runtime-support)）。
 
 请注意，目前不支持 React Native。
 
@@ -329,12 +329,12 @@ for await (const entry of results) {
 
 与文件上传对应的请求参数可以以多种不同形式传递：
 
-* `File`（或具有相同结构的对象）
-* `fetch` `Response`（或具有相同结构的对象）
+* `File`
+* 来自内置 `fetch` 的 `Response`
 * `fs.ReadStream`
 * `toFile` 辅助函数的返回值
 
-请显式设置内容类型，因为 Files API 不会为您推断它：
+对于您直接传递的 `File` 或 `Response`，SDK 会发送该对象已有的内容类型。对于没有类型的上传（例如流），SDK 会以 `application/octet-stream` 发送。要自行选择类型，请在 `toFile()` 或 `new File()` 中设置 `type`，就像本示例中的大多数上传那样：
 
 ```typescript
 import fs from "node:fs";
@@ -380,9 +380,7 @@ await client.files.upload({
 
 ## 请求 ID
 
-> 有关调试请求的更多信息，请参阅[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。
-
-SDK 中的所有对象响应都提供一个 `_request_id` 属性，该属性取自 `request-id` 响应头，以便您记录失败的请求并将其报告给 Anthropic。
+大多数方法（例如 `client.messages.create()`）会返回一个带有 `_request_id` 属性的对象。SDK 根据 `request-id` 响应头设置该属性。向 Anthropic 报告请求时，请附上它。
 
 ```typescript
 const message = await client.messages.create({
@@ -392,6 +390,8 @@ const message = await client.messages.create({
 });
 console.log(message._request_id); // req_018EeWyXxfu5pfWkrYcMdjWG
 ```
+
+请在顶层对象上读取 `_request_id`。嵌套对象以及从流构建的消息不具有该属性。对于来自 `client.messages.stream()` 的流，请在 `text` 事件处理程序中或在 `await stream.finalMessage()` 之后读取 `stream.request_id`。有关 `stream: true`、错误和其他结果，请参阅 API 错误页面的[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)部分。
 
 ## 重试
 
@@ -425,7 +425,7 @@ await client.messages.create(
 ```typescript
 // 为所有请求配置默认值：
 const client = new Anthropic({
-  timeout: 20 * 1000 // 20 seconds (default is 10 minutes)
+  timeout: 60 * 1000 // 1 minute for each attempt
 });
 
 // 按请求覆盖：
@@ -435,13 +435,18 @@ await client.messages.create(
     messages: [{ role: "user", content: "Hello, Claude" }],
     model: "claude-opus-5-5"
   },
-  { timeout: 5 * 1000 }
+  { timeout: 120 * 1000 }
 );
 ```
 
-超时时会抛出 `APIConnectionTimeoutError`。
+`timeout` 选项以毫秒为单位，限制每次尝试可以花费的时长。其涵盖的范围取决于请求类型：
 
-请注意，超时的请求[默认会重试两次](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#retries)。
+* **非流式请求：** API 在响应完成时才发送响应头，因此该限制涵盖 Claude 响应所需的全部时间。该限制还涵盖读取响应体的时间。
+* **流式请求或文件下载：** 该限制仅涵盖等待响应头的时间。它不会结束已开始的流。要取消流，请参阅[流式传输响应](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#streaming-responses)部分。
+
+如果某次尝试超过 `timeout`，SDK 会[重试该请求](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#retries)，默认重试两次。如果最后一次尝试也超时，SDK 会抛出 `APIConnectionTimeoutError`，它是 `APIConnectionError` 的子类。
+
+设置 `timeout` 还会关闭 SDK 对[长时间请求](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#long-requests)的检查。
 
 默认情况下，已开始的流如果 5 分钟内没有数据就会失败。要更改此限制，请在客户端或请求上设置 `streamIdleTimeout`（以毫秒为单位，或设为 `null` 表示不限制）。
 
@@ -464,11 +469,11 @@ const client = new Anthropic({
 
 避免在不使用流式传输的情况下设置较大的 `max_tokens` 值。 某些网络可能会在一段时间后断开空闲连接，这 可能导致请求失败或在未收到 Anthropic 响应的情况下[超时](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#timeouts)。
 
-如果预计非流式请求的时长超过大约 10 分钟，此 SDK 也会抛出错误。 传递 `stream: true` 或在客户端或请求级别[覆盖](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#timeouts) `timeout` 选项可以禁用此错误。
+SDK 使用 `max_tokens` 来估算非流式 Messages 请求可能需要的时长。如果 `max_tokens` 大于 21,333，估算值将超过 10 分钟。此时 SDK 会抛出 `AnthropicError`，并且不会发送该请求。要避免此错误，请执行以下操作之一：
 
-如果非流式请求的预期 “latency”（延迟）超过[超时时间](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#timeouts)， 客户端将终止连接并在未收到响应的情况下重试。
-
-在 `fetch` 实现支持的情况下，SDK 会设置 [TCP 套接字保活](https://tldp.org/HOWTO/TCP-Keepalive-HOWTO/overview.html)选项， 以减少某些网络上空闲连接超时的影响。 可以通过配置自定义代理来[覆盖](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#configuring-proxies)此设置。
+* **流式传输响应（推荐）：** 要获取完整消息，请调用 `client.messages.stream()`，然后调用 `finalMessage()`（请参阅[流式传输辅助工具](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/typescript#streaming-helpers)部分）。要自行读取事件，请改为传递 `stream: true`。
+* **降低 `max_tokens`：** 使用 21,333 或更小的值。
+* **设置超时：** 在客户端或请求上设置任何 `timeout` 值都会关闭此检查。仅当您无法使用流式传输或降低 `max_tokens` 时才选择此方式。
 
 ## 自动分页
 
@@ -525,9 +530,10 @@ const message = await client.messages.create(
 
 ### 访问原始 Response 数据（例如，请求头）
 
-可以通过所有方法返回的 `APIPromise` 类型上的 `.asResponse()` 方法访问 `fetch()` 返回的"原始" `Response`。 此方法在收到成功响应的请求头后立即返回，并且不会消费响应体，因此您可以自由编写自定义解析或流式传输逻辑。
+大多数方法返回一个 promise（即 `APIPromise`）。要获取来自 `fetch()` 的原始 `Response`，请在其上调用以下方法之一：
 
-您还可以使用 `.withResponse()` 方法获取原始 `Response` 以及解析后的数据。 与 `.asResponse()` 不同，此方法会消费响应体，并在解析完成后返回。
+* **`.asResponse()`：** 在成功响应的响应头到达后立即返回。它不会读取响应体，因此您可以编写自定义解析或流式传输逻辑。
+* **`.withResponse()`：** 返回原始 `Response` 以及解析后的数据。在返回之前，它会读取并解析响应体，但 `stream: true` 或文件下载除外，此时 `data` 是未读取的流或 `Response`。
 
 ```typescript
 const client = new Anthropic();
@@ -552,6 +558,10 @@ const { data: message, response: raw } = await client.messages
 console.log(raw.headers.get("X-My-Header"));
 console.log(message.content);
 ```
+
+对于错误状态，这两个方法都会抛出 `APIError`。
+
+诸如 `client.messages.stream()` 和 `client.beta.messages.toolRunner()` 之类的辅助工具不返回 `APIPromise`，因此您无法在它们上调用 `.asResponse()`。要读取 `client.messages.stream()` 的响应头，请在流上调用 `.withResponse()`。对于 `client.beta.messages.toolRunner()`，请使用 [SDK 中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)。
 
 ### 日志记录
 
@@ -578,24 +588,37 @@ const client = new Anthropic({
 * `'info'` - 显示信息消息、警告和错误
 * `'warn'` - 显示警告和错误（默认）
 * `'error'` - 仅显示错误
-* `'off'` - 禁用所有日志记录
+* `'off'` - 不显示任何日志消息
 
-在 `'debug'` 级别，所有 HTTP 请求和响应都会被记录，包括请求头和请求体。 某些与身份验证相关的请求头会被隐去，但请求体和响应体中的敏感数据 仍可能可见。
+在 `'debug'` 级别，SDK 会记录 HTTP 请求和响应，包括请求头和大多数正文。它不会记录以下正文：
+
+* 文件上传和下载
+* 流式响应，但 SDK 无法解析的事件除外
+* SDK 会重试的错误响应
+
+SDK 会隐去某些与身份验证相关的请求头（例如 `authorization` 和 `x-api-key`），但请求体和响应体中的敏感数据仍可能可见。
+
+弃用警告可能出现在任何级别，包括 `'off'`。对于有关已弃用模型或 `thinking` 设置的警告，即使您设置了自定义日志记录器，SDK 也会使用 `console.warn`。
 
 #### 自定义日志记录器
 
 默认情况下，此库将日志输出到 `globalThis.console`。您也可以提供自定义日志记录器。 大多数日志库都受支持，包括 [pino](https://www.npmjs.com/package/pino)、[winston](https://www.npmjs.com/package/winston)、[bunyan](https://www.npmjs.com/package/bunyan)、[consola](https://www.npmjs.com/package/consola)、[signale](https://www.npmjs.com/package/signale) 和 [@std/log](https://jsr.io/@std/log)。如果您的日志记录器无法正常工作，请提交 issue。
 
-提供自定义日志记录器时，`logLevel` 选项仍然控制发出哪些消息；低于 配置级别的消息不会发送到您的日志记录器。
+`logLevel` 选项仍会筛选 SDK 发送到您的日志记录器的消息，而日志记录器自身的级别还可能隐藏更多消息。
+
+能否看到请求头和正文取决于日志记录器：
+
+* **某些日志记录器（例如 pino）：** 它们只打印消息文本。
+* **默认日志记录器：** 它会打印请求头和正文，但 Node.js 和 Bun 会缩短嵌套值。例如，`messages` 会显示为 `[Array]`。
 
 ```typescript
 import pino from "pino";
 
-const logger = pino();
+const logger = pino({ level: "debug" }); // The default level, "info", hides debug messages
 
 const client = new Anthropic({
   logger: logger.child({ name: "Anthropic" }),
-  logLevel: "debug" // Send all messages to pino, allowing it to filter
+  logLevel: "debug" // Send all messages to pino
 });
 ```
 
@@ -738,20 +761,13 @@ const response = await client.beta.messages.create({
 });
 ```
 
-## 运行时支持
+## 浏览器使用
 
-<Accordion title="浏览器使用">
-  启用 `dangerouslyAllowBrowser` 选项可能存在危险，因为它会在客户端代码中暴露您的秘密 API 凭据。Web 浏览器本质上不如服务器环境安全。任何能够访问浏览器的用户都可能检查、提取和滥用这些凭据。这可能导致他人使用您的凭据进行未经授权的访问，并可能危及敏感数据或功能。
+请从您自己的后端调用 Claude API，而不是从在浏览器中运行的代码调用，即使是内部工具也是如此。任何能够打开您网页的人都可以从其代码中复制凭据，然后将其用于该凭据所允许的任何操作（请参阅 [API 密钥最佳实践](https://support.claude.com/en/articles/9767949-api-key-best-practices-keeping-your-keys-safe-and-secure)）。
 
-  **什么情况下这可能不危险？**
+要在您自己计算机上的浏览器中进行开发或调试，请使用[限定于单个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)且不包含任何生产数据的开发者 API 密钥，并在创建密钥时设置较短的[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)时间。
 
-  在某些场景中，启用浏览器支持可能不会带来重大风险：
-
-  * **内部工具：** 如果应用程序仅在受控的内部环境中使用，且用户是可信的，则可以降低凭据暴露的风险。
-  * **开发或调试目的：** 临时启用此功能可能是可以接受的，前提是凭据是短期有效的、不会同时用于生产环境，或者会频繁轮换。
-
-  即使在这些情况下，只有当您的组织可以直接从浏览器调用 Claude API 时，浏览器支持才能正常工作。启用了"zero data retention"（零数据保留，即 ZDR）的组织无法这样做，其浏览器请求会因 401 错误而失败。请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
-</Accordion>
+要启用浏览器支持，请将 `dangerouslyAllowBrowser` 客户端选项设置为 `true`。某些组织和工作区设置（例如 “zero data retention”（零数据保留），即 ZDR）仍会以 401 错误阻止浏览器请求。请参阅身份验证页面上的[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
 
 ## 平台集成
 

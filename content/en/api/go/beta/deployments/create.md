@@ -329,7 +329,7 @@ Create Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 
@@ -973,7 +973,7 @@ Create Deployment
 
           - `Type Commit`
 
-          - `Sha string`
+          - `SHA string`
 
             Full commit SHA to check out.
 

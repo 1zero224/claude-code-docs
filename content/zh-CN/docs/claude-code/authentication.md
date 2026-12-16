@@ -18,7 +18,7 @@ Claude Code 支持多种身份验证方法，具体取决于您的设置。个�
 
 ## 登录 Claude Code
 
-[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code) 后，在终端中运行 `claude`。Claude Code 首次启动时会打开浏览器窗口供您登录，但以下情况除外，此时可以跳过登录提示：
+[安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-claude-code) 后，在终端中运行 `claude`。Claude Code 首次启动时会打开浏览器窗口供您登录，但以下这类情况除外，此时可以跳过登录提示：
 
 * **API 密钥**：您已设置 `ANTHROPIC_API_KEY` 环境变量，并在 Claude Code 询问是否使用该密钥时予以批准
 * **之前已登录**：您在首次会话之前已在 shell 中运行过 [`claude auth login`](https://code.claude.com/docs/zh-CN/cli-reference#cli-commands)，或者您重建了一个将凭据保存在[卷](https://code.claude.com/docs/zh-CN/devcontainer.md#persist-authentication-and-settings-across-rebuilds)中的开发容器。如果仍然看到登录提示，请[查看可能的原因](#login-prompt-still-appears-after-an-earlier-sign-in)。
@@ -128,8 +128,8 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 您可以无需创建 API 密钥即可登录到您的 Console 账户，即使您的组织不允许开发人员创建 API 密钥。在 `/login` 提示符处选择 Anthropic Console 账户，Claude Code 会询问您想如何登录。需要 Claude Code v2.1.242 或更高版本。两种路由都会在浏览器中将您登录到 Console，但在 Claude Code 之后存储的内容不同：
 
-* **使用您的 Console 账户登录**，标记为 `(recommended)`：Claude Code 保留该登录的 OAuth 令牌，并将其存储为 [Anthropic 配置文件](#anthropic-profiles-and-federation-credentials)。它不创建 API 密钥
-* **创建 API 密钥**，标记为 `(legacy)`：Claude Code 为您创建 Console API 密钥，并将其与您的其他凭证一起存储
+* **Sign in with your Console account**，标记为 `(recommended)`：Claude Code 保留该登录的 OAuth 令牌，并将其存储为 [Anthropic 配置文件](#anthropic-profiles-and-federation-credentials)。它不创建 API 密钥
+* **Create an API key**，标记为 `(legacy)`：Claude Code 为您创建 Console API 密钥，并将其与您的其他凭证一起存储
 
 实际上，配置文件存储的是 OAuth 登录，而 API 密钥是静态凭据。Claude Code 会自动刷新配置文件的登录；刷新失败时，请求会失败并显示 [配置文件登录已过期错误](https://code.claude.com/docs/zh-CN/errors.md#anthropic-profile-login-expired)，直到您再次登录。
 
@@ -144,7 +144,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 无密钥登录后，您拥有配置文件而不是存储的 API 密钥：
 
-* **它写入的配置文件**：Claude Code 写入由 `ANTHROPIC_PROFILE` 命名的配置文件，或您的活跃配置文件，或 `default`。如果该配置文件是联合配置文件，Claude Code 会拒绝登录而不是覆盖它
+* **它写入的配置文件**：Claude Code 写入由 `ANTHROPIC_PROFILE` 指定的配置文件，或您的活跃配置文件，或 `default`。如果该配置文件是联合配置文件，Claude Code 会拒绝登录而不是覆盖它
 * **它将您登出的内容**：Claude Code 将您登出存储在机器上的任何 claude.ai 登录
 * **如何撤销它**：运行 `/logout`，它会删除并撤销此登录写入的凭证
 
@@ -273,14 +273,14 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 ### 身份验证优先级
 
-当存在多个凭证时，Claude Code 按以下顺序选择一个：
+当存在多个凭据时，Claude Code 按以下顺序选择一个。如果您的组织让您[使用公司帐户登录其 LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway-rollout.md#set-up-sign-in-with-company-accounts)，该登录将取代第 2 至第 7 项：
 
 1. 云提供商凭证，当设置了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX` 或 `CLAUDE_CODE_USE_FOUNDRY` 时。有关设置，请参阅[第三方集成](https://code.claude.com/docs/zh-CN/third-party-integrations.md)。
 2. `ANTHROPIC_AUTH_TOKEN` 环境变量。作为 `Authorization: Bearer` 标头发送。当通过[LLM 网关或代理](https://code.claude.com/docs/zh-CN/llm-gateway)进行路由时使用此选项，该网关或代理使用持有者令牌而不是 Anthropic API 密钥进行身份验证。
 3. `ANTHROPIC_API_KEY` 环境变量。作为 `X-Api-Key` 标头发送。用于直接 Anthropic API 访问，使用来自 [Claude Console](https://platform.claude.com) 的密钥。在交互模式下，系统会提示您一次批准或拒绝该密钥，您的选择会被记住。要稍后更改它，请使用 `/config` 中的"Use custom API key"切换。该切换仅在 `ANTHROPIC_API_KEY` 在您的环境中设置时出现。在非交互模式（`-p`）下，当密钥存在时始终使用该密钥。
 4. [`apiKeyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#apikeyhelper) 脚本输出。用于动态或轮换凭证，例如从保管库获取的短期令牌。
 5. `CLAUDE_CODE_OAUTH_TOKEN` 环境变量。由 [`claude setup-token`](#generate-a-long-lived-token) 生成的长期 OAuth 令牌。用于无法进行浏览器登录的 CI 管道和脚本。如果您在设置了该变量时运行 `/login`，Claude Code 会将当前会话切换到新登录。要在新会话中保留该登录，请从您的 shell 配置文件以及[可以设置该变量的设置文件](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env)（例如您的用户设置）中删除该变量。
-6. Anthropic 配置文件和联合凭证，即 `ant` CLI 和 Workload Identity Federation 使用的凭证。`ant auth login` 写入的配置文件仅在您在 `ANTHROPIC_PROFILE` 中命名它时才排在此处；否则它排在 `/login` 下方。请参阅 [Anthropic 配置文件和联合凭证](#anthropic-profiles-and-federation-credentials)。
+6. Anthropic 配置文件和联合凭证，即 `ant` CLI 和 Workload Identity Federation 使用的凭证。`ant auth login` 写入的配置文件仅在您在 `ANTHROPIC_PROFILE` 中指定它时才排在此处；否则它排在 `/login` 下方。请参阅 [Anthropic 配置文件和联合凭证](#anthropic-profiles-and-federation-credentials)。
 7. 来自 `/login` 的订阅 OAuth 凭据。这是 Claude Pro、Max、Ultra、Team 和 Enterprise 用户的默认设置。
 
 当您已登录 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 时，模型请求会使用网关令牌，而不是此列表中的凭据，即使设置了 `CLAUDE_CODE_USE_BEDROCK`、`CLAUDE_CODE_USE_VERTEX` 或 `CLAUDE_CODE_USE_FOUNDRY` 也是如此。

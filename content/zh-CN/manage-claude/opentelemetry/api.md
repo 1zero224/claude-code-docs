@@ -32,11 +32,12 @@ featureMetadata:
   supportedPlatforms:
     Claude API: beta
     Claude Platform on AWS: beta
+    Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
 借助 OpenTelemetry，Claude API 可以为其运行的每个模型请求和每次工具使用发出一个 “span”（跨度）。您无需更改代码，即可在您的可观测性平台中查看这些 span。
 
-API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要接收它们，请添加一个"destination"（目标）。目标会告诉 API 您的可观测性平台的 OTLP 端点以及如何向其进行身份验证。
+要接收这些 span，请添加一个"destination"（目标）。目标会告诉 API 您的可观测性平台的 OTLP 端点以及如何向其进行身份验证。
 
 ## 您需要准备
 
@@ -44,7 +45,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 * **OTLP/HTTP 端点**：在 443 端口的 HTTPS URL 上接受 protobuf 编码。[OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) 的 OTLP/HTTP 接收器默认监听 4318 端口。请将其配置为在 443 端口接受 HTTPS，或在其前面放置负载均衡器或反向代理。
 * **端点凭据**，例如 API 密钥。
 
-在 Claude Platform on AWS 上，请按照[登录](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)中的说明，通过 AWS Console 登录 Console。
+在 Claude Platform on AWS 上，请按照[登录](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#signing-in)中的说明，通过 AWS Console 登录 Console。在 Claude Models on Google Cloud (Anthropic managed) 上，您的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)决定您可以执行的操作。`roles/claude.admin` 允许您[打开 Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console)并添加和更改目标。`roles/claude.user` 允许您通过 API 查看目标。
 
 ## 1. 添加目标
 
@@ -69,7 +70,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 
 3. 点击**添加目标位置**保存。
 
-4. 在保存后打开的目标页面上点击**发送测试**。随后会显示一条消息，说明测试 span 已投递到您的收集器，或投递失败的原因（请参阅 [投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)）。
+4. 在保存后打开的目标页面上点击**发送测试**。随后会显示一条消息，说明目标已收到测试 span，或投递失败的原因（请参阅 [投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)）。
 
 5. 检查 `anthropic.test` span 是否已到达您的可观测性平台。
 
@@ -79,6 +80,7 @@ API 会为您的 Messages API 请求和 Managed Agents 会话发出 span。要�
 
 * **Claude API：** 请以管理员身份登录 CLI，或为具有管理员角色的服务账户使用 [`org:admin` 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#workload-ci-and-automation)。来自 Claude Console 的 API 密钥（包括 Admin API 密钥）只能查看和测试目标。
 * **Claude Platform on AWS：** 请按照[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的说明，使用您的 AWS 凭据对请求签名，并将其发送到 `https://aws-external-anthropic.{region}.api.aws`。您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以管理目标。
+* **Claude Models on Google Cloud (Anthropic managed)：** 请按照[在 Google Cloud 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中的说明，将您的 Google Cloud 凭据与 SDK、CLI 或 HTTP 请求一起使用。使用 CLI 时，请不要使用 `ant auth login` 登录，并清除[凭据优先级](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#credential-precedence)中列出的 CLI 凭据，例如 `--profile` 和 `ANTHROPIC_API_KEY`。对于 HTTP 请求（例如使用 cURL），请使用组织级路由的基础 URL，该 URL 以 `/claudeOrganization/invoke` 结尾。
 
 <CodeGroup>
   ```bash cURL
@@ -290,7 +292,7 @@ API 会将 span 发送到覆盖[请求或会话运行所在工作区](https://pl
 
 ## 4. 将 API span 连接到您自己的追踪
 
-默认情况下，Messages API 请求或 Managed Agents 会话的 API span 位于它们自己的追踪中。将它们连接到您应用程序的追踪，使其嵌套在您自己的 span 之下。
+默认情况下，API span 位于它们自己的追踪中。将它们连接到您应用程序的追踪，使其嵌套在您自己的 span 之下。
 
 API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读取每个请求的追踪上下文。如果标头中的采样标志处于关闭状态，API 不会发出该请求的 span 或其下的 span。
 
@@ -673,8 +675,6 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
   </Tab>
 </Tabs>
 
-当您通过 [Messages API 的 MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)或 [Managed Agents MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)连接您的 MCP 服务器时，API 还会将追踪传递给您的服务器。这样，该服务器就可以将其自己的 span 放在 API span 之下。在 `tools/call` 请求的 `params._meta` 中，API 会发送一个 W3C `traceparent`，它引用该次工具使用的 [`anthropic.mcp_tool_use`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-tool-use-anthropic-mcp-tool-use-and-anthropic-custom-tool-use) span。使用 Messages API 的 MCP 连接器时，发送给您的 MCP 服务器的其他请求和通知也带有 `traceparent`，它引用 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span。如果 API 不追踪您的 Messages API 请求（例如该请求的 `traceparent` 标头中采样标志关闭时），您的 MCP 服务器不会收到 `traceparent`。
-
 ## 后续步骤
 
 <CardGroup cols={2}>
@@ -737,11 +737,11 @@ Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Ag
 
 | 问题 | 检查内容 |
 | ----- | ----- |
-| 没有 API span | 工作区需要一个覆盖它的已启用目标。请参阅[为目标选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)。目标开始覆盖某个工作区后，来自该工作区的 span 可能需要最多一分钟才会到达。对于 `traceparent` 标头中采样标志关闭的请求，或发往 [OpenAI 兼容端点](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)的请求，API 不会发出 span。 |
+| 没有 API span | 工作区需要一个覆盖它的已启用目标。请参阅[为目标选择工作区](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#choose-workspaces-for-a-destination)。目标开始覆盖某个工作区后，来自该工作区的 span 可能需要最多一分钟才会到达。对于 `traceparent` 标头中采样标志关闭的请求，API 不会发出 span。 |
 | 在 Claude API 上，API 拒绝添加或更改目标的请求 | 请不要设置 `ANTHROPIC_API_KEY`，因为 SDK 和 CLI 会发送它，而不是您的登录凭据或令牌。 |
 | **投递**列显示**失败** | 将指针悬停在其上以查看最后一个错误。要找出可能的原因，请参阅[投递错误](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-errors)。 |
 | **投递**列显示**已禁用** | 将指针悬停在其上以查看原因。有关原因，请参阅[API 何时禁用目标](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#delivery-and-health)。 |
-| span 中没有提示或响应，但目标已设置为**完整内容** | 您的组织可能与 Anthropic 之间存在 HIPAA、FERPA 或 K-12 数据处理限制。请参阅[内容模式](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 |
+| span 中没有提示或响应，但目标已设置为**完整内容** | 您的组织可能与 Anthropic 之间存在 HIPAA 或 FERPA 数据处理限制。请参阅[内容模式](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 |
 
 ### 投递错误
 
@@ -760,6 +760,14 @@ Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Ag
 | HTTP error (status 408、429 或 5xx) | 端点过载、限制了请求速率或发生了错误 |
 | HTTP error (其他 status 4xx) | 端点拒绝了请求，例如因为请求的大小或格式 |
 
+## 技术细节
+
+### MCP 服务器的追踪上下文
+
+要将您的 MCP 服务器的 span 放在 API 的 span 之下，请使用 API 在 `tools/call` 等请求的 [`params._meta`](https://modelcontextprotocol.io/seps/414-request-meta) 中发送的 W3C `traceparent`。在 `tools/call` 请求中，它引用[MCP 客户端 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#mcp-client-spans)。
+
+这适用于您通过 [Messages API 的 MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)或 [Managed Agents MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)连接的服务器。当您的请求带有 `traceparent` 标头或某个目标接收其 span 时，API 会发送 `traceparent`。如果您标头中的采样标志处于关闭状态，API 仍会发送 `traceparent` 并保留该标志。这样，您的服务器就可以判断是否记录其自己的 span。
+
 ## 可用性
 
 API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格。
@@ -772,7 +780,7 @@ API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格�
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -780,7 +788,7 @@ API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格�
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### 数据处理
 

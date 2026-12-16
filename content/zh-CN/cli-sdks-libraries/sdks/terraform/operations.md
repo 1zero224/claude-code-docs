@@ -22,6 +22,8 @@ description: 首次 apply 之后的任务：导入现有资源、确保 state �
 
 使用 `moved` 块更改资源的地址，并使用带有 `lifecycle { destroy = false }` 的 `removed` 块停止管理某个资源。为任何绝不能因错误计划而被归档的资源添加 `lifecycle { prevent_destroy = true }`。
 
+`moved` 块无法更改资源的类型：计划会因 `Unable to Move Resource State` 而停止。要将工作区从 `anthropic_workspace` 更改为 `anthropic_beta_workspace`，请按照 [`anthropic_beta_workspace`](https://registry.terraform.io/providers/anthropics/anthropic/latest/docs/resources/beta_workspace) 参考页面上的步骤操作。
+
 ## 重命名服务账户
 
 重命名会替换服务账户。要重命名被联合规则指向的服务账户：

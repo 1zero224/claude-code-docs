@@ -59,6 +59,8 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
 
 测试使用真实资金：与任何客户一样，Anthropic 会就您计费给每个测试用户组织的请求向该组织收费。测试用户需[关联一个组织](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，且其在该组织中拥有 Admin 或 Billing 角色。在应用上线之前，该组织可以是拥有该应用的组织。要亲自测试应用，请参阅[测试客户需要什么](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#before-you-begin)。
 
+要添加测试用户，请按照以下步骤操作：
+
 1. 在 Console 的 [OAuth apps](https://platform.claude.com/customers/oauth-apps) 页面中打开该应用。
 2. 在 **Settings** 选项卡上，找到 **Who can link** 下的 **Test users** 列表。
 3. 输入测试用户 Claude 账户的电子邮件地址，然后点击 **Add**。对每个测试用户重复此操作。
@@ -85,21 +87,38 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
 
 ## 发布应用
 
-发布时可能会要求您添加一条 DNS 记录，以证明您控制应用的域名。DNS 更改最多可能需要 48 小时才能生效，因此请在需要客户关联之前尽早发布。发布之前，请检查以下事项：
+发布时可能会要求您添加一条 “DNS record”（DNS 记录），以证明您控制应用的域名。DNS 更改最多可能需要 48 小时才能生效，因此请在需要应用上线之前尽早开始。要设置 “homepage”（主页）并提前获取该记录，请使用应用页面上检查清单中的 **Prove your domain**（证明您的域名）步骤。
+
+发布之前，请检查主页：
+
+* 它已在该步骤中或在 **Appearance**（外观）选项卡上设置。
+* 它位于您自己的域名上。托管服务的共享域名不符合要求。
+* 您可以更改其域名的 DNS 记录，除非您的组织已经证明了该域名。
+
+还请检查以下事项：
 
 * 已设置[客户端身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app#set-up-client-authentication)。在设置完成之前，您无法发布。
-* 应用拥有一个主页（在其 **Appearance** 选项卡上设置），且位于您自己的域名上。托管服务的共享域名不符合要求。
-* 您可以更改主页所在域名的 DNS 记录。
 * 每个重定向 URI 都位于主页的主机名（不含前导 `www.`）或其子域名上。有关例外情况，请参阅[域名规则](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#domain-rules)。
 
-要发布应用：
+发布时，对话框可能会要求您接受 [Linked Billing Beta Terms](https://www.anthropic.com/legal/linked-billing-terms)，对话框中将其称为 Linked Billing Terms。要发布应用，请按照以下步骤操作：
 
-1. 保存应用各选项卡上所有未保存的更改，因为在您完成此操作之前，Console 不允许您发布。然后，在应用页面上点击 **Publish app**。
-2. 如果对话框显示 **Prove your domain**，请在您管理域名 DNS 的位置添加对话框提供的 DNS TXT 记录。然后，点击 **Check**。如果域名未显示 **Proven**，请参阅[如果您无法证明域名](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#if-you-cant-prove-the-domain)。当其显示 **Proven** 时，点击 **Continue**。
-3. 如果对话框显示接受 Linked Billing Terms 的复选框，请勾选它。这些条款即 [Linked Billing Beta Terms](https://www.anthropic.com/legal/linked-billing-terms)。
-4. 在对话框中点击 **Publish app**。
+<Steps>
+  <Step title="开始提交">
+    请保存应用各个标签页上所有未保存的更改，因为在您保存之前，Console 不允许您发布。然后，在应用页面上点击 **Submit for review**。
+  </Step>
 
-此后应用的状态为 **In review**。在审核期间以及出现 **Not approved** 结果之后，您的测试用户会保留其连接，您仍然可以添加和移除测试用户。审核结束后，应用页面会显示结果，Anthropic 通常会通过电子邮件将结果发送给发布该应用的人：
+  <Step title="证明您的域名">
+    如果对话框显示 **Prove your domain**，请在您管理域名 DNS 的位置添加对话框提供给您的 TXT 记录。然后，点击 **Check**。当域名显示为 **Proven** 时，点击 **Continue**。
+  </Step>
+
+  <Step title="提交应用">
+    如果对话框显示接受条款的复选框，请勾选它。然后，点击 **Submit for review**。
+  </Step>
+</Steps>
+
+如果域名未显示 **Proven**，请参阅[如果您无法证明域名](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#if-you-cant-prove-the-domain)。
+
+提交后，应用的状态为 **In review**。在审核期间以及出现 **Not approved** 结果之后，您的测试用户会保留其连接，您仍然可以添加和移除测试用户。审核结束后，应用页面会显示结果，Anthropic 通常会通过电子邮件将结果发送给发布该应用的人：
 
 * **Approved：** 应用已上线，其在 OAuth apps 页面上的状态显示为 **Active**。**Who can link** 显示为 **Any Claude user**，Console 会隐藏 **Test users** 列表，测试用户的连接保持不变。
 * **Not approved：** 您无法自行再次发布该应用：请参阅[如果应用未获批准](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#if-the-app-isnt-approved)。
@@ -160,7 +179,7 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
 
 ### 域名规则
 
-域名是不含前导 `www.` 的主机名，因此位于 `https://www.example.com` 的主页的域名为 `example.com`。您的域名即您主页的域名。已证明的域名涵盖其自身及其子域名，并保持已证明状态。
+“domain”（域名）是不带前导 `www.` 的主机名，因此位于 `https://www.example.com` 的主页，其域名为 `example.com`。您的应用的域名就是其主页的域名。已证明的域名涵盖其自身及其子域名，并且会保持已证明状态。
 
 * **本地重定向 URI：** 位于 `localhost`、`127.0.0.1` 或 `[::1]` 上的重定向 URI 无需位于主页的域名上。
 * **同级子域名：** 位于 `app.example.com` 上的主页不涵盖位于 `auth.example.com` 上的重定向 URI。将主页放在 `example.com` 上即可同时涵盖两者。

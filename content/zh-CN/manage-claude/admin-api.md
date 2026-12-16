@@ -19,8 +19,8 @@ Admin API 适用于 Claude Console 和 Claude Enterprise 组织。
 Claude Enterprise（claude.ai）组织使用在 claude.ai 中创建的 Enterprise Admin API 密钥调用 Admin API。在本页中，只有成员、邀请和[组织信息](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)端点适用于它们。在本页之外，它们还可以调用以下 API 和端点：
 
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（目前处于 beta 阶段），需要使用具有 `read:analytics` 作用域的密钥。
-* Enterprise 专属端点：群组、自定义角色读取，以及[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)。
-* [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)、[Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)、[项目标签端点](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
+* Enterprise 专属端点：群组、自定义角色读取、[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)，以及[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)。
+* [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)、[项目标签端点](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags) 和 [Claude Code 托管设置 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/claude_code/managed_settings)，它们为 Enterprise 专属且目前处于 beta 阶段。
 * [IP 允许列表端点](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api)，它们目前处于 beta 阶段，Claude Console 组织也可以使用。
 
 有关成员、邀请、群组和自定义角色，请参阅[用户管理](https://platform.claude.com/docs/zh-CN/manage-claude/user-management)。
@@ -1830,6 +1830,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 端点（目前处于 beta 阶段）：`/v1/organizations/analytics/usage` 和 `/v1/organizations/analytics/cost`。
 * 旧版[用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api) 的用量端点：`/v1/organizations/usage_report/messages`。
 * 读取限制的[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 端点：`GET /v1/organizations/rate_limits` 和 `GET /v1/organizations/workspaces/{workspace_id}/rate_limits`。
+* [遥测目标 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/telemetry_destinations) 的端点，用于将 [OpenTelemetry 追踪数据发送](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#admin-api-and-cli)到您的可观测性平台。
 
 ## 最佳实践
 

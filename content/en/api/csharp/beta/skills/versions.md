@@ -1206,7 +1206,13 @@ Delete Skill Version
 
     For Skill Versions, this is always `"skill_version_deleted"`.
 
+  - `required string SkillVersionID`
+
+    ID of the deleted Skill Version.
+
   - `required string ID`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.
@@ -1241,6 +1247,7 @@ Console.WriteLine(betaDeletedSkillVersion);
 ```json
 {
   "id": "id",
+  "skill_version_id": "skill_version_id",
   "type": "skill_version_deleted"
 }
 ```
@@ -1257,7 +1264,13 @@ Console.WriteLine(betaDeletedSkillVersion);
 
     For Skill Versions, this is always `"skill_version_deleted"`.
 
+  - `required string SkillVersionID`
+
+    ID of the deleted Skill Version.
+
   - `required string ID`
+
+    **Deprecated**: Use `skill_version_id` instead; `id` always has the same value.
 
     Unique identifier for this Skill Version. The id addresses the version in
     paths and pins it in references.

@@ -27,6 +27,7 @@ console.log(betaDeletedSkill.id);
 ```json
 {
   "id": "skill_01JAbcdefghijklmnopqrstuvw",
+  "skill_id": "skill_01JAbcdefghijklmnopqrstuvw",
   "type": "skill_deleted"
 }
 ```
@@ -51,7 +52,12 @@ interface SkillDeleteParams {
 interface BetaDeletedSkill {
   /** Deleted object type. For Skills, this is always `"skill_deleted"`. */
   type: "skill_deleted";
-  /** Unique identifier for the skill. The format and length of IDs may change over time. */
+  /** ID of the deleted Skill. */
+  skill_id: string;
+  /**
+   * Unique identifier for the skill. The format and length of IDs may change over time.
+   * @deprecated Use `skill_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```

@@ -137,7 +137,7 @@ curl --fail-with-body -sS -G \
 
 本地会话带有 `updated_at`，但没有 `status`：本地会话没有服务器端生命周期状态，其可见性由保留期决定。本地会话被捕获为客户端在会话期间发出的一系列 Claude API 调用（推理调用），保留期分别应用于每个捕获的调用。`created_at` 是会话中最早保留的调用的时间戳，`updated_at` 是其最后一次调用的时间戳，两者均为 UTC。随着较早的调用超过保留期，`created_at` 会相应推后；一旦会话中的每个调用都已过期，该会话将不再被返回；`updated_at` 跟踪最近的调用，在此之前不受影响。由于 `created_at` 在不同运行之间可能会变化，因此当您随时间重新遍历列表时，请按 `id` 去重。为了在会话新增消息时保持对话记录最新，请使用 `updated_at.gte` 筛选器进行轮询，并使连续的时间窗口相互重叠。在列表端点上，`updated_at` 是一个下限：对于在页面边界或 `created_at` 窗口上限处仍处于活动状态的会话，它可能会暂时落后于会话真实的最后活动时间，并且新调用只有在前面提到的短暂处理延迟之后才能被查询到。由于存在这种滞后，请将每次运行的 `updated_at.gte` 设置为比上一次运行的开始时间早几分钟，而不是恰好设置为上一次运行的时间。如果将边界恰好设置为上一次的时间，那么最后一次调用在那一刻仍在建立索引的会话会被静默且永久地遗漏，因为一旦边界越过该调用，之后的任何运行都不会再返回它。请按 `id` 对返回的会话去重，重新获取其对话记录，并按 `id` 对消息去重。检索会话或其消息始终反映确切的最新保留调用，因此对较早的时间窗口定期进行对账，是比扩大重叠范围更彻底的替代方案。
 
-该列表仅包含至少有一个已捕获调用的会话。在您的组织开始捕获之前就已结束的会话不会被列出。对于当时已在运行的会话，`created_at` 是其第一个被捕获调用的时间。已列出会话中的某些消息仍可能被标记为不可用，例如因为 Anthropic 的数据处理策略隐去了其内容（请参阅[检索本地会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)）。
+该列表仅包含至少有一个已捕获调用的会话。在针对您组织的捕获开始之前就已结束的会话不会被列出。对于当时已在运行的会话，`created_at` 是其第一个被捕获调用的时间。已列出会话中的某些消息仍可能被标记为不可用，例如因为 Anthropic 的数据处理策略隐去了其内容（请参阅[检索本地会话对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-local-session-transcript)）。
 
 捕获的本地会话内容默认自捕获之日起存储 6 年。组织可以在 claude.ai 中**组织设置**下的[数据与隐私](https://claude.ai/admin-settings/data-privacy-controls)页面上设置有限的自定义对话保留期。如果运行该会话的组织设置了此保留期，则改为适用该保留期，无论它比默认值短还是长。只有为聊天或所有数据设置的保留期才适用；为项目或 Artifacts 设置的保留期不影响本地会话。对该保留期的更改会以两种方式生效。一旦设置更改，端点就会停止返回早于组织当前保留期的活动。然而，每条捕获的消息按照其被捕获时生效的保留期进行存储。因此，之后延长保留期并不会恢复已经过期的内容。在启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中，捕获的本地会话内容自捕获之日起存储 30 天。如果组织的自定义对话保留期更短，则改为适用该保留期。在这些组织中，6 年的默认值不适用。
 
@@ -310,7 +310,7 @@ curl --fail-with-body -sS \
 
 每条消息还带有一个 `provenance` 字段，描述其内容是如何被捕获的。对于由 Claude API 捕获的已验证内容（这是常见情况），`provenance` 为 `null`。否则，它是一个对象，其 `type` 标记了例外情况：
 
-* `content_unavailable` 表示内容无法返回。`content` 数组为空，`provenance.reason` 说明原因。`not_captured` 表示该轮次没有可用内容。它并不能证明没有存储任何记录：Anthropic 的数据处理策略对 Compliance API 隐去的内容也以相同原因报告，在其他方面已被捕获的会话中因此类原因而不可用的单个轮次也是如此。不可用的客户管理密钥是唯一的例外，它会改为返回 [503 Service Unavailable](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。`client_aborted` 表示客户端在响应完成之前关闭了连接或取消了请求，因此该轮次的响应未被捕获；已流式传输到客户端的任何部分输出均不包含在内，且此原因仅适用于助手角色的轮次。`cmek_key_revoked` 保留用于在您组织的客户管理密钥不可用（例如已被撤销）时以该密钥加密的内容。目前不会返回该原因，因为不可用的密钥会产生 503，但为了向前兼容，请对其进行处理。`retention_elapsed` 表示内容已超出保留期。`oversize` 表示单条消息超过了每条消息的大小上限；该消息仍会被返回，但 `content` 数组为空。
+* `content_unavailable` 表示内容无法返回。`content` 数组为空，`provenance.reason` 说明原因。`not_captured` 表示该轮次没有可用内容。它并不能证明没有存储任何记录：Anthropic 的数据处理策略对 Compliance API 隐去的内容也以相同原因报告，在其他方面已被捕获的会话中因此类原因而不可用的单个轮次也是如此。不可用的客户管理密钥是唯一的例外，它会改为返回 [503 Service Unavailable](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)。`client_aborted` 表示客户端在响应完成之前关闭了连接或取消了请求，因此该轮次的响应未被捕获；已流式传输到客户端的任何部分输出均不包含在内，且此原因仅适用于助手角色的轮次。`cmek_key_revoked` 保留用于以您组织的客户管理密钥加密、且该密钥不可用（例如已被撤销）时的内容。目前不会返回该原因，因为不可用的密钥会产生 503，但为了向前兼容，请对其进行处理。`retention_elapsed` 表示内容已超出保留期。`oversize` 表示单条消息超过了每条消息的大小上限；该消息仍会被返回，但 `content` 数组为空。
 * `client_asserted` 标记由客户端作为对话历史提供、且无法与捕获的响应匹配的助手消息；其作者身份未经验证。
 * `synthetic_marker` 标记由端点本身生成的记录，例如代替系统提示的标记。当客户端在会话中途重写或压缩其对话历史时（例如，在上下文压缩之后），对话记录会在该位置插入一条标记消息，并继续显示客户端发送的新内容。当您的组织设置了有限的保留期且该新内容包含助手消息时，对话记录会隐去新内容中直至并包括其最后一条助手消息的部分（由第二条标记说明这一点），并且仅显示该位置之后的用户消息，随后是会话的其余部分。
 
@@ -555,9 +555,20 @@ curl --fail-with-body -sS \
 
 对话记录有以下限制：
 
+* 在任何远程会话中，`user` 消息都可能包含[由 Anthropic 为 Claude 添加的文本](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#text-that-anthropic-adds)。对话记录会遗漏其中的部分文本。
 * 并非每条 `user` 消息都来自人，即使它没有 `delivery` 对象也是如此。应用通过某人的 Slack 账户发布的帖子可能会显示为 `user` 消息。Claude 在该人自己的会话中给出的回答也可能如此。
-* 某些 `user` 消息包含由 Anthropic 的服务器为 Claude 编写的文本。
 * Claude 并不会收到每条 Slack 帖子，因此如果您需要每条帖子，请保留您的 Slack 历史记录。
+
+### Anthropic 添加到用户消息中的文本
+
+在任何远程会话中，Anthropic 的服务器都可能向 `user` 消息中添加供 Claude 使用的文本。对话记录会遗漏其中的部分文本，并且并不总是标记其余部分。在 Claude Tag 和[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中，部分添加的文本位于 `text` 块内的 XML 风格标签之间：
+
+* **`<system-note>`** 包含给 Claude 的说明，例如如何处理该消息，或会话中发生了哪些变化。
+* **`<session-context nonce="...">`** 包含会话的指令和上下文，例如项目的指令和记忆。它通常位于第一条 `user` 消息的开头，也可能构成整条消息。其结束标签会重复 `nonce` 属性。
+
+对话记录可能会遗漏 Anthropic 添加的标签之间的部分或全部文本，并且没有任何字段标记这种遗漏。标签会保留，因此对话记录中可能会出现一对空标签，例如 `<system-note></system-note>`。
+
+用户也可以在消息中输入这些标签，因此仅凭标签并不能证明文本由谁编写。一对空标签也不能证明有文本被遗漏。在扫描或审查对话记录时，请将标签之间的文本一并纳入。
 
 ## 保留与删除
 
@@ -579,7 +590,7 @@ Claude Tag 会话对话记录也没有默认保留期。当[从 Claude Tag 中�
 
 远程会话列表会返回 Cowork 计划任务的云端运行，包括用户在统一 Claude 体验中创建的任务。以下限制适用：
 
-* **Claude Code 任务：** 该列表不会返回 [Claude Code 云端定时任务](https://code.claude.com/docs/en/routines)的大多数运行。它可以返回属于新版项目体验中某个项目的运行。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建 Claude Code 云端定时任务。
+* **Claude Code 任务：** 该列表不会返回 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)的大多数运行。它可以返回属于新版项目体验中某个项目的运行。请参阅[列出项目的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#list-a-projects-sessions)。例如，用户通过在计划任务表单中添加代码仓库、GitHub 事件触发器或 API 触发器来创建 Claude Code 云端定时任务。
 * **管理任务：** 没有任何 Compliance API 端点可以列出、检索或删除计划任务。
 * **任务的更改：** [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会记录用户何时创建、编辑或删除任务。
 * **已删除的任务：** 当用户删除任务时，该任务各次运行所启动的会话会被删除，且无法通过 Compliance API 恢复。活动源不会记录这些删除操作。

@@ -31,6 +31,7 @@ featureMetadata:
     Amazon Bedrock: beta
     Amazon Bedrock (bedrock-runtime): beta
     Claude Platform on AWS: beta
+    Claude Models on Google Cloud (Anthropic managed): beta
     Claude Models on Google Cloud (Google managed): beta
     Microsoft Foundry: beta
 ---
@@ -102,7 +103,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.21.0")
+        implementation("com.anthropic:anthropic-java:3.22.0")
         ```
       </Tab>
 
@@ -111,7 +112,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.21.0</version>
+            <version>3.22.0</version>
         </dependency>
         ```
       </Tab>
@@ -615,9 +616,7 @@ SDK 会在每个请求中使用您应用程序的传播器，通过 `traceparent
     const client = new Anthropic({ openTelemetry: { propagation: false } });
     ```
 
-    <Warning>
-      如果您使用 `@opentelemetry/instrumentation-undici`（`@opentelemetry/auto-instrumentations-node` 包含该库），请设置 `propagation: false`。否则，一个 [undici 插桩错误](https://github.com/open-telemetry/opentelemetry-js-contrib/issues/3711)会为每个请求添加第二个 `traceparent` 请求头，从而使 trace 上下文无效。
-    </Warning>
+    如果您使用 `@opentelemetry/instrumentation-undici`（`@opentelemetry/auto-instrumentations-node` 包含该库），请设置 `propagation: false`。否则，一个 [undici 插桩错误](https://github.com/open-telemetry/opentelemetry-js-contrib/issues/3711)会为每个请求添加第二个 `traceparent` 请求头，从而使 trace 上下文无效。
   </CodeGroupItem>
 
   ```csharp C#
@@ -658,7 +657,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 
 ### 识别您的最终用户
 
-[Baggage](https://opentelemetry.io/docs/concepts/signals/baggage/) 是请求通过其 W3C `baggage` 请求头携带的一组键值对。要在某个请求的 API span 上设置 [`user.id`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#user.id) 属性，请在发送该请求时设置一个 `user.id` baggage 条目，其值为您最终用户的 ID。请使用不透明 ID，而不是电子邮件地址：为保护用户隐私，API 会丢弃任何包含电子邮件地址的 `user.id`。
+[Baggage](https://opentelemetry.io/docs/concepts/signals/baggage/) 是请求的 W3C `baggage` 请求头中的一组键值对。要在某个请求的 [API span](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) 上设置 [`user.id`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#user.id)，请发送一个 `user.id` baggage 条目，其值为您最终用户的 ID。请使用不透明 ID，而不是电子邮件地址：为保护用户隐私，API 会丢弃任何包含电子邮件地址的 `user.id`。
 
 <CodeGroup>
   ```bash cURL
@@ -803,6 +802,7 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 | Java SDK 不向已注册的 tracer provider 发送 span，或不向 API 发送 trace 上下文 | 另一个依赖项将 `opentelemetry-api` 设置为低于 1.57.0 的版本。请将 `opentelemetry-api` 升级到 1.57.0 或更高版本。 |
 | SDK span 没有嵌套在您的 span 之下，或者您的工具创建的 span 没有嵌套在工具 span 之下 | 在您自己的某个 span 内部调用 SDK，如[将 API span 连接到您自己的追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)中的示例所示。在 Go 中，请从工具运行器传递给工具的 `ctx` 启动您的工具创建的 span。 |
 | 来自 SDK 的请求没有 `traceparent` 请求头 | 向 OpenTelemetry 注册 W3C trace 上下文传播器。SDK 使用您应用程序的传播器写入请求头。 |
+| API span 没有 `user.id` | 除 C# 外，请向 OpenTelemetry 注册 W3C baggage 传播器。确保该 ID 不包含电子邮件地址。如果您的组织与 Anthropic 之间存在 [HIPAA 或 FERPA 数据处理限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)，API 不会设置 `user.id`。对于 Managed Agents 轮次，请参阅 [`anthropic.session.turn`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-turn)。 |
 | 流的 SDK span 没有结束或不包含响应 | 请参阅[流追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#trace-a-stream)。 |
 | 每个请求出现两次 | 请求的 SDK span 和 API span 具有相同的名称。使用 span 类型或 `service.name` 来区分它们。如果另一个库也在追踪该 SDK，请关闭两者之一。 |
 
@@ -818,7 +818,7 @@ SDK 追踪在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| Beta | 所有支持的平台 |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -827,4 +827,4 @@ SDK 追踪在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |

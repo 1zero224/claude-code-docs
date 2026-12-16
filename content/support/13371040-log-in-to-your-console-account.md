@@ -2,7 +2,7 @@
 
 When you navigate to the **[Claude Console](https://platform.claude.com)**, you will see two different options for logging in to your Console account.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1935026646/d90d1613a3dbe763fef5abb96e3c/image.png?expires=1797193800&amp;signature=6b91a78e13fa6d61b1d2d9e282aa9d4eb042707136eac88f7eb52b95b8551fa3&amp;req=dSkkE8l8m4dbX%2FMW1HO4zcrI5o7tqYMF8vUNcPt4%2B73qHsLUusOa1wck%2BJpn%0At8MnpbpCG23U%2FVcyGgk%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1935026646/d90d1613a3dbe763fef5abb96e3c/image.png?expires=1797384600&amp;signature=c02718ca43ab65b78fae45b8deabc6054e076c986d351a5c87a5dd6aeb6e8862&amp;req=dSkkE8l8m4dbX%2FMW1HO4zcrI5o7vqIQL8vUNcPt4%2B70swG7gLSIyCqbUVHZ3%0ARa9JB0z%2BJdlf7uL9Pz8%3D%0A)
 
 ## Continue with Google
 

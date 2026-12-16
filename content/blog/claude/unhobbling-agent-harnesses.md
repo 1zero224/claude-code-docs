@@ -72,7 +72,7 @@ Our formalizations of [Fermat’s Last Theorem](https://claude.dev/blog/safely-s
 
 Tools shape how Claude solves a problem by determining which actions it can take. Narrow tools can help less capable models by making a specific action easy to find and use. For example, a messaging tool gives agents a clear way to communicate.
 
-But as Claude gets more capable, a narrow tool can become a ceiling because its author decides in advance what it can do. More capable models can make better use of general tools, which often pair a simple interface Claude understands well with a wide range of uses.
+But as Claude gets more capable, [a narrow tool can become a ceiling](https://claude.dev/blog/seeing-like-an-agent/) because its author decides in advance what it can do. More capable models can make better use of general tools, which often pair a simple interface Claude understands well with a wide range of uses.
 
 In our [FLT](https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/) work, we gave agents a shared SQL database instead of a messaging tool. Claude created database tables for announcements, assignments, notes, subtasks, and finished work (Figure 5).
 

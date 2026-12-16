@@ -111,7 +111,7 @@ In the **Service account to act as (optional)** field, enter the service account
 
 The **Block requests that mint new credentials** checkbox is selected by default. With it selected:
 
-* Claude can't use this identity to call Google endpoints that create keys, tokens, or other credentials, even if IAM would allow the call.
+* [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) refuses calls Claude makes with this identity to Google endpoints it recognizes as creating keys, tokens, or other credentials, even if IAM would allow the call. The block is best effort and doesn't replace least-privilege IAM. It may not catch some calls that create or read keys, passwords, or tokens.
 * Requests to a list of services that deal in credentials are refused entirely. See [what the credential-minting block refuses](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#what-the-credential-minting-block-refuses) on the limits page.
 * gRPC calls are refused, so tell Claude in the custom instructions to use the REST transport of client libraries such as Spanner, Bigtable, Firestore, and Pub/Sub.
 

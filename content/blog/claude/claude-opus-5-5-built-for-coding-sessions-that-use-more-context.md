@@ -48,6 +48,11 @@ Point Opus 5.5 at the open-ended, context-heavy work where those habits compound
 ## Related articles
 Explore more product news and best practices for teams building with Claude.
 [
+Article Dec 14, 2026
+### Don't let infrastructure slow down your agent build
+Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
+Claude Platform
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
 Article Dec 11, 2026
 ### Giving defenders the advantage in the AI transition
 Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
@@ -62,9 +67,4 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)

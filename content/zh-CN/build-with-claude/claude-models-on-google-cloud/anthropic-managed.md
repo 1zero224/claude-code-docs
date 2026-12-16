@@ -57,6 +57,8 @@ Google Cloud 负责处理 Claude Models on Google Cloud (Anthropic managed) 的�
   <Step title="打开 Claude Console">
     当您的 Anthropic 组织处于活动状态时，Claude 页面上的按钮会变为 **Open Claude Console**。点击它。Google Cloud 会检查您的 IAM 访问权限，然后将您的浏览器重定向到 `platform.claude.com`。您将登录到新组织。
 
+    如果 Google 要求您允许 Claude Console，请参阅[在 Google Workspace 中允许 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#allow-the-claude-console-in-google-workspace)。
+
     在 Claude Console 中，[找到您的工作区 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id) 并复制它。每个调用 Claude Models on Google Cloud (Anthropic managed) 的人都需要它。请将其转交给您的开发人员。
   </Step>
 </Steps>
@@ -71,6 +73,7 @@ Google Cloud 负责处理 Claude Models on Google Cloud (Anthropic managed) 的�
 * **首次 API 调用时出现权限错误：** 检查您调用的项目上是否已启用 `claude.googleapis.com`。检查调用方在该项目上是否拥有 `roles/claude.user` 或 `roles/claude.admin`。关于每个角色允许的操作，请参阅 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)。新授予的权限或新启用的服务可能需要片刻才能生效。
 * **点击设置链接后显示"已使用其他账户登录"：** 点击**退出登录并继续**。然后使用您在第 3 步中输入的电子邮件地址。
 * **按钮显示"Finish Setup"而不是"Open Claude Console"：** 您的 Anthropic 组织已存在，但其设置尚未完成。管理员需要填写完组织详细信息表单。
+* **Google 页面上显示"Access blocked"：** 请您的 Google Workspace 或 Cloud Identity 管理员按照[在 Google Workspace 中允许 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#allow-the-claude-console-in-google-workspace) 中的步骤操作。
 * **首次 API 调用后用量页面没有显示数据：** 使用数据可能需要几分钟才会出现在 Claude Console 中。
 
 ## 管理访问权限
@@ -100,6 +103,55 @@ gcloud projects add-iam-policy-binding my-project-id \
 ### 使用 Claude Console
 
 使用 Claude Models on Google Cloud (Anthropic managed) 时，您无法使用电子邮件地址登录您的 Anthropic 组织。相反，请在 Google Cloud 控制台的 [Claude 页面](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#set-up-your-account)上点击 **Open Claude Console**。Google Cloud IAM 控制谁可以打开 Claude Console。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有项目上的 `roles/claude.admin` 允许您打开 Claude Console。
+
+#### 在 Google Workspace 中允许 Claude Console
+
+当您打开 Claude Console 时，Google 可能会显示一个同意屏幕，要求您允许它。选择您在 Google Cloud 控制台中使用的 Google 账户。如果 Google 显示一个标签为 **See, create, edit, and delete your Anthropic-managed Claude Platform resources** 的复选框，请选中它，然后点击 **Continue**。如果您不选中它，Claude Console 将无法连接，并会要求您重试。
+
+该同意屏幕仅适用于 Claude Console，不适用于来自您自己代码的 API 和 SDK 调用。如果您使用 Workforce Identity Federation（员工身份联合）登录，则不会看到此同意屏幕。
+
+Google 将 Claude Console 视为第三方应用。您的 Google Workspace 或 Cloud Identity 管理员在 Google 管理控制台的 **Security > Access and data control > API controls > Settings** 中控制 **Unconfigured third-party apps** 设置。如果该设置不是 **Allow users to access any third-party apps**，Google 可能会阻止用户，而不是显示同意屏幕。被阻止的用户在管理员允许之前无法使用 Claude Console。限制 Google 服务的管理员可能也需要允许它。
+
+要允许 Claude Console，拥有 **Service Settings** 权限的管理员需在 Google 管理控制台中按以下步骤操作：
+
+1. 前往 **Security > Access and data control > API controls**。
+
+2. 点击 **Manage App Access**。
+
+3. 在 **Configured apps** 下，点击 **Configure new app**。
+
+4. 输入以下客户端 ID，然后点击 **Search**：
+
+   ```text wrap
+   713353885684-ipfv4m15r2hpjl35kb76napu1lghk3mc.apps.googleusercontent.com
+   ```
+
+5. 在搜索结果中点击该应用。
+
+6. 对于 **Scope**，选择以下选项之一，然后点击 **Continue**：
+
+   * 要覆盖拥有 `roles/claude.admin` 的用户，请点击 **Select org units**，点击 **Include organizations**，选中他们所在的每个组织部门的复选框，然后点击 **Select**。
+   * 要覆盖所有人，请保持选中顶级组织部门。
+
+7. 对于 **Access to Google data**，选择以下选项之一，然后点击 **Continue**：
+
+   * **Specific Google data：** 该应用只能请求您指定的范围。请指定以下所有范围：
+
+     * `openid`
+     * `email`（也写作 `https://www.googleapis.com/auth/userinfo.email`）
+     * `https://www.googleapis.com/auth/claude.api`
+
+   * **Limited：** 该应用只能访问不受限制的 Google 服务。如果您的组织未限制任何 Google 服务，请选择此项。
+
+   * **Trusted：** 该应用可以访问所有 Google 服务，包括受限制和不受限制的服务。仅当您无法使用前面任一选项时才选择此项。Claude Console 只请求前面列出的范围，但 **Trusted** 不会将其限制在这些范围内。
+
+8. 检查设置，然后点击 **Finish**。
+
+如果该应用已列在 **Configured apps** 下，请替换第 3–5 步：将指针悬停在该应用上并点击 **Change access**。如果有人已申请访问该应用，请替换第 2–5 步：点击 **Apps pending review**，将指针悬停在该应用上，然后点击 **Configure access**。然后，做出与第 6 步和第 7 步相同的选择。
+
+更改最多可能需要 24 小时才能生效。关于这些设置的更多信息，请参阅 Google 文档中的[控制哪些应用可以访问 Google Workspace 数据](https://knowledge.workspace.google.com/admin/apps/control-which-apps-access-google-workspace-data)。
+
+Google 会向被阻止的用户显示一个"Access blocked"页面，并附带诸如 `access_not_configured` 或 `admin_policy_enforced` 之类的错误代码。该页面可能会显示来自管理员的消息，或提供申请访问权限的方式。要解除阻止，管理员需按照本节中的步骤操作。
 
 ### 工作区
 
@@ -177,8 +229,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.21.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.21.0")
+        implementation("com.anthropic:anthropic-java:3.22.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.22.0")
         ```
       </Tab>
 
@@ -187,12 +239,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.21.0</version>
+            <version>3.22.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.21.0</version>
+            <version>3.22.0</version>
         </dependency>
         ```
       </Tab>
@@ -581,6 +633,9 @@ Go 和 Java 与其他 SDK 有所不同：
 * [多语言支持](https://platform.claude.com/docs/zh-CN/build-with-claude/multilingual-support)
 * [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand) (Beta)
   * [工具运行器压缩辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop) (Beta)
+* [OpenTelemetry](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry) (Beta)
+  * [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) (Beta)
+  * [SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk) (Beta)
 * [并行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/parallel-tool-use)
 * [PDF 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support)
 * [编程式工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling)

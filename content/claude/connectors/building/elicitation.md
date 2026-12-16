@@ -47,7 +47,7 @@ The capability tells you when not to ask. It doesn't promise that a person sees 
 In a chat conversation, Claude shows the field types that the [specification](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) allows. Design for these behaviors in a chat conversation:
 
 * **Checks**: validate every answer on your server. Claude checks `required`, lengths, ranges, item counts, choices, and string formats before it sends an answer
-* **Answers**: Claude leaves empty optional fields out of `content`, but an unticked checkbox can come back `false`. Treat `false` and a missing boolean as no. Don't put a boolean field in `required`, because Claude doesn't treat it the same way everywhere
+* **Answers**: Claude can leave an empty optional field out of `content`. If the person clears a text field's default, the field can come back as an empty string. An unticked checkbox can come back `false`. Treat `false` and a missing boolean as no. Don't put a boolean field in `required`, because Claude doesn't treat it the same way everywhere
 * **Other types**: Claude can refuse a form with a type or string format that the specification doesn't allow, nested objects included, and the tool call can then fail
 
 ### Design a link request
@@ -67,8 +67,10 @@ On specification version 2026-07-28, Claude shows forms and links from a remote 
 * Chat conversations in claude.ai on the web and in the Claude desktop and mobile apps, when the call [declares `elicitation`](#check-what-each-call-declares)
 * Interactive Claude Code sessions in the terminal and local sessions in the Code tab of the Claude desktop app, for servers [added to Claude Code directly](https://code.claude.com/docs/en/mcp#installing-mcp-servers)
 * Local sessions in the Code tab of the Claude desktop app, for servers added to Claude as connectors, when the call declares `elicitation`
-* [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web) at claude.ai/code, for the person who owns the cloud session and has it open, if the session runs on infrastructure that Anthropic manages
-* Cloud sessions in the Code tab of the Claude mobile apps, for the person who owns the session and has it open, if the session runs on infrastructure that Anthropic manages. Don't expect `accept` there for a link, or for a form with a `date`, `date-time`, or multi-select field. Plan for `decline`, `cancel`, or no second call. The [form and time limits for Claude Code on the web](#elicitation-requests-in-claude-code-on-the-web) apply there too. In the Android app, a cloud session doesn't always show a form, so test your form at claude.ai/code
+* The [Claude Code extension for VS Code](https://code.claude.com/docs/en/vs-code), version 2.1.346 or later&#x20;
+* [Claude Code on the web](https://code.claude.com/docs/en/claude-code-on-the-web) at claude.ai/code, for the person who owns the cloud session and has it open
+* Cloud sessions in the Code tab of the Claude mobile apps, for the person who owns the session and has it open, if the session runs on infrastructure that Anthropic manages. Don't expect `accept` there for a form with a `date`, `date-time`, or multi-select field. Plan for `decline`, `cancel`, or no second call. The [form and time limits for Claude Code on the web](#elicitation-requests-in-claude-code-on-the-web) apply there too. In the Android app, a cloud session doesn't always show a form or link, so test your request at claude.ai/code
+* Threads in [Claude Code projects](https://code.claude.com/docs/en/claude-projects) on the web and in the Claude desktop app, for the person who owns the project and has the thread open, if the thread runs on infrastructure that Anthropic manages. The [form and time limits for Claude Code on the web](#elicitation-requests-in-claude-code-on-the-web) apply there too
 
 Older versions of the mobile apps don't always show a request, so update the app before you test there.
 

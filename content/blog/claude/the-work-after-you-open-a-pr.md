@@ -306,7 +306,7 @@ You can also build your own classifiers for questions like "is this PR related t
 
 ### Monitoring and transitioning to enforcement
 
-Our team uses the same process as observe mode for our own internal commit gate. It logs the decisions it would have made in observe mode, so we can analyze false positives before making them mandatory. You will see the decisions in the Claude Approvals check and the associated comment.
+Our team uses the same process as observe mode for [our own internal commit gate](https://claude.dev/blog/our-prs-doubled-every-45-days/). It logs the decisions it would have made in observe mode, so we can analyze false positives before making them mandatory. You will see the decisions in the Claude Approvals check and the associated comment.
 
 Keep in mind that you only get the value of observe mode if you actually monitor it. After a week or two of having it in place, revisit the merged PRs and see how the decisions compare to your reviewers' behavior.
 

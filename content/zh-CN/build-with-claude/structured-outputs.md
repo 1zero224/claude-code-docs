@@ -36,7 +36,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-“Structured outputs”（结构化输出）会约束 Claude 的响应遵循特定的 schema，确保输出有效且可解析，便于下游处理。结构化输出提供两个互补的功能：
+“Structured outputs”（结构化输出）使 Claude 的响应遵循特定的 schema，确保输出有效且可解析，便于下游处理。结构化输出提供两个互补的功能：
 
 * **JSON 输出**（`output_config.format`）：以特定的 JSON 格式获取 Claude 的响应，例如从图像或文本中提取数据、生成结构化报告或格式化 API 响应。本页介绍 JSON 输出。
 * **严格工具使用**（`strict: true`）：保证对工具名称和输入进行 schema 验证。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
@@ -52,7 +52,7 @@ featureMetadata:
 * 数据类型不一致
 * 违反 schema，需要进行错误处理和重试
 
-结构化输出通过"constrained decoding"（约束解码）保证响应符合 schema：
+结构化输出保证响应符合 schema：
 
 * **始终有效：**&#x4E0D;再出现 JSON 解析错误
 * **类型安全：**&#x4FDD;证字段类型和必填字段
@@ -2420,7 +2420,7 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
 
 ## 严格工具使用
 
-要通过语法约束采样对工具输入强制执行 JSON Schema 合规性，请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+要对工具输入强制执行 JSON Schema 合规性，请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
 
 ### 同时使用两种功能
 
@@ -2868,7 +2868,7 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
 
 ### 语法编译与缓存
 
-结构化输出使用带有已编译语法工件的约束采样。这会带来一些需要注意的性能特征：
+结构化输出使用已编译的语法工件。这会带来一些需要注意的性能特征：
 
 * **首次请求延迟：**&#x9996;次使用特定 schema 时，编译语法会带来额外的"latency"（延迟）。
 * **自动缓存：**&#x5DF2;编译的语法会在最后一次使用后缓存 24 小时，从而使后续请求快得多。
@@ -3037,7 +3037,7 @@ API 会接受 `properties` 为空或缺失的对象，但 Claude 只能为其返
 
 ### Schema 复杂度限制
 
-结构化输出的工作方式是将您的 JSON schema 编译为约束 Claude 输出的语法。schema 越复杂，生成的语法就越大，编译所需的时间也越长。为防止编译时间过长，API 强制执行若干复杂度限制。
+结构化输出的工作方式是将您的 JSON schema 编译为语法。schema 越复杂，生成的语法就越大，编译所需的时间也越长。为防止编译时间过长，API 强制执行若干复杂度限制。
 
 #### 显式限制
 
@@ -3140,7 +3140,7 @@ API 会接受 `properties` 为空或缺失的对象，但 Claude 只能为其返
   </Card>
 
   <Card title="严格工具使用" icon="check" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use">
-    通过语法约束采样对 Claude 的工具输入强制执行 JSON Schema 合规性。
+    对 Claude 的工具输入强制执行 JSON Schema 合规性。
   </Card>
 
   <Card title="Claude 的工具使用" icon="wrench" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview">

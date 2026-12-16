@@ -30,7 +30,7 @@
 
 ### 代码审查检查内容
 
-默认情况下，代码审查侧重于正确性：会破坏生产的错误，而不是格式偏好或缺失的测试覆盖。您可以通过向存储库添加指导文件来扩展其检查范围。
+默认情况下，代码审查专注于正确性：会破坏生产的错误，而不是格式偏好或缺失的测试覆盖。您可以通过向存储库添加指导文件来扩展其检查范围。
 
 ---
 
@@ -64,7 +64,7 @@
 
 - **手动：**仅当有人在 PR 上评论 “@claude review” 时才启动审查。适用于高流量存储库，您想选择审查哪些 PR。
 
-存储库表还显示基于最近活动的每个存储库的平均审查成本。
+存储库表还显示每个存储库基于最近活动的平均审查成本。
 
 ---
 
@@ -100,13 +100,13 @@ Claude 在目录层次结构的每个级别读取 CLAUDE.md 文件，因此子�
 
 ### REVIEW.md
 
-将 REVIEW.md 文件添加到您的存储库根目录以获取特定于审查的规则。使用它来编码：
+在您的存储库根目录添加 REVIEW.md 文件以获取特定于审查的规则。使用它来编码：
 
 - 公司或团队风格指南
 
 - linter 未涵盖的特定于语言或框架的约定
 
-- Claude 应始终标记的内容（例如，“任何新 API 路由必须有集成测试”）
+- Claude 应始终标记的内容（例如，“任何新的 API 路由必须有集成测试”）
 
 - Claude 应跳过的内容（例如，“不要对生成的代码进行注释”）
 
@@ -134,7 +134,7 @@ Claude 自动发现存储库根目录中的 REVIEW.md。无需配置。
 
 ### 查看使用情况
 
-转到 **[代码审查分析仪表板](https://claude.ai/analytics/code-review)**查看整个组织的活动。仪表板显示：
+转到 **[代码审查分析仪表板](https://claude.ai/analytics/code-review)**查看您的组织中的活动。仪表板显示：
 
 - **已审查的 PR：**在选定时间范围内审查的拉取请求的每日计数。
 
@@ -156,7 +156,7 @@ Claude 自动发现存储库根目录中的 REVIEW.md。无需配置。
 
 2. 如果您的组织使用带有企业托管用户 (EMU) 的 GitHub Enterprise Cloud，请在使用您的托管账户登录并拥有活跃 SSO 会话时授权 Claude。没有单独的企业级批准步骤。
 
-3. 尝试在 Claude 中断开并重新连接您的 GitHub 账户。转到 **[自定义 > 连接器](https://claude.ai/customize/connectors)**，断开 GitHub 连接，然后重新连接。App 可以访问哪些存储库由 GitHub 端管理，详见第 1 步。
+3. 尝试在 Claude 中断开并重新连接您的 GitHub 账户。转到 **[您的连接器](https://claude.ai/customize/connectors/yours)**，断开 GitHub 连接，然后重新连接。App 可以访问哪些存储库由 GitHub 方面管理，详见第 1 步。
 
 4. 如果问题仍然存在，请 **[联系我们的支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)**并提供您的组织名称和 GitHub 组织名称，以便我们进行调查。
 
@@ -170,11 +170,11 @@ Claude 自动发现存储库根目录中的 REVIEW.md。无需配置。
 
 - 确保 PR 不是草稿。代码审查不在草稿 PR 上运行。
 
-- 验证 Claude GitHub App 在您的 GitHub 组织设置中仍有权访问该存储库。
+- 验证 Claude GitHub App 在您的 GitHub 组织设置中仍然有权访问该存储库。
 
 ### GitHub Enterprise Cloud 与 IP 限制
 
-如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，Claude GitHub App 可能无法访问您的存储库。要解决此问题，请在您的 GitHub 企业设置中 **[为已安装的 GitHub App 启用 IP 允许列表继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)**。Claude GitHub App 注册了其 IP 范围，因此启用此设置允许访问而无需手动配置。要 **[改为手动将范围添加到允许列表](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)**，或配置其他防火墙，请参阅 **[Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)**。
+如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，Claude GitHub App 可能无法访问您的存储库。要解决此问题，请在您的 GitHub 企业设置中 **[为已安装的 GitHub App 启用 IP 允许列表继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)**。Claude GitHub App 注册了其 IP 范围，因此启用此设置允许访问而无需手动配置。要 **[改为手动将范围添加到您的允许列表](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)**，或配置其他防火墙，请参阅 **[Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)**。
 
 ### GitHub Enterprise Server（自托管）
 
@@ -182,7 +182,7 @@ Claude 自动发现存储库根目录中的 REVIEW.md。无需配置。
 
 常见 GHES 设置问题：
 
-- **“公开不能是私有”设置期间出错：**您的 GHES 主机名必须解析为可公开路由的 IP 地址。代码审查通过互联网访问您的服务器，因此内部或专用网络地址不起作用。更新 DNS 或网络配置，使主机名解析为公共 IP，然后重试。
+- **“公共不能是私有”设置期间出错：**您的 GHES 主机名必须解析为可公开路由的 IP 地址。代码审查通过互联网访问您的服务器，因此内部或专用网络地址不起作用。更新 DNS 或您的网络配置，使主机名解析为公共 IP，然后重试。
 
 - **GitHub Enterprise Cloud 与数据驻留是不同的产品。**GitHub Enterprise Cloud 与数据驻留 (.ghe.com) 也受支持。所有者遵循 GitHub Enterprise Server 管理员设置并输入 `ghe.com` 主机名。
 
@@ -192,7 +192,7 @@ Claude 自动发现存储库根目录中的 REVIEW.md。无需配置。
 
 ### 创建自定义角色时代码审查是否可用作功能？
 
-否，代码审查目前不可添加到 **[自定义角色](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans)**。
+不，代码审查目前不可用于添加到 **[自定义角色](https://support.claude.com/en/articles/13930452-manage-custom-roles-on-enterprise-plans)**。
 
 ---
 

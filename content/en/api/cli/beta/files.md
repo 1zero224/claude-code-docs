@@ -783,7 +783,7 @@ Download File
 
 ### Returns
 
-- `unnamed_schema_1: file path`
+- `unnamed_schema_2: file path`
 
 ### Errors
 

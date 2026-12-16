@@ -66,7 +66,7 @@ For what these endpoints leave out, see [What chat messages do not return](https
 
 ## Check Claude's work
 
-Claude can make mistakes. Check results before you rely on them in research, publication, or decisions. To see how a number or figure was made, ask Claude. To have Claude check its work after it has run code with Claude Science, run the Reviewer from the chat's activity panel.
+Claude can make mistakes. Check results before you rely on them in research, publication, or decisions. To see how a number or figure was made, ask Claude. To have Claude check its work after it has run code with Claude Science, run the Reviewer from the chat's activity panel, or turn on [auto-review](https://claude.com/docs/claude-science-in-claude/core-concepts.md#auto-review), which draws down your usage faster.
 
 Claude Science in Claude is a research tool and isn't intended for clinical or diagnostic use.
 

@@ -102,7 +102,7 @@ description: 将您的自托管 Claude Managed Agents 服务器连接到 SMTP �
 
 然后，[为您的智能体开启风险检测](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/risk-detection/setup)。
 
-## 实现细节
+## 技术细节
 
 ### 信任您自己的证书颁发机构
 

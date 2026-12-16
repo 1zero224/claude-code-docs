@@ -58,14 +58,19 @@ Claude decides when to use the plugins. If it answers without them, try these:
 
 ## When Claude can't reach a website or database
 
+> [!NOTE]
+>
+> If the code runs on a machine you connected, see [Let code reach more websites](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#let-code-reach-more-websites).
+
 Some plugins look things up on public websites. If Claude can't reach a site that a plugin covers, add the plugin that covers the site. On Team and Enterprise plans, an Owner may need to add it first. [Connectors and skills](https://claude.com/docs/claude-science-in-claude/connectors-and-skills.md) shows what each one covers.
 
-On a Pro, Max, or Ultra plan, also check both of these in **Settings > Capabilities**:
+On a Pro, Max, or Ultra plan, also check these in [**Settings > Capabilities**](https://claude.ai/settings/capabilities):
 
 * **Use the internet while making files** (in some accounts, **Allow network egress**) is on.
 * **Allow plugin-listed web requests** is on.
+* No new plugin site is waiting for you to allow it. If a notice says one is, select **Review…**, then select **Allow**.
 
-On Team and Enterprise plans, ask an Owner to check that the **Allow network egress** and **Allow plugin-listed web requests** toggles are on in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities). Searching scientific databases and other websites may not be available for your organization.
+On Team and Enterprise plans, ask an Owner to check that the **Allow network egress** and **Allow plugin-listed web requests** toggles are on in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities). If a plugin update added the site, an Owner on a Team plan may need to [allow it](https://claude.com/docs/claude-science-in-claude/connectors-and-skills.md#allow-a-new-site-from-a-plugin-update) there too. On an Enterprise plan, the site can't be allowed that way yet. Searching scientific databases and other websites may not be available for your organization.
 
 To let Claude reach a site that no plugin covers, on a Pro, Max, or Ultra plan look for allowed websites or allowed domains in **Settings > Capabilities**. On Team and Enterprise plans, ask an Owner.
 
@@ -75,9 +80,26 @@ Then ask again. If Claude still can't reach the site, wait a few minutes and sta
 
 Saved credentials, like API keys and passwords, aren't available in Claude yet. Some services let you sign in through a connector instead.
 
+Use a connector when the service has one, because it doesn't put a key where code can read it. If there's no connector and you accept the risk, Claude can use an API key from a file on [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md). Claude asks first, then tells you how to save the key.
+
+> [!WARNING]
+>
+> Keeping a key in a file isn't recommended. Any code that can read the file, including a malicious package, could send your key to any site it can reach. Use a key with limited access that you can revoke, and never paste it into the chat.
+
+## When code doesn't run on your computer
+
+If Claude can't run code on your own computer, look for a notice above the message box:
+
+* **Can’t reach**, followed by your computer's name: check that the computer is awake and online, with the Claude desktop app open. A VPN or firewall can also block the connection. Then select **Try again**.
+* **Code can’t run on this computer yet**, in the desktop app: select **See how to fix**. Depending on the cause, reinstall the app, update your operating system, or, on Windows, turn on **Virtual Machine Platform** in **Windows Features** and restart your computer. Code runs in the cloud until you fix it.
+
+If you don't see a notice, check the [setup steps for your computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer) and the [settings for Team and Enterprise plans](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#team-and-enterprise-plans).
+
 ## When code runs out of memory
 
 If code in the virtual machine on your own computer fails with **Out of memory** or `failed: oom`, [raise the memory limit](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), then ask Claude to try again.
+
+If the desktop app shows **This analysis ran out of memory**, select the button that raises the limit, such as **Raise limit to 12 GB**, and follow the steps. Applying the new limit stops any running jobs.
 
 ## When your server, lab machine, or cluster doesn't connect
 
@@ -89,6 +111,14 @@ Try these fixes for [your own compute](https://claude.com/docs/claude-science-in
 * **You need `sudo` and don't have it**: ask the machine's admin to run the line shown in the terminal. It installs bubblewrap, which sandboxes Claude's code. Then run the **Add compute** command again.
 * **The machine is behind a firewall**: allow outbound HTTPS to `api.anthropic.com`, `platform.claude.com`, `claude.ai`, and `downloads.claude.ai`. To install packages, also allow `pypi.org`, `files.pythonhosted.org`, `conda.anaconda.org`, `github.com`, and `*.githubusercontent.com`. If the firewall can't allow these sites, [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh) instead.
 * **Your cluster doesn't let programs keep running on the login node**: start a job with `srun --pty bash -l`, and run the command there. The compute node needs internet access, and the connection ends when the job does.
+
+## When a clone, install, or workflow fails on a Mac
+
+With **Run directly on this Mac** or remote control, code runs in a [sandbox](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer). To help protect your Mac, the sandbox blocks some file names that Mac apps use. If code fails with `Operation not permitted`, try these fixes:
+
+* **`git clone` stops at a Mac app in the repository**: ask Claude to get the rest of the repository without the app.
+* **`pip` can't install a package, such as PySide6**: ask Claude to add it with its packages tool.
+* **Snakemake fails**: use a project folder whose name doesn't end in `.app`. If the workflow has a `resources` folder, change `shadow: "shallow"` to `shadow: "full"`.
 
 ## When a figure or table doesn't open
 

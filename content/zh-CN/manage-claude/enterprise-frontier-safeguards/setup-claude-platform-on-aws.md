@@ -96,6 +96,8 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 只有符合资格的组织才能获得 Enterprise Frontier Safeguards。如需申请访问权限，请联系您的 Anthropic 客户团队。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。EFS 目前仅供您的组织内部使用。如果您的组织开启了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，则无法获得 EFS。EFS 无法与某些 Anthropic 访问计划结合使用，因此请告知您的 Anthropic 客户团队您的组织使用了哪些计划。
 
+您可以将 EFS 与 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program) 结合使用。
+
 接受条款所改变的不仅仅是您计划使用的工作区。请在接受之前阅读以下主要变化：
 
 <AccordionGroup>
@@ -122,7 +124,11 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 ### 接受条款
 
+只有在您接受条款，并且 Anthropic 记录了您的组织不处理 PHI 之后，您才能获得访问权限。该记录会[排除您的组织的 HIPAA 就绪资格](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)。
+
 要接受条款，请前往 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面，并在 **Enterprise Frontier Safeguards** 卡片上点击 **Accept terms**。如果您在那里看不到 **Accept terms**，请在同一页面上点击 **Open Verification Portal**，然后在 Verification Portal 中点击 **Accept terms**。
+
+如果门户询问有关 PHI 的问题，请按照其提示操作。如果没有询问，请让您的 Anthropic 客户团队添加该记录。
 
 如果您无法打开 Verification Portal，或在那里也看不到 **Accept terms**，请向您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
 

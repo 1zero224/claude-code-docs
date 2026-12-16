@@ -202,7 +202,7 @@ featureMetadata:
 
 ### 引导客户进行批准
 
-在您的产品中客户管理计费或集成的位置，添加一个 [Link your Claude organization 按钮](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-button)。其 HTML、颜色和徽标均可直接复制。
+在您的产品中客户管理计费或集成的位置，添加一个 [Link your Claude organization 按钮](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/buttons#linked-billing)。其 HTML、颜色和徽标均可直接复制。
 
 批准页面仅提供当前登录 Claude 账户的组织，由客户选择的组织付款。有关在按钮旁显示的内容，请参阅[告知客户的内容](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#what-to-tell-your-customers)。
 

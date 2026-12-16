@@ -86,7 +86,7 @@ Claude 的回复包含引用，指示哪些电子邮件、日历事件或文档�
 
 3. 搜索您最近访问的文档或粘贴文档的 URL。
 
-4. 发送消息时，Claude 会访问并处理文档以为其响应提供信息。
+4. 发送消息时，Claude 会访问并处理文档以为其回复提供信息。
 
 您可以将多个文件添加到单个聊天中，为 Claude 提供全面的上下文。这些文件必须符合对话的上下文窗口。
 
@@ -104,7 +104,7 @@ Google Drive 连接器仅在添加到私有项目中的**文件**时可用。此
 
 5. 您的文档已添加到项目知识库中，Claude在该项目中聊天时可以访问。
 
-添加到聊天和项目中的Google文档直接从Google Drive同步，因此您始终使用最新版本。
+添加到项目的Google文档会从Google Drive同步。在大型项目中，更改可能需要几小时才能显示。
 
 ### 实时编辑Google文档、表格和幻灯片
 
@@ -132,7 +132,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 2. 悬停在“连接器”上。
 
-3. 单独打开或关闭连接器。
+3. 打开或关闭单个连接器。
 
 ---
 
@@ -140,27 +140,27 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - 使用这些连接器前，您必须直接使用Google账户进行身份验证。
 
-- 在Team和Enterprise计划上，这些连接器可能已为您的组织启用。要检查，请导航到**[组织设置 > 连接器](https://claude.ai/admin-settings/connectors)**。如果未启用，Owner或Primary Owner必须在账户级别启用它们，然后个人用户才能进行身份验证。
+- 在Team和Enterprise计划中，这些连接器可能已为您的组织启用。要检查，请导航到**[组织设置 > 连接器](https://claude.ai/admin-settings/connectors)**。如果未启用，Owner或Primary Owner必须在账户级别启用它们，然后个人用户才能进行身份验证。
 
 - Claude只能访问您已连接的Google账户的Gmail、日历和Drive数据。
 
-- Claude仅在您明确提出问题或请求需要此信息的操作时才访问您的数据，并检索所需的最少信息。
+- Claude仅在您明确提出问题或请求需要此信息的操作时访问您的数据，并检索所需的最少信息。
 
 - Claude镜像您现有的权限——您无法访问您在Google Workspace中已无权访问的信息。
 
 - 使用连接器检索的数据存储在Anthropic服务器上，受Anthropic安全基础设施保护（详见我们的**[信任中心](https://trust.anthropic.com/controls#organizational-security)**）。此数据与其关联的聊天一起保留，因此您可以通过删除聊天来删除任何检索的数据。
 
-- 我们不会在您的Gmail、Drive或日历连接器数据上训练我们的模型，确保您的私人信息保持私密。
+- 我们不会使用您的Gmail、Drive或日历连接器数据来训练我们的模型，确保您的私人信息保持私密。
 
-  - **注意**：如果您使用我们的消费者产品（例如Claude Free、Pro、Max、Ultra，以及使用这些账户的Claude Code），并且您已选择允许我们使用您的聊天和编码会话进行模型训练，那么您从Gmail、Drive、日历复制/粘贴的任何内容或Claude的响应中包含来自这些连接器的特定信息可能会被用于改进我们的模型。有关更多信息，请参阅**[我的数据是否用于模型训练？](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)**
+  - **注意**：如果您使用我们的消费者产品（例如Claude Free、Pro、Max、Ultra，以及使用这些账户的Claude Code），并且您已选择允许我们使用您的聊天和编码会话来进行模型训练，那么您从Gmail、Drive、日历复制/粘贴的任何内容或Claude的包含这些连接器特定信息的响应可能被用于改进我们的模型。有关更多信息，请参阅**[我的数据是否用于模型训练？](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)**
 
 - 数据在静止和传输中都经过加密。
 
-- Claude会议（测试版）也使用您的Google日历连接，工作方式与上述不同。请参阅**[使用Claude会议](https://support.claude.com/en/articles/18325154-use-claude-meetings)**。
+- Claude Meetings（测试版）也使用您的Google日历连接，工作方式与上述不同。请参阅**[使用Claude Meetings](https://support.claude.com/en/articles/18325154-use-claude-meetings)**。
 
 ### 关于Gmail权限的说明
 
-在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在自动模式之外，默认情况下仅在您明确批准时才这样做。在Team和Enterprise计划上，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
+在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在Auto模式之外，默认情况下仅在您明确批准时才这样做。在Team和Enterprise计划中，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
 
 ---
 
@@ -188,7 +188,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 如果您看到错误“*请重试。您可能需要使用Google Drive账户重新连接”*，请按照以下步骤操作：
 
-1. 导航到**[自定义 > 连接器](https://claude.ai/customize/connectors)**。
+1. 转到**[您的连接器](https://claude.ai/customize/connectors/yours)**。
 
 2. 找到您的Google连接器并点击它以查看详细信息。
 
@@ -198,21 +198,21 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 5. 下次在聊天中使用Google Workspace功能时，您将被重定向到Google进行重新身份验证。
 
-如果您仍有问题，请从Google账户设置中断开连接，访问[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击进入设置，然后选择“删除所有连接”。不要删除您用来使用Google登录Claude的单独条目。
+如果您仍然遇到问题，请从Google账户设置中断开连接，地址为[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击进入设置，然后选择“删除所有连接”。不要删除您用来使用Google登录Claude的单独条目。
 
 ### Google Workspace管理员配置
 
-如果您的组织使用Google Workspace且连接器不工作（您可能会看到*“Claude无法完成Google Drive连接。请重试。”*、较旧的*“Google Drive授权失败”*消息、*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*或`access_not_configured`），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
+如果您的组织使用Google Workspace且连接器不工作（您可能看到*“Claude无法完成Google Drive连接。请重试”*、较旧的*“Google Drive授权失败”*消息、*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*或`access_not_configured`），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
 
 1. 转到**[admin.google.com](https://admin.google.com)**
 
-2. 导航到**安全 > 访问和数据控制 > API 控制 > 管理第三方应用访问**。
+2. 导航至**安全 > 访问和数据控制 > API 控制 > 管理第三方应用访问**。
 
 3. 点击“添加应用，”然后选择“OAuth 应用名称。”
 
 4. 搜索“Claude”并将其设置为“受信任。”
 
-5. 等待大约 15 分钟以便 Google 的政策传播，然后尝试重新连接。
+5. 等待约 15 分钟以便 Google 的政策传播，然后尝试重新连接。
 
 Docs、Sheets 和 Slides 的实时编辑使用相同的 Claude for Google Drive 应用。管理员只需批准一次，无需为每种文件类型单独批准。
 
@@ -222,7 +222,9 @@ Docs、Sheets 和 Slides 的实时编辑使用相同的 Claude for Google Drive 
 
 ### 将 Google 文档添加到聊天后，如果我更新它会发生什么？
 
-该文档将继续与 Google Drive 中的最新版本同步。
+在网络上，Claude 会保留您添加 Google 文档时的副本，该副本不会更新。要使用最新更改，请再次添加 Google 文档。如果已连接 Google Drive，您也可以要求 Claude 读取当前版本。
+
+如果您粘贴无法复制的 Google 文档链接（例如因为文件过大），则只有链接会被添加到聊天中。
 
 ### 我可以将多个文件添加到单个聊天中吗？
 
@@ -230,7 +232,7 @@ Docs、Sheets 和 Slides 的实时编辑使用相同的 Claude for Google Drive 
 
 ### 如果我失去对文档的访问权限会发生什么？
 
-您将无法在之前添加该文档的对话中查看其内容。文档预览将被移除，但对话历史记录会保留。
+您将无法在之前添加该文档的对话中查看其内容。文档预览会被移除，但对话历史记录会保留。
 
 ### Claude 能否访问 Google Docs 中的图像、评论或建议？
 
@@ -238,19 +240,19 @@ Claude 可以看到 Google Docs 中的评论和建议，但看不到图像。
 
 ### 我如何让 Claude 创建 Google 文件而不是本地文件？
 
-按名称请求 Google 文档、Google 表格或 Google Slides 演示文稿，或粘贴现有 Google 文件的链接。如果您请求文档但未提及 Google，Claude 将创建一个您可以下载的文件。
+按名称要求 Google 文档、Google 表格或 Google 幻灯片，或粘贴现有 Google 文件的链接。如果您要求创建文档但未提及 Google，Claude 会创建一个您可以下载的文件。
 
 ### Claude 编辑文件时我可以编辑它吗？
 
 可以。您和 Claude 可以同时在同一文件中工作。Claude 在每次更改前重新读取当前内容，但在繁忙的文件中，请检查结果。
 
-### 为什么 Claude 要求我在窗格中登录 Google？
+### Claude 为什么要求我在窗格中登录 Google？
 
 连接器允许 Claude 更改您的文件，窗格需要自己的 Google 会话来显示它。请使用您连接到 Claude 的同一 Google 账户登录。
 
 ### Claude 可以代表我发送电子邮件吗？
 
-可以。Claude 可以从 Gmail 发送、回复和转发电子邮件，在自动模式外，默认在执行这些操作前请求您的批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，除非自动检查将其标记为风险或您的组织要求批准，否则这些操作可以在不询问您的情况下运行。该检查可能会遗漏风险操作。要自己批准它们，请使用手动模式或将工具的权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划中，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
+可以。Claude 可以从 Gmail 发送、回复和转发电子邮件，在自动模式外，默认情况下在执行这些操作前会要求您批准。在**[自动模式](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**中，除非自动检查将其标记为风险或您的组织要求批准，否则这些操作可以在不询问您的情况下运行。该检查可能会遗漏风险操作。要自己批准它们，请使用手动模式或将工具权限设置为**[“始终询问”](https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork#h_c274f6c9b5)**（如果该选项可用）。在 Team 和 Enterprise 计划中，所有者决定成员是否可以允许这些操作在不每次都询问的情况下运行。
 
 ### 我可以选择不使用这些连接器吗？
 

@@ -413,7 +413,7 @@ visual hierarchy, and engaging animations where appropriate.
 <Accordion title="控制输出格式">
   预填充曾被用于强制特定的输出格式，例如 JSON/YAML、分类以及类似模式，通过预填充将 Claude 约束在特定结构中。
 
-  **迁移：** [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)功能专门用于约束 Claude 的响应遵循给定的 schema。请先尝试要求模型遵循您的输出结构，因为较新的模型在被告知时能够可靠地匹配复杂的 schema，尤其是在配合重试机制实现时。对于分类任务，可以使用带有包含有效标签的 enum 字段的工具，或者使用结构化输出。
+  **迁移：** [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)功能专门用于使 Claude 的响应遵循给定的 schema。请先尝试要求模型遵循您的输出结构，因为较新的模型在被告知时能够可靠地匹配复杂的 schema，尤其是在配合重试机制实现时。对于分类任务，可以使用带有包含有效标签的 enum 字段的工具，或者使用结构化输出。
 </Accordion>
 
 <Accordion title="消除开场白">

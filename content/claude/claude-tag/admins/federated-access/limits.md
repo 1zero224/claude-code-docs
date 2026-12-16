@@ -74,7 +74,9 @@ With **Block requests that mint new credentials** on, Agent Proxy refuses these 
 * Pub/Sub subscription creation, update, and `modifyPushConfig`, and Cloud Monitoring uptime check creation and changes.
 * Google's OAuth 2.0 token endpoint (`oauth2.googleapis.com/token`), HTTP batch requests (a path that starts with `/batch`), and any request framed as gRPC, gRPC-Web, or `$rpc`.
 
-On services not listed above, reads such as `getIamPolicy`, `testIamPermissions`, and `tokeninfo` pass. If Claude needs one of the refused services, clear the checkbox on that connection and rely on IAM alone.
+The block is best effort: it may not catch some calls that create or read keys, passwords, or tokens, or that change who has access.
+
+On services not listed above, reads such as `getIamPolicy`, `testIamPermissions`, and `tokeninfo` pass. If Claude needs one of the refused services, remove the identity in the **Cloud roles** table, connect it again with the **Block requests that mint new credentials** checkbox cleared, and rely on IAM alone.
 
 ## Shared cloud hosts
 

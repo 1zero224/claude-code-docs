@@ -6,7 +6,7 @@
 
 2. 使用切换开关更改组织的 **评分聊天**设置：
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1797193800&amp;signature=eb4e6e02d23c6250b7de7681a2e2c967289d20e56e1bf33d009b31b2cfa109e5&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yAdGavE085gFtEpvcRMvz0vtUV4fzFSDKUB%0A3%2FE3nZ%2BuOe31w3i5sOE%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2058292603/75752add0bed6a9f3ab217f01708/CleanShot%2B2026-02-12%2Bat%2B08_55_14-402x.png?expires=1797384600&amp;signature=2e19e05a94283b718ff22c90c9bdabe4950ae604c80f384bb43ba3518fd384f3&amp;req=diAiHst3n4dfWvMW1HO4zYGm8yAfGKzK085gFtEpvcQlPYw6%2F2TbQK4agdjW%0AYvDPVbAQ6TyrZcTctBs%3D%0A)
 
 此设置也适用于“探索”中精选内容的评分。关闭时，用户仍可隐藏精选内容，但其评分不会发送给 Anthropic。
 

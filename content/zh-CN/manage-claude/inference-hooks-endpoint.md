@@ -915,7 +915,7 @@ Anthropic 仅在连接尝试失败时重试，且恰好重试一次，延迟 100
 
 ### 源 IP 地址
 
-发往您的 AI 安全服务器的请求源自 `160.79.106.0/24`，这是 Anthropic 公布的[出站 IP 范围](https://platform.claude.com/docs/zh-CN/api/ip-addresses)的一部分。请将该地址块加入允许列表，而不是同一页面上的入站范围，后者并不涵盖它。允许列表可以缩小您服务器的暴露面，但它不能替代签名验证：该地址块承载的 Anthropic 出口流量不仅限于推理钩子。
+发往您的 AI 安全服务器的请求源自 `160.79.104.0/21` 或 `153.61.216.0/21`，这是 Anthropic 公布的[出站 IP 范围](https://platform.claude.com/docs/zh-CN/api/ip-addresses#outbound-ip-addresses)的一部分。请将这些地址块加入允许列表，而不是同一页面上的入站范围，后者并不涵盖所有这些地址块。允许列表可以缩小您服务器的暴露面，但它不能替代签名验证：这些地址块承载的 Anthropic 出口流量不仅限于推理钩子。
 
 ## 向前兼容性
 

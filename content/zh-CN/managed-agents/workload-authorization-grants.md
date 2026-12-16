@@ -38,7 +38,7 @@ featureMetadata:
   工作负载授权许可目前处于 beta 阶段，需申请后方可使用。请为您的组织[申请访问权限](https://claude.com/form/workload-authorization-grants)。
 </Note>
 
-“Workload authorization grants”（工作负载授权许可），即 WAG，是 Claude Managed Agents 中智能体身份的一部分。它们让智能体能够以其自己的服务账户（而不是以您的身份）访问 MCP 服务器。您无需创建、存储或轮换任何令牌或密钥。WAG 基于 [Workload Authorization Grant 草案规范](https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/)。
+“Workload authorization grants”（工作负载授权许可），即 WAG，是 Claude Managed Agents 中智能体身份的一部分。它们让智能体能够以其自己的身份（而不是以您的身份）访问 MCP 服务器。您无需创建、存储或轮换任何令牌或密钥。WAG 基于 [Workload Authorization Grant 草案规范](https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/)。
 
 当智能体不代表任何一个用户执行操作时（例如分拣所有新支持工单的智能体），请使用 WAG。相比之下，如果智能体代表特定用户执行操作（例如读取该用户的电子邮件），请改为存储该用户的令牌（请参阅[使用 vault 进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)）。
 
@@ -232,7 +232,7 @@ featureMetadata:
 
 [OAuth 凭据的验证端点](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#diagnose-an-o-auth-refresh-failure)不支持 `wag` 凭据。
 
-## 实现细节、规则和特殊情况
+## 技术细节、规则和特殊情况
 
 ### 令牌如何共享和续期
 

@@ -287,7 +287,7 @@ Open the bundle's page from the **Bundles** tab under **Claude's access** in [**
 
 * **Domain**: the hostname to allow; a wildcard is allowed as the leftmost label, like `*.example.com`, and covers subdomains at any depth but not `example.com` itself
 * **Ports**: `443` unless the service listens on another port
-* **Advanced**: the HTTP methods the entry allows, **Read-only** (`GET`, `HEAD`, and `OPTIONS`) unless you change it. Select **All methods** or **Custom** for a host that needs other methods, such as the `POST` requests an MCP server or `git clone` sends
+* **Advanced**: the HTTP methods the entry allows, **Read-only** (`GET`, `HEAD`, and `OPTIONS`) unless you change it. Select **All methods** or **Custom** for a host that needs other methods, such as the `POST` requests an MCP server or `git clone` sends. To allow only some paths, enter regular expressions such as `^/api/` under **Path patterns (optional)**
 
 For example, to let Claude check a vendor's status page at `status.example.org`, enter `status.example.org` in the **Domain** field and leave the other fields as they are.
 
@@ -297,6 +297,7 @@ You don't have to predict the full list up front. When a request is blocked, Cla
 * **The entry matches the exact host.** A wildcard like `*.example.com` doesn't cover `example.com` itself, and `www.example.com` and `example.com` are different hosts.
 * **The request didn't move to another host.** If the page redirects, or loads from a CDN or a sign-in host, allow that host too; Claude names the host it was blocked on.
 * **The port is listed.** Needed only when the service listens on something other than 443.
+* **No blocked domain covers the request.** Look for entries with a **Blocked** badge in the bundles that apply to the channel. See [Allowed and blocked domains](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) for when a block wins.
 * **The method is allowed.** A **Read-only** entry doesn't allow `POST`, `PUT`, `PATCH`, or `DELETE` requests to the host.
 * **A minute has passed since you saved the entry.** Agent Proxy picks up a new entry within about a minute, in existing threads as well as new ones, so retry in the same thread after a short wait.
 * **The bundle applied before the thread started.** A bundle added to a channel after a thread started isn't guaranteed to reach that thread, so start a fresh thread to use its entries.
@@ -307,6 +308,20 @@ Typical entries are hosts the work calls without a key, such as a docs site or a
 > [!NOTE]
 >
 > [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) carries only HTTP and HTTPS. A protocol that isn't HTTP, such as SSH, can't cross the proxy, so a domain entry doesn't make a host reachable over SSH.
+
+### Block a domain
+
+Block a domain to stop requests from a channel's sandbox to a host that the channel could otherwise reach. For example, you can allow `*.example.com` and block `uploads.example.com` in the same bundle. GitHub API requests and git operations aren't affected, because they go through a separate GitHub proxy.
+
+Open the bundle's page from the **Bundles** tab under **Claude's access** in [**Organization settings > Claude Tag**](https://claude.ai/admin-settings/claude-tag). Under **What's in it**, click **Add** and choose **Domain**. Select **Block**, fill in the fields, and click **Block domain**:
+
+* **Domain**: the hostname to block. A wildcard such as `*.example.com` covers subdomains but not `example.com` itself
+* **Ports (optional)**: the ports to block. Leave the field empty to block every port
+* **Advanced**: the HTTP methods and paths to block. A new block covers all of them. To block only some paths, enter regular expressions such as `^/api/npm/` under **Path patterns (optional)**
+
+The entry appears under **What's in it** with a **Blocked** badge.
+
+To block a domain for one workspace or channel, add the block to a bundle that applies only there. If another bundle allows the same host, see [Allowed and blocked domains](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#allowed-and-blocked-domains) for which entry wins.
 
 ### Broad web access through the environment
 

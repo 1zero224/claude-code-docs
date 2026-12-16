@@ -14,7 +14,7 @@ agent:
 
 > How Claude Desktop on 3P reads and writes files on the user's machine, and how to constrain it
 
-Like [Cowork](https://claude.com/docs/cowork/overview.md) in standard Claude Desktop, Claude Desktop on third-party (3P) works directly with files on the user's computer. Users attach one or more **workspace folders** to a session; the agent can then read, create, and modify files anywhere inside those folders, and run code against them inside the sandbox VM.
+Like [standard Claude Desktop](https://claude.com/docs/cowork/overview.md), Claude Desktop on third-party (3P) works directly with files on the user's computer. Users attach one or more **workspace folders** to a session; the agent can then read, create, and modify files anywhere inside those folders, and run code against them inside the sandbox VM.
 
 ## Workspace folder allowlist
 
@@ -33,22 +33,22 @@ Each entry is either a plain path string or an object with these fields:
 | Field | Description |
 | - | - |
 | `path` | The folder path (required). Subfolders are included. |
-| `mode` | `rw` (the default) or `ro`. The agent can view and search a read-only folder but cannot modify it in Cowork. In Code sessions other than SSH remote sessions, read-only applies to Claude's file tools only, and isn't enforced for shell commands. For SSH remote sessions, see [Read-only folders on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#read-only-folders-on-the-remote-host). |
+| `mode` | `rw` (the default) or `ro`. The agent can view and search a read-only folder but cannot modify it in a task in the Claude tab. In Code sessions other than SSH remote sessions, read-only applies to Claude's file tools only, and isn't enforced for shell commands. For SSH remote sessions, see [Read-only folders on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#read-only-folders-on-the-remote-host). |
 | `isDefaultSelected` | When `true`, the folder appears already selected on the new-task page and skips the trust prompt. Users can remove it. |
 
 For example, `[{"path": "~/Documents/Claude"}, {"path": "/Volumes/Shared/Reference", "mode": "ro"}]` lets users work in their own folder and consult the shared reference folder without changing it.
 
 > [!WARNING]
 >
-> List the folders that users work in, such as `~/Documents/Claude`, rather than the home folder or a folder that contains it, such as `/Users`. The home folder holds SSH keys and shell startup files, and Claude can read every listed folder, whatever `mode` the entry sets. Setting `mode` to `ro` on a home folder keeps Claude from changing it in Cowork, but not in Code sessions.
+> List the folders that users work in, such as `~/Documents/Claude`, rather than the home folder or a folder that contains it, such as `/Users`. The home folder holds SSH keys and shell startup files, and Claude can read every listed folder, whatever `mode` the entry sets. Setting `mode` to `ro` on a home folder keeps Claude from changing it in tasks in the Claude tab, but not in Code sessions.
 
 > [!NOTE]
 >
-> The allowlist controls what users can **attach**. In a Cowork session, Claude can also read the listed folders without the user attaching them. In [**Auto**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) mode, Claude can also change files there, unless the entry's `mode` is `ro`. The allowlist doesn't limit [local MCP servers](https://claude.com/docs/third-party/claude-desktop/extensions.md#user-extensions), which run as the user. Within an attached read/write folder, the agent can read and write every file the user's OS account can reach. Folders outside the allowed roots can't be attached in Cowork. In Code sessions, Claude's file tools can't open files there, apart from [plugin files](https://claude.com/docs/third-party/claude-desktop/code.md#plugin-files-under-allowedworkspacefolders) and, in a local session, Claude Code's own plan files.
+> The allowlist controls what users can **attach**. In a task in the Claude tab, Claude can also read the listed folders without the user attaching them. In [**Auto**](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) mode, Claude can also change files there, unless the entry's `mode` is `ro`. The allowlist doesn't limit [local MCP servers](https://claude.com/docs/third-party/claude-desktop/extensions.md#user-extensions), which run as the user. Within an attached read/write folder, the agent can read and write every file the user's OS account can reach. Folders outside the allowed roots can't be attached in the Claude tab. In Code sessions, Claude's file tools can't open files there, apart from [plugin files](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#plugin-files-under-allowedworkspacefolders) and, in a local session, Claude Code's own plan files.
 >
 > A Code session's shell commands are confined only by the sandbox described under [Code](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy). Where it applies, they can't change most files outside the roots. They can still read files outside the roots, except in the locations that [`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories) hides if you set it. Where it does not apply (Windows devices, hosts without the sandbox dependencies), the allowlist does not confine them. There, `blockReadsOutsideWorkingDirectories` can only ask the user to approve shell commands that Claude Code recognizes as reading outside the working directories, or whose command lines it can't analyze.
 >
-> To let the agent read data in Cowork without changing it, list the folder with `mode` set to `ro`.
+> To let the agent read data in tasks in the Claude tab without changing it, list the folder with `mode` set to `ro`.
 
 ## Network drives on Windows
 
@@ -63,11 +63,11 @@ The sandbox can stay running between sessions. A drive the user maps while the s
 
 > [!WARNING]
 >
-> In Cowork, tell users not to attach a network folder that Windows keeps available offline through Offline Files, such as a redirected Documents folder. In that kind of folder, a shell command that the agent runs to rename or save a file can instead delete the file from both the user's computer and the file server. The command can delete the file even if the user never approved deleting files.
+> For tasks, tell users not to attach a network folder that Windows keeps available offline through Offline Files, such as a redirected Documents folder. In that kind of folder, a shell command that the agent runs to rename or save a file can instead delete the file from both the user's computer and the file server. The command can delete the file even if the user never approved deleting files.
 >
 > Have users work in a folder on the computer's `C:` drive and copy the results to the network folder themselves. To keep users from attaching any network folder, list only local folders in [`allowedWorkspaceFolders`](#workspace-folder-allowlist).
 >
-> If a file goes missing during a Cowork session, look in the same folder for a new file with an unfamiliar name. If no such file shows, turn on **Hidden items** under **View** in File Explorer. The file can hold the missing file's latest contents, and the user can copy it to the original name.
+> If a file goes missing during a task, look in the same folder for a new file with an unfamiliar name. If no such file shows, turn on **Hidden items** under **View** in File Explorer. The file can hold the missing file's latest contents, and the user can copy it to the original name.
 
 The agent cannot attach a network-drive path on its own; only the user can, through the folder picker. This is a security boundary.
 
@@ -79,6 +79,6 @@ Users can attach a folder on a removable drive, such as a USB stick or an SD car
 
 ## WSL
 
-You do not need Windows Subsystem for Linux (WSL) to run Claude Desktop or Cowork. On Windows, Cowork's sandbox runs on the operating system's built-in virtualization, which the [readiness check](https://claude.com/docs/third-party/claude-desktop/installation.md#check-device-readiness) verifies. There is no installation path inside WSL, so run the Windows app and work with WSL files from the Windows app.
+You do not need Windows Subsystem for Linux (WSL) to run Claude Desktop. On Windows, the sandbox for tasks runs on the operating system's built-in virtualization, which the [readiness check](https://claude.com/docs/third-party/claude-desktop/installation.md#check-device-readiness) verifies. There is no installation path inside WSL, so run the Windows app and work with WSL files from the Windows app.
 
 Windows exposes a WSL distribution's filesystem as a UNC path (`\\wsl$\<distro>` or `\\wsl.localhost\<distro>`). Like any other raw UNC path, these cannot be attached as workspace folders directly. To attach files that live inside WSL as a workspace folder, map the share to a drive letter and attach the mapped drive, or copy the files to a local Windows folder. [Network drives on Windows](#network-drives-on-windows) describes what the agent can do on a mapped drive.

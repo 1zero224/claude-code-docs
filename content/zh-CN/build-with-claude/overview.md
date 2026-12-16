@@ -61,7 +61,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [服务层级](https://platform.claude.com/docs/zh-CN/api/service-tiers) | 让请求使用您组织的 Priority Tier 容量。 |
 | [会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets) | 对单个会话设置的以美元计的硬性支出上限，按公开标价计算。 |
 | [流式拒绝](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals) | 当流式分类器因可能的政策违规而中止流式响应时，该响应以 `stop_reason` `"refusal"` 结束。 |
-| [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | 将 Claude 的响应约束为您提供的 JSON schema，使输出有效且可解析。 |
+| [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | 使 Claude 的响应遵循您提供的 JSON schema，从而让输出有效且可解析。 |
 | [任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets) | 告知 Claude 完整智能体循环可用的令牌数，使其能够规划工作并在预算用完之前完成。 |
 | [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | Claude 在写出答案之前，先在思考块中逐步解决问题。 |
 | ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost) | 一种思考模式，由 Claude 针对每个请求决定是否思考以及思考多少。 |

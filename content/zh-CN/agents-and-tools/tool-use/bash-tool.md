@@ -324,8 +324,11 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
           """A bash process that stays alive between commands so state persists."""
 
           def __init__(self):
+              # 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+              keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_IDENTITY_TOKEN"]
+              unset = [arg for key in keys for arg in ("-u", key)]
               self.process = subprocess.Popen(
-                  ["/bin/bash"],
+                  ["/usr/bin/env", *unset, "/bin/bash"],
                   stdin=subprocess.PIPE,
                   stdout=subprocess.PIPE,
                   stderr=subprocess.STDOUT,  # interleave errors with output, in order
@@ -362,7 +365,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       import { createInterface, type Interface } from "node:readline";
       import { randomUUID } from "node:crypto";
 
-      // 一个在命令之间保持存活的 bash 进程，以便状态得以持久化。
+      // 一个在命令之间保持存活的 bash 进程，以便状态得以保留。
       class BashSession {
         process!: ChildProcessWithoutNullStreams;
         private lines!: Interface;
@@ -372,7 +375,10 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         }
 
         private start(): void {
-          this.process = spawn("/bin/bash", {
+          // 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+          const keys = ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_IDENTITY_TOKEN"];
+          const unset = keys.flatMap((key) => ["-u", key]);
+          this.process = spawn("/usr/bin/env", [...unset, "/bin/bash"], {
             detached: true // own process group: a timeout can kill every child
           });
           this.process.stdin.write("exec 2>&1\n"); // interleave errors with output, in order
@@ -386,7 +392,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
           const result = new Promise<string>((resolve) => {
             const onLine = (line: string): void => {
               if (line.includes(sentinel)) {
-                // 此命令的输出已完成
+                // 此命令的输出已完整
                 this.lines.off("line", onLine);
                 resolve(output.join(""));
               } else {
@@ -420,7 +426,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       Console.Write(session.ExecuteCommand("cd /tmp && pwd"));
       Console.Write(session.ExecuteCommand("pwd")); // still /tmp: the session kept its state
 
-      // 一个在命令之间保持存活的 bash 进程，以便状态得以持久化。
+      // 一个在命令之间保持存活的 bash 进程，以便状态得以保留。
       class BashSession
       {
           public Process Process { get; private set; }
@@ -432,8 +438,14 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
 
           static Process Start()
           {
-              var process = Process.Start(new ProcessStartInfo("/bin/bash")
+              // 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+              var process = Process.Start(new ProcessStartInfo("/usr/bin/env")
               {
+                  ArgumentList =
+                  {
+                      "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+                      "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash"
+                  },
                   RedirectStandardInput = true,
                   RedirectStandardOutput = true
               })!;
@@ -483,7 +495,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       	"syscall"
       )
 
-      // BashSession 是一个在命令之间保持存活的 bash 进程，因此状态得以持久保留。
+      // BashSession 是一个在命令之间保持存活的 bash 进程，以便状态得以保留。
       type BashSession struct {
       	cmd    *exec.Cmd
       	stdin  io.WriteCloser
@@ -491,7 +503,9 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       }
 
       func NewBashSession() (*BashSession, error) {
-      	cmd := exec.Command("/bin/bash")
+      	// 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+      	cmd := exec.Command("/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+      		"-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash")
       	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true} // own process group: a timeout can kill every child
       	stdin, err := cmd.StdinPipe()
       	if err != nil {
@@ -526,7 +540,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       	return output.String()
       }
 
-      // Restart 终止当前 shell，并在原位置启动一个全新的会话。
+      // Restart 终止 shell 并启动一个新会话来替代它。
       func (s *BashSession) Restart() error {
       	s.cmd.Process.Kill()
       	s.cmd.Wait()
@@ -556,7 +570,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       import java.io.OutputStreamWriter;
       import java.util.UUID;
 
-      // 一个在命令之间保持存活的 bash 进程，以便状态得以持久化。
+      // 一个在命令之间保持存活的 bash 进程，以便状态得以保留。
       class BashSession {
           Process process;
           BufferedWriter stdin;
@@ -567,7 +581,10 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
           }
 
           void start() throws IOException {
-              ProcessBuilder builder = new ProcessBuilder("/bin/bash");
+              // 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+              ProcessBuilder builder = new ProcessBuilder(
+                  "/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+                  "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash");
               builder.redirectErrorStream(true); // interleave errors with output, in order
               process = builder.start();
               stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
@@ -606,7 +623,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       ```
 
       ```php PHP
-      // 一个在命令之间保持存活的 bash 进程，以便状态得以持久化。
+      // 一个在命令之间保持存活的 bash 进程，以便状态得以保留。
       class BashSession
       {
           public $process;
@@ -620,9 +637,13 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
 
           private function start(): void
           {
-              // setsid 为 shell 提供独立的进程组：超时时可终止所有子进程
+              // setsid 为 shell 分配独立的进程组：超时时可终止所有子进程
               $this->process = proc_open(
-                  ['setsid', '/bin/bash'],
+                  // 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+                  [
+                      'setsid', '/usr/bin/env', '-u', 'ANTHROPIC_API_KEY', '-u', 'ANTHROPIC_AUTH_TOKEN',
+                      '-u', 'ANTHROPIC_IDENTITY_TOKEN', '/bin/bash',
+                  ],
                   [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]], // interleave errors with output
                   $pipes
               );
@@ -664,7 +685,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       require "open3"
       require "securerandom"
 
-      # 一个在命令之间保持存活的 bash 进程，以便状态得以持久化。
+      # 一个在命令之间保持存活的 bash 进程，使状态得以保留。
       class BashSession
         attr_reader :output, :wait_thread
 
@@ -696,9 +717,13 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         private
 
         def start
-          # popen2e 将错误与输出按顺序交错；pgroup 为 shell 分配
-          # 独立的进程组，以便超时时可以终止所有子进程
-          @stdin, @output, @wait_thread = Open3.popen2e("/bin/bash", pgroup: true)
+          # popen2e 将错误与输出按顺序交错合并；pgroup 为 shell 分配
+          # 独立的进程组，以便超时时可终止所有子进程
+          @stdin, @output, @wait_thread = Open3.popen2e(
+            # 取消设置 API 密钥和令牌，使 Claude 的命令不会继承它们
+            "/usr/bin/env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN",
+            "-u", "ANTHROPIC_IDENTITY_TOKEN", "/bin/bash", pgroup: true
+          )
         end
       end
 

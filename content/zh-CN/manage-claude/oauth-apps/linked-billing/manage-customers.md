@@ -78,7 +78,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 从您的后端，向 `auth.claude.com` 发送撤销请求，附带您应用的客户端身份验证以及以下其中一项：
 
 * **`connection_id`：**&#x7ED3;束该单个连接。如果您有此 ID，请使用它。
-* **`user_profile_id`：**&#x4EE3;替 `connection_id` 发送，它会结束您的应用在该配置文件上的所有连接，包括客户在您存储 ID 之后建立的连接。
+* **`user_profile_id`：**&#x4EE3;替 `connection_id` 发送，它会结束您的应用在该配置文件上的所有连接。这包括客户在您存储 ID 之后建立的连接。
 
 <CodeGroup exclude="shell:CLI">
   ```bash cURL
@@ -342,7 +342,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
 如果客户的连接已结束（**Unlinked**），请使用其现有的用户配置文件再次[引导他们进行批准](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#send-them-to-approve)。无需取消关联，而新建配置文件会拆分其用量历史记录。
 
-当连接处于活动状态时，您的操作取决于该连接是否具有 刷新令牌；如果客户批准了 `offline_access`，则连接具有刷新令牌：
+当连接处于活动状态时，您的操作取决于该连接是否具有刷新令牌；如果客户批准了 `offline_access`，则连接具有刷新令牌：
 
 * **连接没有刷新令牌：**&#x4E0D;要取消关联。使用相同的 `scope` 再次引导他们进行批准，这会[为您提供新的访问令牌](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#if-a-customer-approves-again)。如果访问令牌已泄露，请先[取消客户关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#unlink-a-customer)，因为再次批准不会撤销该令牌。
 * **连接具有刷新令牌，即使您已丢失该令牌：**&#x53D6;消客户关联，然后让他们再次批准，如以下步骤所述。
@@ -385,7 +385,7 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 2. 不再使用其密钥，而是以您的操作员服务账户身份为其请求计费，并在 [`billing_policy`](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer#bill-a-request) 中设置 `bill_to: "user_profile"`。
 3. 删除存储的 API 密钥，并告知客户您已删除。
 
-之后，他们的请求会计入您 [User profiles](https://platform.claude.com/customers/user-profiles) 页面上其配置文件的 **Requests**，而不会计入 **Your spend**。
+之后，他们的请求会计入您 [User profiles](https://platform.claude.com/customers/user-profiles) 页面上其配置文件的 **Requests**。这些请求不会计入 **Your spend**。
 
 ## 决定检查客户是否已关联的频率
 
@@ -397,9 +397,9 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
 检查得越频繁，就能越早发现取消关联，代价是更多的请求。
 
-## 实现细节、规则和特殊情况
+## 技术细节、规则和特殊情况
 
-本页其余部分介绍这些任务背后的 API 细节，还介绍一些特殊情况，例如取消关联失败。
+本页其余部分介绍这些任务背后的 API 细节。它还介绍一些特殊情况，例如取消关联失败。
 
 ### 如果您通过 Claude API 取消关联
 

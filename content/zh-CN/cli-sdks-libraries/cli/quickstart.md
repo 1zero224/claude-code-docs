@@ -13,7 +13,7 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
   </video>
 </Frame>
 
-与 `curl` 相比，`ant` 通过类型化的标志或管道传入的 YAML 构建请求体，而不是手写 JSON，并且可以通过 `@path` 引用将文件内容内联到字符串字段中。它使用内置的 `--transform` 查询提取响应字段，因此您无需使用 `jq` 等单独的工具，并且它会自动对列表端点进行分页。
+与 `curl` 相比，`ant` 通过类型化的标志或 stdin 上的 YAML 构建请求体，而不是手写 JSON。它可以通过 `@path` 引用将文件内容内联到字符串字段中。它使用内置的 `--transform` 查询提取响应字段，因此您无需使用 `jq` 等单独的工具。它还会自动对列表端点进行分页。
 
 <Info>
   有关特定端点的参数和响应模式，请参阅 [API 参考](https://platform.claude.com/docs/zh-CN/api/cli/messages/create)。本页面帮助您运行第一个可用的命令。有关 CLI 的其他所有功能，请参阅[使用 CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/using) 和 [CLI 脚本编写与自动化](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/scripting)。
@@ -32,7 +32,7 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.19.0
+    VERSION=2.20.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;

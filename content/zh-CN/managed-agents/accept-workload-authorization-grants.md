@@ -113,7 +113,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer
 
 在 MCP 服务器上，像验证其他任何访问令牌一样验证该访问令牌。
 
-## 实现细节和规则
+## 技术细节和规则
 
 ### 授权许可声明
 

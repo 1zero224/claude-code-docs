@@ -737,7 +737,7 @@ featureMetadata:
 
 ## 按项目标签查看用量和成本
 
-要查看总计，请打开 claude.ai 中**组织设置**下的[按项目或标签划分的支出](https://claude.ai/admin-settings/usage/projects)页面，并按您的标签键分组。要从您自己的系统获取这些数据，请参阅 Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)中的示例 API 请求。
+要查看总计，请打开 claude.ai 中**组织设置**下的[按项目或标签划分的支出](https://claude.ai/admin-settings/usage/projects)页面，并按您的标签键分组。要从您自己的系统获取按项目标签划分的用量和成本，请参阅[按项目和项目标签报告用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)。
 
 ## 注意事项
 
@@ -750,7 +750,7 @@ featureMetadata:
 
 ## 可用性
 
-用于项目标签的 Admin API 目前面向符合条件的 Claude Enterprise 组织提供 beta 版本。符合条件的组织无需开启任何设置即可访问。要了解您的组织是否符合条件，请参阅 Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+用于项目标签的 Admin API 目前面向符合条件的 Claude Enterprise 组织提供 beta 版本。符合条件的组织无需开启任何设置即可访问。要了解您的组织是否符合条件，请参阅 Claude 帮助中心的[Track spend by cost code with project tags](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 ### 哪些项目可以添加标签
 

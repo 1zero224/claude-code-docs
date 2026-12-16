@@ -45,7 +45,7 @@ Open a figure, table, or other scientific result and select **Details** to see i
 
 After Claude has run code with Claude Science, select **Notebook** (the book icon) at the top of the chat to see that code step by step, with its results and figures. You can't edit or run code there, but you can download it as a Jupyter notebook.
 
-To see how a number or figure was made, ask Claude. To have Claude check its work after it has run code with Claude Science, run the Reviewer from the chat's activity panel. Claude can make mistakes. Check any result yourself before you rely on it.
+To see how a number or figure was made, ask Claude. To have Claude check its work after it has run code with Claude Science, run the Reviewer from the chat's activity panel, or turn on [auto-review](https://claude.com/docs/claude-science-in-claude/core-concepts.md#auto-review), which draws down your usage faster. Claude can make mistakes. Check any result yourself before you rely on it.
 
 ## Share results with teammates
 

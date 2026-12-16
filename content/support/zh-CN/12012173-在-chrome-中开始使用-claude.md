@@ -4,13 +4,13 @@ Chrome 中的 Claude 是一个浏览器扩展程序，允许 Claude 与您一起
 
 ## 可用性
 
-Chrome 中的 Claude 可在付费计划（Pro、Max、Ultra、Team 和 Enterprise）、Chrome 侧边栏、Claude Cowork 和 Claude Code 中使用。侧边栏作为 Claude Cowork 会话运行。在 Enterprise 计划上，这需要所有者启用 Claude in Chrome 和云中的 Cowork；在此之前，侧边栏使用经典体验。
+Chrome 中的 Claude 在付费计划（Pro、Max、Ultra、Team 和 Enterprise）上可用，在 Chrome 侧边栏、Claude Cowork 和 Claude Code 中可用。侧边栏作为 Claude Cowork 会话运行。在 Enterprise 计划上，这需要所有者启用 Claude in Chrome 和云中的 Cowork；在此之前，侧边栏使用经典体验。
 
-**重要提示：**Chrome 中的 Claude 允许 Claude 代表您直接与网站交互。Chrome 中的 Claude 已通过我们的安全分类器进行增强，但仍存在风险。使用前，请查看 **[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428-using-claude-in-chrome-safely)**。
+**重要提示：**Claude in Chrome 允许 Claude 代表您直接与网站交互。Claude in Chrome 已通过我们的安全分类器进行增强，但仍存在风险。使用前请查看 **[安全使用 Claude in Chrome](https://support.claude.com/en/articles/12902428-using-claude-in-chrome-safely)**。
 
 ---
 
-## 您可以在哪里使用 Chrome 中的 Claude
+## 您可以在哪里使用 Claude in Chrome
 
 ### Claude Code 集成
 
@@ -28,25 +28,25 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 当您在 Claude Cowork 中启动涉及网站的聊天、任务或会话时，Claude 可以直接在 Chrome 中打开浏览器并完成工作，像人一样点击、输入和填写表单。您可以让 Claude 处理浏览器中的工作，而无需切换窗口。
 
-**注意：**Claude Cowork 还在 Claude Desktop 应用中内置了浏览器，无需安装任何内容。它本周逐步推出。如果您已经使用 Chrome 中的 Claude，它将保持为 Cowork 的首选浏览器；否则 Cowork 默认使用内置浏览器。在 **Settings > Cowork > Preferred browser** 中选择其中任一个。在 **[在 Claude Cowork 中使用内置浏览器](https://support.claude.com/en/articles/16607400)**中了解更多信息。
+**注意：**Claude Cowork 还在 Claude Desktop 应用中内置了浏览器，无需安装任何内容。它本周逐步推出。如果您已经使用 Claude in Chrome，它将保持为 Cowork 的首选浏览器；否则 Cowork 默认使用内置浏览器。在 **Settings > Cowork > Preferred browser** 中选择其中任一个。在 **[在 Claude Cowork 中使用内置浏览器](https://support.claude.com/en/articles/16607400)**中了解更多信息。
 
-按照以下步骤在您的桌面应用中连接 Chrome 中的 Claude：
+按照以下步骤在您的桌面应用中连接 Claude in Chrome：
 
 1. 单击左下角的您的首字母缩写，然后选择 “Settings”。
 
-2. 导航到 “Customize”，然后 “Connectors”。
+2. 转到 **[连接器页面](https://claude.ai/customize/connectors)**。
 
 3. 在列表中找到 **Claude in Chrome** 并单击 “Configure”。
 
-4. 打开连接器开关，然后下载并安装扩展程序（如果您还没有安装）。
+4. 打开连接器，然后下载并安装扩展程序（如果您还没有安装）。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797193800&amp;signature=dc26a07937ff40c623899e30a45f6accbd5e98cb32c588ec337a416d0d84d991&amp;req=diYnEsB9noleWPMW1HO4zUOPbfvHn%2BGFnt%2F2nPMwUPidd4HZoz%2BEts2hRRWt%0Ag1xSGGWa0QgyAVjGdGs%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797422400&amp;signature=34412e9cea23e38853dc6d293c8cc5ba19293792708df796fa5c4a8bd109a58b&amp;req=diYnEsB9noleWPMW3nq%2BgYRoBvFL8eLGMtFouCD7O2ho8YGyQw5IgcREBYh%2F%0AIootHRW85SE4w9mjNNVWZzDN7GA%3D%0A)
 
-完成这些步骤将把 Chrome 中的 Claude 添加到您与 Claude 的聊天中的 “Connectors” 下拉菜单。这在默认情况下是禁用的，因此您需要为每个对话手动启用它。
+完成这些步骤将把 Claude in Chrome 添加到您与 Claude 聊天的 “Connectors” 下拉菜单中。这在默认情况下是禁用的，因此您需要为每个对话手动启用它。
 
 ### 在浏览器侧边栏中与 Claude 聊天
 
-打开 Claude 侧边栏，在您所在的页面旁边与 Claude 一起工作。Claude 可以看到页面上的内容并对其进行操作，读取、点击、输入、导航和填写表单，因此您可以获得帮助而无需离开浏览器窗口。
+打开 Claude 侧边栏，在您所在页面的旁边与 Claude 一起工作。Claude 可以看到页面上的内容并对其进行操作，读取、点击、输入、导航和填写表单，因此您可以获得帮助而无需离开浏览器窗口。
 
 在 Max、Ultra 和 Team 计划上，在 Pro 计划上（当推出到达您时），以及在您的管理员已启用的 Enterprise 计划上，侧边栏作为 Claude Cowork 会话运行，这意味着：
 
@@ -64,17 +64,17 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 - 在您观看时逐步完成网站上的任务。
 
-侧边栏以 “Automatically approve” 模式启动：Claude 持续工作，审查每个操作的安全性，并在需要您批准时暂停询问。如果您切换到不同的模式，**侧边栏会为将来的会话保留您的选择**。在[**Chrome 中的 Claude 权限指南**](https://support.claude.com/en/articles/12902446)中了解更多信息。
+侧边栏以 “Automatically approve” 模式启动：Claude 持续工作，审查每个操作的安全性，并在需要您批准时暂停询问。如果您切换到不同的模式，**侧边栏会为将来的会话保留您的选择**。在[**Claude in Chrome 权限指南**](https://support.claude.com/en/articles/12902446)中了解更多信息。
 
-**注意：**在 Enterprise 计划上，Cowork 侧边栏需要您的管理员启用云中的 Cowork 和您的组织的 Chrome 中的 Claude。如果您看到经典侧边栏，请联系您的管理员。在 **[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls#h_bdb63199e1)**中了解更多信息。
+**注意：**在 Enterprise 计划上，Cowork 侧边栏需要您的管理员启用云中的 Cowork 和您的组织的 Claude in Chrome。如果您看到经典侧边栏，请联系您的管理员。在 **[Claude in Chrome 管理员控制](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls#h_bdb63199e1)**中了解更多信息。
 
-要打开侧边栏，请单击 Chrome 工具栏中的 Claude 图标。它在您浏览时保持可见。如果您还没有安装扩展程序，请参阅下面的 **[安装 Chrome 中的 Claude](#h_e0aabae2db)**。
+要打开侧边栏，请单击 Chrome 工具栏中的 Claude 图标。它在您浏览时保持可见。如果您还没有安装扩展程序，请参阅下面的 **[安装 Claude in Chrome](#h_e0aabae2db)**。
 
 **注意：**侧边栏无需额外设置即可读取您所在的标签页。需要您的本地文件、您的计算机或 Claude 从另一个界面驱动 Chrome 的任务仍然需要打开并连接 Claude Desktop 应用，即使您的会话在云中运行。
 
 **切换回经典侧边栏：**
 
-如果您更喜欢使用之前的侧边栏，您可以随时切换回来：
+如果您更喜欢使用之前的侧边栏，您可以随时切换回去：
 
 1. 在 Chrome 中打开侧边栏。
 
@@ -86,19 +86,19 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 ## 模型选择
 
-Chrome 中的 Claude 可在所有公开模型上使用。
+Chrome 中的 Claude 在所有公开模型上可用。
 
 ---
 
-## 安装 Chrome 中的 Claude
+## 安装 Claude in Chrome
 
 1. 打开 Google Chrome 浏览器窗口。
 
-  1. **注意：**Chrome 中的 Claude 在其他基于 Chromium 的网络浏览器或移动设备上不受支持。
+  1. **注意：**Claude in Chrome 在其他基于 Chromium 的网络浏览器或移动设备上不受支持。
 
-2. 访问 **[Chrome Web Store](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)** 以查找 Chrome 中的 Claude。
+2. 访问 **[Chrome Web Store](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)** 以查找 Claude in Chrome。
 
-3. 单击 “Add to Chrome” 以安装扩展程序。
+3. 单击 “Add to Chrome” 安装扩展程序。
 
 4. 出现提示时，使用您的 Claude 账户凭据登录。
 
@@ -112,25 +112,25 @@ Claude 图标将出现在您的 Chrome 工具栏中。点击它可在侧面板�
 
 ## 在 Chrome 中安装 Claude 所需的权限
 
-您需要授予 Chrome 中的 Claude 以下权限才能安装和使用该扩展程序：
+您需要授予 Claude in Chrome 以下权限才能安装和使用该扩展程序：
 
-| **权限**                              | **Claude 需要此权限的原因**                                                          |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| sidePanel                           | 这使 Claude 能够在浏览器侧面显示为一个面板，因此您可以在浏览任何网站时与 Claude 聊天。                          |
-| storage                             | 这使 Claude 能够保存您的偏好设置，以便在您关闭并重新打开浏览器时仍然存在。                                    |
-| scripting                           | 这使 Claude 能够读取网页上的文本，以便帮助您完成任务。                                              |
-| debugger                            | 这是使 Claude 能够实际控制您的浏览器的权限——点击按钮、输入文本和截图——当您要求它为您完成任务时。                       |
-| tabGroups                           | 这使 Claude 能够将其打开的标签页组织到一个具有不同颜色的单独组中，以便您可以轻松区分 Claude 使用的标签页和您的个人浏览。         |
-| tabs                                | 这使 Claude 能够在为您完成任务时打开、关闭和切换浏览器标签页。                                          |
-| alarms                              | 这使 Claude 能够在您选择的特定时间运行计划任务——例如每天在设定的时间检查网站上的内容。                             |
-| notifications                       | 这使 Claude 能够在完成任务或需要您采取行动时向您的计算机发送通知。                                        |
-| system.display                      | 这使 Claude 能够了解您的屏幕大小，以便在自动化任务时准确点击正确的位置。                                     |
-| webNavigation                       | 这使 Claude 能够在检测到您访问高风险网站时进行干预。                                               |
-| declarativeNetRequestWithHostAccess | 这使扩展程序能够向 Anthropic 的服务器标识自己，帮助我们了解浏览器扩展程序的使用方式并排查任何问题。                      |
-| offscreen                           | 这使 Claude 能够在需要您注意时在后台播放通知声音。                                                |
-| nativeMessaging                     | 这将使扩展程序与您计算机上的其他 Anthropic 产品（如 Claude Desktop 或 Claude Code）无缝集成，一旦我们启用该功能。 |
-| downloads                           | 这使 Claude 能够从网站下载文件并在您要求保存或处理文件作为自动化工作流的一部分时打开它们。                            |
-| unlimitedStorage                    | 这使 Claude 能够在本地存储更多数据（如详细工作流的复杂说明），超过 Chrome 为扩展程序设置的正常限制。                   |
+| **权限**                              | **Claude 需要此权限的原因**                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| sidePanel                           | 这使 Claude 能够在浏览器侧面显示为一个面板，因此您可以在浏览任何网站时与 Claude 聊天。                            |
+| storage                             | 这使 Claude 能够保存您的偏好设置，以便在您关闭并重新打开浏览器时仍然保留这些设置。                                  |
+| scripting                           | 这使 Claude 能够读取网页上的文本，以便帮助您完成任务。                                                |
+| debugger                            | 这是使 Claude 能够实际控制您的浏览器的功能——点击按钮、输入文本和截图——当您要求它为您完成任务时。                         |
+| tabGroups                           | 这使 Claude 能够将它打开的标签页组织到一个具有不同颜色的单独组中，因此您可以轻松区分 Claude 使用的标签页和您的个人浏览。           |
+| tabs                                | 这使 Claude 能够在为您完成任务时打开、关闭和切换浏览器标签页。                                            |
+| alarms                              | 这使 Claude 能够在您选择的特定时间运行计划任务——例如每天在设定的时间检查网站上的某些内容。                             |
+| notifications                       | 这使 Claude 能够在完成任务或需要您采取行动时向您的计算机发送通知。                                          |
+| system.display                      | 这使 Claude 能够了解您的屏幕大小，以便在自动化任务时准确点击正确的位置。                                       |
+| webNavigation                       | 这使 Claude 能够在检测到您访问高风险网站时进行干预。                                                 |
+| declarativeNetRequestWithHostAccess | 这使扩展程序能够向 Anthropic 的服务器标识自己，帮助我们了解浏览器扩展程序的使用方式并排查任何问题。                        |
+| offscreen                           | 这使 Claude 能够在需要您注意时在后台播放通知声音。                                                  |
+| nativeMessaging                     | 这将使扩展程序能够与您计算机上的其他 Anthropic 产品（如 Claude Desktop 或 Claude Code）无缝集成，一旦我们启用该功能。 |
+| downloads                           | 这使 Claude 能够从网站下载文件并在您要求保存或处理文件作为自动化工作流的一部分时打开它们。                              |
+| unlimitedStorage                    | 这使 Claude 能够在本地存储更多数据（如详细工作流的复杂说明），超过 Chrome 为扩展程序设置的正常限制。                     |
 
 有关更多信息，请参阅 **[Google Chrome 权限文档](https://developer.chrome.com/docs/extensions/reference/permissions-list)**。
 
@@ -166,7 +166,7 @@ Claude 内置了如何导航流行平台的知识，包括 Slack、Google Calend
 
 ### 使用 1Password 登录
 
-当任务需要登录时，Claude 可以从 1Password 请求登录凭证，而不是在登录页面停止。您可以通过生物识别方式批准每个请求，1Password 会直接填充凭证，因此 Claude 永远看不到您的密码或一次性代码。1Password for Claude 在 macOS 上处于测试阶段。详细了解请参阅 **[1Password for Claude 入门](https://support.claude.com/en/articles/15936181)**。
+当任务需要登录时，Claude 可以从 1Password 请求登录凭证，而不是在登录页面停止。您可以通过生物识别方式批准每个请求，1Password 会直接填充凭证，因此 Claude 永远看不到您的密码或一次性代码。1Password for Claude 在 macOS 上处于测试阶段。详细了解请参阅**[1Password for Claude 入门](https://support.claude.com/en/articles/15936181)**。
 
 ### 后台工作流
 
@@ -184,13 +184,13 @@ Claude 处理复杂的多步骤工作流，即使您切换标签页也能继续�
 
 将效果最好的提示词保存为快捷方式，并立即重复使用这些经过验证的工作流：
 
-1. 制作出效果良好的提示词后，将其保存为快捷方式。
+1. 制作出有效的提示词后，将其保存为快捷方式。
 
 2. 在聊天中输入“/”来访问您保存的快捷方式。
 
 3. 选择您的快捷方式以立即应用相同的说明。
 
-4. 通过扩展设置编辑或删除快捷方式。
+4. 通过扩展程序设置编辑或删除快捷方式。
 
 您还可以安排快捷方式来自动化重复任务。
 
@@ -204,8 +204,8 @@ Claude 处理复杂的多步骤工作流，即使您切换标签页也能继续�
 
 如果您在团队或企业计划中在 Chrome 上使用 Claude，您的管理员可能已配置影响您体验的设置：
 
-- **扩展可用性：**您的管理员控制是否为您的组织启用该扩展。
+- **扩展程序可用性：**您的管理员控制是否为您的组织启用该扩展程序。
 
 - **网站访问：**您的管理员可以使用允许列表和阻止列表限制 Claude 可以访问的网站。
 
-如果您无法安装或使用该扩展，请联系您组织的管理员。有关管理员文档，请参阅 **[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128-claude-for-chrome-admin-controls)**。
+如果您无法安装或使用该扩展程序，请联系您组织的管理员。有关管理员文档，请参阅**[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128-claude-for-chrome-admin-controls)**。
