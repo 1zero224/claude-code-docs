@@ -27,8 +27,9 @@ Fill out the form below to get the full report, or check out the [report snapsho
 By submitting, you acknowledge the Anthropic [Privacy Policy(opens in new tab)](https://www.anthropic.com/legal/privacy).
 We hope you find this study useful as a reference point for your own evaluations, and test these assumptions against your own numbers via the [Claude Code analytics dashboard and its Value tab (opens in new tab)](https://support.claude.com/en/articles/12157520-claude-code-usage-analytics), [contribution metrics (opens in new tab)](https://claude.com/blog/contribution-metrics) (in beta), and, for eligible Claude Enterprise customers, [smart reports (opens in new tab)](https://claude.com/resources/articles/smart-reports-surveys-pooled-budgets).
 *Get started with [Claude Code for Enterprise (opens in new tab)](https://claude.com/product/claude-code/enterprise) today. *
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 9, 2026
 ### The political economy of multi-agent governance
@@ -39,13 +40,26 @@ Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
+
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
+
 (opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
 Article Nov 13, 2026
 ### Building strong safety evaluations
 Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
-(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)
+
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
+Article Nov 9, 2026
+### Claude can design electronic prototypes from start to finish
+We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
+(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)[
+Article Nov 6, 2026
+### The components of agent memory
+For Claude to learn from experience, it has to decide what's worth remembering before it knows what's next. Here's how "dreaming" helps it organize memory and correct mistakes.
+Claude Platform
+(opens in new tab)](https://www.anthropic.com/research/components-of-agent-memory)
+View more

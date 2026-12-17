@@ -196,6 +196,20 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 
   puts profile.id
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let details = UserProfileExternalUserDetailsParams::new()
+      .reference_id("cust-8f2a1c")
+      .country("US");
+  let params = UserProfileCreateParams::new()
+      .access_type(UserProfileAccessType::Passthrough)
+      .external_user_details(details);
+  let profile = client.user_profiles().create(params).await?;
+
+  println!("{}", profile.id);
+  ```
 </CodeGroup>
 
 响应即为新的用户配置文件，此处为节选：
@@ -369,6 +383,17 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   )
 
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .user_profile_id(&profile_id);
+  let message = client.messages().create(params).await?;
+
+  println!("{message:#?}");
   ```
 </CodeGroup>
 

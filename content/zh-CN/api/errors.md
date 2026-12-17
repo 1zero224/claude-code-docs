@@ -54,7 +54,7 @@ SDK 不会重试流中的错误。要捕获此类错误，请参阅[处理流中
 
 ### 重试
 
-默认情况下，SDK 最多会将失败的请求重试两次（总共尝试三次）。要更改重试次数，请在客户端上设置 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`)。值为 `0` 时将关闭重试。
+默认情况下，SDK 最多会将失败的请求重试两次（总共尝试三次）。要更改重试次数，请在客户端上设置 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`; rust: `.max_retries()`)。值为 `0` 时将关闭重试。
 
 对于每次失败的尝试，SDK 会确定两件事：
 
@@ -144,7 +144,7 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
     | 所有错误响应 | `APIStatusError` |
     | 流中的错误事件 | `APIStatusError` |
     | 客户端超时（SDK 停止等待） | `APITimeoutError` |
-    | 响应到达之前的所有连接失败，包括客户端超时 | `APIConnectionError` |
+    | 响应到达之前的所有连接失败（包括客户端超时） | `APIConnectionError` |
     | 在流传输中途断开或停滞的连接 | `httpx2.TransportError`（`httpx2` 是 SDK 的 HTTP 库） |
     | 此表中的所有错误，断开的流除外 | `APIError` |
 
@@ -171,7 +171,7 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
     | 529 | `OverloadedError` |
     | 所有 5xx，例如 500、504 和 529 | `InternalServerError` |
     | 客户端超时（SDK 停止等待） | `APIConnectionTimeoutError` |
-    | 响应到达之前的所有连接失败，包括客户端超时 | `APIConnectionError` |
+    | 响应到达之前的所有连接失败（包括客户端超时） | `APIConnectionError` |
     | 在流传输中途断开的连接 | 来自 `client.messages.stream()` 的 `AnthropicError`。使用 `stream: true` 时，请捕获运行时自身的错误，例如 `TypeError`。 |
     | 流中的错误事件 | `APIError` |
     | 此表中的所有错误，断开的流除外 | `APIError` |
@@ -305,7 +305,7 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
     | 所有错误响应 | `APIStatusError` |
     | 流中的错误事件 | `APIStatusError` |
     | 客户端超时（SDK 停止等待） | `APITimeoutError` |
-    | 所有连接失败，包括客户端超时和在流传输中途断开的连接 | `APIConnectionError` |
+    | 所有连接失败（包括客户端超时和在流传输中途断开的连接） | `APIConnectionError` |
     | 此表中的所有错误 | `APIError` |
 
     对于没有对应行的状态（例如 402），请捕获 `APIStatusError` 并比较其 `status`。
@@ -314,6 +314,25 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
 
     要访问底层异常，请参阅 [Ruby 中的错误处理](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/ruby#handling-errors)。
   </Tab>
+
+  <Tab title="Rust">
+    失败的调用会返回 `CallError`，而在开始后失败的流会返回 `StreamError`。这些类型位于 `anthropic` crate 的根目录中，`ErrorCode` 位于 `anthropic::error` 中。第一个匹配的分支生效，因此请将范围更窄的模式放在前面。
+
+    | 要处理的情况 | 匹配 |
+    | ----- | ----- |
+    | 某一个[错误代码](https://platform.claude.com/docs/zh-CN/api/errors#error-codes) | `CallError::Api(error) if error.error_code() == Some(&ErrorCode::EnforcedSpendLimitReached)`（请参阅[处理特定错误代码](https://platform.claude.com/docs/zh-CN/api/handle-errors#handle-a-specific-error-code)） |
+    | 某一个 HTTP 状态，例如 429 | `CallError::Api(error) if error.kind() == ApiErrorKind::RateLimit` |
+    | 所有 4xx | `CallError::Api(error) if error.is_client_error()` |
+    | 所有 5xx，例如 500、504 和 529 | `CallError::Api(error) if error.is_server_error()` |
+    | 所有错误响应 | `CallError::Api(error)` |
+    | 流中的错误事件 | `StreamError::Event(error)` |
+    | 客户端超时（SDK 停止等待） | `CallError::Timeout(error)`，或在流传输中途为 `StreamError::Timeout(error)` |
+    | 连接失败 | `CallError::Connection(error)`，或在流传输中途为 `StreamError::Connection(error)` |
+
+    对于没有对应 `ApiErrorKind` 变体的状态，请比较 `error.status()`。
+
+    有关更多信息，请参阅 [Rust 中的错误处理](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/rust#handling-errors)。
+  </Tab>
 </Tabs>
 
 上表按 HTTP 状态和错误代码划分，而不是按 `error.type` 划分：
@@ -321,7 +340,7 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
 * 带有 `overloaded_error` 的 503 算作 5xx，而不算作 529。
 * 流中的错误事件永远不会匹配状态行或错误代码的类。其 HTTP 状态是流的 200，或者不存在。
 
-如果要改为按 `error.type` 处理，请检查错误的 `type` (csharp: `Type`; go: `Type()`; java: `type()`; php: `getType()`)，如[处理流中的错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#handle-an-error-in-a-stream)中所示。
+如果要改为按 `error.type` 处理，请检查错误的 `type` (csharp: `Type`; go: `Type()`; java: `type()`; php: `getType()`; rust: `error_type()`)，如[处理流中的错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#handle-an-error-in-a-stream)中所示。
 
 ## 请求 ID
 
@@ -329,9 +348,9 @@ API 始终以 JSON 形式返回错误，其中包含一个顶级 `error` 对象�
 
 在 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，响应包含两个请求 ID：AWS 请求 ID（`x-amzn-requestid`，主要，在 CloudTrail 中建立索引）和 Anthropic 请求 ID（`request-id`，次要）。使用 AWS 请求 ID 进行 CloudTrail 查找，使用 Anthropic 请求 ID 处理 Anthropic 支持工单。
 
-当 API 返回错误响应时，请从 SDK 错误的 `request_id` (typescript: `requestID`; csharp, go: `RequestID`; java: `requestId()`; php: `getRequestID()`) 中读取 ID。有关示例，请参阅[按类型捕获错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#catch-errors-by-kind)。当请求成功时，请从响应中读取 ID。
+当 API 返回错误响应时，请从 SDK 错误的 `request_id` (typescript: `requestID`; csharp, go: `RequestID`; java: `requestId()`; php: `getRequestID()`; rust: `request_id()`) 中读取 ID。有关示例，请参阅[按类型捕获错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#catch-errors-by-kind)。当请求成功时，请从响应中读取 ID。
 
-Python 和 TypeScript SDK 在顶层响应对象上以 `_request_id` 属性公开请求 ID。C#、Go、Java 和 PHP SDK 通过其原始响应访问器公开请求 ID，Ruby SDK 则通过[中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)公开。在除 Ruby 之外的所有 SDK 中，使用 `with_raw_response` (typescript: `.withResponse()`; java: `.withRawResponse()`; csharp: `WithRawResponse`; go: `option.WithResponseInto()`; php: `->raw`) 读取任何其他[响应标头](https://platform.claude.com/docs/zh-CN/api/overview#response-headers)，例如 `anthropic-organization-id` 和 [`anthropic-workspace-id`](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)。在 Ruby 中，请使用相同的中间件。在 Claude Platform on AWS 上，还可以使用原始响应访问器读取 AWS 请求 ID（`x-amzn-requestid`）：
+Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust: `request_id()`) 的形式公开请求 ID。C#、Go、Java 和 PHP SDK 通过其原始响应访问器公开请求 ID，Ruby SDK 则通过[中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)公开。在除 Ruby 之外的所有 SDK 中，使用 `with_raw_response` (typescript: `.withResponse()`; java: `.withRawResponse()`; csharp: `WithRawResponse`; go: `option.WithResponseInto()`; php: `->raw`; rust: `.with_response()`) 读取任何其他[响应标头](https://platform.claude.com/docs/zh-CN/api/overview#response-headers)，例如 `anthropic-organization-id` 和 [`anthropic-workspace-id`](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#identify-the-workspace-behind-an-api-response)。在 Ruby 中，请使用相同的中间件。在 Claude Platform on AWS 上，还可以使用原始响应访问器读取 AWS 请求 ID（`x-amzn-requestid`）：
 
 <CodeGroup>
   ```bash cURL
@@ -496,6 +515,15 @@ Python 和 TypeScript SDK 在顶层响应对象上以 `_request_id` 属性公开
     .withResponse();
   console.log("AWS request ID:", raw.headers.get("x-amzn-requestid"));
   console.log("Anthropic request ID:", request_id);
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("Request ID: {}", message.request_id().unwrap_or_default());
   ```
 </CodeGroup>
 
@@ -668,6 +696,17 @@ Python 和 TypeScript SDK 在顶层响应对象上以 `_request_id` 属性公开
   ).accumulated_message
 
   puts message.content.find { it.type == :text }.text
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Write a detailed analysis...");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 128_000);
+  let stream = client.messages().create_stream(params).accumulate().await?;
+  let message = stream.final_message().await?;
+
+  println!("{}", message.text());
   ```
 </CodeGroup>
 

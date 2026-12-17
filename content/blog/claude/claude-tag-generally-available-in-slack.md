@@ -33,9 +33,19 @@ Adding Claude to Slack has no per-seat charge, and work in channels and group DM
 Claude Tag is available on Team and Enterprise plans. An Owner [sets up Claude Tag and turns it on (opens in new tab)](https://claude.ai/admin-settings/claude-tag) by pairing your workspace and setting a spend limit. Team plans buy usage credits first.
 Claude Tag isn't available to organizations with zero data retention, customer-managed encryption keys, or the HIPAA configuration for Claude Code and Cowork, and it doesn't support data residency. It isn't covered by the BAA, so it's only for work that doesn't involve protected health information. The [Help Center (opens in new tab)](https://support.claude.com/en/articles/15594475-what-is-claude-tag) and [security and data docs (opens in new tab)](https://claude.com/docs/claude-tag/concepts/security-and-data) cover the details.
 Start with a busy triage or on-call channel: add Claude there and tag it on the next request.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -48,10 +58,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

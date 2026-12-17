@@ -8,6 +8,7 @@ Date October 14, 2026
 Reading time 3 min
   -
 ShareCopy link
+***Update, December 16, 2026:** OpenTelemetry tracing is now generally available on the Claude Platform, including Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed). You can now trace Message Batches API requests, follow tool use into your MCP servers, and track token usage and errors by end user. It works with any OpenTelemetry-compatible tool, with setup guides from more than 20 partners. [Learn more](https://platform.claude.com/docs/en/manage-claude/opentelemetry).*
 You can now send OpenTelemetry (OTel) traces from Claude Managed Agents, the Messages API, and Anthropic SDKs to any OTel tool, and follow each step your agents take. If you already send Claude Code or Cowork traces to your observability tool, the agents you build on the Claude Platform can also show up in the same place.
 ## Trace agents with OpenTelemetry
 Trusting an agent with more access starts with tracing its model calls, tool use, and MCP server calls. Review its traces, then widen its access as it proves reliable.
@@ -53,9 +54,19 @@ Roman Shtylman, Co-Founder and CTO
 “Claude powers some of Ramp’s most capable internal and customer-facing agents. We built Reflect, an agentic system that scores their Langfuse traces, finds recurring failures, and proposes fixes. On some agents, we’ve already cut token usage by 10–20% and made sessions 30% faster. But Reflect can only improve what it observes. Native OpenTelemetry export from the Claude API can feed high-fidelity instrumentation directly into that improvement loop, with no extra steps.”
 David Traina, Senior Software Engineer
 1/4
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -68,10 +79,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

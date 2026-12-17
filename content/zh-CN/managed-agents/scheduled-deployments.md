@@ -246,6 +246,24 @@ featureMetadata:
   )
   ```
 
+  ```rust Rust
+  let task = "Run the weekly compliance scan.";
+  let event = BetaManagedAgentsDeploymentInitialEventParams::user_message(task);
+  let schedule = BetaManagedAgentsCronScheduleParams::builder()
+      .expression("0 20 * * 5")
+      .timezone("America/New_York")
+      .build();
+
+  let params = DeploymentCreateParams::builder()
+      .name("Weekly compliance scan")
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_initial_event(event)
+      .schedule(schedule)
+      .build();
+  let deployment = client.beta().deployments().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_deployment" "weekly_compliance_scan" {
     name = "Weekly compliance scan"
@@ -314,7 +332,7 @@ featureMetadata:
 
 在创建或更新部署时，传入可选的 `budget` (csharp, go: `Budget`) 对象。它采用与[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)相同的结构。部署会将上限复制到其启动的每个会话上，因此预算分别限制每次运行，而不是作为跨所有运行的累计上限：上限为 `"2000"` 的部署每次运行最多可花费约 20 美元。
 
-由部署启动的会话与任何其他设有预算的会话行为完全相同：当其自身的标价成本[达到上限](https://platform.claude.com/docs/zh-CN/managed-agents/budgets#when-a-session-reaches-its-budget)时，它会以 `budget_reached` 暂停。更改部署的预算会应用于之后启动的运行；已在运行的会话保留其启动时的上限，您可以[通过会话本身更改](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#updating-the-session-budget)该上限。与会话预算不同，部署的预算可以通过 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`) 移除，并在之后重新设置。
+由部署启动的会话与任何其他设有预算的会话行为相同。当其自身的标价成本[达到上限](https://platform.claude.com/docs/zh-CN/managed-agents/budgets#when-a-session-reaches-its-budget)时，它会以 `budget_reached` 暂停。更改部署的预算会应用于之后启动的运行。已在运行的会话保留其启动时的上限，您可以[通过会话本身更改](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#updating-the-session-budget)该上限。您可以通过 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`; rust: `.budget(Nullable::Null)`) 移除部署的预算。与会话不同，您之后可以重新设置预算。
 
 以下示例为现有部署设置预算：
 
@@ -443,6 +461,20 @@ featureMetadata:
   )
   puts updated_deployment.budget.max_list_cost.amount # 2000
   ```
+
+  ```rust Rust
+  let max_list_cost = BetaMonetaryAmount::builder()
+      .amount("2000")
+      .currency(BetaCurrency::Usd)
+      .build();
+  let params = DeploymentUpdateParams::new(&deployment.id)
+      .budget(BetaManagedAgentsBudget::limit(max_list_cost));
+  let updated_deployment = client.beta().deployments().update(params).await?;
+
+  if let Some(BetaManagedAgentsBudget::Limit(budget)) = updated_deployment.budget {
+      println!("{}", budget.max_list_cost.amount); // 2000
+  }
+  ```
 </CodeGroup>
 
 ### 使用异步工具运行会话
@@ -540,6 +572,18 @@ featureMetadata:
     puts "#{it.created_at} #{it.session_id || it.error.type}"
   end
   ```
+
+  ```rust Rust
+  let params = DeploymentRunListParams::new().deployment_id(&deployment.id);
+  let mut runs = client.beta().deployment_runs().list(params).auto_pager();
+  while let Some(run) = runs.try_next().await? {
+      if let Some(session_id) = run.session_id {
+          println!("{} {session_id}", run.created_at);
+      } else if let Some(error) = run.error {
+          println!("{} {}", run.created_at, error.kind());
+      }
+  }
+  ```
 </CodeGroup>
 
 您还可以筛选出带有错误的部署运行：
@@ -627,6 +671,19 @@ featureMetadata:
     puts "#{it.created_at} #{it.error.type} #{it.error.message}"
   end
   ```
+
+  ```rust Rust
+  let params = DeploymentRunListParams::new()
+      .deployment_id(&deployment.id)
+      .has_error(true);
+  let mut runs = client.beta().deployment_runs().list(params).auto_pager();
+  while let Some(run) = runs.try_next().await? {
+      if let Some(error) = run.error {
+          let message = error.message().unwrap_or_default();
+          println!("{} {} {message}", run.created_at, error.kind());
+      }
+  }
+  ```
 </CodeGroup>
 
 失败的运行包含一个 `error`，其 `type` 描述了会话创建被拒绝的原因（例如 `environment_archived_error`、`agent_archived_error` 或 `session_rate_limited_error`）。有关所有筛选参数和响应架构，请参阅[列出部署运行](https://platform.claude.com/docs/zh-CN/api/beta/deployment_runs/list)参考文档。
@@ -696,6 +753,10 @@ featureMetadata:
   ```ruby Ruby
   client.beta.deployments.pause(deployment.id)
   ```
+
+  ```rust Rust
+  client.beta().deployments().pause(&deployment.id).await?;
+  ```
 </CodeGroup>
 
 **取消暂停**会从下一个计划时间点恢复计划。错过的触发不会被补执行。
@@ -741,6 +802,10 @@ featureMetadata:
   ```ruby Ruby
   client.beta.deployments.unpause(deployment.id)
   ```
+
+  ```rust Rust
+  client.beta().deployments().unpause(&deployment.id).await?;
+  ```
 </CodeGroup>
 
 与**暂停**不同，**归档**是终态操作：计划结束，且部署无法再被修改。
@@ -785,6 +850,10 @@ featureMetadata:
 
   ```ruby Ruby
   client.beta.deployments.archive(deployment.id)
+  ```
+
+  ```rust Rust
+  client.beta().deployments().archive(&deployment.id).await?;
   ```
 </CodeGroup>
 
@@ -853,6 +922,10 @@ featureMetadata:
 
   ```ruby Ruby
   run = client.beta.deployments.run(deployment.id)
+  ```
+
+  ```rust Rust
+  let run = client.beta().deployments().run(&deployment.id).await?;
   ```
 </CodeGroup>
 

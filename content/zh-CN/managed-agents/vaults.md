@@ -138,6 +138,12 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
   puts vault.id # "vlt_01ABC..."
   ```
 
+  ```rust Rust
+  let params = VaultCreateParams::new("Alice").metadata([("external_user_id", "usr_abc123")]);
+  let vault = client.beta().vaults().create(params).await?;
+  println!("{}", vault.id); // "vlt_01ABC..."
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_vault" "service_accounts" {
     display_name = "Service accounts"
@@ -390,6 +396,29 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
       )
       ```
 
+      ```rust Rust
+      let client_secret_post = BetaManagedAgentsTokenEndpointAuthPostParam::new("abc123...");
+      let refresh = BetaManagedAgentsMcpOAuthRefreshParams::builder()
+          .token_endpoint("https://slack.com/api/oauth.v2.user.access")
+          .client_id("1234567890.0987654321")
+          .scope("channels:read chat:write")
+          .refresh_token("xoxe-1-...")
+          .token_endpoint_auth(client_secret_post)
+          .build();
+      let auth = BetaManagedAgentsMcpOAuthCreateParams::builder()
+          .mcp_server_url("https://mcp.slack.com/mcp")
+          .access_token("xoxp-...")
+          .expires_at("2099-12-31T23:59:59Z".parse::<Timestamp>()?)
+          .refresh(refresh)
+          .build();
+      let params = CredentialCreateParams::builder()
+          .vault_id(&vault.id)
+          .display_name("Alice's Slack")
+          .auth(auth)
+          .build();
+      let credential = client.beta().vaults().credentials().create(params).await?;
+      ```
+
       ```hcl Terraform
       # 只写参数需要 Terraform 1.11 或更高版本。
       variable "slack_access_token" {
@@ -555,6 +584,19 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
           token: "lin_api_your_linear_key"
         }
       )
+      ```
+
+      ```rust Rust
+      let auth = BetaManagedAgentsStaticBearerCreateParams::builder()
+          .mcp_server_url("https://mcp.linear.app/mcp")
+          .token("lin_api_your_linear_key")
+          .build();
+      let params = CredentialCreateParams::builder()
+          .vault_id(&vault.id)
+          .display_name("Linear API key")
+          .auth(auth)
+          .build();
+      let bearer_credential = client.beta().vaults().credentials().create(params).await?;
       ```
 
       ```hcl Terraform
@@ -783,6 +825,28 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
       end
       ```
 
+      ```rust Rust
+      let networking = BetaManagedAgentsCredentialNetworkingParams::limited(["api.notion.com"]);
+      let auth = BetaManagedAgentsEnvironmentVariableCreateParams::builder()
+          .secret_name("NOTION_API_KEY")
+          .secret_value("ntn_your-secret-here")
+          .networking(networking)
+          .injection_location(BetaManagedAgentsInjectionLocationParams::new().header(true))
+          .build();
+      let params = CredentialCreateParams::builder()
+          .vault_id(&vault.id)
+          .display_name("Notion API key for sandbox")
+          .auth(auth)
+          .build();
+      let env_credential = client.beta().vaults().credentials().create(params).await?;
+
+      if let BetaManagedAgentsCredentialAuth::EnvironmentVariable(auth) = env_credential.auth {
+          let location = auth.injection_location;
+          // header: true, body: false
+          println!("header: {}, body: {}", location.header, location.body);
+      }
+      ```
+
       ```hcl Terraform
       # 只写参数需要 Terraform 1.11 或更高版本。
       variable "notion_api_key" {
@@ -946,6 +1010,16 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
     title: "Alice's Slack digest"
   )
   ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_vault_id(&vault.id)
+      .title("Alice's Slack digest")
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 运行时行为：
@@ -1087,6 +1161,21 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
     }
   )
   ```
+
+  ```rust Rust
+  let refresh =
+      BetaManagedAgentsMcpOAuthRefreshUpdateParams::new().refresh_token("xoxe-1-new-...");
+  let auth = BetaManagedAgentsMcpOAuthUpdateParams::new()
+      .access_token("xoxp-new-...")
+      .expires_at("2099-12-31T23:59:59Z".parse::<Timestamp>()?)
+      .refresh(refresh);
+  let params = CredentialUpdateParams::builder()
+      .vault_id(&vault.id)
+      .credential_id(&credential.id)
+      .auth(auth)
+      .build();
+  client.beta().vaults().credentials().update(params).await?;
+  ```
 </CodeGroup>
 
 ## 凭证生命周期
@@ -1111,7 +1200,7 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
 
 ### 诊断 OAuth 刷新失败
 
-要诊断刷新失败的原因，请调用 `POST /v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate`（或在 SDK 中调用 `client.beta.vaults.credentials.mcp_oauth_validate(...)` (typescript: `client.beta.vaults.credentials.mcpOAuthValidate(...)`; csharp: `client.Beta.Vaults.Credentials.McpOAuthValidate(...)`; go: `client.Beta.Vaults.Credentials.MCPOAuthValidate(...)`; java: `client.beta().vaults().credentials().mcpOAuthValidate(...)`; php: `$client->beta->vaults->credentials->mcpOAuthValidate(...)`)）。这可以帮助您决定如何处理该失败；正确的处理方式取决于错误类型。
+要诊断刷新失败的原因，请调用 `POST /v1/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate`（或在 SDK 中调用 `client.beta.vaults.credentials.mcp_oauth_validate(...)` (typescript: `client.beta.vaults.credentials.mcpOAuthValidate(...)`; csharp: `client.Beta.Vaults.Credentials.McpOAuthValidate(...)`; go: `client.Beta.Vaults.Credentials.MCPOAuthValidate(...)`; java: `client.beta().vaults().credentials().mcpOAuthValidate(...)`; php: `$client->beta->vaults->credentials->mcpOAuthValidate(...)`; rust: `client.beta().vaults().credentials().mcp_oauth_validate(...)`)）。这可以帮助您决定如何处理该失败；正确的处理方式取决于错误类型。
 
 顶层的 `status` (csharp, go: `Status`) 会告诉您下一步该做什么：
 
@@ -1189,6 +1278,16 @@ vault 是与某个最终用户关联的 `credentials` 集合。为其指定一�
     vault_id: vault.id
   )
   puts validation.status # :valid, :invalid, or :unknown
+  ```
+
+  ```rust Rust
+  let credentials = client.beta().vaults().credentials();
+  let params = CredentialMcpOAuthValidateParams::builder()
+      .vault_id(&vault.id)
+      .credential_id(&credential.id)
+      .build();
+  let validation = credentials.mcp_oauth_validate(params).await?;
+  println!("{}", validation.status); // "valid", "invalid", or "unknown"
   ```
 </CodeGroup>
 

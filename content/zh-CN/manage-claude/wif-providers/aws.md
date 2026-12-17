@@ -95,7 +95,7 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
 
 ### 获取并使用令牌
 
-以 `https://api.anthropic.com` 作为受众（audience）调用 `GetWebIdentityToken`，然后通过 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`) 将结果传递给 SDK 的联合凭证。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用 STS。
+以 `https://api.anthropic.com` 作为受众（audience）调用 `GetWebIdentityToken`，然后通过 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`) 将结果传递给 SDK 的联合凭证。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用 STS。
 
 <Note>
   `GetWebIdentityToken` 仅在区域性 STS 端点上可用。如果您的 STS 客户端报告该操作不存在，请将客户端固定到某个区域（例如，`us-east-1`）。另外，请确保您的 AWS SDK 版本包含该 API。
@@ -454,6 +454,51 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   )
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use std::env;
+
+      use anthropic::{
+          ClientBuilder,
+          credentials::{IdentityToken, WorkloadIdentity},
+          types::messages::{MessageCreateParams, MessageParam, Model},
+      };
+      use anyhow::Context;
+      use aws_config::BehaviorVersion;
+
+      async fn get_sts_web_identity_token() -> anyhow::Result<String> {
+          let config = aws_config::defaults(BehaviorVersion::latest())
+              .region("us-east-1")
+              .load()
+              .await;
+          let response = aws_sdk_sts::Client::new(&config)
+              .get_web_identity_token()
+              .audience("https://api.anthropic.com")
+              .signing_algorithm("RS256")
+              .duration_seconds(900)
+              .send()
+              .await?;
+          response.web_identity_token.context("STS returned no token")
+      }
+
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::from_fn(get_sts_web_identity_token))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello from AWS");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ### 验证设置
@@ -811,6 +856,27 @@ JSON
     messages: [{role: "user", content: "Hello from EKS"}]
   )
   puts message.content.find { it.type == :text }.text
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let token_file = env::var("ANTHROPIC_IDENTITY_TOKEN_FILE")?;
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::file(token_file))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello from EKS");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 

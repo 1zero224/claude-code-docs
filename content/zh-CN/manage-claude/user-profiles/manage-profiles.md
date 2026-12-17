@@ -216,6 +216,19 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
   puts profile
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let details = UserProfileExternalUserDetailsParams::new()
+      .account_status(UserProfileExternalUserAccountStatus::Suspended);
+  let params = UserProfileUpdateParams::new(&profile_id)
+      .external_user_details(details)
+      .metadata([("trial_cohort", "")]);
+  let profile = client.user_profiles().update(params).await?;
+
+  println!("{profile:#?}");
+  ```
 </CodeGroup>
 
 `enforcement_status` 与 `external_user_details.account_status` 相互独立，后者记录的是您自己对该账户的决定。`enforcement_status` 和 `enforcement_actions` 由 Anthropic 设置，因此如果创建或更新请求中包含其中任一字段，API 将返回 `400`。
@@ -314,6 +327,14 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
   puts deleted.id
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let deleted = client.user_profiles().delete(profile_id).await?;
+
+  println!("{}", deleted.id);
+  ```
 </CodeGroup>
 
 响应会重复该 ID，并带有 `"type": "user_profile_deleted"`。如果删除操作返回服务器错误，请重试。如果重试返回 `404`，则表示第一次删除已成功。
@@ -354,7 +375,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 如果响应中既没有 `enforcement_status` 也没有 `enforcement_actions`，请检查请求的 `anthropic-beta` 标头。`user-profiles-2026-09-04` beta 以及任何更早的用户配置文件 beta 都会省略这两个字段，并使 `enforcement_status[]` 列表筛选器返回 `400`。请移除该 beta，但保留其他任何 beta。
 
-使用 SDK 或 CLI 时，请调用 `client.user_profiles` (typescript: `client.userProfiles`; csharp, go: `client.UserProfiles`; java: `client.userProfiles()`; php: `$client->userProfiles`; cli: `ant user-profiles`)，而不是 `client.beta.user_profiles` (typescript: `client.beta.userProfiles`; csharp, go: `client.Beta.UserProfiles`; java: `client.beta().userProfiles()`; php: `$client->beta->userProfiles`; cli: `ant beta:user-profiles`)。beta 命名空间的某些版本会自行在标头中添加用户配置文件 beta。
+使用 SDK 或 CLI 时，请调用 `client.user_profiles` (typescript: `client.userProfiles`; csharp, go: `client.UserProfiles`; java: `client.userProfiles()`; php: `$client->userProfiles`; cli: `ant user-profiles`; rust: `client.user_profiles()`)，而不是 `client.beta.user_profiles` (typescript: `client.beta.userProfiles`; csharp, go: `client.Beta.UserProfiles`; java: `client.beta().userProfiles()`; php: `$client->beta->userProfiles`; cli: `ant beta:user-profiles`; rust: `client.beta().user_profiles()`)。beta 命名空间的某些版本会自行在标头中添加用户配置文件 beta。
 
 ### 如果您使用 Claude Platform on AWS
 

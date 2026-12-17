@@ -24,7 +24,7 @@ description: 通过 Compliance API 访问 claude.ai 组织的聊天内容、文�
 
 使用[列出聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/list)分页浏览聊天元数据，然后使用[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)获取单个聊天的完整消息内容。
 
-统一 Claude 体验中的聊天与其他聊天一样由这些端点返回：在云端会话中继续进行的聊天会作为一个聊天返回。Claude 在其中完成的工作会出现在每条消息的 `content` 中，表现为 `tool_use` 块（工具的 `name` 和 `input`）和 `tool_result` 块（其输出，通过 `tool_use_id` 匹配）。有关例外情况，请参阅[聊天消息不返回的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。
+统一 Claude 体验中的聊天与其他聊天一样由这些端点返回：在云端会话中继续进行的聊天会作为一个聊天返回。Claude 在其中完成的工作会出现在每条消息的 `content` 中，表现为 `tool_use` 块（工具的 `name` 和 `input`）和 `tool_result` 块（其输出，通过 `tool_use_id` 匹配）。`tool_result` 块也可能包含[保存在文件中的连接器文本](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#connector-text-in-files)。有关例外情况，请参阅[聊天消息不返回的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#what-chat-messages-do-not-return)。
 
 聊天列表端点默认采用整个组织范围：省略 `user_ids[]` 即可包含您的密钥所涵盖的所有聊天。添加 `order_by=updated_at` 可按最后更新时间排序。这种组合是导出聊天并保持导出内容最新的推荐方式，因为只需一个分页循环即可获取所有用户的新聊天、有新消息的聊天以及在 claude.ai 中被删除的聊天，而无需先枚举用户。以下请求列出自指定日期以来更新过的聊天。
 
@@ -50,10 +50,13 @@ curl --fail-with-body -sS -G \
       "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789",
       "model": "claude-opus-5-5",
       "organization_uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
-      "project_id": "claude_proj_01KGp4eZNug9ri4kE35RSppq",
+      "project_id": null,
       "user": {
         "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
         "email_address": "user@example.com"
+      },
+      "tags": {
+        "cost_code": "CC-4410"
       }
     }
   ],
@@ -102,10 +105,13 @@ curl --fail-with-body -sS \
   "href": "https://claude.ai/chat/abcdef01-2345-6789-abcd-ef0123456789",
   "model": "claude-opus-5-5",
   "organization_uuid": "91012d09-e48b-438e-a489-1bebfd8fa6f9",
-  "project_id": "claude_proj_01KGp4eZNug9ri4kE35RSppq",
+  "project_id": null,
   "user": {
     "id": "user_01WxYzAbCdEfGhJkMnPqRsTu",
     "email_address": "user@example.com"
+  },
+  "tags": {
+    "cost_code": "CC-4410"
   },
   "chat_messages": [
     {
@@ -174,6 +180,27 @@ curl --fail-with-body -sS \
 在给定消息上，`files`、`generated_files` 和 `artifacts` 各自都可能为 `null`。`files` 是用户附加到消息的文件和文本附件（例如 PDF、图像、电子表格、文档和粘贴的文本），以 claude.ai 存储它们的形式呈现。在助手消息上，`files` 还可能包含 Claude 从云端会话中提供给用户的文件。`generated_files` 是助手在对话过程中通过工具使用创建的二进制文件（例如 PDF、电子表格或幻灯片）。`artifacts` 是助手在其响应中生成或更新的带版本的文档（例如代码或 markdown）；一个 artifact 可以在同一聊天的多个助手轮次中被修订，每次修订都会以同一 artifact `id` 下的新 `version_id` 出现。将每个条目的 `id`（对于 artifacts 则为 `version_id`）传给[检索文件和 artifacts](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#retrieve-files-and-artifacts) 中对应的内容端点即可下载。`generated_files` 中的 `id` 以 `claude_gen_file_` 或 `claude_file_` 开头。请根据前缀选择端点，而不是根据条目来自哪个数组。
 
 Claude 在聊天中创建的 artifact 也可能是代码 artifact（ID 前缀为 `cart_`）。代码 artifacts 不在 `artifacts` 中。[列出代码 artifacts](https://platform.claude.com/docs/zh-CN/api/compliance/apps/code/artifacts/list) 会返回它们，但不会标明每个代码 artifact 来自哪个聊天。
+
+### 聊天上的标签
+
+用户可以在不属于任何项目的聊天上设置标签，例如成本代码。标签以 beta 形式面向符合条件的 Claude Enterprise 组织提供。若要了解您的组织是否符合条件，请参阅 Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+
+[列出聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/list)和[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)会在 `tags` 对象中返回聊天的标签。该对象将每个标签的键映射到该标签的当前值，例如 `{"cost_code": "CC-4410"}`。
+
+`tags` 永远不会为 `null`：没有标签的聊天为 `{}`。在以下等情况下，聊天也为 `{}`：
+
+* 聊天位于项目中。`tags` 永远不会包含[项目的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-project)。如果聊天被移出项目，`tags` 会重新包含该聊天自己的标签。
+* 聊天已被删除，因此 `deleted_at` 已设置。
+* 聊天所属的组织不符合使用标签的条件。
+
+如果 API 无法读取聊天的标签，请求会返回 503 错误。请按照 [500 Internal Server Error](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) 中的说明，使用退避策略重试请求。在列出聊天中，只要有一个聊天的标签无法读取，整页结果都会失败。
+
+标签更改可能不会改变聊天的 `updated_at`，因此按 `updated_at` 保持最新的导出可能会遗漏标签更改。若要跟踪标签更改，请读取[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中的 `claude_chat_tags_updated` 活动。该活动有以下限制：
+
+* 该活动列出发生更改的标签键的 ID（ID 前缀为 `tkey_`），从不包含标签键的文本或值。若要读取标签键的文本，请使用具有 [`read:project_tags` 作用域](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#admin-api-project-tags)的 Enterprise Admin API 密钥[按 ID 获取标签键](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags/rules-and-limits#endpoints)。
+* 将聊天移入或移出项目不会记录该活动。
+
+用户也可以在会话上设置标签。请参阅[本地会话上的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#tags-on-a-local-session)和[远程会话上的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#tags-on-a-remote-session)。
 
 ### 聊天消息不返回的内容
 
@@ -291,6 +318,14 @@ Compliance API 不返回标签名称。要将 GUID 映射到名称，请[在 Mic
 相同的端点还会返回新版项目体验中的项目，Claude 会在其中以[远程会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)形式运行工作。有关它们的区别，请参阅[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)。
 
 项目结果按创建日期升序排序。附件结果按 `created_at` 升序排序，相同值时按 `id` 排序。项目列表和附件列表响应使用不透明的 `next_page` 页面令牌进行分页，而不是聊天和活动源所使用的 `first_id`/`last_id` 游标。请在下一次请求中将该令牌作为 `page` 查询参数传回。即使 `has_more` 为 `true`，这两种列表的某一页包含的条目也可能少于 `limit`，甚至没有条目。请持续分页，直到 `has_more` 为 `false`。对于新版项目体验中的项目，附件结果按文件路径而非 `created_at` 排序。
+
+### 项目上的标签
+
+[获取项目详情](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/retrieve)会在 `tags` 对象中返回项目的标签。[列出项目](https://platform.claude.com/docs/zh-CN/api/compliance/apps/projects/list)不返回标签。
+
+项目的 `tags` 对象与[聊天的 `tags` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)的工作方式相同。该对象永远不会为 `null`。在项目已删除或组织不符合使用标签的条件等情况下，它为 `{}`。如果 API 无法读取标签，请求会返回 503 错误。标签更改可能不会改变 `updated_at`。
+
+若要跟踪标签更改，请读取[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中的 `claude_project_tags_updated` 活动。该活动列出发生更改的标签键的 ID，从不包含标签键的文本或值。若要读取标签键的文本，请参阅[聊天上的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)。
 
 ### 项目文件与项目文档
 

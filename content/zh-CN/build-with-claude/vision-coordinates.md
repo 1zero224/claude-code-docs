@@ -434,6 +434,51 @@ Claude 会找出同时满足模型两项图像限制的、保持宽高比的最�
   # 来自“Claude 如何调整图像尺寸并填充”的 A4 示例：
   p resized_size(1075, 1520) # => [924, 1307]
   ```
+
+  ```rust Rust
+  /// 图像消耗的视觉令牌：每个 28x28 像素块计一个令牌。
+  fn count_image_tokens(width: u32, height: u32) -> u32 {
+      width.div_ceil(28) * height.div_ceil(28)
+  }
+
+  /// Claude 在填充前将图像缩放到的尺寸，格式为 (width, height)。
+  ///
+  /// 标准分辨率档位请传入 max_edge 1568 和 max_tokens 1568，高分辨率档位请传入 2576 和 4784。
+  /// 已在限制范围内的图像将原样返回。
+  ///
+  /// 来自“Claude 如何缩放和填充图像”的 A4 示例：
+  /// resized_size(1075, 1520, 1568, 1568) 返回 (924, 1307)。
+  fn resized_size(width: u32, height: u32, max_edge: u32, max_tokens: u32) -> (u32, u32) {
+      let fits = |width: u32, height: u32| {
+          width.max(height).next_multiple_of(28) <= max_edge
+              && count_image_tokens(width, height) <= max_tokens
+      };
+
+      if fits(width, height) {
+          return (width, height);
+      }
+      if height > width {
+          let (resized_height, resized_width) = resized_size(height, width, max_edge, max_tokens);
+          return (resized_width, resized_height);
+      }
+
+      // 短边采用四舍六入五成双，在恰好为 0.5 时与实际 API 行为一致。
+      let aspect_ratio = f64::from(width) / f64::from(height);
+      let short_edge = |long: u32| (f64::from(long) / aspect_ratio).round_ties_even().max(1.0) as u32;
+
+      // 沿长边二分查找能容纳的、保持宽高比的最大尺寸。
+      let (mut lo, mut hi) = (1, width); // lo always fits; hi never fits
+      while lo + 1 < hi {
+          let mid = (lo + hi) / 2;
+          if fits(mid, short_edge(mid)) {
+              lo = mid;
+          } else {
+              hi = mid;
+          }
+      }
+      (lo, short_edge(lo))
+  }
+  ```
 </CodeGroup>
 
 1. 将图像调整为调整大小辅助函数返回的尺寸。如果图像已经在模型的限制范围内，辅助函数会原样返回其尺寸，无需调整大小。
@@ -646,6 +691,32 @@ messages.0.content.0: image dimensions 1920x1080 exceed the maximum image size o
   # 映射回 1075x1520 原图的方式如下：
   rel_x, rel_y = to_relative_coordinates(462, 653.5, 1075, 1520)
   p [rel_x * 1075, rel_y * 1520] # => [537.5, 760.0]
+  ```
+
+  ```rust Rust
+  // 此辅助函数调用本页缩放示例中的 resized_size。
+
+  /// 将 Claude 返回的像素坐标映射为 [0, 1] 范围内的相对坐标。
+  ///
+  /// 传入您上传图像的尺寸，以及与 resized_size 相同的档位限制。
+  fn to_relative_coordinates(
+      x: f64,
+      y: f64,
+      original_width: u32,
+      original_height: u32,
+      max_edge: u32,
+      max_tokens: u32,
+  ) -> (f64, f64) {
+      let (width, height) = resized_size(original_width, original_height, max_edge, max_tokens);
+      (x / f64::from(width), y / f64::from(height))
+  }
+
+  fn main() {
+      // Claude 在缩放后的 A4 页面上返回的表格角点 (462, 653.5)
+      // 映射回 1075x1520 原图的方式如下：
+      let (rel_x, rel_y) = to_relative_coordinates(462.0, 653.5, 1075, 1520, 1568, 1568);
+      println!("{:?}", (rel_x * 1075.0, rel_y * 1520.0)); // (537.5, 760.0)
+  }
   ```
 </CodeGroup>
 

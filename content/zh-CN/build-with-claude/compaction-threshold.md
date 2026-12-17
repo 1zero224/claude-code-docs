@@ -302,6 +302,20 @@ featureMetadata:
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new();
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(&params).await?;
+
+  // 追加响应（包括任何 compaction 块）以继续对话
+  let params = params.add_message(response);
+  ```
 </CodeGroup>
 
 ## 参数
@@ -529,6 +543,17 @@ featureMetadata:
   )
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new().trigger(BetaInputTokensTrigger::new(150_000));
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 自定义摘要指令
@@ -755,6 +780,19 @@ You have written a partial transcript for the initial task above. Please write a
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new().instructions(
+      "Focus on preserving code snippets, variable names, and technical decisions.",
+  );
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1099,6 +1137,28 @@ You have written a partial transcript for the initial task above. Please write a
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new().pause_after_compaction(true);
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let mut response = client.beta().messages().create(&params).await?;
+
+  // 检查压缩（compaction）是否触发了暂停
+  if response.stop_reason == Some(BetaStopReason::Compaction) {
+      // 响应仅包含压缩块
+      let params = params.add_message(response);
+
+      // 继续该请求
+      let edit = BetaCompact20260112Edit::new();
+      let params = params.context_management(BetaContextManagementConfig::new().add_edit(edit));
+      response = client.beta().messages().create(params).await?;
+  }
+  ```
 </CodeGroup>
 
 即使未生成摘要，API 也会暂停。此时 `compaction` 块的 `content` 为 `null`，因此在继续时请保留原始消息。如果安全保障措施拦截了摘要，`content` 同样为 `null`，且停止原因为 `refusal` 而不是 `compaction`。如果存在策略类别，[`stop_details`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#refusal) 会给出该策略类别。两种情况下的继续方式相同：查找 `compaction` 块，而不是检查 `stop_reason`，正如[保留最近消息的示例](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#examples)所做的那样。
@@ -1403,6 +1463,35 @@ You have written a partial transcript for the initial task above. Please write a
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  const TRIGGER_THRESHOLD: i64 = 100_000;
+  const TOTAL_TOKEN_BUDGET: i64 = 3_000_000;
+  let mut compactions = 0;
+
+  let edit = BetaCompact20260112Edit::new()
+      .trigger(BetaInputTokensTrigger::new(TRIGGER_THRESHOLD))
+      .pause_after_compaction(true);
+  let question = BetaMessageParam::user("Help me build a website");
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(&params).await?;
+
+  if response.stop_reason == Some(BetaStopReason::Compaction) {
+      compactions += 1;
+      params = params.add_message(response);
+
+      // 估算已消耗的令牌总数；若超出预算则提示收尾
+      if compactions * TRIGGER_THRESHOLD >= TOTAL_TOKEN_BUDGET {
+          params = params.add_message(BetaMessageParam::user(
+              "Please wrap up your current work and summarize the final state.",
+          ));
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 使用压缩块
@@ -1693,6 +1782,24 @@ You have written a partial transcript for the initial task above. Please write a
   )
 
   puts next_response.content
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new();
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(&params).await?;
+
+  // 收到包含 compaction 块的响应后
+  let params = params.add_message(response);
+
+  // 继续对话
+  let params = params.add_message(BetaMessageParam::user("Now add error handling"));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -2048,6 +2155,48 @@ You have written a partial transcript for the initial task above. Please write a
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new();
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+
+  let call = client.beta().messages().create_stream(&params);
+  let mut stream = call.accumulate().await?;
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          BetaMessageStreamEvent::ContentBlockStart(event) => match event.content_block {
+              BetaContentBlockStartEventContentBlock::Compaction(_) => {
+                  println!("Compaction started...")
+              }
+              BetaContentBlockStartEventContentBlock::Text(_) => {
+                  println!("Text response started...")
+              }
+              _ => {}
+          },
+          BetaMessageStreamEvent::ContentBlockDelta(event) => match event.delta {
+              BetaContentBlockDelta::Compaction(delta) => {
+                  let summary = delta.content.unwrap_or_default();
+                  println!("Compaction complete: {} chars", summary.chars().count());
+              }
+              BetaContentBlockDelta::Text(delta) => {
+                  print!("{}", delta.text);
+                  stdout().flush()?;
+              }
+              _ => {}
+          },
+          _ => {}
+      }
+  }
+
+  // 获取最终累积的消息
+  let message = stream.final_message().await?;
+  let params = params.add_message(message);
+  ```
 </CodeGroup>
 
 ### 提示缓存
@@ -2310,6 +2459,22 @@ You have written a partial transcript for the initial task above. Please write a
     }
   )
   puts response
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 单独缓存系统提示
+  let system = BetaTextBlockParam::new("You are a helpful coding assistant...")
+      .cache_control(BetaCacheControl::ephemeral());
+
+  let edit = BetaCompact20260112Edit::new();
+  let question = BetaMessageParam::user("Help me build a website");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .system([system])
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -2621,6 +2786,24 @@ You have written a partial transcript for the initial task above. Please write a
   puts "Current tokens: #{count_response.input_tokens}"
   puts "Original tokens: #{count_response.context_management.original_input_tokens}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaCompact20260112Edit::new();
+  let params = MessageCountTokensParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .messages([BetaMessageParam::user("Help me build a website")])
+      .add_beta(AnthropicBeta::Compact2026_01_12)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit))
+      .build();
+  let count = client.beta().messages().count_tokens(params).await?;
+
+  println!("Current tokens: {}", count.input_tokens);
+  if let Some(context) = count.context_management {
+      println!("Original tokens: {}", context.original_input_tokens);
+  }
+  ```
 </CodeGroup>
 
 ## 示例
@@ -2919,6 +3102,40 @@ You have written a partial transcript for the initial task above. Please write a
   puts chat(client, messages, "Briefly, help me build a Python web scraper")
   puts chat(client, messages, "Briefly, add support for JavaScript-rendered pages")
   puts chat(client, messages, "Briefly, add rate limiting and error handling")
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  async fn chat(
+      client: &anthropic::Client,
+      messages: &mut Vec<BetaMessageParam>,
+      user_message: &str,
+  ) -> anthropic::Result<String> {
+      messages.push(BetaMessageParam::user(user_message));
+
+      let edit = BetaCompact20260112Edit::new().trigger(BetaInputTokensTrigger::new(100_000));
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 4096)
+          .add_beta(AnthropicBeta::Compact2026_01_12)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit));
+      let response = client.beta().messages().create(params).await?;
+      let text = response.text();
+
+      // 追加响应（compaction 块会自动包含在内）
+      messages.push(response.into());
+      Ok(text)
+  }
+
+  // 运行长对话
+  let mut messages = Vec::new();
+  for prompt in [
+      "Briefly, help me build a Python web scraper",
+      "Briefly, add support for JavaScript-rendered pages",
+      "Briefly, add rate limiting and error handling",
+  ] {
+      println!("{}", chat(&client, &mut messages, prompt).await?);
+  }
+  // 根据对话需要持续调用 chat()
   ```
 </CodeGroup>
 
@@ -3573,6 +3790,85 @@ You have written a partial transcript for the initial task above. Please write a
   puts chat(client, messages, "Briefly, help me build a Python web scraper")
   puts chat(client, messages, "Briefly, add support for JavaScript-rendered pages")
   puts chat(client, messages, "Briefly, add rate limiting and error handling")
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  async fn chat(
+      client: &anthropic::Client,
+      messages: &mut Vec<BetaMessageParam>,
+      user_message: &str,
+  ) -> anthropic::Result<String> {
+      messages.push(BetaMessageParam::user(user_message));
+
+      let edit = BetaCompact20260112Edit::new()
+          .trigger(BetaInputTokensTrigger::new(100_000))
+          .pause_after_compaction(true);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 4096)
+          .add_beta(AnthropicBeta::Compact2026_01_12)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit));
+      let mut response = client.beta().messages().create(&params).await?;
+
+      // 查找 compaction 块，而不是停止原因：
+      // 如果摘要被阻止，stop_reason 为 Refusal，而非 Compaction
+      let compaction_block = response.content.iter().find_map(|block| match block {
+          BetaContentBlock::Compaction(block) => Some(block.clone()),
+          _ => None,
+      });
+
+      if let Some(block) = compaction_block {
+          // 仅在生成了摘要时才替换历史记录
+          if block.content.is_some() {
+              // 保留先前的交互及当前用户消息（共 3 条消息）
+              // 方法是将它们放在 compaction 块之后，且不含 thinking
+              // 块；没有剩余内容的 assistant 轮次将被丢弃
+              let preserved = messages.split_off(messages.len().saturating_sub(3));
+              *messages = vec![BetaMessageParam::assistant([BetaContentBlock::from(block)])];
+              messages.extend(preserved.into_iter().filter_map(without_thinking));
+          }
+
+          // 继续请求；若无摘要，则使用完整历史记录
+          let edit = BetaCompact20260112Edit::new();
+          let params = params
+              .messages(messages.clone())
+              .context_management(BetaContextManagementConfig::new().add_edit(edit));
+          response = client.beta().messages().create(params).await?;
+      }
+      let text = response.text();
+
+      // 追加最终响应
+      messages.push(response.into());
+      Ok(text)
+  }
+
+  fn without_thinking(mut message: BetaMessageParam) -> Option<BetaMessageParam> {
+      if let BetaMessageParam::Assistant(reply) = &mut message
+          && let BetaMessageContentParam::Blocks(blocks) = &mut reply.content
+      {
+          blocks.retain(|block| {
+              !matches!(
+                  block,
+                  BetaContentBlockParam::Thinking(_) | BetaContentBlockParam::RedactedThinking(_)
+              )
+          });
+          if blocks.is_empty() {
+              return None;
+          }
+      }
+      Some(message)
+  }
+
+  // 运行一段长对话
+  let mut messages = Vec::new();
+  for prompt in [
+      "Briefly, help me build a Python web scraper",
+      "Briefly, add support for JavaScript-rendered pages",
+      "Briefly, add rate limiting and error handling",
+  ] {
+      println!("{}", chat(&client, &mut messages, prompt).await?);
+  }
+  // 根据对话需要持续调用 chat()
   ```
 </CodeGroup>
 

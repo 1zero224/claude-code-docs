@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Channels 参考
+# 频道参考
 
 > 构建一个 MCP 服务器，将 webhooks、警报和聊天消息推送到 Claude Code 会话中。频道合约的参考：能力声明、通知事件、回复工具、发送者门控和权限中继。
 
@@ -33,7 +33,7 @@ Channel 是一个 MCP 服务器，它将事件推送到 Claude Code 会话中，
 * [门控入站消息](#gate-inbound-messages)：发送者检查以防止提示注入
 * [中继权限提示](#relay-permission-prompts)：将工具批准提示转发到远程频道
 
-要使用现有频道而不是构建一个，请参阅 [Channels](https://code.claude.com/docs/zh-CN/channels.md)。Telegram、Discord、iMessage 和 fakechat 包含在研究预览中。
+要使用现有频道而不是构建一个，请参阅[频道](https://code.claude.com/docs/zh-CN/channels.md)。Telegram、Discord、iMessage 和 fakechat 包含在研究预览中。
 
 ## 概述
 
@@ -187,8 +187,6 @@ build failed on main: https://ci.example.com/run/1234
 * **`curl` 失败并显示"connection refused"**：端口要么尚未绑定，要么被先前运行遗留的进程占用。`lsof -i :<port>` 可显示正在监听的进程；在重新启动会话之前，请先 `kill` 掉遗留进程。
 * **`curl` 输出 `forbidden`**：服务器只接受 `Host` 为 `localhost` 或 `127.0.0.1` 且不带 `Origin` 标头的请求。请将请求发送到您端口上的 `localhost`，并且不要带 `Origin` 标头。
 
-[fakechat 服务器](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)在此模式的基础上进行了扩展，增加了 Web UI、文件附件以及用于双向聊天的回复工具。
-
 ## 在研究预览期间测试
 
 在研究预览期间，每个频道都必须在[批准的允许列表](https://code.claude.com/docs/zh-CN/channels.md#research-preview)上才能注册。开发标志在确认提示后绕过特定条目的允许列表。此示例显示两种条目类型：
@@ -285,7 +283,7 @@ Claude Code 不确认通知。`mcp.notification()` 上的 `await` 在消息写�
 
 **1. 启用工具发现**
 
-在您的 `Server` 构造函数中的 `webhook.ts` 中，将 `tools: {}` 添加到能力中，以便 Claude Code 知道您的服务器提供工具：
+在 `webhook.ts` 中您的 `Server` 构造函数里，将 `tools: {}` 添加到能力中，以便 Claude Code 知道您的服务器提供工具：
 
 ```ts theme={null}
 capabilities: {
@@ -436,8 +434,6 @@ Bun.serve({
   },
 })
 ```
-
-[fakechat 服务器](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins/fakechat)显示了一个更完整的示例，具有文件附件和消息编辑。
 
 ## 门控入站消息
 
@@ -810,7 +806,7 @@ curl -d "yes <id>" -H "X-Sender: dev" localhost:8788
 
 ## 另请参阅
 
-* [Channels](https://code.claude.com/docs/zh-CN/channels.md) 安装和使用 Telegram、Discord、iMessage 或 fakechat 演示，以及为 Team 或 Enterprise 组织启用频道
-* [工作频道实现](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins)用于具有配对流、回复工具和文件附件的完整服务器代码
+* [频道](https://code.claude.com/docs/zh-CN/channels.md)：安装和使用 Telegram、Discord、iMessage 或 fakechat 演示，以及为 Team 或 Enterprise 组织启用频道
+* [可运行的频道实现](https://github.com/anthropics/claude-plugins-official/tree/main/external_plugins)：包含配对流程、回复工具和文件附件的完整服务器代码
 * [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 用于频道服务器实现的基础协议
-* [Plugins](https://code.claude.com/docs/zh-CN/plugins/overview.md) 打包您的频道，以便用户可以使用 `/plugin install` 安装它
+* [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)：打包您的频道，以便用户可以使用 `/plugin install` 安装它

@@ -6,7 +6,7 @@ featureMetadata:
   topic:
     title: OpenTelemetry
     url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
-  status: beta
+  status: stable
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -27,18 +27,14 @@ featureMetadata:
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
   supportedPlatforms:
-    Claude API: beta
-    Amazon Bedrock: beta
-    Amazon Bedrock (bedrock-runtime): beta
-    Claude Platform on AWS: beta
-    Claude Models on Google Cloud (Anthropic managed): beta
-    Claude Models on Google Cloud (Google managed): beta
-    Microsoft Foundry: beta
+    Claude API: stable
+    Amazon Bedrock: stable
+    Amazon Bedrock (bedrock-runtime): stable
+    Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
+    Claude Models on Google Cloud (Google managed): stable
+    Microsoft Foundry: stable
 ---
-
-<Note>
-  OpenTelemetry 导出功能处于测试阶段。它根据您与 Anthropic 之间的协议提供，包括[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)中的 Beta Services 部分。
-</Note>
 
 <video aria-label="在 Claude Platform 上使用 OpenTelemetry 追踪智能体">
   <source src="https://media.platform.claude.com/docs/opentelemetry/tracing/overview-1080p.mp4" type="video/mp4" media="(min-width: 1280px)" />
@@ -280,7 +276,7 @@ span 可能会多次到达，例如当投递被重试时。如果您的可观测
 
 ## 可用性
 
-OpenTelemetry在所有模型上处于 beta 阶段。
+OpenTelemetry在所有模型上可用。
 
 ### API 支持
 
@@ -290,7 +286,7 @@ OpenTelemetry在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 | 模型 |
 | ----- | ----- | ----- |
-| Beta | 所有支持的平台 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| 可用 | 所有支持的平台 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -298,4 +294,4 @@ OpenTelemetry在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |

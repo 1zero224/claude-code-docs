@@ -5,7 +5,7 @@ description: 使用您在自己的密钥管理服务中持有的密钥加密您�
 ---
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 使用 “customer-managed key”（客户管理密钥，即 CMEK）时，Anthropic 会使用您在自己的 “key management service”（密钥管理服务）中持有的密钥加密您的数据：AWS KMS、Google Cloud KMS 或 Azure Key Vault。在您[禁用密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#revoke-your-key)后约一小时内，Anthropic 将无法再解密您的密钥所保护的数据。
@@ -18,9 +18,7 @@ description: 使用您在自己的密钥管理服务中持有的密钥加密您�
 
 您的组织还需要获得客户管理密钥的访问权限。如需通过 EFS 获得访问权限，请按照[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)中的"获取访问权限"部分进行操作。如需在不使用 EFS 的情况下获得访问权限，请按照[谁可以使用 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) 中的说明联系您的 Anthropic 客户团队。
 
-附加您的第一个密钥会为您的整个组织开启 [“Access Transparency”（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)，除非它已经开启。您无法将其关闭。开启 Access Transparency 后，您的组织将无法[直接从浏览器调用 Claude API](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
-
-在 Claude Platform on AWS 上，将密钥附加到工作区只会为该工作区开启 Access Transparency。
+附加密钥可能会开启访问透明度，且开启后无法关闭。请先确认它是为您的[整个组织还是单个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)开启。
 
 密钥会关闭部分功能，并且[附加密钥是永久性的](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)，因此 Anthropic 建议您先阅读客户管理的加密密钥指南中的以下部分：
 

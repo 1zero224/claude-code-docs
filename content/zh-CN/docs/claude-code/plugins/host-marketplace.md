@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 托管和维护一个 marketplace
+# 托管和维护市场
 
 > 发布一个插件 marketplace，让用户可以通过它来访问，授予对私有 marketplace 的访问权限，并在推送更新和重命名后不会破坏安装。
 
@@ -110,7 +110,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 你通过发送给用户的添加命令的形式选择克隆是通过 SSH 还是 HTTPS 运行：
 
-* **GitHub `owner/repo`**：Claude Code 探测 `ssh -T git@github.com`，当探测成功时通过 SSH 克隆。如果探测失败，或 SSH 克隆本身失败，它通过 HTTPS 克隆。没有 GitHub SSH 密钥的机器上的用户可以设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` 来跳过探测并通过 HTTPS 克隆。
+* **GitHub `owner/repo`**：Claude Code 会探测 `ssh -T git@github.com`，探测成功时通过 SSH 克隆。如果探测失败，或 SSH 克隆本身失败，它通常会通过 HTTPS 克隆。机器上没有 GitHub SSH 密钥的用户可以设置 `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` 来跳过探测并通过 HTTPS 克隆。
 * **`git@host:path.git`**：SSH。
 * **`https://example.com/repo.git`**：HTTPS。
 
@@ -136,7 +136,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 对于一个网络上的团队，共享文件系统上的 `directory` marketplace 也可以在没有 git 账户的情况下工作。用户只需要对路径的读取访问权限。
 
-### 后台自动更新对凭证的处理
+### 后台自动更新对凭据的处理
 
 后台自动更新是 Claude Code 在会话启动后对 marketplace 和已安装插件的无人值守刷新。对于你的 marketplace，它默认关闭，直到用户或管理员打开它，如 [保持用户最新](#keep-users-up-to-date) 中所述。
 
@@ -187,7 +187,7 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 
 没有自动更新，用户在会话中运行 `/plugin marketplace update <name>` 或在 shell 中运行 `claude plugin update <plugin>@<name>` 时接收你的更改。
 
-对于用户在更新到达他们时看到的内容，请参阅 [自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。
+有关自动更新的运行时机，请参阅 [自动更新何时运行](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-auto-update-runs)。
 
 ### 发布新版本
 
@@ -298,8 +298,10 @@ ln -s ../../shared-plugin/skills/foo ./skills/foo
 要从用户机器卸载已删除的插件而不是留下副本，在 `marketplace.json` 的顶级设置 `"forceRemoveDeletedPlugins": true`。在用户的市场副本[获取您的更改](#turn-on-auto-update)后，Claude Code 在该用户机器上启动会话时执行以下操作：
 
 1. 比较用户从你的 marketplace 安装的内容与条目和 `renames` 映射，并将既不列出也不重命名的任何插件视为已删除。
-2. 从用户、项目和本地范围卸载每个已删除的插件。仅托管设置安装的插件保持原位。
+2. 在用户作用域卸载新删除的插件，并针对会话启动所在的文件夹，在项目和本地作用域卸载这些插件。仅通过托管设置安装的插件保持原位。
 3. 在 `/plugin` 的 **Installed** 标签页中的 **Needs attention** 下列出每个已卸载的插件。
+
+在 v2.1.348 或更高版本中，如果用户的 `github` 或 `git` 市场源的 [`path` 字段](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#fields-by-type)不是 `.claude-plugin/marketplace.json`，则已删除的插件在这些用户处会保持安装状态。
 
 ## 认证存档下载
 

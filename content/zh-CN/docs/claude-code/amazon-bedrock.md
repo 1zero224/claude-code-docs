@@ -321,7 +321,9 @@ export ANTHROPIC_MODEL='arn:aws:bedrock:us-east-2:your-account-id:application-in
 }
 ```
 
-当用户在 `/model` 中选择这些版本之一时，Claude Code 使用映射的 ARN 调用 Amazon Bedrock。当您通过 `--model` 或 `ANTHROPIC_MODEL` 直接传递 Anthropic 模型 ID 时，相同的映射也适用。没有覆盖的版本回退到内置 Amazon Bedrock 模型 ID 或在启动时发现的任何匹配推理配置文件。在 v2.1.200 之前，`--model` 和 `ANTHROPIC_MODEL` 值直接到达 Amazon Bedrock，不经过覆盖映射。有关覆盖如何与 `availableModels` 和其他模型设置交互的详细信息，请参阅[按版本覆盖模型 ID](https://code.claude.com/docs/zh-CN/model-config.md#override-model-ids-per-version)。
+当用户在 `/model` 中选择这些版本之一时，Claude Code 使用映射的 ARN 调用 Amazon Bedrock。当您通过 `--model` 或 `ANTHROPIC_MODEL` 直接传递 Anthropic 模型 ID 时，相同的映射也适用。没有覆盖的版本回退到内置 Amazon Bedrock 模型 ID 或在启动时发现的任何匹配推理配置文件。
+
+有关覆盖如何与 `availableModels` 和其他模型设置交互的详细信息，请参阅[按版本覆盖模型 ID](https://code.claude.com/docs/zh-CN/model-config.md#override-model-ids-per-version)。
 
 ## 启动模型检查
 
@@ -379,7 +381,7 @@ Claude Code 不会检查以下固定版本，也不会针对它们进行提示�
 * 在此会话中，您最近一次通过 `/model` 设置的是特定的[非默认](#4-pin-model-versions) Sonnet 或 Opus 版本，例如 Opus 4.8
 * [Claude Code 尝试的模型](#startup-model-checks)均不可用。在[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)中，Claude Code 仅切换到自动模式在 Amazon Bedrock 上支持的模型。
 
-如果请求因模型不可用而失败，请运行 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)，选中您的账户可以使用的模型，然后按 `s` 为此会话切换模型。`403` 会显示为 [AWS 身份验证失败](https://code.claude.com/docs/zh-CN/errors.md#aws-authentication-failed)。
+如果请求因模型不可用而失败，请运行 [`/model`](https://code.claude.com/docs/zh-CN/model-config#setting-your-model)，选中您的账户可以使用的模型，然后按 `s` 为此会话切换模型。`403` 会显示为 [AWS authentication failed](https://code.claude.com/docs/zh-CN/errors.md#aws-authentication-failed)。
 
 要使被拒绝的请求失败而不是切换，请设置 [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](https://code.claude.com/docs/zh-CN/env-vars)。如果您配置了备用模型链，也请将其移除，因为 Claude Code 仍会切换到该备用模型。
 

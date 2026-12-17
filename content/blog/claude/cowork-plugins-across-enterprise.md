@@ -45,9 +45,19 @@ Claude can now also handle multi-step tasks end-to-end across Excel and PowerPoi
 All user experience updates for plugins are available to all Cowork users. Team and Enterprise admins can access company branding, provisioning, and MCP controls.
 Claude working across Excel and PowerPoint is now available in research preview for all paid plans on Mac and Windows. Download the add-in for [Claude in Excel](https://claude.com/claude-in-excel) and [Claude in PowerPoint](https://claude.com/claude-in-powerpoint) to get started.
 To learn more about Cowork and plugins for financial services, see our [companion blog post](https://claude.com/resources/articles/cowork-plugins-finance).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -60,10 +70,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

@@ -105,5 +105,6 @@ The label is a quality signal shown to users, and your connector's tools run the
 ## Next steps
 
 * [Submit a connector](https://claude.com/docs/connectors/building/submission.md): what the developer portal asks for at each step
+* [Add Claude as a sign-in option](https://claude.com/docs/connectors/building/sign-in-with-claude.md): let people sign up for your product with their Claude account while they connect
 * [Connector verification](https://claude.com/docs/connectors/verification.md): what the Community and Verified labels mean to the people who install your connector
 * [Manage your directory listing](https://claude.com/docs/connectors/building/managing-your-listing.md): track review status and reviewer feedback after you submit

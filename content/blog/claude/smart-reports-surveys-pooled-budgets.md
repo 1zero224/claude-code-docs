@@ -62,9 +62,19 @@ In-app surveys are treated as your data, so Anthropic accesses them only as nece
 [Pooled group budgets](https://support.claude.com/en/articles/17005973-manage-pooled-group-budgets-on-enterprise-plans) give a group one shared monthly budget, so people who use Claude heavily are less likely to hit an individual limit early in the month while others leave budget unspent. Member limits still work as a guardrail against unusually high individual use. Every request counts against both, and a member stops at whichever runs out first. When someone hits a limit, they can request more from inside Claude, and the request goes to admins for review. The setup suggests an amount based on the group's recent usage, and admins with billing permissions receive email alerts at 50%, 75%, 95%, and 100% of a budget.
 ## Getting started
 Smart reports, in-app surveys, and pooled group budgets are generally available today for Claude Enterprise. Availability varies by configuration, including for organizations with a HIPAA configuration or customer-managed encryption keys. Visit the [Help Center](https://support.claude.com/en/) for eligibility and detailed setup steps.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -77,10 +87,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

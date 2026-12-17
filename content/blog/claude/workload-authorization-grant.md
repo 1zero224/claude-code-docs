@@ -31,9 +31,19 @@ WAG is proposed as an [IETF draft](https://datatracker.ietf.org/doc/html/draft-c
 WAG is available today as a public beta in Claude Tag and a private beta in Claude Managed Agents for [hosted](https://platform.claude.com/docs/en/managed-agents/overview) and [self-hosted](https://platform.claude.com/docs/en/managed-agents/self-hosted) deployments. To get started, [explore the docs](https://claude.com/docs/claude-tag/admins/federated-access/authorization-server) for Claude Tag or [request access](https://claude.com/form/workload-authorization-grants) for Claude Managed Agents.
 If you're building an MCP server, you can learn how to [accept WAGs](https://platform.claude.com/docs/en/managed-agents/accept-workload-authorization-grants) from Claude Managed Agents, or add support for any agent platform using the [protocol extension](https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/experimental/workload-identity-federation.mdx).
 To adopt WAG in an agent platform or other tool, read the [specification](https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/) and follow its development on [GitHub](https://github.com/pcarleton/draft-carleton-workload-authz-grant).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -46,10 +56,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

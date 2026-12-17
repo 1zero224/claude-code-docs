@@ -6,10 +6,10 @@ featureMetadata:
   topic:
     title: OpenTelemetry
     url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
-  status: beta
+  status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Beta 版。span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。
+    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -30,9 +30,9 @@ featureMetadata:
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
   supportedPlatforms:
-    Claude API: beta
-    Claude Platform on AWS: beta
-    Claude Models on Google Cloud (Anthropic managed): beta
+    Claude API: stable
+    Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
 ---
 
 借助 OpenTelemetry，Claude API 可以为其运行的每个模型请求和每次工具使用发出一个 “span”（跨度）。您无需更改代码，即可在您的可观测性平台中查看这些 span。
@@ -78,19 +78,18 @@ featureMetadata:
 
 要通过 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api) 添加目标，请使用适用于您平台的管理员凭据：
 
-* **Claude API：** 请以管理员身份登录 CLI，或为具有管理员角色的服务账户使用 [`org:admin` 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#workload-ci-and-automation)。来自 Claude Console 的 API 密钥（包括 Admin API 密钥）只能查看和测试目标。
+* **Claude API：** 请以管理员身份登录 CLI，或为具有管理员角色的服务账户使用 [`org:admin` 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#workload-ci-and-automation)。来自 Claude Console 的 API 密钥（包括 Admin API 密钥）只能查看和测试目标。使用此类密钥轮换目标标头中凭据的作业会被拒绝。之后，一旦您的可观测性平台撤销旧凭据，该目标的投递就会失败。
 * **Claude Platform on AWS：** 请按照[发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的说明，使用您的 AWS 凭据对请求签名，并将其发送到 `https://aws-external-anthropic.{region}.api.aws`。您的 [IAM 策略](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions)决定谁可以管理目标。
 * **Claude Models on Google Cloud (Anthropic managed)：** 请按照[在 Google Cloud 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中的说明，将您的 Google Cloud 凭据与 SDK、CLI 或 HTTP 请求一起使用。使用 CLI 时，请不要使用 `ant auth login` 登录，并清除[凭据优先级](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#credential-precedence)中列出的 CLI 凭据，例如 `--profile` 和 `ANTHROPIC_API_KEY`。对于 HTTP 请求（例如使用 cURL），请使用组织级路由的基础 URL，该 URL 以 `/claudeOrganization/invoke` 结尾。
 
 <CodeGroup>
   ```bash cURL
-  # 以管理员身份登录一次，此操作会打开浏览器。
-  ant auth login --profile admin --admin
+  # 以管理员身份登录一次，这会打开浏览器。
+  ant auth login --admin --profile otel-setup
 
   curl --fail-with-body -sS "https://api.anthropic.com/v1/organizations/telemetry_destinations" \
-    -H "authorization: Bearer $(ant auth print-credentials --profile admin --access-token)" \
+    -H "authorization: Bearer $(ant auth print-credentials --profile otel-setup --access-token)" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: telemetry-destinations-2026-08-11" \
     -H "content-type: application/json" \
     -d @- <<'JSON'
   {
@@ -104,8 +103,8 @@ featureMetadata:
 
   ```bash CLI
   # 以管理员身份登录一次，此操作会打开浏览器。
-  ant auth login --profile admin --scope "org:admin"
-  ant --profile admin beta:organization:telemetry-destinations create <<'YAML'
+  ant auth login --admin --profile otel-setup
+  ant --profile otel-setup organization:telemetry-destinations create <<'YAML'
   endpoint_url: https://gateway.example.com/otlp
   headers:
     authorization: Bearer YOUR_OBSERVABILITY_API_KEY
@@ -119,7 +118,7 @@ featureMetadata:
   ```python Python
   client = anthropic.Anthropic()
 
-  destination = client.beta.organization.telemetry_destinations.create(
+  destination = client.organization.telemetry_destinations.create(
       endpoint_url="https://gateway.example.com/otlp",
       headers={"authorization": "Bearer YOUR_OBSERVABILITY_API_KEY"},
       traces={"content_mode": "metadata_only"},
@@ -132,7 +131,7 @@ featureMetadata:
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const destination = await client.beta.organization.telemetryDestinations.create({
+  const destination = await client.organization.telemetryDestinations.create({
     endpoint_url: "https://gateway.example.com/otlp",
     headers: { authorization: "Bearer YOUR_OBSERVABILITY_API_KEY" },
     traces: { content_mode: "metadata_only" },
@@ -143,11 +142,11 @@ featureMetadata:
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.TelemetryDestinations;
+  using Anthropic.Models.Organization.TelemetryDestinations;
 
   AnthropicClient client = new();
 
-  var destination = await client.Beta.Organization.TelemetryDestinations.Create(
+  var destination = await client.Organization.TelemetryDestinations.Create(
       new()
       {
           EndpointUrl = "https://gateway.example.com/otlp",
@@ -155,8 +154,8 @@ featureMetadata:
           {
               ["authorization"] = "Bearer YOUR_OBSERVABILITY_API_KEY",
           },
-          Traces = new() { ContentMode = BetaTelemetryDestinationContentMode.MetadataOnly },
-          Workspaces = new BetaTelemetryDestinationWorkspacesAllParams(),
+          Traces = new() { ContentMode = TelemetryDestinationContentMode.MetadataOnly },
+          Workspaces = new TelemetryDestinationWorkspacesAllParams(),
       }
   );
 
@@ -166,18 +165,18 @@ featureMetadata:
   ```go Go
   client := anthropic.NewClient()
 
-  destination, err := client.Beta.Organization.TelemetryDestinations.New(
+  destination, err := client.Organization.TelemetryDestinations.New(
   	context.Background(),
-  	anthropic.BetaOrganizationTelemetryDestinationNewParams{
+  	anthropic.OrganizationTelemetryDestinationNewParams{
   		EndpointURL: "https://gateway.example.com/otlp",
   		Headers: map[string]string{
   			"authorization": "Bearer YOUR_OBSERVABILITY_API_KEY",
   		},
-  		Traces: anthropic.BetaTelemetryDestinationTracesParams{
-  			ContentMode: anthropic.BetaTelemetryDestinationContentModeMetadataOnly,
+  		Traces: anthropic.TelemetryDestinationTracesParams{
+  			ContentMode: anthropic.TelemetryDestinationContentModeMetadataOnly,
   		},
-  		Workspaces: anthropic.BetaTelemetryDestinationWorkspacesParamsUnion{
-  			OfAll: &anthropic.BetaTelemetryDestinationWorkspacesAllParams{},
+  		Workspaces: anthropic.TelemetryDestinationWorkspacesParamsUnion{
+  			OfAll: &anthropic.TelemetryDestinationWorkspacesAllParams{},
   		},
   	},
   )
@@ -190,10 +189,10 @@ featureMetadata:
 
   ```java Java
   import com.anthropic.core.JsonValue;
-  import com.anthropic.models.beta.organization.telemetrydestinations.BetaTelemetryDestinationContentMode;
-  import com.anthropic.models.beta.organization.telemetrydestinations.BetaTelemetryDestinationTracesParams;
-  import com.anthropic.models.beta.organization.telemetrydestinations.BetaTelemetryDestinationWorkspacesAllParams;
-  import com.anthropic.models.beta.organization.telemetrydestinations.TelemetryDestinationCreateParams;
+  import com.anthropic.models.organization.telemetrydestinations.TelemetryDestinationContentMode;
+  import com.anthropic.models.organization.telemetrydestinations.TelemetryDestinationCreateParams;
+  import com.anthropic.models.organization.telemetrydestinations.TelemetryDestinationTracesParams;
+  import com.anthropic.models.organization.telemetrydestinations.TelemetryDestinationWorkspacesAllParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -203,12 +202,12 @@ featureMetadata:
           .headers(TelemetryDestinationCreateParams.DestinationHeaders.builder()
               .putAdditionalProperty("authorization", JsonValue.from("Bearer YOUR_OBSERVABILITY_API_KEY"))
               .build())
-          .traces(BetaTelemetryDestinationTracesParams.builder()
-              .contentMode(BetaTelemetryDestinationContentMode.METADATA_ONLY)
+          .traces(TelemetryDestinationTracesParams.builder()
+              .contentMode(TelemetryDestinationContentMode.METADATA_ONLY)
               .build())
-          .workspaces(BetaTelemetryDestinationWorkspacesAllParams.builder().build())
+          .workspaces(TelemetryDestinationWorkspacesAllParams.builder().build())
           .build();
-      var destination = client.beta().organization().telemetryDestinations().create(params);
+      var destination = client.organization().telemetryDestinations().create(params);
 
       IO.println(destination.id());
   }
@@ -217,7 +216,7 @@ featureMetadata:
   ```php PHP
   $client = new Client();
 
-  $destination = $client->beta->organization->telemetryDestinations->create(
+  $destination = $client->organization->telemetryDestinations->create(
       endpointURL: 'https://gateway.example.com/otlp',
       headers: ['authorization' => 'Bearer YOUR_OBSERVABILITY_API_KEY'],
       traces: ['contentMode' => 'metadata_only'],
@@ -230,7 +229,7 @@ featureMetadata:
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  destination = client.beta.organization.telemetry_destinations.create(
+  destination = client.organization.telemetry_destinations.create(
     endpoint_url: "https://gateway.example.com/otlp",
     headers: {authorization: "Bearer YOUR_OBSERVABILITY_API_KEY"},
     traces: {content_mode: :metadata_only},
@@ -238,6 +237,29 @@ featureMetadata:
   )
 
   puts destination.id
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  use anthropic::types::beta::organization::telemetry_destinations::{
+      BetaTelemetryDestinationContentMode, BetaTelemetryDestinationTracesParams,
+      BetaTelemetryDestinationWorkspacesParams, TelemetryDestinationCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let traces = BetaTelemetryDestinationTracesParams::new()
+      .content_mode(BetaTelemetryDestinationContentMode::MetadataOnly);
+  let params = TelemetryDestinationCreateParams::builder()
+      .endpoint_url("https://gateway.example.com/otlp")
+      .headers([("authorization", "Bearer YOUR_OBSERVABILITY_API_KEY")])
+      .traces(traces)
+      .workspaces(BetaTelemetryDestinationWorkspacesParams::all())
+      .build();
+  let destinations = client.beta().organization().telemetry_destinations();
+  let destination = destinations.create(params).await?;
+
+  println!("{}", destination.id);
   ```
 
   <CodeGroupItem>
@@ -265,6 +287,8 @@ featureMetadata:
     ```
   </CodeGroupItem>
 </CodeGroup>
+
+使用 `--profile` 登录会使该配置文件成为[活动配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#active-profile)。之后，未指定配置文件的 SDK 客户端和 `ant` 命令会使用它，除非设置了 `ANTHROPIC_API_KEY`。要切换回去，请使用之前处于活动状态的配置文件运行 `ant profile activate`。登录时会打印该配置文件的名称。
 
 在请求中，请输入您可观测性平台的端点 URL 和标头，并将 `traces.max_content_bytes` (csharp, go: `Traces.MaxContentBytes`; java, php: `traces.maxContentBytes`) 设置为您可观测性平台可接受的大小（以字节为单位）（请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)）。要列出、测试、更改或删除目标，或者添加或移除单个工作区，请使用[遥测目标 API](https://platform.claude.com/docs/zh-CN/api/beta/organization/telemetry_destinations) 的其他方法。
 
@@ -415,6 +439,26 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
           ]
         )
       end
+      ```
+
+      ```rust Rust
+      use anthropic::types::beta::sessions::events::{
+          BetaManagedAgentsEventParams, BetaManagedAgentsTextBlock, EventSendParams,
+      };
+      use opentelemetry::{
+          Context, global,
+          trace::{FutureExt, TraceContextExt, Tracer},
+      };
+
+      let text = BetaManagedAgentsTextBlock::new("Summarize the open issues");
+      let params = EventSendParams::builder()
+          .session_id(&session.id)
+          .events([BetaManagedAgentsEventParams::user_message([text])])
+          .build();
+
+      let span = global::tracer("my-service").start("summarize_issues");
+      let send = async { client.beta().sessions().events().send(params).await };
+      send.with_context(Context::current_with_span(span)).await?;
       ```
     </CodeGroup>
 
@@ -671,6 +715,44 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
         headers
       )
       ```
+
+      ```rust Rust
+      // cargo add reqwest --features json
+      #[tokio::main]
+      async fn main() -> anyhow::Result<()> {
+          use std::{collections::HashMap, env};
+
+          use opentelemetry::propagation::TextMapPropagator;
+          use opentelemetry_sdk::propagation::TraceContextPropagator;
+          use reqwest::header::HeaderMap;
+          use serde_json::json;
+
+          // 将当前活动 span 的追踪上下文复制到请求头中。
+          let mut trace_headers = HashMap::new();
+          TraceContextPropagator::new().inject(&mut trace_headers);
+
+          let session_id = env::var("SESSION_ID")?;
+          let url = format!("https://api.anthropic.com/v1/sessions/{session_id}/events");
+          let body = json!({
+              "events": [
+                  {
+                      "type": "user.message",
+                      "content": [{ "type": "text", "text": "Summarize the open issues" }],
+                  },
+              ],
+          });
+          reqwest::Client::new()
+              .post(url)
+              .header("x-api-key", env::var("ANTHROPIC_API_KEY")?)
+              .header("anthropic-version", "2026-10-21")
+              .header("anthropic-beta", "managed-agents-2026-04-01")
+              .headers(HeaderMap::try_from(&trace_headers)?)
+              .json(&body)
+              .send()
+              .await?;
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Tab>
 </Tabs>
@@ -686,6 +768,21 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
     跟踪一个请求从您的客户端进入 Claude API 的全过程。
   </Card>
 </CardGroup>
+
+## 从 beta 版迁移
+
+发送 `anthropic-beta: telemetry-destinations-2026-08-11` 标头的请求仍可正常工作，包括来自 beta 期间发布的 SDK 和 CLI 版本的请求。它们的响应会保留 beta 版的字段名称。要迁移，请移除该标头并使用新名称：
+
+| beta 版中 | 不带该标头时 |
+| ----- | ----- |
+| `delivery_health.last_error` | `delivery_health.traces.last_error` |
+| `delivery_health.last_success_at` | `delivery_health.traces.last_success_at` |
+| `delivery_health.last_error_at` | `delivery_health.traces.last_error_at` |
+| 删除请求响应中的 `id` | `telemetry_destination_id` |
+
+如果您使用 SDK 或 CLI，请升级它，并将您的调用移出 `beta`。在升级后的版本中，`beta` 下的方法仍然保留，但不会发送标头，因此它们也只返回新名称。
+
+要迁移从 [`anthropic.compaction`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-compaction) span 中读取压缩的模型或令牌用量的查询，请改用其下的 [`anthropic.model_request`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-model-request) span。
 
 ## 交付与健康状态
 
@@ -716,6 +813,10 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
 目标被禁用期间，API 会丢弃其 span，即使之后重新启用，这些 span 也不会被发送。要恢复导出，请修复原因，然后在 Console 的 [OpenTelemetry 设置页面](https://platform.claude.com/settings/opentelemetry)上的**工作区**筛选器显示**全部**时点击该目标。使用**发送测试**确认修复，然后点击**启用**。导出会在大约一分钟内重新开始。在下一次投递之前，**投递**列可能仍显示**失败**和之前的错误。
 
 要更改目标，请以相同方式打开其页面，更改其设置，然后点击**保存**。您也可以在该页面上点击**禁用**或**启用**，或在**更多操作**菜单中点击**删除**。禁用或删除目标后，投递会在大约一分钟内停止。如果您更改了 **OTLP 端点 URL** 的主机，请重新输入标头值。如果该目标有 **追踪端点 URL**，请为其设置相同的新主机，或将其清空。
+
+### 电子邮件通知
+
+当有人添加目标，或更改目标的发送位置或发送内容时，您组织的管理员可以收到电子邮件。当某个目标的投递持续失败或 API 将其禁用时，他们也可以收到电子邮件。
 
 ## 限制
 
@@ -770,7 +871,7 @@ Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Ag
 
 ## 可用性
 
-API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格。
+API 追踪在所有模型上可用，并具备零数据保留资格。
 
 ### API 支持
 
@@ -780,7 +881,7 @@ API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格�
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -788,7 +889,7 @@ API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格�
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### 数据处理
 
@@ -797,7 +898,7 @@ API 追踪在所有模型上处于 beta 阶段，并具备零数据保留资格�
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
-| 详细信息 | Beta 版。span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。 | HIPAA 组织可以导出元数据。 |
+| 详细信息 | span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。 | HIPAA 组织可以导出元数据。 |
 
 适用的端点：
 

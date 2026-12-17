@@ -16,6 +16,23 @@ agent:
 
 For changes to the apps themselves, see the [Claude Desktop changelog](https://claude.com/docs/cowork/changelog.md), its [configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md), and the [Claude Code changelog](https://code.claude.com/docs/en/changelog).
 
+**2026.12.16.1**
+
+* (breaking) Changed some names in the [CSV exports](https://claude.com/docs/government/org-admin/analytics.md#csv-exports) of an organization's **Analytics** page. In the **Credit burndown** file, `spend_usd` is now `account_spend_usd`. In `export_info.csv`, `credit_from` and `credit_to` are now `credit_burndown_from` and `credit_burndown_to`. The **Credit top-ups** download now has one date in its file name instead of a range.
+* Changed the **Credit top-ups** export to no longer stop at the last 30 or 90 days.
+* Removed empty credit files from the **Download** menu and its ZIP archive on an organization's **Analytics** page.
+* Changed the credit burndown and days remaining on an organization's **Analytics** page to count the spend of all active organizations on its billing account.
+* Fixed the **Credit burndown** and **Credit top-ups** downloads coming out empty for tenant administrators when organizations share a billing account.
+* Fixed one cause of large chats failing on slow connections.
+* Fixed several Admin Console messages that showed internal error text, such as when you remove a routing rule that someone else already removed.
+* Changed the tenant portal's **Analytics** page to show one table at a time, which you choose under **Group by**.
+* Changed the organization selector on the tenant portal's **Analytics** page to take effect when you click **Apply**. It no longer selects all of a billing account's organizations in one step.
+* Added an **Allow for this task** option to approvals for the [Microsoft 365 connector](https://claude.com/docs/government/connectors/microsoft-365.md) in Chat and Cowork outside Auto mode, on Claude Desktop 19.28495.0 or later. It lets Claude take the same kind of action, such as deleting files, for the rest of the task without asking again. Claude still asks each time before it sends email or Teams messages, or changes calendar events or automatic replies.
+* Changed [**Inline visualizations**](https://claude.com/docs/government/config/settings.md#inline-visualizations) to also cover the charts that Claude draws in Code on macOS and Linux, starting with Claude Desktop 19.28495.0.
+* Changed Chat and Cowork to run a safety check on shell commands even when Auto mode is off, on Claude Desktop 19.28495.0 or later. Claude skips a command that the check flags.
+* Improved the Admin Console's lists of seat tiers and directory groups. Long dropdowns now have a search box, and the tiers and groups that your organization uses come first. On the [**Tiers**](https://claude.com/docs/government/org-admin/seat-tiers.md) page, a switch below the list shows the tiers that your organization has no seats on.
+* Improved sending large chats on slow connections with Claude Code 2.1.340 or later, except where it is set up to use a web proxy or custom certificates.
+
 **2026.12.11.2**
 
 * Fixed the connector wizard saying during [tool discovery](https://claude.com/docs/government/connectors/overview.md#tool-discovery) that the sign-in window had closed while you were still signing in.
@@ -36,7 +53,7 @@ For changes to the apps themselves, see the [Claude Desktop changelog](https://c
 
 **2026.12.07.1**
 
-* Added **Ask Claude** to the Admin Console, where administrators can ask Claude about settings, members, usage, and credits, and have it draft a support case.
+* Added [**Ask Claude**](https://claude.com/docs/government/ask-claude.md) to the Admin Console, where administrators can ask Claude about settings, members, usage, and credits, and have it draft a support case.
 * Added each member's **Joined** date and a **Newest** sort to an organization's **Users** page, and a **New members** count and daily chart to its **Analytics** page.
 * Changed the **Add plugins** dialog to ask before an upload removes plugins, and to say why it can't upload a dropped folder or a file that changed after you chose it.
 * Changed the **Plugins** card to show when an organization has its own copy of a tenant's plugin, or its own settings for it.

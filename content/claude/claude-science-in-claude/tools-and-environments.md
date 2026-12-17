@@ -29,18 +29,22 @@ Claude writes and runs Python code, R code, and shell commands. In the cloud, Nu
 
 On your own computer, Claude can use Python and R with common packages. R downloads the first time you use it, and Claude can install other Python, conda, CRAN, and Bioconductor packages your task needs. Bioconductor data packages, such as GO.db, don't work there yet. Code there can download packages but can't reach other websites.
 
+If you [run code directly on Windows](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#run-code-directly-on-windows), R and conda packages don't work yet, and malicious code could reach other websites.
+
 Claude Science doesn't work in Incognito chats.
 
 ## Use a package mirror
 
-In the [virtual machine on your own computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), Claude can install Python and conda packages from your organization's mirror. This needs Claude desktop app version 19.9903.1 or later. Mirrors with an internal host name, such as one ending in `.internal` or `.local`, aren't supported. On Team and Enterprise plans, Claude may not reach a mirror at a private network address.
+In the [virtual machine on your own computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), Claude can install Python and conda packages from your organization's mirror. This needs Claude desktop app version 19.9903.1 or later. For a mirror whose name ends in `.lan` or points to a private network address, use version 19.28495 or later. Names ending in `.internal`, `.local`, or `.home.arpa` aren't supported in the virtual machine.
 
 1. Save the mirror's addresses:
    * **Pro, Max, and Ultra**: in the Claude desktop app, go to **Settings > Capabilities** and fill in **Package mirror**.
-   * **Team and Enterprise**: an Owner goes to [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), opens **Claude Science desktop app settings**, and fills in **Organization package mirror**. This needs the [Claude Science desktop app turned on](https://claude.com/docs/claude-science/enable-claude-science.md). If the app has closed for your plan, or was never available to your organization, find the setting under **Code execution** in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities).
+   * **Team and Enterprise**: an Owner goes to [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) and, under **Code execution**, selects **Add** next to **Organization package mirrors**.
 2. In **Settings > Capabilities**, turn on **Use the internet while making files** (in some accounts, **Allow network egress**). If allowed sites are set to **None**, add the mirror's host. On Team and Enterprise plans, an Owner does this in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities).
 3. If the mirror needs a login, each person adds their own. In the Claude desktop app, go to **Settings > Capabilities**. Under **Package mirror**, select **Add** next to **Your login**, and save your username and password or token. To use a file instead, add the line `machine MIRROR_HOST login USERNAME password TOKEN` to `.claude-science/conda/.netrc` in your home folder. Create the file if needed, and make it readable only by you.
 4. Restart the Claude desktop app on each computer.
+
+Machines you [connect with remote control](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-with-remote-control) can also use the mirror an Owner saved. When you connect, the terminal names the mirror and shows where to save your login. Packages may still come from public sites, for example if the mirror is on a private network.
 
 ## Data between steps
 

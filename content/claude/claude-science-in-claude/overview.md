@@ -28,13 +28,14 @@ agent:
 
 * **Pro, Max, and Ultra:** Go to [claude.ai/science](https://claude.ai/science), select **Turn on Claude Science**, and follow the steps to set it up.
 * **Team and Enterprise:** If you're an Owner, go to [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), select **Set up**, and follow the steps. Then members go to [claude.ai/science](https://claude.ai/science) and select **Turn on Claude Science**, unless an Owner installed it for them.
+* **Zero data retention for Claude Code:** See [Organizations with zero data retention](#organizations-with-zero-data-retention).
 
 ## What you can do with Claude Science in Claude
 
 Point Claude at your raw data and work through your question together. You guide the analysis while Claude cleans the data, writes and runs the code, and makes the figures for your paper. Together, you can:
 
 * **Decide what to test next:** Talk through your results with Claude. It checks papers and scientific databases, proposes hypotheses for you to refine, and designs the experiments with you.
-* **Get figures ready to publish:** Click part of a figure and tell Claude what to change. Explore proteins, molecules, and genome tracks in interactive viewers.
+* **Get figures ready to publish:** Click part of a figure and tell Claude what to change. Explore cell types, gene expression, and proteins in [interactive viewers](https://claude.com/docs/claude-science-in-claude/interactive-viewers.md).
 * **Run large jobs where your data is:** Claude can work [on your lab machine or cluster](https://claude.com/docs/claude-science-in-claude/your-own-compute.md), and run AlphaFold2, Boltz-2, and other models on your GPUs.
 * **Check how a result was made:** See [the code that produced it](https://claude.com/docs/claude-science-in-claude/artifacts.md), or download the analysis as a Jupyter notebook to explore in your own tools.
 
@@ -42,7 +43,7 @@ Claude can review the literature and draft your manuscript, too. To [work with y
 
 You can use the **Claude Science** plugin in any field of research. The [**Claude Science: Life sciences**](https://claude.com/docs/claude-science-in-claude/connectors-and-skills.md#what-each-plugin-covers) plugins cover multidisciplinary fields in biology, chemistry, and clinical research.
 
-Claude Science doesn't work in the [new version of projects (beta)](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e) yet. Use it in a chat outside a project, or in a project you added from the Claude Science desktop app.
+In the [new version of projects (beta)](https://support.claude.com/en/articles/9517075-what-are-projects#h_e9fb2a161e), Claude Science works in projects that are private to you, but not yet in shared ones. To use a machine connected with remote control, start a chat outside the project.
 
 ## Who can use Claude Science in Claude
 
@@ -58,11 +59,21 @@ Where it's available, an Owner can still choose to turn on Claude Science, at yo
 
 The Reviewer and [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md) aren't available in HIPAA organizations.
 
+## Organizations with zero data retention
+
+If your organization has zero data retention (ZDR) for Claude Code, you can't use Claude Science in chat. You can use it in Cowork on your own computer, unless your organization also has HIPAA compliance or customer-managed encryption keys enabled. Cowork sessions are [not covered by ZDR](https://code.claude.com/docs/en/zero-data-retention#what-zdr-does-not-cover).
+
+1. An Owner checks that [Cowork is on](https://claude.com/docs/cowork/team-enterprise-legacy.md#turn-cowork-on-or-off), selects **Set up** in [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), and turns on [**Members' computers**](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#team-and-enterprise-plans).
+2. Members add **Claude Science** from **Plugins** or **Customize** in the sidebar, unless an Owner installed it for them.
+3. Members start a Cowork task in the Claude desktop app, version 19.28495.1 or later.
+
+The Reviewer isn't available in Cowork, and interactive viewers aren't yet.
+
 ## Compliance API coverage
 
 On Enterprise plans with the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) turned on, your organization can retrieve members' Claude Science chats through the same [chat endpoints](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#retrieve-chats-and-messages) as other chats in Claude. If your export pulls only sessions from the standalone Claude Science desktop app, add the chat endpoints so it also includes Claude Science chats from Claude.
 
-For what these endpoints leave out, see [What chat messages do not return](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#what-chat-messages-do-not-return).
+For what these endpoints leave out, see [What chat messages do not return](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#what-chat-messages-do-not-return). For Cowork sessions, see [Retrieve session transcripts](https://platform.claude.com/docs/en/manage-claude/compliance-sessions).
 
 ## Check Claude's work
 

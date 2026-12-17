@@ -46,7 +46,7 @@ Compliance API 将会话分为两个端点系列：
 本地会话的捕获取决于您的组织是否启用了 Compliance API，并在用户使用其 Claude Enterprise 账户登录时生效。会话端点不返回以下内容：
 
 * 使用 Claude Console 开发者 API 密钥进行身份验证的 Claude Code 会话，或通过第三方云平台（例如 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 或 Microsoft Foundry）运行的 Claude Code 会话。
-* [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)（包括 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)），这些会话在云基础设施上运行，而不是在用户机器上运行。尽管两者都在云端运行，但这些云端会话并不是远程会话，除非它们属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目。远程会话端点仅返回来自 Cowork、Claude Tag 以及新版项目体验的会话。
+* [Claude Code 云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web)（包括 [Claude Code 云端定时任务](https://code.claude.com/docs/zh-CN/routines)），这些会话在云基础设施上运行，而不是在用户机器上运行。尽管两者都在云端运行，但这些云端会话并不是远程会话，除非它们属于[新版项目体验](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#the-new-projects-experience)中的项目。远程会话端点仅返回来自 Cowork、Claude Tag、[Claude Duet](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#claude-duet-sessions) 以及新版项目体验的会话。
 * 在启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织中，来自 Cowork 和 Claude Code 以外产品的本地会话。在这些组织中，本地会话端点仅返回 Cowork 和 Claude Code 会话，且捕获的会话内容存储 30 天。
 * 适用["zero data retention"（零数据保留），即 ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope) 的本地会话。这些会话会从列表结果中排除，检索端点和消息端点会对其返回 404。
 
@@ -109,7 +109,10 @@ curl --fail-with-body -sS -G \
       },
       "product_surface": "cowork",
       "created_at": "2026-07-09T14:02:11Z",
-      "updated_at": "2026-07-09T14:02:38Z"
+      "updated_at": "2026-07-09T14:02:38Z",
+      "tags": {
+        "cost_code": "CC-4410"
+      }
     },
     {
       "type": "compliance_local_session",
@@ -122,7 +125,8 @@ curl --fail-with-body -sS -G \
       },
       "product_surface": "claude_code",
       "created_at": "2026-07-08T09:15:43Z",
-      "updated_at": "2026-07-08T09:52:10Z"
+      "updated_at": "2026-07-08T09:52:10Z",
+      "tags": {}
     }
   ],
   "next_page": "page_AAEfQx7mPdLkq9Rt2VwHbZk"
@@ -166,6 +170,20 @@ curl --fail-with-body -sS -G \
   **构建向前兼容的处理程序。** 请透传无法识别的 `product_surface` 值，并忽略处理程序未预期的字段，以便在新的产品界面发布时您的集成仍能正常工作。
 </Note>
 
+### 本地会话上的标签
+
+用户可以在不属于 claude.ai 项目的本地 Claude Code 或 Cowork 会话上设置标签，例如成本代码。标签功能目前以 beta 形式面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
+
+所有三个本地会话端点都会在 `tags` 对象中返回会话的标签。该对象的格式与[聊天的 `tags` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)相同。如果 API 无法读取某个会话的标签，整个请求会返回 503 错误。请按照[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)中的说明，使用退避策略重试。
+
+`tags` 包含随会话最近一次保留的 Claude API 调用发送的标签，因此标签更改只会在会话的下一次调用之后出现。在以下等情况下，`tags` 为 `{}`：
+
+* 最近一次调用没有标签，或是在 claude.ai 项目中发出的。
+* 会话所属的组织不符合使用标签的条件。
+* 会话所属的组织使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)。
+
+[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不会记录本地会话上的标签更改。要使标签保持最新，请使用相互重叠的 `updated_at.gte` 时间窗口进行轮询，如[用户机器上的会话（本地会话）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)中所述。
+
 ### 检索本地会话对话记录
 
 消息端点返回会话的对话记录，该记录根据捕获的 Claude API 调用重建：包括用户提示、助手文本、工具调用以及工具结果的文本部分，除大小截断外，均按发送时的原样返回。该内容中的 URL、凭据或个人数据不会被屏蔽，因此请将对话记录视为敏感信息。对话记录会省略或替换以下内容：
@@ -175,6 +193,7 @@ curl --fail-with-body -sS -G \
 * 工具定义和 MCP 服务器配置不属于对话记录的一部分。
 * 图像、PDF 以及其他二进制或结构化块不会被返回。每个此类块都显示为一个内容为 `[<block type> content not shown]` 的 `text` 块（例如 `[image content not shown]`），并且 `truncated` 设置为 `true`。工具结果中的非文本项，例如[网页搜索](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)结果或[代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool)的输出，会被替换为一个 `[N non-text item(s) not shown]` 条目，并且该工具结果块的 `truncated` 为 `true`。对应的工具调用（其 `input` 中包含搜索查询或代码）仍会被返回。
 * `text` 块上的引用元数据（例如基于网络搜索结果的回答上的来源引用）会被省略。文本本身会被返回，并且该块的 `truncated` 设置为 `true`。
+* [保存在文件中的连接器文本](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#connector-text-in-files)不会随连接器调用一起返回。调用的 `input` 仅显示对该文件的引用，而已保存的结果仅显示文件路径和简短预览。
 
 诸如 `CLAUDE.md` 之类的项目指令文件显示为普通的用户角色内容。当客户端将技能内容作为消息内容发送时，技能内容会出现在对话记录中，并且不会与其他用户文本区分开。有关覆盖范围摘要，请参阅 [Compliance API 常见问题](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-faq#data-coverage-and-retention)；有关将本地会话与远程会话和 OpenTelemetry 日志记录进行比较的表格，请参阅[端点系列和覆盖范围](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#endpoint-families-and-coverage)。
 
@@ -198,7 +217,10 @@ curl --fail-with-body -sS \
     },
     "product_surface": "cowork",
     "created_at": "2026-07-09T14:02:11Z",
-    "updated_at": "2026-07-09T14:02:38Z"
+    "updated_at": "2026-07-09T14:02:38Z",
+    "tags": {
+      "cost_code": "CC-4410"
+    }
   },
   "data": [
     {
@@ -354,7 +376,8 @@ curl --fail-with-body -sS -G \
       "updated_at": "2026-07-01T18:00:41Z",
       "product_surface": "cowork_remote",
       "claude_project_id": "claude_proj_01KGp4eZNug9ri4kE35RSppq",
-      "scheduled_task_id": null
+      "scheduled_task_id": null,
+      "tags": {}
     },
     {
       "id": "cse_01TkNpRsUvWxYzAbCdEfGhJ4",
@@ -370,7 +393,10 @@ curl --fail-with-body -sS -G \
       "updated_at": "2026-06-28T09:47:10Z",
       "product_surface": "cowork_remote",
       "claude_project_id": null,
-      "scheduled_task_id": "trig_01HnRsTuVwXyZaBcDeFgHjK7"
+      "scheduled_task_id": "trig_01HnRsTuVwXyZaBcDeFgHjK7",
+      "tags": {
+        "cost_code": "CC-4410"
+      }
     }
   ],
   "next_page": "page_AAEfMk93cXpYdGxrZXk"
@@ -396,6 +422,26 @@ Cowork 计划任务在云端的每次运行都发生在一个所有者与该任�
 <Note>
   **构建向前兼容的处理程序。** 对于无法识别的 `status` 和 `product_surface` 值，请直接透传，并忽略处理程序未预期的字段，以便在新的状态和产品界面发布后，您的集成仍能正常工作。
 </Note>
+
+### 远程会话上的标签
+
+用户可以在自己拥有且不属于项目的会话上设置标签，例如成本代码。标签功能目前以 beta 形式面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
+
+两个远程会话端点都会在 `tags` 对象中返回会话的标签。该对象的格式与[聊天的 `tags` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)相同。如果 API 无法读取某个会话的标签，整个请求会返回 503 错误。请按照 [500 Internal Server Error](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) 中的说明，使用退避策略重试。
+
+没有标签的会话为 `{}`。在以下等情况下，会话也可能为 `{}`：
+
+* 会话属于某个项目。
+* 会话使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)存储。
+* 会话所属的组织不符合使用标签的条件。
+
+要获取单个会话的当前标签，请读取其[对话记录响应](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-a-remote-session-transcript)中的 `session.tags`。在该响应中，`claude_project_id` 始终为 `null`。如果 `tags` 为 `{}`，请使用列表端点查看该会话是否属于某个项目。
+
+按 `updated_at` 轮询可能会遗漏标签更改。要跟踪标签更改，请读取[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)中的 `ccr_session_tags_updated` 活动。该活动有以下限制：
+
+* 该活动列出已更改的标签键的 ID，但从不包含标签键的文本或值。要读取标签键的文本，请参阅[聊天上的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)。
+* 将会话移入或移出项目不会记录该活动。
+* 当聊天在某个会话中继续进行时，该会话上的标签更改会改为记录 `claude_chat_tags_updated`。
 
 ### 列出项目的会话
 
@@ -435,7 +481,8 @@ curl --fail-with-body -sS -G \
       "updated_at": "2026-12-01T16:42:57Z",
       "product_surface": "claude_projects",
       "claude_project_id": "chan_01Hq7ZkXw3Tn5vB8mRc2LdPy",
-      "scheduled_task_id": null
+      "scheduled_task_id": null,
+      "tags": {}
     }
   ],
   "next_page": null
@@ -503,7 +550,8 @@ curl --fail-with-body -sS \
     "updated_at": "2026-07-01T18:00:41Z",
     "product_surface": "cowork_remote",
     "claude_project_id": null,
-    "scheduled_task_id": null
+    "scheduled_task_id": null,
+    "tags": {}
   },
   "data": [
     {
@@ -549,6 +597,19 @@ curl --fail-with-body -sS \
 
 对于 `pending` 会话、不存在或已删除的会话，以及位于您的密钥无法读取的组织中的会话，消息端点会返回 [404 Not Found](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#404-not-found)。
 
+### 保存在文件中的连接器文本
+
+在某些组织中，Claude 可以通过文件传递连接器文本，而不是将其写入对话中。在这种情况下，`tool_result` 块通常会以额外的、包含该文本的 `text` 条目结尾，因此请同时扫描工具输入和工具结果。
+
+* **发送到连接器的文本：** `tool_use` 块的 `input` 中包含 `sha256:<hash>:<path>`，用以代替较长的文本参数。结果会为每个此类引用在末尾附加一个条目：先是一行 `[Text from file sha256:<hash>:<path>]`，然后是文本。该条目可能缺失，例如当调用被拒绝或用户在调用运行期间停止 Claude 时。当文本在发送前被编辑，或会话在自托管的运行器池上运行时，该条目也可能缺失。文件上传和附件使用相同类型的引用，但不会产生条目。
+* **保存到文件的连接器结果：** 结果包含文件路径和简短预览。其末尾附有一个或多个条目，每个条目先是一行 `[Text from file <path>]`，然后是保存的文本。这些条目可能缺失，例如当结果过长而无法在对话中显示时。
+
+每个条目默认截断为 10,000 字节。要获取更多内容，请传入 `tool_result_max_bytes=-1`。对于[聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)，默认值为 10,000 个字符，参数为 `tool_result_max_chars`。
+
+工具可能返回看起来像条目的文本。要确认发送的文本，请取一个未被截断的条目，将其第一行之后的 UTF-8 文本的 SHA-256 哈希值与 `input` 中的哈希值进行比较。保存的文本没有可供核对的哈希值。
+
+本地会话对话记录不包含这些条目。
+
 ### 远程会话对话记录遗漏的内容
 
 在 Claude Tag 中，来自其他 Claude 会话的消息以及其他机器人的 Slack 帖子可能会在某人的轮次之外到达会话。其中大多数会作为带有 `delivery` 对象的 `user` 消息返回，该对象说明每条消息是如何到达的，并在有记录时说明由谁发送。
@@ -569,6 +630,17 @@ curl --fail-with-body -sS \
 对话记录可能会遗漏 Anthropic 添加的标签之间的部分或全部文本，并且没有任何字段标记这种遗漏。标签会保留，因此对话记录中可能会出现一对空标签，例如 `<system-note></system-note>`。
 
 用户也可以在消息中输入这些标签，因此仅凭标签并不能证明文本由谁编写。一对空标签也不能证明有文本被遗漏。在扫描或审查对话记录时，请将标签之间的文本一并纳入。
+
+## Claude Duet 会话
+
+[远程会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-remote-sessions)会返回 Claude Duet 会话（处于 beta 阶段），其 `product_surface` 设置为 `claude_duet`。其对话记录会遗漏部分内容，包括以下内容：
+
+* 语音通话中 Claude 一方的内容
+* 记忆、内部工具，以及许多其他工具的输入和结果
+* 求助热线和选举信息横幅
+* 从其他产品移入的会话中 Claude 较早的轮次
+
+Claude Duet 会话可能会在其 `updated_at` 不变的情况下新增消息，因此请定期重新获取其对话记录。
 
 ## 保留与删除
 

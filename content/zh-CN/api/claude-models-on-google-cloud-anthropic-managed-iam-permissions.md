@@ -34,7 +34,7 @@ Claude Models on Google Cloud (Anthropic managed) 使用 Google Cloud 的 “Ide
 
 ## 权限
 
-以下各表列出了涵盖 113 个路由的 69 项权限。
+以下各表列出了涵盖 118 个路由的 74 项权限。
 
 `get` 和 `list` 权限是只读权限。
 
@@ -226,6 +226,22 @@ Google Cloud 会将这些路由记录在管理员活动审计日志中。
 | `externalKeys.delete` | Admin | `DELETE /v1/organizations/external_keys/{external_key_id}` |
 
 这些权限用于管理您组织的加密密钥注册。在三个预定义角色中，只有 `roles/claude.admin` 包含这些权限。
+
+### 合规
+
+这些权限涵盖您组织中的每个工作区，授权访问 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=gcp#get-access)。在三个预定义角色中，只有 `roles/claude.admin` 包含这些权限。
+
+| 权限 | 角色 | 授权的路由 |
+| ----- | ----- | ----- |
+| `complianceReviewCases.get` | Admin | `GET /v1/compliance/review/cases/{id}` |
+| `complianceReviewCases.list` | Admin | `GET /v1/compliance/review/cases` |
+| `complianceReviewCases.update` | Admin | `POST /v1/compliance/review/cases/{id}/respond` |
+| `complianceReviewNotices.list` | Admin | `GET /v1/compliance/review/notices` |
+| `complianceReviewItems.get` | Admin | `GET /v1/compliance/review/items/{id}` |
+
+`complianceReviewItems.get` 授权读取被标记消息的提示和响应。`complianceReviewCases.update` 授权响应 Safety Case，响应后该 Safety Case 即被关闭。
+
+Google Cloud 会将 `respond` 路由记录在管理员活动审计日志中。读取路由则记录在数据访问日志中，这些日志默认处于关闭状态。要开启这些日志，请参阅[监控和日志记录](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#monitoring-and-logging)。
 
 ### 使用情况报告
 

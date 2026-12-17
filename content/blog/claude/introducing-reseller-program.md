@@ -70,8 +70,9 @@ Toshifumi Yoshizaki, Corporate Senior Executive Vice President and COO (Executiv
 In the coming months, we’ll add more partners and countries to the reseller program.
 We built the Claude Partner Network to help any partner build a Claude practice and to assist customers in finding qualified partners to bring Claude into their businesses.
 Anthropic has committed $100 million to support partner training, dedicated technical support, and shared marketing.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
@@ -84,11 +85,22 @@ Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give cu
 Claude Managed Agents
 ](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
 Article Nov 12, 2026
-### J. Crew brings its signature approach to styling to life with Claude
+### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
 ](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
 Article Nov 9, 2026
 ### JPMorganChase expands Claude Code to more employees across the firm
 Claude Code
-](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)
+](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
+Article Oct 28, 2026
+### IDC brings Quanta into Claude and adopts Claude across the company
+IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
+Claude Cowork
+2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)[
+Article Oct 21, 2026
+### HCLTech joins the Claude Partner Network as a Global Premier partner
+HCLTech will bring Claude into the solutions it provides for banks, hospitals, telecom companies, and manufacturers.
+](https://claude.com/resources/articles/hcltech-joins-claude-partner-network)
+View more

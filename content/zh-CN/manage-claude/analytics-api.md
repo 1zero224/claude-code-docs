@@ -155,6 +155,8 @@ Chat and Cowork unified 用户的某些活动（例如语音模式）仍可能�
 * **代码更改：** 在用户活动中，`claude_code_metrics.core_metrics` 中的以下字段可能为零：`lines_of_code`（添加和删除的行数）和 `commit_count`。`pull_request_count` 字段可能低于实际的拉取请求数。
 * **通过斜杠命令启动的技能：** 如果用户在 Claude Code 或 Cowork 中通过输入斜杠命令（例如 `/skill-name`）启动技能，则该使用不会被计入。这适用于技能使用情况，以及用户活动中的 Cowork 技能计数。Claude 在没有斜杠命令的情况下调用的技能仍会被计入。
 
+连接器数值也可能偏低。请参阅[云端会话中的 Cowork 连接器调用](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api#cowork-connector-calls-in-cloud-sessions)。
+
 有关使用客户管理的加密密钥时的其他分析变更，请参阅 [CMEK 在 Claude Enterprise 上涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-enterprise#turned-off-or-changed)。
 
 ### 云端会话中的 Cowork 连接器调用
@@ -163,10 +165,17 @@ Chat and Cowork unified 用户的某些活动（例如语音模式）仍可能�
 
 较早日期的数据不会被重新计算。如果您的组织在云端运行 Cowork 会话，这些计数会在 2026 年 11 月 9 日上升，而实际使用情况并无变化。因此，请不要比较该日期前后的总计。在次日数据到达之前，最近可用日期的计数也可能偏低。
 
-以下数值在所有日期中都遗漏了云端会话中的大部分连接器使用：
+对于 2026 年 12 月 14 日之前的日期，以下数值遗漏了云端会话中的大部分连接器使用：
 
 * **不同连接器数：** 在用户活动中，这适用于上述两个对象中的 `distinct_connectors_used_count`。用户可能在同一天有连接器调用，但不同连接器数为零。
-* **连接器使用情况：** 在[连接器使用情况](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/connectors/list)中，这适用于每个连接器的 Cowork 数值，例如 `cowork_metrics.distinct_session_connector_used_count`。这些数值可能低于用户活动中的调用计数所反映的水平。
+* **连接器使用情况：** 在[连接器使用情况](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/connectors/list)中，这适用于每个连接器的 `distinct_user_count` 和 `unclassified_call_count`。
+
+这些日期的数据不会被重新计算。如果您的组织在云端运行 Cowork 会话，这些数值可能会在 12 月 14 日上升，而实际使用情况并无变化。`read_call_count` 和 `write_call_count` 可能会下降，因为部分调用会转入 `unclassified_call_count`。请不要比较该日期前后的总计。
+
+某些数值在任何日期都可能偏低：
+
+* **受限组织：** 如果您的组织使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)，上述列表中的数值可能偏低。在某些其他数据处理限制下也是如此。要确认您的组织是否适用其中某项限制，请咨询您的 Anthropic 客户团队。
+* **会话计数：** 在连接器使用情况中，`distinct_session_connector_used_count` 可能会遗漏许多云端会话。这适用于 `cowork_metrics` 和 `chat_cowork_unified_metrics.sessions`。
 
 ## 后续步骤
 

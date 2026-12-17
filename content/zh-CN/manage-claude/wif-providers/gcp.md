@@ -128,7 +128,7 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
 
 ## 获取并使用令牌
 
-在您的 Google Cloud 工作负载内部，从元数据服务器获取身份令牌，在 `POST /v1/oauth/token` 处进行交换，然后使用返回的 bearer 令牌调用 Claude API。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`) 时，SDK 会为您处理交换和刷新循环，如以下示例所示。如果该选项接受令牌提供程序，请传入一个从元数据服务器返回新身份令牌的提供程序。
+在您的 Google Cloud 工作负载内部，从元数据服务器获取身份令牌。然后，在 `POST /v1/oauth/token` 处进行交换，并使用返回的 bearer 令牌调用 Claude API。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`) 时，SDK 会为您处理交换和刷新循环，如以下示例所示。如果该选项接受令牌提供程序，请传入一个从元数据服务器返回新身份令牌的提供程序。
 
 <CodeGroup>
   ```bash cURL
@@ -454,6 +454,45 @@ Google 会自动向任何附加了服务账号的工作负载颁发身份令牌�
     messages: [{role: "user", content: "Hello from Cloud Run"}]
   )
   puts message.content.find { it.type == :text }.text
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      // cargo add google-cloud-auth --features idtoken
+      use std::env;
+
+      use anthropic::{
+          ClientBuilder,
+          credentials::{IdentityToken, WorkloadIdentity},
+          types::messages::{MessageCreateParams, MessageParam, Model},
+      };
+      use google_cloud_auth::credentials::idtoken;
+
+      const AUDIENCE: &str = "https://api.anthropic.com";
+
+      async fn fetch_google_identity_token() -> anyhow::Result<String> {
+          let credentials = idtoken::Builder::new(AUDIENCE)
+              .with_include_email()
+              .build()?;
+          Ok(credentials.id_token().await?)
+      }
+
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::from_fn(fetch_google_identity_token))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello from Cloud Run");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 

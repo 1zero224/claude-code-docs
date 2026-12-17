@@ -49,7 +49,7 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 | | 云端会话 | 本地会话 | 使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 的本地会话 |
 | :- | :- | :- | :- |
 | **代码运行在** | 云端 VM，默认由 Anthropic 管理 | 您的机器 | 您的机器 |
-| **您从以下位置启动它** | claude.ai/code、Claude 移动应用、选择了 **Cloud** 的 Desktop 应用，或 `claude --cloud` | 您的终端、您的 IDE，或选择了 **Local** 的 Desktop 应用 | 您的终端、VS Code 扩展，或 Desktop 应用 |
+| **您从以下位置启动它** | claude.ai/code、Claude 移动应用、选择了 **Cloud** 的 Desktop 应用，或 `claude --cloud` | 您的终端、您的 IDE，或选择了 **Local** 的 Desktop 应用 | 您的终端、VS Code 扩展、Desktop 应用，或[您的手机或浏览器](https://code.claude.com/docs/zh-CN/remote-control.md#start-a-new-session-from-your-phone-or-browser) |
 | **您从以下位置聊天** | claude.ai、移动应用，或 Desktop 应用 | 您启动它的位置 | claude.ai 或移动应用，以及您启动它的位置 |
 | **使用您的本地配置** | 否，仅限仓库 | 是 | 是 |
 | **需要 GitHub** | 对于 GitHub 仓库为是，除非 `--cloud` [捆绑您的本地仓库](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#send-local-repositories-without-github) | 否 | 否 |
@@ -96,7 +96,7 @@ Claude Code 在任何地方的行为都相同。改变的是会话运行的位�
 
 如果您已经使用 GitHub CLI (`gh`)，可以从终端为云端会话连接 GitHub。这需要[Claude Code CLI](https://code.claude.com/docs/zh-CN/quickstart.md)。在 Team 和 Enterprise 计划上，只有在所有者打开[Quick setup](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#quick-setup-for-team-and-enterprise)后，`/web-setup` 才可用。
 
-运行 `/web-setup` 时，Claude Code 读取 `gh auth token` 打印的令牌，要求您确认，并将令牌发送给 Anthropic。Anthropic 在您的 claude.ai 账户下加密存储它，您的云会话使用它进行 GitHub 访问，直到您[删除它](#remove-the-web-setup-token)。您自己启动的云会话随后可以访问该令牌可以访问的任何存储库，无需安装 Claude GitHub App。[项目](https://code.claude.com/docs/zh-CN/claude-projects.md#set-up-github-access)中的线程仍然需要该应用。
+当您确认 `/web-setup` 提示时，Claude Code 会将您的 `gh` 令牌发送给 Anthropic。Anthropic 在您的 claude.ai 账户下加密存储它，您的云端会话使用它进行 GitHub 访问，直到它过期或您[删除它](#remove-the-web-setup-token)。您自己启动的云端会话随后可以访问该令牌可以访问的任何仓库，无需 Claude GitHub App。
 
 如果您已经在浏览器中连接了 GitHub，`/web-setup` 会警告您继续将替换您的云会话的该连接。
 
@@ -128,9 +128,9 @@ gh auth login
 /web-setup
 ```
 
-确认提示以将您的 `gh` 令牌发送到您的 Claude 账户。成功后，Claude Code 打印 `Connected as <your-github-username>` 并在您的浏览器中打开 [claude.ai/code](https://claude.ai/code)。
+确认提示以将您的 `gh` 令牌发送到您的 Claude 账户。成功后，Claude Code 打印 `Connected as <your-github-username>` 并在您的浏览器中打开 [claude.ai/code](https://claude.ai/code)。如果您保存的 `gh` 令牌每隔几小时续期一次，Claude Code v2.1.349 或更高版本会跳过该提示，改为打开一个页面供您连接 GitHub。
 
-如果您还没有云环境，`/web-setup` 会创建一个具有默认 **Limited** 网络访问且没有设置脚本的环境，除非您的组织已[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#if-your-organization-turned-off-personal-environments)。您可以[稍后编辑环境或添加变量](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)。`/web-setup` 完成后，您可以使用 [`--cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 从终端启动云端会话，或使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines) 设置定期任务。
+如果您还没有云环境，`/web-setup` 会在发送令牌后尝试创建 [**Default** 环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#the-default-environment)。新环境具有 **Limited** 网络访问且没有设置脚本。打开[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)可以查看、编辑该环境或添加环境变量。`/web-setup` 完成后，您可以使用 [`--cloud`](https://code.claude.com/docs/zh-CN/claude-code-on-the-web#from-terminal-to-cloud) 从终端启动云端会话，或使用 [`/schedule`](https://code.claude.com/docs/zh-CN/routines) 设置定期任务。
 
 #### 删除 `/web-setup` 令牌
 
@@ -144,13 +144,13 @@ gh auth login
 
 **1. 选择仓库和分支**
 
-从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用中的 Code 选项卡，单击输入框下方的仓库选择器，并为 Claude 选择要在其中工作的仓库。您可以添加多个仓库以在一个会话中跨它们工作。
+从 [claude.ai/code](https://claude.ai/code) 或 Claude 移动应用中的 Code 选项卡，单击输入框下方的仓库选择器，并为 Claude 选择要在其中工作的仓库。如果 claude.ai/code 中的输入框位于窗口中间，请打开其下方的第一个控件（文件夹菜单），然后打开 **Repositories** 子菜单。您可以添加多个仓库以在一个会话中跨它们工作。
 
-在 claude.ai/code 中，若要从功能分支而不是默认分支启动 Claude，请在仓库选择器后面的控件中更改分支。若要在 claude.ai/code 中不使用仓库启动，请在仓库选择器中选择 **No repository**。
+在 claude.ai/code 中，若要从功能分支而不是默认分支启动 Claude，请在仓库选择器后面的控件中更改分支。若要在 claude.ai/code 中不使用仓库启动，请在仓库选择器中选择 **No repository** 或 **Start from scratch** 选项。
 
 **2. 选择权限模式**
 
-[权限模式控件](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)显示会话将在其中运行的权限模式：
+[权限模式控件](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)显示会话将在其中运行的权限模式。在 claude.ai/code 中，请在输入框的 **+** 菜单中选择 **Permission mode** 选项，然后选择一种权限模式：
 
 * **Auto**：分类器审查 Claude 的操作，而不是询问您。除非您的组织关闭了[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)，否则会显示此选项。在 claude.ai/code 上，如果它显示为灰色，请选择支持自动模式的模型
 * **Accept edits**：Claude 可以运行大多数 shell 命令并进行大多数文件编辑，而无需询问您
@@ -193,7 +193,8 @@ https://claude.ai/code?prompt=Fix%20the%20login%20bug&repositories=acme/webapp
 
 Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡片会显示整个会话中添加和删除的行，例如 `+42 -18`。点击这些计数以打开差异视图。
 
-* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。如果这两个按钮都看不到，请在标题栏 **⋯** 菜单的 **View options** 下选择 **Show session rail**。
+* 若面板处于隐藏状态，要显示它，请点击会话标题栏中的 **Activity panel** 或 **Show session rail**。
+  * 如果这两个按钮都看不到，请打开标题栏的 **⋯** 菜单。选择 **View options** 或 **More > View options**，然后选择 **Show session rail**。
 * 您也可以[将 **Changes** 作为窗格打开](https://code.claude.com/docs/zh-CN/desktop.md#arrange-your-workspace)。
 
 差异默认将会话的更改与其基础分支进行比较。要与不同的分支进行比较，选择**Compare against**并选择一个。与基础分支比较时，diff 可能会[遗漏尚未推送的更改](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md#troubleshoot-a-missing-file-in-the-diff-view)。
@@ -254,9 +255,9 @@ Claude 将其更改推送到分支后，聊天旁边面板中的 **Changes** 卡
 
 如果您的组织已[关闭个人环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#if-your-organization-turned-off-personal-environments)，请选择[组织共享](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)或[自托管](https://code.claude.com/docs/zh-CN/self-hosted-environments)环境。
 
-否则，如果您没有云环境，云端会话功能会自动创建一个默认的云环境。如果您看到 "Could not create a cloud environment"，自动创建失败。如果您看到 "No cloud environment available"，您的 CLI 早于自动创建。在任何一种情况下，在 Claude Code CLI 中运行 `/web-setup`，或从 [claude.ai/code](https://claude.ai/code) 的[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)添加环境。
+否则，如果您没有云环境，云端会话功能会自动创建一个默认的云环境。如果您看到 "Could not create a cloud environment"，自动创建失败。如果您看到 "No cloud environment available"，您的 CLI 早于自动创建。在任何一种情况下，请从 [claude.ai/code](https://claude.ai/code) 的[环境选择器](https://code.claude.com/docs/zh-CN/cloud-environments.md#configure-your-environment)添加环境。
 
-### 设置脚本失败
+### Setup script failed
 
 [设置脚本](https://code.claude.com/docs/zh-CN/cloud-environments.md#setup-scripts)以非零状态退出，因此会话未能启动，或者虽已启动但缺少脚本未能安装的内容。如果会话已启动，您可以继续在其中工作。
 

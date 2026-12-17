@@ -75,7 +75,7 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
 
 所有端点都位于 `https://api.anthropic.com/v1/organizations/` 下。对联合和服务账户端点的每个请求都需要 API 版本标头和 bearer 令牌。
 
-在 SDK 中，这些端点是 `client.organization.service_accounts` (typescript: `client.organization.serviceAccounts`; csharp, go: `client.Organization.ServiceAccounts`; java: `client.organization().serviceAccounts()`; php: `$client->organization->serviceAccounts`)、`client.organization.federation.issuers` (csharp, go: `client.Organization.Federation.Issuers`; java: `client.organization().federation().issuers()`; php: `$client->organization->federation->issuers`) 和 `client.organization.federation.rules` (csharp, go: `client.Organization.Federation.Rules`; java: `client.organization().federation().rules()`; php: `$client->organization->federation->rules`)（在 CLI 中为 `ant organization:service-accounts`、`ant organization:federation:issuers` 和 `ant organization:federation:rules`）。SDK 和 `ant` CLI 会发送来自 `ANTHROPIC_AUTH_TOKEN` 的 bearer 令牌。在自动化工作负载中，它们会按照[引导工作负载以管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#bootstrap-a-workload-to-manage-wif) 中的描述自行执行联合交换。
+在 SDK 中，这些端点是 `client.organization.service_accounts` (typescript: `client.organization.serviceAccounts`; csharp, go: `client.Organization.ServiceAccounts`; java: `client.organization().serviceAccounts()`; php: `$client->organization->serviceAccounts`; rust: `client.organization().service_accounts()`)、`client.organization.federation.issuers` (csharp, go: `client.Organization.Federation.Issuers`; java, rust: `client.organization().federation().issuers()`; php: `$client->organization->federation->issuers`) 和 `client.organization.federation.rules` (csharp, go: `client.Organization.Federation.Rules`; java, rust: `client.organization().federation().rules()`; php: `$client->organization->federation->rules`)（在 CLI 中为 `ant organization:service-accounts`、`ant organization:federation:issuers` 和 `ant organization:federation:rules`）。SDK 和 `ant` CLI 会发送来自 `ANTHROPIC_AUTH_TOKEN` 的 bearer 令牌。在自动化工作负载中，它们会按照[引导工作负载以管理 WIF](https://platform.claude.com/docs/zh-CN/manage-claude/wif-admin-api#bootstrap-a-workload-to-manage-wif) 中的描述自行执行联合交换。
 
 <CodeGroup>
   ```bash cURL
@@ -158,6 +158,22 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   service_accounts.data.each do |service_account|
     puts "#{service_account.id}: #{service_account.name}"
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = ServiceAccountListParams::new();
+  let mut service_accounts = client
+      .organization()
+      .service_accounts()
+      .list(params)
+      .auto_pager();
+
+  while let Some(service_account) = service_accounts.try_next().await? {
+      println!("{}: {}", service_account.id, service_account.name);
+  }
   ```
 </CodeGroup>
 
@@ -283,6 +299,25 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   puts "id: #{service_account.id}"
   puts "name: #{service_account.name}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::service_accounts::{
+      ServiceAccountCreateOrganizationRole, ServiceAccountCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = ServiceAccountCreateParams::new("inference-worker")
+      .organization_role(ServiceAccountCreateOrganizationRole::Developer);
+  let service_account = client
+      .organization()
+      .service_accounts()
+      .create(params)
+      .await?;
+
+  println!("id: {}", service_account.id);
+  println!("name: {}", service_account.name);
+  ```
 </CodeGroup>
 
 列出服务账户：
@@ -380,6 +415,21 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
     puts "#{service_account.id}: #{service_account.name}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = ServiceAccountListParams::new().limit(20);
+  let mut service_accounts = client
+      .organization()
+      .service_accounts()
+      .list(params)
+      .auto_pager();
+
+  while let Some(service_account) = service_accounts.try_next().await? {
+      println!("{}: {}", service_account.id, service_account.name);
+  }
+  ```
 </CodeGroup>
 
 归档服务账户：
@@ -472,6 +522,19 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
 
   puts "id: #{service_account.id}"
   puts "archived_at: #{service_account.archived_at}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let service_account = client
+      .organization()
+      .service_accounts()
+      .archive("svac_01ABCDEFabcdef0123456789XY")
+      .await?;
+
+  println!("id: {}", service_account.id);
+  println!("archived_at: {:?}", service_account.archived_at);
   ```
 </CodeGroup>
 
@@ -635,6 +698,28 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   puts "name: #{issuer.name}"
   puts "issuer_url: #{issuer.issuer_url}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::federation::issuers::{IssuerCreateParams, Jwks};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = IssuerCreateParams::builder()
+      .name("github-actions")
+      .issuer_url("https://token.actions.githubusercontent.com")
+      .jwks(Jwks::discovery())
+      .build();
+  let issuer = client
+      .organization()
+      .federation()
+      .issuers()
+      .create(params)
+      .await?;
+
+  println!("id: {}", issuer.id);
+  println!("name: {}", issuer.name);
+  println!("issuer_url: {}", issuer.issuer_url);
+  ```
 </CodeGroup>
 
 列出颁发者：
@@ -730,6 +815,22 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
     puts "#{issuer.id}: #{issuer.name}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = IssuerListParams::new().limit(20);
+  let mut issuers = client
+      .organization()
+      .federation()
+      .issuers()
+      .list(params)
+      .auto_pager();
+
+  while let Some(issuer) = issuers.try_next().await? {
+      println!("{}: {}", issuer.id, issuer.name);
+  }
+  ```
 </CodeGroup>
 
 归档颁发者：
@@ -823,6 +924,20 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
 
   puts "id: #{issuer.id}"
   puts "archived_at: #{issuer.archived_at}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let issuer = client
+      .organization()
+      .federation()
+      .issuers()
+      .archive("fdis_01ABCDEFabcdef0123456789XY")
+      .await?;
+
+  println!("id: {}", issuer.id);
+  println!("archived_at: {:?}", issuer.archived_at);
   ```
 </CodeGroup>
 
@@ -1045,6 +1160,33 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   puts "id: #{rule.id}"
   puts "name: #{rule.name}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let rule_match = FederationRuleMatch::new()
+      .subject_prefix("repo:my-org/my-repo:ref:refs/heads/main")
+      .claims([("repository_owner", "my-org")]);
+  let target = FederationRuleTarget::service_account("svac_01ABCDEFabcdef0123456789XY");
+  let params = RuleCreateParams::builder()
+      .name("gha-deploy")
+      .issuer_id("fdis_01ABCDEFabcdef0123456789XY")
+      .rule_match(rule_match)
+      .target(target)
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .oauth_scope("workspace:developer")
+      .token_lifetime_seconds(600)
+      .build();
+  let rule = client
+      .organization()
+      .federation()
+      .rules()
+      .create(params)
+      .await?;
+
+  println!("id: {}", rule.id);
+  println!("name: {}", rule.name);
+  ```
 </CodeGroup>
 
 列出规则，可选择按颁发者筛选：
@@ -1152,6 +1294,22 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
     puts "#{rule.id}: #{rule.name}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = RuleListParams::new().issuer_id("fdis_01ABCDEFabcdef0123456789XY");
+  let mut rules = client
+      .organization()
+      .federation()
+      .rules()
+      .list(params)
+      .auto_pager();
+
+  while let Some(rule) = rules.try_next().await? {
+      println!("{}: {}", rule.id, rule.name);
+  }
+  ```
 </CodeGroup>
 
 归档规则：
@@ -1244,6 +1402,20 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
   puts "id: #{rule.id}"
   puts "archived_at: #{rule.archived_at}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let rule = client
+      .organization()
+      .federation()
+      .rules()
+      .archive("fdrl_01ABCDEFabcdef0123456789XY")
+      .await?;
+
+  println!("id: {}", rule.id);
+  println!("archived_at: {:?}", rule.archived_at);
+  ```
 </CodeGroup>
 
 列表端点会返回一页规则以及下一页的游标：
@@ -1272,7 +1444,7 @@ SDK 和 `ant` CLI 会自动读取 `ANTHROPIC_AUTH_TOKEN`。请在同一 shell �
 
 ## 分页和归档
 
-服务账户、联合颁发者和联合规则的列表端点接受 `limit`（页面大小，1 到 100，默认为 20）以及取自上一个响应的 `page` 游标。在下一个请求中，将响应的 `next_page` 值作为 `page` 查询参数传递。当您使用 `for` (typescript: `for await`; csharp: `Paginate()`; go: `ListAutoPaging()`; java: `autoPager()`; php: `pagingEachItem()`; ruby: `auto_paging_each`) 进行迭代时，SDK 会按需获取后续页面，而 `ant` CLI 默认就会这样做。规则工作区子资源列表会返回完整集合，不进行分页。已归档的资源默认不会出现在列表中。传递 `include_archived=true` 可将其包含在内。
+服务账户、联合颁发者和联合规则的列表端点接受 `limit`（页面大小，1 到 100，默认为 20）以及取自上一个响应的 `page` 游标。在下一个请求中，将响应的 `next_page` 值作为 `page` 查询参数传递。当您使用 `for` (typescript: `for await`; csharp: `Paginate()`; go: `ListAutoPaging()`; java: `autoPager()`; php: `pagingEachItem()`; ruby: `auto_paging_each`; rust: `auto_pager()`) 进行迭代时，SDK 会按需获取后续页面，`ant` CLI 也是如此。规则工作区子资源列表会返回完整集合，不进行分页。已归档的资源默认不会出现在列表中。传递 `include_archived=true` 可将其包含在内。
 
 归档是一种软删除。它是幂等的，因此归档已归档的资源会成功。当有有效的联合规则引用某个颁发者或服务账户时，归档该颁发者或服务账户会返回 `400`。请先归档该规则。
 

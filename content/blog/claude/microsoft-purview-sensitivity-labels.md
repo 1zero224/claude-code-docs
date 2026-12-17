@@ -26,9 +26,19 @@ Beyond sensitivity labels, the security center is now generally available for Cl
 Admins can now use the Admin API and Compliance API to see how each connector in their organization is configured, who created it, and who last updated it. This is available in beta for Claude Enterprise, excluding HIPAA-ready organizations.
 ### Getting started
 Label blocking is generally available for Claude Enterprise, while [file checks](https://platform.claude.com/docs/en/manage-claude/inference-hooks-configuration), label IDs in the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-content-data#sensitivity-labels), and [connector visibility](https://platform.claude.com/docs/en/api/beta/organization/connectors) are in beta, with availability varying by organization.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -41,10 +51,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

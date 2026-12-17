@@ -31,7 +31,7 @@ Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策
 | **身份验证** | AWS IAM（SigV4）或 [Claude Platform on AWS API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication) | AWS IAM（SigV4）或 Amazon Bedrock API 密钥 | AWS IAM（SigV4）或 Amazon Bedrock API 密钥 |
 | **计费** | AWS Marketplace | AWS（原生服务） | AWS（原生服务） |
 | **基础 URL** | `aws-external-anthropic.{region}.api.aws` | `bedrock-mantle.{region}.api.aws` | `bedrock-runtime.{region}.amazonaws.com` |
-| **SDK 客户端** | `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`)，处于 beta 阶段 | `AnthropicBedrockMantle` | `AnthropicBedrock` / Bedrock SDK |
+| **SDK 客户端** | `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`; rust: `aws::Client`)，处于 beta 阶段 | `AnthropicBedrockMantle` | `AnthropicBedrock` / Bedrock SDK |
 | **控制台** | Claude Console（`platform.claude.com`，通过 AWS Console 访问） | Bedrock Console | Bedrock Console |
 | **速率限制和配额** | 由 Anthropic 管理 | 由 AWS 管理 | 由 AWS 管理 |
 | **推理数据处理方** | Anthropic | AWS | AWS |
@@ -171,7 +171,7 @@ export ANTHROPIC_AWS_WORKSPACE_ID='wrkspc_01AbCdEf23GhIj'
 export AWS_REGION='us-west-2'
 ```
 
-请在创建客户端时传递 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java: `.region()`; csharp: `AwsClientOptions.AwsRegion`)，或设置 `AWS_REGION`。支持所有 AWS 商业区域。有关客户端如何查找区域，请参阅[区域解析](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#region-resolution)。
+请在创建客户端时传递 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java, rust: `.region()`; csharp: `AwsClientOptions.AwsRegion`)，或设置 `AWS_REGION`。支持所有 AWS 商业区域。有关客户端如何查找区域，请参阅[区域解析](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#region-resolution)。
 
 ## 身份验证
 
@@ -196,7 +196,7 @@ aws sts get-caller-identity
 
 ### API 密钥身份验证
 
-对于更简单的集成路径（本地开发和脚本），您可以使用 API 密钥代替 SigV4 进行身份验证。设置 `ANTHROPIC_AWS_API_KEY` 环境变量，或在创建客户端时传递 `api_key` (typescript, php: `apiKey`; go: `APIKey`; java: `.apiKey()`; csharp: `AwsClientOptions.ApiKey`)。
+对于更简单的集成路径（本地开发和脚本），您可以使用 API 密钥代替 SigV4 进行身份验证。设置 `ANTHROPIC_AWS_API_KEY` 环境变量，或在创建客户端时传递 `api_key` (typescript, php: `apiKey`; go: `APIKey`; java: `.apiKey()`; csharp: `AwsClientOptions.ApiKey`; rust: `Auth::ApiKey`)。
 
 在 **AWS Console** 的 **Claude Platform on AWS → API keys** 下生成 API 密钥。点击 **Generate a key**，然后复制密钥值。使用 API 密钥的主体需要与使用 SigV4 对请求进行签名的主体相同的 IAM 权限，包括两个 STS 操作（请参阅 [IAM 策略](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)）。此外，还需将 `aws-external-anthropic:CallWithBearerToken` IAM 操作授予应被允许使用 API 密钥身份验证的主体。
 
@@ -264,21 +264,21 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
 
 平台专用客户端按以下顺序解析身份验证，首先是您在创建客户端时传入的内容：
 
-1. `api_key` (typescript, php: `apiKey`; go: `APIKey`; java: `.apiKey()`; csharp: `AwsClientOptions.ApiKey`) → `Authorization: Bearer` 标头
-2. `aws_access_key` (typescript, php: `awsAccessKey`; go: `AWSAccessKey`; java: `.awsAccessKey()`; csharp: `AwsClientOptions.AwsAccessKey`) + `aws_secret_key` (ruby: `aws_secret_access_key`; typescript, php: `awsSecretAccessKey`; go: `AWSSecretAccessKey`; java: `.awsSecretAccessKey()`; csharp: `AwsClientOptions.AwsSecretAccessKey`) → AWS SigV4
-3. `aws_profile` (typescript, php: `awsProfile`; go: `AWSProfile`; java: `.awsProfile()`; csharp: `AwsClientOptions.AwsProfile`) → 使用命名配置文件的 AWS SigV4
+1. `api_key` (typescript, php: `apiKey`; go: `APIKey`; java: `.apiKey()`; csharp: `AwsClientOptions.ApiKey`; rust: `Auth::ApiKey`) → `Authorization: Bearer` 标头
+2. `aws_access_key` (typescript, php: `awsAccessKey`; go: `AWSAccessKey`; java: `.awsAccessKey()`; csharp: `AwsClientOptions.AwsAccessKey`; rust: `Auth::provider()`) + `aws_secret_key` (ruby: `aws_secret_access_key`; typescript, php: `awsSecretAccessKey`; go: `AWSSecretAccessKey`; java: `.awsSecretAccessKey()`; csharp: `AwsClientOptions.AwsSecretAccessKey`; rust: `aws_credential_types::Credentials`) → AWS SigV4
+3. `aws_profile` (typescript, php: `awsProfile`; go: `AWSProfile`; java: `.awsProfile()`; csharp: `AwsClientOptions.AwsProfile`; rust: `Auth::Profile`) → 使用命名配置文件的 AWS SigV4
 4. `ANTHROPIC_AWS_API_KEY` 环境变量 → `Authorization: Bearer` 标头
 5. 默认 AWS 凭证提供程序链 → AWS SigV4
 
 ### 区域解析
 
-如果您未设置 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java: `.region()`; csharp: `AwsClientOptions.AwsRegion`)，客户端会从环境中读取 `AWS_REGION`。Python、TypeScript、C#、Go、PHP 和 Ruby SDK 随后会尝试 `AWS_DEFAULT_REGION`。TypeScript SDK 随后会检查您的 AWS 配置文件。Java SDK 仅在您调用 `AwsBackend.fromEnv()` 时才读取环境，该方法使用[默认 AWS 区域提供程序链](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html)。该链还会检查您的 AWS 配置文件和 EC2 实例元数据。
+如果您未设置 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java, rust: `.region()`; csharp: `AwsClientOptions.AwsRegion`)，客户端会从环境中读取 `AWS_REGION`。除 Java 外的所有 SDK 随后会尝试 `AWS_DEFAULT_REGION`。TypeScript 和 Rust SDK 随后会检查您的 AWS 配置文件。Java SDK 仅在您调用 `AwsBackend.fromEnv()` 时才读取环境，该方法使用[默认 AWS 区域提供程序链](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html)。该链还会检查您的 AWS 配置文件和 EC2 实例元数据。
 
-客户端需要区域才能使用 SigV4 对请求进行签名并构造基础 URL。区域没有默认值，因此如果 `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`) 需要区域但找不到，就会失败并报错。如果使用 API 密钥并在 `ANTHROPIC_AWS_BASE_URL` 环境变量中提供基础 URL，则它不需要区域。
+客户端需要区域才能使用 SigV4 对请求进行签名并构造基础 URL。区域没有默认值，因此如果 `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`; rust: `aws::Client`) 需要区域但找不到，就会失败并报错。如果使用 API 密钥并在 `ANTHROPIC_AWS_BASE_URL` 环境变量中提供基础 URL，则它不需要区域。
 
 ## 安装 SDK
 
-[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 支持 Claude Platform on AWS，并提供 `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`)，用于处理 SigV4 签名、基于区域的基础 URL 构造以及 `anthropic-workspace-id` 标头。
+[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 支持 Claude Platform on AWS，并提供 `AnthropicAWS` (typescript: `AnthropicAws`; csharp: `AnthropicAwsClient`; go: `anthropicaws.NewClient()`; java: `AwsBackend`; php: `Anthropic\Aws\Client`; ruby: `Anthropic::AWSClient`; rust: `aws::Client`)，用于处理 SigV4 签名、基于区域的基础 URL 构造以及 `anthropic-workspace-id` 标头。
 
 <Tabs>
   <Tab title="Python">
@@ -313,8 +313,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-aws:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-aws:3.24.0")
         ```
       </Tab>
 
@@ -323,12 +323,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -344,6 +344,13 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
   <Tab title="Ruby">
     ```bash
     gem install anthropic aws-sdk-core
+    ```
+  </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features aws
+    cargo add tokio --features macros,rt-multi-thread
     ```
   </Tab>
 </Tabs>
@@ -541,9 +548,23 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
   puts message
   ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::aws,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let client = aws::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
-客户端从环境中读取 `AWS_REGION` 和 `ANTHROPIC_AWS_WORKSPACE_ID`。您可以在创建客户端时通过传递 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java: `.region()`; csharp: `AwsClientOptions.AwsRegion`) 或 `workspace_id` (typescript, php: `workspaceId`; go: `WorkspaceID`; java: `.workspaceId()`; csharp: `AwsClientOptions.WorkspaceId`) 来覆盖其中任一项。如果客户端找不到工作区 ID，或者需要区域但找不到，就会失败并报错。
+客户端从环境中读取 `AWS_REGION` 和 `ANTHROPIC_AWS_WORKSPACE_ID`。您可以在创建客户端时通过传递 `aws_region` (typescript, php: `awsRegion`; go: `AWSRegion`; java, rust: `.region()`; csharp: `AwsClientOptions.AwsRegion`) 或 `workspace_id` (typescript, php: `workspaceId`; go: `WorkspaceID`; java: `.workspaceId()`; csharp: `AwsClientOptions.WorkspaceId`; rust: `.workspace_id()`) 来覆盖其中任一项。如果客户端找不到工作区 ID，或者需要区域但找不到，就会失败并报错。
 
 <Note>
   `x-amz-security-token` 标头（cURL）仅在使用临时凭证（例如 IAM 角色、SSO 或 STS）时需要。使用长期 IAM 用户凭证时请省略它。SDK 客户端会根据凭证来源自动处理此问题。
@@ -588,7 +609,7 @@ Claude Platform on AWS 直接使用 Claude API 端点，这意味着您可以获
 * **提示缓存：** 缓存工具、“system prompt”（系统提示）和消息历史记录，以降低 “latency”（延迟）和成本。所有 “prompt caching”（提示缓存）功能（5 分钟 TTL、1 小时 TTL 和自动缓存）均可用。
 * **Files API：** 跨请求上传和引用文件。
 * **客户管理的加密密钥（CMEK）：** [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek) 仅支持 [AWS KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms) 密钥。无法注册 Google Cloud KMS 和 Azure Key Vault 密钥。该密钥必须是与其所附加工作区位于同一 AWS 账户和区域中的单区域 KMS 密钥，并且其密钥策略必须向 `aws-external-anthropic.amazonaws.com` 服务主体授予访问权限；请参阅[在 Claude Platform on AWS 上设置 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-claude-platform-on-aws)。在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中注册和附加密钥；外部密钥端点也可使用，通过 [IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys)进行授权。没有单独的验证步骤：当您将密钥附加到工作区时会隐式验证该密钥（附加调用会执行一轮加密/解密），因此密钥策略问题会在附加时而不是注册时显现。
-* **Compliance API：** 拥有 Admin 角色和 `UpdateComplianceSettings` IAM 操作时，您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。开启后，您可以使用 AWS 凭证读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+* **Compliance API：** 拥有 Admin 角色和 `UpdateComplianceSettings` IAM 操作时，您可以在 [Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#using-the-claude-console) 中开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。开启后，您可以使用 AWS 凭证读取其 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) 并使用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=aws#get-access)。Safety Cases API 处于 beta 阶段。请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
 
 有关与 Amazon Bedrock 在功能可用性方面的差异，请参阅[对比表](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#claude-platform-on-aws-vs-amazon-bedrock)。
 
@@ -634,6 +655,7 @@ HIPAA 就绪适用于您的整个组织，为其他 Anthropic 组织启用的 HI
 * **Claude Code 工作区和 Claude Code 分析 API：** 带有自动速率限制的 Claude Code 工作区不可用。Claude Code 用量显示在常规用量视图中，而不是专用界面中。
 * **OAuth 身份验证：** 不支持。请使用 SigV4 或 API 密钥身份验证。
 * **快速模式：** 在 Claude Platform on AWS 上不可用。
+* **使用 Claude 登录（beta）：** 要支持[使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)，请改为在第一方 Claude API 上的组织中创建您的应用。
 * **OpenAI 兼容 API 端点：** 在 Claude Platform on AWS 上不可用。
 * **MCP 隧道：** 仅支持通过公共互联网公开的 MCP 服务器。
 * **Linked billing（beta）：** [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) 在 Claude Platform on AWS 上不可用。
@@ -807,6 +829,21 @@ Claude Platform on AWS 支持以下推理地理位置：
   )
 
   puts message
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::aws,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let client = aws::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params =
+      MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024).inference_geo("us");
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
   ```
 </CodeGroup>
 
@@ -1166,6 +1203,26 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   puts anthropic_request_id # Anthropic request ID
   puts message.content
   ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::aws,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let client = aws::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024);
+  let response = client.messages().create(params).with_response().await?;
+
+  let headers = response.headers();
+  println!("{:?}", headers.get("x-amzn-requestid")); // AWS request ID
+  println!("{:?}", headers.get("request-id")); // Anthropic request ID
+
+  let message = response.into_body();
+  println!("{:#?}", message.content);
+  ```
 </CodeGroup>
 
 Anthropic 建议至少以 30 天滚动周期记录您的活动，以便了解使用模式并调查问题。
@@ -1188,7 +1245,7 @@ Anthropic 建议至少以 30 天滚动周期记录您的活动，以便了解使
 | **API 格式** | 位于 `/anthropic/v1/messages` 的 Messages API | Bedrock Converse / InvokeModel | Claude API（`/v1/{endpoint}`） |
 | **模型 ID** | anthropic.claude-haiku-4-5 | anthropic.claude-haiku-4-5-20251001-v1:0（带有 `us.` 或 `global.` 推理配置文件前缀） | claude-haiku-4-5 |
 | **SDK 客户端** | `AnthropicBedrockMantle` | `AnthropicBedrock` / Bedrock SDK | 平台专用客户端（请参阅[安装 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#install-an-sdk)），处于 beta 阶段 |
-| **SDK 软件包** | `anthropic[bedrock]` (typescript: `@anthropic-ai/bedrock-sdk`; csharp: `Anthropic.Bedrock`; go: `github.com/anthropics/anthropic-sdk-go/v2/bedrock`; java: `com.anthropic:anthropic-java-bedrock`; php: `anthropic-ai/sdk`; ruby: `anthropic`) | `anthropic[bedrock]` (typescript: `@anthropic-ai/bedrock-sdk`; csharp: `Anthropic.Bedrock`; go: `github.com/anthropics/anthropic-sdk-go/bedrock`; java: `com.anthropic:anthropic-java-bedrock`; php: `anthropic-ai/sdk`; ruby: `anthropic`)，或 AWS SDK | `anthropic[aws]` (typescript: `@anthropic-ai/aws-sdk`; csharp: `Anthropic.Aws`; go: `github.com/anthropics/anthropic-sdk-go/v2/aws`; java: `com.anthropic:anthropic-java-aws`; php: `anthropic-ai/sdk`; ruby: `anthropic`)（请参阅[安装 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#install-an-sdk)） |
+| **SDK 软件包** | `anthropic[bedrock]` (typescript: `@anthropic-ai/bedrock-sdk`; csharp: `Anthropic.Bedrock`; go: `github.com/anthropics/anthropic-sdk-go/v2/bedrock`; java: `com.anthropic:anthropic-java-bedrock`; php: `anthropic-ai/sdk`; ruby: `anthropic`; rust: `anthropic --features bedrock`) | `anthropic[bedrock]` (typescript: `@anthropic-ai/bedrock-sdk`; csharp: `Anthropic.Bedrock`; go: `github.com/anthropics/anthropic-sdk-go/bedrock`; java: `com.anthropic:anthropic-java-bedrock`; php: `anthropic-ai/sdk`; ruby: `anthropic`; rust: `anthropic --features bedrock`)，或 AWS SDK | `anthropic[aws]` (typescript: `@anthropic-ai/aws-sdk`; csharp: `Anthropic.Aws`; go: `github.com/anthropics/anthropic-sdk-go/v2/aws`; java: `com.anthropic:anthropic-java-aws`; php: `anthropic-ai/sdk`; ruby: `anthropic`; rust: `anthropic --features aws`)（请参阅[安装 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#install-an-sdk)） |
 | **SigV4 服务名称和 IAM 操作命名空间** | `bedrock-mantle` | `bedrock` | `aws-external-anthropic`，外加两个 STS 操作（请参阅 [IAM 策略](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)） |
 | **API 密钥（如果您使用）** | Amazon Bedrock API 密钥 | Amazon Bedrock API 密钥 | 新的 [Claude Platform on AWS API 密钥](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#api-key-authentication)，以及使用该密钥所需的 IAM 权限 |
 | **流式传输格式** | SSE | AWS EventStream | SSE（与 Claude API 相同） |

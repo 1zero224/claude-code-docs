@@ -12,7 +12,7 @@ description: 为自托管 Claude Managed Agents 部署所签名的授权许可�
 
 部署的用户会创建智能体并选择 MCP 服务器、scope（作用域）和租户（`aud_tenant`），因此请对每个请求执行所有检查：
 
-* 签名为 `RS256` 或 `ES256`，且使用您为 `iss` 信任的密钥集。
+* 签名为 `RS256`、`ES256`、`ES384` 或 `ES512`，且使用您为 `iss` 信任的密钥集。
 * 授权许可的 `typ` 标头为 `oauth-wag+jwt`，`aud` 包含您的颁发者 URL，`exp` 尚未过期，且 `jti` 是新的。
 * `iss` 和 `agent_id` 声明共同指向部署运营方为您列出的某个智能体。不要依据可能变化的 `sub`，也不要依据多个智能体共享的声明。
 * 该智能体可以使用 `resource` 中的 MCP 服务器。

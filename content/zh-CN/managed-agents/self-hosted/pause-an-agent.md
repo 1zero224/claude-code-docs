@@ -28,8 +28,6 @@ SDK 和 `ant` CLI 没有暂停智能体的方法，因此暂停和取消暂停�
   暂停会结束该智能体会话的沙箱（包括空闲会话的沙箱），以及该智能体正在其中运行命令的协调者会话的沙箱。取消暂停不会恢复它们的进程、日志或 `/workspace` 卷之外的文件。
 </Warning>
 
-本页描述的是当前版本的服务器和沙箱栈。在 0.17.x 版本上，工具调用在暂停后仍可能运行。在 Kubernetes 上，该版本还可能在暂停期间删除空闲卷，因此请将 `dispatcher.retentionDays` 设置为 `0`，并保持到会话再次运行为止。
-
 如果您服务器上的控制台显示[风险检测](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/risk-detection)，对于既未归档也未暂停的智能体，您可以改用控制台。在 **Agents** 下，打开该智能体并检查 URL 中的智能体 ID。然后，点击 **Pause agent** 并确认。
 
 使用您的智能体 ID 发送请求。示例中的 `x-api-key` 标头包含服务器 API 密钥，因为服务器默认没有单点登录。如果使用令牌，请在此处及后续请求中发送 `Authorization: Bearer $ANTHROPIC_AUTH_TOKEN`，而不是该标头：
@@ -63,8 +61,8 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/pause" 
 
 在暂停期间，您的客户端会看到如下变化：
 
-* **请求：** 新会话、消息和工具确认会收到 `400` 错误，其 `error.details.error_code` 为 `agent_paused`。[将该智能体列为子智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-behave-differently)的协调者的新会话也是如此。服务器仍接受工具结果，除非请求中还包含中断。
-* **会话状态：** 对于每个尚未结束的会话，响应中的 `status` (csharp, go: `Status`) 字段是一个与智能体的状态类似的对象，而不是字符串。当您的代码读取它时，C#、Java、PHP 和 Ruby SDK 可能会抛出错误。下一个示例会安全地读取它。
+* **请求：** 新会话、消息和工具确认会收到 `400` 错误，其 `error.details.error_code` 为 `agent_paused`。[将该智能体列为子智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#predefined-and-inline-agents)的协调者的新会话也是如此。服务器仍接受工具结果，除非请求中还包含中断。
+* **会话状态：** 对于每个尚未结束的会话，响应中的 `status` (csharp, go: `Status`) 字段是一个与智能体的状态类似的对象，而不是字符串。当您的代码读取它时，C#、Java、PHP、Ruby 和 Rust SDK 可能会抛出错误。下一个示例会安全地读取它。
 
 服务器 API 密钥被视为管理员。使用内置角色时，只有管理员才能解除由管理员设置的暂停。如果管理员暂停了一个已被非管理员暂停的智能体，该暂停将归属于管理员。
 
@@ -205,6 +203,27 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/pause" 
     puts "#{session.id} #{session.environment_id} #{session[:status]}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let agents = client.beta().agents();
+  let agent = agents
+      .retrieve("agent_local_011CYm1BLqPXpQRk5khsSXrs")
+      .await?;
+  println!("{}", agent.field("status").unwrap_or_default());
+
+  let params = SessionListParams::new()
+      .agent_id(&agent.id)
+      .include_archived(true);
+  let call = client.beta().sessions().list(params);
+  // unvalidated() 会接受 status 不是字符串的会话。
+  let mut sessions = call.unvalidated().auto_pager();
+  while let Some(session) = sessions.try_next().await? {
+      let status = session.field("status").unwrap_or_default();
+      println!("{} {} {status}", session.id()?, session.environment_id()?);
+  }
+  ```
 </CodeGroup>
 
 即使服务器上的控制台将智能体标记为 **Pausing…** 或 **Paused**，它也可能将智能体的会话显示为 **Idle**。
@@ -229,6 +248,8 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/pause" 
 * **工具：** 现有会话会保留其启动时使用的工具。如果您更改了智能体的工具，请在智能体处于 `paused` 状态时[更新每个会话的工具](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#updating-the-agent-configuration)，或[归档会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#archiving-a-session)。
 * **归档：** 归档会话可以防止重复调用，但无法撤销，并且会话可能在栈的下一次检查时丢失 `/workspace`，而该检查可能立即发生。要进行归档，请按照[所有停止步骤](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/stop-a-sandbox)操作，复制文件，然后[归档会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#archiving-a-session)。使用内置角色时，在管理员设置的暂停期间，只有管理员才能归档它。
 * **未完成的轮次：** 如果会话的最后一次模型调用失败或返回为空，下一条消息可能会使服务器重复该调用。然后，智能体可能在读取该消息之前调用工具。延迟或重复的工具结果也可能重新启动失败的模型调用。归档会话可以同时防止这两种情况。否则，请暂缓您的应用程序和您自己的 worker，直到您[结束这些轮次](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#end-unfinished-turns)。
+* **定时部署：** 取消暂停后，该智能体的[定时部署](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/scheduled-deployments)会再次启动会话。请暂停或归档任何您不希望运行的定时部署。
+* **工作流运行：** 如果某次运行在您取消暂停后结束（例如达到其时间限制），智能体可能会在没有消息的情况下开始一个轮次。为防止这种情况，请[结束每个会话的运行](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/dynamic-workflows#end-a-run)，并等待它们从未完成运行的列表中消失。
 * **文件：** 超过空闲限制的会话可能会在您取消暂停后不久丢失 `/workspace`。请先[重置其空闲时间](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#files-in-workspace)。
 * **风险检测：** 只有管理员才能解除[自动暂停](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/risk-detection#pause-agents-automatically)，并且下一次检查可能会再次暂停该智能体。控制台将取消暂停称为 **Resume**。
 
@@ -244,7 +265,9 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/unpause
   -H "anthropic-beta: managed-agents-2026-04-01"
 ```
 
-响应是不带 `status` 的智能体。它自身的每个会话都会等待一条消息或一个未完成调用的答复。协调者的会话可能会立即运行该智能体的工作。
+响应是 `status.type` 为 `active` 的智能体。除非会话的某个工作流运行结束，否则它自身的每个会话都会等待一条消息或一个未完成调用的答复。协调者的会话可能会立即运行该智能体的工作。
+
+随智能体一起暂停的工作流运行会保持暂停状态，且这段时间会计入其时间限制。要继续某次运行，请向其会话发送一条消息，要求智能体恢复该运行。
 
 ### 结束未完成的轮次
 
@@ -294,7 +317,7 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/unpause
 空闲时间在暂停期间可能会继续计算：
 
 * **Docker Compose：** 取消暂停后的下一次检查（每小时一次或在重启时）可能会删除超过空闲限制的卷。`.env` 中的 `CMA_SANDBOX_WORKSPACE_KEEP` 用于设置该限制，默认值为 7 天。
-* **Kubernetes：** 只有在 dispatcher 记录了暂停时，[`dispatcher.retentionDays`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume) 的天数才会从零重新开始计算。它每 5 分钟检查一次，并且只有在该设置大于 `0` 时才会记录暂停。
+* **Kubernetes：** 只有在 dispatcher 记录了暂停时，[`dispatcher.retentionDays`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume) 的天数才会从零重新开始计算。它每 5 分钟检查一次，并且只有在该设置大于 `0` 时才会记录暂停。如果您运行的不是最新版本，请检查[此设置是否会在暂停期间删除文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#from-0-17-0)。
 
 要重置空闲时间，请以管理员身份向每个处于空闲或 `paused` 状态的会话发送不含任何更改的[更新会话请求](https://platform.claude.com/docs/zh-CN/api/beta/sessions/update)。对于已暂停的智能体，请等待 `paused`，并在即将取消暂停时发送这些请求：
 
@@ -423,5 +446,20 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/unpause
     updated = client.beta.sessions.update(session.id)
     puts "#{updated.id} #{updated.updated_at}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let sessions = client.beta().sessions();
+  let params = SessionListParams::new()
+      .agent_id("agent_local_011CYm1BLqPXpQRk5khsSXrs")
+      .add_status(BetaManagedAgentsSessionStatus::Idle);
+  // unvalidated() 会接受 status 不是字符串的会话。
+  let mut idle = sessions.list(params).unvalidated().auto_pager();
+  while let Some(session) = idle.try_next().await? {
+      let updated = sessions.update(session.id()?).unvalidated().await?;
+      println!("{} {}", updated.id()?, updated.updated_at()?);
+  }
   ```
 </CodeGroup>

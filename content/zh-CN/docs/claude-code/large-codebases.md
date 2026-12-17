@@ -35,7 +35,7 @@ agent:
 | 当 Claude 创建 worktree 时仅检出任务需要的目录 | [`worktree.sparsePaths`](#check-out-only-the-directories-you-need) |
 | 从同一会话中读取和编辑同级包或另一个存储库 | [`--add-dir`](#grant-access-across-packages-or-repositories) 或 `additionalDirectories` |
 | 给 Claude 特定于一个区域的程序，仅在相关时加载 | 按目录的 [skills](#add-per-directory-skills) |
-| 用一套每个人都安装的约定替换许多按目录的 CLAUDE.md 文件 | 内部市场中的 [plugin](#centralize-conventions-when-layering-stops-scaling) |
+| 用一套每个人都安装的约定替换许多按目录的 CLAUDE.md 文件 | 内部市场中的[插件](#centralize-conventions-when-layering-stops-scaling) |
 
 > [!TIP]
 >
@@ -303,7 +303,7 @@ claude --add-dir ../shared
 
 | 添加方式 | 加载 CLAUDE.md 和规则 | 加载 skills |
 | :- | :- | :- |
-| `additionalDirectories` 设置 | 从不 | 从不 |
+| `additionalDirectories` 设置 | 否 | [当您在 `.claude/settings.local.json` 中设置它时](https://code.claude.com/docs/zh-CN/permissions#load-skills-from-a-listed-directory)，需 v2.1.349 或更高版本 |
 | `--add-dir` 标志或 `/add-dir` 命令 | 仅在设置下面的环境变量时 | 是 |
 
 要从使用 `--add-dir` 或 `/add-dir` 添加的目录加载 CLAUDE.md 和规则文件，设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` 环境变量：
@@ -372,8 +372,8 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 哪些 skills 在范围内取决于你从哪里启动 Claude：
 
 * **从子目录如 `packages/api/`**：来自该目录、每个父目录直到存储库根目录以及用户和企业级别的 skills
-* **从存储库根目录**：根 skills，加上来自 Claude 在会话期间接触的每个子目录的 skills，可能累积到数百个
-* **在使用 [`--add-dir`](#grant-access-across-packages-or-repositories) 添加同级后**：该同级的 skills 也加载。`additionalDirectories` 设置仅授予文件访问权限，不加载 skills
+* **从仓库根目录**：根 skill，加上来自 Claude 在会话期间接触的子目录的 skill，可能累积到数百个
+* **在使用 [`--add-dir`](#grant-access-across-packages-or-repositories) 添加同级后**：该同级的 skill 也加载
 
 名称始终加载，但[当有许多时，某些 skills 会完全失去其描述](https://code.claude.com/docs/zh-CN/skills.md#skill-descriptions-are-cut-short)，这可能会剥离 Claude 用来决定 skill 是否适用的关键字。保持描述简短并以请求会包含的词开头，例如"在 `packages/api/` 中编写或修改测试"。
 
@@ -389,7 +389,7 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 
 * [Skills](https://code.claude.com/docs/zh-CN/skills.md)：Claude 仅在与任务相关时加载的参考材料
 * [插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)：由 skill、hook 和命令组成的版本化包，由平台团队集中拥有，并可[通过托管设置为所有人安装](https://code.claude.com/docs/zh-CN/plugins/org.md#pre-install-and-require-plugins)
-* [MCP servers](https://code.claude.com/docs/zh-CN/mcp.md)：如果你的组织已经在存储库上运行代码搜索或 RAG 索引，将其公开为 MCP 工具，以便 Claude 查询它而不是直接读取文件
+* [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)：如果你的组织已经在存储库上运行代码搜索或 RAG 索引，将其公开为 MCP 工具，以便 Claude 查询它而不是直接读取文件
 
 有关平台团队如何集中强制这些的信息，请参阅[服务器管理或端点管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md#choose-between-server-managed-and-endpoint-managed-settings)。
 
@@ -397,7 +397,7 @@ description: API 包的测试模式。在 packages/api/ 中编写或修改测试
 
 一旦约定位于插件中，在树的陌生部分启动 Claude 的队友就没有关于该区域所有者维护哪个插件的信号。[`SessionStart` hook](https://code.claude.com/docs/zh-CN/hooks#sessionstart) 可以弥补这个差距，因为 hook 打印到 stdout 的纯文本会在第一个提示之前添加到 Claude 的上下文中。
 
-例如，你可以编写一个脚本，从[hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields)读取启动目录，在提交到存储库的路径到插件映射中查找它，并打印建议供 Claude 在其第一个回复中中继。查看[使用 hooks 自动化操作](https://code.claude.com/docs/zh-CN/hooks-guide.md)来编写和注册 hook。
+例如，你可以编写一个脚本，从[hook 输入](https://code.claude.com/docs/zh-CN/hooks.md#common-input-fields)读取启动目录，在提交到存储库的路径到插件映射中查找它，并打印建议供 Claude 在其第一个回复中中继。查看[使用 hook 自动化操作](https://code.claude.com/docs/zh-CN/hooks-guide.md)来编写和注册 hook。
 
 ## 将其整合在一起
 

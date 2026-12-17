@@ -193,6 +193,41 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
     puts "#{row.starting_at} #{row.group.model}: #{row.usage.total_tokens}"
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsTimeBucketWidth,
+          usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UsageListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+      .group_by([BetaAnalyticsUsageGroupBy::Model])
+      .limit(10)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .usage()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!(
+          "{} {:?}: {}",
+          row.starting_at, row.group.model, row.usage.total_tokens
+      );
+  }
+  ```
 </CodeGroup>
 
 响应中每个有用量的模型每天一行，`total_tokens` 最大的排在最前。此示例显示单行：
@@ -272,6 +307,7 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * **`rbac_group_id`：** 当您的组织无法使用团队功能时，它会返回错误。
 * **`organization_id`：** 对于除父组织密钥以外的任何调用方，该维度及其 `organization_ids` (curl: `organization_ids[]`; java: `organizationIds`; php: `organizationIDs`; csharp: `OrganizationIds`; go: `OrganizationIDs`) 筛选器都会返回错误。请参阅[跨父组织报告](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#report-across-a-parent-organization)。
 * **`claude_project_id` 和项目标签：** 除[有权使用项目标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags#before-you-begin)的 Claude Enterprise 组织外，按其中任一项进行分组或筛选都会返回 `400` 错误。[父组织密钥另有单独的规则](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#if-you-use-a-parent-organizations-key)适用。
+* **聊天和会话标签：** 当您[包含聊天和会话标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)时，项目标签的规则同样适用。
 
 [用量端点](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/usage/list)和[成本端点](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list)的 API 参考列出了所有维度、筛选器和值。
 
@@ -444,6 +480,34 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
     puts "#{row.group.service_tier}: #{row.usage.total_tokens}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UsageListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+      .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+      .api_key_ids(["apikey_01Rj2N8SVvo6BePZj99NhmiT"])
+      .group_by([BetaAnalyticsUsageGroupBy::ServiceTier])
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .usage()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!("{:?}: {}", row.group.service_tier, row.usage.total_tokens);
+  }
+  ```
 </CodeGroup>
 
 要查找 API 密钥和工作区 ID，请使用[列出 API 密钥](https://platform.claude.com/docs/zh-CN/api/organization/api_keys/list)和[列出工作区](https://platform.claude.com/docs/zh-CN/api/organization/workspaces/list)端点或 Claude Console。
@@ -601,6 +665,36 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
     puts "#{row.group.actor}: #{row.usage.requests}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::usage::{
+          BetaAnalyticsUsageGroupBy, BetaAnalyticsUsageOrderBy, UsageListParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UsageListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+      .group_by([BetaAnalyticsUsageGroupBy::Actor])
+      .order_by(BetaAnalyticsUsageOrderBy::Requests)
+      .limit(25)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .usage()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!("{:?}: {:?}", row.group.actor, row.usage.requests);
+  }
+  ```
 </CodeGroup>
 
 ## 成本端点
@@ -757,6 +851,39 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
     group = row.group
     puts "#{group.model} #{group.cost_type} #{group.token_type}: #{row.cost.amount}"
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = CostListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+      .group_by([
+          BetaAnalyticsCostGroupBy::Model,
+          BetaAnalyticsCostGroupBy::CostType,
+          BetaAnalyticsCostGroupBy::TokenType,
+      ])
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .cost()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!(
+          "{:?} {:?} {:?}: {}",
+          row.group.model, row.group.cost_type, row.group.token_type, row.cost.amount
+      );
+  }
   ```
 </CodeGroup>
 
@@ -961,6 +1088,33 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
     puts "#{row.group.organization_id}: #{row.cost.amount} cents"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = CostListParams::builder()
+      .starting_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-11-01T00:00:00Z")?)
+      .group_by([BetaAnalyticsCostGroupBy::OrganizationId])
+      .limit(100)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .cost()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!("{:?}: {} cents", row.group.organization_id, row.cost.amount);
+  }
+  ```
 </CodeGroup>
 
 报告涵盖发出请求时的子组织。报告会包含子组织在加入之前产生的用量，并排除已离开父组织的组织的所有用量。报告还会排除启用了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的子组织，且响应中不会对此作出说明。
@@ -1156,6 +1310,40 @@ bucket_width=1d" \
   page.auto_paging_each do |row|
     puts "#{row.starting_at} #{row.group.model}: #{row.usage.total_tokens}"
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsTimeBucketWidth,
+          usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UsageListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+      .group_by([BetaAnalyticsUsageGroupBy::Model])
+      .limit(1000)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .usage()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!(
+          "{} {:?}: {}",
+          row.starting_at, row.group.model, row.usage.total_tokens
+      );
+  }
   ```
 </CodeGroup>
 
@@ -1410,6 +1598,57 @@ bucket_width=1d" \
       "#{row.cost.amount}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsTimeBucketWidth,
+          cost::{BetaAnalyticsCostGroupBy, CostListParams},
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = CostListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+      .group_by([
+          BetaAnalyticsCostGroupBy::WorkspaceId,
+          BetaAnalyticsCostGroupBy::Model,
+          BetaAnalyticsCostGroupBy::ServiceTier,
+          BetaAnalyticsCostGroupBy::ContextWindow,
+          BetaAnalyticsCostGroupBy::InferenceGeo,
+          BetaAnalyticsCostGroupBy::CostType,
+          BetaAnalyticsCostGroupBy::TokenType,
+      ])
+      .limit(1000)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .cost()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      let group = row.group;
+      println!(
+          "{} {:?} {:?} {:?} {:?} {:?} {:?} {:?}: {}",
+          row.starting_at,
+          group.workspace_id,
+          group.model,
+          group.service_tier,
+          group.context_window,
+          group.inference_geo,
+          group.cost_type,
+          group.token_type,
+          row.cost.amount
+      );
+  }
+  ```
 </CodeGroup>
 
 ## 从 Claude Enterprise 用量和成本报告迁移
@@ -1575,6 +1814,29 @@ bucket_width=1d" \
       puts "#{row.actor.user_id}: #{row.amount}"
     end
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = UserCostReportListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+      .limit(100)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .user_cost_report()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      if let BetaAnalyticsCostUsersItemActor::User(actor) = row.actor {
+          println!("{}: {}", actor.user_id, row.amount);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -1754,6 +2016,45 @@ bucket_width=1d" \
       puts "#{actor.user_id} #{row.group.product}: #{row.cost.amount}"
     end
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsActor, BetaAnalyticsActorType,
+          cost::{BetaAnalyticsCostGroupBy, CostListParams},
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = CostListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+      .actor_types([BetaAnalyticsActorType::UserActor])
+      .group_by([
+          BetaAnalyticsCostGroupBy::Actor,
+          BetaAnalyticsCostGroupBy::Product,
+      ])
+      .limit(100)
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .cost()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      if let Some(BetaAnalyticsActor::User(actor)) = row.group.actor {
+          println!(
+              "{} {:?}: {}",
+              actor.user_id, row.group.product, row.cost.amount
+          );
+      }
+  }
   ```
 </CodeGroup>
 

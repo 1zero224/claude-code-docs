@@ -52,14 +52,14 @@ await edit(target, "maxAttempts: 3", "maxAttempts: 5");
 * **长时间运行的代码**：除非[代码可以在后台运行](#long-running-code)，否则您需要等待代码运行完成，并且代码会在十分钟后停止
 * **连接器**：无法使用[文件传输](https://code.claude.com/docs/zh-CN/mcp.md#send-files-to-a-connector)来发送文件
 * **Hook**：默认情况下，当 `PreToolUse` hook 未能完成时，预计会出现[工具调用被拒绝](#tool-call-refused-by-a-hook)的情况；当 hook 以其他方式失败时，[调用仍可能运行](#tool-call-ran-after-a-hook-failed)
-* **不可用的功能**：无法使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)、[Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md) 或[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)
+* **不可用的功能**：无法使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md)、[Claude in Chrome](https://code.claude.com/docs/zh-CN/chrome.md)、[计算机使用](https://code.claude.com/docs/zh-CN/computer-use.md)或 [MCP 事件](https://code.claude.com/docs/zh-CN/mcp.md#mcp-events)
 * **移动会话**：无法将会话移到 Desktop 应用，也无法将其转为[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)，并且 `/fork` 无法启动后台副本
 
 ## 要求
 
 * **版本**：Claude Code v2.1.323 或更高版本，任一[发布频道](https://code.claude.com/docs/zh-CN/setup.md#configure-release-channel)均可。旧版本会在不启用 Code Mode 的情况下启动，可能附带也可能不附带原因 `it isn't open to your account yet`
 * **账户或提供商**：Claude 订阅、Console 账户，或 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 等[云提供商](https://code.claude.com/docs/zh-CN/feature-availability.md#availability-by-model-provider)。使用云提供商时，需要 v2.1.331 或更高版本。无法通过[网关](https://code.claude.com/docs/zh-CN/gateways.md)或在 Claude for Government 中使用 Code Mode。如果您通过 [Enterprise Admin Console 登录](https://code.claude.com/docs/zh-CN/authentication.md#log-in-to-claude-code)访问云提供商，则需要使用 Agent Platform，或未使用 [Mantle 端点](https://code.claude.com/docs/zh-CN/amazon-bedrock.md#use-the-mantle-endpoint)的 Amazon Bedrock
-* **组织**：您的组织未使用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)或[零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md)
+* **组织**：您的组织未使用 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)
 * **模型**：Claude Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 5.2。如果您通过部署名称或应用程序推理配置文件选择模型，请向管理该名称的人员确认它是否指向上述模型之一
 * **使用入口**：终端中的交互式 `claude` 会话。Code Mode 不适用于 VS Code 面板、Desktop 应用或云端会话
 * **Agent teams**：要在开启 [agent teams](https://code.claude.com/docs/zh-CN/agent-teams.md) 的情况下使用 Code Mode，需要 v2.1.326 或更高版本。在默认的[进程内显示模式](https://code.claude.com/docs/zh-CN/agent-teams.md#choose-a-display-mode)下，队友以 Code Mode 运行；在分屏窗格中，队友则在不启用 Code Mode 的情况下启动
@@ -373,6 +373,7 @@ tools: Read, Bash, REPL
 | `couldn't read your organization's settings or policy` | 重新启动。如果您的 Enterprise Admin Console 登录已结束，请运行 `claude auth login` 并选择您的组织。如果该原因仍然存在，且您的网络阻止了 `api.anthropic.com`，请让您的管理员允许该主机。如果您使用云提供商而非该登录方式，也可以改为取消设置 `ANTHROPIC_API_KEY` 并运行 `claude auth logout`，这也会移除已保存的 MCP 服务器登录信息和插件密钥 |
 | `couldn't save your answer` | 使 `~/.claude.json` 可写 |
 | `your organization's settings don't allow it` | 向您的管理员咨询相关[托管设置](#block-code-mode-for-your-organization) |
+| `it isn't offered yet to organizations under HIPAA` | [关闭 Code Mode](#turn-off-code-mode)，以便不再看到该行 |
 
 如果您没有看到任何关于 Code Mode 的行，请运行 `claude --version`。如果您的版本低于 v2.1.323，请进行更新。然后检查 shell 或用户设置中的 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE` 是否为 `1`，并从这些位置以及任何 `--settings` 文件中移除所有 `0`。
 

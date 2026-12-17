@@ -295,7 +295,7 @@ openssl x509 -noout -fingerprint -sha256 -in cert.pem | cut -d= -f2 | tr -d : | 
 }
 ```
 
-开发人员按 Enter 即可连接。[首次连接的 TLS 指纹提示](#connect-developers)仍会出现。文件部署到机器上后，尚未完成网关登录的开发人员会看到[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)中描述的某条消息。通过 `CLAUDE_CODE_USE_BEDROCK` 等环境变量选择云提供商的开发人员不需要进行网关登录。
+开发人员按 Enter 即可连接。[首次连接的 TLS 指纹提示](#connect-developers)仍会出现。文件部署到机器上后，尚未完成网关登录的开发人员会看到 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in) 中描述的某条消息。通过 `CLAUDE_CODE_USE_BEDROCK` 等环境变量选择云提供商的开发人员不需要进行网关登录。
 
 终端的登录选择器中没有网关选项，而在托管设置中只设置 `forceLoginMethod` 而不设置 URL，会让开发人员停留在“Contact your IT administrator”消息处。登录相关的键应放在您推送到机器的文件中，因为网关的 `managed.policies[].cli` 块只会到达已连接的客户端。
 
@@ -344,7 +344,7 @@ Claude Code 会在 `/login` 联系任何网关之前验证该列表：
 
 来自 `managed-settings.json` 及其 `managed-settings.d/` 附加文件的地址块会合并为一个列表，上述限制适用于合并后的列表。要缩小某个地址块，请替换其条目，而不是在附加文件中再添加一个重叠的条目；`/login` 会拒绝重叠。
 
-如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝该机器上的所有新网关登录，并在消息中指出问题。对位于私有地址的网关的登录也会失败，而现有登录会继续有效。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
+如果某个条目违反规则，或者值不是字符串列表，Claude Code 会拒绝在该机器上进行新的网关登录。请先在一台机器上试用该值，再进行部署。Claude Code 还会将类型错误的值列入[其报告的无效托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#keys-that-fail-closed)中。
 
 在列表有效的情况下，`/login` 会对地址位于已列出地址块内的网关执行三项检查：
 
@@ -414,7 +414,10 @@ Claude Desktop 的各个标签页运行在嵌入式 Claude Code 会话之上，�
 
 插件市场允许列表也只能以父设置的形式到达嵌入式会话。当您在 Claude Desktop 的托管配置中关闭用户添加的插件市场时，Claude Desktop 2.16120.0 或更高版本会隐藏您的组织未配置的市场，并拒绝从这些市场安装。为阻止嵌入式会话加载已从这些市场安装的插件，它会以父设置的形式向这些会话发送 `strictKnownMarketplaces` 列表。如果不启用该选项，Claude Code 会忽略该列表，这些插件会继续加载。
 
-开发人员通过 `/login` 登录的机器不需要启用；每个 Claude Code 会话都会从网关获取其策略。
+在具有客户端托管设置的机器上，是否需要启用该选项取决于会话类型：
+
+* **Cowork 会话，以及 [`cli` 策略](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config#choose-cli-or-code)下的 Code 标签页会话**：启用该选项。对于通过 SSH 运行的 Code 标签页会话，请在远程主机上启用。
+* **开发人员通过 `/login` 登录的会话**：每个会话都会从网关获取其策略，无需启用该选项。
 
 由 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-reference#policyhelper) 提供托管设置的机器群无法使用该选项：在这些机器群上，Claude Code 从不合并父设置，因为它仅从帮助程序的输出中读取托管设置。
 
@@ -530,7 +533,7 @@ Claude Code 会以精简形式转发父进程提供的 [`sandbox.credentials`](h
 
 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 通过另一个 MDM 键连接到同一网关：在 Claude Desktop 的[托管配置](https://claude.com/docs/third-party/claude-desktop/configuration)中将 `bootstrapUrl` 设置为 `<listen.public_url>/user/bootstrap`，并通过 `desktop` 键让用户的策略启用该功能。[Claude Desktop 覆盖层](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#claude-desktop-overlay)介绍了这两部分。需要网关服务器上的 Claude Code 为 v2.1.203 或更高版本。连接后，Claude Desktop 会通过网关发送来自每个已启用标签页的模型请求。
 
-Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步骤让开发人员登录，然后从网关而不是从 Anthropic 获取其配置。模型访问和策略遵循与 CLI 相同的按组规则。同时使用 CLI 和 Claude Desktop 的开发人员需要分别登录两者。
+Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步骤让开发人员登录，然后从网关获取其配置。模型访问遵循与 CLI 相同的[按组规则](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#managed)。同时使用 CLI 和 Claude Desktop 的开发人员需要分别登录两者。
 
 ### CI 流水线和远程机器
 
@@ -549,7 +552,7 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
   * 在 [Claude Desktop 启动](#connect-claude-desktop)的嵌入式会话中，CLI 会将其导出数据发送到已配置的 `OTEL_EXPORTER_OTLP_ENDPOINT`。只有当该端点指向网关本身时，CLI 才会在这些导出数据中附加网关会话令牌。
   * 如果某个信号没有配置目标，网关会接收并丢弃它。
   * 如果您已经在直接收集 Claude Code 遥测数据，请将您的收集器添加为 `forward_to` 目标，或者在策略中指定它以跳过中继。
-* **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅[管理员策略要求进行 Cloud gateway 登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
+* **凭据**：Claude Code 使用网关令牌对模型请求进行身份验证，而不是使用 [Anthropic 配置文件](https://code.claude.com/docs/zh-CN/authentication.md#anthropic-profiles-and-federation-credentials)或之前的 claude.ai 登录。对于已配置的 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 或 `apiKeyHelper` 凭据，或者之前 Claude Console 登录所保存的 API 密钥，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。
 * **托管设置**：CLI 在启动时以[托管设置层级](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)应用策略。之后，它会在每小时一次的轮询中应用更改，但[仅在下次启动时生效的更改](https://code.claude.com/docs/zh-CN/server-managed-settings.md#fetch-and-caching-behavior)除外。
 * **网关不可达时启动**：已登录的会话会在启动时以错误退出。
 * **网关终止会话后启动**：有关以网关注销状态打开的启动，以及在网关返回 `401` 时退出的启动，请参阅[强制执行失败即关闭的启动](https://code.claude.com/docs/zh-CN/server-managed-settings.md#enforce-fail-closed-startup)。
@@ -579,11 +582,11 @@ Claude Desktop 通过网关的身份提供商、使用相同的浏览器 SSO 步
 | 按用户和按组支出限制 | 可用 | 请参阅[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md) |
 | 服务器端网络搜索 | 不可用 | CLI 无法看到网关路由到哪个上游提供商，因此无法验证网络搜索支持并在网关会话上禁用 WebSearch |
 | [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 不可用 | CLI 显示[提及网关的错误](https://code.claude.com/docs/zh-CN/errors.md#remote-control-requires-the-anthropic-api) |
-| [`/design-sync`](https://code.claude.com/docs/zh-CN/commands#all-commands) 和 `/design-login` | 不可用 | 两者都需要 claude.ai，CLI 在网关会话上不联系，因此两个命令都不会出现 |
+| [`/design-sync`](https://code.claude.com/docs/zh-CN/commands#all-commands) | 不可用 | 它需要 claude.ai，而 CLI 在网关会话上不联系 claude.ai |
 | 需要功能标志获取的功能，例如 `/import` 和 `claude import` | 不可用 | CLI 在网关会话上跳过标志获取。[需要功能标志获取的功能](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)列出了关闭的内容 |
 | 标准提示缓存 | 可用 | 网关将 `cache_control` 断点转发到每个上游。[缓存位置](https://code.claude.com/docs/zh-CN/prompt-caching.md#where-the-cache-lives)涵盖 CLI 标记的块，包括它在对话中途追加的系统上下文 |
 | 1 小时缓存 TTL | 可用（需要选择加入） | CLI 在网关会话上默认使用 5 分钟 TTL。要请求 1 小时 TTL，请[在策略中](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#one-hour-prompt-cache)进行设置。仅当您的上游为网关提供的每个模型都提供 1 小时 TTL 时才设置此项，因为如果上游拒绝该 TTL，请求将失败 |
-| 自动模式 | 可用 | 遵循[第三方提供商规则](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)：仅第三方提供商上符合条件的模型可以使用它。在 v2.1.207 之前，网关会话上的自动模式需要设置 `CLAUDE_CODE_ENABLE_AUTO_MODE=1`，可通过托管策略 `env` 块交付 |
+| 自动模式 | 可用 | 请参阅 [Bedrock、Agent Platform 或 Foundry 上的自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#enable-auto-mode-on-bedrock-agent-platform-or-foundry)，了解支持的模型以及其中部分模型在开发人员机器上所需的 Claude Code 版本。在 v2.1.207 之前，网关会话上的自动模式需要设置 `CLAUDE_CODE_ENABLE_AUTO_MODE=1`，可通过托管策略 `env` 块交付 |
 | 仅第一方优化，如全局缓存范围和令牌高效工具 | 不可用 | CLI 在网关会话上不启用它们；请参阅上面的 beta 标头注释 |
 | OTLP/gRPC | 不支持 | 仅 OTLP over HTTP |
 | SAML、LDAP 和其他非 OIDC 身份验证 | 不支持 | 仅 OIDC。如果需要，使用 OIDC 桥前置 |

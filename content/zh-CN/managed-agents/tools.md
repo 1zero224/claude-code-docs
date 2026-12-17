@@ -34,7 +34,7 @@ featureMetadata:
     Claude API: beta
     Amazon Bedrock:
       availability: beta
-      note: 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。
+      note: 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。对于网页搜索，智能体可以通过 Amazon Bedrock AgentCore Gateway 使用 AWS 的 Web Search Tool：请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
     Claude Platform on AWS: beta
 ---
 
@@ -226,6 +226,22 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
   )
   ```
 
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params, BetaManagedAgentsModel,
+      BetaManagedAgentsWebFetchToolConfigParams,
+  };
+
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+  let params = AgentCreateParams::builder()
+      .name("Coding Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(toolset)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name  = "Coding Assistant"
@@ -313,7 +329,7 @@ tools = [
 
 SDK 按工具为每个 `configs` (csharp, go: `Configs`) 条目指定类型。该类型是一个联合类型，每个内置工具对应一个成员，并通过 `type` (csharp, go: `Type`) 进行区分。
 
-在 Go、Java、C# 和 PHP 中，您需要使用类型化的值而不是普通的字典或哈希来构造条目。在这些 SDK 中，`configs` (csharp, go: `Configs`) 的元素类型就是该联合类型本身，因此请使用每个工具对应的成员类型来构建各个条目。
+如果您的 SDK 接受类型化的值而不是普通的字典或哈希，则 `configs` (csharp, go: `Configs`) 的元素类型就是该联合类型本身。请使用每个工具对应的成员类型来构建各个条目。
 
 构造条目时，您可以省略 `type` (csharp, go: `Type`)，因为服务器会根据 `name` (csharp, go: `Name`) 推断它。响应中始终会包含该字段。这种类型定义不会改变条目序列化后的 JSON。如果请求中的条目仅设置了 `name`、`enabled` 和 `permission_policy`，则无论是否包含 `type`，该请求都是有效的。
 
@@ -538,6 +554,32 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
   )
   ```
 
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+      BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+  };
+  use serde_json::json;
+
+  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+      "type": "object",
+      "properties": { "location": { "type": "string", "description": "City name" } },
+      "required": ["location"],
+  }))?;
+  let tool = BetaManagedAgentsCustomToolParams::builder()
+      .name("get_weather")
+      .description("Get current weather for a location")
+      .input_schema(schema)
+      .build();
+
+  let params = AgentCreateParams::builder()
+      .name("Weather Agent")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(tool)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "weather_agent" {
     name  = "Weather Agent"
@@ -622,7 +664,7 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
 | Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
 | Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
 
-1. 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。
+1. 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。对于网页搜索，智能体可以通过 Amazon Bedrock AgentCore Gateway 使用 AWS 的 Web Search Tool：请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ### 所需的 beta 请求头
 

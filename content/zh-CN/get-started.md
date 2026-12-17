@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/get-started
 description: 从您的终端或您自己的代码中首次调用 Claude API。
 ---
 
-完成本快速入门后，您将向 Claude 发送一个问题并获得它的回答。您需要创建一个 Claude Console 账户，并使用 `ant` CLI 登录，或者创建一个 API 密钥。然后，您可以使用 cURL、`ant` CLI，或者用 Python、TypeScript、C#、Go、Java、PHP 或 Ruby 编写的简短程序发起一次请求。
+完成本快速入门后，您将向 Claude 发送一个问题并获得它的回答。您需要创建一个 Claude Console 账户，并使用 `ant` CLI 登录，或者创建一个 API 密钥。然后，您可以使用 cURL、`ant` CLI，或者使用 Anthropic SDK 编写的简短程序发起一次请求。
 
 ## 开始之前
 
@@ -37,7 +37,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -190,7 +190,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
             对于 Linux 环境，请直接下载发布版二进制文件。
 
             ```bash
-            VERSION=2.20.0
+            VERSION=2.21.0
             OS=$(uname -s | tr '[:upper:]' '[:lower:]')
             case $(uname -m) in
               x86_64) ARCH=amd64 ;;
@@ -517,7 +517,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
             }
 
             dependencies {
-                implementation("com.anthropic:anthropic-java:3.22.0")
+                implementation("com.anthropic:anthropic-java:3.24.0")
             }
 
             application {
@@ -543,7 +543,7 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
                 <dependency>
                   <groupId>com.anthropic</groupId>
                   <artifactId>anthropic-java</artifactId>
-                  <version>3.22.0</version>
+                  <version>3.24.0</version>
                 </dependency>
               </dependencies>
             </project>
@@ -701,6 +701,61 @@ description: 从您的终端或您自己的代码中首次调用 Claude API。
       <Step title="运行代码" stepNumber={7}>
         ```bash
         bundle exec ruby quickstart.rb
+        ```
+
+        ```text Output wrap
+        Here are some effective search strategies to find the latest developments in renewable energy:
+
+        ## General Search Terms
+        - "Renewable energy news 2025"
+        - ...
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Rust">
+    <Steps>
+      <Step title="创建项目并安装 SDK" stepNumber={5}>
+        ```bash
+        cargo new claude-quickstart && cd claude-quickstart
+        cargo add anthropic
+        cargo add tokio --features macros,rt-multi-thread
+        ```
+      </Step>
+
+      <Step title="编写代码" stepNumber={6}>
+        替换 `src/main.rs` 的内容：
+
+        ```rust Rust
+        use anthropic::{
+            Client,
+            types::messages::{MessageCreateParams, MessageParam, Model},
+        };
+
+        #[tokio::main]
+        async fn main() -> anthropic::Result<()> {
+            let client = Client::from_env()?;
+
+            let question = MessageParam::user(
+                "What should I search for to find the latest developments in renewable energy?",
+            );
+            let params = MessageCreateParams::new(
+                Model::ClaudeOpus5_5,
+                [question],
+                1000, // max_tokens
+            );
+            let message = client.messages().create(params).await?;
+
+            println!("{}", message.text());
+            Ok(())
+        }
+        ```
+      </Step>
+
+      <Step title="运行代码" stepNumber={7}>
+        ```bash
+        cargo run
         ```
 
         ```text Output wrap

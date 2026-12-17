@@ -62,7 +62,10 @@ agent:
 | 按编号指定的 Pull Request | `/code-review 1234` |
 | 文件或目录路径 | `/code-review src/auth` |
 
-不指定目标时，`/code-review` 会审查您的分支领先于其上游分支的提交以及未提交的变更。如果分支没有上游，Claude 会与 `main` 或上一个提交进行比较。
+不指定目标时，`/code-review` 会审查您的分支领先于 `origin` 远程默认分支的提交，以及对已跟踪文件的未提交变更。以下情况会改变其审查的提交范围：
+
+* **使用 Graphite 或 git-town 堆叠的分支**：Claude Code v2.1.347 或更高版本在检测到堆叠时会与父分支进行比较。
+* **其他任何情况下，使用 Claude Opus 5 且 [effort](#tune-effort-and-arguments) 为 `medium` 或 `high` 时**：审查会与您分支的上游进行比较，因此会跳过您已推送到上游的提交。如需审查整个分支，请传入 `main...my-feature` 之类的目标。
 
 使用 `ultra` 时，Claude Code 会以不同方式解读目标，详见 [effort 级别和标志之后的文本](#text-after-the-effort-level-and-flags)。
 
@@ -95,7 +98,7 @@ agent:
 
 ### 显示 nit 和预先存在的 bug
 
-在 Claude Opus 5.5 和 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)上，当 [effort](#tune-effort-and-arguments) 低于 `max` 时，`/code-review` 默认会隐藏预先存在的 bug 以及称为 nit 的小问题。要包含这些发现，请运行 `/code-review --include-nits --include-pre-existing`。此默认行为适用于终端，并且从 Claude Code v2.1.347 起也适用于 [`claude -p`](https://code.claude.com/docs/zh-CN/headless) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)。
+在 [Fable 模型](https://code.claude.com/docs/zh-CN/model-config.md#work-with-fable)以及 Claude Opus 5.5 或更高版本上，当 [effort](#tune-effort-and-arguments) 低于 `max` 时，`/code-review` 默认会隐藏预先存在的 bug 以及称为 nit 的小问题。要包含这些发现，请运行 `/code-review --include-nits --include-pre-existing`。此默认行为适用于终端，并且从 Claude Code v2.1.347 起也适用于 [`claude -p`](https://code.claude.com/docs/zh-CN/headless) 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)。从 v2.1.348 起，它还适用于 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、[桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)和[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。
 
 如果 Claude 将某个 nit 或预先存在的 bug 标记为安全问题或违反 [`REVIEW.md`](https://code.claude.com/docs/zh-CN/code-review-customize#use-review-md-for-review-only-rules) 的问题，它仍会显示。在输出为文本或 JSON 的 `claude -p` 运行中，Claude 会在回复文本中以值为 `security` 或 `review-md` 的 `category` 标记这些发现。
 
@@ -133,7 +136,7 @@ agent:
 
 如需让审查在前台运行，请执行以下操作之一：
 
-* 在非交互模式下运行，使用 `-p` 标志或 Agent SDK。Claude Code 会等待审查完成，并在响应中包含发现的问题，但 `ultra` 除外，它[不会等待云端审查](https://code.claude.com/docs/zh-CN/ultrareview.md#run-ultrareview-non-interactively)。
+* 在非交互模式下运行，使用 `-p` 标志或 Agent SDK。Claude Code 会等待本地审查完成，并在响应中包含发现的问题。对于云端审查，请参阅[以非交互方式运行 ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md#run-ultrareview-non-interactively)。
 * 将 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `1`，这也会关闭其他后台任务功能
 * 在之前的审查仍在进行时再次运行 `/code-review`
 
@@ -156,8 +159,6 @@ Claude 可以自行启动 `/code-review`，无需您输入命令：
 }
 ```
 
-在 v2.1.246 之前，只有在从 Anthropic 获取的功能标志启用了该功能时，Claude 才会自行启动 `/code-review`。在[不获取功能标志的会话](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)中，`/code-review` 仅在您输入时运行，而定时的 `/code-review` 会作为纯文本发送给 Claude。
-
 ## 升级到 ultrareview
 
 `/code-review ultra --fix` 会在云端运行更深入的 [ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md)，然后在发现的问题返回到您的会话时，要求 Claude 将其修复应用到您的工作树。
@@ -172,7 +173,9 @@ Ultrareview 使用自己的范围：
 
 > [!NOTE]
 >
-> Ultrareview 需要使用 claude.ai 账户进行身份验证。它不适用于 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry，也不适用于启用了零数据保留或应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)的组织。在这些情况下，`/code-review ultra` 会改为在您的会话中运行本地审查。使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK）的组织无法运行 ultrareview。如需在本地审查您的变更，请运行 `/code-review`。
+> Ultrareview 需要使用 claude.ai 账户进行身份验证，以及满足[其他要求](https://code.claude.com/docs/zh-CN/ultrareview.md#requirements)。如果您的组织启用了零数据保留、对 Claude Code 和 Cowork 应用了 [HIPAA 配置](https://code.claude.com/docs/zh-CN/hipaa-setup.md)，或使用[客户管理的加密密钥](https://platform.claude.com/docs/en/manage-claude/cmek)（CMEK），则无法运行它。如需在本地审查您的变更，请运行 `/code-review`。
+>
+> Ultrareview 不适用于 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。如果您在这些提供商上运行 `/code-review ultra`，Claude Code 会改为在您的会话中运行本地审查。
 
 如需从脚本或 CI 作业运行云端审查，请使用 [`claude ultrareview` 子命令](https://code.claude.com/docs/zh-CN/ultrareview#run-ultrareview-non-interactively)，它会等待发现的问题并将其打印到 stdout。
 
@@ -182,13 +185,11 @@ Ultrareview 使用自己的范围：
 
 ## 修改或基于审查进行构建
 
-`/code-review` 是一个[随附 skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)：其指令内置于 Claude Code 中，因此磁盘上没有可打开或编辑的 `SKILL.md` 文件。如需为每次审查提供需遵循的项目规则，请将其添加到您的 `CLAUDE.md` 中。如需更进一步，请从以下页面之一开始：
+`/code-review` 是一个[随附 skill](https://code.claude.com/docs/zh-CN/skills.md#bundled-skills)：其指令内置于 Claude Code 中，因此磁盘上没有可打开或编辑的 `SKILL.md` 文件。如需为审查提供需遵循的项目规则，请将其添加到 [`REVIEW.md` 文件](#what-the-review-reads-and-edits)中。如需更进一步，请从以下页面之一开始：
 
 * **替换命令**：编写一个名为 `code-review` 的项目或个人 skill 来替换 `/code-review`。请参阅[解决同名 skill 的冲突](https://code.claude.com/docs/zh-CN/skills.md#resolve-skills-that-share-a-name)。
 * **构建您自己的审查器**：编写一个审查[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)或审查 [skill](https://code.claude.com/docs/zh-CN/skills.md)
 * **使用相邻命令**：[`/simplify`](https://code.claude.com/docs/zh-CN/commands) 仅审查清理方面的问题并应用其修复，[`/verify`](https://code.claude.com/docs/zh-CN/commands) 会运行您的应用以确认变更有效
-
-在 v2.1.147 之前，该命令名为 `/simplify`，当时它默认会应用修复。如果您曾编写脚本使用 `/simplify` 查找 bug，请改用 `/code-review --fix`。
 
 ## 相关资源
 

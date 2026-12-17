@@ -492,9 +492,58 @@ Okta 授权服务器的颁发者 URL 格式为 `https://<your-domain>.okta.com/o
   )
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  // cargo add reqwest --features form,json
+  use std::env;
+
+  use anthropic::{
+      ClientBuilder,
+      credentials::{IdentityToken, WorkloadIdentity},
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  const JWT_BEARER: &str = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+
+  #[derive(serde::Deserialize)]
+  struct TokenResponse {
+      access_token: String,
+  }
+
+  async fn fetch_okta_token() -> anyhow::Result<String> {
+      // 构建 RFC 7523 client_assertion JWT，并使用您的 Okta 应用私钥签名
+      let assertion = build_signed_client_assertion();
+      let response = reqwest::Client::new()
+          .post(format!("{}/v1/token", env::var("OKTA_ISSUER")?))
+          .form(&[
+              ("grant_type", "client_credentials"),
+              ("scope", "anthropic.access"),
+              ("client_assertion_type", JWT_BEARER),
+              ("client_assertion", &assertion),
+          ])
+          .send()
+          .await?;
+      let token: TokenResponse = response.error_for_status()?.json().await?;
+      Ok(token.access_token)
+  }
+
+  let workload = WorkloadIdentity::builder()
+      .identity_token(IdentityToken::from_fn(fetch_okta_token))
+      .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+      .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+      .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+      .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+      .build();
+  let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
-在 SDK 中，请将您的 Okta 令牌传递给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`)。如果该选项接受令牌提供程序，每当 Anthropic 访问令牌即将过期时，SDK 都会调用该提供程序。提供程序应在每次调用时返回新令牌，而不是无限期地缓存某个令牌。`ant` CLI 在每次交换时都会重新读取 `ANTHROPIC_IDENTITY_TOKEN_FILE`，因此对于长时间运行的 shell，请定时刷新该文件。
+在 SDK 中，请将您的 Okta 令牌传递给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`)。如果该选项接受令牌提供程序，每当 Anthropic 访问令牌即将过期时，SDK 都会调用该提供程序。提供程序应在每次调用时返回新令牌，而不是无限期地缓存某个令牌。`ant` CLI 在每次交换时都会重新读取 `ANTHROPIC_IDENTITY_TOKEN_FILE`，因此对于长时间运行的 shell，请定时刷新该文件。
 
 ## 验证设置
 

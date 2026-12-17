@@ -153,6 +153,24 @@ featureMetadata:
     puts "#{tag_key.key}: #{tag_key.id}"
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = ProjectTagKeyListParams::new();
+  let mut tag_keys = client
+      .beta()
+      .organization()
+      .apps()
+      .project_tag_keys()
+      .list(params)
+      .auto_pager();
+
+  while let Some(tag_key) = tag_keys.try_next().await? {
+      println!("{}: {}", tag_key.key, tag_key.id);
+  }
+  ```
 </CodeGroup>
 
 响应中每个标签键对应一个对象：
@@ -299,6 +317,25 @@ featureMetadata:
   )
 
   puts tag_value.value
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = ValueCreateParams::builder()
+      .project_tag_key_id("tkey_011CApj74oBi3YEPAowfXi4W")
+      .value("CC-4410")
+      .build();
+  let tag_value = client
+      .beta()
+      .organization()
+      .apps()
+      .project_tag_keys()
+      .values()
+      .create(params)
+      .await?;
+
+  println!("{}", tag_value.value);
   ```
 </CodeGroup>
 
@@ -464,6 +501,27 @@ featureMetadata:
     puts "#{key}: #{value}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = TagUpdateParams::builder()
+      .claude_project_id("claude_proj_01KGp4eZNug9ri4kE35RSppq")
+      .tags([("cost_code", "CC-4410"), ("team", "research")])
+      .build();
+  let project_tags = client
+      .beta()
+      .organization()
+      .apps()
+      .projects()
+      .tags()
+      .update(params)
+      .await?;
+
+  for (key, value) in project_tags.tags {
+      println!("{key}: {value}");
+  }
+  ```
 </CodeGroup>
 
 响应包含更改后项目的所有标签：
@@ -584,6 +642,23 @@ featureMetadata:
   project_tags.tags.each do |key, value|
     puts "#{key}: #{value}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let project_tags = client
+      .beta()
+      .organization()
+      .apps()
+      .projects()
+      .tags()
+      .retrieve("claude_proj_01KGp4eZNug9ri4kE35RSppq")
+      .await?;
+
+  for (key, value) in project_tags.tags {
+      println!("{key}: {value}");
+  }
   ```
 </CodeGroup>
 
@@ -731,6 +806,27 @@ featureMetadata:
     puts "#{key}: #{value}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = TagUpdateParams::builder()
+      .claude_project_id("claude_proj_01KGp4eZNug9ri4kE35RSppq")
+      .tags([("team", None)])
+      .build();
+  let project_tags = client
+      .beta()
+      .organization()
+      .apps()
+      .projects()
+      .tags()
+      .update(params)
+      .await?;
+
+  for (key, value) in project_tags.tags {
+      println!("{key}: {value}");
+  }
+  ```
 </CodeGroup>
 
 响应包含剩余的标签。
@@ -738,6 +834,8 @@ featureMetadata:
 ## 按项目标签查看用量和成本
 
 要查看总计，请打开 claude.ai 中**组织设置**下的[按项目或标签划分的支出](https://claude.ai/admin-settings/usage/projects)页面，并按您的标签键分组。要从您自己的系统获取按项目标签划分的用量和成本，请参阅[按项目和项目标签报告用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)。
+
+支出页面的总计包括聊天和会话上的标签。要将它们包含在您自己的报告中，请参阅[在报告中包含聊天和会话标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)。
 
 ## 注意事项
 

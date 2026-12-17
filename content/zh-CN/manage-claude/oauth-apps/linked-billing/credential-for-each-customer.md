@@ -175,6 +175,17 @@ description: 使用每个客户自己的 OAuth 访问令牌调用 Claude，这�
     puts(block.text) if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
+
+  ```rust Rust
+  let client = ClientBuilder::from_env()
+      .auth_token(customer_access_token)
+      .build()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
 客户的访问令牌仅适用于以下端点：
@@ -444,6 +455,41 @@ description: 使用每个客户自己的 OAuth 访问令牌调用 Claude，这�
 
     JSON.parse(response.body) # the new access_token and refresh_token
   end
+  ```
+
+  ```rust Rust
+  // cargo add reqwest --features json
+  use std::{env, time::Duration};
+
+  use anyhow::{Result, bail};
+  use serde_json::{Value, json};
+  use tokio::fs;
+
+  async fn refresh_tokens(refresh_token: &str) -> Result<Value> {
+      let assertion = fs::read_to_string(env::var("CLIENT_ASSERTION_FILE")?).await?;
+
+      let request = json!({
+          "grant_type": "refresh_token",
+          "refresh_token": refresh_token,
+          "client_id": "clid_01ABcDeFgHiJkLmNoPqRsTuV",
+          "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+          "client_assertion": assertion.trim(),
+      });
+      let http = reqwest::Client::builder()
+          .redirect(reqwest::redirect::Policy::none())
+          .build()?;
+      let response = http
+          .post("https://auth.claude.com/v1/oauth/token")
+          .json(&request)
+          .timeout(Duration::from_secs(10))
+          .send()
+          .await?;
+      let status = response.status();
+      if !status.is_success() {
+          bail!("Refresh failed: {status} {}", response.text().await?);
+      }
+      Ok(response.json().await?) // the new access_token and refresh_token
+  }
   ```
 </CodeGroup>
 
@@ -1025,6 +1071,83 @@ Claude Console 仅检查您的应用是否具有 `billing:attribution`、`offlin
   def save_tokens(connection_id, tokens)
     raise NotImplementedError, "Write the tokens to your secret store."
   end
+  ```
+
+  ```rust Rust
+  // cargo add reqwest --features json
+  use std::{
+      collections::HashMap,
+      env, fmt,
+      sync::{Arc, LazyLock},
+      time::{Duration, Instant, UNIX_EPOCH},
+  };
+
+  use anyhow::{Result, bail};
+  use reqwest::{StatusCode, redirect, retry};
+  use serde_json::{Value, json};
+  use tokio::{fs, sync::Mutex, time::sleep};
+
+  const TOKEN_URL: &str = "https://auth.claude.com/v1/oauth/token";
+  const CLIENT_ID: &str = "clid_01ABcDeFgHiJkLmNoPqRsTuV";
+  const JWT_BEARER: &str = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+  const REFRESH_MARGIN_SECONDS: u64 = 600;
+  const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
+  const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+  // 请将其控制在 10 秒的请求超时以内。
+  const SECOND_REQUEST_DEADLINE: Duration = Duration::from_secs(4);
+
+  #[derive(Clone, Copy, Debug)]
+  enum HoldReason {
+      Lost,
+      InvalidGrant,
+  }
+
+  #[derive(Clone)]
+  struct ConnectionTokens {
+      refresh_token: String,
+      access_token: String,
+      expires_at: u64,         // Unix seconds
+      refresh_expires_at: u64, // Unix seconds
+      on_hold: bool,           // true: the refresh token might have been used
+      hold_reason: Option<HoldReason>,
+  }
+
+  // 避免令牌出现在日志中。
+  impl fmt::Debug for ConnectionTokens {
+      fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+          formatter.write_str("ConnectionTokens { .. }")
+      }
+  }
+
+  /// 刷新令牌不得再次发送。不要通过重试来处理此情况。
+  ///
+  /// 如果设置了 `new_tokens`，则仅写入失败：请存储这些令牌。
+  #[derive(Debug, thiserror::Error)]
+  #[error(
+      "Connection {connection_id} is on hold. {reason} Don't send its refresh token again: that \
+       can end the customer's link. See \"If a refresh fails\" in the Linked billing docs."
+  )]
+  struct RefreshOnHoldError {
+      connection_id: String,
+      reason: String,
+      new_tokens: Option<ConnectionTokens>,
+  }
+
+  /// 读取用于向 auth.claude.com 验证您应用身份的 JWT。
+  async fn client_assertion() -> Result<String> {
+      let assertion = fs::read_to_string(env::var("CLIENT_ASSERTION_FILE")?).await?;
+      Ok(assertion.trim().to_owned())
+  }
+
+  /// 从您的密钥存储中读取该连接的最新令牌。
+  async fn load_tokens(connection_id: &str) -> Result<ConnectionTokens> {
+      unimplemented!("Read the tokens from your secret store.")
+  }
+
+  /// 将该连接的最新令牌写入您的密钥存储。
+  async fn save_tokens(connection_id: &str, tokens: &ConnectionTokens) -> Result<()> {
+      unimplemented!("Write the tokens to your secret store.")
+  }
   ```
 </CodeGroup>
 
@@ -2077,6 +2200,146 @@ Claude Console 仅检查您的应用是否具有 `billing:attribution`、`offlin
     end
   end
   ```
+
+  ```rust Rust
+  static LOCKS: LazyLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> = LazyLock::new(Mutex::default);
+
+  async fn connection_lock(connection_id: &str) -> Arc<Mutex<()>> {
+      let mut locks = LOCKS.lock().await;
+      locks.entry(connection_id.to_owned()).or_default().clone()
+  }
+
+  #[derive(serde::Deserialize)]
+  struct TokenResponse {
+      refresh_token: String,
+      access_token: String,
+      expires_in: u64,
+      refresh_token_expires_in: u64,
+  }
+
+  struct Reply {
+      status: StatusCode,
+      has_retry_after: bool,
+      body: Value,
+  }
+
+  impl Reply {
+      /// 对于可能在已生效的刷新之后出现的 5xx 响应，返回 true。
+      fn is_lost(&self) -> bool {
+          let refused = self.status == StatusCode::SERVICE_UNAVAILABLE
+              && self.body["type"] == "error"
+              && self.has_retry_after;
+          self.status.is_server_error() && !refused
+      }
+  }
+
+  async fn send_refresh(http: &reqwest::Client, request: &Value) -> reqwest::Result<Reply> {
+      let response = http.post(TOKEN_URL).json(request).send().await?;
+      Ok(Reply {
+          status: response.status(),
+          has_retry_after: response.headers().contains_key("retry-after"),
+          body: serde_json::from_slice(&response.bytes().await?).unwrap_or_default(),
+      })
+  }
+
+  /// 返回当前访问令牌及其过期时间（Unix 秒）。
+  ///
+  /// 请从您的定时调度中调用此函数。设置 `force` 可刷新尚未临近过期的令牌。
+  /// 当刷新令牌不得再次发送时，以 `RefreshOnHoldError` 失败；
+  /// 若拒绝后刷新令牌仍保留，则以其他错误失败。
+  async fn refresh_connection(connection_id: &str, force: bool) -> Result<(String, u64)> {
+      let hold_error = |reason: &str| RefreshOnHoldError {
+          connection_id: connection_id.to_owned(),
+          reason: reason.to_owned(),
+          new_tokens: None,
+      };
+
+      // 此锁仅在单个进程内有效。
+      let _guard = connection_lock(connection_id).await.lock_owned().await;
+      let tokens = load_tokens(connection_id).await?;
+      if tokens.on_hold {
+          let reason = tokens.hold_reason.unwrap_or(HoldReason::Lost);
+          bail!(hold_error(&format!("Reason: {reason:?}.")));
+      }
+      if !force && tokens.expires_at > UNIX_EPOCH.elapsed()?.as_secs() + REFRESH_MARGIN_SECONDS {
+          return Ok((tokens.access_token, tokens.expires_at));
+      }
+
+      // 不要添加重试：延迟的重试会终止客户的关联。
+      let http = reqwest::Client::builder()
+          .retry(retry::never())
+          .redirect(redirect::Policy::none())
+          .connect_timeout(CONNECT_TIMEOUT)
+          .timeout(REQUEST_TIMEOUT)
+          .build()?;
+      let request = json!({
+          "grant_type": "refresh_token",
+          "refresh_token": tokens.refresh_token,
+          "client_id": CLIENT_ID,
+          "client_assertion_type": JWT_BEARER,
+          "client_assertion": client_assertion().await?,
+      });
+
+      // 先设置暂挂，这样即使进程在刷新中途停止，暂挂也会保留。
+      let held = |reason| ConnectionTokens {
+          on_hold: true,
+          hold_reason: Some(reason),
+          ..tokens.clone()
+      };
+      save_tokens(connection_id, &held(HoldReason::Lost)).await?;
+
+      let issued_at = UNIX_EPOCH.elapsed()?.as_secs();
+      let started = Instant::now();
+      let reply = match send_refresh(&http, &request).await {
+          Ok(reply) if !reply.is_lost() => reply,
+          Err(error) if error.is_connect() => {
+              // 刷新令牌从未离开此进程，因此解除暂挂。
+              save_tokens(connection_id, &tokens).await?;
+              bail!(error);
+          }
+          _ if started.elapsed() > SECOND_REQUEST_DEADLINE => {
+              bail!(hold_error("A refresh got no usable answer."));
+          }
+          _ => match send_refresh(&http, &request).await {
+              Ok(reply) if reply.status == StatusCode::OK => reply,
+              Ok(_) => bail!(hold_error("The second refresh failed.")),
+              Err(_) => bail!(hold_error("Two refreshes got no answer.")),
+          },
+      };
+      if reply.body["error"] == "invalid_grant" {
+          save_tokens(connection_id, &held(HoldReason::InvalidGrant)).await?;
+          bail!(hold_error("The refresh returned invalid_grant."));
+      }
+      if reply.status != StatusCode::OK {
+          // 此拒绝会保留刷新令牌，因此解除暂挂。
+          save_tokens(connection_id, &tokens).await?;
+          bail!("Refresh failed: {}", reply.status);
+      }
+
+      let body: TokenResponse = serde_json::from_value(reply.body)
+          .map_err(|_| hold_error("The refresh answer could not be read."))?;
+      let tokens = ConnectionTokens {
+          refresh_token: body.refresh_token,
+          access_token: body.access_token,
+          expires_at: issued_at + body.expires_in,
+          refresh_expires_at: issued_at + body.refresh_token_expires_in,
+          on_hold: false,
+          hold_reason: None,
+      };
+      // 仅重试写入，不要再次刷新。
+      for attempt in 0..5 {
+          if save_tokens(connection_id, &tokens).await.is_ok() {
+              return Ok((tokens.access_token, tokens.expires_at));
+          }
+          if attempt < 4 {
+              sleep(Duration::from_secs(2_u64.pow(attempt))).await;
+          }
+      }
+      let mut error = hold_error("The refresh succeeded, but the new tokens could not be saved.");
+      error.new_tokens = Some(tokens);
+      Err(error.into())
+  }
+  ```
 </CodeGroup>
 
 ### 如果 API 密钥可能进入进程
@@ -2259,6 +2522,32 @@ Claude Console 仅检查您的应用是否具有 `billing:attribution`、`offlin
     temporary_file.close
     File.rename(temporary_file.path, File.join(credentials_dir, "#{profile}.json"))
   end
+  ```
+
+  ```rust Rust
+  use std::{fs::DirBuilder, io, os::unix::fs::DirBuilderExt, path::Path};
+
+  use serde_json::json;
+  use tempfile::NamedTempFile;
+
+  /// 以 agent 的用户身份在沙箱中运行此命令。
+  fn write_credentials_file(
+      config_dir: &Path,
+      profile: &str,
+      token: &str,
+      expires_at: u64,
+  ) -> io::Result<()> {
+      let credentials_dir = config_dir.join("credentials");
+      DirBuilder::new()
+          .mode(0o700)
+          .recursive(true)
+          .create(&credentials_dir)?;
+      let body = json!({ "type": "oauth_token", "access_token": token, "expires_at": expires_at });
+      let temporary_file = NamedTempFile::new_in(&credentials_dir)?; // mode 0600
+      serde_json::to_writer(&temporary_file, &body)?;
+      temporary_file.persist(credentials_dir.join(format!("{profile}.json")))?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 

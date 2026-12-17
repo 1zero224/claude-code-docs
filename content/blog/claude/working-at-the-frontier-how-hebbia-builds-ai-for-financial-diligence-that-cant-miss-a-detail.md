@@ -36,9 +36,20 @@ Decomposing the work into steps still matters, "no matter how brilliant the mode
 "Compressing the deal lifecycle has a massive impact on a firm's ability to compete for those investments," Mehta says. She hears it in customer conversations. Two or three years ago the questions were defensive, about hallucinations and whether the math was right. "Today, those conversations have changed completely. They're: how can I automate more of my workflow? How do I sequence more steps together? How can I generate ten, fifteen, twenty slide decks in one click with high fidelity and consistency?"
 **Get started with [Claude Fable 5.](https://www.anthropic.com/claude/fable)**
 More from this series: [Rakuten](https://claude.com/resources/articles/working-at-the-frontier-rakuten) and [Cognition](https://claude.com/resources/articles/working-at-the-frontier-how-cognition-trusts-claude-fable-5-to-work-through-the-night)
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
@@ -53,9 +64,12 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+View more

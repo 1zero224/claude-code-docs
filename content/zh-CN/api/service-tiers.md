@@ -194,6 +194,19 @@ Anthropic 按如下方式将用量计入 Priority Tier 容量：
   )
   puts(message.usage.service_tier)
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude!");
+  let params = MessageCreateParams::new(Model::ClaudeOpus4_8, [question], 1024)
+      // 在可用时自动使用 Priority Tier（优先级层级），否则回退到标准层级
+      .service_tier(MessageCreateServiceTier::Auto);
+  let message = client.messages().create(params).await?;
+  if let Some(service_tier) = message.usage.service_tier {
+      println!("{service_tier}");
+  }
+  ```
 </CodeGroup>
 
 `service_tier` 参数接受以下值：

@@ -66,7 +66,7 @@ description: 为自托管 Claude Managed Agents 服务器上的控制台设置�
 
 与 API 中一样，您的角色决定了控制台显示的内容：
 
-* **管理员**可以查看和更改服务器上的所有内容。
+* **管理员**可以查看服务器上的所有内容。
 * **具有 `developer` 或 `user` 角色的用户**可以看到所有环境。在智能体、会话、保管库、记忆存储和技能中，他们只能看到自己以自己的登录身份创建的内容。
 
 使用服务器 API 密钥创建的智能体或会话（例如快速入门中创建的）仅对管理员可见。有关完整表格，请参阅[各角色可执行的操作](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configure#what-each-role-can-do)。

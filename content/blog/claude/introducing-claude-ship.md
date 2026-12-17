@@ -1,10 +1,6 @@
 # Introducing Claude Ship
 Open a pull request and get back to building. Claude can now review pull requests, fix them, and approve the ones that a team's policy allows.
   -
-Category [Product updates](https://claude.com/resources/product-updates)
-  -
-Product Claude Ship
-  -
 Date November 23, 2026
   -
 Reading time 6 min
@@ -35,7 +31,7 @@ Turning Claude Ship on for an entire repository puts it to work across a team's 
   - **Teams keep the tools they have.** Claude Ship works with existing branch protection and required checks.
 Teams set the pace. They can start with one repository, choose a review level and when reviews run, set a monthly spend limit, and run their approval policy in observe mode until they trust it.
 ### How the Claude Code team ships
-We run Claude Ship on many of our own pull requests. One of the biggest changes is who can act on customer feedback. For example, a product manager on the Claude Code team can now read a piece of feedback, talk through ideas and tradeoffs with [Claude Tag](https://claude.com/product/tag), have it open a PR, and move on to the next thing while Claude Ship takes it through review, fixes, and an approval decision.
+We run Claude Ship on many of our own pull requests. One of the biggest changes is who can act on customer feedback. For example, a product manager on the Claude Code team can now read a piece of feedback, talk through ideas and tradeoffs with Claude Tag, have it open a PR, and move on to the next thing while Claude Ship takes it through review, fixes, and an approval decision.
 Recently, a customer was confused because our Analytics API documentation implied an Admin key could pull Pro and Team usage. The PM asked Claude Tag whether a fix was in flight, and it opened one. Code Review found nothing blocking, a docs reviewer signed off, Claude Approvals passed, and the fix merged that same evening.
 ### What customers are saying
 ![TELUS](https://assets.claude.com/2ad8e82eaffc6a4868da5f81e11d8b6878fbea89.svg)
@@ -53,9 +49,29 @@ Developers can update Claude Code and run `/ship` on their next change. `/ship` 
 Teams already using Code Review can add PR Steward on a repository, and an approval policy in observe mode.
 Teams new to Code Review can read the [setup guide](https://code.claude.com/docs/en/code-review-setup) to connect GitHub and turn on their first repository.
 Learn more in [documentation](https://code.claude.com/docs/en/claude-ship).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -65,13 +81,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Make your own phone widgets with Claude
-You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
-Claude apps
-](https://claude.com/resources/articles/make-widgets)
+](https://claude.com/resources/articles/salesforce-in-claude)
+View more

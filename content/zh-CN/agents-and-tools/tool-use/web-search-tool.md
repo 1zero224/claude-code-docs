@@ -99,9 +99,7 @@ featureMetadata:
 
 要直接调用网络搜索而不使用动态过滤，请设置 `allowed_callers: ["direct"]`。不支持程序化工具调用的模型需要此设置。如果没有此设置，API 会返回 400 错误，提示您进行设置。
 
-<Note>
-  网络搜索工具（带或不带动态过滤）可在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上使用。在 Microsoft Foundry 上，[托管在 Azure 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#additional-features-not-supported-when-hosted-on-azure)的部署仅支持基础网络搜索工具（`web_search_20250305`，不带动态过滤）。托管在 Anthropic 上的部署支持所有版本。在 Claude Models on Google Cloud (Google managed) 上，仅提供基础网络搜索工具（不带动态过滤）。
-</Note>
+动态过滤可在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 以及托管在 Anthropic 上的 [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 部署中使用。有关支持网络搜索的所有平台，请参阅[可用性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool#feature-availability)。
 
 以下示例使用 `web_search_20260318`：
 
@@ -265,6 +263,18 @@ featureMetadata:
     }]
   )
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let prompt = "Search for the current prices of AAPL and GOOGL, then calculate which has a \
+      better P/E ratio.";
+  let question = MessageParam::user(prompt);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebSearchTool20260318::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -438,6 +448,16 @@ featureMetadata:
     }]
   )
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What's the weather in NYC?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebSearchTool20250305::new().max_uses(5));
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 

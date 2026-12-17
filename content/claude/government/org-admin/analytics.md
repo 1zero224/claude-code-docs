@@ -31,9 +31,9 @@ The **Analytics** page shows requests, tokens, spend, top users, and credit bala
 
 ## Credits (self-managed view only)
 
-When credit data is available, the credit panel displays the **Credits remaining** for the account your organization draws from, with [how much was used and how much expired](https://claude.com/docs/government/org-admin/billing.md#billing-account) under it. A **Low balance** badge appears as the balance runs low, and a **Depleted** badge replaces it when no credits remain. When credits expire within 30 days, the panel also shows [how much expires next and the last day you can use it](https://claude.com/docs/government/org-admin/billing.md#billing-account), in UTC.
+The credit panel appears if your organization manages its billing account or is the only organization on it. Tenant administrators see it either way. It displays the **Credits remaining** for the account your organization draws from, with [how much was used and how much expired](https://claude.com/docs/government/org-admin/billing.md#billing-account) under it. A **Low balance** badge appears as the balance runs low, and a **Depleted** badge replaces it when no credits remain. When credits expire within 30 days, the panel also shows [how much expires next and the last day you can use it](https://claude.com/docs/government/org-admin/billing.md#billing-account), in UTC.
 
-The panel's runway estimate tells you roughly how many days remain at your organization's own 7-day pace, its average daily spend over the trailing 7 days. The estimate leaves out any of the credits shown as expiring that you wouldn't spend in time. When the runway says "until your credits expire", it instead counts the days until your remaining credits expire, because they expire before you would spend them all.
+The account's 7-day pace is the average daily spend of all its active organizations combined over the trailing 7 days. The panel's runway estimate tells you roughly how many days remain at that pace, taking into account any upcoming expiry that the panel shows. A runway that says "until your credits expire" means that your remaining credits will expire before you spend them all.
 
 The **Credit burndown** chart plots your balance, with markers on the days credits were added and the days credits expired. It projects forward at the 7-day pace to the date you are estimated to reach \$0. The projection steps down on the last day you can use the credits shown as expiring, by the amount that would go unspent.
 
@@ -53,7 +53,8 @@ Everything below the **Usage** divider is scoped to a time window that you choos
 
 The **Download** menu saves what the page shows as CSV files. **All** downloads a ZIP archive of the current view, one CSV file per table. The other entries download one table each.
 
-* **What an export covers.** Exports follow the view and the time window you have selected. The credit files match the burndown chart, reaching back 30 days, or 90 days when you select the **90 days** window. In the summary file, the credit figures are the account's position at the time of the export, not spend within the window.
+* **What an export covers.** Exports follow the view and the time window you have selected. The menu's **Summary** file has the usage totals for that window. Any credit figures in it are the account's latest, whichever window you select.
+* **Credit files.** If you can see the credit panel, the menu also offers two files with their own date ranges. **Credit burndown** lists the account's daily spend for the last 30 days, or 90 days when you select the **90 days** window. **Credit top-ups** lists the credits added to the account.
 * **Export context.** The ZIP archive includes an `export_info.csv` file recording the export's context, including when it was made, the organization, the view, the window and its date range, and the time zone the dates are in.
 * **Per-user data.** The top users file lists the same users as the **Top users** table, up to 100, and adds each user's ID and account status to the columns shown on screen.
 

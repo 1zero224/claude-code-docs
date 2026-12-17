@@ -12,7 +12,7 @@ description: 为您的组织启用 Compliance API，然后创建 Compliance Acce
   **所需角色：** 组织管理员（Claude Console），或主要所有者或组织所有者（claude.ai），或父组织所有者（admin.claude.com）。
 </Check>
 
-Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品。主要所有者和组织所有者在 claude.ai 中创建 “Compliance Access Key”（合规访问密钥）；这些密钥可解锁完整的 Compliance API，但 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的部分功能除外。新密钥仅覆盖一个组织，除非它是在 admin.claude.com 创建的。组织管理员在 Claude Console 中创建 “Admin API key”（管理 API 密钥）；这些密钥仅解锁 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）。例外是 Safety Cases API：在该 API 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。
+Compliance API 使用两种密钥类型，您创建哪一种取决于您的组织使用哪种 Claude 产品。主要所有者和组织所有者在 claude.ai 中创建 “Compliance Access Key”（合规访问密钥）；这些密钥可解锁完整的 Compliance API，但 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access) 的部分功能除外。新密钥仅覆盖一个组织，除非它是在 admin.claude.com 创建的。组织管理员在 Claude Console 中创建 “Admin API key”（Admin API 密钥）；这些密钥仅解锁 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（活动源）。例外是 Safety Cases API：在该 API 对您的组织可用期间创建的 Admin API 密钥也可以访问该 API。通过该 API，该密钥可以读取被标记的消息并响应 Safety Cases。
 
 ## 您需要哪种密钥？
 
@@ -59,7 +59,7 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
     其余步骤用于配置 Compliance Access Key，这些密钥仅适用于属于 Claude Enterprise 租户的组织。以下组织在启用后跳过这些步骤：
 
     * **使用 Claude API 的独立 Claude Console 组织：** 请改为[创建新的 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#create-an-admin-api-key)。
-    * **Claude Models on Google Cloud (Anthropic managed) 组织：** 要读取活动源，请使用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)向[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 发送请求。将 `/v1/compliance/activities` 附加到该 URL，并通过 HTTP（例如使用 cURL）发送请求，而不是通过 SDK 客户端。
+    * **Claude Models on Google Cloud (Anthropic managed) 组织：** 要读取活动源，请使用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)向[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests) 发送请求。将 `/v1/compliance/activities` 附加到该 URL。
     * **Claude Platform on AWS 组织：** 要读取活动源，请使用 [AWS 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#authentication)。调用主体需要具有 [`ListComplianceActivities` IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)。
   </Step>
 

@@ -194,6 +194,21 @@ description: 通过选择更快的模型（例如 Claude Haiku 5.5）、精简�
   )
   puts message.content.find { |block| block.type == :text }&.text
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 对于时间敏感的应用，请以低 effort 使用 Claude Haiku 5.5
+  let prompt = "Summarize this customer feedback in 2 sentences: [feedback text]";
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeHaiku5_5)
+      .max_tokens(1024)
+      .output_config(OutputConfig::new().effort(EffortLevel::Low))
+      .messages([MessageParam::user(prompt)])
+      .build();
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
 有关模型指标的更多详细信息，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。

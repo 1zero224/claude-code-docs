@@ -139,7 +139,7 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 | `OTEL_LOGS_EXPORT_INTERVAL` | 日志导出间隔（毫秒）（默认值：5000） | `1000`、`10000` |
 | `OTEL_LOG_USER_PROMPTS` | 启用用户提示内容的日志记录（默认值：禁用） | `1` 启用 |
 | `OTEL_LOG_ASSISTANT_RESPONSES` | 在 `assistant_response` 事件上启用助手响应文本的日志记录（默认值：禁用）。未设置时，回退到 `OTEL_LOG_USER_PROMPTS` 的值 | `1` 启用，`0` 保持脱敏 |
-| `OTEL_LOG_TOOL_DETAILS` | 在工具事件和跟踪跨度属性中启用工具参数和输入参数的日志记录：Bash 命令、MCP 服务器和工具名称、技能名称、用户编写的工作流名称和工具输入。还在 `user_prompt` 事件上启用自定义、插件和 MCP 命令名称，以及在[成本和令牌计数器](#cost-counter)上启用真实代理、技能、插件和 MCP 服务器和工具名称（默认值：禁用）。对于 Claude Desktop 的内置服务器，在 Claude Desktop 拥有的会话中，即使关闭标志，`mcp_server_name`/`mcp_tool_name` 也会在 `tool_decision`/`tool_result` 上发出。该异常需要 Claude Code v2.1.214 或更高版本 | `1` 启用 |
+| `OTEL_LOG_TOOL_DETAILS` | 在工具事件和跨度属性中启用工具参数的日志记录：Bash 命令、[MCP 服务器和工具名称](#audit-mcp-activity)、skill 名称、用户编写的工作流名称和工具输入（默认值：禁用）。某些跨度属性（例如 `tool_name`）无论您如何设置都会携带 MCP 服务器和工具名称。在 [Claude Desktop 拥有的会话](#tool-decision-event)中，`tool_decision`/`tool_result` 事件仍会包含其进程内服务器的 `mcp_server_name`/`mcp_tool_name`。请参阅[它添加的其他详细信息](#security-and-privacy) | `1` 启用；`0` 隐藏未设置时可能出现在 [`plugin.name` 和 `skill.name`](#cost-counter) 中的第三方插件和 skill 名称 |
 | `OTEL_LOG_TOOL_CONTENT` | 在 [`tool.output` 跨度事件](#tool-output-span-event)中启用工具内容的日志记录（默认值：禁用）。跨度属性在[其自己的门](#new-context-gates)下携带工具内容。需要[跟踪](#traces-beta)。内容在内容限制处截断（默认值 60 KB） | `1` 启用 |
 | `OTEL_LOG_MANAGED_SETTINGS` | 将脱敏后的托管设置和脱敏前设置的 SHA-256 摘要添加到[托管设置解析](#managed-settings-resolved-event)事件（默认值：禁用）。项目或本地设置中的值不会将其打开。需要 Claude Code v2.1.274 或更高版本 | `1` 启用 |
 | `OTEL_LOG_RAW_API_BODIES` | 将完整的 Anthropic Messages API 请求和响应 JSON 作为 `api_request_body` / `api_response_body` 日志事件发出（默认值：禁用）。正文可能包括整个对话历史记录。启用此选项意味着同意 `OTEL_LOG_USER_PROMPTS`、`OTEL_LOG_TOOL_DETAILS` 和 `OTEL_LOG_TOOL_CONTENT` 会揭示的所有内容。在 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code) 中，您的后端可以通过后两者接收正文中缺少的输出 | `1` 表示在内容限制处截断的内联正文（默认值 60 KB），或 `file:<dir>` 表示磁盘上的未截断正文，事件中有 `body_ref` 指针 |
@@ -240,13 +240,11 @@ Claude Code 不会删除您在托管设置中自己设置的每信号变量，�
 
 入站跟踪上下文也适用于[事件](#events)。在设置了 `TRACEPARENT` 的 Agent SDK 和 `-p` 会话中，每个 OTLP 事件日志记录都携带 `trace_id` 和 `span_id` 值，将其加入您的应用程序跟踪，即使未配置跟踪导出器，您的日志后端也可以将事件与跟踪的其余部分关联。
 
-在交互处于活动状态时发出的记录携带交互跨度的 ID，即使 Claude Code 在跨度的异步上下文之外发出它，例如在权限提示回调中或对在启动期间缓冲并稍后导出的记录。在没有活动交互跨度的情况下发出的记录直接携带入站 `TRACEPARENT` ID。
-
 #### 跨度层次结构
 
 启动一个轮次的用户提示词会打开一个 `claude_code.interaction` 根跨度。API 调用、工具调用和 hook 执行被记录为该跨度的子级。
 
-工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在父级的 `claude_code.tool` 跨度下。
+工具跨度有两个自己的子跨度：一个用于等待权限决定的时间，一个用于执行本身。当 Agent 工具或旧版 Task 工具生成子代理时，子代理的 API 和工具跨度嵌套在该工具调用的 `claude_code.tool.execution` 跨度下。
 
 在 Code Mode 中，[来自代码的调用](https://code.claude.com/docs/zh-CN/code-mode.md#trace-calls-from-code)嵌套在 `REPL` 工具的 `claude_code.tool.execution` 跨度下。
 
@@ -256,13 +254,26 @@ claude_code.interaction
 ├── claude_code.hook                    (requires detailed beta tracing)
 └── claude_code.tool
     ├── claude_code.tool.blocked_on_user
-    ├── claude_code.tool.execution
-    └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
+    └── claude_code.tool.execution
+        └── (Agent tool) subagent claude_code.llm_request / claude_code.tool spans
 ```
 
 在 Agent SDK 和 `claude -p` 会话中，当在环境中设置 `TRACEPARENT` 时，`claude_code.interaction` 本身成为调用者跨度的子级。
 
 当 `PreToolUse` 钩子[延迟工具调用](https://code.claude.com/docs/zh-CN/hooks.md#defer-a-tool-call-for-later)时，Claude Code 保存延迟它的轮次的跟踪上下文。当您恢复会话并且工具重新运行时，工具的跨度加入该较早轮次的跟踪作为该轮次的 `claude_code.interaction` 跨度的子级。
+
+#### 事件上的跨度 ID
+
+要将 [`tool_decision`](#tool-decision-event) 或 [`tool_result`](#tool-result-event) 事件与其 `claude_code.tool` 跨度匹配，请基于 `tool_use_id` 属性进行关联。
+
+启用[跟踪](#traces-beta)时，在某个跨度处于活动状态期间发出的[事件](#events)会携带该跨度的 `trace_id` 和 `span_id`。
+
+例如，以下事件携带下列跨度的 ID：
+
+* **`tool_decision`**：当权限规则、权限模式、在终端中对权限提示的回答或 Agent SDK [`canUseTool` 回调](https://code.claude.com/docs/zh-CN/agent-sdk/user-input)决定该调用时，为该工具调用的 `claude_code.tool.blocked_on_user` 跨度
+* **主会话中（[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和 [Code Mode](https://code.claude.com/docs/zh-CN/code-mode.md) 之外）的 `tool_result`**：`claude_code.interaction` 跨度
+
+在环境中设置了 `TRACEPARENT` 的 Agent SDK 和 `claude -p` 会话中，在没有活动跨度时发出的事件携带来自该变量的 ID。
 
 #### 跨度属性
 
@@ -297,11 +308,11 @@ claude_code.interaction
 | `duration_ms` | 包括重试的挂钟持续时间 | |
 | `ttft_ms` | 从请求开始到 API 响应流的第一个事件到达的时间（毫秒）。该流事件早于第一个 token 到达 | |
 | `first_content_ms` | 从请求开始到成功尝试的第一个内容块的时间（毫秒）。在回退到非流式路径的请求上不存在。需要 Claude Code v2.1.268 或更高版本 | |
-| `input_tokens` | API 使用块中的输入 token 计数。不包括从提示词缓存读取或写入提示词缓存的 token，这些 token 分别在 `cache_read_tokens` 和 `cache_creation_tokens` 中报告 | |
+| `input_tokens` | 输入 token 计数。不包括从提示词缓存读取或写入提示词缓存的 token，这些 token 分别在 `cache_read_tokens` 和 `cache_creation_tokens` 中报告 | |
 | `output_tokens` | 输出令牌计数 | |
 | `cache_read_tokens` | 从提示缓存读取的令牌 | |
 | `cache_creation_tokens` | 写入提示缓存的令牌 | |
-| `request_id` | API 请求 ID。与 `request_id` [事件关联属性](#event-correlation-attributes)相同的值 | |
+| `request_id` | 最终尝试的 API 请求 ID。与该尝试的 `request_id` [事件关联属性](#event-correlation-attributes)相同的值 | |
 | `gen_ai.response.id` | 与 `request_id` 相同的值。OpenTelemetry GenAI 语义约定 | |
 | `client_request_id` | 最终尝试的客户端生成的 `x-client-request-id` | |
 | `attempt` | 为此请求进行的总尝试次数 | |
@@ -312,8 +323,9 @@ claude_code.interaction
 | `response.has_tool_call` | 当响应包含工具使用块时为 `true` | |
 | `stop_reason` | API 响应 `stop_reason`，例如 `end_turn`、`tool_use`、`max_tokens`、`stop_sequence`、`pause_turn` 或 `refusal` | |
 | `gen_ai.response.finish_reasons` | 与 `stop_reason` 相同的值，包装在字符串数组中。OpenTelemetry GenAI 语义约定 | |
+| `refusal_category` | 被拒绝请求的[类别](#api-refusal-event)（如果可用）。需要 Claude Code v2.1.341 或更高版本 | |
 
-每次重试尝试也被记录为具有 `attempt` 和 `client_request_id` 属性的 `gen_ai.request.attempt` 跨度事件。
+每次重试尝试也被记录为具有 `attempt` 和 `client_request_id` 属性的 `gen_ai.request.attempt` 跨度事件。从 v2.1.349 起，当 Claude Code 为一个请求的多次尝试记录了多个 [`api_request` 事件](#api-request-event)时，`claude_code.llm_request` 跨度上的每个 token 计数都是这些事件的总和。
 
 **`claude_code.tool`**
 
@@ -501,9 +513,9 @@ Claude Code 将这些值作为属性附加到每个指标数据点和事件记�
 
 ### 将遥测归因到 Desktop SSH 会话
 
-要查看 [Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)在哪台远程机器上运行，请设置 [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on)，或者[在自定义属性中为每台机器命名](#name-each-remote-machine-in-a-custom-attribute)。如果您需要名称出现在指标数据点上，请选择自定义属性：使用 `OTEL_RESOURCE_INCLUDE_HOST=1` 时，`host.name` 仅出现在资源块中。
+要查看 [Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)在哪台远程机器上运行，请设置 [`OTEL_RESOURCE_INCLUDE_HOST=1`](#identify-the-machine-a-session-ran-on)，或者[在自定义属性中为每台机器命名](#name-each-remote-machine-in-a-custom-attribute)。如果您需要名称出现在指标数据点上，请选择自定义属性：使用 `OTEL_RESOURCE_INCLUDE_HOST=1` 时，`host.name` 仅出现在资源块中。
 
-请在远程机器上、在[会话读取的托管设置文件](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)中启用遥测的 `env` 块里设置 `OTEL_RESOURCE_INCLUDE_HOST`。[会话运行的 Claude Code 副本](https://code.claude.com/docs/zh-CN/desktop.md#files-and-processes-on-the-remote-machine)必须是 v2.1.326 或更高版本。如果 `host.name` 和 `host.id` 没有到达，请参阅[排查缺失的主机属性](#troubleshoot-missing-host-attributes)。
+请在远程机器上、在[会话读取的托管设置文件](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)中启用遥测的 `env` 块里设置 `OTEL_RESOURCE_INCLUDE_HOST`。[会话运行的 Claude Code 副本](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#files-and-processes-on-the-remote-machine)必须是 v2.1.326 或更高版本。如果 `host.name` 和 `host.id` 没有到达，请参阅[排查缺失的主机属性](#troubleshoot-missing-host-attributes)。
 
 #### 在自定义属性中为每台远程机器命名
 
@@ -531,7 +543,7 @@ Claude Code 将这些值作为属性附加到每个指标数据点和事件记�
 * **您在运行 Desktop 的计算机上设置了它**：Desktop 不会将您在那里设置的值传递给 SSH 会话
 * **您在 `/etc/profile` 或其他只有登录 shell 才会读取的文件中导出了它**：从登录 shell 运行 `claude` 时名称会到达，但在 Desktop SSH 会话中不会。Desktop 不通过登录 shell 启动 Claude Code。请改为在远程机器上的[托管设置文件](https://code.claude.com/docs/zh-CN/desktop.md#managed-settings)中的 `env` 下设置该变量。
 * **某个值内部包含空格**：此时 Claude Code 可能不会将 `host.name` 放到事件和数据点上。要查看哪个值包含空格，请在远程机器上的会话中运行 `/status`。[从值中去掉空格](#multi-team-organization-support)。
-* **其他来源已经设置了该变量**：在桌面应用启动的会话中，启动环境中已设置的变量[优先于设置文件](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。[调试日志](https://code.claude.com/docs/zh-CN/debug-your-config.md)可以指出被忽略的变量。当第三方 Desktop 部署在其提供的环境中[指定 OTLP 端点](#how-managed-settings-lock-the-otlp-destination)时，该环境会带有 Desktop 自己的 `OTEL_RESOURCE_ATTRIBUTES`。
+* **其他来源已经设置了该变量**：在桌面应用启动的会话中，启动环境中已设置的变量[可能优先于设置文件](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。[调试日志](https://code.claude.com/docs/zh-CN/debug-your-config.md)可以指出被忽略的变量。当第三方 Desktop 部署在其提供的环境中[指定 OTLP 端点](#how-managed-settings-lock-the-otlp-destination)时，该环境会带有 Desktop 自己的 `OTEL_RESOURCE_ATTRIBUTES`。
 
 ### 示例配置
 
@@ -642,6 +654,8 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
 | - | - | - |
 | `session.id` | Claude Code 自身的会话 ID，`/clear` 会替换该 ID | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
 | `ccr.session.id` | 云端会话标识符，即 `CLAUDE_CODE_REMOTE_SESSION_ID` 的值，出现在运行于[云环境](https://code.claude.com/docs/zh-CN/cloud-environments.md)中的会话上 | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
+| `ccr.environment.id` | 环境 ID，例如 `ccpool_...`，出现在运行于[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话上。需要 Claude Code v2.1.341 或更高版本 | 可用时包含 |
+| `ccr.runner.id` | 运行该会话的[自托管运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle)的 ID。需要 Claude Code v2.1.341 或更高版本 | `OTEL_METRICS_INCLUDE_SESSION_ID`（默认：true） |
 | `app.version` | 当前 Claude Code 版本 | `OTEL_METRICS_INCLUDE_VERSION`（默认：false） |
 | `app.entrypoint` | 会话的启动方式，例如 `cli`、`sdk-cli`、`sdk-ts`、`sdk-py`、`claude-vscode`；在云端之外的 Claude Desktop Code 标签页会话为 `claude-desktop`；[第三方部署](https://claude.com/docs/third-party/claude-desktop/overview)上的同类会话为 `claude-desktop-3p`；Claude Tag 会话为 `claude-in-slack`。云端会话的值包括 `remote`，以及您从 Claude Desktop 或移动应用启动的会话对应的 `remote_desktop` 和 `remote_mobile` | `OTEL_METRICS_INCLUDE_ENTRYPOINT`（默认：false） |
 | `organization.id` | 组织 UUID（已通过身份验证时） | 可用时始终包含 |
@@ -756,7 +770,7 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 在每次 API 请求后递增。
 
-`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性默认会将部分名称脱敏为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
+`agent.name`、`skill.name`、`plugin.name`、`mcp_server.name` 和 `mcp_tool.name` 属性可能会将名称替换为 `"custom"` 或 `"third-party"` 占位符。如果您设置 `OTEL_LOG_TOOL_DETAILS=1`，它们将改为携带真实名称。在 v2.1.273 之前，即使设置了 `OTEL_LOG_TOOL_DETAILS=1`，成本和 token 计数器以及 `api_request`、`api_error` 和 `api_refusal` 事件携带的仍是脱敏后的值。
 
 **属性**：
 
@@ -766,12 +780,13 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 * `speed`：当请求使用快速模式时为 `"fast"`。否则不包含
 * `effort`：应用于请求的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"` 或 `"max"`。当 Claude Code 未发送 effort 级别时不包含，例如在不支持 effort 的模型上。
 * `agent.name`：发出请求的子代理类型。内置 Agent 名称和来自官方市场插件的 Agent 按原样显示。其他用户定义的 Agent 名称会被替换为 `"custom"`。当请求不是由具名子代理类型发出时不包含。
-* `skill.name`：请求时处于活动状态的 skill，由 Skill 工具或 `/` 命令设置，或由生成的子代理继承。内置、捆绑、用户定义以及官方市场插件的 skill 名称按原样显示。第三方插件的 skill 名称会被替换为 `"third-party"`。当没有活动的 skill 时不包含。
-* `plugin.name`：当活动的 skill 或子代理由插件提供时，为其所属插件；或者为通过其 `$.model` 调用发出该请求的插件。官方市场插件名称按原样显示。第三方插件名称会被替换为 `"third-party"`。其他请求不包含此属性。
+* `skill.name`：请求时处于活动状态的 skill，由 Skill 工具或 `/` 命令设置，或由生成的子代理继承。内置、捆绑、用户定义以及官方市场插件的 skill 名称按原样显示。第三方插件的 skill 名称可能会被替换为 `"third-party"`，如 `plugin.name` 下所述。当没有活动的 skill 时不包含。
+* `plugin.name`：当活动的 skill 或子代理由插件提供时，为其所属插件；或者为通过其 `$.model` 调用发出该请求的插件。官方市场插件名称按原样显示。第三方插件名称可能会被替换为 `"third-party"`。其他请求不包含此属性。
+  * 从 v2.1.348 开始，当未设置 `OTEL_LOG_TOOL_DETAILS` 时，第三方插件及其 skill 的名称可能会按原样出现在 `plugin.name` 和 `skill.name` 中。要在这两个属性中隐藏第三方名称，请设置 `OTEL_LOG_TOOL_DETAILS=0`。
 * `marketplace.name`：所属插件的安装来源市场。仅对官方市场插件发出，即使设置了 `OTEL_LOG_TOOL_DETAILS=1` 也是如此。否则不包含。
-* `mcp_server.name`：此请求所使用的工具结果所属的 MCP 服务器。内置、经 claude.ai 代理以及官方注册表的服务器名称按原样显示。用户配置的服务器名称会被替换为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。在 v2.1.222 之前，Claude Code 会在 MCP 工具调用之后的每个请求上设置此属性，而不仅仅是使用了工具结果的请求，因此聚合该属性的仪表板在升级后会出现阶跃式下降。
+* `mcp_server.name`：此请求所使用的工具结果所属的 MCP 服务器。内置、经 claude.ai 代理以及官方注册表的服务器名称按原样显示。用户配置的服务器名称可能会被替换为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
   * 从 v2.1.312 开始，Anthropic 官方市场中的插件所声明的、具有固定 URL 的远程服务器名称也按原样显示，形式为 `plugin_<plugin>_<server>`。当该插件的市场副本并非来自 Anthropic 的注册来源时（例如在云端会话中从种子目录挂载的副本），该名称会被替换为 `"custom"`。
-* `mcp_tool.name`：此请求所使用的结果所属的 MCP 工具，其脱敏和版本行为与 `mcp_server.name` 相同，区别在于当 `mcp_server.name` 显示 `plugin_<plugin>_<server>` 名称时，它可能为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
+* `mcp_tool.name`：此请求所使用的结果所属的 MCP 工具，其脱敏方式与 `mcp_server.name` 相同，区别在于当 `mcp_server.name` 显示 `plugin_<plugin>_<server>` 名称时，工具名称可能为 `"custom"`。当请求未使用任何 MCP 工具结果时不包含。
 
 #### Token 计数器
 
@@ -789,13 +804,13 @@ Claude Code 导出以下指标。"单位"列显示附加到每个指标的 OpenT
 
 #### 代码编辑工具决策计数器
 
-当用户接受或拒绝 Edit、Write 或 NotebookEdit 工具的使用时递增。
+在 Edit、Write 和 NotebookEdit 的权限决策时递增，包括由权限模式、规则或 hook 做出的决策。被 `Read` 或 `Edit` 拒绝规则拒绝的大多数 Edit 和 Write 调用不会使其递增。
 
 **属性**：
 
 * 所有[标准属性](#standard-attributes)
 * `tool_name`：工具名称（`"Edit"`、`"Write"`、`"NotebookEdit"`）
-* `decision`：用户决策（`"accept"`、`"reject"`）
+* `decision`：`"accept"` 或 `"reject"`
 * `source`：决策的来源。取值为 `"config"`、`"hook"`、`"user_permanent"`、`"user_temporary"`、`"user_abort"` 或 `"user_reject"` 之一。各值的含义请参阅[工具决策事件](#tool-decision-event)。
 * `language`：被编辑文件的编程语言，例如 `"TypeScript"`、`"Python"`、`"JavaScript"` 或 `"Markdown"`。对于无法识别的文件扩展名返回 `"unknown"`。
 
@@ -821,8 +836,8 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 | `prompt.id` | UUID v4 标识符，关联在处理某个用户提示词期间产生的所有事件 |
 | `event.sequence` | 用于对事件排序的从 0 开始的计数器，按 Claude Code 进程计数，而不是按会话计数 |
 | `message.uuid` | 持久保存在会话记录（即 `~/.claude/projects/*/*.jsonl` 文件）中的消息 UUID。出现在 `assistant_response`、`api_response_body` 以及 [`user_prompt`](#user-prompt-event) 上，但命令分派除外，因为命令分派可能产生零条或多条消息。在 `api_response_body` 以及[不带 `tool_use_id`](#assistant-response-event) 的 `assistant_response` 事件上，这是该响应的最后一个会话记录条目，下一轮次的 `parentUuid` 从它链接。在 `api_response_body` 上需要 Claude Code v2.1.274 或更高版本 |
-| `request_id` | 服务器分配的 API 请求 ID，从 `request-id` 响应头读取，例如 `req_011...`。对于没有 `request-id` 头的响应（如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 上的响应），该值改为来自 `x-amzn-requestid` 头。当响应携带上述任一头时，出现在 `api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event) 和 [`tool_decision`](#tool-decision-event) 上。与 `llm_request` trace span 上的同名属性一致。`x-amzn-requestid` 来源需要 Claude Code v2.1.282 或更高版本 |
-| `client_request_id` | 客户端生成的 UUID，作为 `x-client-request-id` 请求头发送。在第一方 API 连接上出现在 `api_request` 和 `api_error` 上；在第三方提供商后端上以及请求通过非流式回退方式重试时不包含。它将请求与其响应配对，并且对于超时等从未产生服务器 `request_id` 的失败仍然可用。与 `llm_request` trace span 上的同名属性一致 |
+| `request_id` | 服务器分配的 API 请求 ID，从 `request-id` 响应头读取，例如 `req_011...`。对于没有 `request-id` 头的响应（如 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md) 上的响应），该值改为来自 `x-amzn-requestid` 头。当响应携带上述任一头时，出现在 `api_request`、`api_error`、`api_refusal`、`assistant_response`、`api_response_body`、[`tool_result`](#tool-result-event) 和 [`tool_decision`](#tool-decision-event) 上。`x-amzn-requestid` 来源需要 Claude Code v2.1.282 或更高版本 |
+| `client_request_id` | 客户端生成的 UUID，作为 `x-client-request-id` 请求头发送。在第一方 API 连接上出现在 `api_request` 和 `api_error` 上。在第三方提供商后端、部分后台请求以及通过非流式回退方式进行的重试中不包含。它将请求与其响应配对，并且对于超时等未产生服务器 `request_id` 的失败仍然可用。除非请求被取消，否则 `llm_request` trace span 上的值为最后一次尝试的值 |
 
 要跟踪某个提示词触发的所有活动，请按特定的 `prompt.id` 值过滤事件。这会返回在处理该提示词期间发生的 user\_prompt 事件、所有 api\_request 事件以及所有 tool\_result 事件。
 
@@ -916,7 +931,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 #### API 请求事件
 
-针对发往 Claude 的每个 API 请求记录。
+针对 API 响应记录。
 
 **事件名称**：`claude_code.api_request`
 
@@ -938,6 +953,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 * `cache_creation_5m_tokens`、`cache_creation_1h_tokens`：API 响应报告的以五分钟[缓存生命周期](https://code.claude.com/docs/zh-CN/prompt-caching.md#cache-lifetime)写入缓存的 token 数量，以及以一小时生命周期写入的 token 数量。当 API 响应未报告这些值时，两者均为 `0`，即使 `cache_creation_tokens` 大于零也是如此。需要 Claude Code v2.1.300 或更高版本
 * `request_id`：API 请求 ID，例如 `"req_011..."`，详见[事件关联属性](#event-correlation-attributes)。
 * `client_request_id`：客户端生成的 UUID，作为 `x-client-request-id` 请求头发送；其出现条件请参阅[事件关联属性](#event-correlation-attributes)表
+* `request_status`：如果 Claude Code 停止读取响应，则为 `"cancelled"`；如果响应流中断，则为 `"failed"`；否则不包含。无论取哪个值，`output_tokens` 都可能是估算值。需要 Claude Code v2.1.349 或更高版本
 * `speed`：`"fast"` 或 `"normal"`，表示是否启用了快速模式
 * `query_source`：发出请求的子系统，例如 `"repl_main_thread"`、`"compact"` 或子代理名称
 * `effort`：应用于请求的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)：`"low"`、`"medium"`、`"high"`、`"xhigh"` 或 `"max"`。当 Claude Code 未发送 effort 级别时不包含，例如在不支持 effort 的模型上。
@@ -986,9 +1002,9 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 * `attempt`：重试尝试编号。第一次尝试为 `1`。
 * `effort`：应用于请求的 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)。当 Claude Code 未发送 effort 级别时不包含，例如在不支持 effort 的模型上。
 * `server_fallback_hop`：当 API 的服务器端模型回退已在另一个模型上重试此次拒绝、因而用户没有看到这次拒绝时为 `true`。当请求以拒绝结束时为 `false`。当备用模型也拒绝时，单个轮次可能同时发出一个 `true` 的跳转事件和一个之后的 `false` 最终事件。
-* `has_category`：当 API 响应携带的 `stop_details.category` 为 `"cyber"`、`"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 时为 `true`。当响应未携带类别或携带的值不在该集合中时为 `false`。当 `server_fallback_hop` 为 `true` 时不包含，因为跳转块不携带 `stop_details`。
+* `has_category`：当拒绝附带 `category` 属性所列值之一时为 `true`，否则为 `false`。在 v2.1.341 之前，当 `server_fallback_hop` 为 `true` 时不包含。
 * `has_explanation`：当 API 响应携带 `stop_details.explanation` 时为 `true`，否则为 `false`。当 `server_fallback_hop` 为 `true` 时不包含。
-* `category`：API 响应中的 `stop_details.category` 值。取值为 `"cyber"`、`"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 之一。仅当设置了 `OTEL_LOG_TOOL_DETAILS=1` 且 `has_category` 为 `true` 时出现。
+* `category`：API 响应中的拒绝类别。取值为 `"cyber"`、`"bio"`、`"frontier_llm"`、`"reasoning_extraction"` 或 `"general_harms"` 之一。仅当 `has_category` 为 `true` 时出现。部分会话仅在您设置 [`OTEL_LOG_TOOL_DETAILS=1`](https://code.claude.com/docs/zh-CN/env-vars#variables) 时才发送该属性。在 v2.1.341 之前，所有会话都需要该变量。`"general_harms"` 值需要 Claude Code v2.1.341 或更高版本。
 * `agent.name`、`skill.name`、`plugin.name`、`marketplace.name`、`mcp_server.name`、`mcp_tool.name`：请求的 skill、插件、Agent 和 MCP 归属。定义和脱敏行为请参阅[成本计数器](#cost-counter)。
 
 #### API 请求体事件
@@ -1038,7 +1054,7 @@ Claude Code 通过 OpenTelemetry logs/events 导出以下事件（在配置了 `
 
 #### 工具决策事件
 
-在做出工具权限决策（接受/拒绝）时记录。
+在做出工具权限决策（接受/拒绝）时记录。被 `Read` 或 `Edit` 拒绝规则拒绝的大多数 Read、Write 和 Edit 调用仍会被拒绝，但不会发送此事件。
 
 **事件名称**：`claude_code.tool_decision`
 
@@ -1123,7 +1139,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * **v2.1.312 及更高版本**：这些版本不发送该事件，且没有任何设置可以启用它
 * **v2.1.307 至 v2.1.311**：会话在下一次功能标志刷新时停止发送该事件。不[获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 上）可能会继续发送该事件。
 
-要查看被拒绝的工具调用，请查询 [`tool_decision`](#tool-decision-event) 事件，这些事件会显示调用被拒绝，但并不总是显示是哪项检查拒绝了它。
+对于被拒绝的工具调用，请使用[工具决策事件](#tool-decision-event)。
 
 此处的事件详情描述的是 v2.1.307 至 v2.1.311 中的事件，在这些版本中，安全事件会记录如下这类[情况](#safety-event-categories)：
 
@@ -1269,7 +1285,7 @@ Claude Code 已停止发送 `claude_code.safety_event`：
 * `error_code`：连接失败时的错误代码
 * `is_plugin`：服务器由插件提供时为 `true`，否则为 `false`
 * `plugin_id_hash`（当 `is_plugin` 为 `true` 时）：插件名称和市场的稳定哈希值，用于在不暴露名称的情况下按插件对事件进行分组。Claude Code 按照[插件加载事件](#plugin-loaded-event)中所述的方式计算该值
-* `plugin.name`（当 `is_plugin` 为 `true` 时）：提供该服务器的插件名称。对于第三方插件，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`，否则该值为字面字符串 `"third-party"`；这样默认可防止第三方插件名称出现在日志中。来自 Anthropic 官方来源的插件始终以名称标识。`plugin_id_hash` 和 `plugin.name` 属性会流向您自己的监控后端，不会发送给 Anthropic
+* `plugin.name`（当 `is_plugin` 为 `true` 时）：提供该服务器的插件名称。对于第三方插件，除非设置了 `OTEL_LOG_TOOL_DETAILS=1`，否则该值为字面字符串 `"third-party"`。来自 Anthropic 官方市场和内置捆绑包的插件以名称标识。`plugin_id_hash` 和 `plugin.name` 属性会流向您自己的监控后端，不会发送给 Anthropic
 * `server_name`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：配置的服务器名称
 * `error`（当 `OTEL_LOG_TOOL_DETAILS=1` 时）：连接失败时的完整错误消息
 
@@ -1672,7 +1688,7 @@ Claude Code 将每个流式响应计入成本和 token 指标，恰好一次，�
 
 ### 检测重试耗尽
 
-Claude Code 在内部重试失败的 API 请求，仅在放弃后才发出单个 `claude_code.api_error` 事件，因此事件本身是该请求的终端信号。中间重试尝试不会作为单独的事件记录。
+Claude Code 在内部重试失败的 API 请求，仅在放弃后才发出单个 `claude_code.api_error` 事件，因此事件本身是该请求的终端信号。
 
 事件上的 `attempt` 属性记录尝试次数。`CLAUDE_CODE_MAX_RETRIES` 默认为 10，上限为 15；如果设置了 [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/zh-CN/env-vars)，默认值会更高，并且没有上限。
 
@@ -1680,7 +1696,16 @@ Claude Code 在内部重试失败的 API 请求，仅在放弃后才发出单个
 
 较低的值仍可能表示重试已耗尽：每次 Claude Code 在流式传输失败后重新发出请求时，`attempt` 都会从 `1` 重新开始计数。
 
-要区分从一个恢复的会话与停滞的会话，按 `session.id` 分组事件，并检查错误后是否存在更晚的 `api_request` 事件。
+要区分已恢复的会话与停滞的会话，请查找 `api_error` 事件之后已完成的请求：
+
+1. 按 `session.id` 对事件分组
+2. 如果某个会话的主对话中存在更晚的、不带 `request_status` 的 [`api_request` 事件](#api-request-event)，则将该会话视为已恢复。在交互式终端会话中，主对话的 `query_source` 以 `repl_main_thread` 开头；在 `claude -p` 或 Agent SDK 会话中，其值为 `sdk`。
+
+### 升级 Claude Code 后解读更高的请求数和 token 计数
+
+从 v2.1.349 开始，Claude Code 会记录早期版本发送但未记录的请求，因此升级后，您的仪表板可能显示更高的请求数、token 总数和成本。新增的 [`api_request` 事件](#api-request-event)涵盖已取消或失败的响应（以 `request_status` 标记），以及模型验证、配额和 API 密钥检查等后台请求。
+
+要从请求数或活跃用户数的统计中排除这些检查，请筛选掉 `query_source` 为 `"model_validation"`、`"quota_check"` 或 `"verify_api_key"` 的事件。
 
 ### 事件分析
 
@@ -1722,10 +1747,18 @@ OpenTelemetry 事件是 Claude Code 活动的审计数据源。每个事件都�
 
 在开发人员启动的会话中，MCP 工具调用、Bash 命令和文件编辑因此归属于该开发人员。在这类会话中，Claude Code 不在单独的服务账户下运行；每个事件上记录的身份是开发人员自己的 Claude 账户，或开发人员在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话上的 IdP 身份。在 Claude Tag 频道会话中，Claude 改为作为您组织的 [共享身份](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses) 工作。
 
-当 Claude Code 使用直接 API 密钥进行身份验证，或针对 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 进行身份验证时，会话中没有 Claude 账户，仅填充 `user.id` 和 `session.id`。在这些部署中，使用 `OTEL_RESOURCE_ATTRIBUTES` 自己附加用户身份，通过 [托管设置](#administrator-configuration) 文件或启动包装器按用户设置。Claude apps gateway 会话不需要任何这些：请参阅 [标准属性](#standard-attributes) 了解其导出携带的身份。
+#### 为 API 密钥和云提供商会话添加用户身份
 
-```bash theme={null}
-export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+当 Claude Code 使用直接 API 密钥进行身份验证，或针对 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 进行身份验证时，仅有的身份属性是 `user.id` 和 `session.id`。要附加用户身份，请在 [托管设置](#administrator-configuration) 文件中按用户设置 `OTEL_RESOURCE_ATTRIBUTES`，并将任何 [团队属性](#multi-team-organization-support) 放在同一个值中。通过 `/login` 登录的 Claude apps gateway 会话已经包含 [用户身份](#standard-attributes)。
+
+此示例向每个事件添加用户的电子邮件地址和目录 ID：
+
+```json theme={null}
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "enduser.id=jdoe@example.com,enduser.directory_id=S-1-5-21-..."
+  }
+}
 ```
 
 ### 审计 MCP 活动
@@ -1766,7 +1799,7 @@ export OTEL_RESOURCE_ATTRIBUTES="enduser.id=jdoe@example.com,enduser.directory_i
 | 登录、注销和身份验证失败 | `auth` | `action`、`success`、`error_category` |
 | MCP 服务器连接或失败 | `mcp_server_connection` | `status`、`server_name`、`is_plugin`、`error_code` |
 | 插件已安装及其来源 | `plugin_installed` | `plugin.name`、`marketplace.name`、`marketplace.is_official` |
-| 运行的命令和触及的文件 | `tool_result`（已执行）或 `tool_decision`（已拒绝），带有 `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`；`tool_input`（仅 `tool_result`） |
+| 运行的命令和触及的文件 | `tool_result`（已执行）或 [`tool_decision`](#tool-decision-event)（被拒绝的 Bash 命令），带有 `OTEL_LOG_TOOL_DETAILS=1` | `tool_parameters`；`tool_input`（仅 `tool_result`） |
 | 机器使用哪些托管设置源、其策略助手是否健康，以及机器拒绝启动的原因 | `managed_settings_resolved` | `managed_settings.trigger`、`managed_settings.sources`、`managed_settings.source_behavior`、`managed_settings.helper.state`、`error.type`；`managed_settings.settings` 和 `managed_settings.resolved_sha256`，带有 `OTEL_LOG_MANAGED_SETTINGS=1` |
 
 Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关联和警报是您的 SIEM 或可观测性后端的责任。
@@ -1907,7 +1940,7 @@ Claude Code 仅发出原始事件流。异常检测、基线化、跨会话关�
   * `tool_result` 和 `tool_decision` 事件包含 `tool_parameters` 属性，其中包含 Bash 命令、MCP 服务器和工具名称以及 skill 名称。`full_command` 等字段以未截断的形式发出
   * `tool_result` 事件另外包含 `tool_input` 属性，其中包含文件路径、URL、搜索模式和其他参数。超过 512 个字符的单个值被截断，总数限制为约 4 K 字符
   * `user_prompt` 事件包含自定义、插件和 MCP 命令的逐字 `command_name`
-  * [成本和 token 计数器](#cost-counter)以及 `api_request`、`api_error` 和 `api_refusal` 事件在其归属属性中携带真实的 Agent、skill、插件和 MCP 服务器以及工具名称
+  * [成本和 token 计数器](#cost-counter)以及 `api_request`、`api_error` 和 `api_refusal` 事件会携带它们原本隐藏的 Agent、skill、插件以及 MCP 服务器和工具名称
   * `claude_code.tool` span 携带输入派生属性（如 `file_path`）。在详细的 beta 追踪下，它还携带 [`tool_input`](#new-context-gates) 属性
 * 默认情况下，trace spans 中不记录工具内容。要包含它，请设置 `OTEL_LOG_TOOL_CONTENT=1`。`claude_code.tool` span 随后携带一个 [`tool.output` span 事件](#tool-output-span-event)，其中包含原始文件内容、Bash 命令输出以及 MCP 工具、WebFetch 和 WebSearch 返回的内容，在内容限制处截断（默认为 60 KB）每个属性。来自 MCP 工具、WebFetch 和 WebSearch 的结果需要 Claude Code v2.1.283 或更高版本。工具内容也通过 [`new_context` 到达 spans，其门控因 span 而异](#new-context-gates)。根据需要配置您的遥测后端以过滤或脱敏这些属性
 * 默认情况下不记录原始 Anthropic Messages API 请求和响应主体。要包含它们，请在您的 shell、用户设置或托管设置中设置 `OTEL_LOG_RAW_API_BODIES`。该变量在 [项目和本地设置](https://code.claude.com/docs/zh-CN/settings-reference.md#variables-claude-code-ignores-in-env) 中会被忽略。

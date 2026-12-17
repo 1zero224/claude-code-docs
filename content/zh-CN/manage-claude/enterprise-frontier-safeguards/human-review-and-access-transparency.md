@@ -5,7 +5,7 @@ description: 关闭 Anthropic Human Review，并检查 Anthropic 访问您数据
 ---
 
 <Warning>
-  Enterprise Data Controls 处于测试阶段，适用于 Claude Platform。它依据您与 Anthropic 签订的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Data Controls 处于测试阶段，适用于 Claude Platform。它依据您与 Anthropic 签订的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 Anthropic 的自动化安全监控会检查您的提示和响应，Anthropic 的一个小型专业团队可以审查其发现。这称为 Anthropic Human Review，对于使用 Anthropic 管理的存储的新工作区，它默认处于开启状态。

@@ -195,6 +195,11 @@ Claude Sonnet 5.5 可在以下平台使用：
   model = Anthropic::Model::CLAUDE_SONNET_5 # Before
   model = Anthropic::Model::CLAUDE_SONNET_5_5 # After
   ```
+
+  ```rust Rust
+  let model = Model::ClaudeSonnet5; // Before
+  let model = Model::ClaudeSonnet5_5; // After
+  ```
 </CodeGroup>
 
 然后，按照迁移指南检查清单中[所有起始模型](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migration-checklist-from-claude-sonnet-5)下的说明进行更改。

@@ -5,7 +5,7 @@ description: 您的团队如何接收、调查和响应 Anthropic 发送的 Safe
 ---
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 自动化安全监控会检查您的提示和响应中是否存在严重滥用的迹象，例如试图开发进攻性网络或生物能力。Enterprise Frontier Safeguards 要求关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。关闭后，自动化安全监控发现的可能违反 Anthropic 使用政策的行为可能会成为一个 Safety Case，交由您自己的团队审查。Anthropic 预计对于大多数组织而言，Safety Case 都很少见。
@@ -22,11 +22,14 @@ description: 您的团队如何接收、调查和响应 Anthropic 发送的 Safe
 
 Safety Case 可以通过两种方式送达您：作为您自己存储中的文件，以及通过 API。
 
-在 Claude Platform 上，请保持 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 开启。在其关闭期间发送的请求在您的 [Case 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)中或通过 Safety Cases API 都没有对话记录。如果没有 Case 存储桶，在其关闭期间您也不会收到任何 Safety Case。
+在[提供 Safety Cases API 的平台](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#feature-availability)上，请保持 Compliance API 开启，即使您只使用文件（请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)）。关闭它的影响包括：
+
+* **Safety Case：** 在 Compliance API 关闭期间，对于没有 [Case 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区，您不会收到任何 Safety Case。
+* **对话记录：** 在 Claude Platform 上，在 Compliance API 关闭期间发送的请求在您的 Case 存储桶中或通过 Safety Cases API 都没有[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)。
 
 ### 在您自己的存储中
 
-Anthropic 会将可读的 Safety Case 和对话记录写入[您自己云账户中的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)。要选择存储桶：
+Anthropic 会将可读的 Safety Case 和对话记录写入[您自己云账户中的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage#what-is-stored)，该存储桶称为 Case 存储桶。要选择存储桶：
 
 1. 在选择存储桶之前，请阅读[您存储桶中的对话记录和 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#case-and-transcript-bucket)。并非每个 Amazon S3 存储桶都能接收 Safety Case。
 2. 在 Claude Console 中为每个工作区在 **Safety Case and Transcript storage** 下选择该存储桶。
@@ -40,12 +43,15 @@ Anthropic 会将可读的 Safety Case 和对话记录写入[您自己云账户�
 
 ### 通过 API
 
-[Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) 通过 HTTP 提供相同的 Safety Case。该 API 可让您读取和响应 Safety Case。它仅在 Claude Platform 上可用。它处于测试阶段。
+[Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) 通过 HTTP 提供相同的 Safety Case，以便您读取和响应它们。该 API 处于测试阶段，在[部分平台](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#feature-availability)上可用。
 
-您是否还需要 Case 存储桶取决于您的平台：
+### 您会收到哪些 Safety Case
 
-* **Claude Platform：** 您还可以在 **Safety Case and Transcript storage** 下为每个工作区选择一个 Case 存储桶。如果没有 Case 存储桶，对于带有用户配置文件的消息，您将不会收到任何 Safety Case。
-* **Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS：** Safety Case 只能通过 Case 存储桶送达您的团队。请对该存储桶进行监控，因为 7 天的响应期从 Anthropic 发送 Safety Case 时开始计算。
+您只会针对未启用 Anthropic Human Review 的工作区收到 Safety Case。
+
+如果您发送带有[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)的消息，该工作区需要一个 [Case 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)。如果没有 Case 存储桶，对于这些消息您将不会收到任何 Safety Case。
+
+在 Claude Platform 上，除此之外 Case 存储桶是可选的。对于其他平台，请参阅 [Enterprise Frontier Safeguards 术语表](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)中的"Case 存储桶"。
 
 ### 如何得知 Safety Case 已创建
 
@@ -64,7 +70,7 @@ Anthropic 创建 Safety Case 时不会自动通知您。监控您的存储或[�
 
 在您的存储桶中，Safety Case 是一个 JSON 文件。[Safety Case 文件](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#safety-case-file)描述了其字段。
 
-通过 API，[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)，然后[读取每条消息](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。API 还会返回 Anthropic 为消息记录的用户或 API 密钥。
+通过 API，[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)，然后[读取每条消息](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#read-a-message)。对于每条消息，如果 Anthropic 记录了其发送者，API 就会返回该发送者。
 
 ### 调查 Safety Case
 

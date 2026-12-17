@@ -509,7 +509,7 @@ npm 包安装与独立安装程序相同的原生二进制文件。npm 通过每
 * **仅在没有任何机器可能仍在运行旧版本时才删除它**：一台机器无法看到其他机器上运行的进程，因此在删除之前检查正在运行的进程是不够的。
 * **关闭 Claude Code 自身的更新**：设置 [`DISABLE_UPDATES`](https://code.claude.com/docs/zh-CN/env-vars)，并使用您自己的工具安装新版本。否则，一台机器上 npm 安装的自动更新会执行相同的原地升级，从而删除其他机器上的会话正在运行的二进制文件。仅设置 `DISABLE_AUTOUPDATER` 是不够的，因为用户仍然可以运行 `claude update` 和 `claude install`。请参阅[禁用自动更新](#disable-auto-updates)。
 
-原生安装程序会自行从 `~/.local/share/claude/versions/` 中删除旧版本，当该目录位于共享存储上时，这一点尤为重要。除了启动器指向的版本以及同一台机器上的会话正在运行的任何版本之外，它会保留最新的两个版本并删除其余版本。
+原生安装程序会自行从 `~/.local/share/claude/versions/` 中删除旧版本，当该目录位于共享存储上时，这一点尤为重要。除了启动器指向的版本以及同一台机器上的会话正在运行的任何版本之外，它会保留最新的两个版本，并可能删除其余版本。
 
 另一台机器上正在运行已删除版本的会话将失去其二进制文件。使用[自定义启动器](#custom-launchers)时，Claude Code 会保留所有已安装的版本，并由您自行负责清理。
 
@@ -597,6 +597,15 @@ gpg --with-fingerprint --verify manifest.json.sig manifest.json
 * **macOS**：由"Anthropic PBC"签名并由 Apple 公证。使用 `codesign --verify --verbose ./claude` 验证。
 * **Windows**：由"Anthropic, PBC"签名。使用 `Get-AuthenticodeSignature .\claude.exe` 验证。
 * **Linux**：二进制文件不单独进行代码签名。如果您直接从 `claude-code-releases` 存储桶下载或使用原生安装程序，请使用上面的清单签名验证完整性。如果您使用 [apt、dnf 或 apk](#install-with-linux-package-managers) 安装，您的包管理器会使用存储库签名密钥自动验证签名。
+
+#### 在 macOS 端点安全软件中将 Claude Code 加入允许列表
+
+如果 macOS 上的端点安全软件阻止了 Claude Code，请按其 Team ID 和签名标识符将其加入允许列表，这样您的允许列表规则在更新后仍能继续匹配。Claude Code CLI 以及 [VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)中捆绑的二进制文件都使用以下值签名：
+
+* **Team ID**：`Q6L2SF6YDW`，Claude Desktop 等其他 Anthropic 应用也使用此值
+* **签名标识符**：`com.anthropic.claude-code`
+
+如果您的规则匹配的是文件哈希或确切路径，更新可能会使其失效。每个发布都有新的哈希，并且原生安装程序、Homebrew 和 VS Code 扩展会将每个版本的二进制文件放在新的路径下。
 
 ## 卸载 Claude Code
 

@@ -243,13 +243,28 @@ ARN 中的区域始终会被填充，并与工作区所绑定的区域一致。�
 | ----- | ----- |
 | `ListComplianceActivities` | `GET /v1/compliance/activities` |
 
-<Note>
-  `ListComplianceActivities` 授权读取 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)，即包含访问透明度事件的组织级审计日志。在 Compliance API [为您的组织启用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)之前，该路由会返回错误；启用需通过您的 Anthropic 客户团队申请。`AnthropicReadOnlyAccess`、`AnthropicInferenceAccess` 和 `AnthropicLimitedAccess` 策略的 `List*` 通配符包含此操作。
-</Note>
+`ListComplianceActivities` 授权读取 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的[活动源（Activity Feed）](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。该活动源是包含访问透明度事件的组织级审计日志。在您为组织[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)之前，该路由会返回错误。
 
-<Note>
-  `ListComplianceActivities` 与 `ListWorkspaces` 一样是账户范围的。在此操作上指定工作区 ARN 不会产生任何效果；请使用 `Resource: "*"`。
-</Note>
+该操作是账户范围的，因此请使用 `Resource: "*"`。指定工作区 ARN 不会产生任何效果。带有 [`List*` 通配符](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#what-the-read-wildcards-grant)的托管策略包含此操作。
+
+#### Safety Cases
+
+这些操作授权 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=aws#get-access)，您的团队使用该 API 审查被自动安全监控标记的消息：
+
+| 操作 | 授权的路由 |
+| ----- | ----- |
+| `RevealAccountComplianceReviewCases` | `GET /v1/compliance/review/cases`<br />`GET /v1/compliance/review/cases/{id}` |
+| `RevealAccountComplianceReviewNotices` | `GET /v1/compliance/review/notices` |
+| `RevealAccountComplianceReviewItem` | `GET /v1/compliance/review/items/{id}` |
+| `RespondToAccountComplianceReviewCase` | `POST /v1/compliance/review/cases/{id}/respond` |
+
+授予这些操作时，请考虑以下几点：
+
+* **消息内容：** 只有 `RevealAccountComplianceReviewItem` 授权读取被标记消息的提示和响应。
+* **响应：** `RespondToAccountComplianceReviewCase` 授权对 Safety Case 作出响应，这会关闭该 Safety Case。
+* **范围：** 这些操作是账户范围的，因此请使用 `Resource: "*"`。您无法将它们限制为某一个工作区或区域的 Safety Case。请仅将它们授予您信任其访问组织所有 Safety Case 和被标记消息的主体。
+* **通配符：** 在 `Allow` 或 `Deny` 语句中，`Get*` 和 `List*` 不会匹配这些操作。
+* **托管策略：** 只有 `AnthropicFullAccess` 包含这些操作。
 
 ### 遥测目标
 
@@ -362,6 +377,11 @@ CloudTrail 将每个操作分类为 Data 事件（高容量的数据平面操作
 | `POST` | `/v1/organizations/telemetry_destinations/{id}/workspaces/{workspace_id}` | `AddTelemetryDestinationWorkspace` | Management |
 | `DELETE` | `/v1/organizations/telemetry_destinations/{id}/workspaces/{workspace_id}` | `RemoveTelemetryDestinationWorkspace` | Management |
 | `GET` | `/v1/compliance/activities` | `ListComplianceActivities` | Management |
+| `GET` | `/v1/compliance/review/cases` | `RevealAccountComplianceReviewCases` | Management |
+| `GET` | `/v1/compliance/review/cases/{id}` | `RevealAccountComplianceReviewCases` | Management |
+| `POST` | `/v1/compliance/review/cases/{id}/respond` | `RespondToAccountComplianceReviewCase` | Management |
+| `GET` | `/v1/compliance/review/notices` | `RevealAccountComplianceReviewNotices` | Management |
+| `GET` | `/v1/compliance/review/items/{id}` | `RevealAccountComplianceReviewItem` | Management |
 | `POST` | `/v1/agents` | `CreateAgent` | Data |
 | `GET` | `/v1/agents` | `ListAgents` | Data |
 | `GET` | `/v1/agents/{id}` | `GetAgent` | Data |
@@ -454,24 +474,56 @@ AWS 为 Claude Platform on AWS 提供五个托管策略。所有托管策略均�
 | `AnthropicFullAccess` | `aws-external-anthropic:*` |
 | `AnthropicReadOnlyAccess` | `Get*`、`List*`、`CallWithBearerToken` |
 | `AnthropicInferenceAccess` | `Get*`、`List*`、`CreateInference`、`CreateBatchInference`、`CancelBatchInference`、`DeleteBatchInference`、`CountTokens`、`CallWithBearerToken` |
-| `AnthropicLimitedAccess` | 所有 `AnthropicInferenceAccess` 操作，加上所有 Claude Managed Agents 操作（代理、会话、环境、保管库、记忆存储、webhook 以及自托管环境工作） |
+| `AnthropicLimitedAccess` | 所有 `AnthropicInferenceAccess` 操作，加上所有 Claude Managed Agents 操作（代理、会话、环境、保管库、记忆存储、webhook 以及自托管环境工作）和[有条件的 `AssumeConsole`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#policies-for-the-claude-console) |
 | `AnthropicSelfHostedEnvironmentAccess` | `GetEnvironment`、`ProcessEnvironmentWork`、`GetSession`、`UpdateSession`、`GetSkill`、`CallWithBearerToken` |
 
-`AnthropicInferenceAccess` 是足以运行推理的最窄托管策略。它涵盖同步推理和批量推理，并通过 `Get*` 和 `List*` 通配符授予对命名空间中每个 API 资源的读取访问权限，包括 Claude Managed Agents（CMA）资源（代理、会话、环境、保管库、记忆存储和 webhook）。这包括通过 `GetFile` 下载文件内容（请参阅[文件](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#files)注释）、通过 `GetSkill` 下载技能内容（请参阅[技能](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#skills)注释）以及通过 `GetMemoryStore` 读取记忆内容。保管库凭证密钥和 webhook 签名密钥不会被暴露：这些字段为只写字段，`GetVault` 或 `GetWebhook` 永远不会返回它们（请参阅[使用保管库进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)）。`AnthropicInferenceAccess` 不授予文件创建或删除、技能管理、用户配置文件管理、工作区变更、加密密钥管理、遥测目标管理或任何 Claude Managed Agents 写入操作（创建、更新、归档、删除、处理或轮换）。若要排除 CMA 读取权限，请将 `AnthropicInferenceAccess` 替换为仅枚举您所需的特定非 CMA 操作的自定义策略。
+### 读取通配符授予的权限
 
-<Note>
-  `AnthropicReadOnlyAccess`、`AnthropicInferenceAccess` 和 `AnthropicLimitedAccess` 都带有 `Get*` 和 `List*` 通配符，这些通配符授予对工作区中所有内容的读取权限：文件字节、技能内容、批处理结果、会话对话历史和记忆内容。这些通配符还授予 `GetKey` 和 `ListKeys`，用于读取组织已注册的加密密钥配置（密钥 ARN 和元数据，绝不包括密钥材料）。它们还授予账户范围的 `GetUserProfile` 和 `ListUserProfiles`，用于读取用户配置文件。`List*` 通配符还授予 `ListComplianceActivities`，在组织启用 Compliance API 后，可用于读取组织的合规[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（请参阅[合规](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)）。它还授予 `ListAccountUsage` 和 `ListAccountCost`，用于读取组织的用量和成本数据（请参阅[用量和成本](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#usage-and-cost)）。这些通配符还授予 `GetAccountTelemetryDestination`、`ListAccountTelemetryDestinations` 和 `ListAccountTelemetryDestinationWorkspaces`，用于读取组织的遥测目标，但绝不会读取其标头值。保管库凭证密钥和 webhook 签名密钥不会被暴露；这些字段是只写的，`GetVault` 或 `GetWebhook` 永远不会返回它们。如果您的主体不应读取现有内容，请使用仅列举您所需操作的自定义策略。
-</Note>
+`AnthropicReadOnlyAccess`、`AnthropicInferenceAccess` 和 `AnthropicLimitedAccess` 都包含 `Get*` 和 `List*` 通配符。拥有其中任一策略的主体可以读取除 [Safety Cases](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#safety-cases) 下资源之外的所有 API 资源。若要限制主体可以读取的内容，请将托管策略替换为仅列举其所需操作的自定义策略。
 
-`AnthropicLimitedAccess` 除推理操作外，还包含所有 Claude Managed Agents 操作。
+这些通配符授予对每个工作区中所有内容的读取权限：
+
+* [文件内容](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#files)
+* [技能内容](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#skills)
+* [批处理结果](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#batch-processing)
+* [会话对话历史](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#sessions)
+* [记忆存储内容](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#memory-stores)
+
+它们还授予对设置和记录的读取权限，包括以下内容：
+
+| 资源 | 主体可以读取的内容 |
+| ----- | ----- |
+| [代理](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#agents)和[环境](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#environments) | 每个代理和环境 |
+| [保管库](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#vaults)和 [webhook](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#webhooks) | 每个保管库和 webhook，但绝不包括凭证密钥或签名密钥 |
+| [用户配置文件](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#user-profiles) | 账户中的每个用户配置文件 |
+| [加密密钥](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys) | 已注册的密钥 ARN 和元数据，但绝不包括密钥材料 |
+| [合规](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance) | 组织的活动源（如果已启用 Compliance API） |
+| [遥测目标](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#telemetry-destinations) | 组织的遥测目标，但绝不包括其标头值 |
+| [用量和成本](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#usage-and-cost) | 组织的用量和成本数据 |
+
+### 用于推理的策略
+
+`AnthropicInferenceAccess` 是足以运行推理的最窄托管策略。它涵盖同步推理和批量推理，并包含[读取通配符](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#what-the-read-wildcards-grant)。它不授予以下权限：
+
+* 文件创建或删除
+* 技能管理
+* 用户配置文件管理
+* 工作区变更
+* 加密密钥管理
+* 遥测目标管理
+* 任何 Claude Managed Agents 写入操作（创建、更新、归档、删除、处理或轮换）
+
+若要运行推理并同时使用所有 Claude Managed Agents 操作，请附加 `AnthropicLimitedAccess`。
+
+若要阻止所有模型调用，请同时拒绝 `CreateInference` 和 `CreateBatchInference`。它们是相互独立的操作，因此拒绝其中一个不会阻止另一个。
+
+### 用于自托管沙箱的策略
 
 `AnthropicSelfHostedEnvironmentAccess` 是足以运行[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)工作进程的最窄托管策略。请将其附加到您的环境工作进程进行身份验证时所使用的主体。
 
-要打开 Claude Console，主体需要 `AssumeConsole`（请参阅[控制台访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)）。`AnthropicFullAccess` 通过 `aws-external-anthropic:*` 允许此操作。`AnthropicLimitedAccess` 仅在满足特定条件时允许此操作（请参阅 [AWS 托管策略参考中的 AnthropicLimitedAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AnthropicLimitedAccess.html)）。自定义策略也可以授予 `aws-external-anthropic:AssumeConsole`。
+### 用于 Claude Console 的策略
 
-<Note>
-  `CreateInference` 和 `CreateBatchInference` 是独立的操作。拒绝其中一个不会阻止另一个。如果您想阻止所有模型调用，请同时拒绝两者。
-</Note>
+要打开 Claude Console，主体需要 `AssumeConsole`（请参阅[控制台访问](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#console-access)）。`AnthropicFullAccess` 通过 `aws-external-anthropic:*` 允许此操作。`AnthropicLimitedAccess` 仅在满足特定条件时允许此操作（请参阅 [AWS 托管策略参考中的 AnthropicLimitedAccess](https://docs.aws.amazon.com/aws-managed-policy/latest/reference/AnthropicLimitedAccess.html)）。自定义策略也可以授予 `aws-external-anthropic:AssumeConsole`。
 
 ## 示例策略
 

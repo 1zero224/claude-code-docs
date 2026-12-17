@@ -42,9 +42,20 @@ To balance cost and performance, his team pairs Claude Fable 5 with faster, ligh
 Despite putting the model through its paces on CursorBench and sending it to the moon, Schmidt is still looking for Claude Fable 5’s limits. Next, he wants to see how long the model can manage a back-end system unattended; days-to-weeks runs are his next experiment. Inside Cursor, the team is using the model to hunt performance bottlenecks and user pain points proactively rather than waiting for reports, and to build the more sophisticated, closer-to-reality eval environments that will measure whatever comes next.
 "There's a class of problems people weren't even thinking about because it didn't seem approachable," he says. "With Fable, I'm excited to push at that."
 ***Get started with [Claude Fable](http://anthropic.com/news/claude-fable-5-mythos-5)*.**
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
@@ -59,9 +70,12 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+View more

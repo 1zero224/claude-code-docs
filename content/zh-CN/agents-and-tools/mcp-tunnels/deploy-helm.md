@@ -1,11 +1,11 @@
 ---
-title: 使用 Helm 部署 MCP 隧道
+title: 使用 Helm 为 Claude Platform 部署 MCP 隧道
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm
 description: 使用 Anthropic Helm chart 在 Kubernetes 集群上安装隧道栈。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 Anthropic Helm chart 将[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)作为单个 Deployment 安装，并将其附加到您的隧道上：可以是 chart 的设置钩子为您创建的隧道，也可以是您在 [Claude Console](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console#create-a-tunnel) 中创建的现有隧道。
@@ -23,7 +23,7 @@ Anthropic Helm chart 将[隧道栈](https://platform.claude.com/docs/zh-CN/agent
 
 * **一个 Kubernetes 集群**，您可以使用 `helm` 和 `kubectl` 向其部署。**不使用编程访问**选项卡还会用到 `openssl`（1.1.1 或更高版本）。
 
-* 从集群到 `api.anthropic.com`（443 TCP）和[隧道边缘](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)（7844 TCP 和 UDP）的**出站网络连接**。请参阅完整的[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#network-requirements)。
+* 从集群到 `api.anthropic.com`（443 TCP）和[隧道边缘](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)（7844 TCP 和 UDP）的**出站网络连接**。请参阅完整的[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#network-requirements)。
 
 * **一个或多个 MCP 服务器**，正在运行且可从集群通过您将在 `gateway.config.routes` 下配置的地址访问。如果您还没有，请[使用示例服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#optional-use-a-sample-mcp-server)。
 
@@ -328,7 +328,7 @@ EOF
 
 ## 验证部署
 
-从 Anthropic 一侧进行端到端验证：在 Managed Agent 会话或 Messages API 请求中使用 `https://<route>.<your-tunnel-domain>/<path>`，其中 `<route>` 是 `gateway.config.routes` 中的一个键，`<path>` 是上游 MCP 服务器提供服务的路径。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#optional-use-a-sample-mcp-server)时，该地址为 `https://echo.<your-tunnel-domain>/mcp`。有关请求格式，请参阅[使用隧道化的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers)。
+从 Anthropic 一侧进行端到端验证：在 Managed Agent 会话或 Messages API 请求中使用 `https://<route>.<your-tunnel-domain>/<path>`，其中 `<route>` 是 `gateway.config.routes` 中的一个键，`<path>` 是上游 MCP 服务器提供服务的路径。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm#optional-use-a-sample-mcp-server)时，该地址为 `https://echo.<your-tunnel-domain>/mcp`。有关请求格式，请参阅[使用隧道化的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers)。
 
 如果验证失败，请检查 pod 日志（`kubectl -n mcp-tunnel logs deploy/mcp-tunnel -c mcp-proxy` 和 `-c cloudflared`）并查阅[故障排除](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting)。
 
@@ -423,7 +423,7 @@ kubectl -n mcp-tunnel create secret generic mcp-tunnel-cert \
 ## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="使用隧道化的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers">
+  <Card title="使用隧道化的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers">
     将上游 MCP 服务器附加到 Managed Agent 或 Messages API。
   </Card>
 

@@ -54,17 +54,16 @@ description: 使用 Docker Compose 在一台机器上启动自托管 Claude Mana
   </Step>
 
   <Step title="创建 .env 文件">
-    Compose 从 `docker-compose.yml` 旁边的 `.env` 文件读取栈的机密信息。创建该文件：
+    Compose 从 `docker-compose.yml` 旁边的 `.env` 文件读取栈的机密信息。如果您在之前的运行中已有该文件，请保留它并跳过此命令。否则，请创建该文件：
 
     ```bash
-    cat > .env <<EOF
+    (umask 077; set -C; cat > .env) <<EOF
     CMA_PG_USER=cma_server
     CMA_PG_PASSWORD=$(openssl rand -hex 32)
     ANTHROPIC_API_KEY=sk-ant-...
     CMA_SERVER__API_KEY=$(openssl rand -hex 32)
     CMA_STORE__CREDENTIALS_ENCRYPTION_KEY=$(openssl rand -base64 32)
     EOF
-    chmod 600 .env
     ```
 
     在编辑器中打开 `.env`，并将 `sk-ant-...` 替换为您的开发者 API 密钥。`CMA_PG_USER` 指定数据库的角色名称，没有它栈将无法启动。该代码块会生成其余内容：数据库密码、您的应用程序发送的服务器 API 密钥，以及用于加密服务器所存储机密信息的密钥。
@@ -216,7 +215,7 @@ docker compose down --remove-orphans
 
 ## 故障排除
 
-* **`docker compose up` 停止并显示 `required variable CMA_PG_USER is missing a value`：** 如果是全新安装，请在 `.env` 中添加一行 `CMA_PG_USER=cma_server`，然后再次运行 `docker compose up --build -d`。如果是升级栈，请不要添加该行。请参阅[如果升级失败](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#if-the-upgrade-fails)。
+* **`docker compose up` 停止并显示 `required variable CMA_PG_USER is missing a value`：** 如果是全新安装，请在 `.env` 中添加一行 `CMA_PG_USER=cma_server`，然后再次运行 `docker compose up --build -d`。如果是升级栈，请不要添加该行，而是按照[针对缺少 `CMA_PG_USER` 的升级修复方法](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/troubleshooting#missing-pg-user)操作。
 
 * **您的归档中没有 `compose` 目录：** 该归档包含的是较早的发布版本，本页面的命令与其不匹配。请向您的 Anthropic 客户团队索取当前发布版本。如需将正在运行的部署迁移到当前发布版本，请参阅[升级自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)。
 

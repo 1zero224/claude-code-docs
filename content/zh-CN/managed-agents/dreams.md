@@ -170,6 +170,17 @@ featureMetadata:
   )
   puts dream.id # drm_01...
   ```
+
+  ```rust Rust
+  let params = DreamCreateParams::builder()
+      .add_input(BetaDreamInput::memory_store(store_id))
+      .add_input(BetaDreamInput::sessions([session_a, session_b]))
+      .model("claude-opus-5-5")
+      .instructions("Focus on coding-style preferences; ignore one-off debugging notes.")
+      .build();
+  let mut dream = client.beta().dreams().create(params).await?;
+  println!("{}", dream.id); // drm_01...
+  ```
 </CodeGroup>
 
 梦境的输入包括预先存在的记忆存储和一个会话数组。您选择的模型负责运行梦境管道。仅支持[部分模型](https://platform.claude.com/docs/zh-CN/managed-agents/dreams#feature-availability)。您可以选择传入 `instructions` (csharp, go: `Instructions`) 来引导梦境过程。请参阅[使用指令进行引导](https://platform.claude.com/docs/zh-CN/managed-agents/dreams#steer-with-instructions)。
@@ -286,6 +297,17 @@ featureMetadata:
     dream = client.beta.dreams.retrieve(dream.id)
     puts "status=#{dream.status} input_tokens=#{dream.usage.input_tokens}"
   end
+  ```
+
+  ```rust Rust
+  while let BetaDreamStatus::Pending | BetaDreamStatus::Running = dream.status {
+      tokio::time::sleep(Duration::from_secs(10)).await;
+      dream = client.beta().dreams().retrieve(&dream.id).await?;
+      println!(
+          "status={} input_tokens={}",
+          dream.status, dream.usage.input_tokens
+      );
+  }
   ```
 </CodeGroup>
 
@@ -450,6 +472,26 @@ featureMetadata:
     )
   end
   ```
+
+  ```rust Rust
+  // dream 结束后，输出中包含重建后的记忆存储
+  let output_store_id = dream
+      .outputs
+      .iter()
+      .find_map(|output| match output {
+          BetaDreamOutput::MemoryStore(store) => Some(&store.memory_store_id),
+          _ => None,
+      })
+      .expect("the dream has a memory store");
+
+  let resource = BetaManagedAgentsSessionResourceParams::memory_store(output_store_id);
+  let params = SessionCreateParams::builder()
+      .agent(agent_id)
+      .environment_id(environment_id)
+      .add_resource(resource)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 梦境本身永远不会删除或修改其输入。在 `failed` 或 `canceled` 状态下，输出存储会保留部分内容，以便您检查停止前已生成的内容；如果不需要，请通过 Memory Stores API 将其清理。
@@ -508,6 +550,10 @@ featureMetadata:
   ```ruby Ruby
   client.beta.dreams.cancel(dream.id)
   ```
+
+  ```rust Rust
+  client.beta().dreams().cancel(&dream.id).await?;
+  ```
 </CodeGroup>
 
 ## 归档梦境
@@ -555,6 +601,10 @@ featureMetadata:
 
   ```ruby Ruby
   client.beta.dreams.archive(dream.id)
+  ```
+
+  ```rust Rust
+  client.beta().dreams().archive(&dream.id).await?;
   ```
 </CodeGroup>
 
@@ -628,6 +678,14 @@ featureMetadata:
   client.beta.dreams.list(limit: 20).auto_paging_each do
     puts "#{it.id} #{it.status}"
   end
+  ```
+
+  ```rust Rust
+  let params = DreamListParams::new().limit(20);
+  let mut dreams = client.beta().dreams().list(params).auto_pager();
+  while let Some(dream) = dreams.try_next().await? {
+      println!("{} {}", dream.id, dream.status);
+  }
   ```
 </CodeGroup>
 

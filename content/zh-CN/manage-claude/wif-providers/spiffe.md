@@ -349,6 +349,18 @@ SDK 可以通过两种方式获取 JWT-SVID：
       )
       puts message.content.find { it.type == :text }.text
       ```
+
+      ```rust Rust
+      // 读取 spiffe-helper 写入
+      // ANTHROPIC_IDENTITY_TOKEN_FILE 的 JWT-SVID，以及 ANTHROPIC_FEDERATION_RULE_ID、
+      // ANTHROPIC_ORGANIZATION_ID、ANTHROPIC_SERVICE_ACCOUNT_ID 和 ANTHROPIC_WORKSPACE_ID。
+      let client = anthropic::Client::from_env()?;
+
+      let question = MessageParam::user("Hello, Claude");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      ```
     </CodeGroup>
   </Tab>
 

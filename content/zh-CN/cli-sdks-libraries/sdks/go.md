@@ -661,14 +661,26 @@ SDK 使用 `MaxTokens` 来估算非流式 Messages 请求可能需要的时长�
 ```go
 // 来自文件系统的文件
 file, err := os.Open("/path/to/file.json")
-anthropic.FileUploadParams{
-	File: anthropic.File(file, "custom-name.json", "application/json"),
+if err != nil {
+	panic(err)
 }
+defer file.Close()
+fileMetadata, err := client.Files.Upload(context.TODO(), anthropic.FileUploadParams{
+	File: anthropic.File(file, "custom-name.json", "application/json"),
+})
+if err != nil {
+	panic(err)
+}
+fmt.Println(fileMetadata.ID)
 
 // 来自字符串的文件
-anthropic.FileUploadParams{
+fileMetadata, err = client.Files.Upload(context.TODO(), anthropic.FileUploadParams{
 	File: anthropic.File(strings.NewReader("my file contents"), "custom-name.json", "application/json"),
+})
+if err != nil {
+	panic(err)
 }
+fmt.Println(fileMetadata.ID)
 ```
 
 ## 分页

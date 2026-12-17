@@ -20,7 +20,7 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 * [macOS 上的 Option 键快捷键无效](#enable-option-key-shortcuts-on-macos)
 * [Claude 完成时没有声音或警报](#get-a-terminal-bell-or-notification)
 * [您在 tmux 内运行 Claude Code](#configure-tmux)
-* [Windows 上的退格键删除整个单词](#fix-backspace-deleting-a-whole-word-on-windows)
+* [Windows 上的 Backspace 键删除整个单词](#fix-backspace-deleting-a-whole-word-on-windows)
 * [显示闪烁或滚动条跳跃](#switch-to-fullscreen-rendering)
 * [您想在提示符中使用 Vim 快捷键](#edit-prompts-with-vim-keybindings)
 
@@ -84,7 +84,7 @@ Claude Code 可以在任何终端中工作，无需配置。此页面适用于�
 默认情况下，Claude Code 在某些终端中发送桌面通知，在其他终端中则发送铃声字符或不发送任何内容：
 
 * **Ghostty、Kitty 和 iTerm2（当 Claude Code 检测到它们时）**：发送桌面通知，其中 iTerm2 仅在您启用其警报设置后才会显示。
-* **Apple Terminal**：没有声音；当 Claude Code 发现最前方 Terminal 窗口的描述文件中"Audible bell"已关闭时，发送静音铃声字符，否则不发送任何内容。如果该描述文件的"Visual bell"或 Dock 弹跳选项已启用，该铃声字符会显示为窗口闪烁，或在 Terminal 处于后台时显示为 Dock 图标弹跳。
+* **Apple Terminal**：没有声音。当 Claude Code 发现您的 Terminal 描述文件中"Audible bell"已关闭时，发送铃声字符，否则不发送任何内容。如果该描述文件的"Visual bell"或 Dock 弹跳选项已启用，该铃声字符会显示为窗口闪烁，或在 Terminal 处于后台时显示为 Dock 图标弹跳。
 * **其他终端**：不发送任何内容。
 
 若要让 Claude Code 无论使用何种终端或描述文件都发送铃声字符，请将 [`preferredNotifChannel`](https://code.claude.com/docs/zh-CN/settings-reference#preferrednotifchannel) 设置为 `"terminal_bell"`。在 Apple Terminal 中，还需在 **Settings > Profiles > Advanced** 下启用 **Audible bell** 才能听到铃声。以下设置条目用于设置该通道：
@@ -193,7 +193,7 @@ set -as terminal-features 'xterm*:extkeys'
 }
 ```
 
-Claude Code 会监视 `~/.claude/themes/`，并在添加或更改文件时重新加载，因此在编辑器中所做的修改无需重启即可应用于正在运行的会话。如果 Claude Code 启动时 `~/.claude/themes/` 文件夹本身尚不存在，请在创建第一个主题文件后重启一次。
+Claude Code 会监视 `~/.claude/themes/`，并在添加或更改文件时重新加载，因此在编辑器中所做的修改无需重启即可应用于正在运行的会话。如果您的第一个主题文件未出现在 `/theme` 中，请重启一次 Claude Code。
 
 以下参考涵盖了可在 `overrides` 中设置的 token。`/theme` 中的交互式编辑器会显示相同的 token 并提供实时预览，此外还有一些单一用途的强调色（例如引导界面颜色），此处未列出。
 

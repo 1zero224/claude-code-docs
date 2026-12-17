@@ -133,7 +133,7 @@ helm install cma \
     <File filename="Dockerfile">
       ```dockerfile
       FROM your-base-image
-      ARG ANT_VERSION=2.20.0
+      ARG ANT_VERSION=2.21.0
       ARG TARGETARCH
       RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo amd64) && \
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_${ARCH}.tar.gz" \
@@ -401,6 +401,10 @@ helm install cma \
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有轮询工作的辅助工具。要从您自己的代码认领工作，请调用 [Environments Work 端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)来轮询工作项并确认它。
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有轮询工作的辅助工具。要从您自己的代码认领工作，请调用 [Environments Work 端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)来轮询工作项并确认它。
+  </CodeGroupItem>
 </CodeGroup>
 
 ## 在沙箱内运行 SDK worker
@@ -509,6 +513,10 @@ helm install cma \
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有 `EnvironmentWorker`。
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有 `EnvironmentWorker`。
+  </CodeGroupItem>
 </CodeGroup>
 
 ## 为会话准备文件
@@ -604,6 +612,15 @@ cURL 示例从 `ANTHROPIC_AUTH_TOKEN` 读取访问令牌。要获取访问令牌
     environment_id: environment.id,
     metadata: {input_file: "s3://my-bucket/data.csv"}
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .metadata([("input_file", "s3://my-bucket/data.csv")])
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 

@@ -57,7 +57,7 @@ featureMetadata:
 
 ## 按项目或项目标签分组的限制
 
-这些限制适用于按项目、按项目标签或同时按两者分组的请求。它们不适用于仅按项目或项目标签筛选的请求。
+这些限制适用于按项目、按项目标签或同时按两者分组的请求。它们不适用于仅按项目或项目标签筛选的请求。对于包含聊天和会话标签的报告，请参阅[按 `tags.claude_apps` 分组的限制](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#limits-on-grouping-by-claude-apps)。
 
 这些限制取决于请求是否还按其他维度（例如 `model`）分组。除 `claude_project_id`、项目标签、`cost_type` 和 `token_type` 之外，所有维度都算作其他维度。
 
@@ -107,3 +107,18 @@ featureMetadata:
 
 * **如果升级复制了经典项目的标签：** 两个 ID 的用量归在同一标签值下，直到其中一个项目的标签发生变化。
 * **如果未复制：** 在 `chan_` ID 上设置标签之前，该 ID 下的用量没有标签值。
+
+## 聊天和会话标签
+
+要[包含聊天和会话标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)，请在[按标签分组或筛选](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#group-and-filter-parameters)时用 `claude_apps` 代替 `claude_project`。例如，URL 中的筛选器为 `tags[claude_apps][cost_code][]=CC-4410`。使用 SDK 或 `ant` CLI 时，`tags` (cli: `--tags`; csharp, go: `Tags`) 筛选器将每个键及其值嵌套在 `claude_apps` (java, php: `claudeApps`; csharp, go: `ClaudeApps`) 下。
+
+关于[请求日志](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#project-tag-filters-in-request-logs)、[键和值](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#project-tag-keys-and-values)以及[父组织的密钥](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#if-you-use-a-parent-organizations-key)的规则同样适用于这些标签。
+
+如果某个标签在[列出项目标签键](https://platform.claude.com/docs/zh-CN/api/beta/organization/apps/project_tag_keys/list)中的 `allow_on_chats_and_sessions` (java, php: `allowOnChatsAndSessions`; csharp, go: `AllowOnChatsAndSessions`) 为 `true`，则成员可以将该标签添加到聊天和会话中。该请求需要具有 `read:project_tags` 作用域的 Enterprise Admin API 密钥。
+
+### 按 `tags.claude_apps` 分组的限制
+
+`tags.claude_apps[<key>]` 适用[按项目标签分组的限制](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#limits-on-grouping)，但有以下区别：
+
+* **与 `claude_project_id` 一起使用时：** `time_bucket_width` (java, php: `timeBucketWidth`; csharp, go: `TimeBucketWidth`) 必须为 `1d` 或未设置。
+* **与任何其他标签（包括项目标签）一起使用时：** 适用与其他维度一起分组时的限制，因此最长范围为 3 天。两种标签都计入五个标签的限制，且都不计入五个维度的限制。

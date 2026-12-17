@@ -817,6 +817,31 @@ Anthropic 根据[调整努力程度](https://platform.claude.com/docs/zh-CN/abou
   ) / 1_000_000
   puts format("Request cost: $%.6f", cost)
   ```
+
+  ```rust Rust
+  const INPUT_PER_MTOK: f64 = 4.00; // Claude Opus 5.5
+  // 在 Claude Opus 5.5 上为输入价格的 0.05 倍；该倍率因模型而异
+  const CACHE_READ_PER_MTOK: f64 = 0.20;
+  const OUTPUT_PER_MTOK: f64 = 20.00;
+
+  let client = anthropic::Client::from_env()?;
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let usage = client.messages().create(params).await?.usage;
+
+  let cache_writes = usage.cache_creation.as_ref();
+  let writes_1h = cache_writes.map_or(0, |writes| writes.ephemeral_1h_input_tokens);
+  let writes_5m = cache_writes.map_or(0, |writes| writes.ephemeral_5m_input_tokens);
+  // 1 小时缓存写入按输入价格的 2 倍计费，5 分钟缓存写入按 1.25 倍计费；
+  // 读取按缓存读取价格计费。
+  let cost = (usage.input_tokens as f64 * INPUT_PER_MTOK
+      + writes_1h as f64 * INPUT_PER_MTOK * 2.0
+      + writes_5m as f64 * INPUT_PER_MTOK * 1.25
+      + usage.cache_read_input_tokens.unwrap_or(0) as f64 * CACHE_READ_PER_MTOK
+      + usage.output_tokens as f64 * OUTPUT_PER_MTOK)
+      / 1_000_000.0;
+  println!("Request cost: ${cost:.6}");
+  ```
 </CodeGroup>
 
 **需要检查的内容。**

@@ -54,10 +54,13 @@ curl --fail-with-body -sS \
 所有端点都位于 `/v1/compliance/*` 之下，并且每个请求都需要携带 `anthropic-version` 标头（[API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)）。发送请求的方式取决于您的组织：
 
 * **拥有 Compliance Access Key 或 Admin API 密钥的组织：** 请将请求发送到 `https://api.anthropic.com`，并在 `x-api-key` 标头中传递密钥。要配置密钥，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)。
-* **Claude Models on Google Cloud (Anthropic managed) 组织：** 您不会创建这些密钥。要读取活动源，请使用组织级别的基础 URL 和平台的凭据。请参阅[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。
-* **Claude Platform on AWS 组织：** 您不会创建这些密钥。要读取活动源，请使用平台的基础 URL 和凭据。请参阅[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)。
+* **Claude Models on Google Cloud (Anthropic managed) 组织：** 您不会创建这些密钥。要读取活动源或调用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=gcp#get-access)，请使用平台的凭据以及不含工作区的基础 URL。请参阅[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。
+* **Claude Platform on AWS 组织：** 您不会创建这些密钥。要读取活动源或调用 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=aws#get-access)，请使用平台的基础 URL 和凭据。请参阅[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)。
 
-活动源（`GET /v1/compliance/activities`）可供任何携带 `read:compliance_activities` 作用域的密钥使用；有关筛选器、分页和完整的 `Activity` 对象，请参阅[查询活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。其余端点需要携带相关作用域的 Compliance Access Key。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)：在您的组织可以使用该 API 期间创建的 Admin API 密钥也可以访问它。
+密钥的类型和作用域决定了它可以访问的内容：
+
+* 活动源（`GET /v1/compliance/activities`）可供任何携带 `read:compliance_activities` 作用域的密钥使用。有关筛选器、分页和完整的 `Activity` 对象，请参阅[查询活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。
+* 其余端点需要携带相关作用域的 Compliance Access Key。例外情况是 [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)。在您的组织可以使用该 API 期间创建的 Console Admin API 密钥也可以访问它。
 
 一个 Claude Enterprise 租户拥有一个父组织（集中管理身份的顶层容器），以及两类关联组织：claude.ai 组织，用户在其中聊天和存储内容；以及 Claude Console 组织，用户在其中管理 Claude API 工作负载。对于覆盖父组织的密钥，目录端点（组织、用户、角色和群组）会返回来自任一类型的所有关联组织的数据。内容端点（聊天、文件、项目、项目附件和会话）仅提供 Claude Enterprise 数据：
 

@@ -69,7 +69,7 @@ agent:
 | `OAuth error`、`That doesn't look like the full code` 或 `403 Forbidden` | [修复身份验证](#login-and-authentication) |
 | `Claude Code access has not been granted for this account` | [获取包含 Claude Code 的角色](#claude-code-access-has-not-been-granted-for-this-account) |
 | `That code wasn't accepted` | 重新登录并粘贴新的代码 |
-| 设置期间 `Unable to connect to Anthropic services` | 请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md#unable-to-connect-to-anthropic-services)中的 Unable to connect to Anthropic services |
+| 设置期间 `Unable to connect to Anthropic services` | 请参阅错误参考中的 [Unable to connect to Anthropic services](https://code.claude.com/docs/zh-CN/errors.md#unable-to-connect-to-anthropic-services) |
 | `Could not load the default credentials` 或 `Could not load credentials from any providers` | [Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 凭据](#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `ChainedTokenCredential authentication failed` 或 `CredentialUnavailableError` | [Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 凭据](#bedrock-agent-platform-or-foundry-credentials-not-loading) |
 | `API Error: 500`、`529 Overloaded`、`429` 或上面未列出的其他 4xx 和 5xx 错误 | 请参阅[错误参考](https://code.claude.com/docs/zh-CN/errors.md) |
@@ -1245,7 +1245,7 @@ claude
 * **复制的登录**：如果您将已保存的登录（例如 [`.credentials.json` 文件](https://code.claude.com/docs/zh-CN/authentication#credential-management)）复制到了另一台机器，请在每台机器上运行 `/login`，并且不要再次复制它。
 * **其他程序**：如果您运行了 Claude Code 以外可以使用您已保存登录的程序，例如显示您用量的工具，请退出该程序并运行 `/login`。如果不再被注销，请阻止该程序再次启动。
 
-一台机器上的并行会话共享已保存的登录并协调其续期，以便只有一个进程一次刷新令牌。有关在其中一个会话中重新登录后其他会话的行为，请参阅[未登录](https://code.claude.com/docs/zh-CN/errors.md#not-logged-in)。
+一台机器上的并行会话共享已保存的登录并协调其续期，以便一次只有一个进程刷新令牌。有关在其中一个会话中重新登录后其他会话的行为，请参阅 [Not logged in](https://code.claude.com/docs/zh-CN/errors.md#not-logged-in)。
 
 在 v2.1.211 之前，从睡眠状态唤醒机器可能导致两个会话使用相同令牌续期，这会撤销已保存的登录并提示每个打开的会话立即再次登录。
 
@@ -1324,4 +1324,4 @@ az login
 1. 检查 [GitHub repository](https://github.com/anthropics/claude-code/issues) 以了解已知问题，或使用您的操作系统、您运行的安装命令和完整错误输出打开新问题
 2. 如果 `claude --version` 有效但其他内容有问题，运行 `claude doctor` 以获取自动诊断报告
 3. 如果您可以启动会话，在 Claude Code 内使用 `/feedback` 报告问题
-4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持：在 [claude.ai](https://claude.ai)（Console 用户：[platform.claude.com](https://platform.claude.com)）登录，点击左下角的您的首字母缩写，然后选择 **获取帮助**。有关完整流程，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。
+4. 如果问题与您的账户而非安装有关，例如登录循环、无法识别的订阅或被禁用的组织，请联系 Anthropic 支持。有关具体步骤，请参阅 [How to get support](https://support.claude.com/en/articles/9015913-how-to-get-support)。

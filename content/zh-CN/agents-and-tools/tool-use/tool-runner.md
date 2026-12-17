@@ -607,6 +607,10 @@ featureMetadata:
 
     `Anthropic::BaseTool` 类使用 `doc` 方法提供工具描述，使用 `input_schema` 定义预期参数。SDK 会自动将其转换为相应的 JSON schema 格式。
   </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
+  </Tab>
 </Tabs>
 
 工具运行器不支持[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，这是一项 Messages API 功能，可让 Claude 在慢速工具运行期间继续工作。该功能与您代码中的异步函数无关，例如您定义为 async 的工具函数。使用工具运行器时，Claude 会等待每个工具的结果。对于该功能的[等待工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#declare-the-wait-tool)的调用，运行器会以其针对未知工具的错误作为响应，例如 `Error: Tool 'wait' not found`。工具函数也无法返回表明该工具仍在运行的结果。要使用异步工具，请按照[构建异步工具循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tool-loop)中的说明自行编写循环。
@@ -803,6 +807,10 @@ featureMetadata:
     all_messages = runner.run_until_finished
     all_messages.each { |msg| puts msg.content }
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
   </Tab>
 </Tabs>
 
@@ -1126,6 +1134,10 @@ sequenceDiagram
     runner.run_until_finished
     ```
   </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
+  </Tab>
 </Tabs>
 
 ### 压缩长对话
@@ -1334,6 +1346,10 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     <Note>
       Ruby 工具运行器没有返回工具结果的钩子。一旦 `runner.next_message` 返回，工具结果就是 `runner.params[:messages]` 中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里检查它们。
     </Note>
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
   </Tab>
 </Tabs>
 
@@ -1588,6 +1604,10 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
       Ruby 工具运行器没有返回工具结果的钩子。一旦 `runner.next_message` 返回，工具结果就是 `runner.params[:messages]` 中的最后一个条目，因此请在下一个请求将其发送给 Claude 之前在那里修改它们。
     </Note>
   </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
+  </Tab>
 </Tabs>
 
 <Tip>
@@ -1780,6 +1800,10 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
       puts
     end
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器。请改用[手动循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
   </Tab>
 </Tabs>
 

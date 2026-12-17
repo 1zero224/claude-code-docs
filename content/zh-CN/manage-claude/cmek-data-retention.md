@@ -16,9 +16,13 @@ CMEK 对存储的数据进行加密，而在 Claude Platform 上的 Legacy ZDR �
 
 ## 在 Legacy ZDR 组织中
 
-Claude Platform 上的 Legacy ZDR 组织可以使用 CMEK。您将一个工作区切换到**标准数据保留**，接受数据保留条款，并将您的密钥附加到该工作区。您切换的工作区不能是默认工作区，因为默认工作区的保留设置遵循组织的设置。您的其他工作区保持 Legacy ZDR。
+Claude Platform 上的 Legacy ZDR 组织可以在您切换到**标准数据保留**的工作区中使用 CMEK。您的其他工作区保持 Legacy ZDR。
 
-[选择您的设置页面](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#set-it-up)，并按照该页面的附加步骤操作。
+<Warning>
+  如果您将密钥附加到默认工作区，则无法在该工作区关闭数据保留，即使是对于[未选择工作区的人员发出的请求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#retention-in-the-default-workspace)也是如此。
+</Warning>
+
+首先，[选择您的设置页面](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#set-it-up)。在该页面的附加步骤中，您需将工作区切换到标准数据保留、附加您的密钥，并接受数据保留条款。
 
 ## 您的密钥之外的有限保存
 

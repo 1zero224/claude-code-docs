@@ -64,7 +64,7 @@ sequenceDiagram
 
 您可以将每个中间件编写为一个函数。该函数的参数包括传出的请求和下一个处理程序。下一个处理程序就是下一个中间件。对于最后一个中间件，下一个处理程序使用 HTTP 客户端发送请求。
 
-调用 `call_next(request)` (typescript: `next(request)`; csharp: `next(request, cancellationToken)`; go: `next(req)`; java: `nextClient.execute(request, requestOptions)`; php: `$next($request)`; ruby: `call_next.call(request)`) 将请求转发到下一个处理程序。返回该调用的响应，或返回替换它的响应。该调用之前的任何代码在请求发出时运行；该调用之后的任何代码在响应返回时运行。
+调用 `call_next(request)` (typescript: `next(request)`; csharp: `next(request, cancellationToken)`; go: `next(req)`; java: `nextClient.execute(request, requestOptions)`; php: `$next($request)`; ruby: `call_next.call(request)`; rust: `next.run(request)`) 将请求转发到下一个处理程序。返回该调用的响应，或返回替换它的响应。该调用之前的任何代码在请求发出时运行；该调用之后的任何代码在响应返回时运行。
 
 <CodeGroup exclude="shell">
   <CodeGroupItem language="cURL">
@@ -232,9 +232,28 @@ sequenceDiagram
 
   client = Anthropic::Client.new(middleware: [logging_middleware])
   ```
+
+  ```rust Rust
+  use anthropic::{ClientBuilder, middleware};
+
+  let logging = middleware::from_fn(|request, next| async move {
+      // 请求之前
+      println!("-> {} {}", request.method(), request.uri());
+
+      // 将请求转发给下一个处理程序
+      let response = next.run(request).await?;
+
+      // 请求之后
+      println!("<- {}", response.status());
+
+      Ok(response)
+  });
+
+  let client = ClientBuilder::from_env().middleware(logging).build()?;
+  ```
 </CodeGroup>
 
-要注册多个中间件，请在创建客户端时传入所有中间件（例如 `middleware=[first, second]` (typescript, ruby: `middleware: [first, second]`; csharp: `Handlers = [first, second]`; go: `option.WithMiddleware(first, second)`; java: `.addInterceptor(first).addInterceptor(second)`; php: `'middleware' => [$first, $second]`)）。
+要注册多个中间件，请在创建客户端时传入所有中间件（例如 `middleware=[first, second]` (typescript, ruby: `middleware: [first, second]`; csharp: `Handlers = [first, second]`; go: `option.WithMiddleware(first, second)`; java: `.addInterceptor(first).addInterceptor(second)`; php: `'middleware' => [$first, $second]`; rust: `.middleware(first).middleware(second)`)）。
 
 ### 为单个请求添加中间件
 
@@ -373,6 +392,17 @@ sequenceDiagram
     messages: [{ role: "user", content: "Hello, Claude" }],
     request_options: { middleware: [timing_middleware] }
   )
+  ```
+
+  ```rust Rust
+  let client = ClientBuilder::from_env().middleware(logging).build()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  // 对于此请求，SDK 会将 `timing` 添加到客户端中间件
+  // 列表的末尾。SDK 不会替换客户端的中间件。
+  let message = client.messages().create(params).middleware(timing).await?;
   ```
 </CodeGroup>
 

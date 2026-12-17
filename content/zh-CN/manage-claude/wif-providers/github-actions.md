@@ -203,9 +203,9 @@ jobs:
   ```typescript TypeScript
   import Anthropic from "@anthropic-ai/sdk";
 
-  // 读取 ANTHROPIC_FEDERATION_RULE_ID、ANTHROPIC_ORGANIZATION_ID、
+  // 从作业环境中读取 ANTHROPIC_FEDERATION_RULE_ID、ANTHROPIC_ORGANIZATION_ID、
   // ANTHROPIC_SERVICE_ACCOUNT_ID、ANTHROPIC_WORKSPACE_ID 和 ANTHROPIC_IDENTITY_TOKEN_FILE
-  // （均从作业环境中获取）。
+  // （以上变量均来自作业环境）。
   const client = new Anthropic();
 
   const message = await client.messages.create({
@@ -297,7 +297,7 @@ jobs:
   ```ruby Ruby
   require "anthropic"
 
-  # 读取 ANTHROPIC_FEDERATION_RULE_ID、ANTHROPIC_ORGANIZATION_ID、
+  # 从作业环境中读取 ANTHROPIC_FEDERATION_RULE_ID、ANTHROPIC_ORGANIZATION_ID、
   # ANTHROPIC_SERVICE_ACCOUNT_ID、ANTHROPIC_WORKSPACE_ID 和 ANTHROPIC_IDENTITY_TOKEN_FILE
   # （均来自作业环境）。
   client = Anthropic::Client.new
@@ -308,6 +308,18 @@ jobs:
     messages: [{role: "user", content: "Hello, Claude"}]
   )
   puts message.content.find { it.type == :text }.text
+  ```
+
+  ```rust Rust
+  // 读取 ANTHROPIC_FEDERATION_RULE_ID、ANTHROPIC_ORGANIZATION_ID、
+  // ANTHROPIC_SERVICE_ACCOUNT_ID、ANTHROPIC_WORKSPACE_ID 和 ANTHROPIC_IDENTITY_TOKEN_FILE
+  // （从作业环境中读取）。
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
   ```
 </CodeGroup>
 

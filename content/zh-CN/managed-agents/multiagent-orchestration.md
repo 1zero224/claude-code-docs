@@ -363,6 +363,22 @@ featureMetadata:
   )
   ```
 
+  ```rust Rust
+  let system = "You coordinate engineering work. Delegate code review to the reviewer agent \
+                and test writing to the test agent.";
+  let subagents = BetaManagedAgentsMultiagentSubagentsEnabledParams::new()
+      .add_predefined_agent(BetaManagedAgentsAgentParams::new(&reviewer_agent.id))
+      .add_predefined_agent(BetaManagedAgentsAgentParams::new(&test_writer_agent.id));
+  let params = AgentCreateParams::builder()
+      .name("Engineering Lead")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system(system)
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .multiagent(BetaManagedAgentsMultiagent20261001Params::new().subagents(subagents))
+      .build();
+  let lead_agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "reviewer" {
     name   = "reviewer"
@@ -488,6 +504,14 @@ featureMetadata:
     agent: lead_agent.id,
     environment_id: environment.id
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&lead_agent.id)
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -789,6 +813,30 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
   )
   ```
 
+  ```rust Rust
+  let github = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("github")
+      .url("https://api.githubcopilot.com/mcp/")
+      .build();
+  let params = AgentCreateParams::builder()
+      .name("researcher")
+      .model(BetaManagedAgentsModel::ClaudeHaiku5_5)
+      .add_mcp_server(github)
+      .add_tool(BetaManagedAgentsAgentToolParams::mcp_toolset("github"))
+      .build();
+  let research_agent = client.beta().agents().create(params).await?;
+
+  let subagents = BetaManagedAgentsMultiagentSubagentsEnabledParams::new()
+      .add_predefined_agent(BetaManagedAgentsAgentParams::new(&research_agent.id));
+  let params = AgentCreateParams::builder()
+      .name("lead")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .multiagent(BetaManagedAgentsMultiagent20261001Params::new().subagents(subagents))
+      .build();
+  let lead_agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "researcher" {
     name  = "researcher"
@@ -916,6 +964,16 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
     vault_ids: [vault.id]
   )
   puts session.id
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&lead_agent.id)
+      .environment_id(&environment.id)
+      .add_vault_id(&vault.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  println!("{}", session.id);
   ```
 </CodeGroup>
 
@@ -1152,6 +1210,25 @@ MCP 服务器的作用域是智能体：每个智能体定义都声明自己的�
     ],
     multiagent: {type: "multiagent_20261001", workflows: {type: "enabled"}}
   )
+  ```
+
+  ```rust Rust
+  let system = "You review contracts. When you're asked to review more than a few contracts, \
+                start a workflow run that reads them in parallel and combines the findings. \
+                Review one or two contracts yourself, without a run.";
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+      .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+  let multiagent = BetaManagedAgentsMultiagent20261001Params::new()
+      .workflows(BetaManagedAgentsMultiagentWorkflowsParams::enabled());
+  let params = AgentCreateParams::builder()
+      .name("Contract Reviewer")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system(system)
+      .add_tool(toolset)
+      .multiagent(multiagent)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
   ```
 
   ```hcl Terraform
@@ -1397,6 +1474,20 @@ You review contracts. When you're asked to review more than a few contracts, sta
     }
   )
   puts agent.id
+  ```
+
+  ```rust Rust
+  let system = "You implement backend features end to end. \
+                Consult the advisor before major backend design decisions.";
+  let advisor = BetaManagedAgentsMultiagentAdvisorParams::enabled("claude-opus-5-5");
+  let params = AgentCreateParams::builder()
+      .name("Backend engineer")
+      .model(BetaManagedAgentsModel::ClaudeSonnet5)
+      .system(system)
+      .multiagent(BetaManagedAgentsMultiagent20261001Params::new().advisor(advisor))
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  println!("{}", agent.id);
   ```
 
   ```hcl Terraform

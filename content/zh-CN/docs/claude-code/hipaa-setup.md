@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 为符合 HIPAA 要求的组织设置 Claude Code
+# 为 HIPAA 就绪组织设置 Claude Code
 
 > 准备计算机和组织设置，以便在统一 HIPAA 配置下运行 Claude Code，并使用云端会话、定时任务和 Remote Control。
 
@@ -32,7 +32,7 @@ agent:
 
 本页面向负责准备开发人员计算机的 IT 或安全管理员，以及负责启用云端功能的 Owner。配置本身由您的 Claude 组织的 Primary Owner 应用。[面向 HIPAA 客户的统一 Claude 覆盖范围](https://support.claude.com/en/articles/17318731)说明了您的 BAA 包含哪些内容、哪些设置会被关闭，以及如何应用该配置。
 
-如果您组织的成员也使用 Cowork，请同时按照[为符合 HIPAA 要求的组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。该页面涵盖 Claude Desktop 策略和 Cowork 的本地数据。
+如果您组织的成员也使用 Cowork，请同时按照[为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)进行操作。该页面涵盖 Claude Desktop 策略和 Cowork 的本地数据。
 
 下表列出了设置的各个部分应在何时完成：
 
@@ -99,7 +99,7 @@ claude --version
 
 | 应用 | 开发人员在旧版本上会看到的内容 |
 | :- | :- |
-| Claude Code | 每个请求都会失败，并显示 [`API Error`](https://code.claude.com/docs/zh-CN/errors#claude-code-does-not-support-this-model)，说明该版本低于您组织的策略所要求的最低版本 |
+| Claude Code | 每个请求都会失败，并显示 [`API Error`](https://code.claude.com/docs/zh-CN/errors#claude-code-does-not-support-this-model)，其中会注明最低版本以及开发人员当前使用的版本 |
 | Claude Desktop | 一个 **Update required** 对话框，提示开发人员更新 Claude Desktop 才能继续使用 **Code** 标签页 |
 
 要让开发人员保持使用受支持的版本，请[保持 Claude Code 为最新版本](https://code.claude.com/docs/zh-CN/setup.md#update-claude-code)。对于 Claude Desktop，请参阅[更新 Claude Desktop](https://claude.com/docs/cowork/hipaa-setup#update-claude-desktop)。
@@ -236,7 +236,12 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 应用该配置可能会关闭云端会话、云端定时任务和 Remote Control。其中已经启用且可供成员使用的功能可能会保持启用状态，因此请在应用后检查这三项。**Cloud sessions** 和 **Remote Control** 位于 [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code)，**Scheduled tasks** 位于 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。请关闭您的策略不允许的任何功能。
 
-内置的 GitHub 集成会被关闭。除非所有者已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。在应用配置之前或刚刚应用之后启动的会话和定时运行不会被停止，它们可能会保留之前的网络访问权限。
+应用该配置还会更改 GitHub 和网络访问：
+
+* **GitHub**：[**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中的内置 GitHub 集成会被关闭，因此开发人员无法连接 github.com 账户。云端会话和云端定时任务仍可使用开发人员在您应用配置之前连接的账户进行克隆和获取。如果 [Claude GitHub App](https://github.com/apps/claude) 有权访问您组织[关联的 GitHub 账户](https://code.claude.com/docs/zh-CN/admin-setup.md#connected-github-accounts)中的非公开仓库，它们还可以推送到这些仓库。
+* **网络出站**：除非所有者已接受网络出站的条款且该接受已有记录，否则网络出站会被关闭。如果网络出站保持启用，请查看 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中 **Allow network egress** 下的各行，因为个人环境中的会话会使用它们。
+
+在应用配置之前或刚刚应用之后启动的会话和定时运行不会被停止。它们可能会保留之前的网络访问权限。
 
 > [!WARNING]
 >
@@ -256,39 +261,43 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 **2. 决定 GitHub 和网络访问**
 
-请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。跳过接下来三个步骤中您决定不采用的任何步骤。如果 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中的 **Allow network egress** 保持启用，请将其关闭或更改您不再需要的行。个人环境中的会话以及聊天和 Cowork 中的代码执行会使用这些行。
+请先审查您自己的网络策略。两者都可能为云端会话打开出站路径，而您的 BAA 不涵盖通过它们流出的数据。如果您让 GitHub 保持关闭，会话[仍可使用开发人员在您应用配置之前连接的 GitHub 账户](#what-applying-the-unified-configuration-changes)。跳过接下来四个步骤中您不需要的任何步骤。
 
-**3. 如需 GitHub，请重新启用**
+**3. 检查保持启用的网络出站**
+
+如果 [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) 中的 **Allow network egress** 保持启用，请将其关闭或更改您不再需要的行。个人环境中的会话以及聊天和 Cowork 中的代码执行会使用这些行。
+
+**4. 如需 GitHub，请重新启用**
 
 如果开发人员需要连接 github.com 账户，请在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中重新启用 GitHub 并接受通知。
 
-**4. 如果会话需要推送，请关联您的 GitHub 组织**
+**5. 如果会话需要推送，请关联您的 GitHub 组织**
 
-如果您启用了 GitHub 并希望会话能够推送，请在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 中关联您的 GitHub 组织。建立关联的人必须是该 GitHub 组织的所有者。该 GitHub 组织需要安装 Claude GitHub App，并授予其访问会话所推送的每个仓库的权限。
+如需让会话推送到尚未关联的 GitHub 组织，请在 **Connectors** 下启用 GitHub 的同时，在 [**Organization settings > Git providers**](https://claude.ai/admin-settings/source-control) 中关联该组织。建立关联的人必须是该 GitHub 组织的所有者。该 GitHub 组织需要安装 Claude GitHub App，并授予其访问会话所推送的每个仓库的权限。
 
-**5. 如果会话需要更多域名，请允许它们**
+**6. 如果会话需要更多域名，请允许它们**
 
 如果云端会话需要访问某个域名（例如包注册表），请让所有者允许该域名。之后每位开发人员还需完成最后一步。请参阅[统一 HIPAA 配置下的网络访问](https://code.claude.com/docs/zh-CN/cloud-environments.md#network-access-with-the-unified-hipaa-configuration)。
 
-**6. 将权限添加到自定义角色**
+**7. 将权限添加到自定义角色**
 
 如果您的组织使用[自定义角色](https://support.claude.com/en/articles/13930452)，请在 [**Organization settings > Roles**](https://claude.ai/admin-settings/roles) 中添加相应权限，以便拥有这些角色的成员可以使用这些功能。Remote Control 同时需要云端会话权限和 **Claude Code remote control** 权限。定时任务有其单独的权限。
 
-**7. 决定定时任务**
+**8. 决定定时任务**
 
 只要 **Scheduled tasks** 开关处于启用状态，开发人员的云端定时任务就会运行，即使 **Cloud sessions** 已关闭也是如此。在开关关闭期间到期的任何任务都会运行一次，时间在您启用开关后的几秒到大约一小时之间。
 
 前往 [**Organization settings > Capabilities > Remote sessions**](https://claude.ai/admin-settings/capabilities)。如果您需要[云端定时任务](https://code.claude.com/docs/zh-CN/routines.md)，请启用 **Scheduled tasks**。否则，请确保其处于关闭状态。
 
-**8. 让开发人员检查其定时任务**
+**9. 让开发人员检查其定时任务**
 
 如果 **Scheduled tasks** 开关处于启用状态，请立即要求开发人员[检查其云端定时任务](https://code.claude.com/docs/zh-CN/routines.md#edit-and-control-scheduled-tasks)，并暂停或删除他们不再需要的任务。所有者无法代为完成此操作，因为每位开发人员只能看到自己的任务，且仅在开关启用时才能看到。在网页端，任务列表还需要启用 **Cloud sessions**。
 
-**9. 从托管设置中移除 Remote Control 键**
+**10. 从托管设置中移除 Remote Control 键**
 
 要允许 Remote Control，如果您的托管设置中将 [`disableRemoteControl`](https://code.claude.com/docs/zh-CN/settings-reference#disableremotecontrol) 设置为 `true`（如 [`settings-hipaa.json` 示例](https://github.com/anthropics/claude-code/tree/main/examples/settings)中那样），请将其移除。如果您已将该键复制到服务器托管设置中，也请从那里移除。
 
-**10. 重启 Claude Code**
+**11. 重启 Claude Code**
 
 请开发人员重启 Claude Code，以使其应用这些更改。
 
@@ -326,7 +335,34 @@ HIPAA 配置不限制 `cleanupPeriodDays`，因此开发人员可以在自己的
 
 HIPAA 配置不会移除云提供商或 GitHub 凭据，因此推送到 GitHub 或调用其他服务的命令仍然可以使用该开发人员的访问权限正常工作。您与 Anthropic 签订的 BAA 不涵盖发送到这些位置的数据。有关合格服务的完整列表，请参阅[实施指南](https://trust.anthropic.com/resources?s=l1wrssd9hsbi4gak0tp5a6\&name=%5Banthropic%5D-hipaa-ready-offering-implementation-guide)。
 
-要限制 Claude 可以使用的命令和主机，请参阅[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)和[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+## 限制 Claude Code 可以从开发者计算机访问的内容
+
+默认情况下，Claude Code 在开发者计算机上启动的程序可以访问开发者能够访问的相同文件和服务。
+
+这些程序包括：
+
+* Claude 运行的 shell 命令
+* hook 和本地 MCP 服务器，包括来自插件的那些
+* [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 启动的程序
+
+当您[阻止某个连接器](https://code.claude.com/docs/zh-CN/mcp.md#organization-controls-on-connector-tools)时，以及在 [WebFetch 关闭](https://code.claude.com/docs/zh-CN/tools-reference.md#webfetch-availability)期间，这些程序仍保留开发者的访问权限。例如，在您阻止 Slack 连接器后，Claude 无法使用该连接器，但 shell 命令或 hook 仍然可以连接到 Slack。
+
+要限制运行的内容以及 shell 命令可以连接的主机，请在[托管设置](#deploy-managed-settings)中设置以下限制：
+
+| 要限制的内容 | 设置 |
+| :- | :- |
+| Claude 运行哪些命令 | [权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings) |
+| 沙箱中的 shell 命令连接到哪些主机 | [强制 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#enforce-sandboxing-with-managed-settings)，并配合[锁定的允许主机列表](https://code.claude.com/docs/zh-CN/sandbox-admin-config.md#keep-developers-from-widening-the-policy) |
+| 开发者及其插件添加的 hook 和 mod | [`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) 键。设置该键后，请查看[仍会运行的内容](https://code.claude.com/docs/zh-CN/settings-reference.md#what-runs-under-allowmanagedhooksonly) |
+| 加载哪些 MCP 服务器 | [托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md)，例如服务器允许列表 |
+| 开发者从何处安装插件 | [市场允许列表或拒绝列表](https://code.claude.com/docs/zh-CN/plugins/org.md#restrict-what-users-can-install) |
+
+阻止连接器或强制使用沙箱会留下如下漏洞：
+
+* **自带 MCP 服务器的插件**：阻止连接器不会阻止为同一服务自带服务器的插件。要阻止这些插件，请在您安装到每台计算机上的托管设置中[限制 MCP 服务器](https://code.claude.com/docs/zh-CN/managed-mcp.md#policy-based-control-with-allowlists-and-denylists)。
+* **沙箱之外的程序**：hook、本地 MCP 服务器和 mod [在沙箱之外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，并且默认情况下开发者可以将命令排除在沙箱之外。Bash 沙箱隔离[不是安全边界](https://code.claude.com/docs/zh-CN/sandboxing.md)。
+
+要限制在开发者计算机上运行的其他任何内容，请使用您的设备管理和防火墙工具。
 
 ## 管理本地会话数据
 
@@ -357,23 +393,37 @@ Code 标签页将数据存储在以下位置：
 
 ### 立即删除会话数据
 
-如果您的组织需要在保留清理删除之前移除某位开发人员的会话数据，您可以使用一条命令移除其中的大部分数据。以该开发人员的身份登录计算机，打开任意 shell，然后运行与已安装的 Claude Code 版本对应的命令。
+如果贵组织需要在[保留清理](#claude-code-data)删除开发者的会话数据之前将其移除，您可以使用 [`claude purge`](https://code.claude.com/docs/zh-CN/claude-directory#clear-local-data) 命令移除其中的大部分数据。
 
-在 Claude Code v2.1.288 或更高版本上，运行 `claude purge`：
+清除操作会删除以下数据：
+
+* `~/.claude/projects/` 中的会话记录和自动记忆
+* `~/.claude/` 中 `tasks/`、`debug/` 和 `file-history/` 文件夹内的条目
+* `~/.claude/history.jsonl` 中的提示词历史记录
+* `~/.claude.json` 中的项目条目
+
+在清除之前，请以该开发者身份登录计算机，完全退出 Claude Desktop，并退出在终端或编辑器中运行的每个 Claude Code 会话。在终端中仍处于打开状态的会话里输入的新提示词会在清除之后被保存。
+
+在开发者使用 Claude Code 的每个环境中（例如 Windows 和 WSL），运行以下命令以停止[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#manage-sessions-from-the-shell)，然后清除数据：
 
 ```bash theme={null}
+claude daemon stop --any
 claude purge --all --yes
 ```
 
-在 v2.1.126 至 v2.1.287 上，运行 `claude project purge`，它接受相同的标志：
+如需先查看删除计划并进行确认，请省略 `--yes` 标志。
 
-```bash theme={null}
-claude project purge --all --yes
-```
+> [!NOTE]
+>
+> `claude purge` 命令需要 Claude Code v2.1.288 或更高版本。在 v2.1.126 至 v2.1.287 版本上，请将第二条命令替换为 `claude project purge --all --yes`。
 
-这两个命令都会删除每个项目的会话记录和自动记忆、`tasks/`、`debug/` 和 `file-history/` 中的条目、`history.jsonl`，以及 `~/.claude.json` 中的项目条目。如果不加 `--yes`，它会先输出计划并进行询问。
+清除操作会保留其他可能包含会话内容的数据，因此还请检查以下位置：
 
-清除操作会保留其他可能包含会话内容的路径，例如 `paste-cache/` 中粘贴的文本。[清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data)列出了您可以手动删除的路径。要彻底清理一台计算机（例如在重新分配之前），请[擦除它](#offboard-a-developer)。
+* **`~/.claude/jobs/` 中的后台会话文件夹**：为每个会话运行 [`claude rm <id>`](https://code.claude.com/docs/zh-CN/agent-view#manage-sessions-from-the-shell)，其中 `<id>` 是文件夹的名称。如果 Claude Code [拒绝删除该会话](https://code.claude.com/docs/zh-CN/agent-view.md#delete-a-session-after-claude-code-refuses)，其文件夹将保留。
+* **Claude Desktop 数据文件夹和 Cowork 数据**：有关其位置，请参阅 [Code 标签页数据](#code-tab-data)和 [Cowork 数据](#cowork-data)。
+* **其他路径，例如 `~/.claude/paste-cache/` 中粘贴的文本**：[清除本地数据](https://code.claude.com/docs/zh-CN/claude-directory.md#clear-local-data)列出了您可以自行删除的路径。
+
+如需彻底清理计算机（例如在重新分配之前），请[擦除该计算机](#offboard-a-developer)。
 
 ### 开发人员离职处理
 
@@ -381,7 +431,7 @@ claude project purge --all --yes
 
 ## 相关资源
 
-* [为符合 HIPAA 要求的组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)
+* [为 HIPAA 就绪组织设置 Cowork（本地模式）](https://claude.com/docs/cowork/hipaa-setup)
 * [部署托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)
 * [HIPAA 设置示例](https://github.com/anthropics/claude-code/tree/main/examples/settings)
 * [企业网络配置](https://code.claude.com/docs/zh-CN/network-config.md)

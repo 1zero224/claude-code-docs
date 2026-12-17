@@ -478,6 +478,48 @@ featureMetadata:
     puts block.text if block.type == :text
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaMessageParam, BetaRequestToolRemovalBlock, BetaTool,
+              BetaToolChangeToolReference, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+  use schemars::JsonSchema;
+
+  let client = anthropic::Client::from_env()?;
+
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// City name
+      location: String,
+  }
+
+  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather for a location.");
+
+  let removal = BetaRequestToolRemovalBlock::new(BetaToolChangeToolReference::new("get_weather"));
+  let messages = [
+      BetaMessageParam::user("Say OK."),
+      // 从此处开始撤回 get_weather。该块按名称引用工具，
+      // 而不是编辑 `tools`，因此之前的轮次保持
+      // 字节完全一致，缓存仍会命中。
+      BetaMessageParam::system([removal]),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      .add_beta(AnthropicBeta::InlineTools2026_09_15)
+      // 完整的工具集在开头声明且从不更改，因此
+      // 缓存的前缀保持完整。
+      .add_tool(get_weather);
+  let response = client.beta().messages().create(params).await?;
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 ### 在消息中定义工具（beta）
@@ -1020,6 +1062,58 @@ featureMetadata:
   response.content.each do |block|
     puts "#{block.name} #{block.input}" if block.is_a?(Anthropic::Beta::BetaToolUseBlock)
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaMessageParam, BetaRequestToolAdditionBlock, BetaTool,
+              BetaToolChangeToolDefinitionParam, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+  use schemars::JsonSchema;
+
+  let client = anthropic::Client::from_env()?;
+
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// City name
+      location: String,
+  }
+
+  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather for a location.");
+
+  #[derive(JsonSchema)]
+  struct DbQuery {
+      sql: String,
+  }
+
+  let db_query = BetaTool::for_type::<DbQuery>("db_query")
+      .description("Run a read-only SQL query against the analytics database.");
+
+  let definition = BetaToolChangeToolDefinitionParam::new(db_query);
+  let messages = [
+      BetaMessageParam::user("How many orders shipped yesterday?"),
+      // 从此处起按值定义 db_query。`tools` 和
+      // 之前的消息与发送时完全一致，因此缓存仍会命中。
+      BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      .add_beta(AnthropicBeta::InlineTools2026_09_15)
+      // 在 `tools` 中至少保留一个非延迟工具，这样之后定义的工具
+      // 不会改变渲染后提示的开头部分。
+      .add_tool(get_weather);
+  let response = client.beta().messages().create(params).await?;
+
+  for call in response.tool_uses() {
+      println!("{} {}", call.name, call.input);
+  }
   ```
 </CodeGroup>
 
@@ -1638,6 +1732,66 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaContentBlock, BetaMcpToolset, BetaMessageParam,
+              BetaRequestMcpServerUrlDefinition, BetaRequestToolAdditionBlock, BetaTool,
+              BetaToolChangeToolDefinitionParam, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+  use schemars::JsonSchema;
+
+  let client = anthropic::Client::from_env()?;
+
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// City name
+      location: String,
+  }
+
+  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather for a location.");
+
+  let calendar = BetaRequestMcpServerUrlDefinition::builder()
+      .url("https://mcp.example.com/calendar")
+      .name("calendar")
+      .authorization_token("YOUR_TOKEN")
+      .build();
+
+  let definition = BetaToolChangeToolDefinitionParam::new(BetaMcpToolset::new("calendar"));
+  let messages = [
+      BetaMessageParam::user("What is on my calendar tomorrow?"),
+      // 从此处起使日历服务器的工具可用。
+      // 该块仅指明服务器名称，从不包含 URL 或令牌。
+      BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      .add_beta(AnthropicBeta::InlineTools2026_09_15)
+      .add_beta(AnthropicBeta::McpClient2026_09_15)
+      .add_mcp_server(calendar)
+      .add_tool(get_weather);
+  let response = client.beta().messages().create(params).await?;
+
+  // 响应以日历服务器的 mcp_tool_listing 块开头，
+  // 因此请检查每个块的 type，而不是直接读取 content[0]。
+  for block in &response.content {
+      match block {
+          BetaContentBlock::McpToolListing(listing) => {
+              let names: Vec<_> = listing.tools.iter().map(|tool| &tool.name).collect();
+              println!("{} {names:?}", listing.mcp_server_name);
+          }
+          BetaContentBlock::Text(block) => println!("{}", block.text),
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 使用 `mcp-client-2026-09-15` 时，如果 API 为某个响应获取了服务器的工具列表，该响应会以 `mcp_tool_listing` 块开头，每个被获取的服务器对应一个块。如果您的代码读取 `content[0]`，请跳过这些块。请原样发回助手消息（包括此块），并在每个携带该消息的请求上持续发送 `mcp-client-2026-09-15`。之后的请求将使用记录下来的列表，而不会再次向服务器查询。要自行固定工具集，请将该列表复制到 `mcp_toolset` 的 `tools` 字段中，如[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)中所述。
@@ -1968,6 +2122,33 @@ featureMetadata:
   response.content.each do |block|
     puts block.text if block.type == :text
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let messages = [
+      MessageParam::user("Review process() in utils.py for performance issues."),
+      MessageParam::assistant(
+          "The list comprehension is fine for small inputs. For large inputs, consider a \
+           generator to avoid materializing the full list.",
+      ),
+      MessageParam::user("Now review the calling code that invokes process()."),
+      // 审阅者在会话中途意识到，所有建议还必须
+      // 通过团队严格的类型检查策略。在此处追加该
+      // 指令可使之前的轮次保持字节完全一致，因此
+      // 上一个请求缓存的前缀仍可从缓存中读取。
+      MessageParam::system(
+          "From now on, every suggestion must include explicit type annotations.",
+      ),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      // 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
+      // 下一个请求则从缓存中读取未改变的前缀。
+      .cache_control(CacheControl::ephemeral())
+      .system("You are a code review assistant. Be concise.");
+  let response = client.messages().create(params).await?;
+  println!("{}", response.text());
   ```
 </CodeGroup>
 
@@ -2380,6 +2561,36 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
   response.content.each do |block|
     puts block.text if block.type == :text
   end
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaMessageParam, BetaSystemMessageParam, BetaSystemMessageParamClearAt,
+              MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user(
+      "Draft a short status update on the database migration for the team channel.",
+  );
+  // 回合范围的提醒：在本回合中渲染，之后一旦存在后续
+  // 用户消息即停止渲染。
+  let reminder =
+      BetaSystemMessageParam::new("The reader is on call: keep this reply under 50 words.")
+          .clear_at(BetaSystemMessageParamClearAt::NextUserMessage);
+
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_message(reminder)
+      .add_beta(AnthropicBeta::MidConversationSystemClearAt2026_08_21);
+  let response = client.beta().messages().create(params).await?;
+  println!("{}", response.text());
   ```
 </CodeGroup>
 

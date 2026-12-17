@@ -18,7 +18,7 @@ If Claude Desktop on third-party (3P) doesn't work after you [install it](https:
 
 ## Generate a diagnostic report
 
-If installation or setup fails, generate a diagnostic report before requesting support: on the affected machine, go to **Help → Troubleshooting → Generate Diagnostic Report**, click **Export to file**, choose where to save the `.zip` file, and send that file to your Anthropic representative.
+If installation or setup fails, generate a diagnostic report before requesting support: on the affected machine, go to **Help → Troubleshooting → Generate Diagnostic Report**, click **Export to file**, choose where to save the `.zip` file, and send that file to your Anthropic representative. If Claude's window is empty, the same menu item opens the save dialog directly.
 
 The report contains the configuration state, application logs, and environment details needed to investigate. Conversations aren't included, but log lines can quote text from a file, a message, or a tool's output, and can name items such as files, folders, chats, and tasks. The app masks details that match known patterns, such as email addresses and common access token formats. Review the files in the `.zip` file before you send it.
 
@@ -52,7 +52,7 @@ Claude Desktop downloads the VM workspace bundle and the Claude CLI binary (the 
 
 * **Workspace**: when the download fails or the downloaded file does not pass verification, the app shows **Couldn't download Claude's workspace** or **Failed to start Claude's workspace**, with the download error under it, for example a message that begins "Claude's workspace download was not the expected file", "Claude's workspace download could not be unpacked on this computer", "Checksum mismatch", "Download failed", or "Request error".
 * **Claude CLI binary, no earlier version on the device**: sessions in the Claude tab fail to start with **Couldn't download Claude Code** or **Couldn't install Claude Code**, or with "Host Claude Code binary not available. Check that the download completed."
-* **Claude CLI binary, earlier version on the device**: sessions in the Claude tab still run on that version. The first sign of the failure can be a message in the [claude.ai import wizard](https://claude.com/docs/third-party/claude-desktop/import.md#troubleshoot-an-import-or-export). Don't remove that version. Conversations and tasks need it until the download succeeds.
+* **Claude CLI binary, earlier version on the device**: sessions in the Claude tab still run on that version. The first sign of the failure can be a message in the [claude.ai import wizard](https://claude.com/docs/third-party/claude-desktop/import.md#troubleshoot-an-import-or-export). Don't remove that version. Conversations and tasks need it until the download succeeds. In Claude Desktop 19.28495.1 or later, they run on an earlier version only if it is Claude Code 2.1.308 or later, which a successful download in Claude Desktop 3.1623.4 or later puts on the device. With only an older version on the device, they fail to start as they do with none.
 
 ### Retry the download
 

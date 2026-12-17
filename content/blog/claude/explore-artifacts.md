@@ -36,9 +36,19 @@ When you are ready to share an artifact with your company, make sure “Show on 
 ## Getting started
 Go to claude.ai/explore and try an artifact. On Team and Enterprise, select Explore in the sidebar to find your company’s page. If you don’t see it, ask an owner to turn it on in organization settings.
 **For admins:** Explore is on by default for Team. On Enterprise, it’s off until an owner turns it on. It isn’t available to HIPAA-ready organizations yet. Owners, admins, and people they choose can feature work its creator didn’t add, unless the creator turned off “Show on Explore.” Anyone can take their own work off, and owners can remove anything. [Learn more (opens in new tab)](https://support.claude.com/en/articles/18944548).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -51,10 +61,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

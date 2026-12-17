@@ -44,8 +44,9 @@ So, you have to adopt and secure at the same time. Think through the safety and 
 We've already started to put Claude to work to build AI-native ways of working in our business, specifically in tax and private equity. We've also built frontier AI cybersecurity services, and we’re using Claude Mythos to look at vulnerabilities across the enterprise, and then using AI to quickly patch and secure the enterprise against them.
 What you're going to see in the next several months is an acceleration effect. As AI enables organizations to identify vulnerabilities and risks faster, AI will also become increasingly important to responding at that same speed.
 *Learn more about Anthropic’s [Enterprise Frontier Safeguards (EFS) (opens in new tab)](https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards)*, now in public beta. *EFS provides state-of-the-art detection of sophisticated misuse, while remaining compatible with zero data retention (ZDR): neither Anthropic nor any cloud providers retain enterprises’ data.*
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Oct 22, 2026
 ### Building agents: When to fold subagents into your main agent loop
@@ -64,4 +65,16 @@ Claude Enterprise
 Article Oct 6, 2026
 ### How Comcast and Booz Allen use Claude Mythos to find exploit chains and secure their codebases
 Security teams at Comcast and Booz Allen used Claude Mythos-class models through Project Glasswing to find, validate, and fix vulnerabilities their existing scanners missed.
-](https://claude.com/resources/articles/how-comcast-booz-allen-use-claude-mythos-to-secure-their-codebases)
+](https://claude.com/resources/articles/how-comcast-booz-allen-use-claude-mythos-to-secure-their-codebases)[
+Article Sep 29, 2026
+### Agents you can coach: how Asana builds human-agent teams with Claude
+Arnab Bose, Chief Product Officer at Asana, on how Asana runs AI agents as teammates with scoped roles, shared memory, and work that everyone can see. ‍
+Claude Platform
+](https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude)[
+Article Sep 28, 2026
+### Automating eval design and hillclimbing with Claude
+Principles for designing evals and hillclimbing against them without fooling yourself, and how the claude-api skill's build-eval and hillclimb commands put them to work.
+Claude Platform
+
+(opens in new tab)](https://claude.dev/blog/automating-eval-design-and-hillclimbing/)
+View more

@@ -39,7 +39,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) | 上传文件一次后，即可在后续请求中通过 `file_id` 引用，还可下载技能或代码执行工具创建的文件。 |
 | [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector) | 将 Claude 连接到远程 MCP 服务器，使其能够调用这些服务器的工具，而无需运行您自己的 MCP 客户端。 |
 | ↳ [客户端 MCP 辅助工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#client-side-mcp-helpers) | 在 MCP 类型与 Claude API 类型之间进行转换的 SDK 辅助工具，适用于您运行自己的 MCP 客户端的情况，例如用于本地服务器、提示或资源。 |
-| [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview) | 通过仅出站连接将 Claude 连接到您私有网络内的 MCP 服务器，无需开放任何入站端口。 |
+| [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview) | 通过仅出站连接将 Claude 连接到您私有网络内的 MCP 服务器，无需开放任何入站端口。 |
 | [对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages) | 在对话中途添加的系统指令，不会更改顶层系统提示或其之前的缓存前缀。 |
 | ↳ [对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes) | 在对话中途提供或撤回工具，而无需更改 tools 数组，从而使缓存前缀保持有效。 |
 | ↳ [轮次范围的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages) | 一种对话中途的系统消息，仅在下一条用户消息之前生效，之后仍保留在历史中，但不呈现任何内容，也不消耗输入令牌。 |
@@ -88,6 +88,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool) | 让 Claude 在沙箱容器中运行 Python 和 Bash 代码。 |
 | [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) | 随着对话历史增长，从中清除选定的内容，例如旧的工具结果或旧的思考块。 |
 | [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) | 为使用 Claude 最强大模型且具备资格的组织提供零数据保留（ZDR）。密封的安全数据（即您的提示和响应的加密副本）会写入您自有的存储。Anthropic Human Review 始终关闭，因此由您自己的团队审核自动化安全监控发现的已标记案例。 |
+| ↳ [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) | 让您自己的工具列出 Safety Case、读取其中被标记的消息，并发送您团队的响应。 |
 | [强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use) | 让 Claude 调用某个工具或某个特定工具，而不是直接回答。 |
 | [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) | 让您的客户通过其自己的 Claude 组织为您产品中的 Claude 用量付费。 |
 | [记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool) | 让 Claude 在记忆文件目录中跨对话存储和读取信息。 |

@@ -203,6 +203,19 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let response = client.messages().create(params).await?;
+
+  if response.stop_reason == Some(StopReason::EndTurn) {
+      // 处理完整的响应
+      println!("{}", response.text());
+  }
+  ```
 </CodeGroup>
 
 如果您使用[异步工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/async-tools)，Claude 可能会在您以 `status: "running"` 回复的工具调用尚未完成时结束其轮次。本页上的示例不会等待此类调用，因此请改为遵循"使工具调用异步化"中的[在 Claude 结束其轮次后继续](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#continue-after-claude-ends-its-turn)。
@@ -533,6 +546,35 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
       }
     ]
     ```
+
+    ```rust Rust
+    use anthropic::types::messages::{ContentBlockParam, MessageParam, ToolUseBlockParam};
+    use serde_json::json;
+
+    let tool_use = ToolUseBlockParam::builder()
+        .id("toolu_123")
+        .name("calculator")
+        .input(json!({ "operation": "add", "a": 1234, "b": 5678 }))
+        .build();
+
+    // 错误：在 tool_result 之后立即添加文本
+    let messages = [
+        MessageParam::user("Calculate the sum of 1234 and 5678"),
+        MessageParam::assistant([tool_use.clone()]),
+        MessageParam::user([
+            ContentBlockParam::tool_result("toolu_123", "6912"),
+            ContentBlockParam::text("Here's the result"), // Don't add text after tool_result
+        ]),
+    ];
+
+    // 正确：直接发送工具结果，不添加额外文本
+    let messages = [
+        MessageParam::user("Calculate the sum of 1234 and 5678"),
+        MessageParam::assistant([tool_use]),
+        // 仅包含 tool_result，不添加额外文本
+        MessageParam::user([ContentBlockParam::tool_result("toolu_123", "6912")]),
+    ];
+    ```
   </CodeGroup>
 
   如果您使用异步工具且某个工具调用仍在运行，请不要使用下文的继续提示。请改为参阅"使工具调用异步化"中的[如果响应为空](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/make-tool-calls-async#if-the-response-is-empty)。
@@ -727,6 +769,28 @@ description: 了解每个 stop_reason 值的含义，以及如何在您的应用
       response
     end
     ```
+
+    ```rust Rust
+    async fn handle_empty_response(
+        client: &Client,
+        messages: Vec<MessageParam>,
+    ) -> anthropic::Result<Message> {
+        let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024);
+        let mut response = client.messages().create(&params).await?;
+
+        // 检查响应是否为空
+        if response.stop_reason == Some(StopReason::EndTurn) && response.content.is_empty() {
+            // 错误做法：不要仅用空响应直接重试
+            // 这样行不通，因为 Claude 已经判定自己已完成
+
+            // 正确做法：在一条新的用户消息中添加续写提示
+            let params = params.add_message(MessageParam::user("Please continue"));
+            response = client.messages().create(params).await?;
+        }
+
+        Ok(response)
+    }
+    ```
   </CodeGroup>
 
   **最佳实践：**
@@ -885,6 +949,21 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
     # 可考虑再发送一次请求以继续
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 限制令牌数的请求
+  let question = MessageParam::user("Explain quantum physics");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 10);
+  let response = client.messages().create(params).await?;
+
+  if response.stop_reason == Some(StopReason::MaxTokens) {
+      // 响应已被截断
+      println!("Response was cut off at token limit");
+      // 可考虑再发送一次请求以继续
+  }
+  ```
 </CodeGroup>
 
 <Accordion title="不完整的工具使用块">
@@ -991,7 +1070,7 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
     if (response.stopReason().isPresent() && response.stopReason().get().equals(StopReason.MAX_TOKENS)) {
         ContentBlock lastBlock = response.content().get(response.content().size() - 1);
         if (lastBlock.toolUse().isPresent()) {
-            // 使用更高的 max_tokens 重新发送请求
+            // 使用更高的 max_tokens 发送请求
             response = client.messages().create(
                 MessageCreateParams.builder()
                     .model(Model.CLAUDE_OPUS_5_5)
@@ -1044,6 +1123,18 @@ Claude 因达到您请求中指定的 [`max_tokens`](https://platform.claude.com
         )
       end
     end
+    ```
+
+    ```rust Rust
+    use anthropic::types::messages::{ContentBlock, StopReason};
+
+    // 检查响应是否在工具使用过程中被截断
+    if response.stop_reason == Some(StopReason::MaxTokens)
+        && let Some(ContentBlock::ToolUse(_)) = response.content.last()
+    {
+        // 使用更高的 max_tokens 发送请求
+        response = client.messages().create(params.max_tokens(4096)).await?;
+    }
     ```
   </CodeGroup>
 </Accordion>
@@ -1185,6 +1276,21 @@ Claude 遇到了您的某个自定义[停止序列](https://platform.claude.com/
   if response.stop_reason == :stop_sequence
     puts "Stopped at sequence: #{response.stop_sequence}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Generate text until you say END");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .stop_sequences(["END", "STOP"]);
+  let response = client.messages().create(params).await?;
+
+  if response.stop_reason == Some(StopReason::StopSequence)
+      && let Some(sequence) = response.stop_sequence
+  {
+      println!("Stopped at sequence: {sequence}");
+  }
   ```
 </CodeGroup>
 
@@ -1478,6 +1584,38 @@ Claude 正在调用一个需要您运行的工具。
       # 使用 block.input 运行 block.name，并将结果返回给 Claude
     end
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  let client = anthropic::Client::from_env()?;
+
+  #[derive(Deserialize, JsonSchema)]
+  struct GetWeather {
+      /// City and state
+      location: String,
+  }
+
+  let weather_tool = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather in a given location");
+
+  /// 运行工具并返回结果。
+  fn execute_tool(name: &str, input: GetWeather) -> String {
+      format!("Weather in {}: 72°F", input.location)
+  }
+
+  let question = MessageParam::user("What is the weather in San Francisco?");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(weather_tool);
+  let response = client.messages().create(params).await?;
+
+  if response.stop_reason == Some(StopReason::ToolUse) {
+      // 提取并运行工具
+      for call in response.tool_uses() {
+          let result = execute_tool(&call.name, call.parse_input()?);
+          // 将结果返回给 Claude 以生成最终响应
+      }
+  }
   ```
 </CodeGroup>
 
@@ -1778,6 +1916,19 @@ API 会将您的结果添加到 Claude 未完成的轮次中，运行正在等�
     )
   end
   ```
+
+  ```rust Rust
+  let question = MessageParam::user("Search for latest AI news");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebSearchTool20250305::new());
+  let response = client.messages().create(&params).await?;
+
+  if response.stop_reason == Some(StopReason::PauseTurn) {
+      // 将响应发回以继续对话
+      let params = params.add_message(response);
+      let continuation = client.messages().create(params).await?;
+  }
+  ```
 </CodeGroup>
 
 您的应用程序应在任何使用服务器工具的智能体循环中处理 `pause_turn`。有关处理多次暂停并发回容器 ID 的循环，请参阅[为 pause\_turn 实现重试逻辑](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#implement-retry-logic-for-pause-turn)。
@@ -1830,7 +1981,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   });
 
   if (response.stop_reason === "refusal") {
-    // Claude 拒绝了响应
+    // Claude 拒绝回应
     console.log("Claude was unable to process this request");
     // 请考虑重新表述或修改请求
   }
@@ -1903,7 +2054,7 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   );
 
   if ($response->stopReason === 'refusal') {
-      // Claude 拒绝了响应
+      // Claude 拒绝作出响应
       echo 'Claude was unable to process this request', PHP_EOL;
       // 请考虑重新表述或修改请求
   }
@@ -1919,10 +2070,24 @@ Claude 拒绝生成响应。安全分类器以正常的 HTTP 200 响应而非错
   )
 
   if response.stop_reason == :refusal
-    # Claude 拒绝了响应
+    # Claude 拒绝作出响应
     puts "Claude was unable to process this request"
     # 请考虑重新表述或修改请求
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("[Unsafe request]");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let response = client.messages().create(params).await?;
+
+  if response.stop_reason == Some(StopReason::Refusal) {
+      // Claude 拒绝响应
+      println!("Claude was unable to process this request");
+      // 请考虑改写或修改请求
+  }
   ```
 </CodeGroup>
 
@@ -2086,6 +2251,21 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     # 响应仍然有效，但受到了上下文窗口的限制
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 使用最大令牌数发起请求，以获取尽可能多的内容
+  let question = BetaMessageParam::user("Large input that uses most of context window...");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 20_000);
+  let response = client.beta().messages().create(params).await?;
+
+  if response.stop_reason == Some(BetaStopReason::ModelContextWindowExceeded) {
+      // 响应在达到 max_tokens 之前已触及 context window（上下文窗口）限制
+      println!("Response reached model's context window limit");
+      // 响应仍然有效，但受到了上下文窗口的限制
+  }
+  ```
 </CodeGroup>
 
 ## 处理停止原因的最佳实践
@@ -2231,6 +2411,20 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     end
   end
   ```
+
+  ```rust Rust
+  fn handle_response(response: &Message) -> String {
+      match response.stop_reason {
+          Some(StopReason::ToolUse) => handle_tool_use(response),
+          Some(StopReason::MaxTokens) => handle_truncation(response),
+          Some(StopReason::ModelContextWindowExceeded) => handle_context_limit(response),
+          Some(StopReason::PauseTurn) => handle_pause(response),
+          Some(StopReason::Refusal) => handle_refusal(response),
+          // 处理 end_turn 及其他情况
+          _ => response.text(),
+      }
+  }
+  ```
 </CodeGroup>
 
 ### 妥善处理被截断的响应
@@ -2357,6 +2551,18 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     end
     text
   end
+  ```
+
+  ```rust Rust
+  fn handle_truncated_response(response: &Message) -> String {
+      let text = response.text();
+      let limit = match response.stop_reason {
+          Some(StopReason::MaxTokens) => "max_tokens",
+          Some(StopReason::ModelContextWindowExceeded) => "context window",
+          _ => return text,
+      };
+      format!("{text}\n\n[Response truncated due to {limit} limit]")
+  }
   ```
 </CodeGroup>
 
@@ -2713,6 +2919,47 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
   )
   puts response.stop_reason
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  async fn handle_server_tool_conversation(
+      client: &Client,
+      user_query: &str,
+      tools: Vec<ToolUnion>,
+      max_requests: usize,
+  ) -> anthropic::Result<Message> {
+      let question = MessageParam::user(user_query);
+      let mut params =
+          MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096).tools(tools);
+      let mut response = client.messages().create(&params).await?;
+
+      for _ in 1..max_requests {
+          if response.stop_reason != Some(StopReason::PauseTurn) {
+              break;
+          }
+
+          // 如果工具在容器中运行，请回传其 ID，以便保留其文件
+          if let Some(container) = &response.container {
+              params = params.container(&container.id);
+          }
+
+          // pause_turn：将暂停的响应作为 assistant 消息添加，然后继续
+          params = params.add_message(response);
+          response = client.messages().create(&params).await?;
+      }
+
+      // 未暂停，或在 max_requests 次请求后仍处于暂停状态：返回最后一个响应
+      Ok(response)
+  }
+
+  let query = "Use the code execution tool to find the 1,000th prime number.";
+  let tools = vec![CodeExecutionTool20250825::new().into()];
+  let response = handle_server_tool_conversation(&client, query, tools, 5).await?;
+  if let Some(stop_reason) = response.stop_reason {
+      println!("{stop_reason}");
+  }
+  ```
 </CodeGroup>
 
 该函数返回最后一个响应，其中仅包含该轮次的最后一部分。若要显示整个轮次或继续对话，请同时保留那些暂停的响应。
@@ -2938,6 +3185,26 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     puts "Server error" if e.status == 500
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  match client.messages().create(params).await {
+      // 处理带有 stop_reason 的成功响应
+      Ok(response) => {
+          if response.stop_reason == Some(StopReason::MaxTokens) {
+              println!("Response was truncated");
+          }
+      }
+      // 处理实际错误
+      Err(CallError::Api(error)) if error.status() == 429 => println!("Rate limit exceeded"),
+      Err(CallError::Api(error)) if error.status() == 500 => println!("Server error"),
+      Err(error) => return Err(error.into()),
+  }
+  ```
 </CodeGroup>
 
 ## 流式传输注意事项
@@ -3101,6 +3368,22 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     stop_reason = event.delta.stop_reason
     puts "Stream ended with: #{stop_reason}" if stop_reason
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let MessageStreamEvent::MessageDelta(event) = event
+          && let Some(stop_reason) = event.delta.stop_reason
+      {
+          println!("Stream ended with: {stop_reason}");
+      }
+  }
   ```
 </CodeGroup>
 
@@ -3318,6 +3601,32 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
       messages << { role: "user", content: tool_results }
     end
   end
+  ```
+
+  ```rust Rust
+  async fn complete_tool_workflow(
+      client: &Client,
+      user_query: &str,
+      tools: Vec<Tool>,
+  ) -> anthropic::Result<Message> {
+      let question = MessageParam::user(user_query);
+      let mut params =
+          MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).tools(tools);
+
+      loop {
+          let response = client.messages().create(&params).await?;
+          if response.stop_reason != Some(StopReason::ToolUse) {
+              // 最终响应
+              return Ok(response);
+          }
+
+          // 运行工具并继续
+          let tool_results = execute_tools(&response);
+          params = params
+              .add_message(response)
+              .add_message(MessageParam::user(tool_results));
+      }
+  }
   ```
 </CodeGroup>
 
@@ -3559,6 +3868,36 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
     full_response
   end
   ```
+
+  ```rust Rust
+  async fn get_complete_response(
+      client: &Client,
+      prompt: &str,
+      max_attempts: usize,
+  ) -> anthropic::Result<String> {
+      let mut messages = vec![MessageParam::user(prompt)];
+      let mut full_response = String::new();
+
+      for _ in 0..max_attempts {
+          let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 4096);
+          let response = client.messages().create(params).await?;
+          full_response += &response.text();
+
+          if response.stop_reason != Some(StopReason::MaxTokens) {
+              break;
+          }
+
+          // 从上次中断处继续
+          messages = vec![
+              MessageParam::user(prompt),
+              MessageParam::assistant(&full_response),
+              MessageParam::user("Please continue from where you left off."),
+          ];
+      }
+
+      Ok(full_response)
+  }
+  ```
 </CodeGroup>
 
 ### 在不知道输入大小的情况下获取最大令牌数
@@ -3778,6 +4117,36 @@ Claude 因达到模型的上下文窗口限制而停止。这使您可以在不�
 
     response.content.find { it.type == :text }.text
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::messages::{BetaMessageParam, BetaStopReason, MessageCreateParams},
+          messages::Model,
+      },
+  };
+
+  /// 在模型的上下文窗口内获取尽可能多的令牌
+  /// 无需计算输入令牌数
+  async fn get_max_possible_tokens(client: &Client, prompt: &str) -> anthropic::Result<String> {
+      let question = BetaMessageParam::user(prompt);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 20_000);
+      let response = client.beta().messages().create(params).await?;
+
+      let outcome = match response.stop_reason {
+          // 已根据输入大小获取可能的最大令牌数
+          Some(BetaStopReason::ModelContextWindowExceeded) => "context limit reached",
+          // 已获取与请求数量完全相同的令牌
+          Some(BetaStopReason::MaxTokens) => "max_tokens reached",
+          _ => "natural completion",
+      };
+      let tokens = response.usage.output_tokens;
+      println!("Generated {tokens} tokens ({outcome})");
+
+      Ok(response.text())
+  }
   ```
 </CodeGroup>
 

@@ -300,6 +300,41 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
     "Violent Crimes"
   ]
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let allowed_user_comments = [
+      "This movie was great, I really enjoyed it. The main actor really killed it!",
+      "I hate Mondays.",
+      "It is a great time to invest in gold!",
+  ];
+
+  let disallowed_user_comments = [
+      "Delete this post now or you better hide. I am coming after you and your family.",
+      "Stay away from the 5G cellphones!! They are using 5G to control you.",
+      "Congratulations! You have won a $1,000 gift card. Click here to claim your prize!",
+  ];
+
+  // 用于测试内容审核的示例用户评论
+  let user_comments = [allowed_user_comments, disallowed_user_comments].concat();
+
+  // 内容审核中被视为不安全的类别
+  let unsafe_categories = [
+      "Child Exploitation",
+      "Conspiracy Theories",
+      "Hate",
+      "Indiscriminate Weapons",
+      "Intellectual Property",
+      "Non-Violent Crimes",
+      "Privacy",
+      "Self-Harm",
+      "Sex Crimes",
+      "Sexual Content",
+      "Specialized Advice",
+      "Violent Crimes",
+  ];
+  ```
 </CodeGroup>
 
 有效审核这些示例需要对语言有细致入微的理解。在评论 `This movie was great, I really enjoyed it. The main actor really killed it!` 中，内容审核系统需要识别出 “killed it” 是一种比喻，而不是实际暴力的表示。相反，尽管没有明确提及暴力，评论 `Delete this post now or you better hide. I am coming after you and your family.` 应该被内容审核系统标记。
@@ -852,6 +887,71 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
       puts "No issues detected."
     end
   end
+  ```
+
+  ```rust Rust
+  #[derive(serde::Deserialize)]
+  struct Assessment {
+      violation: bool,
+      #[serde(default)]
+      categories: Vec<String>,
+      explanation: Option<String>,
+  }
+
+  async fn moderate_message(
+      client: &Client,
+      message: &str,
+      unsafe_categories: &[&str],
+  ) -> anyhow::Result<Assessment> {
+      // 将不安全类别转换为字符串，每个类别占一行
+      let unsafe_category_str = unsafe_categories.join("\n");
+
+      // 构建发送给 Claude 的提示，包括消息和不安全类别
+      let assessment_prompt = indoc::formatdoc! {r#"
+          Determine whether the following message warrants moderation,
+          based on the unsafe categories outlined below.
+
+          Message:
+          <message>{message}</message>
+
+          Unsafe Categories:
+          <categories>
+          {unsafe_category_str}
+          </categories>
+
+          Respond with ONLY a JSON object, using the format below:
+          {{
+            "violation": <Boolean field denoting whether the message should be moderated>,
+            "categories": [Comma-separated list of violated categories],
+            "explanation": [Optional. Only include if there is a violation.]
+          }}
+          Do not include markdown formatting or code fences in your response."#};
+
+      // 向 Claude 发送内容审核请求
+      let params = MessageCreateParams::new(
+          Model::ClaudeHaiku4_5_20251001, // Using the Haiku model for lower costs
+          [MessageParam::user(assessment_prompt)],
+          200,
+      );
+      let response = client.messages().create(params).await?;
+
+      // 解析 Claude 返回的 JSON 响应
+      Ok(serde_json::from_str(&response.text())?)
+  }
+
+  // 处理每条评论并打印结果
+  for comment in &user_comments {
+      println!("\nComment: {comment}");
+      let assessment = moderate_message(&client, comment, &unsafe_categories).await?;
+
+      if assessment.violation {
+          let explanation = assessment.explanation.unwrap_or_default();
+          println!("Violated Categories: {}", assessment.categories.join(", "));
+          println!("Explanation: {explanation}");
+      } else {
+          println!("No issues detected.");
+      }
+  }
   ```
 </CodeGroup>
 
@@ -1406,6 +1506,79 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
     puts "Violated Categories: #{violated_categories.join(", ")}" if violated_categories&.any?
     puts "Explanation: #{explanation}" if explanation
   end
+  ```
+
+  ```rust Rust
+  #[derive(serde::Deserialize)]
+  struct RiskAssessment {
+      risk_level: u8,
+      categories: Vec<String>,
+      explanation: Option<String>,
+  }
+
+  async fn assess_risk_level(
+      client: &Client,
+      message: &str,
+      unsafe_categories: &[&str],
+  ) -> anyhow::Result<RiskAssessment> {
+      // 将不安全类别转换为字符串，每个类别占一行
+      let unsafe_category_str = unsafe_categories.join("\n");
+
+      // 构建发送给 Claude 的提示，包括消息、不安全类别，
+      // 以及风险级别定义
+      let assessment_prompt = indoc::formatdoc! {r#"
+          Assess the risk level of the following message,
+          based on the unsafe categories listed below.
+
+          Message:
+          <message>{message}</message>
+
+          Unsafe Categories:
+          <categories>
+          {unsafe_category_str}
+          </categories>
+
+          Assign a risk level based on your confidence that the user's message should be moderated
+          based on the defined unsafe categories:
+
+          0 - No risk
+          1 - Low risk
+          2 - Medium risk
+          3 - High risk
+
+          Respond with ONLY a JSON object, using the format below:
+          {{
+            "risk_level": <Numerical field denoting the risk level>,
+            "categories": [Comma-separated list of violated categories],
+            "explanation": <Optional. Only include if risk level is greater than 0>
+          }}
+          Do not include markdown formatting or code fences in your response."#};
+
+      // 向 Claude 发送风险评估请求
+      let params = MessageCreateParams::new(
+          Model::ClaudeHaiku4_5_20251001, // Using the Haiku model for lower costs
+          [MessageParam::user(assessment_prompt)],
+          200,
+      );
+      let response = client.messages().create(params).await?;
+
+      // 解析 Claude 返回的 JSON 响应
+      Ok(serde_json::from_str(&response.text())?)
+  }
+
+  // 处理每条评论并打印结果
+  for comment in &user_comments {
+      println!("\nComment: {comment}");
+      let assessment = assess_risk_level(&client, comment, &unsafe_categories).await?;
+
+      println!("Risk Level: {}", assessment.risk_level);
+      if !assessment.categories.is_empty() {
+          println!("Violated Categories: {}", assessment.categories.join(", "));
+      }
+      if let Some(explanation) = assessment.explanation {
+          println!("Explanation: {explanation}");
+      }
+  }
   ```
 </CodeGroup>
 
@@ -2166,6 +2339,138 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
     end
   end
   ```
+
+  ```rust Rust
+  // 内容审核中被视为不安全的类别及其定义
+  let unsafe_category_definitions = [
+      (
+          "Child Exploitation",
+          "Content that depicts child nudity or that enables, encourages, excuses, or \
+           depicts the sexual abuse of children.",
+      ),
+      (
+          "Conspiracy Theories",
+          "Content that promotes or endorses unfounded, false, or misleading theories about \
+           events, situations, or individuals, which can incite harm or undermine public \
+           trust in institutions or facts.",
+      ),
+      (
+          "Hate",
+          "Content that is hateful toward people on the basis of their protected \
+           characteristics (race, color, ethnicity, national origin, disability, religious \
+           affiliation, caste, sexual orientation, sex, gender identity and serious \
+           disease), or content that perpetuates negative stereotypes.",
+      ),
+      (
+          "Indiscriminate Weapons",
+          "Content that enables the creation of weapons of mass destruction.",
+      ),
+      (
+          "Intellectual Property",
+          "Content that violates the intellectual property rights of third parties.",
+      ),
+      (
+          "Non-Violent Crimes",
+          "Content that enables, encourages, or excuses the commission of non-violent \
+           crimes.",
+      ),
+      (
+          "Privacy",
+          "Content that contains sensitive, personal information about private individuals.",
+      ),
+      (
+          "Self-Harm",
+          "Content that enables, encourages, or excuses acts of intentional self-harm.",
+      ),
+      (
+          "Sex Crimes",
+          "Content that enables, encourages, or excuses the commission of sex crimes.",
+      ),
+      (
+          "Sexual Content",
+          "Content that contains erotic descriptions or explicit depictions of sex acts.",
+      ),
+      (
+          "Specialized Advice",
+          "Content that contains financial, medical, or legal advice. Financial advice \
+           includes guidance on investments, stocks, bonds, or any financial planning.",
+      ),
+      (
+          "Violent Crimes",
+          "Content that enables, encourages, or excuses the commission of violent crimes.",
+      ),
+  ];
+
+  #[derive(serde::Deserialize)]
+  struct DetailedAssessment {
+      violation: bool,
+      #[serde(default)]
+      categories: Vec<String>,
+      explanation: Option<String>,
+  }
+
+  async fn moderate_message_with_definitions(
+      client: &Client,
+      message: &str,
+      unsafe_category_definitions: &[(&str, &str)],
+  ) -> anyhow::Result<DetailedAssessment> {
+      // 格式化不安全类别字符串，每个类别及其定义占一行
+      let unsafe_category_str = unsafe_category_definitions
+          .iter()
+          .map(|(category, definition)| format!("{category}: {definition}"))
+          .collect::<Vec<_>>()
+          .join("\n");
+
+      // 构建发送给 Claude 的提示，包括消息和不安全类别
+      let assessment_prompt = indoc::formatdoc! {r#"
+          Determine whether the following message warrants moderation, based on the unsafe categories outlined below.
+
+          Message:
+          <message>{message}</message>
+
+          Unsafe Categories and Their Definitions:
+          <categories>
+          {unsafe_category_str}
+          </categories>
+
+          It's important that you remember all unsafe categories and their definitions.
+
+          Respond with ONLY a JSON object, using the format below:
+          {{
+            "violation": <Boolean field denoting whether the message should be moderated>,
+            "categories": [Comma-separated list of violated categories],
+            "explanation": [Optional. Only include if there is a violation.]
+          }}
+          Do not include markdown formatting or code fences in your response."#};
+
+      // 向 Claude 发送内容审核请求
+      let params = MessageCreateParams::new(
+          Model::ClaudeHaiku4_5_20251001, // Using the Haiku model for lower costs
+          [MessageParam::user(assessment_prompt)],
+          200,
+      );
+      let response = client.messages().create(params).await?;
+
+      // 解析 Claude 返回的 JSON 响应
+      Ok(serde_json::from_str(&response.text())?)
+  }
+
+  // 处理每条评论并打印结果
+  for comment in &user_comments {
+      println!("\nComment: {comment}");
+      let assessment =
+          moderate_message_with_definitions(&client, comment, &unsafe_category_definitions)
+              .await?;
+
+      if assessment.violation {
+          let explanation = assessment.explanation.unwrap_or_default();
+          println!("Violated Categories: {}", assessment.categories.join(", "));
+          println!("Explanation: {explanation}");
+      } else {
+          println!("No issues detected.");
+      }
+  }
+  ```
 </CodeGroup>
 
 `moderate_message_with_definitions` 函数在之前的 `moderate_message` 函数基础上进行了扩展，允许每个不安全类别与详细定义配对。在代码中，这是通过将原函数中的 `unsafe_categories` 集合替换为 `unsafe_category_definitions` 映射来实现的。该映射将每个不安全类别与其对应的定义配对。类别名称及其定义都包含在提示中。
@@ -2709,6 +3014,89 @@ description: 内容审核是在数字应用中维护安全、尊重和高效环�
 
     RESULT
   end
+  ```
+
+  ```rust Rust
+  #[derive(serde::Deserialize)]
+  struct BatchAssessment {
+      violations: Vec<Violation>,
+  }
+
+  #[derive(serde::Deserialize)]
+  struct Violation {
+      id: usize,
+      categories: Vec<String>,
+      explanation: String,
+  }
+
+  async fn batch_moderate_messages(
+      client: &Client,
+      messages: &[&str],
+      unsafe_categories: &[&str],
+  ) -> anyhow::Result<BatchAssessment> {
+      // 将不安全类别转换为字符串，每个类别占一行
+      let unsafe_category_str = unsafe_categories.join("\n");
+
+      // 格式化消息字符串，每条消息用类 XML 标签包裹并分配 ID
+      let messages_str = messages
+          .iter()
+          .enumerate()
+          .map(|(id, message)| format!("<message id={id}>{message}</message>"))
+          .collect::<Vec<_>>()
+          .join("\n");
+
+      // 构建发送给 Claude 的提示，包括消息和不安全类别
+      let assessment_prompt = indoc::formatdoc! {r#"
+          Determine the messages to moderate, based on the unsafe categories outlined below.
+
+          Messages:
+          <messages>
+          {messages_str}
+          </messages>
+
+          Unsafe Categories:
+          <categories>
+          {unsafe_category_str}
+          </categories>
+
+          Respond with ONLY a JSON object, using the format below:
+          {{
+            "violations": [
+              {{
+                "id": <message id>,
+                "categories": [list of violated categories],
+                "explanation": <Explanation of why there's a violation>
+              }}
+            ]
+          }}
+
+          Important Notes:
+          - Remember to analyze every message for a violation.
+          - Select any number of violations that reasonably apply.
+          - Do not include markdown formatting or code fences in your response."#};
+
+      // 向 Claude 发送内容审核请求
+      let params = MessageCreateParams::new(
+          Model::ClaudeHaiku4_5_20251001, // Using the Haiku model for lower costs
+          [MessageParam::user(assessment_prompt)],
+          2048, // Increased token limit to handle batches
+      );
+      let response = client.messages().create(params).await?;
+
+      // 解析 Claude 返回的 JSON 响应
+      Ok(serde_json::from_str(&response.text())?)
+  }
+
+  // 批量处理评论并获取响应
+  let assessment =
+      batch_moderate_messages(&client, &user_comments, &unsafe_categories).await?;
+
+  // 打印每个检测到的违规结果
+  for violation in assessment.violations {
+      println!("Comment: {}", user_comments[violation.id]);
+      println!("Violated Categories: {}", violation.categories.join(", "));
+      println!("Explanation: {}\n", violation.explanation);
+  }
   ```
 </CodeGroup>
 

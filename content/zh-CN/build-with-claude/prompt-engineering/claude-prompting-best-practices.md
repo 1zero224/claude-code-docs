@@ -235,6 +235,17 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 
   puts message.content
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("How do I sort a list of dictionaries by key?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .system("You are a helpful coding assistant specializing in Python.");
+  let message = client.messages().create(params).await?;
+
+  println!("{:#?}", message.content);
+  ```
 </CodeGroup>
 
 ### 长上下文提示
@@ -713,6 +724,16 @@ doubt, respond directly.
     messages: [{ role: "user", content: "..." }]
   )
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 之前：使用手动预算的扩展思考
+  let question = MessageParam::user("...");
+  let params = MessageCreateParams::new(Model::ClaudeOpus4_6, [question], 16_000)
+      .thinking(ThinkingConfigEnabled::new(10_000)); // budget_tokens
+  client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 以下请求使用自适应思考。它与第一个请求在三个字段上有所不同：
@@ -857,6 +878,17 @@ doubt, respond directly.
     output_config: { effort: "high" },
     messages: [{ role: "user", content: "..." }]
   )
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 之后：使用 effort 的自适应思考（adaptive thinking）
+  let question = MessageParam::user("...");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .thinking(ThinkingConfigAdaptive::new())
+      .output_config(OutputConfig::new().effort(EffortLevel::High));
+  client.messages().create(params).await?;
   ```
 </CodeGroup>
 

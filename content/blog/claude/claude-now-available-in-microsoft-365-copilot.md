@@ -20,9 +20,19 @@ Once you opt-in, you’ll be able to choose Claude in Researcher with ease.
 **Getting started**
 Claude in Researcher is rolling out today via Microsoft’s Frontier Program to Microsoft 365 Copilot licensed customers who opt in. To build agents, users can also opt in to try Claude in Copilot Studio through the Frontier Program. Anthropic models are hosted outside Microsoft-managed environments and subject to Anthropic’s Terms and Conditions. To get started, an organization’s admin can enable access to Anthropic models in the Microsoft 365 admin center. Learn more [here](https://go.microsoft.com/fwlink/?linkid=2334803).
 Stay tuned for additional Claude experiences within the Microsoft 365 ecosystem, and learn more about Claude's enterprise capabilities and our commitment to safe, trusted AI at [anthropic.com/enterprise](http://anthropic.com/enterprise). Additional details are available in [Microsoft’s launch blog](https://www.microsoft.com/en-us/microsoft-365/blog/2025/09/24/expanding-model-choice-in-microsoft-365-copilot/).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -35,8 +45,10 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Introducing the reseller program for the Claude Partner Network
 ](https://claude.com/resources/articles/introducing-reseller-program)
+View more

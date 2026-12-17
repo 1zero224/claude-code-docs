@@ -1,17 +1,11 @@
 ---
-title: 用量和成本 API
+title: 用量和成本 API（旧版）
 url: https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api
-description: 面向 Claude Console 组织的旧版 Admin API 用量和成本报告端点。对于新的集成，请使用用量和成本分析 API。
+description: 用量和成本 API 是面向 Claude Console 组织的旧版用量和成本报告 API。对于新的集成，请使用目前处于 beta 阶段的[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)。
 ---
 
-<Tip>
-  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
-</Tip>
-
-如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
-
 <Note>
-  用量和成本 API（`/v1/organizations/usage_report/messages` 和 `/v1/organizations/cost_report`）是一个旧版 API，目前仍为 Claude Console 组织提供支持。对于新的集成，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，它以更多的分组和筛选维度报告用量和成本。要迁移现有集成，请参阅[从用量和成本 API 迁移](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#migrate-from-usage-cost-api)。
+  用量和成本 API（`/v1/organizations/usage_report/messages` 和 `/v1/organizations/cost_report`）是一个旧版 API，支持 Claude Console 组织使用。对于新的集成，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，该 API 目前处于 beta 阶段，可按更多分组和筛选维度报告用量和成本。要迁移现有集成，请参阅[从用量和成本 API 迁移](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#migrate-from-usage-cost-api)。
 </Note>
 
 用量和成本 API 为您的组织提供对历史 API 用量和成本数据的编程式、细粒度访问。这些数据与 Claude Console 中[用量](https://platform.claude.com/spending/api-usage)页面（`platform.claude.com/spending/api-usage`）和[费用](https://platform.claude.com/spending/cost)页面（`platform.claude.com/spending/cost`）上显示的信息类似。
@@ -30,6 +24,12 @@ description: 面向 Claude Console 组织的旧版 Admin API 用量和成本报�
 
 请使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或具有 `org:admin` 作用域的 OAuth 令牌进行身份验证。您也可以使用限定于组织的个人或服务账户密钥。个人或服务账户密钥拥有其所属用户或服务账户的权限。限定于单个工作区的密钥（包括工作区密钥）无法使用。请参阅 Admin API 页面的[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。
 
+<Tip>
+  Admin API 不适用于 claude.ai Team 计划中的组织，个人 Claude Console 账户也无法创建 Admin API 密钥。
+</Tip>
+
+如果您的公司拥有 Claude Console 组织，您可以通过该组织使用 Admin API；请参阅 [Admin API 密钥和令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)页面。个人 Console 账户必须先在 Claude Console 中的[组织设置](https://platform.claude.com/settings/organization)页面（`platform.claude.com/settings/organization`）上设置组织。
+
 Claude Enterprise 组织无法使用这些端点，这些组织通过 Analytics API 密钥使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)。
 
 **Claude Platform on AWS：** 请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)，而不是用量和成本 API。
@@ -42,7 +42,7 @@ Claude Enterprise 组织无法使用这些端点，这些组织通过 Analytics 
 
 | API | Claude Console（Claude Platform） | Claude Enterprise（claude.ai） |
 | ----- | ----- | ----- |
-| [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（推荐） | Admin API 密钥（`sk-ant-admin01-...`）或其他 [Admin API 凭证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication) | Analytics API 密钥 |
+| [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（beta） | Admin API 密钥（`sk-ant-admin01-...`）或其他 [Admin API 凭证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication) | Analytics API 密钥 |
 | 用量和成本 API（旧版），即本页面介绍的 API | Admin API 密钥或其他 Admin API 凭证 | 不可用 |
 | [Claude Enterprise Analytics API](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics) 的成本和用量端点（旧版） | 不可用 | Analytics API 密钥 |
 
@@ -341,8 +341,8 @@ page=page_xyz..." \
 
 ## 另请参阅
 
-使用用量和成本 API 为您的用户提供更好的体验、管理成本并保护您的速率限制。了解有关其他一些功能的更多信息：
-
+* [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（beta） - 按更多分组和筛选维度报告用量和成本
+* [从用量和成本 API 迁移](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#migrate-from-usage-cost-api) - 将现有集成迁移到目前处于 beta 阶段的用量和成本分析 API
 * [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)
 * [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/beta/organization)
 * [分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/analytics-api) - 您的组织需要哪种分析 API 和密钥类型

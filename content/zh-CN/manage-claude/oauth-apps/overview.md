@@ -1,16 +1,21 @@
 ---
 title: Claude Platform OAuth
 url: https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/overview
-description: 从何处开始使用 Claude Platform OAuth 和 Linked billing，以及客户的批准如何传达到您的后端。
+description: 让您的用户使用其 Claude 账户登录或支付用量费用。
 ---
 
 <Warning>
   Claude Platform OAuth 是一项 Beta Service：根据您与 Anthropic 之间的协议（例如[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)）提供的预发布软件。在 Beta 测试期间，端点、参数和行为可能会发生变化。它可能不适合用于生产环境。
 </Warning>
 
-Claude Platform OAuth 是客户批准您的产品使用其 Claude 组织的方式。它为 [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) 提供支持，让您的客户可以通过其自己的 Claude 组织支付在您产品中产生的 Claude 用量费用。
+如果您的用户已经在使用 Claude，您可能希望他们无需新密码即可注册，或者通过其自己的组织支付用量费用。借助 Claude Platform OAuth，用户可以使用其 Claude 账户批准您的产品所请求的内容。它为以下功能提供支持：
+
+* [使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)让您的用户可以使用其 Claude 账户注册并登录您的产品。
+* [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) 让您的客户可以通过其自己的 Claude 组织支付在您产品中产生的 Claude 用量费用。
 
 如果要使用您组织的凭据为您自己的产品调用 Claude，您不需要 OAuth 应用：请参阅[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/authentication)。
+
+本页其余部分（直到[选择您的路径](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/overview#choose-your-path)）以 Linked billing 为例来解释 OAuth 应用。有关登录流程，请参阅[使用 Claude 登录的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude#how-it-works)。
 
 要提供 Linked billing，您需要一个 OAuth 应用，以及一个向您的后端颁发令牌的[身份提供商](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/overview#no-client-secret)。您的客户需要一个直接向 Anthropic 付费的 Claude 组织：请参阅[符合条件的客户](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing#eligible-customers)。
 
@@ -38,7 +43,9 @@ Claude Platform OAuth 是客户批准您的产品使用其 Claude 组织的方�
 
 ## 选择您的路径
 
-从您当前的任务开始。要构建一个集成，请[设置您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app)，[关联测试客户并向其计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，然后[测试并发布您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish)。在您的应用上线之前，只有其测试用户可以关联它，因此请先[添加您测试客户的批准人](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#add-test-users)。
+从您当前的任务开始。要构建一个 Linked billing 集成，请[设置您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/set-up-your-app)，[关联测试客户并向其计费](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer)，然后[测试并发布您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish)。在您的应用上线之前，只有其测试用户可以关联它，因此请先[添加您测试客户的批准人](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/test-and-publish#add-test-users)。
+
+要支持使用 Claude 登录，请[为登录设置您的应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-setup)，然后让用户[从您的连接器注册](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-from-your-connector)或[从您的产品登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-flow)。要向任何 Claude 用户开放该应用，请[将其发布以供审核](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-setup#publish-the-app)。
 
 <CardGroup cols={2}>
   <Card title="Linked billing" icon="coins" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing">
@@ -63,5 +70,13 @@ Claude Platform OAuth 是客户批准您的产品使用其 Claude 组织的方�
 
   <Card title="OAuth 端点和参数" icon="book" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/endpoints-and-parameters">
     查询确切的端点、参数、作用域、OAuth 令牌字段或错误
+  </Card>
+
+  <Card title="让用户使用 Claude 登录" icon="fingerprint" href="https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude">
+    判断使用 Claude 账户登录是否适合您的产品
+  </Card>
+
+  <Card title="将 Claude 添加为您连接器的登录选项" icon="link" href="https://claude.com/docs/connectors/building/sign-in-with-claude">
+    面向连接器开发者：优势、要求以及您的用户会看到什么
   </Card>
 </CardGroup>

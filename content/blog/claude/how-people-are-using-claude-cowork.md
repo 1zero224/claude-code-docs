@@ -41,8 +41,9 @@ The sample is collected at a capped rate—a fixed maximum number of sessions pe
   - Mix of work and personal use: The sample covers use among external organizations, not individuals. But the Claude Cowork sessions sampled include some personal, non-work use (personal assistance, hobbies, and companionship-style conversations together account for roughly 5% of sessions), so the sample doesn’t purely represent workplace activity.
   - Automated classification: Category labels were applied by an automated system, not by a human reviewer, and any classifier could have errors. Where sessions could plausibly fit multiple categories, the results depended on the definitions included in our taxonomy; we've noted in the “taxonomy granularity” bullet above where those definitions most affect interpretation.
 ‍
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 9, 2026
 ### The political economy of multi-agent governance
@@ -53,6 +54,7 @@ Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
+
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 Article Dec 3, 2026
 ### Understanding the business value of Claude Code
@@ -63,4 +65,16 @@ Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
+Article Nov 23, 2026
+### KPMG's Todd Lohr on AI when your data is also your clients' data
+Todd Lohr, KPMG US Vice Chair and Head of Client Technology & Innovation, on adopting frontier AI and building safeguards at the same time, and what that means for a firm that holds its clients' most sensitive data.
+Claude Enterprise
+](https://claude.com/resources/articles/kpmg-todd-lohr-on-ai-when-your-data-is-also-your-clients-data)[
+Article Nov 13, 2026
+### Building strong safety evaluations
+Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
+
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)
+View more

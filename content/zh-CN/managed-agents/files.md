@@ -39,6 +39,8 @@ featureMetadata:
 
 您可以通过 Files API 上传文件并将其挂载到会话的沙箱（sandbox）中，从而为您的智能体提供文件。
 
+在 Amazon Bedrock 上，会话不通过 Files API 获取文件，详见[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
+
 ## 上传文件
 
 首先，使用 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 上传文件：
@@ -108,6 +110,12 @@ featureMetadata:
   ```ruby Ruby
   file = client.files.upload(file: Pathname(csv_path))
   puts "File ID: #{file.id}"
+  ```
+
+  ```rust Rust
+  let upload = Upload::from_path("data.csv").await?;
+  let file = client.files().upload(upload).await?;
+  println!("File ID: {}", file.id);
   ```
 </CodeGroup>
 
@@ -253,6 +261,15 @@ featureMetadata:
     ]
   )
   ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_resource(BetaManagedAgentsFileResourceParams::new(&file.id).mount_path("/data.csv"))
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 使用上述 `mount_path` (java, php: `mountPath`; csharp, go: `MountPath`) 时，智能体会在 `/mnt/session/uploads/data.csv` 读取该文件（请参阅[文件路径](https://platform.claude.com/docs/zh-CN/managed-agents/files#file-paths)）。
@@ -380,6 +397,16 @@ featureMetadata:
     {type: "file", file_id: "file_ghi789", mount_path: "/src/main.py"}
   ]
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::BetaManagedAgentsFileResourceParams;
+
+  let resources = [
+      BetaManagedAgentsFileResourceParams::new("file_abc123").mount_path("/data.csv"),
+      BetaManagedAgentsFileResourceParams::new("file_def456").mount_path("/config.json"),
+      BetaManagedAgentsFileResourceParams::new("file_ghi789").mount_path("/src/main.py"),
+  ];
+  ```
 </CodeGroup>
 
 每个会话最多支持 500 个文件。
@@ -478,9 +505,18 @@ featureMetadata:
   )
   puts resource.id # "sesrsc_01ABC..."
   ```
+
+  ```rust Rust
+  let params = ResourceAddParams::builder()
+      .session_id(&session.id)
+      .body(ResourceAddBody::file(&file.id))
+      .build();
+  let resource = client.beta().sessions().resources().add(params).await?;
+  println!("{}", resource.id); // "sesrsc_01ABC..."
+  ```
 </CodeGroup>
 
-使用 `GET /v1/sessions/{session_id}/resources` (python, typescript, ruby: `client.beta.sessions.resources.list()`; go, csharp: `client.Beta.Sessions.Resources.List()`; java: `client.beta().sessions().resources().list()`; php: `$client->beta->sessions->resources->list()`; cli: `ant beta:sessions:resources list`) 列出会话上的所有资源。要移除文件，请使用资源 ID 调用 `DELETE /v1/sessions/{session_id}/resources/{resource_id}` (python, typescript, ruby: `client.beta.sessions.resources.delete()`; go, csharp: `client.Beta.Sessions.Resources.Delete()`; java: `client.beta().sessions().resources().delete()`; php: `$client->beta->sessions->resources->delete()`; cli: `ant beta:sessions:resources delete`)：
+使用 `GET /v1/sessions/{session_id}/resources` (python, typescript, ruby: `client.beta.sessions.resources.list()`; go, csharp: `client.Beta.Sessions.Resources.List()`; java, rust: `client.beta().sessions().resources().list()`; php: `$client->beta->sessions->resources->list()`; cli: `ant beta:sessions:resources list`) 列出会话上的所有资源。要移除文件，请使用资源 ID 调用 `DELETE /v1/sessions/{session_id}/resources/{resource_id}` (python, typescript, ruby: `client.beta.sessions.resources.delete()`; go, csharp: `client.Beta.Sessions.Resources.Delete()`; java, rust: `client.beta().sessions().resources().delete()`; php: `$client->beta->sessions->resources->delete()`; cli: `ant beta:sessions:resources delete`)：
 
 <CodeGroup>
   ```bash cURL
@@ -588,13 +624,27 @@ featureMetadata:
 
   client.beta.sessions.resources.delete(resource.id, session_id: session.id)
   ```
+
+  ```rust Rust
+  let resources = client.beta().sessions().resources();
+  let listed = resources.list(&session.id).await?;
+  for entry in listed.data {
+      println!("{} {}", entry.id().unwrap_or_default(), entry.kind());
+  }
+
+  let params = ResourceDeleteParams::builder()
+      .session_id(&session.id)
+      .resource_id(&resource.id)
+      .build();
+  resources.delete(params).await?;
+  ```
 </CodeGroup>
 
 ## 列出和下载会话文件
 
 使用 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 列出限定于某个会话的文件并下载它们。智能体写入 `/mnt/session/outputs/` 的文件会在智能体完成写入后不久出现在列表中，有时会在会话进入空闲状态后几秒钟才出现。如果您预期的输出文件缺失，请稍等片刻后再次列出；一旦它出现在列表中，就表示其上传已完成。
 
-按 `scope_id` (java: `scopeId`; php: `scopeID`; csharp, go: `ScopeID`) 进行筛选需要 `managed-agents-2026-04-01` beta 请求头，因此列表示例会调用 `GET /v1/files` (python, typescript, ruby: `client.beta.files.list()`; go, csharp: `client.Beta.Files.List()`; java: `client.beta().files().list()`; php: `$client->beta->files->list()`; cli: `ant beta:files list`) 并显式传递该请求头。
+按 `scope_id` (java: `scopeId`; php: `scopeID`; csharp, go: `ScopeID`) 进行筛选需要 `managed-agents-2026-04-01` beta 请求头，因此列表示例会调用 `GET /v1/files` (python, typescript, ruby: `client.beta.files.list()`; go, csharp: `client.Beta.Files.List()`; java, rust: `client.beta().files().list()`; php: `$client->beta->files->list()`; cli: `ant beta:files list`) 并显式传递该请求头。
 
 <CodeGroup>
   ```bash cURL
@@ -730,6 +780,23 @@ featureMetadata:
   # 下载文件
   content = client.files.download(files.data[0].id)
   File.binwrite("output.txt", content.read)
+  ```
+
+  ```rust Rust
+  // 列出与会话关联的文件
+  let params = FileListParams::new()
+      .scope_id("sesn_abc123")
+      .add_beta(AnthropicBeta::ManagedAgents2026_04_01);
+  let files = client.beta().files().list(params).await?;
+  for file in &files.data {
+      println!("{} {}", file.id, file.filename);
+  }
+
+  // 下载文件
+  if let Some(file) = files.data.first() {
+      let content = client.files().download(&file.id).await?;
+      content.save_to("output.txt").await?;
+  }
   ```
 </CodeGroup>
 

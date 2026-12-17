@@ -114,7 +114,7 @@ Stay within these limits:
 
 ### Limits on scanned skills
 
-Anthropic [scans skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills) from [directory](https://claude.com/docs/connectors/directory.md) connectors, and from custom connectors in Enterprise organizations that have security scanning turned on. When you change, add, or remove a file, the skill gets a new version. When Claude tries to load that version, the scan starts and fetches the listed files from your server. Claude can't load the version until it passes. A scan can take several minutes.
+Anthropic [scans skills](https://code.claude.com/docs/en/mcp#safety-of-mcp-skills) from [directory](https://claude.com/docs/connectors/directory.md) connectors, and from custom connectors in Enterprise organizations that have security scanning turned on. When you change, add, or remove a file, the skill gets a new version. When Claude tries to load that version, the scan starts and fetches the listed files from your server. Claude can't load the version until the scan finishes, and the scan can block it. A scan can take several minutes.
 
 Keep scanned skills within these limits:
 

@@ -14,7 +14,7 @@ agent:
 
 > Understand how plugins, files, code, and permissions work together in Claude Science in Claude.
 
-Claude Science in Claude adds plugins and interactive viewers to Claude. In a chat, Claude writes and runs code to analyze your data, and you explore the results in the viewers.
+Claude Science in Claude adds plugins and [interactive viewers](https://claude.com/docs/claude-science-in-claude/interactive-viewers.md) to Claude. In a chat, Claude writes and runs code to analyze your data, and you explore the results in the viewers.
 
 > [!NOTE]
 >

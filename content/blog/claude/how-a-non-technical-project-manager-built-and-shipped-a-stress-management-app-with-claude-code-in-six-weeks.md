@@ -37,9 +37,20 @@ The skills Vlasenko developed building Respiro weren’t only applied to his sid
 For Vlasenko, the experience of building Respiro has erased any boundaries between what's possible and what isn't. He's building voice-guided practices and motion exercises into the app’s next release, working from a roadmap Claude helped him write and logging seven or eight hours of coding sessions after finishing his regular workday.
 "I would say that Claude Code is my new addiction," he said.
 The Claude Code Day Zero Questionnaire™In which we ask founders the same silly questions to learn more about the person behind the keyboard.Who or what inspires you?LeBron James. His discipline, consistency, and long-term mindset are incredibly inspiring. He didn't just rely on talent; he built one of the all-time greatest careers through relentless focus and execution. Also, Warren Buffett — very different field, but the same core traits: patience, consistency, and clarity of thinking over decades. I really admire people who achieve greatness not by luck, but by staying consistent for a very long time.If you could go back in time, what would you have done differently and why?I wish I had realized earlier that building a product is actually the easy part. Communicating its value is much harder! Today, it's surprisingly easy to build something high-quality, especially with tools like Claude. But getting people to understand why it matters, why they should care — that's the real challenge.If someone wrote a book about your startup journey, what would it be titled?"Autonomous by Design"What does your workspace look like?About 70% of the time, I work on my MacBook connected to an external monitor, keyboard, and mouse. Around 20% just on my laptop when I'm not at home. And about 10% — from my phone, usually when I get an idea and don't want to wait. Also, my cat is often on the desk keeping me company (and making sure I don't work non-stop for too many hours).How many browser tabs do you have open right now?Right now — around 5. I try to keep it minimal. Usually, I have a YouTube video playing in the background — I like listening to true crime or founder podcasts. I also actively run a Threads account where I share what I'm building, experiments, Claude workflows, and help others set up their own systems.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
@@ -54,9 +65,12 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+View more

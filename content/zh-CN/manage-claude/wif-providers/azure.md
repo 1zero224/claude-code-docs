@@ -141,12 +141,12 @@ az ad sp create --id "$APP_ID"
 
 ### 获取并使用令牌
 
-在运行时，您的工作负载获取其 Entra 令牌，在 `POST /v1/oauth/token` 处进行交换，并使用返回的 bearer 令牌调用 Claude。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`) 时，SDK 会处理交换和刷新循环，如以下示例所示。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用它。
+在运行时，您的工作负载获取其 Entra 令牌，在 `POST /v1/oauth/token` 处进行交换，并使用返回的 bearer 令牌调用 Claude。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`) 时，SDK 会处理交换和刷新循环，如以下示例所示。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用它。
 
 这些示例从平台的令牌端点获取托管标识令牌。在 VM 和 VM 规模集上，该端点为 IMDS；在 App Service、Functions 和 Container Apps 上，则为 `IDENTITY_ENDPOINT` 服务。请将 `api://<APP_ID>` 资源值中的 `<APP_ID>` 替换为来自[注册令牌受众](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#register-the-token-audience)的受众应用注册的客户端 ID。
 
 <Tip>
-  如果您的工作负载已在使用 Azure Identity 客户端库，请从该库获取 Entra 令牌（使用 `DefaultAzureCredential` 并指定作用域 `api://<APP_ID>/.default`），而不是直接调用令牌端点。按照示例的方式将其提供给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`)。该库会在每个 Azure 平台上选择正确的端点，包括使用 Entra Workload Identity 的 AKS。
+  如果您的工作负载已在使用 Azure Identity 客户端库，请从该库获取 Entra 令牌（使用 `DefaultAzureCredential` 并指定作用域 `api://<APP_ID>/.default`），而不是直接调用令牌端点。按照示例的方式将其提供给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`)。该库会在每个 Azure 平台上选择正确的端点，包括使用 Entra Workload Identity 的 AKS。
 </Tip>
 
 <CodeGroup>
@@ -612,6 +612,64 @@ az ad sp create --id "$APP_ID"
   )
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  // cargo add reqwest --features json,query
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use std::{env, time::Duration};
+
+      use anthropic::{
+          ClientBuilder,
+          credentials::{IdentityToken, WorkloadIdentity},
+          types::messages::{MessageCreateParams, MessageParam, Model},
+      };
+
+      // 受众应用注册的标识符 URI（参见“注册令牌受众”）。
+      const AUDIENCE: &str = "api://<APP_ID>";
+
+      #[derive(serde::Deserialize)]
+      struct TokenResponse {
+          access_token: String,
+      }
+
+      /// 从平台的令牌端点获取托管标识令牌。
+      async fn fetch_entra_token() -> anyhow::Result<String> {
+          let http = reqwest::Client::new();
+          // 如有多个用户分配的标识，请添加 client_id=<IDENTITY_CLIENT_ID>
+          // 到查询中以选择其中一个。
+          let request = if let Ok(endpoint) = env::var("IDENTITY_ENDPOINT") {
+              // App Service、Functions、Container Apps
+              http.get(endpoint)
+                  .header("X-IDENTITY-HEADER", env::var("IDENTITY_HEADER")?)
+                  .query(&[("api-version", "2019-08-01"), ("resource", AUDIENCE)])
+          } else {
+              // VM 或 VM 规模集：Azure Instance Metadata Service (IMDS)
+              http.get("http://169.254.169.254/metadata/identity/oauth2/token")
+                  .header("Metadata", "true")
+                  .query(&[("api-version", "2018-02-01"), ("resource", AUDIENCE)])
+          };
+          let response = request.timeout(Duration::from_secs(5)).send().await?;
+          let token: TokenResponse = response.error_for_status()?.json().await?;
+          Ok(token.access_token)
+      }
+
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::from_fn(fetch_entra_token))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello from Azure");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ### 验证设置
@@ -791,12 +849,12 @@ az ad sp create --id "$APP_ID"
 
 ### 获取并使用令牌
 
-在运行时，pod 执行两跳交换。它将 Kubernetes 投射令牌（`AZURE_FEDERATED_TOKEN_FILE` 处的文件）作为联合 `client_credentials` 断言发送到 Entra 的令牌端点。然后，它在 `POST /v1/oauth/token` 处交换所得的 Entra 访问令牌。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`) 时，SDK 会处理第二次交换和刷新循环，如以下示例所示。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用它。
+在运行时，pod 执行两跳交换。它将 Kubernetes 投射令牌（`AZURE_FEDERATED_TOKEN_FILE` 处的文件）作为联合 `client_credentials` 断言发送到 Entra 的令牌端点。然后，它在 `POST /v1/oauth/token` 处交换所得的 Entra 访问令牌。当您提供 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`) 时，SDK 会处理第二次交换和刷新循环，如以下示例所示。当该选项接受令牌提供程序时，SDK 会在每次刷新时再次调用它。
 
 示例中出现了两个不同的客户端 ID。`<APP_ID>` 是来自[注册令牌受众](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#register-the-token-audience)的受众应用注册的客户端 ID。作用域 `api://<APP_ID>/.default` 向 Entra 请求一个面向该受众的令牌。`AZURE_CLIENT_ID` 由 webhook 注入，是托管标识的客户端 ID，用于标识调用方。请勿将二者互相替换。
 
 <Tip>
-  如果您的工作负载已在使用 Azure Identity 客户端库，请从该库获取 Entra 令牌（使用 `DefaultAzureCredential` 并指定作用域 `api://<APP_ID>/.default`），而不是自己执行两跳交换。按照示例的方式将其提供给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`)。该库会读取相同的 `AZURE_FEDERATED_TOKEN_FILE`、`AZURE_CLIENT_ID` 和 `AZURE_TENANT_ID` 环境变量，并处理 Entra 交换。
+  如果您的工作负载已在使用 Azure Identity 客户端库，请从该库获取 Entra 令牌（使用 `DefaultAzureCredential` 并指定作用域 `api://<APP_ID>/.default`），而不是自己执行两跳交换。按照示例的方式将其提供给 `identity_token_provider` (typescript: `identityTokenProvider`; php: `identityProvider`; csharp: `IdentityTokenProvider`; go: `option.WithFederationTokenProvider()`; java: `IdentityTokenConfig`; rust: `.identity_token()`)。该库会读取相同的 `AZURE_FEDERATED_TOKEN_FILE`、`AZURE_CLIENT_ID` 和 `AZURE_TENANT_ID` 环境变量，并处理 Entra 交换。
 </Tip>
 
 <CodeGroup>
@@ -1241,6 +1299,63 @@ az ad sp create --id "$APP_ID"
   )
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  // cargo add reqwest --features form,json
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use std::{env, time::Duration};
+
+      use anthropic::{
+          ClientBuilder,
+          credentials::{IdentityToken, WorkloadIdentity},
+          types::messages::{MessageCreateParams, MessageParam, Model},
+      };
+      use tokio::fs;
+
+      const JWT_BEARER: &str = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
+
+      #[derive(serde::Deserialize)]
+      struct TokenResponse {
+          access_token: String,
+      }
+
+      async fn fetch_entra_token_via_federation() -> anyhow::Result<String> {
+          let federated_token = fs::read_to_string(env::var("AZURE_FEDERATED_TOKEN_FILE")?).await?;
+          let tenant_id = env::var("AZURE_TENANT_ID")?;
+          let url = format!("https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token");
+          let response = reqwest::Client::new()
+              .post(url)
+              .form(&[
+                  ("client_id", env::var("AZURE_CLIENT_ID")?.as_str()),
+                  ("grant_type", "client_credentials"),
+                  ("scope", "api://<APP_ID>/.default"),
+                  ("client_assertion_type", JWT_BEARER),
+                  ("client_assertion", &federated_token),
+              ])
+              .timeout(Duration::from_secs(5))
+              .send()
+              .await?;
+          let token: TokenResponse = response.error_for_status()?.json().await?;
+          Ok(token.access_token)
+      }
+
+      let workload = WorkloadIdentity::builder()
+          .identity_token(IdentityToken::from_fn(fetch_entra_token_via_federation))
+          .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
+          .organization_id(env::var("ANTHROPIC_ORGANIZATION_ID")?)
+          .service_account_id(env::var("ANTHROPIC_SERVICE_ACCOUNT_ID")?)
+          .workspace_id(env::var("ANTHROPIC_WORKSPACE_ID").unwrap_or_default())
+          .build();
+      let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+      let question = MessageParam::user("Hello from Azure");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ### 验证设置
@@ -1250,7 +1365,7 @@ az ad sp create --id "$APP_ID"
 * **颁发者不匹配：** 注册的 `issuer_url` 必须与令牌的 `iss` 声明完全匹配。v2.0 令牌携带 `https://login.microsoftonline.com/<TENANT_ID>/v2.0`。如果解码后的 `ver` 声明为 `1.0`，请参阅[如果您的令牌是 v1.0](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#if-your-tokens-are-v1-0)。
 * **令牌有效期：** 如果租户令牌有效期策略或 CAE 将 `client_credentials` 令牌的有效期延长到超过 7,500 秒，请按照[为 AKS 上的 Entra Workload Identity 配置 Anthropic](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#configure-anthropic-2)中的说明提高颁发者的 `max_jwt_lifetime_seconds`。
 * **受众不匹配：** 规则的 `audience` 必须与令牌的 `aud` 完全相等：对于本指南配置的 v2.0 令牌，即受众应用注册的客户端 ID。
-* **声明名称不匹配：** 如果规则匹配的是令牌不携带的声明，则永远不会通过。v1.0 令牌在 `appid` 而非 `azp` 中携带客户端 ID。请参阅[如果您的令牌是 v1.0](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#if-your-tokens-are-v1-0)。
+* **声明名称不匹配：** 基于令牌未携带的声明进行匹配的规则永远不会通过。v1.0 令牌在 `appid` 而非 `azp` 中携带客户端 ID。请参阅[如果您的令牌是 v1.0](https://platform.claude.com/docs/zh-CN/manage-claude/wif-providers/azure#if-your-tokens-are-v1-0)。
 
 ## 如果您的令牌是 v1.0
 

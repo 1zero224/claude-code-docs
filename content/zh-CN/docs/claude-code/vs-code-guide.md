@@ -196,7 +196,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 审查提议的编辑
 
-当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您会丢失所做的调整，并可能拒绝该编辑。
+当 Claude 请求编辑文本文件的权限时（例如在 [Manual 模式](#switch-permission-modes)下），编辑器中会打开一个 diff。在您点击聊天面板中的 **Yes** 或 **No** 之前，请保持 diff 处于打开且未保存状态。如果您保存了 diff，可能会意外接受该编辑。如果您关闭了它，您可能会丢失所做的调整或拒绝该编辑。
 
 例如，此截图显示了对 Python 文件的提议编辑以及权限提示：
 
@@ -211,7 +211,7 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 
 ### 在 Claude 编辑后审查更改
 
-要查看 Claude 在本次会话中编辑的文件，请从命令面板运行 **Claude Code: Review Session Changes**。这会打开一个只读 diff 标签页。该标签页会省略某些文件，例如仅由 shell 命令更改的文件。
+要查看 Claude 在本次会话中编辑的文件，请从命令面板运行 **Claude Code: Review Session Changes**。这会打开一个只读 diff 标签页。该标签页可能会省略某些文件，例如仅由 shell 命令更改的文件。
 
 ### 使用检查点回退
 
@@ -306,11 +306,15 @@ Claude 可以使用 [Mermaid](https://mermaid.js.org/)（一种用于图表的�
 在您重新加载窗口或重启 VS Code 后，对话是否会重新打开取决于它所在的位置：
 
 * **在编辑器标签页中**：对话会随其标签页一起恢复
-* **在侧边栏中**：如果您或 Claude 在过去 10 分钟内在其中写过内容，对话会恢复。否则，请[恢复它](#resume-past-conversations)
+* **在侧边栏中**：如果您在过去 10 分钟内发送过消息或 Claude 在过去 10 分钟内完成过回复，对话会恢复。要自行重新打开它，请[恢复它](#resume-past-conversations)
 
-如果重新加载在过去一小时内中断了 Claude，Claude 默认会继续被中断的步骤，除非另一个 Claude Code 进程已打开该会话。要让 Claude 在重新加载后等待您，请取消勾选 [`continueAfterReload` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)。当您在 VS Code 的环境或 [`environmentVariables` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#startup-settings)中设置以 `CLAUDE_CODE_RESUME_` 开头的[变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)时，它们在聊天面板中不起作用。
+如果重新加载在过去一小时内中断了 Claude，Claude 默认会继续被中断的步骤。在某些情况下，Claude 会等待您，例如另一个 Claude Code 进程已打开该会话时。要让 Claude 在重新加载后等待您，请取消勾选 [`continueAfterReload` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#extension-settings)。
 
 如果您看到[计划模式](#review-a-plan)现已关闭的通知，则说明 Claude 没有继续。要继续规划，请在发送下一条消息之前将[权限模式切换](#switch-permission-modes)为 **Plan**。
+
+> [!NOTE]
+>
+> 当您在 VS Code 的环境或 [`environmentVariables` 设置](https://code.claude.com/docs/zh-CN/vs-code-settings#startup-settings)中设置以 `CLAUDE_CODE_RESUME_` 开头的[变量](https://code.claude.com/docs/zh-CN/env-vars.md#variables)时，它们在聊天面板中不起作用。
 
 ## 连接 MCP 服务器、插件和 Chrome
 

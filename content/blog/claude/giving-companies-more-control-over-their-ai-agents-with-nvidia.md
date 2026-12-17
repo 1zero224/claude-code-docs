@@ -28,9 +28,19 @@ Companies are already using Managed Agents with self-hosted sandboxes to enhance
 **Availability**
 Claude Managed Agents is available today in public beta. NVIDIA OpenShell is open source under the Apache 2.0 license and available on [GitHub (opens in new tab)](https://github.com/NVIDIA/OpenShell) and NVIDIA's [developer resources page (opens in new tab)](https://docs.nvidia.com/openshell/latest/about/overview).
 Explore our [docs (opens in new tab)](https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes) to learn more and follow our [cookbooks (opens in new tab)](https://github.com/anthropics/claude-quickstarts/tree/main/managed-agents/self-hosted-sandboxes/openshell) to set up your sandbox provider.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -43,8 +53,10 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Introducing the reseller program for the Claude Partner Network
 ](https://claude.com/resources/articles/introducing-reseller-program)
+View more

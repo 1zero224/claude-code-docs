@@ -117,4 +117,4 @@ featureMetadata:
 * **新增的内容：** 一个 `self_hosted` 环境、一个您在 Claude Console 中生成的环境密钥，以及一个由您运行的 worker。[自托管沙箱快速入门](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes#quickstart)涵盖了这三项内容。
 * **停止工作的内容：** [使用自托管沙箱时您需要承担和放弃的内容](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#what-you-take-on-and-give-up-with-a-self-hosted-sandbox)中列出的功能。
 
-如果您通过云平台使用 Managed Agents，记忆存储不会沿用，并且 worker 不使用环境密钥。请参阅[云平台上的差异](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#differences-on-cloud-platforms)。
+在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，记忆存储不会沿用。那里的 worker 不使用环境密钥。有关其他差异，请参阅[云平台上的差异](https://platform.claude.com/docs/zh-CN/managed-agents/choosing-an-environment#differences-on-cloud-platforms)。

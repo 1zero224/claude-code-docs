@@ -127,9 +127,20 @@ To learn more, we recommend you:
   - Read [How Anthropic's engineers turn ideas into AI agents](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents) for how our forward deployed engineers take an agent from idea to production.
 ## Acknowledgements
 *Written by Alexander Bricken. I'm grateful for contributions from Alex Paris, Mikaela Grace, Tobias Harrison-Noonan, Michael Segner, and Willem Pienaar. This work reflects the collective efforts of our Applied AI and Forward Deployed Engineering teams at Anthropic.*
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 11, 2026
 ### Giving defenders the advantage in the AI transition
 Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
@@ -139,14 +150,17 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)[
 Article Dec 7, 2026
 ### How Anthropic's engineers turn ideas into AI agents
 The process our forward deployed engineers use to get agents through use case intake, design, evals, and sign-off, and into production in large enterprises.
 Claude Platform
 ](https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents)
+View more

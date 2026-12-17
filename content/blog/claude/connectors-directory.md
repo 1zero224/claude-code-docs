@@ -25,9 +25,19 @@ Here are some ways you could use Claude with connected tools:
 You can explore our directory of recommended tools at [claude.ai/directory](http://claude.ai/directory). Click "Connect" to authenticate (or “Install” for desktop extensions), and Claude gains access to your work context. You can also browse featured tools at [anthropic.com/partners/mcp](https://www.anthropic.com/partners/mcp).
 ![Screenshot of a connectors dialog box in Claude app, showing various tools and services users can explore and connect to Claude. ](https://assets.claude.com/78b167a1a7db601cd0ff39356d03e9925e59baba.png)
 The directory is available now to all Claude users on web and desktop. Local desktop extensions are available through the Claude Desktop app. Connectors to remote apps and services are available to paid plan users only.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -40,10 +50,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

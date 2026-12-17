@@ -110,7 +110,7 @@ Each write tool appears only when its scope is in the entry's list, so granting 
 
 Sending drafts and forwarding mail also require a mail read scope (one of `Mail.Read`, `Mail.ReadWrite`, or `Mail.Read.Shared`) for the pre-send checks; the standard read set already includes one.
 
-By default, each call that Claude makes to a write tool needs approval. Administrators can change a tool's approval state with [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers).
+By default, Claude asks the user before each call to a write tool. The prompt can offer [an approval for the rest of the task](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#how-built-in-servers-behave), except for `outlook_delete_event`, `outlook_respond_to_event`, `outlook_set_vacation`, and the eight [send tools](#approvals-for-send-tools). Administrators can change a tool's approval state with [`toolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers).
 
 ### Approvals for send tools
 

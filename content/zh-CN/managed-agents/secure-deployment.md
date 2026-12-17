@@ -56,6 +56,8 @@ featureMetadata:
 
 [安全风险与沙箱边界](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-risks)解释了这些设置为何重要以及它们无法防范哪些情况。要审查和监控会话，请参阅[审查和监控智能体会话](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment-monitoring)。
 
+在 Amazon Bedrock 上，其中一些设置不可用或具有不同的默认值，因此请先查看[在 Amazon Bedrock 上有何不同](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。有关您在该平台上需要保护的内容，请参阅 AWS 的 [Security and IAM roles for Claude Managed Agents](https://docs.aws.amazon.com/bedrock/latest/userguide/claude-managed-agents-bedrock-security.html)。
+
 如果您使用 Claude Models on Google Cloud (Anthropic managed)，请在依赖工作区来限制访问之前，先阅读[通过 Google Cloud IAM 进行访问](https://platform.claude.com/docs/zh-CN/managed-agents/secure-deployment#access-through-google-cloud-iam)。
 
 Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/claude-api-skill)提供了一个 `managed-agents-secure` 命令，可根据本指南检查智能体、其环境及其保管库：
@@ -225,6 +227,17 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
       }
     }
   )
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::environments::{
+      BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+  };
+
+  let networking = BetaLimitedNetworkParams::new().allowed_hosts(["help.example.com"]);
+  let config = BetaCloudConfigParams::new().networking(networking);
+  let params = EnvironmentCreateParams::new("support-agent").config(config);
+  let environment = client.beta().environments().create(params).await?;
   ```
 </CodeGroup>
 
@@ -792,6 +805,53 @@ Claude Code 附带的 [Claude API 技能](https://platform.claude.com/docs/zh-CN
       }
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      BetaManagedAgentsAgentToolParams, BetaManagedAgentsAgentToolset20260401Params,
+      BetaManagedAgentsAgentToolsetDefaultConfigParams, BetaManagedAgentsCustomToolInputSchema,
+      BetaManagedAgentsCustomToolParams, BetaManagedAgentsPermissionPolicy,
+      BetaManagedAgentsReadToolConfigParams, BetaManagedAgentsWebFetchToolConfigParams,
+      BetaManagedAgentsWriteToolConfigParams,
+  };
+  use serde_json::json;
+
+  let defaults = BetaManagedAgentsAgentToolsetDefaultConfigParams::new()
+      .enabled(false)
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_ask());
+  let read = BetaManagedAgentsReadToolConfigParams::new()
+      .enabled(true)
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_allow());
+  let write = BetaManagedAgentsWriteToolConfigParams::new()
+      .enabled(true)
+      .permission_policy(BetaManagedAgentsPermissionPolicy::auto());
+  let web_fetch = BetaManagedAgentsWebFetchToolConfigParams::new()
+      .enabled(true)
+      .allowed_domains(["help.example.com"])
+      .permission_policy(BetaManagedAgentsPermissionPolicy::auto());
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .default_config(defaults)
+      .add_config(read)
+      .add_config(write)
+      .add_config(web_fetch);
+
+  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+      "type": "object",
+      "properties": {
+          "order_id": { "type": "string", "description": "The order ID from the ticket" },
+      },
+      "required": ["order_id"],
+  }))?;
+  let lookup_order = BetaManagedAgentsCustomToolParams::builder()
+      .name("lookup_order")
+      .description(
+          "Look up one order by its ID. Returns the status, the items, and the delivery date.",
+      )
+      .input_schema(schema)
+      .build();
+
+  let tools: Vec<BetaManagedAgentsAgentToolParams> = vec![toolset.into(), lookup_order.into()];
   ```
 </CodeGroup>
 

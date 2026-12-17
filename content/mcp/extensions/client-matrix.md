@@ -63,7 +63,7 @@ Tools for building, testing and debugging MCP servers.
 | - | :-: | :-: | :-: | :-: | :-: | :-: |
 | [Postman](https://postman.com) | | | | | | |
 | [MCPJam](https://www.mcpjam.com/) | | | | | | |
-| [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | [Partial](https://github.com/modelcontextprotocol/inspector/blob/main/docs/mcp-app-review.md) | | | [Partial](https://github.com/modelcontextprotocol/inspector/blob/main/clients/cli/README.md#skill-verification---verify) | | |
+| [MCP Inspector](https://github.com/modelcontextprotocol/inspector) | | | | | | |
 | [mcpc MCP CLI](https://github.com/apify/mcpc) | | | | | | |
 
 ### Frameworks and SDKs

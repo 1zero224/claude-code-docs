@@ -52,7 +52,7 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 <CodeGroup>
   <CodeGroupItem>
-    本页中的 cURL 示例从 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)获取访问令牌。工作负载则发送其[联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)，密钥持有者在 `x-api-key` 标头中发送开发者 API 密钥。
+    本页中的 cURL 示例从 [CLI 登录](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/authentication)获取访问令牌。工作负载（例如服务器）则在 `Authorization` 标头中发送其[联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)。
 
     ```bash cURL
     curl "https://api.anthropic.com/v1/user_profiles/eligibility_lists?policy=efs_edc_20261119&limit=1" \
@@ -168,6 +168,19 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
   page.data.each do |version|
     puts "#{version.id} #{version.file.size_bytes} #{version.file.sha256}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = EligibilityListListParams::new("efs_edc_20261119").limit(1);
+  let lists = client.beta().user_profiles().eligibility_lists();
+  let page = lists.list(params).await?;
+
+  for version in page.data {
+      let file = version.file;
+      println!("{} {} {}", version.id, file.size_bytes, file.sha256);
+  }
   ```
 </CodeGroup>
 
@@ -295,6 +308,15 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
   IO.copy_stream(file, "eligibility_list.csv")
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let lists = client.beta().user_profiles().eligibility_lists();
+  let file = lists.download("elst_011CZkZEw1jJdr7oATSiWoB2").await?;
+
+  file.save_to("eligibility_list.csv").await?;
+  ```
 </CodeGroup>
 
 在使用文件之前，请检查其大小和 SHA-256 哈希值是否与 `size_bytes` 和 `sha256` 一致。如果任一值不一致，请重新下载整个文件。
@@ -329,42 +351,55 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 ## 分隔符合条件的流量
 
-对于您的条款所涵盖的模型，请通过启用了 ZDR 的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)发送符合条件的终端客户的请求。通过另一个启用了 [30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)的独立工作区发送不符合条件的终端客户的请求。
+对于您的条款所涵盖的模型，请将流量分为两组：
+
+* 通过启用了 ZDR 的[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)发送**符合条件的终端客户**的请求。
+* 请通过另一个启用了 [30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)的独立工作区发送**不符合条件的终端客户**的请求。
 
 如果符合条件的终端客户向其自己的客户提供 Claude，则只有其内部使用可以获得 ZDR。请通过启用了 30 天保留的工作区发送其其他请求。
 
-在 Verification Portal 中接受条款会为您的工作区开启以 ZDR 方式访问这些模型的权限。访问权限开启后，它将涵盖为您的终端客户提供服务的组织中所有未启用 30 天保留的工作区，包括默认工作区。因此，在将不符合条件的终端客户的请求发送到这些模型之前，请先为其设置工作区。
-
-您为此创建的工作区不会复制您其他工作区的设置。在通过该工作区发送请求之前，如果您使用仅限美国的推理，请检查其[数据驻留设置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。另请检查其[支出和速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)。
-
-在何处分隔这两组取决于您的平台：
+分隔这两组的方式取决于平台：
 
 * **Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed)：** 为每组使用单独的工作区。
-* **Amazon Bedrock：** 请咨询您的客户团队。
-* **Claude Models on Google Cloud (Google managed)：** 请咨询您的客户团队。
-* **Microsoft Foundry：** 请咨询您的客户团队。
+* **Amazon Bedrock：** 为每组使用单独的 AWS 账户，并将账户 ID 发送给您的客户团队。
+* **Claude Models on Google Cloud (Google managed)：** 为每组使用单独的 Google Cloud 项目，并将项目 ID 发送给您的客户团队。
+* **Microsoft Foundry：** 请咨询您的客户团队如何分隔这两组。
 
-在任何云平台上，请在接受条款之前联系您的 Anthropic 客户团队，因为他们可能需要先设置访问权限。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，仅接受条款并不会开启以 ZDR 方式访问的权限。在将符合条件的流量迁移到任何云平台之前，请等待您的 Anthropic 客户团队确认以 ZDR 方式访问的权限已开启。
+如果您自己的使用量与终端客户流量位于同一组织中，请通过第三个工作区发送。如果您计划采用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，请改为对您自己的使用量使用[单独的组织](https://support.claude.com/en/articles/9796807-create-and-manage-workspaces-in-the-claude-console#h_816b6c2559)，这样您只需迁移一次流量。在创建该组织之前，请与您的客户团队一起规划其设置，因为新组织在启动时可能没有 [Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)。
 
-如果您自己的使用量与终端客户流量位于同一组织中，请通过第三个工作区发送。如果您计划采用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，请改为对您自己的使用量使用单独的组织。这样，您只需迁移一次流量。
+如果您具有 [Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)，在 Verification Portal 中接受条款会为您的工作区开启以 ZDR 方式访问这些模型的权限。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，仅接受条款并不会开启以 ZDR 方式访问的权限。
 
-要设置工作区，请按以下步骤操作：
+<Warning>
+  访问权限开启后，它将涵盖为您的终端客户提供服务的组织中所有未启用 30 天保留的工作区，包括默认工作区。因此，在将不符合条件的终端客户的请求发送到这些模型之前，请先为其设置工作区。
+</Warning>
+
+在任何云平台上，请在接受条款之前联系您的 Anthropic 客户团队，因为他们可能需要先设置访问权限。在将符合条件的流量迁移到该平台之前，请等待他们确认以 ZDR 方式访问的权限已开启。
+
+以下步骤用于在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上设置工作区：
 
 <Steps>
   <Step title="创建工作区">
-    请组织管理员为每组流量[创建一个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#create-a-workspace)。不要为任一组使用默认工作区，因为它始终遵循组织的数据保留设置。
+    请组织管理员为每组流量[创建一个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#create-a-workspace)。不要为任一组使用默认工作区。在 Claude API 上，组织角色允许 API 访问的每个用户都可以使用默认工作区。
+
+    新工作区不会复制其他工作区的设置。在使用之前，请检查其[支出和速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)；如果您使用仅限美国的推理，还请检查其[数据驻留设置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#workspace-level-restrictions)。如果您在门户之外签署了 ZDR 条款，请在通过新工作区发送流量之前咨询您的客户团队。
   </Step>
 
   <Step title="开启 30 天保留">
-    此步骤仅适用于具有[Legacy ZDR 安排](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)的组织。在其他组织中，工作区使用标准数据保留，接受条款不会改变这一点。请联系您的客户团队以获取 ZDR，然后返回此步骤。如果您不确定适用哪种情况，请在 Claude Console 的[数据保留](https://platform.claude.com/data-controls/retention)页面上检查新工作区的设置。
+    <Warning>
+      如果您的 [Business Associate Agreement（业务伙伴协议，BAA）](https://support.claude.com/en/articles/15455031) 仅在您使用 ZDR 时才涵盖"protected health information"（受保护的健康信息），即 PHI，请勿通过保留期为 30 天的工作区发送 PHI。
+    </Warning>
+
+    此步骤仅适用于具有 Legacy ZDR 的组织。如果您没有或不确定，请参阅[如果您没有 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#without-legacy-zdr)。
 
     请组织管理员为服务于不符合条件的终端客户的工作区[开启 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace)。
+
+    要将 PHI 与[要求 30 天保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型一起使用，请向您的客户团队咨询单独的 [HIPAA-ready 组织](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)。在他们确认该组织已就绪之前，请勿发送 PHI。
   </Step>
 
-  <Step title="设置您的工作负载">
-    在 Claude API 上，为您的工作负载提供其发送请求所用的每个工作区的凭据。使用[服务账户的联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#service-accounts)或[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，则改为[在每个请求中指定其工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
+  <Step title="设置工作负载">
+    在 Claude API 上，为您的工作负载提供其使用的每个工作区的凭据：[服务账户的联合令牌](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#service-accounts)或[开发者 API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#scope)。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，则改为[在每个请求中指定其工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#access-on-cloud-platforms)。
 
-    如果某个工作负载服务于多个组，请让它根据您的资格检查结果为每个请求选择工作区。迁移到新工作区的工作负载无法访问其旧工作区中的某些资源，因此请查看[哪些资源的范围限定于工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)。
+    如果某个工作负载服务于多个组，请让它根据您的资格检查结果为每个请求选择工作区。更换工作区的工作负载无法访问其旧工作区中的某些资源，因此请查看[哪些资源的范围限定于工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#api-keys-and-resource-scoping)。
   </Step>
 
   <Step title="测试每个工作区">
@@ -374,15 +409,23 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
 ### 检查访问权限是否已开启
 
-在迁移符合条件的流量之前，请检查您的设置：
+在迁移符合条件的流量之前，请检查您的设置。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，请咨询您的客户团队如何检查。在其他平台上，请确认保留设置并发送测试请求：
 
-1. 请组织管理员在 Claude Console 中打开[数据保留](https://platform.claude.com/data-controls/retention)页面。如果页面顶部有下拉菜单，请在其中选择每个工作区。
-2. 确认服务于不符合条件的终端客户的工作区使用标准数据保留，而符合条件的终端客户所用的工作区不使用标准数据保留。错误的设置不会返回错误。
-3. 通过符合条件的终端客户所用的工作区，向您的条款所涵盖的模型发送一个请求。在访问权限开启之前，该请求会返回 `404` 或 `400` 错误。有关 `400` 错误，请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+<Steps>
+  <Step title="确认保留设置">
+    请组织管理员在 Claude Console 中打开[数据保留](https://platform.claude.com/data-controls/retention)页面。如果页面顶部有下拉菜单，请在其中选择每个工作区。
 
-请勿为了消除该错误而在该工作区开启 30 天保留。如果错误持续存在，或者该工作区使用标准数据保留，请联系您的客户团队。在 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 上，请咨询您的客户团队如何检查。
+    确认服务于不符合条件的终端客户的工作区使用标准（30 天）数据保留，而符合条件的终端客户所用的工作区不使用标准数据保留。错误的设置不会返回错误。
+  </Step>
 
-访问权限开启后，将符合条件的流量迁移到符合条件的终端客户所用的工作区。在访问权限开启且您已记录该客户符合条件、已标记该客户并已迁移其流量之前，请勿告知终端客户 ZDR 已适用。
+  <Step title="发送测试请求">
+    通过符合条件的终端客户所用的工作区，向您的条款所涵盖的模型发送一个请求。在访问权限开启之前，该请求会返回 `404` 错误或[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)中所述的 `400` 错误。请勿为了消除该错误而在该工作区开启 30 天保留。
+  </Step>
+</Steps>
+
+如果错误持续存在，或者该工作区使用标准数据保留，请联系您的客户团队。
+
+访问权限开启后，将符合条件的流量迁移到符合条件的终端客户所用的工作区。在访问权限开启且您已记录终端客户符合条件、已标记这些客户并已迁移其流量之前，请勿告知终端客户 ZDR 已适用。
 
 ## 标记每个符合条件的终端客户
 
@@ -557,6 +600,23 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 
   puts profile.policy_attestations
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::{
+      AnthropicBeta,
+      user_profiles::{BetaUserProfilePolicyAttestationParams, UserProfileUpdateParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let attestation = BetaUserProfilePolicyAttestationParams::list("elst_011CZkZEw1jJdr7oATSiWoB2");
+  let params = UserProfileUpdateParams::new("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+      .policy_attestations([("efs_edc_20261119", attestation)])
+      .add_beta(AnthropicBeta::PlatformEfsAttestation2026_11_05);
+  let profile = client.beta().user_profiles().update(params).await?;
+
+  println!("{:?}", profile.policy_attestations);
+  ```
 </CodeGroup>
 
 响应会在 `policy_attestations` 中显示该标记。要在之后读取该标记，请使用相同的 beta 标头检索用户配置文件。如果更新失败，请检查状态：
@@ -570,6 +630,10 @@ Anthropic 以一系列版本的形式发布该列表。每个版本都是一个�
 然后，在此终端客户的每个请求中[发送用户配置文件的 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)。
 
 ## 规则和特殊情况
+
+### 如果您没有 Legacy ZDR
+
+要确认您是否具有 Legacy ZDR，请在[数据保留](https://platform.claude.com/data-controls/retention)页面上检查新工作区的设置。如果没有 Legacy ZDR，您的工作区使用标准数据保留，接受条款不会改变这一点。请联系您的客户团队以获取 ZDR，然后返回[分隔符合条件的流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)中的**开启 30 天保留**步骤。
 
 ### 如果您的终端用户无法向模型发送提示
 
@@ -718,6 +782,19 @@ Anthropic 也可能会停用某个版本。如果您发送已停用版本的 ID 
   )
 
   puts profile.policy_attestations
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::{AnthropicBeta, user_profiles::UserProfileUpdateParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UserProfileUpdateParams::new("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+      .policy_attestations([("efs_edc_20261119", None)])
+      .add_beta(AnthropicBeta::PlatformEfsAttestation2026_11_05);
+  let profile = client.beta().user_profiles().update(params).await?;
+
+  println!("{:?}", profile.policy_attestations);
   ```
 </CodeGroup>
 

@@ -69,7 +69,7 @@ CLI 登录、工作负载身份联合和 App Attest 会为您的代码提供一�
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -170,8 +170,8 @@ Admin API 密钥无法调用 Claude。Claude Console 将开发者 API 密钥称�
 
 某些组织和工作区设置会阻止浏览器请求，即使带有该标头也不行。这些设置包括：
 
-* [“zero data retention”（零数据保留，即 ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)
-* 附加到工作区的[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)
+* [“Legacy zero data retention”（旧版零数据保留，即 Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)
+* [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)
 
 没有任何 Claude Console 设置可以覆盖此阻止。对于被阻止的请求，即使凭据有效，API 也会返回 401 `authentication_error`。错误消息以 `CORS requests are not allowed for this Organization` 开头。
 

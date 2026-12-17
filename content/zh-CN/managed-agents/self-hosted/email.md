@@ -50,7 +50,7 @@ description: 将您的自托管 Claude Managed Agents 服务器连接到 SMTP �
        IFS= read -rs SMTP_PASSWORD
        ```
 
-       然后，使用以下命令将其添加到 `cma-server-keys` Secret 中，该命令会保留 Secret 的其他键。如果设置了 `server.secretName`，请改用该名称。如果您的 values 文件中有 `earlierNames: true`，请在 [Kubernetes：您的对象名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#object-names)中查找本页应使用的名称。
+       然后，使用以下命令将其添加到 `cma-server-keys` Secret 中，该命令会保留 Secret 的其他键。如果设置了 `server.secretName`，请改用该名称。如果您的 values 文件中有 `earlierNames: true`，请在[早期的对象和命令名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#object-names)中查找本页应使用的名称。
 
        ```bash
        [ -n "$SMTP_PASSWORD" ] && printf '{"data":{"CMA_MAIL__PASSWORD":"%s"}}' "$(printf %s "$SMTP_PASSWORD" | base64 | tr -d '\n')" \

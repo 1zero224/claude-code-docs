@@ -63,9 +63,19 @@ You can [download the app (opens in new tab)](https://claude.com/product/claude-
 Claude Duet uses the memory, skills, plugins, and connected apps already in your Claude account, so it has context on your work from your first message. Pick one thing on your plate today and ask Claude to take it on.
 In your plan, the work you do with Claude Duet uses the same limits as Claude and Claude Code. More complex tasks, like building a financial model, can use more than a typical conversation.
 Learn more about how to get started in our [help center. (opens in new tab)](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) To see Claude Duet in action, [register for our live webinar (opens in new tab)](https://claude.com/resources/webinars/meet-claude-duet) with the team that built it on Thursday, December 17 at 11 AM PT.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -78,10 +88,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

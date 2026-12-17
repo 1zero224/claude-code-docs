@@ -752,6 +752,88 @@ First privately list what you need next; then request every item that doesn't de
 
   puts response.content.find { it.type == :text }&.text
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMessageParam, BetaStopReason, BetaSystemMessageParam,
+                  BetaSystemMessageParamClearAt, BetaTool, BetaToolResultBlockParam,
+                  BetaToolUseBlock, MessageCreateParams,
+              },
+          },
+          messages::Model,
+      },
+  };
+  use schemars::JsonSchema;
+  use serde::Deserialize;
+
+  const BATCH_NUDGE: &str = "First privately list what you need next; then request every item \
+      that doesn't depend on another's result in this one response.";
+
+  // 用内存中的文件代替工作目录，使示例可在任何环境中运行。
+  const PYPROJECT: &str = r#"[project]
+  name = "demo"
+  version = "0.1.0"
+  description = "Demo project for the batching example"
+  "#;
+  const README: &str = "# demo
+
+  A small demo project. Run `demo --help` for usage.
+  ";
+
+  #[derive(Deserialize, JsonSchema)]
+  struct ReadFile {
+      path: String,
+  }
+
+  fn read_file(call: &BetaToolUseBlock) -> BetaToolResultBlockParam {
+      let input = match call.parse_input::<ReadFile>() {
+          Ok(input) => input,
+          Err(error) => return call.error_result(error.to_string()),
+      };
+      match input.path.as_str() {
+          "pyproject.toml" => call.result(PYPROJECT),
+          "README.md" => call.result(README),
+          path => call.error_result(format!("File not found: {path}")),
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let tool = BetaTool::for_type::<ReadFile>("read_file")
+          .description("Read a UTF-8 text file from the working directory.");
+      let question = BetaMessageParam::user("Summarize pyproject.toml and README.md.");
+      let mut params = MessageCreateParams::new(Model::ClaudeFable5_1, [question], 16_000)
+          .add_beta(AnthropicBeta::MidConversationSystemClearAt2026_08_21)
+          .add_tool(tool);
+
+      let mut response = client.beta().messages().create(&params).await?;
+      while response.stop_reason == Some(BetaStopReason::ToolUse) {
+          let tool_results: Vec<_> = response.tool_uses().map(read_file).collect();
+          let nudge = BetaSystemMessageParam::new(BATCH_NUDGE)
+              .clear_at(BetaSystemMessageParamClearAt::NextUserMessage);
+          params = params
+              // 按返回原样追加 assistant 轮次，包括 thinking 块。
+              .add_message(response)
+              // 将工具结果作为 user 轮次发送，再附上一份新的提示副本，作为
+              // 轮次范围的系统消息。保留之前的副本：API 会清除它们，
+              // 因此模型只会看到最新的一份。
+              .add_message(BetaMessageParam::user(tool_results))
+              .add_message(nudge);
+          response = client.beta().messages().create(&params).await?;
+      }
+
+      println!("{}", response.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## 保持对话历史仅追加

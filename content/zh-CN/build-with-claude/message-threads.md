@@ -266,6 +266,10 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
     puts block.text if block.type == :text
   end
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有线程辅助工具。请改为[自行发送 `thread` 字段](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#send-the-thread-field-yourself)。
+  </CodeGroupItem>
 </CodeGroup>
 
 ## 自行发送 `thread` 字段
@@ -594,6 +598,29 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   second.content.each do |block|
     puts block.text if block.type == :text
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 第 1 轮：发送完整对话并创建一个线程
+  let greeting = BetaMessageParam::user("Hi! I have a question about an order.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [greeting], 1024)
+      .cache_control(BetaCacheControl::ephemeral())
+      .system("You are a support agent for Acme. Keep replies short.")
+      .thread(BetaMessageThreadParam::create())
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12);
+  let first = client.beta().messages().create(params).await?;
+
+  // 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
+  // 省略 system 和 tools：线程会保留它们。
+  let question = BetaMessageParam::user("How long does standard shipping usually take?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .cache_control(BetaCacheControl::ephemeral())
+      .thread(BetaMessageThreadParam::continue_from(first.id))
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12);
+  let second = client.beta().messages().create(params).await?;
+  println!("{}", second.text());
   ```
 </CodeGroup>
 

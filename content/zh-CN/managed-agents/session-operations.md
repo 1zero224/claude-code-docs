@@ -221,11 +221,24 @@ featureMetadata:
     }
   )
   ```
+
+  ```rust Rust
+  let linear = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("linear")
+      .url("https://mcp.linear.app/sse")
+      .build();
+  let update = BetaManagedAgentsSessionAgentUpdate::new()
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .add_tool(BetaManagedAgentsAgentToolParams::mcp_toolset("linear"))
+      .add_mcp_server(linear);
+  let params = SessionUpdateParams::new(&session.id).agent(update);
+  client.beta().sessions().update(params).await?;
+  ```
 </CodeGroup>
 
 ## 更新会话预算
 
-[使用预算创建的](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#set-a-session-budget)会话接受两种预算更新：使用新的 `max_list_cost` (java, php: `maxListCost`; csharp, go: `MaxListCost`) 替换上限，以及通过传递 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`) 移除上限。这两种方式都会自动恢复因会话达到上限而暂停的工作。替换后的上限可以高于或低于当前上限，但必须严格大于会话已消耗的标价成本。移除是单向的：只有当前拥有预算的会话才接受非 null 的 `budget` (csharp, go: `Budget`)。因此，您无法重新添加已移除的预算，也无法为创建时没有预算的会话添加预算。有关请求示例、错误行为以及哪些内容计入标价成本，请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets#resume-a-session-at-its-budget)。
+[使用预算创建的](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#set-a-session-budget)会话接受两种预算更新：使用新的 `max_list_cost` (java, php: `maxListCost`; csharp, go: `MaxListCost`) 替换上限，以及通过传递 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`; rust: `.budget(Nullable::Null)`) 移除上限。这两种方式都会自动恢复因会话达到上限而暂停的工作。替换后的上限可以高于或低于当前上限，但必须严格大于会话已消耗的标价成本。移除是单向的：只有当前拥有预算的会话才接受非 null 的 `budget` (csharp, go: `Budget`)。因此，您无法重新添加已移除的预算，也无法为创建时没有预算的会话添加预算。有关请求示例、错误行为以及哪些内容计入标价成本，请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets#resume-a-session-at-its-budget)。
 
 ## 检索会话
 
@@ -277,6 +290,11 @@ featureMetadata:
   ```ruby Ruby
   retrieved = client.beta.sessions.retrieve(session.id)
   puts "Status: #{retrieved.status}"
+  ```
+
+  ```rust Rust
+  let retrieved = client.beta().sessions().retrieve(&session.id).await?;
+  println!("Status: {}", retrieved.status);
   ```
 </CodeGroup>
 
@@ -515,6 +533,33 @@ featureMetadata:
   end
   # 若只需向前迭代，page.auto_paging_each 会自动跟随 next_page。
   ```
+
+  ```rust Rust
+  let sessions = client.beta().sessions();
+
+  // 将 `limit` 设置得较低，使结果跨越多个页面。
+  let params = SessionListParams::new().limit(1).agent_id(&agent.id);
+  let first_page = sessions.list(&params).await?;
+  // 在第一页上 `prev_cursor()` 为 None；在最后一页上 `next_cursor()` 为 None。
+  println!("prev_page: {:?}", first_page.prev_cursor());
+  println!("next_page: {:?}", first_page.next_cursor());
+
+  // 将 `next_cursor()` 作为 `page` 传回以获取下一页。
+  if let Some(cursor) = first_page.next_cursor() {
+      let second_page = sessions.list(params.clone().page(cursor)).await?;
+      for listed_session in &second_page.data {
+          println!("{}: {}", listed_session.id, listed_session.status);
+      }
+
+      // 将 `prev_cursor()` 作为 `page` 传回以返回上一页。
+      if let Some(cursor) = second_page.prev_cursor() {
+          let previous_page = sessions.list(params.page(cursor)).await?;
+          for listed_session in &previous_page.data {
+              println!("{}: {}", listed_session.id, listed_session.status);
+          }
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 归档会话
@@ -562,6 +607,10 @@ featureMetadata:
 
   ```ruby Ruby
   client.beta.sessions.archive(session.id)
+  ```
+
+  ```rust Rust
+  client.beta().sessions().archive(&session.id).await?;
   ```
 </CodeGroup>
 
@@ -612,5 +661,9 @@ featureMetadata:
 
   ```ruby Ruby
   client.beta.sessions.delete(session.id)
+  ```
+
+  ```rust Rust
+  client.beta().sessions().delete(&session.id).await?;
   ```
 </CodeGroup>

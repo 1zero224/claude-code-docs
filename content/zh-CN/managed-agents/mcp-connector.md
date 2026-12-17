@@ -46,7 +46,7 @@ MCP 配置分为两个步骤：
 
 这种分离使密钥不会出现在可复用的智能体定义中，同时允许每个会话使用自己的凭据进行身份验证。
 
-在 Amazon Bedrock 上，本页描述的部分内容的工作方式有所不同：请参阅 [Amazon Bedrock 上的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
+在 Amazon Bedrock 上，AgentCore Gateway 会替代服务器 URL，并且默认权限策略有所不同，因此请先阅读[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
 
 ## 在智能体上声明 MCP 服务器
 
@@ -236,6 +236,21 @@ MCP 配置分为两个步骤：
       {type: "mcp_toolset", mcp_server_name: "github"}
     ]
   )
+  ```
+
+  ```rust Rust
+  let server = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("github")
+      .url("https://api.githubcopilot.com/mcp/")
+      .build();
+  let params = AgentCreateParams::builder()
+      .name("GitHub Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_mcp_server(server)
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .add_tool(BetaManagedAgentsAgentToolParams::mcp_toolset("github"))
+      .build();
+  let agent = client.beta().agents().create(params).await?;
   ```
 
   ```hcl Terraform
@@ -434,20 +449,40 @@ tools = [
     vault_ids: [vault.id]
   )
   ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_vault_id(&vault.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 凭据按 URL 进行匹配，因此保管库中必须包含一个凭据，其 `mcp_server_url` (java: `mcpServerUrl`; php: `mcpServerURL`; csharp: `McpServerUrl`; go: `MCPServerURL`) 与 `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) 中声明的 `url` (csharp: `Url`; go: `URL`) 指向同一服务器。两个 URL 在匹配前都会被规范化（协议和主机名转为小写，去除默认端口和末尾斜杠），因此主机名大小写、默认端口或末尾斜杠的差异不会妨碍匹配；但不同的路径、子域名或非默认端口则会导致不匹配。如果没有匹配的凭据，将尝试以未经身份验证的方式建立连接。有关 `static_bearer` 和 `mcp_oauth` 凭据类型，请参阅[添加凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#add-a-credential)。
 
 ### 处理连接和身份验证失败
 
-会话创建不会验证 MCP 连接性或凭据。但它会根据环境的网络设置检查每个已声明服务器的主机。使用 `limited` 网络时，如果某个主机不被允许，会话创建将失败并返回 400 错误，如[在会话创建时提供身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#provide-authentication-at-session-creation)中所述。如果 MCP 服务器无法访问或拒绝所提供的凭据，会话仍会启动，并且您仍可与其交互。会话会发出一个 [`session.error`](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types) 事件，其中包含受影响服务器的 `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) 以及一个 `retry_status` (java, php: `retryStatus`; csharp, go: `RetryStatus`)：
+会话创建不会验证 MCP 连接性或凭据。但它会根据环境的网络设置检查每个已声明服务器的主机。使用 `limited` 网络时，如果某个主机不被允许，会话创建将失败并返回 400 错误，如[在会话创建时提供身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#provide-authentication-at-session-creation)中所述。[当您的组织关闭 MCP 连接器时](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#when-your-organization-turns-off-the-mcp-connector)，会话创建也会失败。如果 MCP 服务器无法访问或拒绝所提供的凭据，会话仍会启动，并且您仍可与其交互。会话会发出一个 [`session.error`](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types) 事件，其中包含受影响服务器的 `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) 以及一个 `retry_status` (java, php: `retryStatus`; csharp, go: `RetryStatus`)：
 
 | 错误类型 | 含义 |
 | ----- | ----- |
-| `mcp_connection_failed_error` | 无法访问 MCP 服务器（网络错误、超时或非身份验证类的 HTTP 失败）。 |
+| `mcp_connection_failed_error` | 无法访问 MCP 服务器（网络错误、超时或非身份验证类的 HTTP 失败），或[您的组织关闭了 MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#when-your-organization-turns-off-the-mcp-connector)。 |
 | `mcp_authentication_failed_error` | 与 MCP 服务器的身份验证失败：服务器拒绝了来自所附保管库的凭据，或服务器要求身份验证但未配置匹配的凭据，或 OAuth 令牌刷新失败。 |
 
 您可以决定是否因此错误阻止进一步交互、触发凭据轮换，或让会话在没有受影响服务器工具的情况下继续运行。连接会在下一次从 `session.status_idle` 到 `session.status_running` 的状态转换时重试。
+
+## 当您的组织关闭 MCP 连接器时
+
+组织管理员可以在 Claude Console 中[关闭 MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#turn-off-the-mcp-connector-for-your-organization)。关闭后：
+
+* 创建其智能体带有 MCP 服务器的会话将失败。
+* [更新会话](https://platform.claude.com/docs/zh-CN/managed-agents/session-operations#updating-the-agent-configuration)以添加 MCP 服务器将失败。
+* 现有会话将在没有其 MCP 工具的情况下继续运行。在每个轮次开始时，会话会为每个 MCP 服务器发出一个 `mcp_connection_failed_error`。
+* 在保管库中[验证 MCP OAuth 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults#diagnose-an-o-auth-refresh-failure)将失败。
+
+此 Console 设置在 Amazon Bedrock 上不可用。
 
 ## 后续步骤
 

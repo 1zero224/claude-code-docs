@@ -192,7 +192,7 @@ export ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID="wrkspc_01AbCdEf23GhIj"
 
 ### 安装 SDK
 
-Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)是 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`)。该客户端会解析您的 Google 凭据，还会根据您的项目、位置和工作区 ID 构建基础 URL。
+Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)是 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`; rust: `google_cloud::Client`)。该客户端会解析您的 Google 凭据，还会根据您的项目、位置和工作区 ID 构建基础 URL。
 
 <Note>
   Claude Models on Google Cloud (Anthropic managed) 的 SDK 客户端目前处于 beta 阶段。
@@ -229,8 +229,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.24.0")
         ```
       </Tab>
 
@@ -239,12 +239,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -262,6 +262,13 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     gem install anthropic googleauth
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features google-cloud
+    cargo add tokio --features macros,rt-multi-thread
+    ```
+  </Tab>
 </Tabs>
 
 如果要改用 `ant` CLI，请[安装或更新 CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart#installation)到最新版本。不支持 Claude Models on Google Cloud (Anthropic managed) 的版本会忽略 `ANTHROPIC_GOOGLE_CLOUD_*` 变量，然后执行以下操作之一：
@@ -277,13 +284,13 @@ Claude Models on Google Cloud (Anthropic managed) 在一个包含您的项目、
 https://claude.googleapis.com/v1/projects/{project}/locations/global/workspaces/{workspace}/invoke
 ```
 
-[组织级路由](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)（其路径以 `/v1/organizations/` 开头）以及 `/v1/user_profiles` 下的[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)路由使用不含工作区的基础 URL：
+`/v1/organizations/` 下的[组织级路由](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)、`/v1/user_profiles` 下的[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)路由以及 `/v1/compliance/` 下的路由使用不含工作区的基础 URL：
 
 ```text wrap
 https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrganization/invoke
 ```
 
-如果您没有[设置基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#project-location-and-workspace-resolution)，SDK 客户端会为每个请求在这两者之间进行选择。
+如果您没有[设置基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#project-location-and-workspace-resolution)，最新版本的 SDK 客户端会为每个请求在这两者之间进行选择。
 
 将 Claude API 路径附加到基础 URL 之后。例如，[Messages API](https://platform.claude.com/docs/zh-CN/api/messages/create) 位于 `.../invoke/v1/messages`。与 Claude API 请求相比，有三处不同：
 
@@ -452,6 +459,20 @@ https://claude.googleapis.com/v1/projects/{project}/locations/global/claudeOrgan
 
   puts message
   ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::google_cloud,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let client = google_cloud::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
 要通过原始 HTTP 调用 API，请发送来自 Application Default Credentials 的访问令牌。在装有 gcloud CLI 的计算机上，`gcloud auth application-default print-access-token` 会打印一个访问令牌。访问令牌的有效期很短，因此请在需要时生成新令牌，而不是存储它。关于其他凭据来源，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)。
@@ -486,12 +507,12 @@ Claude Models on Google Cloud (Anthropic managed) 遵循 Claude API 的生命周
 
 ## 项目、位置和工作区解析
 
-Claude Models on Google Cloud (Anthropic managed) 的客户端接受下表中的设置。创建客户端时传入的值优先于环境变量。要显式设置项目和工作区 ID，请传入 `project` (go: `Project`; java: `.project()`; csharp: `GoogleCloudClientOptions.Project`; cli: `--google-cloud-project`) 和 `workspace_id` (typescript, php: `workspaceId`; go: `WorkspaceID`; java: `.workspaceId()`; csharp: `GoogleCloudClientOptions.WorkspaceId`; cli: `--google-cloud-workspace-id`)。
+Claude Models on Google Cloud (Anthropic managed) 的客户端接受下表中的设置。创建客户端时传入的值优先于环境变量。要显式设置项目和工作区 ID，请传入 `project` (go: `Project`; java, rust: `.project()`; csharp: `GoogleCloudClientOptions.Project`; cli: `--google-cloud-project`) 和 `workspace_id` (typescript, php: `workspaceId`; go: `WorkspaceID`; java: `.workspaceId()`; csharp: `GoogleCloudClientOptions.WorkspaceId`; cli: `--google-cloud-workspace-id`; rust: `.workspace_id()`)。
 
 | 设置 | 环境变量 | 未设置时 |
 | ----- | ----- | ----- |
 | 项目 ID | `ANTHROPIC_GOOGLE_CLOUD_PROJECT`，然后是 `GOOGLE_CLOUD_PROJECT` | Application Default Credentials 报告的项目（当凭据类型包含项目时） |
-| 工作区 ID | `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` | 除非您设置了基础 URL，否则客户端会引发错误。[组织级路由](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)和[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)路由不需要工作区 ID。 |
+| 工作区 ID | `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` | 除非您设置了基础 URL，否则客户端会引发错误。[组织级路由](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)、[用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)路由以及 `/v1/compliance/` 下的路由不需要工作区 ID。 |
 | 位置 | `ANTHROPIC_GOOGLE_CLOUD_LOCATION` | `global` |
 | 基础 URL | `ANTHROPIC_GOOGLE_CLOUD_BASE_URL` | 根据项目、位置和工作区 ID 派生 |
 
@@ -541,8 +562,8 @@ Claude Models on Google Cloud (Anthropic managed) 不使用 API 密钥。在 Cla
 
 Claude Models on Google Cloud (Anthropic managed) 的 SDK 客户端按以下顺序检查凭据，并使用找到的第一个：
 
-1. 创建客户端时以 `token_provider` (typescript: `bearerTokenProvider`; csharp: `GoogleCloudClientOptions.TokenProvider`; go: `TokenSource`; java: `.bearerTokenSupplier()`; php: `tokenProvider`) 传入的令牌提供程序。它是一个返回访问令牌的函数或令牌源。客户端会在每个请求时向它请求令牌。令牌的缓存和刷新由您负责。
-2. 创建客户端时以 `credentials` (typescript: `googleAuth`; csharp: `GoogleCloudClientOptions.GoogleCredential`; java: `.googleCredentials()`; php: `googleCredentials`; ruby: `google_credentials`) 传入的 Google 凭据对象。Go SDK 没有此选项。
+1. 创建客户端时以 `token_provider` (typescript: `bearerTokenProvider`; csharp: `GoogleCloudClientOptions.TokenProvider`; go: `TokenSource`; java: `.bearerTokenSupplier()`; php: `tokenProvider`; rust: `Auth::token_provider()`) 传入的令牌提供程序。它是一个返回访问令牌的函数或令牌源。客户端会在每个请求时向它请求令牌。令牌的缓存和刷新由您负责。
+2. 创建客户端时以 `credentials` (typescript: `googleAuth`; csharp: `GoogleCloudClientOptions.GoogleCredential`; java: `.googleCredentials()`; php: `googleCredentials`; ruby: `google_credentials`; rust: `.auth(credentials)`) 传入的 Google 凭据对象。Go SDK 没有此选项。
 3. Application Default Credentials。
 
 Go 和 Java 与其他 SDK 有所不同：
@@ -552,7 +573,7 @@ Go 和 Java 与其他 SDK 有所不同：
 
 客户端没有用于凭据的专属环境变量。请改用 ADC 的 `GOOGLE_APPLICATION_CREDENTIALS`。
 
-如果您的请求经过一个会为您附加令牌的代理，请设置 `skip_auth` (typescript, php: `skipAuth`; go: `SkipAuth`; java: `.skipAuth()`; csharp: `GoogleCloudClientOptions.SkipAuth`)。这样客户端就不会发送 `Authorization` 标头。此设置不能与前面的凭据选项组合使用。
+如果您的请求经过一个会为您附加令牌的代理，请设置 `skip_auth` (typescript, php: `skipAuth`; go: `SkipAuth`; java: `.skipAuth()`; csharp: `GoogleCloudClientOptions.SkipAuth`; rust: `.auth(Auth::None)`)。这样客户端就不会发送 `Authorization` 标头。此设置不能与前面的凭据选项组合使用。
 
 当 `ant` CLI 使用 Claude Models on Google Cloud (Anthropic managed) 时，它始终从 Application Default Credentials 获取令牌。它不接受令牌提供程序、凭据对象或跳过身份验证的设置。
 
@@ -585,7 +606,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * **[Messages API 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#messages-api-features)：** 模型能力、工具、上下文管理、文件和技能
 * **[Claude Managed Agents 功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-managed-agents)：** 智能体、会话、沙箱和计划部署
 * **[Claude Code](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#claude-code)：** 设置和功能可用性
-* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、用量和成本报告、速率限制、Compliance API 设置和 Activity Feed、加密密钥、零数据保留以及 HIPAA 就绪
+* **[管理和合规](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#administration-and-compliance)：** 工作区、用户配置文件、报告和合规 API、加密密钥以及数据处理选项
 
 关于不受支持的功能，请参阅[不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#features-not-supported)部分。如果这些部分都没有列出您需要的功能，请向您的 Anthropic 客户代表询问该功能是否可用。
 
@@ -617,6 +638,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * [Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)
   * [按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) (Beta)
 * [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) (Beta)
+  * [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) (Beta)
 * [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)
 * [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files)
 * [强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)
@@ -633,9 +655,9 @@ Go 和 Java 与其他 SDK 有所不同：
 * [多语言支持](https://platform.claude.com/docs/zh-CN/build-with-claude/multilingual-support)
 * [按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand) (Beta)
   * [工具运行器压缩辅助方法](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop) (Beta)
-* [OpenTelemetry](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry) (Beta)
-  * [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api) (Beta)
-  * [SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk) (Beta)
+* [OpenTelemetry](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)
+  * [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)
+  * [SDK 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)
 * [并行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/parallel-tool-use)
 * [PDF 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support)
 * [编程式工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling)
@@ -722,11 +744,12 @@ Go 和 Java 与其他 SDK 有所不同：
 * [速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)，用于读取限制
 * Claude Console 中的 [Compliance API 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#compliance-api)
 * 通过 API 使用的 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)）
+* [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=gcp#get-access)（beta）
 * “Customer-managed encryption keys”（[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)），即 CMEK，使用 Google Cloud KMS 密钥
 * [zero data retention（零数据保留）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention)，即 ZDR，可应要求提供
 * [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#hipaa-readiness)
 
-工作区、用量、成本和速率限制端点以及 Activity Feed 使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有 `roles/claude.admin` 允许进行用量和成本调用。
+工作区、用量、成本和速率限制端点、Activity Feed 以及 Safety Cases API 使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。在三个预定义的 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)中，只有 `roles/claude.admin` 允许进行用量、成本和 Safety Cases API 调用。
 
 #### Compliance API
 
@@ -778,6 +801,7 @@ HIPAA 就绪适用于您的整个组织，为其他 Anthropic 组织启用的 HI
 Claude Models on Google Cloud (Anthropic managed) 不支持以下内容：
 
 * **API 密钥（包括 Admin API 密钥）：** 请改用 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证。
+* **使用 Claude 登录（beta）：** 要支持[使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)，请改为在第一方 Claude API 上的组织中创建您的应用。
 * **MCP 隧道：** [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)在 Claude Models on Google Cloud (Anthropic managed) 上不可用。
 * **[自托管沙箱中的记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)：** 在 Claude Models on Google Cloud (Anthropic managed) 上，自托管沙箱不支持记忆存储。要使用记忆存储，请在[云环境](https://platform.claude.com/docs/zh-CN/managed-agents/environments)中运行会话。
 * **预构建的自托管沙箱工作器：** `ant` CLI 以及 Python、TypeScript 和 Go SDK 中的[自托管工作器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers)不支持 Claude Models on Google Cloud (Anthropic managed)。请改为实现您自己的工作器，直接调用[环境工作端点](https://platform.claude.com/docs/zh-CN/api/beta/environments/work)。有关您的工作器所需的角色和权限，请参阅[环境的 IAM 权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#environments)。
@@ -840,7 +864,7 @@ Claude Models on Google Cloud (Anthropic managed) 通过 Google Cloud Marketplac
 
 Anthropic 是 Claude Models on Google Cloud (Anthropic managed) 的数据处理者。一些支持服务（例如 Anthropic 的信任与安全系统）会在 Google Cloud 之外处理数据。
 
-Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的数据保留政策。请参阅 [API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。“Zero Data Retention”（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表。
+Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的数据保留政策。请参阅 [API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。“Zero data retention”（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表。
 
 其他 Anthropic 组织上的 ZDR 安排不会延续到您用于 Claude Models on Google Cloud (Anthropic managed) 的组织。
 
@@ -891,7 +915,7 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
   </Step>
 
   <Step title="替换导入和客户端">
-    修改导入和创建客户端的代码。使用 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`) 代替 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`)。在 cURL 请求中，修改 URL、请求头和请求体。您当前的代码会为 Claude Models on Google Cloud (Google managed) 创建客户端。例如，以下代码使用全局端点创建该客户端：
+    修改导入和创建客户端的代码。使用 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`; rust: `google_cloud::Client`) 代替 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::ClientBuilder`)。在 cURL 请求中，修改 URL、请求头和请求体。您当前的代码会为 Claude Models on Google Cloud (Google managed) 创建客户端。例如，以下代码使用全局端点创建该客户端：
 
     <CodeGroup exclude="shell:CLI">
       ```bash cURL
@@ -989,6 +1013,15 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
         project_id: "MY_PROJECT_ID"
       )
       ```
+
+      ```rust Rust
+      use anthropic::platforms::vertex;
+
+      let client = vertex::ClientBuilder::from_env()
+          .region("global")
+          .project("MY_PROJECT_ID")
+          .build()?;
+      ```
     </CodeGroup>
 
     以下代码为 Claude Models on Google Cloud (Anthropic managed) 创建客户端：
@@ -1069,6 +1102,12 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
       require "anthropic"
 
       client = Anthropic::GoogleCloudClient.new
+      ```
+
+      ```rust Rust
+      use anthropic::platforms::google_cloud;
+
+      let client = google_cloud::Client::from_env()?;
       ```
     </CodeGroup>
 

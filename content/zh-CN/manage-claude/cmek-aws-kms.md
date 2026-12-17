@@ -17,6 +17,7 @@ description: 创建 AWS KMS 密钥，授予 Anthropic 对该密钥的访问权�
 在 Claude 中：
 
 * 客户管理的加密密钥（CMEK）已[为您的组织开启](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability)。
+* Compliance API 已开启，并且 Anthropic 已[批准您的组织使用访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。
 * 您已获得您的 Anthropic 组织 ID，即不带 `org_` 前缀的 UUID。您可以从 Claude Console 中的[组织](https://platform.claude.com/settings/organization)复制它，也可以从 claude.ai 中**组织设置**下的**组织与访问权限**页面复制它。创建密钥的人需要此 ID。
 * 您是 Claude Platform 上的组织管理员，或 Claude Enterprise 上的所有者或主要所有者。
 * 在 Claude Platform 上，您拥有一个[保留数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)的工作区，最好是新的工作区，因为[现有数据仍受 Anthropic 的密钥保护](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。

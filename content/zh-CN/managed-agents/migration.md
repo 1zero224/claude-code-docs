@@ -39,9 +39,11 @@ featureMetadata:
 
 Claude Managed Agents 用托管基础设施取代您手写的智能体循环。本页介绍从基于 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 构建的自定义循环或从 [Claude Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview) 迁移时会发生哪些变化。
 
+在 Amazon Bedrock 上，本页的部分内容并不完全按所述方式适用，因此请先阅读[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
+
 ## 从 Messages API 智能体循环迁移
 
-如果您通过在循环中调用 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`; curl: `POST /v1/messages`)、自行运行工具调用并将结果追加到对话历史中来构建智能体，那么 Claude Managed Agents 会取代其中大部分循环代码。
+如果您通过在循环中调用 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java, rust: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`; curl: `POST /v1/messages`)、自行运行工具调用并将结果追加到对话历史中来构建智能体，那么 Claude Managed Agents 会取代其中大部分循环代码。
 
 ### 您不再需要管理的内容
 
@@ -271,6 +273,25 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
       }
     end
   end
+  ```
+
+  ```rust Rust
+  let mut params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [MessageParam::user(task)], 1024)
+          .tools(tools);
+  loop {
+      let response = client.messages().create(&params).await?;
+      if response.stop_reason != Some(StopReason::ToolUse) {
+          break;
+      }
+      let results: Vec<_> = response
+          .tool_uses()
+          .map(|call| call.result(execute_tool(&call.name, &call.input)))
+          .collect();
+      params = params
+          .add_message(response)
+          .add_message(MessageParam::user(results));
+  }
   ```
 </CodeGroup>
 
@@ -528,6 +549,34 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
     break if it.type == :"session.status_idle"
   end
   ```
+
+  ```rust Rust
+  let params = AgentCreateParams::builder()
+      .name("Task Runner")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+
+  let params = SessionCreateParams::builder()
+      .agent(BetaManagedAgentsAgentParams::new(&agent.id).version(agent.version))
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([BetaManagedAgentsEventParams::user_message(task)])
+      .build();
+  events.send(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Event::SessionStatusIdle(_) = event {
+          break;
+      }
+  }
+  ```
 </CodeGroup>
 
 ### 您可以控制的内容
@@ -545,8 +594,8 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
 | Agent SDK | Managed Agents |
 | ----- | ----- |
-| 每次运行时构造 `ClaudeAgentOptions(...)` (typescript: `options`) | 只需调用一次 `client.beta.agents.create(...)` (csharp: `client.Beta.Agents.Create(...)`; go: `client.Beta.Agents.New(...)`; java: `client.beta().agents().create(...)`; php: `$client->beta->agents->create(...)`; cli: `ant beta:agents create`; curl: `POST /v1/agents`)。服务器会持久化智能体并对其进行版本管理。请参阅[定义您的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)。 |
-| `async with ClaudeSDKClient(...)` 或 `query(...)` | 调用 `client.beta.sessions.create(...)` (csharp: `client.Beta.Sessions.Create(...)`; go: `client.Beta.Sessions.New(...)`; java: `client.beta().sessions().create(...)`; php: `$client->beta->sessions->create(...)`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`)，然后发送和接收[事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。 |
+| 每次运行时构造 `ClaudeAgentOptions(...)` (typescript: `options`) | 只需调用一次 `client.beta.agents.create(...)` (csharp: `client.Beta.Agents.Create(...)`; go: `client.Beta.Agents.New(...)`; java, rust: `client.beta().agents().create(...)`; php: `$client->beta->agents->create(...)`; cli: `ant beta:agents create`; curl: `POST /v1/agents`)。服务器会持久化智能体并对其进行版本管理。请参阅[定义您的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)。 |
+| `async with ClaudeSDKClient(...)` 或 `query(...)` | 调用 `client.beta.sessions.create(...)` (csharp: `client.Beta.Sessions.Create(...)`; go: `client.Beta.Sessions.New(...)`; java, rust: `client.beta().sessions().create(...)`; php: `$client->beta->sessions->create(...)`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`)，然后发送和接收[事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。 |
 | 使用 `@tool` (typescript: `tool()`) 定义的函数，由 SDK 自动分派 | 在智能体上声明为 `{"type": "custom", ...}`；您的客户端处理 `agent.custom_tool_use` 事件并以 `user.custom_tool_result` 回复。请参阅[工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools)。 |
 | 内置工具在您的进程中针对您的文件系统运行 | `{"type": "agent_toolset_20260401"}` 在会话沙箱内针对 `/workspace` 运行相同的工具。 |
 | `cwd`、`add_dirs` (typescript: `additionalDirectories`) 指向本地路径 | 将[文件](https://platform.claude.com/docs/zh-CN/managed-agents/files)作为会话资源上传或挂载。 |
@@ -1246,6 +1295,97 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::{
+      agents::{
+          AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+          BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+      },
+      environments::{BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams},
+      sessions::{
+          BetaManagedAgentsAgentParams, SessionCreateParams,
+          events::{
+              BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+              BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+              BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+          },
+      },
+  };
+  use serde_json::json;
+
+  let client = anthropic::Client::from_env()?;
+
+  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+      "type": "object",
+      "properties": { "city": { "type": "string" } },
+      "required": ["city"],
+  }))?;
+  let tool = BetaManagedAgentsCustomToolParams::builder()
+      .name("get_weather")
+      .description("Get the current weather for a city.")
+      .input_schema(schema)
+      .build();
+  let params = AgentCreateParams::builder()
+      .name("weather-agent")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system("You are a concise weather assistant.")
+      .add_tool(tool)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+
+  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+  let params = EnvironmentCreateParams::new("weather-env")
+      .config(BetaCloudConfigParams::new().networking(networking));
+  let environment = client.beta().environments().create(params).await?;
+
+  let params = SessionCreateParams::builder()
+      .agent(BetaManagedAgentsAgentParams::new(&agent.id).version(agent.version))
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+
+  fn get_weather(city: &str) -> String {
+      format!("{city}: 18°C, clear")
+  }
+
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+  let message = BetaManagedAgentsEventParams::user_message("What's the weather in Tokyo?");
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  events.send(params).await?;
+
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::AgentMessage(event) => {
+              for block in event.content {
+                  if let Block::Text(block) = block {
+                      print!("{}", block.text);
+                  }
+              }
+              println!();
+          }
+          Event::AgentCustomToolUse(call) => {
+              let output = get_weather(call.input["city"].as_str().unwrap_or_default());
+              let result = BetaManagedAgentsEventParams::user_custom_tool_result(call.id, output);
+              let params = EventSendParams::builder()
+                  .session_id(&session.id)
+                  .events([result])
+                  .build();
+              events.send(params).await?;
+          }
+          Event::SessionStatusIdle(idle) => {
+              if let StopReason::EndTurn(_) = idle.stop_reason {
+                  break;
+              }
+          }
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 您只需创建一次智能体和环境，即可在多个会话中重复使用。工具函数仍然在您的进程中运行。区别在于您需要读取 `agent.custom_tool_use` 事件并显式发送结果，而不是由 Agent SDK 为您分派。
@@ -1265,7 +1405,7 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
 1. [创建一个环境](https://platform.claude.com/docs/zh-CN/managed-agents/environments)，包含您的智能体所需的网络和运行时。
 2. 将您的系统提示和工具选择移植到[智能体定义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)中。
-3. 替换您的循环：使用 `client.beta.sessions.create()` (go: `client.Beta.Sessions.New()`; csharp: `client.Beta.Sessions.Create()`; java: `client.beta().sessions().create()`; php: `$client->beta->sessions->create()`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`) [创建会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)，并使用 `client.beta.sessions.events.stream()` (ruby: `client.beta.sessions.events.stream_events()`; go: `client.Beta.Sessions.Events.StreamEvents()`; csharp: `client.Beta.Sessions.Events.StreamStreaming()`; java: `client.beta().sessions().events().streamStreaming()`; php: `$client->beta->sessions->events->streamStream()`; cli: `ant beta:sessions:events stream`; curl: `GET /v1/sessions/{session_id}/events/stream`) [流式传输其事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。
+3. 替换您的循环：使用 `client.beta.sessions.create()` (go: `client.Beta.Sessions.New()`; csharp: `client.Beta.Sessions.Create()`; java, rust: `client.beta().sessions().create()`; php: `$client->beta->sessions->create()`; cli: `ant beta:sessions create`; curl: `POST /v1/sessions`) [创建会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions)，并使用 `client.beta.sessions.events.stream()` (ruby: `client.beta.sessions.events.stream_events()`; go: `client.Beta.Sessions.Events.StreamEvents()`; csharp: `client.Beta.Sessions.Events.StreamStreaming()`; java: `client.beta().sessions().events().streamStreaming()`; php: `$client->beta->sessions->events->streamStream()`; cli: `ant beta:sessions:events stream`; curl: `GET /v1/sessions/{session_id}/events/stream`; rust: `client.beta().sessions().events().stream()`) [流式传输其事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming)。
 4. 对于智能体读取的任何本地文件，通过 [Files API](https://platform.claude.com/docs/zh-CN/managed-agents/files) 上传，并将其挂载为 `resources` (csharp, go: `Resources`)。
 5. 对于任何自定义工具处理程序，在您的事件循环中运行它们，作为对 `agent.custom_tool_use` 事件的响应。
 6. 在将生产流量指向迁移后的流程之前，先运行一个测试会话。
@@ -1365,6 +1505,13 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
     version: agent.version,
     model: "claude-opus-5-5"
   )
+  ```
+
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id)
+      .version(agent.version)
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5);
+  client.beta().agents().update(params).await?;
   ```
 
   ```hcl Terraform

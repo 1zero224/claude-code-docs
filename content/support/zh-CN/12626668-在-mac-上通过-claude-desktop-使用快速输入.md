@@ -40,7 +40,7 @@
 
 启用后，双击 Option 将打开一个文本框，您可以在其中输入消息并启动新聊天。您也可以点击“新聊天”查看您最近的五个对话。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797422400&amp;signature=758814015791320353ffb0ab8c5d3da25ec18decc12572f8c2ccbd0c72ca73ca&amp;req=dSguFcl2lYJZXPMW3nq%2BgSB7eY9Fu%2BdIj%2FnZdG996ePEdyVo9jmk3LjKlhuP%0AV%2FCT0q2fIo1CFriAHsFpyFEUQtw%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797509700&amp;signature=1b1c9a6555ac2ef1b958315c5e185865a7bdb1d0b072cb4246770363fbeb2611&amp;req=dSguFcl2lYJZXPMW1HO4zWggDtlUppWdRC8c%2FcM5c2L%2B%2BmByXH80Y7nBrzHl%0AQlyZLHWlp73LJxkWon0%3D%0A)
 
 ### 启用“听写新聊天消息”快捷键（可选）
 

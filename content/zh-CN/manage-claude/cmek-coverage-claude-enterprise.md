@@ -20,6 +20,7 @@ description: 查看您的密钥加密哪些 Claude Enterprise 数据、哪些功
 * Claude Science（处于 beta 阶段）。
 * [插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#customer-managed-encryption-keys) 中的插件版本：每个版本的显示名称、描述、版本号、发行说明、文件以及组件列表（例如其技能和命令）。
 * 来自用户机器上会话的 Compliance API [本地会话记录](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)。如果您的密钥无法使用，messages 端点将返回 [503 Service Unavailable](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)，而不是会话记录内容。会话元数据仍会列出。
+* [Security posture 声明的备注](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/attestation-retention#data-handling-settings)，但不包括每条声明的其余部分。
 * 备份和快照，它们继承该密钥。
 
 ## 关闭或变更的功能

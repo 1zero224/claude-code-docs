@@ -150,7 +150,7 @@ Claude Code 按此顺序检查源，优先级最高的优先：
 1. 远程设置，从 claude.ai 作为 [服务器管理的设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 或通过 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 交付。当会话满足以下条件之一时，Claude Code 可以获取此源：
 
    * 它具有 [符合条件的凭据](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability)
-   * 它使用 `/login` 登录网关
+   * 它使用 `/login` 登录 Claude 应用网关
    * 它在 Claude Desktop 的 Code 标签页中通过 [为该会话提供设置](https://code.claude.com/docs/zh-CN/claude-apps-gateway-config.md#apply-code-settings-in-the-code-tab) 的网关运行
 
    如果您设置了提供商或 `ANTHROPIC_BASE_URL`，请 [在机器上检查获取结果](https://code.claude.com/docs/zh-CN/server-managed-settings.md#verify-settings-delivery)，以确认 Claude Code 是否跳过此源
@@ -374,7 +374,7 @@ Claude Code 对 [`policyHelper`](https://code.claude.com/docs/zh-CN/settings-ref
 这些情况不会失败关闭：
 
 * `null` 删除该键。
-* 无效的 `disableAllHooks`，即使是带引号的布尔值，也会被丢弃并带有警告，因为强制执行 `true` 也会卸载您自己的托管设置部署的 hook。
+* 在您部署的设置中，无效的 `disableAllHooks`（即使是带引号的布尔值）会被丢弃并带有警告，因为强制执行 `true` 也会卸载您的托管 hook。来自[嵌入主机](#let-an-embedding-host-add-policy)的无效值仍然可以关闭用户、项目和本地 hook。
 * 对于规则涵盖的每个其他布尔设置项，字符串 `"true"` 或 `"false"` 读取为该布尔值，在 `/status` 中带有通知，要求您删除引号。
 
 Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribution` 块，而不是将其整体丢弃：
@@ -400,7 +400,7 @@ Claude Code 按字段修复 `permissions`、`autoMode`、`worktree` 和 `attribu
 | [`availableModelsMatch`](https://code.claude.com/docs/zh-CN/settings-reference#availablemodelsmatch) | 视为 `exact`，直到修复该值。 |
 | [`allowedAdminConsoleOrgUUIDs`](https://code.claude.com/docs/zh-CN/settings-reference#allowedadminconsoleorguuids) | 视为空列表，直到修复该值。 |
 | `forceLoginOrgUUID` | 在修复该值之前，不允许任何组织登录。 |
-| `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上的每个新[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
+| `gatewayInternalNetworks` | 当无效值来自机器上最高的托管源时，`/login` 拒绝该机器上新的[云网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway#allow-a-gateway-on-public-address-space-you-own)登录，直到修复该值。 |
 | `crossSessionInbound` | 视为 `refuse`，最严格的值，因此入站[跨会话消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#control-inbound-messages)被拒绝，直到修复该值。开发人员看到[警告](https://code.claude.com/docs/zh-CN/errors.md#crosssessioninbound-must-be-one-of-accept-hold-refuse)。 |
 | `deniedMcpServers` | 单个无效条目被剥离，有效子集被强制执行。完全无效的值被丢弃并带有警告，因为拒绝每个服务器会阻止策略从未指定的服务器。 |
 | [`deniedModels`](https://code.claude.com/docs/zh-CN/settings-reference#deniedmodels) | 非字符串条目被剥离，列表的其余部分被强制执行。完全无效的值被丢弃并带有警告，在修复之前不会阻止任何模型。 |
@@ -440,7 +440,7 @@ Claude Code 仅从托管源读取以下键；将它们放在用户或项目设�
 | 设置 | 描述 |
 | :- | :- |
 | [`allowAllClaudeAiMcps`](https://code.claude.com/docs/zh-CN/settings-reference#allowallclaudeaimcps) | 加载 Claude Code 自己获取的 claude.ai 连接器，与部署的 `managed-mcp.json` 一起，而不是抑制它们 |
-| [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#allowedchannelplugins) | 可能推送消息的通道插件的允许列表。设置时替换默认 Anthropic 允许列表。需要 `channelsEnabled: true`。请参阅[限制哪些通道插件可以运行](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run) |
+| [`allowedChannelPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#allowedchannelplugins) | 可以推送消息的频道插件的允许列表。设置时替换默认 Anthropic 允许列表。需要 `channelsEnabled: true`。请参阅[限制哪些频道插件可以运行](https://code.claude.com/docs/zh-CN/channels.md#restrict-which-channel-plugins-can-run) |
 | [`allowManagedHooksOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedhooksonly) | 当 `true` 时，限制哪些 hooks 运行；请参阅[在 `allowManagedHooksOnly` 下运行什么](https://code.claude.com/docs/zh-CN/settings-reference#what-runs-under-allowmanagedhooksonly)以获取完整效果列表 |
 | [`allowManagedMcpServersOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedmcpserversonly) | 当 `true` 时，仅尊重来自托管设置的 `allowedMcpServers`。`deniedMcpServers` 仍然从所有源合并。请参阅[从每个管理源读取的键](#keys-read-from-every-admin-source)以了解哪些托管源可以设置它，以及[托管 MCP 配置](https://code.claude.com/docs/zh-CN/managed-mcp.md) |
 | [`allowManagedPermissionRulesOnly`](https://code.claude.com/docs/zh-CN/settings-reference#allowmanagedpermissionrulesonly) | 使托管设置成为权限规则的唯一设置源。条目列出它忽略的每个源 |

@@ -233,6 +233,21 @@ featureMetadata:
   # 检查推理实际运行的位置
   puts "Inference geo: #{response.usage.inference_geo}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Summarize the key points of this document.");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).inference_geo("us");
+  let response = client.messages().create(params).await?;
+
+  println!("{}", response.text());
+  // 检查推理实际运行的位置
+  if let Some(geo) = response.usage.inference_geo {
+      println!("Inference geo: {geo}");
+  }
+  ```
 </CodeGroup>
 
 ### 响应

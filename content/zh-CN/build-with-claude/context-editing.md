@@ -318,6 +318,29 @@ featureMetadata:
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMessageParam,
+              BetaWebSearchTool20250305, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearToolUses20250919Edit::new();
+  let question = BetaMessageParam::user("Search for recent developments in AI");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(BetaWebSearchTool20250305::new())
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 高级配置
@@ -721,6 +744,42 @@ featureMetadata:
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearToolUses20250919Edit, BetaContextManagementConfig,
+              BetaInputTokensClearAtLeast, BetaInputTokensTrigger, BetaMessageParam,
+              BetaToolTextEditor20250728, BetaToolUsesKeep, BetaWebSearchTool20250305,
+              MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearToolUses20250919Edit::new()
+      // 超过阈值时触发清除
+      .trigger(BetaInputTokensTrigger::new(30_000))
+      // 清除后保留的工具使用次数
+      .keep(BetaToolUsesKeep::new(3))
+      // 可选：至少清除此数量的令牌
+      .clear_at_least(BetaInputTokensClearAtLeast::new(5000))
+      // 将这些工具排除在清除范围之外
+      .exclude_tools(["web_search"]);
+
+  let question =
+      BetaMessageParam::user("Create a simple command line calculator app using Python");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(BetaToolTextEditor20250728::new().max_characters(10_000))
+      .add_tool(BetaWebSearchTool20250305::new().max_uses(3))
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ## 思考块清除的用法
@@ -941,6 +1000,28 @@ featureMetadata:
     }
   )
   puts response
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
+              BetaThinkingTurns, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
+  let question = BetaMessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1168,6 +1249,28 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
+              BetaThinkingTurns, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(3));
+  let question = BetaMessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 保留所有思考块（最大化缓存命中）：
@@ -1361,6 +1464,28 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
     }
   )
   puts response
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearThinking20251015Edit, BetaClearThinking20251015EditKeep,
+              BetaContextManagementConfig, BetaMessageParam, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearThinking20251015Edit::new().keep(BetaClearThinking20251015EditKeep::All);
+  let question = BetaMessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1754,6 +1879,42 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearThinking20251015Edit, BetaClearToolUses20250919Edit,
+              BetaContextManagementConfig, BetaInputTokensTrigger, BetaMessageParam,
+              BetaThinkingTurns, BetaToolUsesKeep, BetaWebSearchTool20250305,
+              MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let clear_thinking = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
+  let clear_tool_uses = BetaClearToolUses20250919Edit::new()
+      .trigger(BetaInputTokensTrigger::new(50_000))
+      .keep(BetaToolUsesKeep::new(5));
+  let context_management = BetaContextManagementConfig::new()
+      .add_edit(clear_thinking)
+      .add_edit(clear_tool_uses);
+
+  let question = BetaMessageParam::user(
+      "Search for the latest developments in quantum error correction and summarize the key \
+       breakthroughs.",
+  );
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .add_tool(BetaWebSearchTool20250305::new().max_uses(5))
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(context_management);
+  let response = client.beta().messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 ## 工具结果清除的配置选项
@@ -2104,6 +2265,42 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   puts "After clearing: #{response.input_tokens}"
   puts "Savings: #{response.context_management.original_input_tokens - response.input_tokens} tokens"
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaInputTokensTrigger,
+              BetaMessageParam, BetaToolUsesKeep, MessageCountTokensParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearToolUses20250919Edit::new()
+      .trigger(BetaInputTokensTrigger::new(30_000))
+      .keep(BetaToolUsesKeep::new(5));
+  let params = MessageCountTokensParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .messages([BetaMessageParam::user("Continue our conversation...")])
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit))
+      .build();
+  let response = client.beta().messages().count_tokens(params).await?;
+
+  if let Some(context) = response.context_management {
+      let original_tokens = context.original_input_tokens;
+      println!("Original tokens: {original_tokens}");
+      println!("After clearing: {}", response.input_tokens);
+      println!(
+          "Savings: {} tokens",
+          original_tokens - response.input_tokens
+      );
+  }
+  ```
 </CodeGroup>
 
 ```json Output
@@ -2335,6 +2532,29 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   )
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMemoryTool20250818,
+              BetaMessageParam, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let edit = BetaClearToolUses20250919Edit::new();
+  let question = BetaMessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(BetaMemoryTool20250818::new())
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+      .context_management(BetaContextManagementConfig::new().add_edit(edit));
+  let response = client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 有关包括命令和示例在内的完整记忆工具参考，请参阅[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)。
@@ -2443,6 +2663,10 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
       puts "Tokens used: #{message.usage.input_tokens}"
     end
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器，因此不支持客户端 `compaction_control`。请改用[基于令牌阈值的服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)。
   </Tab>
 </Tabs>
 
@@ -2578,6 +2802,10 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
     end
     ```
   </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器，因此不支持客户端 `compaction_control`。请改用[基于令牌阈值的服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)。
+  </Tab>
 </Tabs>
 
 #### 使用不同的模型生成摘要
@@ -2669,6 +2897,10 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
       puts "Tokens used: #{message.usage.input_tokens}"
     end
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器，因此不支持客户端 `compaction_control`。请改用[基于令牌阈值的服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)。
   </Tab>
 </Tabs>
 
@@ -2773,6 +3005,10 @@ Claude 会基于此摘要继续工作，就如同它是原始的对话历史一�
       puts "Tokens used: #{message.usage.input_tokens}"
     end
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器，因此不支持客户端 `compaction_control`。请改用[基于令牌阈值的服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)。
   </Tab>
 </Tabs>
 
@@ -2944,6 +3180,10 @@ SDK 将总用量计算为 63,000 + 0 + 270,000 + 1,400 = 334,400 个令牌。然
       puts "Tokens: #{message.usage.input_tokens}"
     end
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有工具运行器，因此不支持 `compaction_control`。请改用[服务端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)。
   </Tab>
 </Tabs>
 

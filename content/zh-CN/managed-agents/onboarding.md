@@ -143,6 +143,15 @@ Console 包含一个内联会话运行器。配置好智能体后，您可以直
     title: "My first session"
   )
   ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent("agent_01J8XkN5uT3vHpLqRfWdY2")
+      .environment_id("env_01K2mPsT7hNwR4jXuLvCqD8")
+      .title("My first session")
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 ## 可用性

@@ -46,13 +46,19 @@ On Team and Enterprise plans without HIPAA compliance enabled, you can build on 
 
 Your chat keeps a copy of the shared messages and files, including files your teammate attached. Their chat doesn't change.
 
+## Share a single result
+
+You can share a link to a result, such as a figure, table, or protein structure, without sharing the chat. Open the result in your chat on a computer, select **Share** above it, and choose who can see it. Some results don't have a **Share** button, including SVG figures and, on individual plans, PDFs made with LaTeX.
+
+The link shows a copy of the version you shared. To update that copy, open the newer version and select **Share** (or **Shared**) again. A shared notebook file includes its code, so check it for keys and passwords first.
+
 ## Write up results together
 
 Ask Claude for a doc: "Turn these results into a Claude Doc I can share with my lab." Open the doc and select **Share** to invite people. In [Claude Docs](https://support.claude.com/en/articles/16923645), people with edit access can write at the same time, leave comments, and ask Claude for changes.
 
 ## Share a project
 
-On Team and Enterprise plans, [share a project](https://support.claude.com/en/articles/9519189) so teammates can start their own Claude Science chats from the same files and instructions. Open the project and select **Share**. If you see a **Project coordinator** switch when you create a project, turn it off. Claude Science doesn't work with it yet.
+On Team and Enterprise plans, [share a project](https://support.claude.com/en/articles/9519189) so teammates can start their own Claude Science chats from the same files and instructions. Open the project and select **Share**. If you see a **Project coordinator** switch when you create a project to share, turn it off. Claude Science doesn't work with it in shared projects yet.
 
 Projects you [added from the Claude Science desktop app](https://claude.ai/move-claude-science) can be shared the same way. Check a project's files first, because teammates can see them. The files include your chats' titles, code, and outputs, and any chats or project memories that came over as files.
 

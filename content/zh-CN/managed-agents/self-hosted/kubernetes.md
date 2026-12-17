@@ -84,13 +84,16 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
     ENCRYPTION_KEY=$(openssl rand -base64 32)
     kubectl create namespace cma-server
     kubectl label namespace cma-server pod-security.kubernetes.io/enforce=restricted pod-security.kubernetes.io/enforce-version=latest
-    kubectl -n cma-server create secret generic cma-server-db \
-      --from-literal=PGPASSWORD="$PG_PASSWORD"
-    kubectl -n cma-server create secret generic cma-server-keys \
-      --from-literal=CMA_SERVER__API_KEY="$(openssl rand -hex 32)" \
-      --from-literal=CMA_STORE__CREDENTIALS_ENCRYPTION_KEY="$ENCRYPTION_KEY"
-    kubectl -n cma-server create secret generic cma-server-upstream \
-      --from-literal=ANTHROPIC_API_KEY="$UPSTREAM_KEY"
+    kubectl -n cma-server create secret generic cma-server-db --from-env-file=/dev/stdin <<EOF
+    PGPASSWORD=$PG_PASSWORD
+    EOF
+    kubectl -n cma-server create secret generic cma-server-keys --from-env-file=/dev/stdin <<EOF
+    CMA_SERVER__API_KEY=$(openssl rand -hex 32)
+    CMA_STORE__CREDENTIALS_ENCRYPTION_KEY=$ENCRYPTION_KEY
+    EOF
+    kubectl -n cma-server create secret generic cma-server-upstream --from-env-file=/dev/stdin <<EOF
+    ANTHROPIC_API_KEY=$UPSTREAM_KEY
+    EOF
     ```
 
     使用 `echo "$ENCRYPTION_KEY"` 打印加密密钥，并在集群之外保留一份副本。服务器使用此密钥来加密其存储的凭据，而恢复的数据库需要它。然后删除 `secrets.env`。`cma-server-db` Secret 会保存数据库密码。
@@ -119,11 +122,20 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
     image:
       registry: us-docker.pkg.dev/my-project/cma   # REGISTRY in the build commands
     database:
-      url: host=10.20.0.5 port=5432 user=cma_server dbname=cma_server sslmode=require   # your database's address
+      # If the database doesn't store passwords as SCRAM, leave out require_auth.
+      url: host=10.20.0.5 port=5432 user=cma_server dbname=cma_server sslmode=require require_auth=scram-sha-256   # your database's address
     environments:
       - name: default
         namespace: cma
     ```
+
+    将此行添加到该文件的顶层。将 `1.2.3` 替换为您在第一步中设置为 `TAG` 的版本：
+
+    ```yaml
+    release: 1.2.3
+    ```
+
+    如果没有 `release`，安装仍可正常进行，但 chart 会拒绝之后的任何 `helm upgrade`，即使该升级只更改某项设置。
 
     然后安装该 chart：
 
@@ -162,6 +174,8 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
         port: 8400
     ```
 
+    将 `cma-server-values.yaml` 中的 `release` 行复制到此文件中，因为此 chart 在缺少该行时同样会拒绝 `helm upgrade`。
+
     `egress.cmaServer` 会打开通往您服务器的路径。要将 `publicInternet` 与另外两种模式进行比较，请参阅[沙箱可以访问的内容](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#what-sandboxes-can-reach)。
 
     如果您的集群使用以下 DNS 设置之一，请在该文件中添加一行：
@@ -179,7 +193,7 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
 
 ## 运行会话
 
-这些步骤使用的是新安装的名称。如果您的服务器 values 文件中包含 `earlierNames: true`，请在 [Kubernetes：您的对象名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#object-names)中查找应改用的名称。
+这些步骤使用的是新安装的名称。如果您的服务器 values 文件中包含 `earlierNames: true`，请在[早期的对象和命令名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#object-names)中查找应改用的名称。
 
 <Steps>
   <Step title="转发服务器的端口">
@@ -214,8 +228,8 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
 
 服务器在端口 8400 上使用纯 HTTP 通信，而来自您应用程序的请求会携带服务器 API 密钥。在集群外部的客户端连接之前，请在 `cma-server` Service 前面放置一个终止 TLS 的负载均衡器或 ingress。它必须：
 
-* 原样传递请求路径。
-* 接受最大 32 MiB 的请求体。
+* 原样传递请求路径和请求头。
+* 接受最大 32 MiB 的请求体。如果您使用 Files API，请设置[更高的上传限制](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/files#considerations)。
 * 以非缓冲方式传递响应。
 * 将默认读取超时设置为 2 分钟。对于 Git 请求，为匹配 `^/cma-[a-z]+/git/` 的路径将读取超时设置为 10 分钟。
 * 仅将流量发送到已就绪的服务器。`cma-server` Service 已经会这样做。直接访问 pod 的负载均衡器必须在每个 pod 上探测 `/cma-server/readyz`，并跳过返回 `503` 的 pod。
@@ -236,6 +250,35 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
 | `publicInternet` | 您的服务器、dispatcher、DNS 服务器以及公共互联网 |
 | `gateway` | 您的服务器、dispatcher，以及通过出口网关访问您列出的主机。请参阅[在 Kubernetes 上启用网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/agent-identity#turn-on-the-gateway-on-kubernetes)。 |
 
+### 检查 ping 是否被阻止
+
+某些网络插件（例如 k3s 中的 kube-router）允许 ping 绕过网络策略。这样一来，无论您设置了哪种 `egress.mode`，沙箱中的代码都可以通过 ping 将数据发送到任何地址。
+
+要测试您的集群并阻止 ping，请按照以下步骤操作：
+
+1. 使用 `kubectl -n cma get pods -l anthropic.com/role=sandbox -o wide` 列出沙箱 pod 及其地址。
+
+2. 选择两个正在运行、且尚无会话在其中运行过命令的 pod。如果没有两个这样的 pod，请为一个没有工具的智能体启动两个会话，并向每个会话发送一条消息。
+
+3. 从第一个 pod ping 第二个 pod：
+
+   ```bash
+   kubectl -n cma exec <first-pod-name> -c worker -- ping -c 2 -W 2 <second-pod-address>
+   ```
+
+   如果该命令报告 `100% packet loss`，则 ping 已被阻止，您无需再做任何操作。任何其他错误都无法证明任何结论，因此请修复该错误并重复测试。
+
+4. 如果 ping 得到了应答，请在每个沙箱节点上运行以下命令，并让节点在每次启动时都运行它们。
+
+   将 `veth` 替换为 pod 接口的前缀，该前缀可通过 `ip link` 查看。如果这些接口有 `master`（例如 k3s 上的 `cni0`），请用该名称替换 `veth+`：
+
+   ```bash
+   iptables -w -t mangle -I PREROUTING 1 -i veth+ -p icmp --icmp-type echo-request -j DROP
+   ip6tables -w -t mangle -I PREROUTING 1 -i veth+ -p ipv6-icmp --icmpv6-type echo-request -j DROP
+   ```
+
+5. 重复 ping，并检查其是否报告 `100% packet loss`。
+
 ## 在 GKE 上设置插件
 
 版本 0.16.0 需要一个运行 GKE 1.35 的集群以及 Agent Sandbox 插件的 `v1alpha1` API。GKE 无法将集群退回到更早的次要版本。如果您的集群运行的是 1.36 或更高版本，请创建一个新集群。新集群中没有您现有会话的 `/workspace` 卷，因此请在删除旧集群之前复制出您需要的所有文件。
@@ -254,20 +297,26 @@ description: 使用发布归档中的两个 Helm chart 在 Kubernetes 集群上�
 * **AKS：** 一个启用了 Pod Sandboxing 的节点池，其标签和污点与 Amazon EKS 上的相同。将集群网络策略引擎的名称（`cilium`、`calico` 或 `azure`）填入 `aks.networkPolicy`。保持 `egress.mode: publicInternet`，这是该 chart 在 AKS 上唯一接受的模式。在智能体于其上执行实际工作之前，请先在您的集群上测试该 chart。
 * **任何其他集群：** 一个用于 gVisor 或其他沙箱化运行时的 RuntimeClass。将其名称填入 `runtimeClass.name`。
 
+如果其中某种集群的节点无法运行 gVisor 或 Kata，您可以[在 `runc` 下运行沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes/runc)。这样沙箱会共享其节点的内核，隔离程度较低。
+
 归档中的 `kubernetes/chart/examples/` 文件夹为每种类型的集群提供了完整的 values 文件。
 
 ## 释放会话的卷
 
-按照 chart 的默认设置，每个会话都有一个用于 `/workspace` 的 10 GiB 卷。会话的 pod 消失后，该卷仍会保留，因此会话的下一条消息可以找到其文件。
+按照 chart 的默认设置，每个会话都有一个用于 `/workspace` 的 10 GiB 卷。会话的 pod 消失后，该卷仍会保留，因此会话的下一条消息可以找到其文件。如果某个错误结束了会话，dispatcher 通常会在约 5 分钟内删除该会话的卷。
+
+设置了 `dispatcher.retentionDays` 后，当会话的沙箱停止达到该天数时，dispatcher 可以删除其卷。之后，该会话的下一个沙箱启动时，`/workspace` 中将没有该会话的文件，只有其仓库的新克隆。dispatcher 可能会将卷保留更长时间，因此对于文件必须删除的会话，请将其归档。
 
 | 要释放的内容 | 操作方法 |
 | ----- | ----- |
 | 单个会话的卷 | 在会话的轮次结束后将其归档。dispatcher 通常会在约 5 分钟内删除该卷。 |
-| 无人归档的会话的卷 | 在 `cma-values.yaml` 中设置 `dispatcher.retentionDays`。之后，当会话空闲达到该天数时，dispatcher 会删除其卷，而该会话的下一条消息将以空的 `/workspace` 开始。chart 的默认值 `0` 会保留所有卷。 |
+| 无人归档的会话的卷 | 在 `cma-values.yaml` 中设置 `dispatcher.retentionDays`。在您设置该值之前沙箱已停止的天数也会计入，因此删除可能会在您应用该值后约 5 分钟内开始。chart 的默认值 `0` 会关闭此功能。 |
+
+删除会话也会释放其卷，通常在 20 分钟内完成。当 dispatcher 无法访问您的服务器，或服务器拒绝其环境密钥时，dispatcher 不会释放任何卷。
+
+某些早期版本会保留[已删除会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#deleted-sessions-volumes)。从这些版本之一升级会永久删除这些卷，因此请先复制出您需要的所有文件。
 
 本节中的命令适用于 GKE。在其他集群上，请使用 `sandboxclaims` 代替 `sandboxes`。
-
-删除会话可能不会释放其卷，因此请先归档该会话。仅当 `kubectl -n cma get sandboxes -l anthropic.com/session-id=<session-id>` 没有列出任何内容时，才删除该会话。如 [Kubernetes：已删除会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#deleted-sessions-volumes)中所述，升级可能会删除已删除会话的卷。
 
 如果您删除了会话但未将其归档，且其卷仍然存在，请自行释放该卷：
 
@@ -345,6 +394,8 @@ chart 只会续期它们自己的密钥。如果您自行创建了密钥（如[�
 </Steps>
 
 ## 卸载栈
+
+如果 Argo CD 等工具管理您的部署，请永久关闭其自动同步。
 
 请先删除沙箱。`helm uninstall` 会删除限制沙箱的网络策略，但 dispatcher 为会话创建的沙箱会继续运行。
 

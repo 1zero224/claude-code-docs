@@ -121,9 +121,17 @@ In a launcher with its own sandbox, export these variables where they apply:
 In your launcher's sandbox, allow at least the following, on top of Apple's `bsd.sb` profile and `process-fork`:
 
 * **Run and read**: the engine that Claude Desktop passes to the launcher (a path under `~/Library/Application Support/Claude-3p/claude-code/`), `/bin/sh`, `/bin/bash` (`/bin/sh` runs it), `/usr/bin/plutil`, the user's login shell, your `apiKeyHelper` command, and the programs that users' commands need, such as `git`, each by its resolved path
-* **Read**: the certificate files, `/etc/hosts`, `/Library/Application Support/ClaudeCode/`, `~/Library/Application Support/Claude-3p/local-agent-mode-sessions/`, `com.anthropic.claudecode.plist` under `/Library/Managed Preferences/`, and the owner and permissions of `/`, `/Library`, `/Library/Application Support`, and `/Library/Managed Preferences`
+* **Read**: the certificate files, `/etc/hosts`, `/Library/Application Support/ClaudeCode/`, `~/Library/Application Support/Claude-3p/local-agent-mode-sessions/`, `com.anthropic.claudecode.plist` under `/Library/Managed Preferences/`, `~/Library/Caches/claude-hostloop-plugins/`, and the owner and permissions of `/`, `/Library`, `/Library/Application Support`, and `/Library/Managed Preferences`
 * **Write**: the project folder, `~/.claude`, `~/.claude.json` with its `.lock` and `.tmp.*` files, `$TMPDIR`, `/private/tmp/claude-<uid>/`, and `/private/tmp/claude-*-cwd`
 * **Connect**: your gateway, and `/private/var/run/mDNSResponder` to look up its name
+
+### Protect Claude Desktop's temporary files
+
+Claude Desktop and macOS's developer tools also use files in the user's temporary folder, outside your sandbox. To keep Claude's commands from changing those files, add this rule to a `sandbox-exec` profile, after the rules that allow writes:
+
+```text theme={null}
+(deny file-write* (regex #"^/private/var/folders/[^/]+/[^/]+/T/(\.?com\.anthropic\.|android-setup\.|ccd-|claude-|dxt-|hlsp-|mcpb-|xcrun_db)"))
+```
 
 ### Plan for what commands can reach
 
@@ -131,6 +139,7 @@ A launcher's `sandbox-exec` profile gives the commands that Claude runs the same
 
 * **The certificate files**: commands can read them, so use a client certificate for that device or user alone
 * **The user's Claude Code settings**: commands can change them, in `~/.claude` and `~/.claude.json`
+* **The user's temporary folder**: commands can change the files that other programs keep there
 * **The repository's Git configuration**: keep commands from writing `.git/config` and `.git/hooks`, and from moving `.git`, as [Claude Code's own sandbox does](https://code.claude.com/docs/en/sandbox-environments#what-the-runtime-blocks-on-its-own), which denies other paths there too. Match these by pattern, not by one full path. Commands that run `git init`, `git clone`, `git remote add`, or `git worktree add` then fail
 * **The repository's Claude Code settings**: a command can add a worktree hook there, and Claude Desktop runs that hook outside your sandbox unless you set `allowManagedHooksOnly` to `true` in Claude Code's managed settings
 

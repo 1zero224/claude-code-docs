@@ -387,7 +387,7 @@ curl https://api.anthropic.com/v1/organizations/external_storage/$EXTERNAL_STORA
   "provider_config": {
     "account_id": "111122223333",
     "bucket_name": "acme-safety-retention",
-    "region": "us-east-2",
+    "region": "us-east-1",
     "type": "aws"
   },
   "setup_template_version": "2",

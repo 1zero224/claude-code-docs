@@ -35,7 +35,10 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 * **将开发者迁移到 WSL2**：让他们[在 WSL2 中安装 Claude Code](https://code.claude.com/docs/zh-CN/setup.md#install-in-wsl)，然后[准备其 WSL2 环境](#prepare-linux-and-windows-machines)。如果您使用[服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md)，请选择此方式，因为这些设置也会下发到原生 Windows 计算机。
 * **跳过 Windows 计算机**：通过 MDM 或 `managed-settings.json` 文件将策略仅下发到 macOS 和 Linux 计算机
 
-如果您设置了 `enabled` 键但省略了 `failIfUnavailable` 键，Bash 命令会在原生 Windows 上以非沙箱方式运行。如果 `allowUnsandboxedCommands` 键也为 `false`，Claude Code 会在原生 Windows 上拒绝 PowerShell 命令，部分[排除的命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)除外。
+如果您将 `failIfUnavailable` 键改为 `false` 或将其删除，Claude Code 会在原生 Windows 上启动，但无法对命令进行沙箱隔离：
+
+* **Bash 工具**：命令以非沙箱方式运行
+* **PowerShell 工具**：如果您还将 [`sandbox.allowUnsandboxedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allowunsandboxedcommands) 键设置为 `false`，命令将不会运行，部分[排除的命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#run-commands-outside-the-sandbox-with-excludedcommands)除外。在大多数未安装 [Git for Windows](https://code.claude.com/docs/zh-CN/setup.md#install-on-native-windows) 的计算机上，PowerShell 是 Claude 唯一的 shell。
 
 ## 部署 Bash 沙箱隔离策略
 
@@ -86,7 +89,7 @@ Bash 沙箱隔离在 macOS 上无需安装任何内容即可运行。Linux 和 W
 | [`allowUnsandboxedCommands`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-allowunsandboxedcommands) | Claude Code 忽略 Claude [以非沙箱方式运行命令](https://code.claude.com/docs/zh-CN/sandbox-setup.md#the-unsandboxed-retry-escape-hatch)的请求 |
 | [`autoAllowBashIfSandboxed`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-autoallowbashifsandboxed) | 沙箱命令遵循权限规则和权限模式。将此键设置为 `true` 可启用[自动允许](https://code.claude.com/docs/zh-CN/sandbox-setup.md#auto-allow-mode)，它会在不显示提示的情况下批准大多数沙箱 Bash 命令。 |
 | [`network.allowManagedDomainsOnly`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-allowmanageddomainsonly)、[`network.allowedDomains`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-network-alloweddomains) | [沙箱网络代理](https://code.claude.com/docs/zh-CN/sandbox-reference.md#sandbox-network-proxy)拒绝您未在托管设置中允许的主机，包括[在自动模式下 Claude 为命令指定的主机](https://code.claude.com/docs/zh-CN/sandbox-reference.md#per-command-allowed-domains-in-auto-mode) |
-| [`credentials`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials) | 沙箱隐藏所列文件的内容，Claude Code 会从启动沙箱命令时使用的环境中移除所列变量。如果您拒绝 `~/.ssh`，沙箱命令中的 [git over SSH 可能会失败](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#git-over-ssh-fails)。 |
+| [`credentials`](https://code.claude.com/docs/zh-CN/settings-reference#sandbox-credentials) | 沙箱阻止读取所列路径，Claude Code 会从启动沙箱命令时使用的环境中移除所列变量。如果您拒绝 `~/.ssh`，沙箱命令中的 [git over SSH 可能会失败](https://code.claude.com/docs/zh-CN/sandbox-troubleshooting.md#git-over-ssh-fails)。 |
 | 其他设置为 `false` 的键 | [放宽沙箱隔离的设置](#keep-developers-from-widening-the-policy)保持关闭 |
 
 如果您从示例中移除 `failIfUnavailable` 键，当沙箱隔离未通过启动检查时，Claude Code 会以非沙箱方式运行 Bash 命令。

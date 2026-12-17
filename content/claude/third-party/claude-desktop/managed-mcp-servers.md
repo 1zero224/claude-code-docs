@@ -101,8 +101,8 @@ Have the server reject the TLS handshake or answer HTTP 403 when no certificate 
 
 In Claude Desktop 19.28495.1 or later, Claude can exchange files with your `http` servers that support it.
 
-* **Uploads**: set `mcpFileUploadsEnabled` to `true` to let Claude send files from the session's folders, and in a task also files that the user attached. Where Claude calls a tool without a prompt, the files go without one too.
-* **Downloads**: set `mcpFileDownloadsEnabled` to `true` to save the files that these servers return, with no separate prompt
+* **Uploads**: set [`mcpFileUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfileuploadsenabled) to `true` to let Claude send files from the session's folders, and in a task also files that the user attached. Where Claude calls a tool without a prompt, the files go without one too.
+* **Downloads**: set [`mcpFileDownloadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#mcpfiledownloadsenabled) to `true` to save the files that these servers return, with no separate prompt
 
 Set these keys in your managed configuration, outside any server's entry. Each key covers all the `http` entries in `managedMcpServers`. Both keys are off by default, and neither works in Code sessions on an SSH host or in WSL.
 

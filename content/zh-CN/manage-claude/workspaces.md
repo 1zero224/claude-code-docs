@@ -180,7 +180,7 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
 
 在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，请改用该平台的基础 URL 和凭据。请参阅 Admin API 页面的[云平台](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#cloud-platforms)部分。
 
-以下示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。SDK 在 `client.organization.workspaces` (csharp, go: `client.Organization.Workspaces`; java: `client.organization().workspaces()`; php: `$client->organization->workspaces`) 下公开这些端点。
+以下示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。SDK 在 `client.organization.workspaces` (csharp, go: `client.Organization.Workspaces`; java, rust: `client.organization().workspaces()`; php: `$client->organization->workspaces`) 下公开这些端点。
 
 创建工作区：
 
@@ -275,6 +275,17 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
 
   puts "id: #{workspace.id}"
   puts "name: #{workspace.name}"
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = WorkspaceCreateParams::new("Production");
+  let workspace = client.organization().workspaces().create(params).await?;
+
+  println!("id: {}", workspace.id);
+  println!("name: {}", workspace.name);
   ```
 </CodeGroup>
 
@@ -393,6 +404,18 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
     puts "#{workspace.id}: #{workspace.name}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = WorkspaceListParams::new().limit(10).include_archived(false);
+  let mut workspaces = client.organization().workspaces().list(params).auto_pager();
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  while let Some(workspace) = workspaces.try_next().await? {
+      println!("{}: {}", workspace.id, workspace.name);
+  }
+  ```
 </CodeGroup>
 
 归档工作区：
@@ -481,6 +504,19 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
 
   puts "id: #{workspace.id}"
   puts "archived_at: #{workspace.archived_at}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let workspace = client
+      .organization()
+      .workspaces()
+      .archive("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .await?;
+
+  println!("id: {}", workspace.id);
+  println!("archived_at: {:?}", workspace.archived_at);
   ```
 </CodeGroup>
 
@@ -622,6 +658,29 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::workspaces::{
+      NoBillingWorkspaceRole, members::MemberAddParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberAddParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
+      .build();
+  let member = client
+      .organization()
+      .workspaces()
+      .members()
+      .add(params)
+      .await?;
+
+  println!("user_id: {}", member.user_id);
+  println!("workspace_role: {}", member.workspace_role);
+  ```
 </CodeGroup>
 
 更新成员的角色：
@@ -755,6 +814,27 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberUpdateParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .workspace_role(WorkspaceRole::WorkspaceAdmin)
+      .build();
+  let member = client
+      .organization()
+      .workspaces()
+      .members()
+      .update(params)
+      .await?;
+
+  println!("user_id: {}", member.user_id);
+  println!("workspace_role: {}", member.workspace_role);
+  ```
 </CodeGroup>
 
 从工作区移除成员：
@@ -859,6 +939,23 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   )
 
   puts "user_id: #{removed_member.user_id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberRemoveParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .build();
+  let removed_member = client
+      .organization()
+      .workspaces()
+      .members()
+      .remove(params)
+      .await?;
+
+  println!("user_id: {}", removed_member.user_id);
   ```
 </CodeGroup>
 
@@ -1046,6 +1143,17 @@ anthropic-workspace-id: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
     request_options: { middleware: [read_workspace_id] }
   )
   puts "Workspace ID: #{workspace_id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  if let Some(workspace_id) = message.request_workspace_id() {
+      println!("Workspace ID: {workspace_id}");
+  }
   ```
 </CodeGroup>
 
@@ -1239,6 +1347,40 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
   page.auto_paging_each do |row|
     puts "#{row.starting_at} #{row.group.workspace_id}: #{row.usage.total_tokens}"
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Timestamp,
+      types::beta::organization::analytics::{
+          BetaAnalyticsTimeBucketWidth,
+          usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UsageListParams::builder()
+      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+      .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+      .group_by([BetaAnalyticsUsageGroupBy::WorkspaceId])
+      .build();
+  let mut rows = client
+      .beta()
+      .organization()
+      .analytics()
+      .usage()
+      .list(params)
+      .auto_pager();
+
+  while let Some(row) = rows.try_next().await? {
+      println!(
+          "{} {:?}: {}",
+          row.starting_at, row.group.workspace_id, row.usage.total_tokens
+      );
+  }
   ```
 </CodeGroup>
 

@@ -34,7 +34,7 @@ featureMetadata:
     Claude API: beta
     Amazon Bedrock:
       availability: beta
-      note: 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未设置权限策略，则会使用 `auto`；在 `auto` 不可用的情况下使用 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#permission-policy-defaults)。
+      note: 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未附带权限策略，则会获得 `auto`，在 `auto` 不可用时获得 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#permission-policy-defaults)。
     Claude Platform on AWS: beta
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
@@ -230,6 +230,23 @@ featureMetadata:
   )
   ```
 
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+      BetaManagedAgentsAgentToolsetDefaultConfigParams, BetaManagedAgentsModel,
+      BetaManagedAgentsPermissionPolicy,
+  };
+
+  let defaults = BetaManagedAgentsAgentToolsetDefaultConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_ask());
+  let params = AgentCreateParams::builder()
+      .name("Coding Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(BetaManagedAgentsAgentToolset20260401Params::new().default_config(defaults))
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name  = "Coding Assistant"
@@ -251,9 +268,11 @@ featureMetadata:
 
 ### MCP 工具集权限
 
-MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具的调用必须由人员批准，请将该工具集的 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`) 设置为 `always_ask`。要自动批准来自受信任 MCP 服务器的工具，请在 `mcp_toolset` 条目上设置 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`)。
+您在 `mcp_toolset` 条目上的 `default_config.permission_policy` (java, php: `defaultConfig.permissionPolicy`; csharp, go: `DefaultConfig.PermissionPolicy`) 中设置的策略涵盖该 MCP 服务器的工具，包括它之后添加的工具。
 
 `mcp_server_name` (java, php: `mcpServerName`; csharp: `McpServerName`; go: `MCPServerName`) 必须与 `mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`) 数组中某个服务器的 `name` (csharp, go: `Name`) 相匹配。
+
+如果每次调用都必须由人员批准，请使用 `always_ask`，而不是 [`auto` 策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto)，后者可能会在未经批准的情况下运行调用。仅对您信任的 MCP 服务器使用 `always_allow`。
 
 此示例连接一个 GitHub MCP 服务器，并允许其工具无需确认即可运行：
 
@@ -484,6 +503,31 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
   )
   ```
 
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+      BetaManagedAgentsMcpToolsetDefaultConfigParams, BetaManagedAgentsMcpToolsetParams,
+      BetaManagedAgentsModel, BetaManagedAgentsPermissionPolicy,
+      BetaManagedAgentsUrlMcpServerParams,
+  };
+
+  let server = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("github")
+      .url("https://mcp.example.com/github")
+      .build();
+  let defaults = BetaManagedAgentsMcpToolsetDefaultConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_allow());
+
+  let params = AgentCreateParams::builder()
+      .name("Dev Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_mcp_server(server)
+      .add_tool(BetaManagedAgentsAgentToolset20260401Params::new())
+      .add_tool(BetaManagedAgentsMcpToolsetParams::new("github").default_config(defaults))
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "dev_assistant" {
     name  = "Dev Assistant"
@@ -695,6 +739,22 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
       ]
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      BetaManagedAgentsAgentToolset20260401Params,
+      BetaManagedAgentsAgentToolsetDefaultConfigParams, BetaManagedAgentsBashToolConfigParams,
+      BetaManagedAgentsPermissionPolicy,
+  };
+
+  let defaults = BetaManagedAgentsAgentToolsetDefaultConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_allow());
+  let bash = BetaManagedAgentsBashToolConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_ask());
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .default_config(defaults)
+      .add_config(bash);
   ```
 
   ```hcl Terraform
@@ -1046,6 +1106,42 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
   )
   ```
 
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+      BetaManagedAgentsAgentToolsetDefaultConfigParams, BetaManagedAgentsBashToolConfigParams,
+      BetaManagedAgentsMcpToolsetDefaultConfigParams, BetaManagedAgentsMcpToolsetParams,
+      BetaManagedAgentsModel, BetaManagedAgentsPermissionPolicy,
+      BetaManagedAgentsUrlMcpServerParams,
+  };
+
+  let server = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("github")
+      .url("https://mcp.example.com/github")
+      .build();
+
+  let defaults = BetaManagedAgentsAgentToolsetDefaultConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::auto());
+  let bash = BetaManagedAgentsBashToolConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::always_ask());
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .default_config(defaults)
+      .add_config(bash);
+
+  let mcp_defaults = BetaManagedAgentsMcpToolsetDefaultConfigParams::new()
+      .permission_policy(BetaManagedAgentsPermissionPolicy::auto());
+  let mcp_toolset = BetaManagedAgentsMcpToolsetParams::new("github").default_config(mcp_defaults);
+
+  let params = AgentCreateParams::builder()
+      .name("Ops Agent")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_mcp_server(server)
+      .add_tool(toolset)
+      .add_tool(mcp_toolset)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "ops_agent" {
     name  = "Ops Agent"
@@ -1131,7 +1227,7 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
 
 在两种情况下不存在 `evaluation`。当智能体指定了一个在会话中未启用的工具时，服务器会在不评估策略的情况下拒绝该调用：该事件带有 `evaluated_permission: "deny"`，但没有 `evaluation`。在引入 `evaluation` 之前记录的事件也不包含该字段：当 `evaluated_permission` 为 `"allow"` 时，请将其视为 `always_allow`；当其为 `"ask"` 时，请将其视为 `always_ask`。在使用异步工具的会话中，请参阅[脚本如何运行](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools-rules#how-scripts-run)，了解对未启用工具的哪些调用会产生事件。
 
-在 [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#permission-policy-defaults) 和[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-behave-differently) 上，仅当智能体的某个自定义工具设置了 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 时，`agent.custom_tool_use` 事件才会带有 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)。
+在 [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#permission-policy-defaults) 上，仅当智能体的某个自定义工具设置了 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`) 时，`agent.custom_tool_use` 事件才会带有 `evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`)。
 
 请确保您的客户端能够容忍其无法识别的 `type` (csharp, go: `Type`)（位于 `evaluation` (csharp, go: `Evaluation`) 中）或 `reason_code` (java, php: `reasonCode`; csharp, go: `ReasonCode`)。
 
@@ -1416,6 +1512,36 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
     ]
   )
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsUserToolConfirmationEventParams,
+      BetaManagedAgentsUserToolConfirmationResult, EventSendParams,
+  };
+
+  // 允许该工具运行
+  let allow = BetaManagedAgentsUserToolConfirmationEventParams::builder()
+      .tool_use_id("sevt_011CZkZbMpR8aS3Wtv5Yq2Ln")
+      .result(BetaManagedAgentsUserToolConfirmationResult::Allow)
+      .build();
+  let params = EventSendParams::builder()
+      .session_id("sesn_011CZkZAtmR3yMPDzynEDxu7")
+      .add_event(allow)
+      .build();
+  client.beta().sessions().events().send(params).await?;
+
+  // 拒绝另一个调用并附上说明
+  let deny = BetaManagedAgentsUserToolConfirmationEventParams::builder()
+      .tool_use_id("sevt_011CZkZcNqT9bT4Xuw6Zr3Mo")
+      .result(BetaManagedAgentsUserToolConfirmationResult::Deny)
+      .deny_message("Do not create issues in the production project. Use the staging project.")
+      .build();
+  let params = EventSendParams::builder()
+      .session_id("sesn_011CZkZAtmR3yMPDzynEDxu7")
+      .add_event(deny)
+      .build();
+  client.beta().sessions().events().send(params).await?;
+  ```
 </CodeGroup>
 
 ## 自定义工具
@@ -1691,6 +1817,37 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
     ]
   )
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+      BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+      BetaManagedAgentsPermissionPolicy,
+  };
+  use serde_json::json;
+
+  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+      "type": "object",
+      "properties": {
+          "ticket_id": { "type": "string", "description": "The ticket ID" },
+          "note": { "type": "string", "description": "The text of the note" },
+      },
+      "required": ["ticket_id", "note"],
+  }))?;
+  let tool = BetaManagedAgentsCustomToolParams::builder()
+      .name("add_ticket_note")
+      .description("Add an internal note to one support ticket and return the note ID.")
+      .input_schema(schema)
+      .permission_policy(BetaManagedAgentsPermissionPolicy::auto())
+      .build();
+
+  let params = AgentCreateParams::builder()
+      .name("Support Agent")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .add_tool(tool)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 根据每次调用的结果采取行动
@@ -1732,7 +1889,7 @@ MCP 工具集默认为 `always_ask`。如果 MCP 服务器之后添加的工具�
 | Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 | Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
 
-1. 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未设置权限策略，则会使用 `auto`；在 `auto` 不可用的情况下使用 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#permission-policy-defaults)。
+1. 在 Amazon Bedrock 上，如果请求发送的智能体工具集或 MCP 工具集未附带权限策略，则会获得 `auto`，在 `auto` 不可用时获得 `always_ask`。请参阅[权限策略默认值](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#permission-policy-defaults)。
 
 ### 所需的 beta 请求头
 

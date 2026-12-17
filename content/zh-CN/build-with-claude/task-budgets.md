@@ -248,6 +248,22 @@ featureMetadata:
 
   puts response.usage
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let output_config = BetaOutputConfig::new()
+      .effort(BetaEffortLevel::High)
+      .task_budget(BetaTokenTaskBudget::new(64_000));
+  let question = BetaMessageParam::user("Review the codebase and propose a refactor plan.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 128_000)
+      .output_config(output_config)
+      .add_beta(AnthropicBeta::TaskBudgets2026_03_13);
+
+  let call = client.beta().messages().create_stream(params);
+  let response = call.accumulate().await?.final_message().await?;
+  println!("{:#?}", response.usage);
+  ```
 </CodeGroup>
 
 `task_budget` 对象有三个字段：
@@ -489,6 +505,16 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
     }
   }
   ```
+
+  ```rust Rust
+  // 压缩前已消耗的令牌数，在客户端跟踪
+  let tokens_spent_so_far = 45_000;
+
+  let task_budget = BetaTokenTaskBudget::new(128_000).remaining(128_000 - tokens_spent_so_far);
+  let output_config = BetaOutputConfig::new()
+      .effort(BetaEffortLevel::High)
+      .task_budget(task_budget);
+  ```
 </CodeGroup>
 
 在此示例中，压缩之前消耗的令牌是指您迄今为止从历史中移除的所有消息的用量，按照[测量当前用量](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#measure-your-current-usage)中的方式计算。不要包括仍存在于您发送的消息中的任何内容（包括您添加的任何摘要），因为服务器会自行计算这些令牌。仅在您以这种方式替换历史时才更新此数值；不要在每个请求中递减它。在每个请求中都传递得出的 `remaining`，而不仅仅是执行压缩的那个请求。
@@ -651,6 +677,17 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
 
   # 对循环中每个请求的 output_tokens（文本 + 思考 + 工具调用）求和。
   puts response.usage.output_tokens
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Review the codebase and propose a refactor plan.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096);
+  let response = client.messages().create(params).await?;
+
+  // 对循环中每个请求的 output_tokens（文本 + 思考 + 工具调用）求和。
+  println!("{}", response.usage.output_tokens);
   ```
 </CodeGroup>
 

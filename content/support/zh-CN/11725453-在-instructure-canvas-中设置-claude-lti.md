@@ -44,7 +44,7 @@
 
 5. 点击 “Install” 并刷新课程页面。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1611422430/c8e0875feac1f2c7cb033be74fc9/AD_4nXfLU_bui3EXcCjQ0qm70HD97neqjGayKeDer_t76utlci8gZSUjYRhw6ZSOlDdqSEcwXBzd_shAh7pQEJ-8OoE0O21DM5coOgxmO_WD5hlwiuwtS2iYXcTavhIRyQT5zKFWvfn3NA?expires=1797384600&amp;signature=86ca00a38d672d1177c4548574a661b568dc789f36e40ddd00c6abff7ad4e2c4&amp;req=dSYmF818n4VcWfMW1HO4zTEDa%2Bwdk%2FeHEv2ojHLMylYzJXk6J8mGhb2XiPjH%0Afb5Vt%2FJRRAhacqH2Gwc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1611422430/c8e0875feac1f2c7cb033be74fc9/AD_4nXfLU_bui3EXcCjQ0qm70HD97neqjGayKeDer_t76utlci8gZSUjYRhw6ZSOlDdqSEcwXBzd_shAh7pQEJ-8OoE0O21DM5coOgxmO_WD5hlwiuwtS2iYXcTavhIRyQT5zKFWvfn3NA?expires=1797509700&amp;signature=ad8c07e3206a6af232625e644036dfda78984e01b6018abc67a1da13d33be876&amp;req=dSYmF818n4VcWfMW1HO4zTEDa%2Bwbm%2FqGEv2ojHLMylY1%2FlZmkgyAM%2F1GMKm0%0ArM%2BrN4ajmmtDZfV6JfU%3D%0A)
 
 ## 在 Claude for Education 组织设置中启用 Claude LTI 集成
 

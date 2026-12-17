@@ -324,6 +324,43 @@ description: 查看和管理已关联的客户：查看他们的用量，取消�
 
   puts(JSON.parse(response.body).fetch("revoked_connection_ids"))
   ```
+
+  ```rust Rust
+  // cargo add reqwest --features json
+  use std::{env, time::Duration};
+
+  use anyhow::bail;
+  use serde_json::{Value, json};
+  use tokio::fs;
+
+  // 您在关联该客户时存储的连接 ID
+  let connection_id = "ocon_01HV9Z";
+
+  let assertion = fs::read_to_string(env::var("CLIENT_ASSERTION_FILE")?).await?;
+
+  let request = json!({
+      "connection_id": connection_id,
+      "client_id": "clid_01ABcDeFgHiJkLmNoPqRsTuV",
+      "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+      "client_assertion": assertion.trim(),
+  });
+  let http = reqwest::Client::builder()
+      .redirect(reqwest::redirect::Policy::none())
+      .build()?;
+  let response = http
+      .post("https://auth.claude.com/v1/oauth/revoke")
+      .json(&request)
+      .timeout(Duration::from_secs(10))
+      .send()
+      .await?;
+  let status = response.status();
+  if !status.is_success() {
+      bail!("Revoke failed: {status} {}", response.text().await?);
+  }
+
+  let body: Value = response.json().await?;
+  println!("{}", body["revoked_connection_ids"]);
+  ```
 </CodeGroup>
 
 响应中的 `revoked_connection_ids` 列出了该请求结束的连接。空列表表示没有找到需要结束的连接：通常是连接已经结束，或者 ID 未知。这意味着您可以安全地重复发送带有 `connection_id` 的请求。要进行确认，请[检查客户是否已关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#check-a-links-status)。如果要改为通过 Claude API 取消关联，请参阅[如果您通过 Claude API 取消关联](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing/manage-customers#if-you-unlink-through-the-claude-api)。

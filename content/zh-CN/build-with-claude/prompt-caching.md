@@ -214,6 +214,19 @@ featureMetadata:
   )
   puts response.usage
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let system = "You are an AI assistant tasked with analyzing literary works. Your goal is to \
+      provide insightful commentary on themes, characters, and writing style.";
+  let question = MessageParam::user("Analyze the major themes in 'Pride and Prejudice'.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .cache_control(CacheControl::ephemeral())
+      .system(system);
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string(&response.usage)?);
+  ```
 </CodeGroup>
 
 使用自动缓存时，系统会缓存直到并包括最后一个可缓存块的所有内容。在具有相同前缀的后续请求中，缓存的内容会被自动重用。
@@ -480,6 +493,21 @@ featureMetadata:
     ]
   )
   puts response.usage
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let messages = [
+      MessageParam::user("My name is Alex. I work on machine learning."),
+      MessageParam::assistant("Nice to meet you, Alex! How can I help with your ML work today?"),
+      MessageParam::user("What did I say I work on?"),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      .cache_control(CacheControl::ephemeral())
+      .system("You are a helpful assistant that remembers our conversation.");
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string(&response.usage)?);
   ```
 </CodeGroup>
 
@@ -1152,6 +1180,26 @@ User: [Text response, cache=True]
   puts prewarm.content # []
   puts prewarm.usage
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let instructions =
+      "You are an expert software engineer with deep knowledge of distributed systems...";
+  let system = TextBlockParam::new(instructions).cache_control(CacheControl::ephemeral());
+
+  // 在用户到达之前触发此操作，以预热共享的系统提示缓存。
+  let params = MessageCreateParams::new(
+      Model::ClaudeOpus5_5,
+      [MessageParam::user("warmup")],
+      0, // max_tokens
+  )
+  .system([system]);
+  let prewarm = client.messages().create(params).await?;
+  println!("{:?}", prewarm.stop_reason); // Some(MaxTokens)
+  println!("{:?}", prewarm.content); // []
+  println!("{:?}", prewarm.usage);
+  ```
 </CodeGroup>
 
 API 返回一个空的 `content` 数组：
@@ -1575,6 +1623,40 @@ API 返回一个空的 `content` 数组：
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
+
+  ```rust Rust
+  fn system_prompt() -> TextBlockParam {
+      let instructions =
+          "You are an expert software engineer with deep knowledge of distributed systems...";
+      TextBlockParam::new(instructions).cache_control(CacheControl::ephemeral())
+  }
+
+  /// 在应用程序启动时或按计划的时间间隔调用此函数。
+  async fn prewarm_cache(client: &Client) -> anthropic::Result<()> {
+      let warmup = MessageParam::user("warmup");
+      let params =
+          MessageCreateParams::new(Model::ClaudeOpus5_5, [warmup], 0).system([system_prompt()]);
+      client.messages().create(params).await?;
+      Ok(())
+  }
+
+  /// 真实的用户请求；可受益于已预热的缓存。
+  async fn respond(client: &Client, user_message: &str) -> anthropic::Result<Message> {
+      let question = MessageParam::user(user_message);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .system([system_prompt()]);
+      Ok(client.messages().create(params).await?)
+  }
+
+  let client = Client::from_env()?;
+
+  // 在任何用户流量到达之前预热缓存。
+  prewarm_cache(&client).await?;
+
+  // 之后，当用户提交消息时，系统提示前缀已被缓存。
+  let response = respond(&client, "How do I implement a binary search tree?").await?;
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 请记住，缓存 TTL 仍然适用。对于默认的 5 分钟缓存，请至少每 5 分钟发送一次新的预热请求以保持缓存处于预热状态。如果用户请求之间的间隔较长，请改用 [1 小时缓存时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)。
@@ -1846,6 +1928,21 @@ API 返回一个空的 `content` 数组：
         ]
       )
       puts message.usage
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let agreement = "Here is the full text of a complex legal agreement: \
+          [Insert full text of a 50-page legal agreement here]";
+      let system = [
+          TextBlockParam::new("You are an AI assistant tasked with analyzing legal documents."),
+          TextBlockParam::new(agreement).cache_control(CacheControl::ephemeral()),
+      ];
+      let question = MessageParam::user("What are the key terms and conditions in this agreement?");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).system(system);
+      let response = client.messages().create(params).await?;
+      println!("{}", serde_json::to_string(&response.usage)?);
       ```
     </CodeGroup>
 
@@ -2282,6 +2379,32 @@ API 返回一个空的 `content` 数组：
         ]
       )
       puts message.usage
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let system =
+          TextBlockParam::new("...long system prompt").cache_control(CacheControl::ephemeral());
+      let answer = "Certainly! The solar system is the collection of celestial bodies that orbit \
+          our Sun. It consists of eight planets, numerous moons, asteroids, comets, and other \
+          objects. The planets, in order from closest to farthest from the Sun, are: Mercury, \
+          Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Each planet has its own \
+          unique characteristics and features. Is there a specific aspect of the solar system \
+          you'd like to know more about?";
+      let messages = [
+          // ……目前为止的长对话
+          MessageParam::user("Hello, can you tell me more about the solar system?"),
+          MessageParam::assistant(answer),
+          MessageParam::user([
+              TextBlockParam::new("Good to know."),
+              TextBlockParam::new("Tell me more about Mars.")
+                  .cache_control(CacheControl::ephemeral()),
+          ]),
+      ];
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024).system([system]);
+      let response = client.messages().create(params).await?;
+      println!("{}", serde_json::to_string(&response.usage)?);
       ```
     </CodeGroup>
 
@@ -3320,6 +3443,95 @@ API 返回一个空的 `content` 数组：
         ]
       )
       puts message.usage
+      ```
+
+      ```rust Rust
+      // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+      const INSTRUCTIONS: &str = "\
+      You are a helpful research assistant with access to a document knowledge base.
+
+      # Instructions
+      - Always search for relevant documents before answering
+      - Provide citations for your sources
+      - Be objective and accurate in your responses
+      - If multiple documents contain relevant information, synthesize them
+      - Acknowledge when information is not available in the knowledge base";
+
+      const KNOWLEDGE_BASE: &str = "\
+      # Knowledge Base Context
+
+      Here are the relevant documents for this conversation:
+
+      ## Document 1: Solar System Overview
+      The solar system consists of the Sun and all objects that orbit it...
+
+      ## Document 2: Planetary Characteristics
+      Each planet has unique features. Mercury is the smallest planet...
+
+      ## Document 3: Mars Exploration
+      Mars has been a target of exploration for decades...
+
+      [Additional documents...]";
+
+      #[derive(Serialize, JsonSchema)]
+      struct SearchDocuments {
+          /// Search query
+          query: String,
+      }
+
+      #[derive(JsonSchema)]
+      struct GetDocument {
+          /// Document ID
+          doc_id: String,
+      }
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
+
+          let tools = [
+              Tool::for_type::<SearchDocuments>("search_documents")
+                  .description("Search through the knowledge base"),
+              Tool::for_type::<GetDocument>("get_document")
+                  .description("Retrieve a specific document by ID")
+                  .cache_control(CacheControl::ephemeral()),
+          ];
+
+          let system = [
+              TextBlockParam::new(INSTRUCTIONS).cache_control(CacheControl::ephemeral()),
+              TextBlockParam::new(KNOWLEDGE_BASE).cache_control(CacheControl::ephemeral()),
+          ];
+
+          let input = SearchDocuments {
+              query: "Mars rovers".into(),
+          };
+          let call = ToolUseBlockParam::builder()
+              .id("tool_1")
+              .name("search_documents")
+              .input(serde_json::to_value(input)?)
+              .build();
+          let result = "Found 3 relevant documents: Document 3 (Mars Exploration), \
+              Document 7 (Rover Technology), Document 9 (Mission History)";
+          let answer = "I found 3 relevant documents about Mars rovers. \
+              Let me get more details from the Mars Exploration document.";
+          let follow_up =
+              TextBlockParam::new("Yes, please tell me about the Perseverance rover specifically.")
+                  .cache_control(CacheControl::ephemeral());
+          let messages = [
+              MessageParam::user("Can you search for information about Mars rovers?"),
+              MessageParam::assistant([call]),
+              MessageParam::user([ContentBlockParam::tool_result("tool_1", result)]),
+              MessageParam::assistant(answer),
+              MessageParam::user([follow_up]),
+          ];
+
+          let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+              .tools(tools)
+              .system(system);
+          let response = client.messages().create(params).await?;
+          println!("{}", serde_json::to_string(&response.usage)?);
+          Ok(())
+      }
       ```
     </CodeGroup>
 

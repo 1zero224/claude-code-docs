@@ -748,17 +748,23 @@ Captured content is temporarily unavailable. Try again shortly.
 The local-sessions index cannot currently evaluate retention overrides for this page. Try again later.
 ```
 
-**原因：** [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)返回带有以下正文之一的 503。三者共享 `overloaded_error` 类型，因此这是本页上少数需要通过消息文本而非 `error.type` 来区分情况的错误之一：
+```text wrap
+The tags of one or more sessions can't be read right now. Try again after the number of seconds in the `Retry-After` header.
+```
+
+**原因：** [本地会话端点](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)返回带有以下正文之一的 503。四者共享 `overloaded_error` 类型，因此这是本页上少数需要通过消息文本而非 `error.type` 来区分情况的错误之一：
 
 * `index is temporarily unavailable` 响应体表示由于负载或后端状况，会话列表暂时不可用。这是暂时性的。
 * `Captured content` 响应体表示当前无法返回某个会话的对话记录内容。这通常也是暂时性的。在使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)的组织中，如果某个页面包含您的客户管理密钥无法解密的内容（例如因为您禁用、撤销或销毁了该密钥，或者该密钥无法访问），messages 端点也会针对每个这样的页面返回此响应体。在这种情况下，只要该密钥无法使用，该错误就会一直存在。无论哪种情况，消息文本都相同，因此判断密钥是原因的唯一信号是该错误在该组织中反复出现。不可用的密钥永远不会被报告为 `not_captured`。
 * `retention overrides` 响应体表示适用于所请求范围内一个或多个会话的保留或数据处理设置暂时无法评估。在 retrieve 和 messages 端点上，其内容为 `for this session`，而不是 `for this page`。它取决于运行该会话的组织的数据和设置，而非负载，并且可能会持续较长时间。
+* `tags of one or more sessions` 正文表示该 API 无法读取某个[会话的标签](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#tags-on-a-local-session)。
 
 **修复：** 按如下方式处理每个正文：
 
 * 对于两个 `Try again shortly.` 正文，请使用指数退避重试，并且不要推进您的 `page` 游标，因为失败的请求未返回任何数据。
 * 如果 `Captured content` 正文在使用客户管理密钥的组织的 messages 端点上持续重复出现，请将其视为持久性错误：停止遍历该组织的记录，并在您的密钥管理服务中检查密钥状态。其他关联组织中的记录以及所有地方的会话元数据均不受影响。如果您在之后的运行中重试，请在不带 `page` 的情况下重新开始每个会话的遍历，因为 messages 页面游标会在遍历的第一页之后 24 小时过期。
 * 对于 `Try again later.` 正文，不要保持遍历处于打开状态等待其清除。在列表端点上，要么稍后通过不带 `page` 参数重新开始来重试（超过 24 小时的列表页面令牌仍被接受，但会根据当前保留边界重新评估，因此搁置的遍历可能会跳过会话），要么缩小 `created_at` 窗口直到请求成功，并在之后的运行中单独导出跳过的范围。在检索和 messages 端点上，跳过该会话 ID，继续进行其余的导出，并在之后的运行中重试该会话。messages 页面游标会在遍历的第一页之后 24 小时过期，因此当您返回该会话时，请在不带 `page` 的情况下重新开始该会话的遍历。
+* 对于 `tags of one or more sessions` 正文，请使用指数退避重试，且等待时间至少为 `retry-after` 响应头中的秒数。不要推进您的 `page` 游标。
 
 如果上述任何情况在多次运行中反复出现，请联系您的 Anthropic 代表，并提供 `request-id` 响应头。对于客户管理密钥的情况，仅当该密钥可用时错误仍然持续，才需要这样做。
 

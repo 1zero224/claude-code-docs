@@ -135,10 +135,12 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 
 在以下情况下，您不会看到无密钥选项：
 
-* 您针对云提供商运行，例如 [Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry](https://code.claude.com/docs/zh-CN/third-party-integrations.md) 或 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)
+* 您针对云提供商运行，例如 [Amazon Bedrock、Google Cloud's Agent Platform 或 Microsoft Foundry](https://code.claude.com/docs/zh-CN/third-party-integrations.md) 或 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)
 * 任何设置文件设置 [`forceLoginOrgUUID`](#restrict-login-to-your-organization)，或将 `forceLoginMethod` 设置为 `"claudeai"`
 * 您从终端登录、`forceLoginMethod` 设置为 `"console"`，且没有任何设置文件设置 `forceLoginOrgUUID`，直到您在登录失败后从错误屏幕重试为止
 * 您机器上存在托管设置源（例如托管设置文件、MDM 配置文件或缓存的服务器托管设置），但 Claude Code [无法读取它](https://code.claude.com/docs/zh-CN/managed-settings.md#invalid-entries-in-managed-settings)，且没有其他托管源提供策略
+
+如果您的组织已[关闭无需 API 密钥的登录](#turn-off-sign-ins-without-an-api-key)，请在 `/login` 提示中选择 **Create an API key**。
 
 在无密钥登录之前取消设置 `ANTHROPIC_API_KEY`。
 
@@ -149,6 +151,20 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 * **如何撤销它**：运行 `/logout`，它会删除并撤销此登录写入的凭证
 
 关于配置文件的所有其他内容都适用于此登录，包括它在您的其他凭证中的排名、您在 `/status` 中获得的 `Profile` 行，以及需要 claude.ai 登录的功能。请参阅 [Anthropic 配置文件和联合凭证](#anthropic-profiles-and-federation-credentials)。
+
+#### 关闭无需 API 密钥的登录
+
+您可以要求开发人员在使用 Console 登录 Claude Code 时使用 API 密钥。在您的 Claude Console 组织的 [Security](https://platform.claude.com/settings/security) 页面上，关闭 **Allow signing in to apps without an API key**。您需要在该组织中拥有 [Admin 角色](https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions)。
+
+关闭之前，请为受其影响的开发人员做好准备：
+
+* **使用 Console 登录 Claude Code 的开发人员**：在 Security 页面上，确认 **Allow creating new API keys** 设置已开启。为每位开发人员分配[可以创建 API 密钥的角色](#claude-console-authentication)。开发人员需要同时满足这两项，才能继续登录您的 Console 组织。
+* **使用其他应用的人员**：关闭无需 API 密钥的登录还会阻止 [`ant auth login`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication) 以及使用 Console 账户登录 Claude Desktop。请让他们[在 `ant` 中使用 API 密钥](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key)，并[使用 API 密钥设置 Claude Desktop](https://claude.com/docs/third-party/claude-desktop/claude-api)。
+
+关闭之后：
+
+* **新登录**：开发人员在 `/login` 提示中选择 **Create an API key**，或在 VS Code 中选择会创建 API 密钥的选项。如果他们改为选择 **Sign in with your Console account**，登录会失败。他们可能会看到 `This organization doesn't allow signing in without an API key. Use an API key, or ask an admin.`
+* **现有的[无需 API 密钥](#sign-in-without-an-api-key)登录**：大多数会在八小时内结束，但有些会持续更久。要更快地将开发人员切换到 API 密钥，请让他们使用 `/logout` 注销；如果该登录是由 `ant auth login` 创建的，则使用 `ant auth logout` 注销。然后他们运行 `/login` 并选择 **Create an API key**。
 
 #### 在托管机器上停止提供无密钥登录
 
@@ -224,7 +240,7 @@ alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'
 * **在托管机器上部署**：将列表放在承载您的其余策略的托管源中。条目的 [范围说明](https://code.claude.com/docs/zh-CN/settings-reference.md#allowedproviders) 说明服务器托管列表如何与其结合。
 * **仅服务器托管设置**：您仅在 [服务器托管设置](https://code.claude.com/docs/zh-CN/server-managed-settings.md) 中设置的列表仅到达获取您的组织设置的会话，因此将其视为您无法通过设备管理到达的机器的便利，而不是强制执行。[平台可用性](https://code.claude.com/docs/zh-CN/server-managed-settings.md#platform-availability) 列出哪些会话获取它们。
 
-## 凭证管理
+## 凭据管理
 
 Claude Code 安全地管理您的身份验证凭证：
 
@@ -256,7 +272,7 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 ### 续期即将过期的登录
 
-从您登录的[两个结束日期](#check-when-a-stored-login-ends)中较早的那个开始，Claude Code 会在启动时显示警告：`Your login expires in 3 days · run /login to renew`。
+从您登录的[两个结束日期](#check-when-a-stored-login-ends)中较早的那个开始，Claude Code 会显示一条警告，文本类似于 `login expires in 3 days`。
 
 运行 `/login` 以续期。该警告仅在 claude.ai 登录是活跃凭据时出现。
 
@@ -287,7 +303,7 @@ Sign-in ends: between 2026-11-20 and 2026-11-23 (2026-11-23T17:04:11.000Z)
 
 如果您的组织在 Enterprise Admin Console 中设置了您的提供商或网关，并且您[已登录该组织](#log-in-to-claude-code)，请改为参阅[您的请求去往何处](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#how-console-settings-reach-claude-code)。
 
-如果您的机器的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 设置为 `"gateway"` 或设置 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)，并且您没有通过 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_VERTEX` 等变量选择云提供商，您的会话仅使用网关登录。Claude Code 跳过其他凭证源并要求您使用 `/login` 登录。有关每个剩余凭证的情况，请参阅[管理员策略需要云网关登录](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。需要 Claude Code v2.1.261 或更高版本，或在仅设置 `forceLoginGatewayUrl` 的机器上需要 v2.1.265 或更高版本。
+如果您的机器的[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)将 [`forceLoginMethod`](https://code.claude.com/docs/zh-CN/settings-reference#forceloginmethod) 设置为 `"gateway"` 或设置 [`forceLoginGatewayUrl`](https://code.claude.com/docs/zh-CN/settings-reference#forcelogingatewayurl)，并且您没有通过 `CLAUDE_CODE_USE_BEDROCK` 或 `CLAUDE_CODE_USE_VERTEX` 等变量选择云提供商，您的会话仅使用网关登录。Claude Code 跳过其他凭证源并要求您使用 `/login` 登录。有关每个剩余凭证的情况，请参阅 [Administrator policy requires a Cloud gateway sign-in](https://code.claude.com/docs/zh-CN/errors.md#administrator-policy-requires-a-cloud-gateway-sign-in)。需要 Claude Code v2.1.261 或更高版本，或在仅设置 `forceLoginGatewayUrl` 的机器上需要 v2.1.265 或更高版本。
 
 如果您有活跃的 Claude 订阅，但环境中也设置了 `ANTHROPIC_API_KEY`，Claude Code 会在您批准后使用 API 密钥。如果密钥属于已禁用或过期的组织，这可能会导致身份验证失败。
 

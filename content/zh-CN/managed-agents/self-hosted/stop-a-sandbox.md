@@ -10,8 +10,6 @@ description: 了解当暂停无法停止沙箱时，如何在自托管的 Claude
 
 被入侵的代码可以冻结其 worker 并继续运行，同时保有沙箱的网络访问权限。如果您怀疑某个沙箱已被入侵，或者其会话在一分钟后仍处于 `pausing` 状态，请自行停止该沙箱。
 
-本页涵盖的版本与[在您的服务器上暂停智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#pause-the-agent)相同。
-
 ## 开始之前
 
 您需要一个管理员凭据和一个终端，其设置方式与[暂停智能体](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/pause-an-agent#before-you-begin)相同。
@@ -182,6 +180,18 @@ description: 了解当暂停无法停止沙箱时，如何在自托管的 Claude
         force: true
       )
       puts work.state
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let params = WorkStopParams::builder()
+          .environment_id("env_local_01595EKxaaTTGwwY3kyXdtbs")
+          .work_id("sesn_local_011CZkZAtmR3yMPDzynEDxu7")
+          .force(true)
+          .build();
+      let work = client.beta().environments().work().stop(params).await?;
+      println!("{}", work.state);
       ```
     </CodeGroup>
   </Step>

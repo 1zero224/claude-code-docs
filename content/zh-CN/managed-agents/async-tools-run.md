@@ -122,6 +122,17 @@ featureMetadata:
   )
   puts "#{session.id} #{session.async_tools.type}" # sesn_01... enabled
   ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .async_tools(BetaManagedAgentsSessionAsyncToolsParams::enabled())
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  let kind = session.async_tools.as_ref().map(|tools| tools.kind());
+  println!("{} {}", session.id, kind.unwrap_or_default()); // sesn_01... enabled
+  ```
 </CodeGroup>
 
 该设置涵盖[主线程和子智能体](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#primary-thread-and-session-threads)以及[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)的线程。

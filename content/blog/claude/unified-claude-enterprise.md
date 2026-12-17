@@ -56,9 +56,19 @@ Depending on the task, agentic work can use more tokens than a quick chat. Claud
 The unified Claude experience is generally available today for Claude Enterprise plans. Admins can manage the rollout in Organization settings. Organizations that use zero data retention for Claude Code stay on their current configuration.
 **Update, December 15, 2026:** The unified Claude experience is now available for Claude Enterprise organizations that use customer-managed encryption keys (CMEK) or a HIPAA-ready configuration. With CMEK, an Owner can turn it on today. [See what CMEK covers](https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-enterprise). With a HIPAA-ready configuration, the Primary Owner first applies the unified HIPAA configuration, and then an Owner can turn it on. [See what's covered for HIPAA](https://support.claude.com/en/articles/17318731-unified-claude-coverage-for-hipaa-customers).
 See the [admin setup guide](https://support.claude.com/en/articles/17444462) for details. If you're an existing Claude Enterprise customer, you'll receive an email about the rollout for your organization.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -71,10 +81,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

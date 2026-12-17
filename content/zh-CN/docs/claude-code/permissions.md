@@ -30,7 +30,7 @@ Claude Code 使用分层权限系统来平衡功能和安全性。该表显示�
 
 权限提示会显示 Claude 即将执行的操作，然后列出您的选项。以下示例是 Manual 模式会话中 Bash 命令的提示：
 
-![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚包括 Tab 用于修改和 Esc 用于取消。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
+![一个标题为 Bash command 的 Claude Code 权限提示。它显示了描述“Run the test suite”和命令 npm test，然后询问“Do you want to proceed?”并提供四个选项：Yes；Yes, and don't ask again for: npm test \*；Yes, and switch to auto mode；以及 No。页脚显示了用于修改和取消的按键。](https://mintcdn.com/claude-code/oPEcZp0Gyh2Ue0nL/images/permission-prompt-bash-light.png?fit=max\&auto=format\&n=oPEcZp0Gyh2Ue0nL\&q=85\&s=3dc1954415fa4dc29f00729cf5b2b29c)
 
 第三个选项 **Yes, and switch to auto mode** [并不会出现在每个提示中](https://code.claude.com/docs/zh-CN/permission-modes.md#switch-permission-modes)。
 
@@ -239,7 +239,7 @@ Bash 规则中的 `*` 匹配任何文本，包括空格，因此一个规则涵�
 
 ### Bash
 
-Bash 规则匹配整个命令文本，其中 `*` 代表任何文本。[通配符模式](#wildcard-patterns)显示每个规则形状匹配的命令以及在哪里放置 `*`。本节的其余部分涵盖 Claude Code 如何匹配复合命令和包装器、哪些包装器和 `find` 操作无法通过前缀规则批准、规则不匹配的内容、只读命令和重定向。
+[通配符模式](#wildcard-patterns)显示每种 Bash 规则形状匹配的命令以及在哪里放置 `*`。
 
 #### 复合命令
 
@@ -753,7 +753,8 @@ PreToolUse hook 决定不会绕过权限规则。Claude Code 评估 deny 和 ask
 
 * 其项目设置，包括其权限规则和 [hooks](https://code.claude.com/docs/zh-CN/hooks.md)
 * 其 [`.mcp.json` 服务器](https://code.claude.com/docs/zh-CN/mcp#project-scope)，受与启动时相同的[服务器批准](https://code.claude.com/docs/zh-CN/mcp.md#project-server-approvals-and-workspace-trust)约束，以及您在其中注册的[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器
-* 其设置启用的[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、其 [skills](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和其[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
+* 其设置启用的[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)，但[需要安装的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)除外
+* 其 [skill](https://code.claude.com/docs/zh-CN/skills.md#discovery-from-parent-and-nested-directories) 和[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)
 * 其 [`env`](https://code.claude.com/docs/zh-CN/settings-reference#env) 值，应用在前一个目录的设置中的环境变量之上，这些变量保持有效
 
 Claude Code 还断开前一个目录的项目和[本地作用域](https://code.claude.com/docs/zh-CN/mcp.md#local-scope) MCP 服务器，以及移动后不再启用的[插件](https://code.claude.com/docs/zh-CN/mcp.md#plugin-provided-mcp-servers)的服务器。它用新目录的[附加目录](#working-directories)替换前一个目录的附加目录，并保留您在本次会话中使用 `--add-dir` 或 `/add-dir` 添加的目录。
@@ -766,7 +767,7 @@ Claude Code 还断开前一个目录的项目和[本地作用域](https://code.c
 
 添加目录扩展 Claude 可以读取和编辑文件的位置。它不会使该目录成为完整的配置根目录：大多数 `.claude/` 配置不是从附加目录发现的，尽管有几种类型作为例外被加载。
 
-这些例外仅适用于使用 `--add-dir` 标志或 `/add-dir` 命令添加的目录，包括 Agent SDK 通过该标志添加的目录。在设置文件中的 `permissions.additionalDirectories` 中列出的目录仅授予文件访问权限，不加载以下任何配置。
+这些例外适用于使用 `--add-dir` 标志或 `/add-dir` 命令添加的目录，包括 Agent SDK 通过该标志添加的目录。要从 `permissions.additionalDirectories` 条目加载 skill、命令和子代理，请在 Claude Code v2.1.349 或更高版本上[在 `.claude/settings.local.json` 中列出该目录](#load-skills-from-a-listed-directory)。
 
 Agent SDK 在 TypeScript 中的 [`additionalDirectories`](https://code.claude.com/docs/zh-CN/agent-sdk/typescript#options) 选项和在 Python 中的 [`add_dirs`](https://code.claude.com/docs/zh-CN/agent-sdk/python#claudeagentoptions) 选项也接收这些例外，尽管 TypeScript 选项与设置键共享其名称。SDK 将每个条目作为 `--add-dir` 传递给 Claude Code，因此这些目录的行为类似于标志添加的目录。来自任何标志添加目录的 Skills、命令和 subagents 通过 `project` [设置源](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features.md#control-filesystem-settings-with-settingsources)加载，因此当您在 CLI 上使用 [`--setting-sources`](https://code.claude.com/docs/zh-CN/cli-reference) 或在 SDK 中使用 `settingSources` 排除该源时，它们不会加载，[bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)跳过其中的命令和 subagents。
 
@@ -781,6 +782,16 @@ Agent SDK 在 TypeScript 中的 [`additionalDirectories`](https://code.claude.co
 | [CLAUDE.md](https://code.claude.com/docs/zh-CN/memory.md) 文件、`.claude/rules/` 和 `CLAUDE.local.md` | 仅当设置 `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1` 时。`CLAUDE.local.md` 另外需要 `local` 设置源，默认启用 |
 
 要在会话中期从[主工作目录](#working-directories)的子目录加载 skill、命令和子代理，请使用该子目录的路径运行 `/add-dir`。Claude Code 在会话的剩余时间内加载它们，而不添加工作目录。这需要 Claude Code v2.1.257 或更高版本。
+
+#### 从 `settings.local.json` 中列出的目录加载 skill
+
+当某个目录位于您的其他[工作目录](#working-directories)之外时，您可以从您在 `.claude/settings.local.json` 中列出的该目录加载 skill、命令和子代理。您需要 Claude Code v2.1.349 或更高版本。
+
+如果您的项目不在 Git 仓库中，或者 Git 曾经跟踪过 `.claude/settings.local.json`，请使用 `--add-dir` 标志传递该目录。否则，请列出该目录，然后信任它和您的项目：
+
+1. 在项目的 `.claude/settings.local.json` 文件中的 `permissions.additionalDirectories` 下列出该目录。如果您已在 `/add-dir` 中通过 **Yes, and remember this directory** 在此项目中保存了该目录，请跳过此步骤。
+2. 在列出的目录中启动 Claude Code，如果出现[信任对话框](#project-allow-rules-and-workspace-trust)，请接受。
+3. 在您的项目中启动 Claude Code。如果出现信任对话框，请接受，然后重新启动 Claude Code。
 
 #### 输出样式、hook 和本地设置的加载位置
 

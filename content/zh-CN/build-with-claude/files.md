@@ -174,6 +174,15 @@ Files API 提供了一种"创建一次、多次使用"的文件处理方式：
   file_id = file.id
   puts file_id
   ```
+
+  ```rust Rust
+  let upload = Upload::from_path("/path/to/document.pdf")
+      .await?
+      .content_type("application/pdf");
+  let uploaded = client.files().upload(upload).await?;
+  let file_id = uploaded.id;
+  println!("{file_id}");
+  ```
 </CodeGroup>
 
 上传文件的响应包括：
@@ -407,6 +416,16 @@ API 参考描述了文件对象的每个字段。
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let question = MessageParam::user([
+      ContentBlockParam::text("Please summarize this document for me."),
+      DocumentBlockParam::from_file_id(&file_id).into(),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -729,6 +748,23 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 读取文本文件
+  let text_content = tokio::fs::read_to_string("document.txt").await?;
+
+  let question = MessageParam::user(indoc::formatdoc! {"
+      Here's the document content:
+
+      {text_content}
+
+      Please summarize this document."});
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let response = client.messages().create(params).await?;
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 <Note>
@@ -806,6 +842,13 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
   files = client.files.list
   puts files
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let files = client.files().list(FileListParams::new()).await?;
+  println!("{files:#?}");
+  ```
 </CodeGroup>
 
 若要在一个请求中检查一组已知文件而不是分页，请将最多 100 个文件 ID 作为 `ids[]` 查询参数传递。`ids[]` 请求与分页列表有三点不同：
@@ -868,6 +911,11 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
   file = client.files.retrieve_metadata(file_id)
   puts file
   ```
+
+  ```rust Rust
+  let file = client.files().retrieve_metadata(&file_id).await?;
+  println!("{file:#?}");
+  ```
 </CodeGroup>
 
 #### 删除文件
@@ -914,6 +962,10 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
 
   ```ruby Ruby
   client.files.delete(file_id)
+  ```
+
+  ```rust Rust
+  client.files().delete(&file_id).await?;
   ```
 </CodeGroup>
 
@@ -991,6 +1043,12 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
 
   IO.copy_stream(file_content, "downloaded_file.txt")
   ```
+
+  ```rust Rust
+  let file_content = client.files().download(&file_id).await?;
+
+  file_content.save_to("downloaded_file.txt").await?;
+  ```
 </CodeGroup>
 
 <Note>
@@ -1064,7 +1122,7 @@ Files API 已结束 beta 阶段，不再需要 beta 标头。从 `files-api-2025
 
 迁移步骤：
 
-1. **移除 beta 请求头。** 从您的请求中删除 `anthropic-beta: files-api-2025-04-14`。使用 SDK 时，请调用 `client.files` (csharp, go: `client.Files`; java: `client.files()`; php: `$client->files`) 而不是 `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`)；继续使用 `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`) 仅在[不再发送该请求头的 SDK 版本](https://platform.claude.com/docs/zh-CN/build-with-claude/files#sdk-beta-namespace)上有效。较早的版本即使在您未传入任何 beta 名称时，也会从 `client.beta.files` (csharp, go: `client.Beta.Files`; java: `client.beta().files()`; php: `$client->beta->files`) 发送该请求头。
+1. **移除 beta 请求头。** 从您的请求中删除 `anthropic-beta: files-api-2025-04-14`。使用 SDK 时，请调用 `client.files` (csharp, go: `client.Files`; java, rust: `client.files()`; php: `$client->files`) 而不是 `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`)；继续使用 `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`) 仅在[不再发送该请求头的 SDK 版本](https://platform.claude.com/docs/zh-CN/build-with-claude/files#sdk-beta-namespace)上有效。较早的版本即使在您未传入任何 beta 名称时，也会从 `client.beta.files` (csharp, go: `client.Beta.Files`; java, rust: `client.beta().files()`; php: `$client->beta->files`) 发送该请求头。
 2. **更新分页。** 将 `after_id`/`before_id` 循环替换为 `page`/`next_page` 游标，或使用[管理文件](https://platform.claude.com/docs/zh-CN/build-with-claude/files#managing-files)中展示的 SDK 自动分页辅助工具。
 3. **读取 `expires_at`。** 该字段仅在不使用该标头时出现；`null` 表示文件没有过期时间（请参阅[文件过期](https://platform.claude.com/docs/zh-CN/build-with-claude/files#file-expiration)）。
 
@@ -1088,6 +1146,7 @@ SDK 在两个命名空间中提供 Files API。本页使用稳定命名空间，
 | Java | `client.files()` | `client.beta().files()` | 2.59.0 | `.addBeta()` |
 | PHP | `$client->files` | `$client->beta->files`（类位于 `Anthropic\Beta` 中） | 0.45.0 | `betas` |
 | Ruby | `client.files` | `client.beta.files` | 1.67.0 | `betas` |
+| Rust | `client.files()` | `client.beta().files()` | 0.1.0，即首个版本 | `.add_beta()` |
 
 对于处于 beta 阶段的 Files 功能，请使用 beta 命名空间，并按表中所示传递该功能的 beta。例如，在 Managed Agents beta 请求头下，`scope_id` 会将文件列表限制为某一个会话的文件。要使用 `scope_id`，请参阅[列出和下载会话文件](https://platform.claude.com/docs/zh-CN/managed-agents/files#listing-and-downloading-session-files)。
 

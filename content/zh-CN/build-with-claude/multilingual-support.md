@@ -200,6 +200,17 @@ Claude 会从对话中推断响应语言，但对于生产应用，您应明确�
 
   puts message.content
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("How do I reset my password?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .system("Always respond in French, regardless of the language the user writes in.");
+  let message = client.messages().create(params).await?;
+
+  println!("{:#?}", message.content);
+  ```
 </CodeGroup>
 
 如果您的应用允许用户在运行时选择语言，请将该选择插入到系统提示中，而不是依赖 Claude 从用户消息中推断。若要在两种特定语言之间进行翻译，请同时指明两种语言：`Translate the user's message from German to Korean. Respond with only the translation.`

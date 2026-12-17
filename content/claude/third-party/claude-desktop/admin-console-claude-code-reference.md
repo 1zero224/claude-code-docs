@@ -115,7 +115,7 @@ Some settings have conditions:
 * **`permissions.ask`**: if a developer sets `sandbox.autoAllowBashIfSandboxed` to `true`, a `Bash` rule with no pattern, such as `Bash` or `Bash(*)`, stops asking for sandboxed commands. To keep the rule asking, set that key to `false` in your JSON.
 * **A switch or a group with a value that Claude Code can't read**, such as `"disableBypassPermissionsMode": "allow"` in `permissions`: for most of these, Claude Code applies the strictest value. In this example, bypass permissions mode stays blocked for every developer until you correct the value.
 * **A deny setting that isn't a list**, such as `"deniedModels": 5`: it denies nothing
-* **A setting that a group's policy also sets**: in the JSON, lists such as `permissions.deny` add together, so a policy can't remove an organization-wide deny rule. A single value, or the whole `allowedMcpServers` list, comes from the highest-ranked policy that sets it. A console field in a policy replaces the organization-wide value.
+* **A setting that a group's policy also sets**: in the JSON, lists such as `permissions.deny` add together, so a policy can't remove an organization-wide deny rule. A single value, or the whole `allowedMcpServers` list, comes from the highest-ranked policy that sets it. For most console fields, the value in a policy replaces the organization-wide value. For **Plugin marketplaces**, a policy can instead [add marketplaces to the organization-wide list](https://claude.com/docs/third-party/claude-desktop/admin-console.md#per-group-permission-policies) for its group.
 
 ### Settings that run commands
 

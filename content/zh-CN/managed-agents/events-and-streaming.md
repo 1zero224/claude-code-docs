@@ -291,6 +291,42 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsAgentMessageContentBlock as Block,
+      BetaManagedAgentsStreamSessionEvents as Event,
+  };
+
+  // 先打开流，再发送用户消息
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+
+  let message = BetaManagedAgentsEventParams::user_message("Summarize the repo README");
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  events.send(params).await?;
+
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::AgentMessage(event) => {
+              for block in event.content {
+                  if let Block::Text(block) = block {
+                      print!("{}", block.text);
+                  }
+              }
+          }
+          Event::SessionStatusIdle(_) => break,
+          Event::SessionError(event) => {
+              println!("\n[Error: {}]", event.error.message().unwrap_or("unknown"));
+              break;
+          }
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 会话通过 `session.error` 事件报告错误。有关其字段，请参阅[事件类型](https://platform.claude.com/docs/zh-CN/managed-agents/reference#event-types)。
@@ -514,6 +550,43 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsAgentMessageContentBlock as Block,
+      BetaManagedAgentsStreamSessionEvents as Event,
+  };
+
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+
+  // 流已打开并正在缓冲。先列出历史记录，再跟踪实时事件。
+  let mut seen_event_ids = HashSet::new();
+  let mut history = events.list(&session.id).auto_pager();
+  while let Some(past_event) = history.try_next().await? {
+      seen_event_ids.extend(past_event.id().map(str::to_owned));
+  }
+
+  // 跟踪实时事件，跳过已见过的内容
+  while let Some(event) = stream.try_next().await? {
+      if let Some(id) = event.id()
+          && !seen_event_ids.insert(id.to_owned())
+      {
+          continue;
+      }
+      match event {
+          Event::AgentMessage(event) => {
+              for block in event.content {
+                  if let Block::Text(block) = block {
+                      print!("{}", block.text);
+                  }
+              }
+          }
+          Event::SessionStatusIdle(_) => break,
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 发送事件
@@ -660,9 +733,20 @@ featureMetadata:
     ]
   )
   ```
+
+  ```rust Rust
+  let message = BetaManagedAgentsEventParams::user_message(
+      "Analyze the performance of the sort function in utils.py",
+  );
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  client.beta().sessions().events().send(params).await?;
+  ```
 </CodeGroup>
 
-会话历史中的每个事件都包含一个 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 时间戳，在事件处理完成时设置。对于您发送的事件，当事件仍排在较早事件之后等待处理时，`processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `time.Time{}`)。例外情况是 `user.define_outcome`、`user.custom_tool_result` 和 `user.tool_result`，它们在收到时即被处理，回显时 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 已被填充。
+会话历史中的每个事件都包含一个 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 时间戳，在事件处理完成时设置。对于您发送的事件，当事件仍排在较早事件之后等待处理时，`processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `time.Time{}`)。例外情况是 `user.define_outcome`、`user.custom_tool_result` 和 `user.tool_result`，它们在收到时即被处理，回显时 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 已被填充。
 
 ## 在会话进入空闲状态时作出响应
 
@@ -1114,6 +1198,60 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsAgentEvaluatedPermission as Permission,
+      BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+      BetaManagedAgentsStreamSessionEvents as Event,
+      BetaManagedAgentsUserToolConfirmationResult as Confirmation,
+  };
+
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::AgentCustomToolUse(call) => {
+              let allowed = match call.evaluated_permission {
+                  Some(Permission::Allow) => true,
+                  Some(Permission::Ask) => {
+                      let approved = approved_by_user(&call.name, &call.input);
+                      let answer = if approved {
+                          Confirmation::Allow
+                      } else {
+                          Confirmation::Deny
+                      };
+                      let confirmation =
+                          BetaManagedAgentsEventParams::user_tool_confirmation(&call.id, answer);
+                      let params = EventSendParams::builder()
+                          .session_id(&session.id)
+                          .events([confirmation])
+                          .build();
+                      events.send(params).await?;
+                      approved
+                  }
+                  // 拒绝时不执行任何操作：服务器会自行响应该调用。
+                  _ => false,
+              };
+              if allowed {
+                  let output = call_tool(&call.name, &call.input);
+                  let result =
+                      BetaManagedAgentsEventParams::user_custom_tool_result(call.id, output);
+                  let params = EventSendParams::builder()
+                      .session_id(&session.id)
+                      .events([result])
+                      .build();
+                  events.send(params).await?;
+              }
+          }
+          Event::SessionStatusIdle(idle) => match idle.stop_reason {
+              StopReason::RequiresAction(_) => {}
+              _ => break,
+          },
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 此示例不处理断开的流或重启。如果某个调用在有人批准它的过程中关闭（例如在中断之后或另一个客户端拒绝之后），该示例仍会运行该工具。它也不会回答内置工具或 MCP 工具的确认。在 Python、TypeScript 或 Go 的生产环境中，请考虑使用 SDK 的[工具运行器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-reference#session-tool-runner)，它们会为您重新连接。要在您自己的代码中重新连接，请参阅[重新连接而不遗漏事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#reconnect-without-missing-events)。
@@ -1313,6 +1451,39 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+      BetaManagedAgentsStreamSessionEvents as Event,
+      BetaManagedAgentsUserToolConfirmationResult as Confirmation,
+  };
+
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session.id).await?;
+  while let Some(event) = stream.try_next().await? {
+      let Event::SessionStatusIdle(idle) = event else {
+          continue;
+      };
+      match idle.stop_reason {
+          StopReason::RequiresAction(action) => {
+              for event_id in action.event_ids {
+                  let confirmation = BetaManagedAgentsEventParams::user_tool_confirmation(
+                      event_id,
+                      Confirmation::Allow,
+                  );
+                  let params = EventSendParams::builder()
+                      .session_id(&session.id)
+                      .events([confirmation])
+                      .build();
+                  events.send(params).await?;
+              }
+          }
+          StopReason::EndTurn(_) => break,
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 上面的示例在会话进入空闲状态后批准每个调用。如果智能体有打开的[工作流运行](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs)，或会话使用异步工具，工具调用可能会在会话保持 `running` 时等待您的确认。不要等待空闲事件：当 `agent.tool_use`、`agent.mcp_tool_use` 或 `agent.custom_tool_use` 事件到达且其 [`evaluated_permission` (java, php: `evaluatedPermission`; csharp, go: `EvaluatedPermission`) 值](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#see-how-each-call-was-evaluated)为 `ask` 时，就回答它。对于自定义工具调用，请参阅[根据每次调用的结果采取行动](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies#act-on-the-outcome-of-each-call)。
@@ -1473,6 +1644,19 @@ featureMetadata:
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  // 通过向先前创建的会话发送新的 user.message 事件来恢复该会话。
+  // 在生产环境中，传入您要恢复的会话的已存储 ID。
+  let message = BetaManagedAgentsEventParams::user_message(
+      "Now run the tests against the changes you made earlier.",
+  );
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  client.beta().sessions().events().send(params).await?;
   ```
 </CodeGroup>
 
@@ -1654,11 +1838,24 @@ featureMetadata:
     ]
   )
   ```
+
+  ```rust Rust
+  // Agent 当前正在分析文件...
+  // 用新的指示中断：
+  let message = BetaManagedAgentsEventParams::user_message(
+      "Instead, focus on fixing the bug in line 42.",
+  );
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([BetaManagedAgentsEventParams::user_interrupt(), message])
+      .build();
+  client.beta().sessions().events().send(params).await?;
+  ```
 </CodeGroup>
 
 事件一旦进入队列，调用就会返回。随后中断按以下顺序生效：
 
-1. 智能体应用中断。在此之前，中断的 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 保持为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `time.Time{}`)，会话保持 `running`。正在进行的模型响应会立即停止，但当工具调用正在运行时，中断可能需要更长时间才能生效。
+1. 智能体应用中断。在此之前，中断的 `processed_at` (java, php: `processedAt`; csharp, go: `ProcessedAt`) 保持为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `time.Time{}`)，会话保持 `running`。正在进行的模型响应会立即停止，但当工具调用正在运行时，中断可能需要更长时间才能生效。
 2. `user.interrupt` 事件出现在流中，被中断的轮次以 `session.status_idle` 事件结束。
 3. 智能体以您在中断后发送的 `user.message` 开始下一个轮次。
 
@@ -1732,6 +1929,13 @@ featureMetadata:
   ```ruby Ruby
   events = client.beta.sessions.events.list(session.id)
   events.data.each { puts "[#{it.type}] #{it.processed_at}" }
+  ```
+
+  ```rust Rust
+  let page = client.beta().sessions().events().list(&session.id).await?;
+  for event in page.data {
+      println!("[{}] {:?}", event.kind(), event.processed_at());
+  }
   ```
 </CodeGroup>
 
@@ -1827,6 +2031,17 @@ featureMetadata:
     types: ["agent.tool_use", "agent.tool_result"]
   )
   events.data.each { puts "[#{it.type}] #{it.processed_at}" }
+  ```
+
+  ```rust Rust
+  let params = EventListParams::new(&session.id).types([
+      BetaManagedAgentsSessionEventType::AgentToolUse,
+      BetaManagedAgentsSessionEventType::AgentToolResult,
+  ]);
+  let page = client.beta().sessions().events().list(params).await?;
+  for event in page.data {
+      println!("[{}] {:?}", event.kind(), event.processed_at());
+  }
   ```
 </CodeGroup>
 
@@ -1970,6 +2185,17 @@ featureMetadata:
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let message = BetaManagedAgentsEventParams::system_message(
+      "The user's current timezone is America/New_York.",
+  );
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  client.beta().sessions().events().send(params).await?;
   ```
 </CodeGroup>
 

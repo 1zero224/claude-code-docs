@@ -55,7 +55,7 @@ In Claude Desktop, go to **Settings > Import & export** and click **Import…** 
 
 If Claude Desktop finds earlier Claude sessions on this computer that you haven't imported, a new chat or task shows a **Pick up where you left off** prompt. **Start import** on the prompt opens **Settings > Import & export**. Your administrator can hide the prompt by setting `bannerBehavior` to `off` under [`claudeAiImport`](https://claude.com/docs/third-party/claude-desktop/configuration#claudeaiimport).
 
-The wizard has three steps: **Chats** (your claude.ai export), **Cowork & Code** (local sessions on this machine), and **Review**. Skip any step you don't need. A fourth step, **Duplicates**, appears after the import only when an imported project has the same name as one you already have. See [If a project already exists](#if-a-project-already-exists).
+The wizard has three steps: **Chats** (your claude.ai export), **Claude & Code** (local sessions on this machine), and **Review**. Skip any step you don't need. A fourth step, **Duplicates**, appears after the import only when an imported project has the same name as one you already have. See [If a project already exists](#if-a-project-already-exists).
 
 ## Step 1: claude.ai chats and projects
 

@@ -216,6 +216,10 @@ featureMetadata:
       <CodeGroupItem language="Ruby">
         Ruby SDK 没有 `EnvironmentWorker`。要从您自己的代码响应自定义工具调用，请在会话的事件流上发送每个结果，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所述。
       </CodeGroupItem>
+
+      <CodeGroupItem language="Rust">
+        Rust SDK 没有 `EnvironmentWorker`。要从您自己的代码响应自定义工具调用，请在会话的事件流上发送每个结果，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所述。
+      </CodeGroupItem>
     </CodeGroup>
   </Step>
 </Steps>
@@ -240,9 +244,9 @@ worker 只响应向其注册的工具。如果您在智能体上声明了某个�
 
 ### 安装 MCP SDK
 
-SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#client-side-mcp-helpers)会将服务器的工具转换为 worker 可接受的可运行工具。请在 Anthropic SDK 之外安装一个 MCP SDK：`pip install "anthropic[mcp]" "mcp>=1.24"` (typescript: `npm install @modelcontextprotocol/sdk`; go: `go get github.com/modelcontextprotocol/go-sdk`; csharp: `dotnet add package ModelContextProtocol`; java: `com.anthropic:anthropic-java-mcp`; php: `composer require mcp/sdk`; ruby: `bundle add mcp faraday event_stream_parser`)。
+SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#client-side-mcp-helpers)会将服务器的工具转换为 worker 可接受的可运行工具。请在 Anthropic SDK 之外安装一个 MCP SDK：`pip install "anthropic[mcp]" "mcp>=1.24"` (typescript: `npm install @modelcontextprotocol/sdk`; go: `go get github.com/modelcontextprotocol/go-sdk`; csharp: `dotnet add package ModelContextProtocol`; java: `com.anthropic:anthropic-java-mcp`; php: `composer require mcp/sdk`; ruby: `bundle add mcp faraday event_stream_parser`; rust: `cargo add rmcp --features client,transport-streamable-http-client-reqwest`)。
 
-示例在连接时不使用身份验证。要发送凭据，请配置您传给 MCP 传输层的 `http_client` (typescript: `requestInit`; go: `HTTPClient`; csharp: `AdditionalHeaders`; java: `.customizeRequest()`; php, ruby: `headers`)。
+示例在连接时不使用身份验证。要发送凭据，请配置您传给 MCP 传输层的 `http_client` (typescript: `requestInit`; go: `HTTPClient`; csharp: `AdditionalHeaders`; java: `.customizeRequest()`; php, ruby: `headers`; rust: `.custom_headers()`)。
 
 ### 声明并提供工具
 
@@ -686,6 +690,53 @@ SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agent
 
       transport.close
       ```
+
+      ```rust Rust
+      // cargo add rmcp --features client,transport-streamable-http-client-reqwest
+
+      use anthropic::types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+          BetaManagedAgentsCustomToolInputSchema, BetaManagedAgentsCustomToolParams,
+          BetaManagedAgentsModel, BetaManagedAgentsWebFetchToolConfigParams,
+          BetaManagedAgentsWebSearchToolConfigParams,
+      };
+      use rmcp::{ServiceExt, transport::StreamableHttpClientTransport};
+
+      const MCP_SERVER_URL: &str = "http://mcp.internal.example.com:8000/mcp";
+
+      // 请在创建智能体的位置运行此代码，而不是在 worker 主机上运行。
+      let client = anthropic::Client::from_env()?;
+
+      let transport = StreamableHttpClientTransport::from_uri(MCP_SERVER_URL);
+      let mcp_client = ().serve(transport).await?;
+
+      let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+          .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+          .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+      let mut params = AgentCreateParams::builder()
+          .name("Internal tools agent")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .add_tool(toolset)
+          .build();
+
+      for tool in mcp_client.list_all_tools().await? {
+          // MCP 字段与自定义工具声明中的字段一一对应。
+          // schema 的关键字会原样传递给 SDK。
+          let schema = BetaManagedAgentsCustomToolInputSchema::try_from(tool.schema_as_json_value())?;
+          let description = tool.description.filter(|text| !text.is_empty());
+          let custom_tool = BetaManagedAgentsCustomToolParams::builder()
+              .name(tool.name.clone())
+              .description(description.unwrap_or(tool.name))
+              .input_schema(schema)
+              .build();
+          params = params.add_tool(custom_tool);
+      }
+
+      let agent = client.beta().agents().create(params).await?;
+      println!("{}", agent.id);
+
+      mcp_client.cancel().await?;
+      ```
     </CodeGroup>
   </Step>
 
@@ -864,6 +915,10 @@ SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agent
 
       <CodeGroupItem language="Ruby">
         Ruby SDK 没有 `EnvironmentWorker`。
+      </CodeGroupItem>
+
+      <CodeGroupItem language="Rust">
+        Rust SDK 没有 `EnvironmentWorker`。
       </CodeGroupItem>
     </CodeGroup>
   </Step>

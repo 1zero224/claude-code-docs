@@ -69,7 +69,7 @@ On your own computer, you can sign in with the `ant` CLI instead of creating a k
         For Linux environments, download the release binary directly.
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -170,8 +170,8 @@ A request sent directly from a browser is a cross-origin (CORS) request. The API
 
 Some organization and workspace settings block browser requests, even with that header. These settings include the following:
 
-* [Zero data retention (ZDR)](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)
-* A [customer-managed encryption key](https://platform.claude.com/docs/en/manage-claude/cmek) attached to a workspace
+* [Legacy zero data retention (Legacy ZDR)](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)
+* [HIPAA readiness](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#hipaa-readiness)
 
 No Claude Console setting overrides the block. For a blocked request, the API returns a 401 `authentication_error`, even though the credential is valid. The error’s message begins `CORS requests are not allowed for this Organization`.
 

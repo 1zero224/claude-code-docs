@@ -127,9 +127,22 @@ featureMetadata:
     puts "[#{label}] #{thread.status}"
   end
   ```
+
+  ```rust Rust
+  let mut threads = client
+      .beta()
+      .sessions()
+      .threads()
+      .list(&session.id)
+      .auto_pager();
+  while let Some(thread) = threads.try_next().await? {
+      let label = thread.agent.name().unwrap_or(thread.agent.kind());
+      println!("[{label}] {}", thread.status);
+  }
+  ```
 </CodeGroup>
 
-完整列表包含主线程。主线程的 `parent_thread_id` (java: `parentThreadId`; php: `parentThreadID`; csharp, go: `ParentThreadID`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。其他所有线程都是子线程。除[运行的线程](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#a-runs-threads)外，`workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 均为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
+完整列表包含主线程。主线程的 `parent_thread_id` (java: `parentThreadId`; php: `parentThreadID`; csharp, go: `ParentThreadID`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。其他所有线程都是子线程。除[运行的线程](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#a-runs-threads)外，`workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 均为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
 
 要仅列出具有特定状态的线程，请在请求中添加 `statuses[]`，并重复该参数以指定多个状态，例如 `?statuses[]=running&statuses[]=idle`。省略该参数则返回所有状态的线程。
 
@@ -214,6 +227,16 @@ featureMetadata:
     events: [{type: "user.interrupt", session_thread_id: thread.id}]
   )
   ```
+
+  ```rust Rust
+  let interrupt =
+      BetaManagedAgentsUserInterruptEventParams::new().session_thread_id(&thread.id);
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .add_event(interrupt)
+      .build();
+  client.beta().sessions().events().send(params).await?;
+  ```
 </CodeGroup>
 
 对于阻塞在 `requires_action` 上的子智能体的线程，中断会以错误工具结果（“Tool execution was interrupted before completion. Please retry.”）关闭每个待处理的工具调用，并直接重新发出带有 `stop_reason: end_turn` 的 `session.thread_status_idle`；不会对模型进行采样。对于以 `end_turn` 或 `budget_reached` 处于空闲状态的子线程，中断不执行任何操作。指定已终止线程的中断会返回 400 错误。被中断的子线程不会向主线程的智能体发送其在轮次结束时通常发送的报告。当该智能体等待子线程时，在有其他内容到达之前（例如 `user.message` 或另一个线程的报告），它不会开始新的轮次。
@@ -280,6 +303,15 @@ featureMetadata:
   ```ruby Ruby
   archived = client.beta.sessions.threads.archive(thread.id, session_id: session.id)
   puts "#{archived.status} #{archived.archived_at}"
+  ```
+
+  ```rust Rust
+  let params = ThreadArchiveParams::builder()
+      .session_id(&session.id)
+      .thread_id(&thread.id)
+      .build();
+  let archived = client.beta().sessions().threads().archive(params).await?;
+  println!("{} {:?}", archived.status, archived.archived_at);
   ```
 </CodeGroup>
 
@@ -396,6 +428,23 @@ featureMetadata:
   )
   archived = client.beta.sessions.threads.archive(thread.id, session_id: session.id)
   puts "#{archived.status} #{archived.archived_at}"
+  ```
+
+  ```rust Rust
+  let interrupt =
+      BetaManagedAgentsUserInterruptEventParams::new().session_thread_id(&thread.id);
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .add_event(interrupt)
+      .build();
+  client.beta().sessions().events().send(params).await?;
+
+  let params = ThreadArchiveParams::builder()
+      .session_id(&session.id)
+      .thread_id(&thread.id)
+      .build();
+  let archived = client.beta().sessions().threads().archive(params).await?;
+  println!("{} {:?}", archived.status, archived.archived_at);
   ```
 </CodeGroup>
 
@@ -583,6 +632,33 @@ featureMetadata:
         end
       end
       ```
+
+      ```rust Rust
+      use anthropic::types::beta::sessions::{
+          events::BetaManagedAgentsAgentMessageContentBlock as Block,
+          threads::BetaManagedAgentsStreamSessionThreadEvents as Event,
+      };
+
+      let events = client.beta().sessions().threads().events();
+      let params = EventStreamParams::builder()
+          .session_id(&session.id)
+          .thread_id(&thread.id)
+          .build();
+      let mut stream = events.stream(params).await?;
+      while let Some(event) = stream.try_next().await? {
+          match event {
+              Event::AgentMessage(event) => {
+                  for block in event.content {
+                      if let Block::Text(block) = block {
+                          print!("{}", block.text);
+                      }
+                  }
+              }
+              Event::SessionThreadStatusIdle(_) => break,
+              _ => {}
+          }
+      }
+      ```
     </CodeGroup>
   </Tab>
 
@@ -670,6 +746,18 @@ featureMetadata:
       ).auto_paging_each do |event|
         puts "[#{event.type}] #{event.processed_at}"
       end
+      ```
+
+      ```rust Rust
+      let events = client.beta().sessions().threads().events();
+      let params = EventListParams::builder()
+          .session_id(&session.id)
+          .thread_id(&thread.id)
+          .build();
+      let mut history = events.list(params).auto_pager();
+      while let Some(event) = history.try_next().await? {
+          println!("[{}] {:?}", event.kind(), event.processed_at());
+      }
       ```
     </CodeGroup>
   </Tab>
@@ -800,6 +888,19 @@ featureMetadata:
       result: "allow"
     }])
   end
+  ```
+
+  ```rust Rust
+  for event_id in stop.event_ids {
+      let allow = BetaManagedAgentsUserToolConfirmationResult::Allow;
+      let confirmation =
+          BetaManagedAgentsEventParams::user_tool_confirmation(event_id, allow);
+      let params = EventSendParams::builder()
+          .session_id(&session.id)
+          .events([confirmation])
+          .build();
+      client.beta().sessions().events().send(params).await?;
+  }
   ```
 </CodeGroup>
 

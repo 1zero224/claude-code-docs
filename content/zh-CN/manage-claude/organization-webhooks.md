@@ -81,7 +81,7 @@ featureMetadata:
 }
 ```
 
-要查看发生了什么变化，请使用 `data.id`，通过 `GET /v1/user_profiles/{id}` (python, ruby: `client.user_profiles.retrieve()`; typescript: `client.userProfiles.retrieve()`; go: `client.UserProfiles.Get()`; java: `client.userProfiles().retrieve()`; csharp: `client.UserProfiles.Retrieve()`; php: `$client->userProfiles->retrieve()`; cli: `ant user-profiles retrieve`) [检索该配置文件](https://platform.claude.com/docs/zh-CN/api/user_profiles/retrieve)。其 `enforcement_actions` 列表显示其当前生效的措施。每项措施都有一个 `type`（`restriction` 或 `ban`）、一个 `id`、一个 `reason`、一个 `opened_at` 时间，以及一个 `expires_at` 时间或 `null`。`enforcement_status` 对它们进行汇总：有封禁生效时为 `banned`，有任何其他措施生效时为 `restricted`，没有任何措施生效时为 `unrestricted`。请将任何其他值视为 `restricted`。
+要查看发生了什么变化，请使用 `data.id`，通过 `GET /v1/user_profiles/{id}` (python, ruby: `client.user_profiles.retrieve()`; typescript: `client.userProfiles.retrieve()`; go: `client.UserProfiles.Get()`; java: `client.userProfiles().retrieve()`; csharp: `client.UserProfiles.Retrieve()`; php: `$client->userProfiles->retrieve()`; cli: `ant user-profiles retrieve`; rust: `client.user_profiles().retrieve()`) [检索该配置文件](https://platform.claude.com/docs/zh-CN/api/user_profiles/retrieve)。其 `enforcement_actions` 列表显示其当前生效的措施。每项措施都有一个 `type`（`restriction` 或 `ban`）、一个 `id`、一个 `reason`、一个 `opened_at` 时间，以及一个 `expires_at` 时间或 `null`。`enforcement_status` 对它们进行汇总：有封禁生效时为 `banned`，有任何其他措施生效时为 `restricted`，没有任何措施生效时为 `unrestricted`。请将任何其他值视为 `restricted`。
 
 Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检索到的配置文件会显示该变化或更晚的变化。事件可能延迟到达或乱序到达，因此请以配置文件的当前状态为准，而不是以事件到达的顺序为准。在 `user_profile.enforcement_action_resolved` 之后，已解决的措施将不再出现在列表中。`404` 表示该配置文件已被删除。
 
@@ -200,7 +200,7 @@ Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检�
 
 ### 响应存储事件
 
-在您为任一事件返回 `2xx` 之后，请使用 `GET /v1/organizations/external_storage/{external_storage_id}` [获取该存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage?method=api#api-check)。使用 `data.id` 作为 ID，并使用 Admin API 密钥或 `org:admin` 令牌。本节中的请求需要 `anthropic-beta: efs-2026-10-01` 标头。
+在您为任一事件返回 `2xx` 之后，请使用 `GET /v1/organizations/external_storage/{external_storage_id}` [获取该存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage?method=api#api-check)。使用 `data.id` 作为 ID，并使用 Admin API 密钥或 `org:admin` 令牌。本节中的请求需要 `anthropic-beta: efs-2026-10-01` 标头。对于 Google Cloud Storage 存储桶，相同的请求及其状态请参阅[检查您存储桶的状态](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage?bucket=gcs\&method=api#gcs-api-check)。
 
 该响应不是实时测试。`status.healthy` 表示该存储桶是否通过了最近一次得出结果的检查，`status.last_checked_at` 表示该检查的运行时间。
 
@@ -427,6 +427,18 @@ Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检�
     puts "#{endpoint.id}: #{endpoint.url} (#{endpoint.state})"
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let webhooks = client.beta().organization().webhooks();
+  let mut endpoints = webhooks.list(WebhookListParams::new()).auto_pager();
+
+  while let Some(endpoint) = endpoints.try_next().await? {
+      println!("{}: {} ({})", endpoint.id, endpoint.url, endpoint.state);
+  }
+  ```
 </CodeGroup>
 
 如果没有端点，API 会返回一个空列表：
@@ -581,6 +593,27 @@ Anthropic 仅在配置文件显示出变化之后才发送事件，因此您检�
   )
 
   puts endpoint.id
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::webhooks::{
+      WebhookCreateEnabledEvent, WebhookCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = WebhookCreateParams::builder()
+      .url("https://example.com/anthropic-webhooks")
+      .name("Enforcement actions")
+      .enabled_events([
+          WebhookCreateEnabledEvent::UserProfileEnforcementActionOpened,
+          WebhookCreateEnabledEvent::UserProfileEnforcementActionResolved,
+      ])
+      .build();
+  let webhooks = client.beta().organization().webhooks();
+  let endpoint = webhooks.create(params).await?;
+
+  println!("{}", endpoint.id);
   ```
 </CodeGroup>
 

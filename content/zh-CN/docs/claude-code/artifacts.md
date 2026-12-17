@@ -10,7 +10,7 @@ agent:
 > Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# 将会话输出作为 artifacts 共享
+# 将会话输出作为 Artifact 共享
 
 > Artifacts 将 Claude Code 的工作转化为 claude.ai 上的实时交互式页面，您可以将其保持私密、与您的组织共享或发布到公开链接。
 
@@ -55,8 +55,8 @@ Build a dashboard artifact of last week's deploy failures by service and keep it
 
 首次发布后，Claude 会打印 URL，您的浏览器会打开新页面。
 
-* **重新打开页面**：随时按 `Ctrl+]` 可重新打开会话中最近的 Artifact
-* **查看本会话的 Artifact**：输入框下方的 `⧉` 标签会显示 Artifact 的名称，当会话中有多个 Artifact 时则显示数量。在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)中，点击它可打开 [`/artifacts`](#find-an-artifact-again) 列表
+* **重新打开页面**：按 `Ctrl+]` 可重新打开会话中最近的 Artifact
+* **查看本会话的 Artifact**：输入框下方的 `⧉` 标签会显示 Artifact 的名称，当会话中有多个 Artifact 时则显示数量。在[全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)中，点击它可打开 [`/artifacts`](#find-an-artifact-again) 列表
 * **阻止浏览器自动打开**：在您的环境中设置 `CLAUDE_CODE_ARTIFACT_AUTO_OPEN=0`
 * **Remote Control**：如果您通过 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 从 claude.ai、Claude Desktop 或 Claude 移动应用发送提示词，运行会话的机器上不会打开标签页。下次 Claude 根据您在终端中输入的提示词发布该 Artifact 时，浏览器会在那台机器上打开
 
@@ -126,7 +126,7 @@ Update https://claude.ai/code/artifact/5fbea6f3-... with today's numbers.
 
 Claude Code从您的claude.ai账户读取列表，因此当Artifact的链接已从终端滚出时，`/artifacts`在新会话中以及在`/clear`之后都能使用。在浏览器中，您位于[claude.ai/code/artifacts](https://claude.ai/code/artifacts)的图库会列出您创建的Artifact。
 
-## 分享一个artifact
+## 分享 Artifact
 
 新创建的 Artifact 只有您能看到。要分享它，请在浏览器中打开该 Artifact，并使用页面标题中的**分享**控件。
 
@@ -269,7 +269,7 @@ Add a button that downloads this table as a CSV file.
 
 Claude 会在发布过程中声明下载功能。
 
-要让您的 Team 或 Enterprise 组织中的某人保存文件，请在[共享对话框](#share-an-artifact)中为其授予高于 **Viewer** 的角色，例如 **Commenter**。组织外部仅通过公开链接访问的人员无法保存文件。
+您的 Team 或 Enterprise 组织中的人员可以从您与其共享的大多数 Artifact 中保存文件，即使其角色为 **Viewer** 也是如此。如果具有该角色的人员无法保存文件，请尝试在[共享对话框](#share-an-artifact)中为其授予更高的角色，例如 **Commenter**。组织外部仅通过公开链接访问的人员无法使用您页面上的下载控件。
 
 ## 您可以构建的内容
 
@@ -387,7 +387,7 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 
 **1. 找到 Artifact 的链接**
 
-在 claude.ai 上打开 [**Settings > Design systems**](https://claude.ai/settings/design-systems)，选择该设计系统，然后复制 Artifact 的链接。如果该设计系统不存在或带有 **Standalone** 标签，下一步取决于其所有者是谁：
+在 claude.ai 上打开 [**Design systems** 设置](https://claude.ai/settings/design-systems)，选择该设计系统，然后复制 Artifact 的链接。如果该设计系统不存在或带有 **Standalone** 标签，下一步取决于其所有者是谁：
 
 * **您是所有者**：查看[是否可以迁移以及如何迁移](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)，然后重复此步骤。
 * **所有者是其他人**：向对方索要链接。如果该设计系统尚未迁移，请将[迁移指南](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)发送给对方。
@@ -398,11 +398,11 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 
 **3. 开始同步**
 
-运行 `/design-sync`。Claude 会先查找旧的设计系统，因此请完成它要求的任何登录或授权步骤，例如输入 `/design-login`。
+运行 `/design-sync`。
 
 **4. 向 Claude 提供 Artifact 的链接**
 
-当 Claude 报告无法访问独立版项目并询问要同步到何处时，请回复 Artifact 的链接。如果同步在未询问的情况下停止，请检查 [`/design-sync` 的要求](#design-sync-requirements)。
+当 Claude 询问要同步到何处时，请回复 Artifact 的链接。如果同步在未询问的情况下停止，请检查 [`/design-sync` 的要求](#design-sync-requirements)。
 
 **5. 检查文件并确认**
 
@@ -436,9 +436,9 @@ Claude Docs 作为 claude.ai [连接器](https://code.claude.com/docs/zh-CN/mcp.
 | 其他外部请求 | CSP 阻止所有其他第三方脚本。来自您服务器的图像，或对您 API 的 `fetch`、XHR 或 WebSocket 调用都会失败。因此，Claude 从允许的 CDN 之一加载页面需要的任何库，内联所有其他 CSS 和 JavaScript，并将图像嵌入为数据 URI。[连接器调用](#pull-live-data-with-mcp-connectors)通过 claude.ai 进行，它自己进行网络调用。 |
 | 无后端 | Artifact 是一个静态页面。它无法自行对查看者进行身份验证。 |
 | 下载 | 为了让用户保存页面生成的文件，Claude 会声明下载功能。请参阅[提供文件下载](#offer-a-file-download)。 |
-| 源文件类型 | 发布的文件必须是 `.html`、`.htm` 或 `.md`，并且必须解码为 UTF-8，或通过其字节顺序标记解码为小端 UTF-16。Markdown 文件呈现为样式化的文档页面，带有语法突出显示的代码。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝并显示要修复的行和列](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
-| 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅[未发布：该文件位于网络共享上](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
-| 呈现大小 | 呈现的页面必须为 16 MiB 或更小。大型嵌入图像通常是发布因大小而失败的原因。 |
+| 源文件类型 | Claude 从以 UTF-8 保存的 HTML 文件发布页面。无法解码或包含替换字符 `U+FFFD` 的文件会被[拒绝](https://code.claude.com/docs/zh-CN/errors.md#the-source-file-is-not-valid-utf-8-text)。 |
+| 源文件位置 | 路径指向网络主机的文件会被拒绝，且不会被读取。有关哪些路径会被拒绝以及 Windows 上映射驱动器的例外情况，请参阅 [Not published: that file is on a network share](https://code.claude.com/docs/zh-CN/errors.md#not-published-that-file-is-on-a-network-share)。 |
+| 呈现大小 | 呈现的页面必须为 23 MiB 或更小。超过 16 MiB 的页面需要 Claude Code v2.1.348 或更高版本。大型嵌入图像通常是发布因大小而失败的原因。 |
 
 生成 Artifact 使用输出 token，就像任何其他响应一样，样式化页面比相同内容作为终端文本更耗费 token。内联 CSS、用于交互控制的 JavaScript，尤其是嵌入为数据 URI 的图像是主要贡献者。要减少 Artifact 的 token 成本：
 
@@ -456,7 +456,13 @@ Artifacts 需要以下所有条件。当不满足其中一个时，Claude 写入
 | 身份验证 | 会话由 claude.ai 账户支持：在 CLI 或桌面应用中使用 `/login` 登录。Claude Tag 会话无需登录步骤。使用 API 密钥、[网关令牌](https://code.claude.com/docs/zh-CN/llm-gateway) 或云提供商凭据的会话无法发布。 |
 | 模型提供商 | Anthropic API。在 [Amazon Bedrock](https://code.claude.com/docs/zh-CN/amazon-bedrock.md)、[Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/google-vertex-ai.md) 或 [Microsoft Foundry](https://code.claude.com/docs/zh-CN/microsoft-foundry.md) 上不可用。 |
 | 组织策略 | 客户管理的加密密钥 (CMEK)、HIPAA 和 [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) 未为组织启用。 |
-| 使用入口 | Claude Code CLI，或 Claude 桌面应用版本 1.13576.0 或更高版本。当 Claude Tag 和 artifacts 都为组织启用时，[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以发布 artifacts。由 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control) 提供服务的会话，在会话由您自己启动时可以发布 artifacts。需要 Claude Code v2.1.281 或更高版本。在 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)、GitHub Action 和 MCP 服务器上下文中默认关闭；当您从自己的终端或脚本中使用 [`-p`](https://code.claude.com/docs/zh-CN/headless) 运行 Claude Code 时，以及设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 时，也默认关闭。 |
+| 使用入口 | Claude Code CLI、[VS Code 扩展](https://code.claude.com/docs/zh-CN/vs-code.md)、Claude 桌面应用版本 1.13576.0 或更高版本，或[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)。当 Claude Tag 和 artifacts 都为组织启用时，[Claude Tag](https://claude.com/docs/claude-tag/overview) 会话也可以发布 artifacts。由 [`claude remote-control`](https://code.claude.com/docs/zh-CN/remote-control) 提供服务的会话，在会话由您自己启动时可以发布 artifacts。需要 Claude Code v2.1.281 或更高版本。 |
+
+在以下情况下，artifacts 默认关闭：
+
+* 在 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md)、GitHub Action 和 MCP 服务器上下文中
+* 当您从自己的终端或脚本中使用 [`-p` 标志](https://code.claude.com/docs/zh-CN/headless) 运行 Claude Code 时
+* 当设置了 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 变量时
 
 您的组织是否允许 artifacts 来自您的组织策略，Claude Code 从 `api.anthropic.com` 加载。当 Claude Code 无法加载策略时，artifacts 不可用。当您请求一个时，Claude 会说明原因。
 

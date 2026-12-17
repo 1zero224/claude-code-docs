@@ -489,6 +489,64 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaCompactionConfig, BetaMessageParam, BetaStopReason, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
+  const COMPACT_AT_TOKENS: i64 = 2500;
+  const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
+  const KEEP_TURNS: usize = 2;
+
+  let questions = [
+      "What are the main entities in the data model?",
+      "Which fields should Recipe have?",
+      "Which fields should Ingredient have?",
+      "Which fields should RecipeIngredient have?",
+      "Which fields should Step have?",
+      "Which indexes should these tables have?",
+      "Which fields should be required?",
+      "Which fields should have default values?",
+  ];
+
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
+      .system(SYSTEM)
+      .add_beta(AnthropicBeta::Compact2026_09_04);
+  for (turn, question) in (1..).zip(questions) {
+      params = params.add_message(BetaMessageParam::user(question));
+      let response = client.beta().messages().create(&params).await?;
+      // 下一个请求也会发送此回复，因此需将其计入。
+      let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
+      params = params.add_message(response);
+
+      if conversation_tokens > COMPACT_AT_TOKENS && KEEP_TURNS < turn && turn < questions.len() {
+          // 一个轮次包含一条用户消息和一条助手回复，
+          // 因此保留的轮次以用户消息开头。
+          let split = params.messages.len() - 2 * KEEP_TURNS;
+          let older = params.messages[..split].to_vec();
+          let summary_params = params
+              .clone()
+              .max_tokens(4096)
+              .messages(older)
+              .compaction(BetaCompactionConfig::summarize());
+          let summary = client.beta().messages().create(summary_params).await?;
+          if summary.stop_reason == Some(BetaStopReason::Compaction) {
+              params.messages.splice(..split, [summary.into()]);
+              println!("Kept {KEEP_TURNS} turns after the block");
+          }
+      }
+  }
+  ```
 </CodeGroup>
 
 * **选择切分点：** 该程序保留最后两个轮次，其中一个轮次是指一条 `user` 消息及对它的回复。程序在距末尾四条消息处拆分历史记录，因此保留的轮次以一条 `user` 消息开头。

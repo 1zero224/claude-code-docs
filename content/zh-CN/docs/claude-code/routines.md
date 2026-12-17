@@ -76,13 +76,13 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 **1. 打开创建对话框**
 
-访问 [claude.ai/code/routines](https://claude.ai/code/routines) 并点击 **New task** 或 **New**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
+访问 [claude.ai/code/routines](https://claude.ai/code/routines)，或点击 Desktop 应用 **Code** 标签页侧边栏中或侧边栏 **More** 菜单中的 **Scheduled**。
 
-* 在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请转到[完整页面表单](#full-page-form)。
+点击 **New task** 或 **New**，以打开 **New scheduled task** 对话框。继续之前，请留意以下界面：
+
+* 在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请选择 **Cloud**。
 * 如果打开了包含 **Set up manually** 的菜单，请选择 **Set up manually** 以打开对话框。
 * 如果打开的是完整页面而不是对话框，请转到[完整页面表单](#full-page-form)。
-
-如果对话框打开时已显示 **Repositories** 和 **Environment**，请参阅[该对话框有何不同](#dialog-with-repositories-and-environment-in-the-main-view)。
 
 **2. 命名任务并编写提示词**
 
@@ -142,15 +142,9 @@ Team 和 Enterprise 的 Owner 可以通过 [**Organization settings > Capabiliti
 
 要查看某次运行执行了哪些操作，请在详情页的 **History** 列表中点击该运行。该运行会[以完整会话的形式打开](#view-and-interact-with-runs)（每次运行对应一个新会话），您可以在其中查看 Claude 执行了哪些操作、审查更改并创建 Pull Request。
 
-#### 主视图中包含 Repositories 和 Environment 的对话框
-
-按照[从 Web 创建的步骤](#create-from-the-web)操作，并在对话框的主视图中（而不是在 **Advanced settings** 下）填写各个字段。此对话框仅创建 Claude Code 任务。
-
-请在添加 GitHub 事件触发器之前选择仓库，因为在选择仓库之前该触发器不可用。
-
 #### 完整页面表单
 
-在 Desktop 应用中，如果打开了包含 **Local** 和 **Cloud** 的菜单，请选择 **Cloud**。随后会打开一个标题为 **New scheduled task** 的页面。填写其中的字段：
+如果打开的是标题为 **New scheduled task** 的页面而不是对话框，请填写其中的字段：
 
 * **Name**：输入一个名称。
 * **Instructions**：输入提示词。在同一个输入框中，选择模型、effort 级别（如果该模型提供）、仓库和环境。有关每一项所控制的内容，请参阅[从 Web 创建](#create-from-the-web)下的步骤。
@@ -367,6 +361,8 @@ curl -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJK
 * 使用页面顶部的开关暂停或恢复计划。已暂停的任务会保留其配置，但在您重新打开之前不会运行。
 * 打开任务名称旁边的菜单并选择 **Edit**，以更改名称、提示词、仓库、环境、连接器或任务的任何触发器。随后会打开 **Edit scheduled task** 对话框，其布局与[创建对话框](#create-from-the-web)相同。要添加触发器，请点击 **Trigger** 行中的 **+**。点击 **Save changes** 以应用您的编辑。API 令牌操作会立即生效，无需点击 **Save changes**。
 * 打开同一菜单并选择 **Delete** 以删除该任务。
+
+如果定时任务自行关闭（例如在[一次性运行](#schedule-a-one-off-run)之后），并且保持关闭状态达 30 天，该任务可能会被自动删除。
 
 ### 从 CLI 管理定时任务
 

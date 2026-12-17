@@ -419,6 +419,45 @@ featureMetadata:
     puts "cache_miss_reason: #{type}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Nullable,
+      types::{
+          beta::messages::{
+              BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
+          },
+          messages::Model,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+
+  // 第 1 轮：将 previous_message_id 设为 null 以选择启用
+  let question = BetaMessageParam::user("Summarize section 1.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .cache_control(BetaCacheControl::ephemeral())
+      .system(system)
+      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(Nullable::Null));
+  let first = client.beta().messages().create(&params).await?;
+
+  // 第 2 轮：引用上一条响应的 id
+  let params = params
+      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
+      .add_message(first)
+      .add_message(BetaMessageParam::user("Now summarize section 2."));
+  let second = client.beta().messages().create(params).await?;
+
+  match second.diagnostics {
+      None => println!("No divergence detected."),
+      Some(diagnostics) => match diagnostics.cache_miss_reason {
+          None => println!("Comparison still pending."),
+          Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
+      },
+  }
+  ```
 </CodeGroup>
 
 ## 流式传输
@@ -720,6 +759,32 @@ featureMetadata:
     puts "cache_miss_reason: #{type}"
   end
   ```
+
+  ```rust Rust
+  // 第 2 轮：流式传输，引用上一个响应的 id
+  let params = params
+      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
+      .add_message(first)
+      .add_message(BetaMessageParam::user("Now summarize section 2."));
+  let call = client.beta().messages().create_stream(params);
+  let mut stream = call.accumulate().await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
+  println!();
+  let second = stream.final_message().await?;
+
+  match second.diagnostics {
+      None => println!("No divergence detected."),
+      Some(diagnostics) => match diagnostics.cache_miss_reason {
+          None => println!("Comparison still pending."),
+          Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
+      },
+  }
+  ```
 </CodeGroup>
 
 `message_start` 事件携带完整的 `diagnostics` 字段；有关可能的取值，请参阅[响应格式](https://platform.claude.com/docs/zh-CN/build-with-claude/cache-diagnostics#response-format)。
@@ -991,6 +1056,44 @@ featureMetadata:
     messages << {role: "assistant", content: response.content}
     prev_id = response.id
   end
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Nullable,
+      types::{
+          beta::messages::{
+              BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
+          },
+          messages::Model,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+  let questions = ["Summarize section 1.", "Now section 2.", "Now section 3."];
+
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 1024)
+      .cache_control(BetaCacheControl::ephemeral())
+      .system(system);
+  let mut previous_id = Nullable::Null;
+
+  for (turn, question) in (1..).zip(questions) {
+      params = params
+          .add_message(BetaMessageParam::user(question))
+          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(previous_id));
+      let response = client.beta().messages().create(&params).await?;
+
+      if let Some(diagnostics) = &response.diagnostics
+          && let Some(reason) = &diagnostics.cache_miss_reason
+      {
+          println!("Turn {turn} cache_miss_reason: {}", reason.kind());
+      }
+
+      previous_id = Nullable::Some(response.id.clone());
+      params = params.add_message(response);
+  }
   ```
 </CodeGroup>
 

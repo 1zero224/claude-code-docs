@@ -269,6 +269,25 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question =
+      MessageParam::user("Are there an infinite number of prime numbers such that n mod 4 == 3?");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet4_6, [question], 16_000)
+      .thinking(ThinkingConfigParam::enabled(10_000)); // budget_tokens
+  let response = client.messages().create(params).await?;
+
+  // 响应包含摘要形式的 thinking 块和 text 块
+  for block in &response.content {
+      match block {
+          ContentBlock::Thinking(block) => println!("\nThinking summary: {}", block.thinking),
+          ContentBlock::Text(block) => println!("\nResponse: {}", block.text),
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 要开启手动扩展思考，请添加一个 `thinking` 对象，将 `type` 设置为 `enabled` 并提供 `budget_tokens` 值。

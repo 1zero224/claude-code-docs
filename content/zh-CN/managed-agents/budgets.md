@@ -160,6 +160,22 @@ featureMetadata:
   )
   puts "#{session.id} #{session.budget.max_list_cost.amount}" # sesn_01... 125
   ```
+
+  ```rust Rust
+  let max_list_cost = BetaMonetaryAmount::builder()
+      .amount("125")
+      .currency(BetaCurrency::Usd)
+      .build();
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .budget(BetaManagedAgentsBudget::limit(max_list_cost))
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  if let Some(BetaManagedAgentsBudget::Limit(budget)) = &session.budget {
+      println!("{} {}", session.id, budget.max_list_cost.amount); // sesn_01... 125
+  }
+  ```
 </CodeGroup>
 
 `budget` (csharp, go: `Budget`) 对象有两个字段：
@@ -323,11 +339,24 @@ featureMetadata:
   )
   puts updated_session.budget.max_list_cost.amount # 500
   ```
+
+  ```rust Rust
+  let max_list_cost = BetaMonetaryAmount::builder()
+      .amount("500")
+      .currency(BetaCurrency::Usd)
+      .build();
+  let params = SessionUpdateParams::new(&session.id)
+      .budget(BetaManagedAgentsBudget::limit(max_list_cost));
+  let updated_session = client.beta().sessions().update(params).await?;
+  if let Some(BetaManagedAgentsBudget::Limit(budget)) = &updated_session.budget {
+      println!("{}", budget.max_list_cost.amount); // 500
+  }
+  ```
 </CodeGroup>
 
 ### 移除预算
 
-传入 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`) 以完全移除上限。被预算暂停的工作会恢复，随之产生的 `session.updated` 事件中 `budget` (csharp, go: `Budget`) 被设置为 `null`。
+传入 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`; rust: `.budget(Nullable::Null)`) 以完全移除上限。被预算暂停的工作会恢复，随之产生的 `session.updated` 事件中 `budget` (csharp, go: `Budget`) 被设置为 `null`。
 
 <CodeGroup>
   ```bash cURL
@@ -392,6 +421,12 @@ featureMetadata:
   unbudgeted_session = client.beta.sessions.update(session.id, budget: nil)
   p unbudgeted_session.budget # nil
   ```
+
+  ```rust Rust
+  let params = SessionUpdateParams::new(&session.id).budget(Nullable::Null);
+  let unbudgeted_session = client.beta().sessions().update(params).await?;
+  println!("{:?}", unbudgeted_session.budget); // None
+  ```
 </CodeGroup>
 
 <Warning>
@@ -425,7 +460,7 @@ featureMetadata:
 }
 ```
 
-上限会被复制到部署启动的每个会话上，因此它分别限制每次运行，而不是部署的累计支出。更改部署的预算会应用于部署此后启动的会话，而不会应用于已在运行的会话。与会话不同，部署的预算可以通过 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`) 清除，并在之后重新设置。请参阅[为每次运行设置预算](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#set-a-budget-on-each-run)。
+上限会被复制到部署启动的每个会话上，因此它分别限制每次运行，而不是部署的累计支出。更改部署的预算会应用于部署此后启动的会话，而不会应用于已在运行的会话。与会话不同，部署的预算可以通过 `"budget": null` (python: `budget=None`; typescript: `budget: null`; ruby: `budget: nil`; go: `Budget: param.NullStruct[anthropic.BetaManagedAgentsBudgetLimitParam]()`; java: `.budget(Optional.empty())`; csharp: `Budget = null`; php: `requestOptions: ['extraBodyParams' => ['budget' => null]]`; cli: `--budget null`; rust: `.budget(Nullable::Null)`) 清除，并在之后重新设置。请参阅[为每次运行设置预算](https://platform.claude.com/docs/zh-CN/managed-agents/scheduled-deployments#set-a-budget-on-each-run)。
 
 ## 没有标价的模型
 

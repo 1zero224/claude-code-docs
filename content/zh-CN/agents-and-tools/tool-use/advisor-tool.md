@@ -291,6 +291,27 @@ sequenceDiagram
 
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user(
+      "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+  );
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 16000)
+      .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5));
+  let response = client.beta().messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 响应的 `content` 包含一个承载顾问指导的 `advisor_tool_result` 块。如本快速开始所示，当使用最新的 Opus 模型作为顾问时，该块的 `content` 字段是 `advisor_redacted_result` 变体（已加密；执行器在服务器端读取它，但您的客户端无法读取）。若要在响应中直接查看建议文本，请改用 `claude-opus-4-8` 作为顾问模型，它会返回明文的 `advisor_result` 变体。请参阅[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)以并排查看两种结构以及哪些顾问模型返回哪种变体，并参阅[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)了解有效配对的完整列表。
@@ -749,6 +770,35 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
     messages: messages,
     betas: ["advisor-tool-2026-03-01"]
   )
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user(
+      "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+  );
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 16000)
+      .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5));
+  let response = client.beta().messages().create(&params).await?;
+
+  let params = params
+      // 追加完整的响应内容，包括所有 advisor_tool_result 块
+      .add_message(response)
+      // 继续对话
+      .add_message(BetaMessageParam::user(
+          "Now add a max-in-flight limit of 10.",
+      ));
+  let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1277,6 +1327,74 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
     messages << { role: "user", content: NUDGE_TEXT } if turn == NUDGE_TURN - 1 && !advisor_called
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaAdvisorTool20260301, BetaContentBlock, BetaMessage, BetaMessageParam,
+              BetaServerToolUseBlockName, BetaStopReason, BetaToolResultBlockParam,
+              MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  const NUDGE_TURN: u32 = 2; // inject before this assistant turn if no advisor call yet
+  const NUDGE_TEXT: &str = "You have not consulted the advisor yet. If the task has a \
+      non-obvious design decision or a failure mode you haven't ruled out, call advisor \
+      now before committing to an approach.";
+  const MAX_TURNS: u32 = 10; // agent loop cap
+
+  // 替换为您自己的工具分发逻辑。为每个 tool_use 块返回一个 tool_result 块。
+  fn run_your_tools(response: &BetaMessage) -> Vec<BetaToolResultBlockParam> {
+      response
+          .tool_uses()
+          .map(|call| call.result("Replace with your tool output."))
+          .collect()
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let task =
+      BetaMessageParam::user("Build a concurrent worker pool in Go with graceful shutdown.");
+  let mut params = MessageCreateParams::new(Model::ClaudeHaiku5_5, [task], 4096)
+      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+      // ……您的其他工具
+      .add_beta(AnthropicBeta::AdvisorTool2026_03_01);
+  let mut advisor_called = false;
+
+  for turn in 1..=MAX_TURNS {
+      let response = client.beta().messages().create(&params).await?;
+      params = params.add_message(response.clone());
+      for block in &response.content {
+          if let BetaContentBlock::ServerToolUse(call) = block
+              && call.name == BetaServerToolUseBlockName::Advisor
+          {
+              advisor_called = true;
+          }
+      }
+
+      match response.stop_reason {
+          Some(BetaStopReason::ToolUse) => {}
+          // 服务器工具待处理；重新发送以让 API 完成它
+          Some(BetaStopReason::PauseTurn) => continue,
+          // end_turn，或需要处理的其他停止原因（如 max_tokens）
+          // （在此示例之后说明）
+          _ => break,
+      }
+
+      let results = run_your_tools(&response);
+      if !results.is_empty() {
+          params = params.add_message(BetaMessageParam::user(results));
+      }
+      // 如果您的系统提示已告知模型谨慎调用，则可跳过此步。
+      if turn == NUDGE_TURN - 1 && !advisor_called {
+          params = params.add_message(BetaMessageParam::user(NUDGE_TEXT));
+      }
+  }
+  ```
 </CodeGroup>
 
 当停止原因不是 `tool_use` 或 `pause_turn` 时，循环结束。如果 `max_tokens` 截断了响应，请从 `messages` 中移除被截断的助手回合，并[使用更高的 `max_tokens` 重试](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#max-tokens)。当该回合不包含 `tool_use` 块时，您也可以保留它，并通过新的用户消息[继续响应](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#ensuring-complete-responses)。将被截断的助手回合作为最后一条消息重新发送属于 [prefill](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)（预填充），Claude 4.6 及更高版本的模型会拒绝这种做法。
@@ -1441,6 +1559,19 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       caching: { type: "ephemeral", ttl: "5m" }
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::messages::{
+          BetaAdvisorTool20260301, BetaCacheControlEphemeral, BetaCacheControlEphemeralTtl,
+      },
+      messages::Model,
+  };
+
+  let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5)
+      .caching(BetaCacheControlEphemeral::new().ttl(BetaCacheControlEphemeralTtl::FiveMinutes));
+  let tools = [advisor];
   ```
 </CodeGroup>
 
@@ -1619,6 +1750,30 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
     }
   ]
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::types::{
+      beta::messages::{
+          BetaAdvisorTool20260301, BetaTool, BetaToolUnion, BetaWebSearchTool20250305,
+      },
+      messages::Model,
+  };
+  use schemars::JsonSchema;
+
+  #[derive(JsonSchema)]
+  struct RunBash {
+      command: Option<String>,
+  }
+
+  let run_bash = BetaTool::for_type::<RunBash>("run_bash").description("Run a bash command");
+
+  let tools: Vec<BetaToolUnion> = vec![
+      BetaWebSearchTool20250305::new().max_uses(5).into(),
+      BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).into(),
+      run_bash.into(),
+  ];
+  ```
 </CodeGroup>
 
 执行器可以在同一回合中搜索网络、调用顾问并使用您的自定义工具。顾问的计划可以影响执行器接下来选用哪些工具。
@@ -1626,7 +1781,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
 | 功能 | 交互 |
 | ----- | ----- |
 | [批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) | 支持。`usage.iterations` 按每个条目报告。 |
-| [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | 仅返回执行器第一次迭代的输入令牌。若要粗略估算顾问用量，请调用 `client.beta.messages.count_tokens()` (typescript: `client.beta.messages.countTokens()`; go, csharp: `client.Beta.Messages.CountTokens()`; java: `client.beta().messages().countTokens()`; php: `$client->beta->messages->countTokens()`; cli: `ant beta:messages count-tokens`; curl: `POST /v1/messages/count_tokens`)，并将 `model` 设置为顾问模型，使用相同的消息。 |
+| [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | 仅返回执行器第一次迭代的输入令牌。若要粗略估算顾问用量，请调用 `client.beta.messages.count_tokens()` (typescript: `client.beta.messages.countTokens()`; go, csharp: `client.Beta.Messages.CountTokens()`; java: `client.beta().messages().countTokens()`; php: `$client->beta->messages->countTokens()`; cli: `ant beta:messages count-tokens`; curl: `POST /v1/messages/count_tokens`; rust: `client.beta().messages().count_tokens()`)，并将 `model` 设置为顾问模型，使用相同的消息。 |
 | [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) | `clear_tool_uses` 与 Advisor 工具块并不完全兼容。关于 `clear_thinking`，请参阅前面的缓存警告。 |
 | `pause_turn` | 当同一回合中没有等待您结果的客户端 `tool_use` 块时，悬而未决的顾问调用会使响应以 `stop_reason: "pause_turn"` 结束，并带有一个没有结果的 `server_tool_use` 块。顾问会在恢复时运行。如果执行器在该回合中还调用了您的某个工具，响应则会改为以 `stop_reason: "tool_use"` 结束，待处理的顾问调用会在您发送 `tool_result` 块后，于下一个请求开始时运行。请参阅[恢复暂停的回合](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn)、[在一个轮次中混合使用服务器工具和客户端工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#mixing-server-tools-and-client-tools-in-one-turn)以及[服务器端循环和 pause\_turn](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#the-server-side-loop-and-pause-turn)。 |
 
@@ -1645,7 +1800,7 @@ Advisor 工具附带一个内置描述，促使执行器在复杂任务开始时
 
 #### 针对编码任务的建议系统提示
 
-如果没有系统提示引导，执行器在某些领域往往会调用顾问不足，尤其是编码任务。对于您希望一致的顾问时机并且每个任务大约两到三次调用的编码任务，请在提及顾问的任何其他句子之前，将以下块添加到您的执行器系统提示前面。
+如果没有系统提示引导，执行器在某些领域往往会调用顾问不足，尤其是编码任务。对于您希望顾问时机保持一致并且每个任务大约两到三次调用的编码任务，请在提及顾问的任何其他句子之前，将以下块添加到您的执行器系统提示前面。
 
 时机指导：
 
@@ -1811,6 +1966,12 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
       max_tokens: 2048
     }
   ]
+  ```
+
+  ```rust Rust
+  use anthropic::types::{beta::messages::BetaAdvisorTool20260301, messages::Model};
+
+  let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).max_tokens(2048)];
   ```
 </CodeGroup>
 

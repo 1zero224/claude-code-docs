@@ -38,7 +38,7 @@ claude -p "Find and fix the bug in auth.py" --allowedTools "Read,Edit,Bash"
 claude -p "What does the auth module do?"
 ```
 
-Claude Code 在成功时以代码 0 退出，在运行失败时以非零代码退出，因此您的脚本可以根据退出状态进行分支。如果您传递无效标志，Claude Code 会在运行开始前向 stderr 报告错误。当运行内部发生故障（例如缺少身份验证）时，Claude Code 会将故障作为结果打印到 stdout。
+Claude Code 在成功时以代码 0 退出，在运行失败时以非零代码退出。如果您传递无效标志，Claude Code 会在运行开始前向 stderr 报告错误。运行内部的某些故障（例如缺少身份验证）会作为结果打印到 stdout。
 
 ### 使用 bare 模式更快启动
 
@@ -282,6 +282,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 | `retry_delay_ms` | 整数 | 距下一次尝试的毫秒数 |
 | `error_status` | 整数或 null | 失败尝试的 HTTP 状态代码，当尝试未从 API 获得 HTTP 响应时为 `null` |
 | `no_response` | 对象，可选 | 仅当失败的尝试 [未及时获得响应头](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api) 时存在。`waited_ms` 是该尝试等待的时间，`retry_wait_ms` 是重试将等待的时间。需要 Claude Code v2.1.261 或更高版本 |
+| `usage_limit` | 对象，可选 | 仅当设置了 [`CLAUDE_CODE_RETRY_WATCHDOG`](https://code.claude.com/docs/zh-CN/errors#tune-retry-behavior) 且重试正在等待 [用量限制](https://code.claude.com/docs/zh-CN/errors.md#youve-hit-your-session-limit) 重置时存在。`resets_at` 是以 Unix 秒表示的重置时间。可选的 `rate_limit_type` 指明该限制，例如 `seven_day`。需要 Claude Code v2.1.348 或更高版本 |
 | `error` | 字符串 | 错误类别：`authentication_failed`、`oauth_org_not_allowed`、`account_on_hold`、`billing_error`、`rate_limit`、`overloaded`、`invalid_request`、`model_not_found`、`server_error`、`max_output_tokens`、`cloud_credential_error` 或 `unknown` |
 | `uuid` | 字符串 | 唯一事件标识符 |
 | `session_id` | 字符串 | 事件所属的会话 |
@@ -306,7 +307,7 @@ claude -p "Write a poem" --output-format stream-json --verbose --include-partial
 
 当 `--plugin-dir` 目录或存档本身加载失败时，其 `plugin_errors` 条目包括解析的绝对路径作为 `path`。使用它来判断哪个 `--plugin-dir` 值失败。`path` 字段需要 Claude Code v2.1.283 或更高版本。
 
-以相同的方式使用 MCP 服务器字段。当您使用 `-p` 传递 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 时，Claude Code 在运行第一轮之前等待仍然待处理的服务器，最多等待 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 启动超时时间，默认为 30 秒。具有 [缓存工具列表](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#connection-timing) 的远程服务器跳过等待，在 `system/init` 中显示 `pending`，并在其第一次工具调用时连接。在 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#connection-timing) 中，改为适用较短的等待时间。等待需要 Claude Code v2.1.221 或更高版本。
+以相同的方式使用 MCP 服务器字段。当您使用 `-p` 传递 [`--mcp-config`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 时，Claude Code 在运行第一轮之前等待仍然待处理的服务器，最多等待 [`MCP_TIMEOUT`](https://code.claude.com/docs/zh-CN/env-vars) 启动超时时间，默认为 30 秒。具有 [缓存工具列表](https://code.claude.com/docs/zh-CN/agent-sdk/mcp.md#connection-timing) 的远程服务器跳过等待，并在 `system/init` 中显示 `pending`。在 [自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#connection-timing) 中，改为适用较短的等待时间。等待需要 Claude Code v2.1.221 或更高版本。
 
 Claude Code 在启动时验证每个 `--mcp-config` 条目并跳过验证失败的条目，例如没有 `type` 的 `url` 条目。运行继续并干净地退出，因此检查这些字段以捕获从未加载的服务器：
 

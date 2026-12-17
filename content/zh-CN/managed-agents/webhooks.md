@@ -138,7 +138,7 @@ Webhook 端点包括：
 
 ## 验证签名
 
-每次投递都带有 `webhook-id`、`webhook-timestamp` 和 `webhook-signature` 标头。在除 C# 以外的所有 SDK 中，使用 `unwrap()` (csharp, go: `Unwrap()`) 辅助函数，一步完成签名验证和事件解析。如果签名无效或负载超过 5 分钟，它会报告错误。
+每次投递都带有 `webhook-id`、`webhook-timestamp` 和 `webhook-signature` 标头。在除 C# 以外的所有 SDK 中，使用 `unwrap()` (go: `Unwrap()`; rust: `verify()`) 辅助函数，一步完成签名验证和事件解析。如果签名无效或负载超过 5 分钟，它会报告错误。
 
 将 `ANTHROPIC_WEBHOOK_SIGNING_KEY` 设置为创建端点时显示的、以 `whsec_` 为前缀的密钥。
 
@@ -335,6 +335,48 @@ Webhook 端点包括：
     status 200
   end
   ```
+
+  ```rust Rust
+  use anthropic::{Client, types::beta::webhooks::BetaWebhookEventData};
+  use axum::{
+      Router,
+      body::Bytes,
+      extract::State,
+      http::{HeaderMap, StatusCode},
+      routing::post,
+  };
+
+  async fn webhook(
+      State(client): State<Client>,
+      headers: HeaderMap,
+      body: Bytes,
+  ) -> (StatusCode, &'static str) {
+      // 如果签名无效或 payload 已过期，verify() 将失败
+      let Ok(event) = client.beta().webhooks().verify(body, &headers) else {
+          return (StatusCode::BAD_REQUEST, "invalid signature");
+      };
+
+      if let BetaWebhookEventData::SessionStatusIdled(data) = event.data
+          && let Some(session_id) = data.session_id
+      {
+          println!("session idled: {session_id}");
+      }
+      // 处理其他事件类型
+
+      (StatusCode::OK, "")
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?; // reads ANTHROPIC_WEBHOOK_SIGNING_KEY from env
+      let app = Router::new()
+          .route("/webhook", post(webhook))
+          .with_state(client);
+      let listener = tokio::net::TcpListener::bind("127.0.0.1:8000").await?;
+      axum::serve(listener, app).await?;
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## 处理事件
@@ -415,6 +457,18 @@ Webhook 端点包括：
     notify_user(session)
   end
   status 204
+  ```
+
+  ```rust Rust
+  if let BetaWebhookEventData::SessionStatusIdled(data) = event.data
+      && let Some(session_id) = data.session_id
+  {
+      let Ok(session) = client.beta().sessions().retrieve(session_id).await else {
+          return (StatusCode::INTERNAL_SERVER_ERROR, "session lookup failed");
+      };
+      notify_user(&session);
+  }
+  (StatusCode::NO_CONTENT, "")
   ```
 </CodeGroup>
 

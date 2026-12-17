@@ -23,7 +23,7 @@ Managed Agents 有两个可由您托管的部分：
 | [自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes) | 您 | Anthropic | Anthropic |
 | 自托管 Managed Agents | 您 | 您 | Anthropic，或您选择的提供商 |
 
-在这些页面中，托管服务是指由 Anthropic 运行的服务，而您的服务器是指由您运行的服务，它拥有自己的数据库。两者具有相同的 API，因此 SDK 和 `ant` CLI 均可与您的服务器配合使用，其余的 Managed Agents 文档同样适用。[与托管服务之间的差异](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences)列出了例外情况。
+在这些页面中，托管服务是指由 Anthropic 运行的服务。您的服务器是指由您运行的服务，它拥有自己的数据库。两者具有相同的 API，因此 SDK 和 `ant` CLI 均可与您的服务器配合使用，其余的 Managed Agents 文档同样适用。[与托管服务之间的差异](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences)列出了主要的例外情况。
 
 <Note title="初次接触 Claude Managed Agents？">
   Claude Managed Agents 将 Claude 作为自主智能体运行：您定义一个智能体、启动一个会话，并在智能体工作时与其交换事件。[核心概念](https://platform.claude.com/docs/zh-CN/managed-agents/overview#core-concepts)介绍了智能体、环境、会话和事件。您无需先使用托管服务。
@@ -70,6 +70,8 @@ flowchart LR
 </Warning>
 
 自托管沙箱的[安全模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-security)适用于此处，但有两点不同。该页面中划归 Anthropic 的职责改由您负责，包括保障服务器安全、托管记忆存储以及检测异常使用。该页面还建议为每个信任边界使用单独的工作区和环境。在这里，每个信任级别都需要各自独立的部署，详见[多租户](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#multitenancy)。
+
+借助 dynamic workflows（动态工作流），智能体编写的脚本会在您服务器自身的进程中运行，不在任何沙箱内。工作流默认处于开启状态，因此请查看[工作流如何在您的服务器上运行](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/dynamic-workflows#how-it-works)。
 
 ## 三种凭据
 

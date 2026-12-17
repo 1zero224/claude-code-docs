@@ -276,6 +276,18 @@ Anthropic 已训练模型抵御这些提示注入，并增加了一层额外的�
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Save a picture of a cat to my desktop.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(ComputerToolset20260801::new())
+      .add_tool(ToolTextEditor20250728::new())
+      .add_tool(ToolBash20250124::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 当 Claude 在桌面上执行操作时，响应的 `stop_reason` 为 `tool_use`，并包含一个或多个成员 `tool_use` 块，每个块指定一个成员工具并带有 `"toolset_name": "computer"`。在此任务进行到一半、Claude 已收到桌面截图之后，响应可能如下所示：
@@ -701,6 +713,38 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
     messages
   end
+  ```
+
+  ```rust Rust
+  /// 运行计算机使用智能体循环，直到 Claude 不再请求工具
+  /// 或达到迭代次数上限。
+  async fn sampling_loop(
+      client: &anthropic::Client,
+      model: Model,
+      messages: Vec<MessageParam>,
+      max_iterations: usize,
+  ) -> anthropic::Result<Vec<MessageParam>> {
+      let mut params =
+          MessageCreateParams::new(model, messages, 4096).add_tool(ComputerToolset20260801::new());
+
+      for _ in 0..max_iterations {
+          let response = client.messages().create(&params).await?;
+
+          // 按顺序执行 Claude 请求的操作并收集结果
+          let tool_results = process_tool_calls(&response);
+
+          // 将 Claude 的响应添加到对话历史中
+          params = params.add_message(response);
+          if tool_results.is_empty() {
+              break; // No more tool use; task complete
+          }
+
+          // 在单条用户消息中将所有结果发回给 Claude
+          params = params.add_message(MessageParam::user(tool_results));
+      }
+
+      Ok(params.messages)
+  }
   ```
 </CodeGroup>
 
@@ -1249,6 +1293,39 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         end
       end
       ```
+
+      ```rust Rust
+      // 占位图像数据；真实的执行器会截取屏幕并返回 PNG 字节
+      const PLACEHOLDER_PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+      fn capture_screenshot() -> Vec<ImageBlockParam> {
+          // screenshot 以图像块而非文本作答：返回结果内容列表
+          let image = ImageBlockParam::from_base64(PLACEHOLDER_PNG, Base64ImageSourceMediaType::Png);
+          vec![image]
+      }
+
+      fn click(input: ComputerLeftClickInput) -> String {
+          // coordinate 是可选的；若未提供，则在光标当前位置点击
+          match input.coordinate.as_deref() {
+              Some([x, y]) => format!("clicked at ({x}, {y})"),
+              _ => "clicked at current cursor".to_string(),
+          }
+      }
+
+      fn type_text(input: ComputerTypeInput) -> String {
+          format!("typed: {}", input.text)
+      }
+
+      fn handle_computer_action(call: &ToolUseBlock) -> anyhow::Result<ToolResultBlockParamContent> {
+          match call.name.as_str() {
+              "screenshot" => Ok(capture_screenshot().into()),
+              "left_click" => Ok(click(call.parse_input()?).into()),
+              "type" => Ok(type_text(call.parse_input()?).into()),
+              // 根据需要处理其他操作
+              name => anyhow::bail!("Unknown or unimplemented member: {name}"),
+          }
+      }
+      ```
     </CodeGroup>
   </Step>
 
@@ -1568,6 +1645,39 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         tool_results
       end
       ```
+
+      ```rust Rust
+      const NOT_EXECUTED: &str = "Not executed: an earlier computer action in this turn failed.";
+
+      /// 按顺序执行 Claude 响应中的计算机操作，并逐一返回
+      /// 结果。首次失败后，其余操作将被跳过，因为 Claude 在规划
+      /// 这些操作时假定先前的操作已成功。
+      fn process_tool_calls(response: &Message) -> Vec<ToolResultBlockParam> {
+          let mut tool_results = Vec::new();
+          let mut failed = false;
+          for call in response.tool_uses() {
+              // 仅声明了 computer 工具集；如添加其他工具，请在此处路由
+              if call.toolset_name.as_deref() != Some("computer") {
+                  continue;
+              }
+              // result() 和 error_result() 会回显调用的 toolset_name
+              let result = if failed {
+                  call.error_result(NOT_EXECUTED)
+              } else {
+                  match handle_computer_action(call) {
+                      // 字符串，或内容块列表（例如截图图像）
+                      Ok(content) => call.result(content),
+                      Err(error) => {
+                          failed = true;
+                          call.error_result(format!("Error: {error}"))
+                      }
+                  }
+              };
+              tool_results.push(result);
+          }
+          tool_results
+      }
+      ```
     </CodeGroup>
   </Step>
 
@@ -1803,6 +1913,29 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   # 处理 Claude 返回的坐标时，将其按比例放大回原始尺寸
   execute_click = ->(x, y) { perform_click(x / scale, y / scale) }
   ```
+
+  ```rust Rust
+  let (screen_width, screen_height) = (1512.0, 982.0);
+
+  /// 计算缩放因子以满足 API 约束。
+  fn scale_factor(width: f64, height: f64) -> f64 {
+      let long_edge_scale = 1568.0 / width.max(height);
+      let total_pixels_scale = (1_150_000.0 / (width * height)).sqrt();
+
+      long_edge_scale.min(total_pixels_scale).min(1.0)
+  }
+
+  // 截取屏幕截图时
+  let scale = scale_factor(screen_width, screen_height);
+  let scaled_width = (screen_width * scale) as u32;
+  let scaled_height = (screen_height * scale) as u32;
+
+  // 在发送给 Claude 之前，将图像调整为缩放后的尺寸
+  let screenshot = capture_and_resize(scaled_width, scaled_height);
+
+  // 处理 Claude 返回的坐标时，将其按比例放大还原
+  let execute_click = |x: f64, y: f64| perform_click(x / scale, y / scale);
+  ```
 </CodeGroup>
 
 <Note>
@@ -1913,6 +2046,13 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         click_at(x, y)
         sleep(wait_time) # Allow UI to update
       end
+      ```
+
+      ```rust Rust
+      async fn click_and_wait(x: i64, y: i64, wait: Duration) {
+          click_at(x, y);
+          tokio::time::sleep(wait).await; // Allow UI to update
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -2043,6 +2183,22 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         [true, nil]
       end
       ```
+
+      ```rust Rust
+      const DISPLAY_WIDTH: i64 = 1024;
+      const DISPLAY_HEIGHT: i64 = 768;
+
+      fn validate_action(call: &ToolUseBlock) -> anyhow::Result<()> {
+          if call.name == "left_click" {
+              let input: ComputerLeftClickInput = call.parse_input()?;
+              if let Some([x, y]) = input.coordinate.as_deref() {
+                  let in_bounds = (0..DISPLAY_WIDTH).contains(x) && (0..DISPLAY_HEIGHT).contains(y);
+                  anyhow::ensure!(in_bounds, "Coordinates out of bounds");
+              }
+          }
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -2112,6 +2268,12 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
         LOGGER.info("Action: #{action_type}, Params: #{params}, Result: #{result}")
       end
       ```
+
+      ```rust Rust
+      fn log_action(action_type: &str, params: &serde_json::Value, result: &str) {
+          eprintln!("Action: {action_type}, Params: {params}, Result: {result}");
+      }
+      ```
     </CodeGroup>
   </Accordion>
 </AccordionGroup>
@@ -2124,7 +2286,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 要进行升级，请同时进行以下更改：
 
-1. **删除 beta 标头。** 从您的请求中去掉 `anthropic-beta: computer-use-2025-11-24`。使用 SDK 时，删除 `betas` (csharp, go: `Betas`; java: `.addBeta()`)，并通过标准客户端而非 beta 命名空间调用 Messages API。
+1. **删除 beta 标头。** 从您的请求中去掉 `anthropic-beta: computer-use-2025-11-24`。使用 SDK 时，删除 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`)，并通过标准客户端而非 beta 命名空间调用 Messages API。
 2. **更改 `tools` 条目。** 将 `type` 设置为 `computer_toolset_20260801`，并删除 `name`、`display_width_px`、`display_height_px`、`display_number` 和 `enable_zoom`。工具集会拒绝这些字段中的每一个。
 3. **选择是否保持缩放启用。** 工具集默认启用缩放，而 `enable_zoom` 默认为 `false`。如果您的环境未实现缩放，请添加 `"configs": {"zoom": {"enabled": false}}` 以保持之前的行为；否则请实现它（请参阅[可用操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#available-actions)）。
 4. **处理一轮中的每个块。** 更新您的智能体循环，使其遍历响应中的每个 `tool_use` 块，而不是只读取第一个，并根据块的 `name` 和 `toolset_name` 进行分派，而不是根据 `input.action`。成员输入不再包含 `action` 字段；其余字段保持不变。
@@ -2181,7 +2343,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 ## 较早的工具版本
 
-“Computer use”（计算机使用）工具有两个较早的版本以 beta 形式提供。每个版本都需要在每个请求中包含其 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)，其参数记录在 [beta Messages API 参考](https://platform.claude.com/docs/zh-CN/api/beta/messages/create)中。使用 SDK 时，请通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`) 传递该标头并使用 beta 命名空间；只有计算机使用工具需要该标头，同一请求中的 bash 或文本编辑器工具则不需要。
+“Computer use”（计算机使用）工具有两个较早的版本以 beta 形式提供。每个版本都需要在每个请求中包含其 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)，其参数记录在 [beta Messages API 参考](https://platform.claude.com/docs/zh-CN/api/beta/messages/create)中。使用 SDK 时，请通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`) 传递该标头并使用 beta 命名空间；只有计算机使用工具需要该标头，同一请求中的 bash 或文本编辑器工具则不需要。
 
 | 工具版本 | Beta 标头 | 搭配使用的模型 | 参数 |
 | ----- | ----- | ----- | ----- |

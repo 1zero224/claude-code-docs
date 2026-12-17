@@ -306,6 +306,29 @@ featureMetadata:
   rubric = client.files.upload(file: Pathname.new("/tmp/rubric.md"))
   puts "Uploaded rubric: #{rubric.id}"
   ```
+
+  ```rust Rust
+  use anthropic::Upload;
+  use indoc::indoc;
+
+  let client = anthropic::Client::from_env()?;
+
+  let rubric_text = indoc! {"
+      # DCF Model Rubric
+
+      ## Revenue Projections
+      - Uses historical revenue data from the last 5 fiscal years
+      - Projects revenue for at least 5 years forward
+
+      ## Output Quality
+      - All figures are in a single .xlsx file with clearly labeled sheets
+  "};
+  std::fs::write("/tmp/rubric.md", rubric_text)?;
+
+  let upload = Upload::from_path("/tmp/rubric.md").await?;
+  let rubric = client.files().upload(upload).await?;
+  println!("Uploaded rubric: {}", rubric.id);
+  ```
 </CodeGroup>
 
 ## 创建带有结果的会话
@@ -537,6 +560,29 @@ featureMetadata:
     ]
   )
   ```
+
+  ```rust Rust
+  // 创建会话
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .title("Financial analysis on Costco")
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+
+  // 定义结果。智能体收到后即开始工作。
+  let outcome = BetaManagedAgentsUserDefineOutcomeEventParams::builder()
+      .description("Build a DCF model for Costco in .xlsx")
+      .rubric(BetaManagedAgentsRubricParams::text(rubric_text))
+      // 或：.rubric(BetaManagedAgentsRubricParams::file(&rubric.id))
+      .max_iterations(5) // optional; default 3, max 20
+      .build();
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .add_event(outcome)
+      .build();
+  client.beta().sessions().events().send(params).await?;
+  ```
 </CodeGroup>
 
 <Note>
@@ -710,6 +756,15 @@ featureMetadata:
     # outc_01a...: satisfied
   end
   ```
+
+  ```rust Rust
+  let session = client.beta().sessions().retrieve(&session.id).await?;
+
+  for outcome in &session.outcome_evaluations {
+      println!("{}: {}", outcome.outcome_id, outcome.result);
+      // outc_01a...: satisfied
+  }
+  ```
 </CodeGroup>
 
 ## 获取交付物
@@ -874,6 +929,24 @@ featureMetadata:
     content = client.files.download(first.id)
     File.binwrite("/tmp/output.txt", content.read)
   end
+  ```
+
+  ```rust Rust
+  // 列出此会话生成的文件
+  // scope_id 过滤要求 files 请求启用 managed-agents beta
+  let params = FileListParams::new()
+      .scope_id(&session.id)
+      .add_beta(AnthropicBeta::ManagedAgents2026_04_01);
+  let files = client.beta().files().list(params).await?;
+  for file in &files.data {
+      println!("{} {}", file.id, file.filename);
+  }
+
+  // 下载文件
+  if let Some(file) = files.data.first() {
+      let content = client.files().download(&file.id).await?;
+      content.save_to("/tmp/output.txt").await?;
+  }
   ```
 </CodeGroup>
 

@@ -4732,7 +4732,7 @@ There's no PHP example for this platform. This method's HTTP page has a cURL one
 
   - `?string content`
 
-    Summary of compacted content, or null if compaction failed
+    The summary text, or null when no summary was produced. Never null on a block that carries a `signature`.
 
   - `?string encryptedContent`
 
@@ -4744,7 +4744,7 @@ There's no PHP example for this platform. This method's HTTP page has a cURL one
 
   - `?list<ToolChange> toolChanges`
 
-    The tool changes of the compacted range: the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect at the end of the range, or `[]` when the range changed no tool. Absent when the server did not compute them. Send the block back unchanged.
+    Under compact-2026-09-04, the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect when the summarized messages end. Absent, never `[]`, when those messages held no tool block or the server did not record the changes. The request's `tools` then apply after the summary, and a caller that still needs the changes sends them itself in a `role: "system"` message after the block. Send the block back unchanged. `null` and `[]` sent back mean absent.
 
 ### Beta Compaction Block Param
 
@@ -6202,7 +6202,7 @@ There's no PHP example for this platform. This method's HTTP page has a cURL one
 
     - `?string content`
 
-      Summary of compacted content, or null if compaction failed
+      The summary text, or null when no summary was produced. Never null on a block that carries a `signature`.
 
     - `?string encryptedContent`
 
@@ -6214,7 +6214,7 @@ There's no PHP example for this platform. This method's HTTP page has a cURL one
 
     - `?list<ToolChange> toolChanges`
 
-      The tool changes of the compacted range: the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect at the end of the range, or `[]` when the range changed no tool. Absent when the server did not compute them. Send the block back unchanged.
+      Under compact-2026-09-04, the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect when the summarized messages end. Absent, never `[]`, when those messages held no tool block or the server did not record the changes. The request's `tools` then apply after the summary, and a caller that still needs the changes sends them itself in a `role: "system"` message after the block. Send the block back unchanged. `null` and `[]` sent back mean absent.
 
   - `class BetaFallbackBlock`
 

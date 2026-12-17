@@ -208,6 +208,19 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user(
+      "Analyze the trade-offs between microservices and monolithic architectures",
+  );
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .output_config(OutputConfig::new().effort(EffortLevel::Medium));
+  let response = client.messages().create(params).await?;
+
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 ## 处理每个响应中的思考
@@ -264,6 +277,10 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
        type: "adaptive",
        display: "summarized"
      }
+     ```
+
+     ```rust Rust
+     let thinking = ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized);
      ```
    </CodeGroup>
 
@@ -331,7 +348,7 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
 
 * 移除所有助手消息预填充；Claude Opus 4.6 已经会拒绝它们。
 * 验证工具调用 JSON 解析使用标准 JSON 解析器。
-* 从 `client.beta.messages.create()` (csharp: `client.Beta.Messages.Create()`; go: `client.Beta.Messages.New()`; java: `client.beta().messages().create()`; php: `$client->beta->messages->create()`; cli: `ant beta:messages create`) 迁移到 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`)：自适应思考和 effort 不需要 beta 命名空间。
+* 从 `client.beta.messages.create()` (csharp: `client.Beta.Messages.Create()`; go: `client.Beta.Messages.New()`; java, rust: `client.beta().messages().create()`; php: `$client->beta->messages->create()`; cli: `ant beta:messages create`) 迁移到 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java, rust: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`)：自适应思考和 effort 不需要 beta 命名空间。
 * 移除 `effort-2025-11-24` beta 标头（effort 参数不需要它）。
 * 将 `fine-grained-tool-streaming-2025-05-14` beta 标头替换为在每个需要细粒度流式传输的用户定义工具上设置 `eager_input_streaming: true`。
 * 移除 `interleaved-thinking-2025-05-14` beta 标头（自适应思考会自动启用交错思考）。
@@ -465,6 +482,16 @@ model = "claude-opus-5-5"  # After
     messages: [{ role: "user", content: "..." }]
   )
   ```
+
+  ```rust Rust
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5)
+      .max_tokens(16_000)
+      .thinking(ThinkingConfigParam::disabled())
+      .messages([MessageParam::user("...")])
+      .build();
+  client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 之后：
@@ -566,6 +593,17 @@ model = "claude-opus-5-5"  # After
     output_config: { effort: Anthropic::OutputConfig::Effort::LOW },
     messages: [{ role: "user", content: "..." }]
   )
+  ```
+
+  ```rust Rust
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16_000)
+      // thinking 始终开启；effort 才是控制项
+      .output_config(OutputConfig::new().effort(EffortLevel::Low))
+      .messages([MessageParam::user("...")])
+      .build();
+  client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -701,6 +739,17 @@ model = "claude-opus-5-5"  # After
     tool_choice: Anthropic::ToolChoiceTool.new(name: "get_weather"),
     messages: [{ role: "user", content: "What is the weather in Paris?" }]
   )
+  ```
+
+  ```rust Rust
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5)
+      .max_tokens(1024)
+      .tools(tools)
+      .tool_choice(ToolChoice::tool("get_weather"))
+      .messages([MessageParam::user("What is the weather in Paris?")])
+      .build();
+  client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -881,6 +930,19 @@ model = "claude-opus-5-5"  # After
     ]
   )
   ```
+
+  ```rust Rust
+  let question = MessageParam::user("What is the weather in Paris? Use the get_weather tool.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      // 严格工具使用（strict tool use）：每次调用都符合该工具的 input_schema
+      .tools(tools.map(|tool| tool.strict(true)))
+      .tool_choice(ToolChoice::auto())
+      .messages([question])
+      .build();
+  client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 #### 思考块与模型和对话绑定
@@ -1050,6 +1112,21 @@ Claude Opus 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使�
     messages: [{ role: "user", content: "Open the display settings." }]
   )
   ```
+
+  ```rust Rust
+  let computer = BetaToolComputerUse20251124::builder()
+      .display_width_px(1024)
+      .display_height_px(768)
+      .build();
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5)
+      .max_tokens(4096)
+      .add_beta(AnthropicBeta::ComputerUse2025_11_24)
+      .add_tool(computer)
+      .messages([BetaMessageParam::user("Open the display settings.")])
+      .build();
+  client.beta().messages().create(params).await?;
+  ```
 </CodeGroup>
 
 之后：
@@ -1153,6 +1230,17 @@ Claude Opus 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使�
     tools: [Anthropic::ComputerToolset20260801.new],
     messages: [{ role: "user", content: "Open the display settings." }]
   )
+  ```
+
+  ```rust Rust
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      // 无需 beta 标头；toolset 条目不接受名称或显示尺寸
+      .add_tool(ComputerToolset20260801::new())
+      .messages([MessageParam::user("Open the display settings.")])
+      .build();
+  client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1357,6 +1445,16 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
        ]
      )
      ```
+
+     ```rust Rust
+     let params = MessageCreateParams::builder()
+         .model(Model::ClaudeOpus4_6)
+         .max_tokens(16_000)
+         .thinking(ThinkingConfigParam::enabled(10_000))
+         .messages([MessageParam::user("...")])
+         .build();
+     client.messages().create(params).await?;
+     ```
    </CodeGroup>
 
    之后（Claude Opus 5.5），其中模型 ID、`thinking` 和 `output_config` 这几行有所不同：
@@ -1498,6 +1596,17 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
        ]
      )
      ```
+
+     ```rust Rust
+     let params = MessageCreateParams::builder()
+         .model(Model::ClaudeOpus5_5)
+         .max_tokens(16_000)
+         .thinking(ThinkingConfigParam::adaptive())
+         .output_config(OutputConfig::new().effort(EffortLevel::High)) // or Max, XHigh, Medium, Low
+         .messages([MessageParam::user("...")])
+         .build();
+     client.messages().create(params).await?;
+     ```
    </CodeGroup>
 
    自适应思考可以通过提示和 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)进行引导，effort 参数取代了思考预算，成为控制模型推理量的方式。请在您自己的评估上进行 effort 扫描测试，而不是直接换算 `budget_tokens` 值。[effort 级别表](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)说明了何时使用各个级别，[Claude Opus 5.5 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-opus-5-5)则介绍了此模型的情况。
@@ -1551,7 +1660,7 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
 
 第一项在 Claude Opus 5.5 上是必需的；其余各项为推荐变更。
 
-1. **迁移到自适应思考（必需）：** 在 Claude Opus 4.7 及更高版本的模型上，`thinking: {"type": "enabled", "budget_tokens": N}` 会返回 400 错误。迁移前后的对比见[从 Claude Opus 4.6 迁移的破坏性变更](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#opus-46-breaking-changes)的第 1 项。此次迁移还需从 `client.beta.messages.create()` (csharp: `client.Beta.Messages.Create()`; go: `client.Beta.Messages.New()`; java: `client.beta().messages().create()`; php: `$client->beta->messages->create()`; cli: `ant beta:messages create`) 改为 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`)：自适应思考和 effort 不需要 beta SDK 命名空间，也不需要任何 beta 标头。
+1. **迁移到自适应思考（必需）：** 在 Claude Opus 4.7 及更高版本的模型上，`thinking: {"type": "enabled", "budget_tokens": N}` 会返回 400 错误。迁移前后的对比见[从 Claude Opus 4.6 迁移的破坏性变更](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#opus-46-breaking-changes)的第 1 项。此次迁移还需从 `client.beta.messages.create()` (csharp: `client.Beta.Messages.Create()`; go: `client.Beta.Messages.New()`; java, rust: `client.beta().messages().create()`; php: `$client->beta->messages->create()`; cli: `ant beta:messages create`) 改为 `client.messages.create()` (csharp: `client.Messages.Create()`; go: `client.Messages.New()`; java, rust: `client.messages().create()`; php: `$client->messages->create()`; cli: `ant messages create`)：自适应思考和 effort 不需要 beta SDK 命名空间，也不需要任何 beta 标头。
 
 2. **移除 effort beta 标头：** effort 参数不需要 beta 标头。请从您的请求中移除 `effort-2025-11-24` beta。
 
@@ -1643,6 +1752,14 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
      # 之后
      tools = [{ type: "text_editor_20250728", name: "str_replace_based_edit_tool" }]
      ```
+
+     ```rust Rust
+     // 之前
+     let tools = [ToolTextEditor20250124::new()];
+
+     // 之后
+     let tools = [ToolTextEditor20250728::new()];
+     ```
    </CodeGroup>
 
    * **文本编辑器：** 使用 `text_editor_20250728` 和 `str_replace_based_edit_tool`。详情请参阅[文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)文档。
@@ -1711,6 +1828,14 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
        # 适当处理拒绝响应
      end
      ```
+
+     ```rust Rust
+     let response = client.messages().create(params).await?; // your existing request
+
+     if response.stop_reason == Some(StopReason::Refusal) {
+         // 妥善处理拒绝响应
+     }
+     ```
    </CodeGroup>
 
 4. **处理 `model_context_window_exceeded` 停止原因**
@@ -1774,6 +1899,14 @@ Claude Opus 4.7 引入了一些与 Claude Opus 4.6 不同的行为差异，这�
      if response.stop_reason == :model_context_window_exceeded
        # 妥善处理上下文窗口限制
      end
+     ```
+
+     ```rust Rust
+     let response = client.messages().create(params).await?; // your existing request
+
+     if response.stop_reason == Some(StopReason::ModelContextWindowExceeded) {
+         // 妥善处理 context window（上下文窗口）限制
+     }
      ```
    </CodeGroup>
 

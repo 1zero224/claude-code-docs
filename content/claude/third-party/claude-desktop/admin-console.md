@@ -158,7 +158,13 @@ A policy can change most settings, with these limits:
 * **Connection**: a policy can give the group its own connection. In the policy, click **Edit** next to **Inference provider**. The fields start as a copy of the organization-wide connection, but without the values of request headers. Change the fields that should differ, and enter the header values. The group then uses only this policy's connection and model settings, so later changes on the **Connection** page don't reach the group.
 * **Model list**: a policy can narrow the organization-wide list but can't add to it. A policy with its own connection has its own model list.
 * **Managed MCP servers**: a policy can narrow the organization-wide list but can't add to it
-* **Plugin marketplaces**: a policy's list replaces the organization-wide list
+* **Plugin marketplaces**: a policy can give the group its own marketplaces, either in addition to the organization-wide list or instead of that list. In the policy, click **Edit** next to **Plugin marketplaces**. The **Also include the organization’s marketplaces** checkbox decides what the group gets:
+  * **Selected**: the group gets the marketplaces in the policy and the marketplaces in the organization-wide list. When you add a marketplace to the organization-wide list later, the group gets that marketplace too. When you create a new list in a policy, the list is empty and the checkbox is selected.
+  * **Cleared**: the group gets only the marketplaces in the policy. If the policy's list is empty when you clear the checkbox, the console copies the organization-wide marketplaces into the list. Remove the marketplaces that the group shouldn't get.
+
+If you copied the organization-wide marketplaces into a policy, and the group should get all of them, update that policy once. Select the **Also include the organization’s marketplaces** checkbox, remove the copies from the policy's list, and click **Save changes**. The group then gets those marketplaces from the organization-wide list, so you don't need to copy new marketplaces into the policy anymore.
+
+If the same marketplace is in both lists, the group gets that marketplace with the settings from the policy's list. Keep a copy in the policy only if the group needs different settings for that marketplace.
 
 Policies are ranked in the order shown on the page, and you drag them to change the ranking. When a user has several policies, these rules apply:
 
@@ -166,6 +172,7 @@ Policies are ranked in the order shown on the page, and you drag them to change 
 * **Connection**: the user gets the connection of the highest-ranked policy that sets **Inference provider** or another connection setting, such as a request header. For example, the first policy adds one request header, and the second policy has its own connection. A user in both groups gets the organization-wide connection with that header, and none of the second policy's connection or model settings.
 * **Model settings, such as the model list**: if the user's connection comes from a policy with its own connection, all model settings come from that policy. Otherwise, each one comes from the highest-ranked policy that sets it, or else from the organization-wide settings.
 * **Managed MCP servers**: the user gets every server that any of their policies selects
+* **Plugin marketplaces**: the user gets the marketplaces of the highest-ranked policy that sets **Plugin marketplaces**. If the **Also include the organization’s marketplaces** checkbox is selected in that policy, the user gets the organization-wide marketplaces too. The user doesn't get the marketplaces of lower-ranked policies.
 * **OpenTelemetry settings, token limit, banner, Auto mode rules, and Claude.ai data import settings**: for each of these, only the highest-ranked policy that sets any part of it applies. The parts that this policy leaves unset keep the organization-wide value.
 
 For example, the first policy turns Code off and selects the wiki server, and the second sets a token limit and selects the tickets server. A user in both groups has Code off, the token limit, and both servers.

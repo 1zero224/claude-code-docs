@@ -824,6 +824,98 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
     puts block.text if block.type == :text
   end
   ```
+
+  ```rust Rust
+  // 第 1 环：单个工具，单轮对话。
+
+  // cargo add anthropic anyhow schemars serde serde_json tokio --features anthropic/schemars,serde/derive,tokio/full
+  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model, Tool, ToolChoiceAuto};
+  use anyhow::Context;
+  use schemars::JsonSchema;
+  use serde_json::json;
+
+  // Claude 调用该工具时应传入的参数。其中包括
+  // 嵌套对象（recurrence）、数组（attendees）以及可选字段，
+  // 这比单一的扁平字符串参数更接近真实世界的工具。
+  #[derive(JsonSchema)]
+  struct CreateCalendarEvent {
+      title: String,
+      #[schemars(extend("format" = "date-time"))]
+      start: String,
+      #[schemars(extend("format" = "date-time"))]
+      end: String,
+      #[serde(default)]
+      #[schemars(inner(email))]
+      attendees: Vec<String>,
+      recurrence: Option<Recurrence>,
+  }
+
+  #[derive(JsonSchema)]
+  struct Recurrence {
+      frequency: Option<Frequency>,
+      #[schemars(range(min = 1))]
+      count: Option<u32>,
+  }
+
+  #[derive(JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Frequency {
+      Daily,
+      Weekly,
+      Monthly,
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 定义一个工具。其 input_schema 由该结构体派生而来。
+      let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
+          .description("Create a calendar event with attendees and optional recurrence.");
+
+      // 将用户的请求连同工具定义一起发送。Claude 会根据
+      // 请求和工具描述来决定是否调用该工具。
+      let prompt = "Schedule a 30-minute sync with alice@example.com and bob@example.com on \
+          Monday, March 30, 2026 at 10am.";
+      let question = MessageParam::user(prompt);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .add_tool(create_event)
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+      let response = client.messages().create(&params).await?;
+
+      // 当 Claude 调用工具时，响应的 stop_reason 为 "tool_use"，
+      // 并且 content 数组中除文本外还包含一个 tool_use 块。
+      if let Some(stop_reason) = &response.stop_reason {
+          println!("stop_reason: {stop_reason}");
+      }
+
+      // 查找 tool_use 块。响应中 tool_use 块之前可能有文本块，
+      // 因此应扫描 content 数组，而不是假定其位置。
+      let call = response.tool_uses().next().context("No tool call")?;
+      println!("Tool: {}", call.name);
+      println!("Input: {}", call.input);
+
+      // 运行工具。在真实系统中，这里会调用您的日历 API。
+      // 此处将结果硬编码，以使示例保持自包含。
+      let result = call.result(json!({ "event_id": "evt_123", "status": "created" }));
+
+      // 将结果发回。tool_result 块放在 user 消息中，
+      // 且其 tool_use_id 必须与之前 tool_use 块的 ID 匹配。
+      // 同时包含助手之前的响应，以便 Claude 获得完整历史。
+      let params = params
+          .add_message(response)
+          .add_message(MessageParam::user([result]));
+      let followup = client.messages().create(params).await?;
+
+      // 获得工具结果后，Claude 会生成最终的自然语言
+      // 回答，且 stop_reason 变为 "end_turn"。
+      if let Some(stop_reason) = &followup.stop_reason {
+          println!("stop_reason: {stop_reason}");
+      }
+      println!("{}", followup.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 **预期结果**
@@ -1592,6 +1684,89 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   response.content.each do |block|
     puts block.text if block.type == :text
   end
+  ```
+
+  ```rust Rust
+  // 第 2 环：智能体循环。
+
+  use anthropic::types::messages::{
+      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolChoiceAuto, ToolUseBlock,
+  };
+  use anyhow::Context;
+  use schemars::JsonSchema;
+  use serde::Deserialize;
+  use serde_json::{Value, json};
+
+  #[derive(Deserialize, JsonSchema)]
+  struct CreateCalendarEvent {
+      title: String,
+      #[schemars(extend("format" = "date-time"))]
+      start: String,
+      #[schemars(extend("format" = "date-time"))]
+      end: String,
+      #[serde(default)]
+      #[schemars(inner(email))]
+      attendees: Vec<String>,
+      recurrence: Option<Recurrence>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  struct Recurrence {
+      frequency: Option<Frequency>,
+      #[schemars(range(min = 1))]
+      count: Option<u32>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Frequency {
+      Daily,
+      Weekly,
+      Monthly,
+  }
+
+  fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
+      match call.name.as_str() {
+          "create_calendar_event" => {
+              let event = call.parse_input::<CreateCalendarEvent>()?;
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+          }
+          name => Ok(json!({ "error": format!("Unknown tool: {name}") })),
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
+          .description("Create a calendar event with attendees and optional recurrence.");
+
+      // 在参数中保留完整的对话历史，使每一轮都能看到先前的上下文。
+      let prompt = "Schedule a weekly team standup every Monday at 9am for the next 4 weeks, \
+          starting Monday, March 30, 2026. Invite the whole team: alice@example.com, \
+          bob@example.com, carol@example.com.";
+      let question = MessageParam::user(prompt);
+      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .add_tool(create_event)
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+      let mut response = client.messages().create(&params).await?;
+
+      // 循环直到 Claude 不再请求工具。每次迭代运行所请求的
+      // 工具，将结果追加到历史中，并请 Claude 继续。
+      while response.stop_reason == Some(StopReason::ToolUse) {
+          let call = response.tool_uses().next().context("No tool call")?;
+          let result = call.result(run_tool(call)?);
+
+          params = params
+              .add_message(response)
+              .add_message(MessageParam::user([result]));
+          response = client.messages().create(&params).await?;
+      }
+
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -2406,6 +2581,99 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   response.content.each do |block|
     puts block.text if block.type == :text
   end
+  ```
+
+  ```rust Rust
+  // 第 3 环：多个工具，并行调用。
+
+  use anthropic::types::messages::{
+      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock,
+  };
+  use schemars::JsonSchema;
+  use serde::Deserialize;
+  use serde_json::{Value, json};
+
+  #[derive(Deserialize, JsonSchema)]
+  struct CreateCalendarEvent {
+      title: String,
+      #[schemars(extend("format" = "date-time"))]
+      start: String,
+      #[schemars(extend("format" = "date-time"))]
+      end: String,
+      #[serde(default)]
+      #[schemars(inner(email))]
+      attendees: Vec<String>,
+      recurrence: Option<Recurrence>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  struct Recurrence {
+      frequency: Option<Frequency>,
+      #[schemars(range(min = 1))]
+      count: Option<u32>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Frequency {
+      Daily,
+      Weekly,
+      Monthly,
+  }
+
+  #[derive(JsonSchema)]
+  struct ListCalendarEvents {
+      #[schemars(extend("format" = "date"))]
+      date: String,
+  }
+
+  fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
+      match call.name.as_str() {
+          "create_calendar_event" => {
+              let event = call.parse_input::<CreateCalendarEvent>()?;
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+          }
+          "list_calendar_events" => Ok(json!({
+              "events": [{ "title": "Existing meeting", "start": "14:00", "end": "15:00" }],
+          })),
+          name => Ok(json!({ "error": format!("Unknown tool: {name}") })),
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
+          .description("Create a calendar event with attendees and optional recurrence.");
+
+      let list_events = Tool::for_type::<ListCalendarEvents>("list_calendar_events")
+          .description("List all calendar events on a given date.");
+
+      let prompt = "Check what I have on Monday, March 30, 2026, then schedule a one-hour \
+          planning session that day that avoids any conflicts.";
+      let question = MessageParam::user(prompt);
+      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .tools([create_event, list_events]);
+      let mut response = client.messages().create(&params).await?;
+
+      while response.stop_reason == Some(StopReason::ToolUse) {
+          // 单个响应可以包含多个 tool_use 块。请处理其中所有块，
+          // 并在一条 user 消息中一并返回所有结果。
+          let mut tool_results = Vec::new();
+          for call in response.tool_uses() {
+              tool_results.push(call.result(run_tool(call)?));
+          }
+
+          params = params
+              .add_message(response)
+              .add_message(MessageParam::user(tool_results));
+          response = client.messages().create(&params).await?;
+      }
+
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -3309,6 +3577,110 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
     puts block.text if block.type == :text
   end
   ```
+
+  ```rust Rust
+  // 第 4 环：错误处理。
+
+  use anthropic::types::messages::{
+      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock,
+  };
+  use anyhow::bail;
+  use schemars::JsonSchema;
+  use serde::Deserialize;
+  use serde_json::{Value, json};
+
+  #[derive(Deserialize, JsonSchema)]
+  struct CreateCalendarEvent {
+      title: String,
+      #[schemars(extend("format" = "date-time"))]
+      start: String,
+      #[schemars(extend("format" = "date-time"))]
+      end: String,
+      #[serde(default)]
+      #[schemars(inner(email))]
+      attendees: Vec<String>,
+      recurrence: Option<Recurrence>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  struct Recurrence {
+      frequency: Option<Frequency>,
+      #[schemars(range(min = 1))]
+      count: Option<u32>,
+  }
+
+  #[derive(Deserialize, JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Frequency {
+      Daily,
+      Weekly,
+      Monthly,
+  }
+
+  #[derive(JsonSchema)]
+  struct ListCalendarEvents {
+      #[schemars(extend("format" = "date"))]
+      date: String,
+  }
+
+  fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
+      match call.name.as_str() {
+          "create_calendar_event" => {
+              let event = call.parse_input::<CreateCalendarEvent>()?;
+              if event.attendees.len() > 10 {
+                  bail!("Too many attendees (max 10)");
+              }
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+          }
+          "list_calendar_events" => Ok(json!({
+              "events": [{ "title": "Existing meeting", "start": "14:00", "end": "15:00" }],
+          })),
+          name => bail!("Unknown tool: {name}"),
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
+          .description("Create a calendar event with attendees and optional recurrence.");
+
+      let list_events = Tool::for_type::<ListCalendarEvents>("list_calendar_events")
+          .description("List all calendar events on a given date.");
+
+      let everyone: Vec<_> = (0..15)
+          .map(|number| format!("user{number}@example.com"))
+          .collect();
+      let prompt = format!(
+          "Schedule a one-hour all-hands on Monday, March 30, 2026 at 10am with everyone: {}",
+          everyone.join(", ")
+      );
+      let question = MessageParam::user(prompt);
+      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .tools([create_event, list_events]);
+      let mut response = client.messages().create(&params).await?;
+
+      while response.stop_reason == Some(StopReason::ToolUse) {
+          let tool_results: Vec<_> = response
+              .tool_uses()
+              .map(|call| match run_tool(call) {
+                  Ok(result) => call.result(result),
+                  // 发出失败信号，以便 Claude 可以重试或请求澄清。
+                  Err(error) => call.error_result(error.to_string()),
+              })
+              .collect();
+
+          params = params
+              .add_message(response)
+              .add_message(MessageParam::user(tool_results));
+          response = client.messages().create(&params).await?;
+      }
+
+      println!("{}", response.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 **预期结果**
@@ -3948,6 +4320,10 @@ SDK 提供了一个辅助工具，可以将普通函数转换为可运行的工�
     puts block.text if block.type == :text
   end
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有工具运行器。请改用[第 4 环：错误处理](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/build-a-tool-using-agent#ring-4-error-handling)中的循环。
+  </CodeGroupItem>
 </CodeGroup>
 
 **预期结果**

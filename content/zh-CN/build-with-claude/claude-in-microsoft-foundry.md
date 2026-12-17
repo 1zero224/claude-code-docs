@@ -25,6 +25,8 @@ Microsoft Foundry 中的 Claude 模型提供两种托管选项。您在配置部
   Anthropic 担任 Microsoft 的独立处理方。通过 Microsoft Foundry 使用 Claude 的客户须遵守 Anthropic 的[数据使用条款](https://www.anthropic.com/legal)。Anthropic 提供其安全和数据承诺。
 </Note>
 
+如果您有数据保留或 HIPAA 要求，请在发送数据之前参阅 [Microsoft Foundry 中 Claude 的数据处理](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling)。
+
 ## 前提条件
 
 开始之前，请确保您具备：
@@ -76,8 +78,8 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-foundry:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-foundry:3.24.0")
         ```
       </Tab>
 
@@ -86,12 +88,12 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-foundry</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -112,6 +114,16 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     ```
 
     如需使用 Entra ID 身份验证，您需要向客户端传入一个令牌提供程序。[Microsoft Entra 身份验证](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#microsoft-entra-authentication)中的提供程序从 [Azure CLI](https://learn.microsoft.com/en-us/cli/azure/install-azure-cli) 获取令牌，因此请安装 Azure CLI 以使用该提供程序。
+  </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features foundry
+    cargo add tokio --features macros,rt-multi-thread
+
+    # 如需使用 Entra ID 身份验证，还需安装 Azure Identity 库和 anyhow
+    cargo add anyhow azure_core azure_identity
+    ```
   </Tab>
 </Tabs>
 
@@ -361,6 +373,23 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
 
   message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::foundry,
+      types::messages::{MessageCreateParams, MessageParam},
+  };
+
+  // 从 ANTHROPIC_FOUNDRY_API_KEY 读取 API 密钥
+  let client = foundry::ClientBuilder::from_env()
+      .resource("example-resource") // your resource name
+      .build()?;
+
+  let question = MessageParam::user("Hello!");
+  let params = MessageCreateParams::new("claude-opus-5-5", [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
 <Warning>
@@ -606,6 +635,38 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::{
+          platforms::foundry::{self, Auth, ENTRA_ID_SCOPE},
+          types::messages::{MessageCreateParams, MessageParam},
+      };
+      use azure_core::credentials::TokenCredential;
+      use azure_identity::DeveloperToolsCredential;
+
+      // 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端会在每次请求和重试时
+      // 调用此提供程序，因此在生产环境中，请使用会缓存令牌的凭据，
+      // 例如 ManagedIdentityCredential。
+      let credential = DeveloperToolsCredential::new(None)?;
+      let token_provider = Auth::token_provider(|| async move {
+          let result = credential.get_token(&[ENTRA_ID_SCOPE], None).await;
+          result.map(|access| access.token.secret().to_owned())
+      });
+
+      let client = foundry::Client::builder()
+          .resource("example-resource") // your resource name
+          .auth(token_provider)
+          .build()?;
+
+      let question = MessageParam::user("Hello!");
+      let params = MessageCreateParams::new("claude-opus-5-5", [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## 关联请求 ID
@@ -632,6 +693,7 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 * Models API
 * Message Batches API
 * 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
+* [使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)（请改为在第一方 Claude API 上的组织中创建您的应用）
 * User profile（用户配置文件）端点（`/v1/user_profiles`；请改为[在 Claude API 上创建配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles#before-you-begin)）
 
 ### 托管在 Azure 上时不支持的其他功能
@@ -645,6 +707,15 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 * [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files)
 
 针对托管在 Azure 上的部署使用这些功能的请求按设计返回 `400 Bad Request` 错误。Claude Code 会检测托管在 Azure 上的部署并自动调整其功能集。
+
+## 旧版零数据保留和 HIPAA 就绪
+
+您可以在任一[托管选项](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)下申请两种数据处理安排：
+
+* **[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)：** 面向符合条件的客户提供，需提出申请并经 Anthropic 批准。
+* **[HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#hipaa-readiness)：** 如果您的组织处理受保护的健康信息（PHI），请使用此安排。如果您满足相关要求，Microsoft Foundry 中的 Claude 是符合条件的服务。
+
+有关要求以及应向谁咨询，请参阅 [Microsoft Foundry 中 Claude 的数据处理](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling)。
 
 ## API 响应
 

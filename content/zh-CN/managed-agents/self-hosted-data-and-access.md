@@ -8,7 +8,9 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
   如需申请自托管 Claude Managed Agents 的访问权限，请联系您的 Anthropic 客户团队。如果您所属的 Claude Console 组织已获得访问权限，请[登录 Claude Console](https://platform.claude.com)并切换到该组织。然后重新加载此页面。
 </Note>
 
-使用[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted)时，您负责运维该服务器、其数据库，以及 worker 在其中运行智能体 shell 和文件工具的沙箱。本页面解答安全审查中会提出的问题。服务器的推理提供商是负责响应其模型调用的服务。只有当该提供商是 Claude API 时，服务器才会连接到 Anthropic。Anthropic 无法远程访问服务器或其日志。
+使用[自托管 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted) 时，您负责运维该服务器、其数据库以及沙箱。名为 worker 的程序从服务器领取工作，并在这些沙箱中运行智能体的 shell 和文件工具。本页面解答安全审查中会提出的问题。
+
+服务器的推理提供商是负责响应其模型调用的服务。只有当该提供商是 Claude API 时，服务器才会直接连接到 Anthropic。当提供商是 Microsoft Foundry 时，服务器连接到 Microsoft Foundry，而 Anthropic 仍负责运营模型并处理这些调用。
 
 ## 哪些内容会离开您的网络
 
@@ -21,6 +23,7 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
 * 为模型调用签发服务器凭据的服务（如果它从某项服务获取该凭据）
 * 云提供商用于列出模型的服务（如果您的推理提供商在单独服务上列出其模型）
 * 您允许的 MCP 服务器
+* 用于刷新 `mcp_oauth` vault 凭据的令牌端点（如果其主机位于 `mcp.allowed_hostnames` 中）
 * 您为 [workload authorization grants（工作负载授权许可）](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)列出的 OAuth 授权服务器
 * 这些服务器指定的令牌端点，位于 `mcp.allowed_hostnames` 中的主机上
 * 您允许的 Git 主机，用于会话所使用的代码仓库
@@ -30,11 +33,11 @@ description: 自托管 Claude Managed Agents 会向您的网络外部发送哪�
 * 为服务器签发用于访问该密钥管理器或密钥管理服务的凭据的服务
 * 您配置服务器调用的任何其他服务
 
-默认推理提供商是 Claude API。如果您配置了其他推理提供商，模型调用将改为发送到该提供商。只有当 Claude API 是其推理提供商时，服务器才会连接到 Anthropic。
+要检查服务器的流量，请记下您的部署为这些目标使用了哪些主机，然后在您的出口代理或防火墙日志中查找任何其他主机。
 
-如果推理提供商提供网络搜索和网页获取工具，则由推理提供商运行这些工具。服务器不会为此自行建立任何连接。在您于服务器设置中启用这些工具之前，它们处于关闭状态。
+默认推理提供商是 Claude API，您也可以[配置其他推理提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider)。
 
-要检查服务器的流量，请将您的出口代理或防火墙日志与此列表进行比对。服务器发往 Claude API 的请求会携带 `User-Agent` 标头。请参阅[标明服务器软件的字段](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#fields-that-name-the-server-software)。
+如果推理提供商提供网络搜索和网页获取工具，则由推理提供商运行这些工具。服务器不会为此自行建立任何连接。在您[于服务器设置中启用 Web 工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/web-tools#turn-on-web-tools)之前，这两项工具均处于关闭状态。
 
 ### worker 可以访问的内容
 
@@ -58,20 +61,24 @@ ID 不包含任何名称或内容，但确实编码了您的服务器创建它�
 
 ### 标明服务器软件的字段
 
-对 Claude API 的每个请求都带有一个 `User-Agent` 标头，用于标明服务器软件及其版本。该标头本身不会标识您的部署。与每个 Claude API 请求一样，API 密钥会标识您的组织。Anthropic 可以使用该标头统计自托管 Managed Agents 的用量。
+每个模型调用以及每个列出模型的请求都带有一个 `User-Agent` 标头，用于标明服务器软件及其版本。该标头本身不会标识您的部署。在对 Claude API 的调用中，服务器的凭据会标识您的组织。对于 Microsoft Foundry 调用，请参阅 [Microsoft Foundry 中 Claude 的账户标识符](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#account-identifiers)。
+
+当 `User-Agent` 标头到达 Anthropic 时（例如在对 Claude API 和 Microsoft Foundry 的调用中），Anthropic 可以使用该标头统计自托管 Managed Agents 的用量。
 
 模型调用还可能在请求正文中以 `metadata.user_id` 的形式携带标签 `cma-server`。该标签在每台服务器上都相同，因此标签本身不会标识您的部署、您的用户或您的会话。当调用到达 Anthropic 时，即使代理移除了 `User-Agent` 标头，Anthropic 也可以使用该标签统计自托管 Managed Agents 的用量。
 
-调用是否携带该标签取决于其去向：
+调用是否携带 `metadata.user_id` 取决于其去向：
 
-* **服务器会在以下调用中发送该标签：**&#x53D1;送到 Claude API、Microsoft Foundry 以及接受与 Claude API 相同请求的模型网关（model gateway）的调用。
+* **服务器会在以下调用中发送 `metadata.user_id`：**&#x53D1;送到 Claude API、Microsoft Foundry 以及接受与 Claude API 相同请求的模型网关（model gateway）的调用。
 * **服务器从不在以下调用中发送 `metadata.user_id`：**&#x53D1;送到 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 以及采用其他请求格式的模型网关的调用。
+
+在服务器发送该字段的情况下，您可以设置 [`inference.metadata.user_id`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#inference-provider)，以发送您选择的标识符来代替该标签。
 
 如果模型网关或代理将调用转发给其他提供商，`metadata.user_id` 可能会随之一同发送。对于携带 `metadata.user_id` 的调用，您自己的代理或网关必须在请求正文中接受该字段。如果它拒绝该字段，所有模型调用都会失败。
 
 ## 日志、跟踪和指标的去向
 
-服务器将日志写入标准错误。当您在 Docker、Kubernetes 或服务管理器下运行服务器时，由该系统从标准错误收集日志。
+服务器将日志写入标准错误。当您在 Docker、Kubernetes 或服务管理器下运行服务器时，由该系统从标准错误收集日志。如果您将 `OTEL_LOGS_EXPORTER` 设置为 `otlp`，服务器还会将其日志行（可能会标识出人员）发送到您的 OpenTelemetry 收集器。
 
 在您使用标准 OpenTelemetry 环境变量启用追踪和指标之前，服务器不会记录任何追踪或指标。服务器只会将它们发送到这些变量所指向的位置。Prometheus 端点也可以公开指标。请参阅[服务器的监听位置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#where-the-server-listens)。
 
@@ -79,16 +86,32 @@ ID 不包含任何名称或内容，但确实编码了您的服务器创建它�
 
 您的日志管道、收集器和追踪后端决定日志、追踪和指标的保留时长。服务器不保留任何日志文件，也不存储任何追踪或指标。
 
-服务器将其他所有内容（例如智能体、会话和会话历史记录）存储在您的数据库中。如果您未设置数据库（这是默认情况），服务器会将这些数据保存在内存中，重启后数据将被清除。如果您配置了密钥管理器，服务器会将每个新的 [vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)的密钥保存在该密钥管理器中，而不是数据库中。服务器之前存储的密钥仍保留在数据库中。服务器还会保留每条模型回复的记录，默认保留 45 天，即使您删除了会话也是如此。管理员可以使用该记录查找某条回复背后的会话和人员。该记录不包含任何对话内容。它包含 ID，以及（启用单点登录时）人员的标识符，这些标识符可能是电子邮件地址。将 `store.model_request_retention_days` 设置为 `0` 会停止生成这些记录，并将其从您的数据库中永久删除，通常在最后一次重启后 2 小时内完成。备份会保留其副本。没有这些记录，服务器就无法找到某条回复背后的会话。较早的版本在使用该设置时会无法启动，因此请先[将每台服务器升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)到最新版本。然后，设置该值并[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
+服务器将其他所有内容（例如智能体、会话和会话历史记录）存储在您的数据库中。如果您未设置数据库（这是默认情况），服务器会将这些数据保存在内存中，重启后数据将被清除。如果您配置了密钥管理器，服务器会将每个新的 [vault 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/vaults)的密钥保存在该密钥管理器中，而不是数据库中。服务器之前存储的密钥仍保留在数据库中。
+
+如果您启用了 [Files API](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/files)，服务器会将每个文件的内容保存在您的文件存储（即存储桶或目录）中。数据库保存该文件的名称、大小和所有者。
+
+服务器还会保留每条模型回复的记录，默认保留 45 天，即使您删除了会话也是如此。管理员可以使用该记录查找某条回复背后的会话和人员。该记录不包含任何对话内容。它包含 ID，以及（启用单点登录时）人员的标识符，这些标识符可能是电子邮件地址。
+
+将 `store.model_request_retention_days` 设置为 `0` 会停止生成这些记录，并将其从您的数据库中永久删除，通常在最后一次重启后 2 小时内完成。备份会保留其副本。没有这些记录，服务器就无法找到某条回复背后的会话。较早的版本在使用该设置时会无法启动，因此请先[将每台服务器升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade)到最新版本。然后，设置该值并[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
 
 会话及其历史记录会一直保留在您的数据库中，直到您将其删除。服务器不会因会话的存在时长而删除会话，无论该会话是否已归档。通过 API 删除会话会从您的数据库中移除该会话及其历史记录，但服务器会保留该会话的 ID。会话正在运行时，服务器可以拒绝删除操作。删除操作不会影响其他位置的副本，例如数据库备份、导出的日志和追踪，或智能体写入[记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/memory)的内容。在 Kubernetes 上，删除操作后该会话的 `/workspace` 卷可能仍会保留，如[释放会话的卷](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/kubernetes#free-a-sessions-volume)中所述。
 
-服务器发送给模型的内容以及模型返回的内容，受您的组织与提供该模型的服务商之间的协议约束。该协议的数据保留条款适用。当由 Claude API 提供模型时，适用您的组织与 Anthropic 之间的数据保留协议和设置。如果您的组织有[零数据保留（ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)安排，该安排以与其他 Messages API 调用相同的方式涵盖这些模型调用。
+### 模型调用适用的条款
 
-《API 与数据保留》页面将 Claude Managed Agents 列为[ZDR 不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-zdr-does-not-cover)。这是因为当由 Anthropic 运行该服务时，Anthropic 会保留会话记录，直到您将其删除。由谁存储会话记录取决于由谁运行该服务：
+对于服务器发送给模型的内容以及模型返回的内容，适用的条款和保留设置取决于您的推理提供商：
 
-* **由 Anthropic 运行：**&#x7531; Anthropic 存储会话记录。使用[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)时，您仅托管沙箱，其余部分由 Anthropic 运行。
-* **由您通过自托管 Managed Agents 运行：**&#x7531;您自己存储会话记录。
+* **Claude API：**&#x9002;用您的组织与 Anthropic 之间的数据保留协议和设置。如果您的组织有[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)安排，该安排以与其他 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 调用相同的方式涵盖这些 Claude API 调用。有关 Anthropic 的标准保留期限，请参阅[商业数据保留政策](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)。
+* **[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 或 Amazon Bedrock：**&#x9002;用您的组织与该云提供商之间的协议，包括该协议的数据保留条款。
+* **Microsoft Foundry：**&#x5728; Foundry 的两种[托管选项](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)下，Anthropic 的[数据使用条款](https://www.anthropic.com/legal)均适用于这些调用，Microsoft 的条款也适用于您对 Foundry 的使用。有关相关文件、保留设置、Legacy ZDR 和联系方式，请参阅 [Microsoft Foundry 中 Claude 的数据处理](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling)。
+* **[模型网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)：**&#x6761;款取决于您的网关将调用发送到的提供商。请参阅此列表中该提供商对应的条目。对于未列出的提供商，请参阅 [API 与数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)，其中说明了各平台上的数据处理方是谁。
+
+某些模型有其自身的数据保留要求，无论在何处提供这些模型，该要求均适用。有关这些模型以及该要求对 Legacy ZDR 的影响，请参阅 Anthropic 数据保留指南中的[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)部分。
+
+### 由谁存储会话记录
+
+使用自托管 Managed Agents 时，由您自己存储每个会话的会话记录（即其历史记录）。模型调用会将对话内容传送到您的推理提供商。有关这些调用中会保留哪些内容，以及 Legacy ZDR 何时涵盖这些调用，请参阅[模型调用适用的条款](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-data-and-access#terms-for-model-calls)部分。
+
+当由 Anthropic 运行 Claude Managed Agents 时，Anthropic 会保留会话记录，直到您将其删除。这包括[自托管沙箱](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes)，在这种情况下您仅托管沙箱，其余部分由 Anthropic 运行。Legacy ZDR 不涵盖这些会话记录（请参阅 [Legacy ZDR 不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-zdr-does-not-cover)）。
 
 ### 授权许可和访问令牌
 

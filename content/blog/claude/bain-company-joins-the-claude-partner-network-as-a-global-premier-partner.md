@@ -23,8 +23,9 @@ Bain and Anthropic are already working together on client engagements across mul
 "More than 7,000 Bain employees were actively using Claude within weeks of the firm-wide deployment. The speed and breadth of that adoption signal what's possible when the right technology is paired with the expertise to deploy it effectively, and that's exactly what this partnership delivers for Bain's employees and clients," says Steve Corfield, global head of business development and partnerships at Anthropic.
 To learn more about working with Anthropic partners, visit the [Claude Partner Network](https://claude.com/partners).
 ‍
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
@@ -40,7 +41,18 @@ Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give cu
 Claude Managed Agents
 ](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
 Article Nov 12, 2026
-### J. Crew brings its signature approach to styling to life with Claude
+### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
-](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)
+](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
+Article Nov 9, 2026
+### JPMorganChase expands Claude Code to more employees across the firm
+Claude Code
+](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
+Article Oct 28, 2026
+### IDC brings Quanta into Claude and adopts Claude across the company
+IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
+Claude Cowork
+2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)
+View more

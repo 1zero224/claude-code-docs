@@ -340,6 +340,7 @@ mock 文件的正文和 frontmatter 接受这些选项：
 | 单个 `prompt.md` 或 `case.yaml` 文件 | 该用例，加载其所在的插件 |
 | 已安装的插件（按名称），`name` 或 `name@marketplace` | 该插件及其 eval 目录中的用例，[就地读取或从已安装的副本读取](https://code.claude.com/docs/zh-CN/plugins/loading.md#in-place-and-copied-plugins)。结果写入当前目录下的 `./evals/results/`，或使用 `--eval-dir` 时写入 `./<dir>/results/` |
 | `name@skills-dir` | 相同，用于 [skills-directory 插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#plugins-shared-through-a-repository) |
+| `name@inline` | 您使用 [`--plugin-dir`](https://code.claude.com/docs/zh-CN/cli-reference#cli-flags) 加载的插件文件夹中的每个用例。请使用插件 `plugin.json` 中的名称，例如 `claude --plugin-dir ./src plugin eval my-plugin@inline`。需要 Claude Code v2.1.349 或更高版本 |
 | 省略 | 当前目录作为路径 |
 
 添加 `--case <glob>` 按用例名称过滤，添加 `--tag <tag>` 保留具有任何给定标签的用例。
@@ -443,7 +444,7 @@ claude plugin eval . \
 | 退出码 | 含义 |
 | :- | :- |
 | 0 | 套件通过：每个用例得分均达到或高于 `--threshold`，且没有其他原因导致运行失败 |
-| 1 | 用例得分低于阈值，用例文件加载失败，未找到用例，无法启动运行，或某次运行[因 API 错误而结束](#runs-ended-on-an-api-error)。当插件目录不受信任且未传递 `--trust-plugin`、选项无效或无法写入 `--json` 结果时，也会返回此值 |
+| 1 | 套件失败。例如，用例得分低于阈值、用例文件加载失败，或者某次运行无法启动或[因 API 错误而结束](#runs-ended-on-an-api-error)。其他原因包括未找到用例、无法询问您是否信任插件目录、选项无效以及 `--json` 写入失败 |
 | 2 | 部分运行：达到了 `--max-cost-usd` 上限，或您的凭据在首次运行前或首次运行时被拒绝。`results.json` 仍会写入，并带有 `partial: true` 和原因 |
 | 130 | 已中断。部分结果已写入 |
 | 143 | 已终止，例如因 CI 超时 |

@@ -35,9 +35,19 @@ Turning on Auto overrides any model and effort limits you’ve set for Haiku 5.5
 Members on Efficient mode don’t have access to Auto, and it isn’t yet available for some organizations, including those that use zero data retention, a HIPAA-ready configuration, or customer-managed encryption keys.
 ## Getting started
 Visit the [Help Center](https://support.claude.com/en/articles/18415222-model-router-in-unified-claude-beta) to learn how to turn on Auto for your organization.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -57,4 +67,6 @@ Article Dec 10, 2026
 ### Work has a new rhythm with Claude Duet
 Claude Duet is now out of research preview and available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. We're working to bring it to the EEA, the UK, and Switzerland next.
 Claude Duet
+![](https://assets.claude.com/9273e22b909074c1c2d42ca3514a239623f8af40.svg)
 ](https://claude.com/resources/articles/claude-duet-waitlist-lifted)
+View more

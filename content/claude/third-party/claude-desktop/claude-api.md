@@ -56,6 +56,10 @@ stringSince 1.8089.0
 
 ***
 
+### Review of shell commands in Manual mode
+
+In Claude Desktop 19.28495.1 or later, a session in the Claude tab in **Manual** mode asks the Claude API to review Claude's shell commands and the sub-agents that Claude starts, even where [`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled) is `false`. That includes a scheduled task's runs, and a chat where [advanced file analysis](https://claude.com/docs/third-party/claude-desktop/chat.md#advanced-file-analysis) is on. Each request of such a session describes the session, with details such as folder paths and a user name. A command that the review flags doesn't run, and nobody is asked. No Claude Desktop setting turns this review off.
+
 ## Limit Claude Console sign-in to your organizations
 
 [`forceLoginOrgUUID`](https://claude.com/docs/third-party/claude-desktop/admin-console-sign-in#allow-only-your-organization-with-mdm) alone doesn't limit **Sign in with Claude Console**. If a user selects a Claude Console organization that the key leaves out, Claude Desktop 4.16336.0 or later records a warning in `main.log` and still uses the sign-in.

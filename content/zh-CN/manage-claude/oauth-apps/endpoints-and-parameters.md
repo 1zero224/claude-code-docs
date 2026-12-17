@@ -8,7 +8,7 @@ description: Claude Platform OAuth 的端点、参数、作用域、OAuth 令牌
   Claude Platform OAuth 是一项 Beta Service：根据您与 Anthropic 之间的协议（例如[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)）提供的预发布软件。在 Beta 测试期间，端点、参数和行为可能会发生变化。它可能不适合用于生产环境。
 </Warning>
 
-本页按请求顺序列出 [Claude Platform OAuth](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/overview) 请求所使用的值，然后列出[这些页面中使用的术语](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/endpoints-and-parameters#terms)。
+本页按请求顺序列出 [Claude Platform OAuth](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/overview) 请求所使用的值，然后列出[这些页面中使用的术语](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/endpoints-and-parameters#terms)。对于登录请求，还请参阅[登录作用域、令牌和声明](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-scopes-tokens-and-claims)，两者不一致时以该页面为准。
 
 ## 端点
 
@@ -37,6 +37,8 @@ description: Claude Platform OAuth 的端点、参数、作用域、OAuth 令牌
 * **正文：**&#x53EF;以是 JSON 或表单编码（`application/x-www-form-urlencoded`）。请相应设置 `Content-Type` 标头。
 * **查询字符串：**`auth.claude.com` 会拒绝 URL 查询字符串中的凭据。
 * **HTTP Basic：**&#x4E0D;要发送 HTTP Basic `Authorization` 标头。`auth.claude.com` 不会从中读取凭据，并且 PAR 端点可能会拒绝带有该标头的请求。
+
+本页展示的是客户端断言。机密客户端可以改用[客户端密钥](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-setup#use-a-client-secret)：在请求正文中发送 `client_secret`，以代替 `client_assertion_type` 和 `client_assertion`。
 
 ### 客户端断言声明
 
@@ -292,6 +294,6 @@ PAR 端点返回 HTTP 201，并附带 `request_uri` 和 `expires_in`。然后，
 | 推送授权请求（PAR） | 一种请求，您的后端通过它将授权参数发送到 `auth.claude.com`，并获取一个用于浏览器重定向的 `request_uri` |
 | 工作负载身份联合（Workload Identity Federation） | Claude Console 中的一项功能，您的组织在其中注册您的身份提供商，以便 Anthropic 接受使用您的密钥签署的 JWT |
 | 用户配置文件 | 您自己的 Claude 组织中代表您某个客户的记录 |
-| 连接 | 将客户的 Claude 组织与您的某个用户配置文件绑定的记录，在客户关联您的应用时创建。其 ID 以 `ocon_` 开头。 |
+| 连接 | 与您的应用之间关联的记录，其 ID 以 `ocon_` 开头。客户的连接将其 Claude 组织与您的某个用户配置文件绑定。[登录连接](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-connections)将某个人的 Claude 账户与您的应用绑定。 |
 | 服务账户 | 您的 Claude 组织中的非人类账户。您应用的操作员服务账户是您的后端在向客户计费时进行身份验证所使用的账户。 |
-| 连接的 OAuth 令牌 | `auth.claude.com` 为连接返回的访问令牌，以及在使用 `offline_access` 时随之返回的刷新令牌。该访问令牌只能向该连接的客户计费。 |
+| 连接的 OAuth 令牌 | `auth.claude.com` 为连接返回的访问令牌，以及在使用 `offline_access` 时随之返回的刷新令牌。客户的访问令牌只能向该客户计费。登录连接的访问令牌不能向任何人计费。 |

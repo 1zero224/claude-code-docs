@@ -146,7 +146,7 @@ Claude Code 运行您的脚本，通过 stdin 向其传输 [JSON 会话数据](#
 
 ### 状态栏何时更新
 
-脚本在会话启动时运行一次，包括恢复会话时。之后，它在以下情况下再次运行：
+脚本在会话启动时运行一次，包括恢复会话时。之后，Claude Code 会在出现更新触发条件时再次运行它，例如：
 
 * 新的助手消息到达
 * `/compact` 完成
@@ -196,7 +196,7 @@ Claude Code 通过 stdin 向您的脚本发送以下 JSON 字段：
 | `workspace.project_dir` | 启动 Claude Code 时所在的目录，如果会话期间工作目录发生变化，该值可能与 `cwd` 不同 |
 | `workspace.added_dirs` | 通过 `/add-dir` 或 `--add-dir` 添加的其他目录。如果未添加任何目录，则为空数组 |
 | `workspace.git_worktree` | 当前目录位于通过 `git worktree add` 创建的链接 worktree 中时的 Git worktree 名称。在主工作树中不存在。该字段对任何 git worktree 都会填充，这与 `worktree.*` 不同，后者仅在会话处于 [worktree 会话](https://code.claude.com/docs/zh-CN/worktrees.md)时存在 |
-| `workspace.repo.host`、`workspace.repo.owner`、`workspace.repo.name` | 从 `origin` 远程解析出的仓库标识，例如 `"github.com"`、`"anthropics"`、`"claude-code"`。在 git 仓库之外或未配置 `origin` 远程时不存在。对于嵌套在子组中的 gitlab.com 项目，`owner` 是带斜杠的完整命名空间路径，例如 `"group/subgroup"`。在 v2.1.260 之前，这些项目不存在 `workspace.repo` |
+| `workspace.repo.host`、`workspace.repo.owner`、`workspace.repo.name` | 从 `origin` 远程解析出的仓库标识，例如 `"github.com"`、`"anthropics"`、`"claude-code"`。在 git 仓库之外或未配置 `origin` 远程时不存在。对于嵌套在子组中的 gitlab.com 项目，`owner` 是带斜杠的完整命名空间路径，例如 `"group/subgroup"` |
 | `cost.total_cost_usd` | 以美元计的预估会话费用，除非有 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 表生效，否则在客户端按标价计算。可能与您的实际账单不同。当 `/clear` 开始新会话时重置为 \$0 |
 | `cost.total_duration_ms` | 会话已运行的总挂钟时间，以毫秒为单位。该值在多次恢复会话之间累计，且不包括会话未运行期间的时间 |
 | `cost.total_api_duration_ms` | 等待 API 响应所花费的总时间，以毫秒为单位 |
@@ -1185,6 +1185,7 @@ Claude Code 仅在脚本以代码 0 退出后才显示其输出：
 
 在[全屏渲染](https://code.claude.com/docs/zh-CN/fullscreen.md)之外，Claude Code 在与您的状态栏相同的行上显示通知。在全屏渲染中，Claude Code 会为通知提供单独的一行。
 
-* 系统通知，如 MCP 服务器错误和自动更新，显示在该行的右侧。临时通知，如上下文不足警告，也会在此区域轮流显示。
+* 如果您可以运行 [`/notifications`](https://code.claude.com/docs/zh-CN/commands#all-commands) 命令，新通知会显示在您的状态栏下方
+* 系统通知，如自动更新，显示在该行的右侧。临时通知，如上下文不足警告，也会在此区域轮流显示。
 * 启用详细模式会向此区域添加 token 计数器，显示的是最后一次 API 响应所报告的上下文大小，而不是[旋转指示器旁边的每轮计数](https://code.claude.com/docs/zh-CN/costs.md#read-the-token-count-beside-the-spinner)
 * 当通知无法放在状态栏旁边时，该通知会移到下方的一行

@@ -31,8 +31,9 @@ For Booz Allen, that points to a different way of running security review, one w
 ## **What’s next**
 As models with the capabilities of Claude Mythos become part of everyday security work, organizations can examine their own systems the way a skilled attacker would, tracing how code, configuration, and legacy components interact and closing the gaps between them before anyone else finds a way through. We built Project Glasswing to give defenders that capability first, and we’ll keep expanding access via our new Cyber Verification Program (CVP) so that more of the organizations running critical software can put it to work.
 [Learn more about the Cyber Verification Program (CVP).](https://www.anthropic.com/news/cyber-verification-program)
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Nov 23, 2026
 ### KPMG's Todd Lohr on AI when your data is also your clients' data
@@ -52,4 +53,16 @@ Article Oct 8, 2026
 ### How Block orchestrates Claude Fable across thousands of pull requests
 Bradley Axen, Head of AI Capabilities at Block, on how his team evaluates new large language models, how Claude Fable 5 orchestrates company-wide code migrations, and why safeguards are a critical part of deploying frontier intelligence responsibly, at scale.
 Claude Enterprise
-](https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests)
+](https://claude.com/resources/articles/how-block-orchestrates-claude-fable-across-thousands-of-pull-requests)[
+Article Sep 29, 2026
+### Agents you can coach: how Asana builds human-agent teams with Claude
+Arnab Bose, Chief Product Officer at Asana, on how Asana runs AI agents as teammates with scoped roles, shared memory, and work that everyone can see. ‍
+Claude Platform
+](https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude)[
+Article Sep 28, 2026
+### Automating eval design and hillclimbing with Claude
+Principles for designing evals and hillclimbing against them without fooling yourself, and how the claude-api skill's build-eval and hillclimb commands put them to work.
+Claude Platform
+
+(opens in new tab)](https://claude.dev/blog/automating-eval-design-and-hillclimbing/)
+View more

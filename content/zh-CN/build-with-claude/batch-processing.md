@@ -433,6 +433,31 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
 
   puts batch
   ```
+
+  ```rust Rust
+  use anthropic::types::messages::{
+      MessageParam, Model,
+      batches::{BatchCreateRequest, BatchCreateRequestParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let prompts = [
+      ("my-first-request", "Hello, world"),
+      ("my-second-request", "Hi again, friend"),
+  ];
+  let requests = prompts.map(|(custom_id, prompt)| {
+      let question = MessageParam::user(prompt);
+      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      BatchCreateRequest::builder()
+          .custom_id(custom_id)
+          .params(params)
+          .build()
+  });
+
+  let message_batch = client.messages().batches().create(requests).await?;
+  println!("{message_batch:#?}");
+  ```
 </CodeGroup>
 
 在此示例中，两个独立的请求被一起批处理以进行异步处理。每个请求都有一个唯一的 `custom_id`，并包含您在 Messages API 调用中使用的标准参数。
@@ -616,6 +641,23 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   end
   puts message_batch
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let batch_id = "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d";
+
+  let message_batch = loop {
+      let batch = client.messages().batches().retrieve(batch_id).await?;
+      if batch.processing_status == MessageBatchProcessingStatus::Ended {
+          break batch;
+      }
+
+      println!("Batch {batch_id} is still processing...");
+      tokio::time::sleep(Duration::from_secs(60)).await;
+  };
+  println!("{message_batch:#?}");
+  ```
 </CodeGroup>
 
 ### 列出所有消息批次
@@ -721,6 +763,17 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   client.messages.batches.list(limit: 20).auto_paging_each do |message_batch|
     puts message_batch
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 根据需要自动获取更多页面。
+  let params = BatchListParams::new().limit(20);
+  let mut batches = client.messages().batches().list(params).auto_pager();
+  while let Some(message_batch) = batches.try_next().await? {
+      println!("{message_batch:#?}");
+  }
   ```
 </CodeGroup>
 
@@ -942,6 +995,29 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let batch_id = "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d";
+
+  // 以节省内存的分块方式流式读取结果文件，每次处理一个
+  let mut results = client.messages().batches().results(batch_id).await?;
+  while let Some(entry) = results.try_next().await? {
+      let custom_id = entry.custom_id;
+      match entry.result {
+          MessageBatchResult::Succeeded(_) => println!("Success! {custom_id}"),
+          MessageBatchResult::Errored(result) => match result.error.error {
+              // 重新发送请求前必须修正请求体
+              ErrorObject::InvalidRequest(_) => println!("Validation error {custom_id}"),
+              // 可以直接重试请求
+              _ => println!("Server error {custom_id}"),
+          },
+          MessageBatchResult::Expired(_) => println!("Request expired {custom_id}"),
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 结果采用 `.jsonl` 格式，其中每一行都是一个有效的 JSON 对象，表示消息批次中单个请求的结果。对于每个流式传输的结果，您可以根据其 `custom_id` 和结果类型执行不同的操作。以下是一组示例结果：
@@ -1040,6 +1116,15 @@ Batches API 可显著节省成本。所有用量均按标准 API 价格的 50% �
   message_batch_id = ENV.fetch("MESSAGE_BATCH_ID")
   message_batch = client.messages.batches.cancel(message_batch_id)
   puts message_batch
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let batch_id = "msgbatch_01HkcTjaV5uDC8jWR4ZsDV8d";
+
+  let message_batch = client.messages().batches().cancel(batch_id).await?;
+  println!("{message_batch:#?}");
   ```
 </CodeGroup>
 
@@ -1560,6 +1645,45 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
     ]
   )
   ```
+
+  ```rust Rust
+  use anthropic::types::messages::{
+      CacheControl, MessageParam, Model, TextBlockParam,
+      batches::{BatchCreateRequest, BatchCreateRequestParams},
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let instructions = "You are an AI assistant tasked with analyzing literary works. Your goal \
+      is to provide insightful commentary on themes, characters, and writing style.\n";
+  let system = [
+      TextBlockParam::new(instructions),
+      TextBlockParam::new("<the entire contents of Pride and Prejudice>")
+          .cache_control(CacheControl::ephemeral()),
+  ];
+
+  let prompts = [
+      (
+          "my-first-request",
+          "Analyze the major themes in Pride and Prejudice.",
+      ),
+      (
+          "my-second-request",
+          "Write a summary of Pride and Prejudice.",
+      ),
+  ];
+  let requests = prompts.map(|(custom_id, prompt)| {
+      let question = MessageParam::user(prompt);
+      let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .system(system.clone());
+      BatchCreateRequest::builder()
+          .custom_id(custom_id)
+          .params(params)
+          .build()
+  });
+
+  let message_batch = client.messages().batches().create(requests).await?;
+  ```
 </CodeGroup>
 
 在此示例中，批次中的两个请求都包含相同的系统消息以及用 `cache_control` 标记的《傲慢与偏见》全文，以提高缓存命中的可能性。
@@ -1805,6 +1929,35 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   )
 
   puts batch
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaMessageParam,
+              batches::{BatchCreateParams, BatchCreateRequest, BatchCreateRequestParams},
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let prompt = "Write a comprehensive technical guide to building distributed systems, \
+      covering architecture patterns, consistency models, fault tolerance, and operational \
+      best practices.";
+  let question = BetaMessageParam::user(prompt);
+  let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 300_000);
+  let request = BatchCreateRequest::builder()
+      .custom_id("long-form-request")
+      .params(params)
+      .build();
+
+  let batch = BatchCreateParams::new([request]).add_beta(AnthropicBeta::Output300k2026_03_24);
+  let message_batch = client.beta().messages().batches().create(batch).await?;
+  println!("{message_batch:#?}");
   ```
 </CodeGroup>
 

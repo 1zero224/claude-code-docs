@@ -11,6 +11,7 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
 ## 开始之前
 
 * 已为您的组织[启用](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) CMEK。
+* Compliance API 已开启，并且 Anthropic 已[批准您的组织使用访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。
 * 您拥有一个 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)。示例从 `ANTHROPIC_API_KEY` 读取该密钥。
 * 您已在 [AWS KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-aws-kms#encryption-key-setup)、[Google Cloud KMS](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-google-cloud-kms#encryption-key-setup) 或 [Azure Key Vault](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#encryption-key-setup) 中创建了您的密钥，并保存了设置步骤中要求您复制的值。
 * 您有一个[保留数据](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)的工作区，最好是新工作区，因为[现有数据仍受 Anthropic 的密钥保护](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。
@@ -172,6 +173,24 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
           puts "id: #{external_key.id}"
           puts "display_name: #{external_key.display_name}"
           ```
+
+          ```rust Rust
+          // cargo add anthropic --features admin
+          use anthropic::types::organization::external_keys::{
+              AwsExternalKeyConfig, ExternalKeyCreateParams,
+          };
+
+          let client = anthropic::Client::from_env()?;
+
+          let config = AwsExternalKeyConfig::new("<key-arn-from-create-key-step>");
+          let params = ExternalKeyCreateParams::new(config)
+              .display_name("<friendly-name>")
+              .geo("us");
+          let external_key = client.organization().external_keys().create(params).await?;
+
+          println!("id: {}", external_key.id);
+          println!("display_name: {:?}", external_key.display_name);
+          ```
         </CodeGroup>
       </Tab>
 
@@ -327,6 +346,27 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
 
           puts "id: #{external_key.id}"
           puts "display_name: #{external_key.display_name}"
+          ```
+
+          ```rust Rust
+          // cargo add anthropic --features admin
+          use anthropic::types::organization::external_keys::{
+              ExternalKeyCreateParams, GcpExternalKeyConfig,
+          };
+
+          let client = anthropic::Client::from_env()?;
+
+          let config = GcpExternalKeyConfig::new(
+              "projects/<your-project-id>/locations/<region>\
+               /keyRings/<your-keyring-name>/cryptoKeys/<your-key-name>",
+          );
+          let params = ExternalKeyCreateParams::new(config)
+              .display_name("<friendly-name>")
+              .geo("us");
+          let external_key = client.organization().external_keys().create(params).await?;
+
+          println!("id: {}", external_key.id);
+          println!("display_name: {:?}", external_key.display_name);
           ```
         </CodeGroup>
       </Tab>
@@ -509,6 +549,28 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
           puts "id: #{external_key.id}"
           puts "display_name: #{external_key.display_name}"
           ```
+
+          ```rust Rust
+          // cargo add anthropic --features admin
+          use anthropic::types::organization::external_keys::{
+              AzureExternalKeyConfigParam, ExternalKeyCreateParams,
+          };
+
+          let client = anthropic::Client::from_env()?;
+
+          let config = AzureExternalKeyConfigParam::builder()
+              .vault_uri("https://<your-vault-name>.vault.azure.net/")
+              .key_name("<your-key-name>")
+              .tenant_id("<your-tenant-id>")
+              .build();
+          let params = ExternalKeyCreateParams::new(config)
+              .display_name("<friendly-name>")
+              .geo("us");
+          let external_key = client.organization().external_keys().create(params).await?;
+
+          println!("id: {}", external_key.id);
+          println!("display_name: {:?}", external_key.display_name);
+          ```
         </CodeGroup>
       </Tab>
     </Tabs>
@@ -605,6 +667,16 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
 
       puts "status: #{validation.status}"
       puts "error: #{validation.error}"
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let external_keys = client.organization().external_keys();
+      let validation = external_keys.validate("ekey_<id>").await?;
+
+      println!("status: {}", validation.status);
+      println!("error: {:?}", validation.error);
       ```
     </CodeGroup>
 
@@ -732,6 +804,16 @@ description: 通过三次 Admin API 调用创建、验证并附加客户管理�
 
       puts "id: #{workspace.id}"
       puts "external_key_id: #{workspace.external_key_id}"
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let params = WorkspaceUpdateParams::new("<workspace-id>").external_key_id("ekey_<id>");
+      let workspace = client.organization().workspaces().update(params).await?;
+
+      println!("id: {}", workspace.id);
+      println!("external_key_id: {:?}", workspace.external_key_id);
       ```
     </CodeGroup>
 

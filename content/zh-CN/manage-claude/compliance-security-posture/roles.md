@@ -66,7 +66,7 @@ description: 了解每个角色允许成员在 Security posture 页面上执行�
 
 当您向成员授予 **Can view** 或 **Can manage** 时，即授予该成员访问所有这些备注的权限。
 
-具有 **Can manage** 的成员还可以替换和删除备注，包括其他成员保存的备注。请参阅[有人进行声明时 Anthropic 存储的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-anthropic-stores-when-someone-attests)。
+具有 **Can manage** 的成员还可以替换和删除备注，包括其他成员保存的备注。请参阅[声明的保留与加密](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/attestation-retention)。
 
 <Warning>
   无论由谁撤销声明，撤销都会删除该声明的备注。删除后无法恢复。有关撤销声明的其他代价，请参阅[撤销声明之前](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves#before-you-clear-an-attestation)。

@@ -38,7 +38,7 @@ A plugin's skills and commands are instructions Claude follows, and its connecto
 * **A local connector**: runs a program on a machine, such as your computer or one in the cloud, rather than reaching a service over the internet. The plugin's page marks it **Runs in each session** or lists it apart from the plugin's other connectors
 * **A mod**: code that runs inside Claude Code and can change what it does and shows. See [Decide whether to trust a mod](https://code.claude.com/docs/en/plugins/mods/overview#decide-whether-to-trust-a-mod)
 
-Anthropic reviews plugins listed in the directory: every version gets automated validation and a security scan, and a person reviews a new listing before it goes live, as [Prepare for review](https://claude.com/docs/directory/publish.md#prepare-for-review) describes. That review doesn't cover a plugin you add from a marketplace URL or upload yourself, so add those only from sources you trust.
+Anthropic checks plugins listed in the directory: every version gets automated validation and a security scan, as [Prepare for review](https://claude.com/docs/directory/publish.md#prepare-for-review) describes. Those checks don't cover a plugin you add from a marketplace URL or upload yourself, so add those only from sources you trust.
 
 On [Team and Enterprise plans](https://claude.com/pricing), an Owner controls which sources members see and whether they can add their own, as [Manage plugins for your organization](https://claude.com/docs/plugins/admin.md) covers.
 
@@ -161,11 +161,11 @@ You can make a plugin of your own from **Add** on [the plugins page](https://cla
 
 [Create a plugin with Claude](https://claude.com/docs/plugins/create-with-claude.md) covers both, and [Plugin structure and testing](https://claude.com/docs/plugins/build.md) covers building one as a folder for other people to install. On Team and Enterprise plans, you can then [share the plugin with specific people](https://claude.com/docs/plugins/share.md#share-a-plugin-with-specific-people) or [publish it to your organization](https://claude.com/docs/plugins/share.md#publish-a-plugin-to-your-organization).
 
-You can also submit a plugin you build to Anthropic's directory, where, once it passes review, people on Free, Pro, Max, Ultra, Team, and Enterprise plans can find and add it. [Build your first plugin](https://claude.com/docs/plugins/quickstart.md) builds and tests an example plugin, and [Publish to the directory](https://claude.com/docs/directory/publish.md) covers who can submit and what review involves.
+You can also submit a plugin you build to Anthropic's directory, where, once it's published, people on Free, Pro, Max, Ultra, Team, and Enterprise plans can find and add it. [Build your first plugin](https://claude.com/docs/plugins/quickstart.md) builds and tests an example plugin, and [Publish to the directory](https://claude.com/docs/directory/publish.md) covers who can submit and what review involves.
 
 ## Next steps
 
 * [Plugin feature support across platforms](https://claude.com/docs/plugins/platform-support.md): check which of a plugin's components work in chat, Cowork, the desktop app, and Claude Code
 * [Manage plugins for your organization](https://claude.com/docs/plugins/admin.md): make plugins available, installed by default, or required for members
 * [Install plugins](https://code.claude.com/docs/en/plugins/install) in the Claude Code docs: install and manage plugins from the command line, including the ones synced from your account
-* [Publish to the directory](https://claude.com/docs/directory/publish.md): submit a plugin to the directory, where Anthropic reviews it before it's listed
+* [Publish to the directory](https://claude.com/docs/directory/publish.md): submit a plugin to the directory, where Anthropic checks it before it's listed

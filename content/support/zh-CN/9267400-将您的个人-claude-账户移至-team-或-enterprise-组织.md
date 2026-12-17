@@ -228,7 +228,7 @@ Claude 将您的聊天和项目保存在您登录的电子邮件地址下。创�
 
 您可能有一个个人账户和一个组织账户关联到同一个电子邮件地址。您可以通过点击屏幕左下角的首字母或名字在它们之间切换。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2312193347/712f763fc290b2488c103849f20c/0c135a6f-3442-4ee1-9ab7-98673f03ef6e?expires=1797487200&amp;signature=7d0f134a94864140fa3a5fbf2dfc8d999b0d30a16cf7fecc854dba26d2b5e1d8&amp;req=diMmFMh3noJbXvMW3nq%2BgXydQ01V60MGBO5l6PawEbl1ZruKQurstduEaOcy%0A%2BERZjZkDTmFRg6n4JnA5FpniZoc%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2312193347/712f763fc290b2488c103849f20c/0c135a6f-3442-4ee1-9ab7-98673f03ef6e?expires=1797509700&amp;signature=22ea0afbd65de0ab95f8d7e128322a3bdc2fff7e4d517c5a2f3dbaec9550b629&amp;req=diMmFMh3noJbXvMW1HO4zXhPnNczyBZmufhmlOXMdYa6O1%2FBgAF9cz%2FBoTpb%0AqlK4UVgnaie53J4VEqo%3D%0A)
 
 蓝色复选标记显示您当前使用的账户。点击另一个账户以切换到它并访问其单独的聊天记录和项目。
 

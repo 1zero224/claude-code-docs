@@ -1,11 +1,11 @@
 ---
-title: MCP 隧道故障排查
+title: Claude Platform 上的 MCP 隧道故障排查
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting
 description: 诊断隧道栈中的连接、TLS、IP 验证和 OAuth 路由问题。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 通过隧道的请求可能在三个层级之一失败；请按顺序诊断：到[隧道边缘（tunnel edge）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的出站连接、从 Anthropic 到您的[代理（proxy）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的[内层 TLS（inner TLS）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)，然后是通往[上游 MCP 服务器（upstream MCP server）](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的路由和 IP 验证。
@@ -20,7 +20,7 @@ description: 诊断隧道栈中的连接、TLS、IP 验证和 OAuth 路由问题
 | 代理日志显示 `IP validation failed: <ip> is not a private address` | 上游 MCP 服务器解析到 RFC1918 范围之外。 | 请参阅[上游 IP 验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting#upstream-ip-validation)。 |
 | 代理退出并显示 `cannot unmarshal !!seq into map[string]string` | `routes` 是一个 YAML 列表。 | 使用 `routes: { name: http://host:port }`。 |
 | 代理退出并显示 `open /data/tls.key: permission denied` | 密钥权限为 `0600`；代理容器以非 root 身份运行。 | `chmod 644 data/tls.key`。 |
-| `curl https://<proxy>:8080` 失败并显示 `wrong version number` | 这是预期行为；监听器是明文 WebSocket。TLS 在 WS 流内部进行。 | 请改为通过 [Managed Agent 或 Messages API](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers) 进行验证。 |
+| `curl https://<proxy>:8080` 失败并显示 `wrong version number` | 这是预期行为；监听器是明文 WebSocket。TLS 在 WS 流内部进行。 | 请改为通过 [Managed Agent 或 Messages API](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers) 进行验证。 |
 
 以下各节涵盖需要不止一行修复的故障。
 
@@ -104,7 +104,7 @@ cloudflared 还可能记录有关 UDP 接收缓冲区大小的警告；这是 QU
 
 ## 上游 IP 验证
 
-为了防范 SSRF，代理默认只连接 RFC1918 私有地址范围（`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`）内的地址。代理到上游的连接仅支持 IPv4。（[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#network-requirements)中的 cloudflared 到边缘的出口范围是另一个跳段。）
+为了防范 SSRF，代理默认只连接 RFC1918 私有地址范围（`10.0.0.0/8`、`172.16.0.0/12`、`192.168.0.0/16`）内的地址。代理到上游的连接仅支持 IPv4。（[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#network-requirements)中的 cloudflared 到边缘的出口范围是另一个跳段。）
 
 如果代理记录 `IP validation failed: <ip> is not a private address`，说明上游主机名解析到了该范围之外。在 Kubernetes 上，某些托管发行版会在 RFC1918 之外分配 Service CIDR；如果 `kubectl get svc kubernetes -n default -o jsonpath='{.spec.clusterIP}'` 返回的地址在私有范围之外，请查找您集群的 Service CIDR 并将其添加进去。
 

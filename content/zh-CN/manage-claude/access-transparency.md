@@ -27,7 +27,11 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 
 ## 访问透明度涵盖的内容
 
-* **覆盖的内容：** 访问透明度覆盖通过 Claude Messages API 或 Claude Code 会话发送的提示和响应内容。[API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)页面说明了哪些 API 和功能受 ZDR 覆盖。访问透明度覆盖相同的 API 和功能。
+* **覆盖的内容：** 访问透明度覆盖通过 Claude Messages API 或 Claude Code 会话发送的提示和响应内容。以下两个列表对此范围进行了限定，并且[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)中的排除项同样适用：
+
+  * **API 和功能：** 与零数据保留（ZDR）覆盖的 API 和功能相同。Anthropic 数据保留指南中的[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)将它们标记为符合 ZDR 条件。
+  * **产品和平台：** 仅限[产品界面资格](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#surface-eligibility)表中列为涵盖的产品和平台。
+
 * **Anthropic 人员的人工查看：** Anthropic 审查人员对您涵盖内容的人工查看会生成事件。
 
 ## 访问透明度不涵盖的内容
@@ -37,17 +41,15 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 * **Claude for Enterprise 和 Claude 应用：** claude.ai Enterprise 席位、Claude for Work、Cowork 和 Claude in Chrome 不在涵盖范围内。
 * **Claude 消费者产品：** Claude Free、Pro、Max 或 Ultra 计划。
 * **合作伙伴运营的平台：** Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock。请参阅这些平台的透明度控制措施。
-* **ZDR 不覆盖的任何内容：** 不受 ZDR 覆盖的产品（例如 Files API、Anthropic 托管的有状态应用程序以及 Batch API）也不受访问透明度覆盖。有关更多详细信息，请参阅[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)。
+* **ZDR 不覆盖的任何内容：** 诸如 Files API、Anthropic 托管的有状态应用程序以及 Message Batches API 等 API、功能和产品。
 * **客户自有存储中的数据：** 在 Claude Platform（Claude API）上，访问透明度没有[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage)中数据的记录。
 * **未启用访问透明度的工作区：** 如果访问透明度仅对您的部分工作区开启，则其他工作区不会获得记录。
 
 ## 快速开始
 
-如果您的组织拥有 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 Enterprise Data Controls，但尚未启用访问透明度，则您无需申请。在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上，当您首次开始连接客户自有存储、附加客户管理密钥或关闭 Anthropic Human Review 时，访问透明度会自动开启。
+如果您的组织拥有 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 Enterprise Data Controls，则您无需申请访问透明度。在 Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，当您执行某些步骤时，访问透明度会自动开启。[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)说明了具体是哪些步骤，以及它涵盖您的整个组织还是单个工作区。
 
-在 Claude Platform on AWS 上，当您开启 Enterprise Frontier Safeguards 或附加密钥时，访问透明度会逐个工作区开启。
-
-要启用访问透明度：
+要为您的整个组织启用访问透明度：
 
 <Steps>
   <Step title="申请访问透明度">
@@ -59,7 +61,7 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
   </Step>
 
   <Step title="通过 Compliance API 接收事件">
-    `anthropic_access` 活动会出现在您现有的活动源中，使用您现有的 Compliance Access Key；无需新的端点或凭证。
+    `anthropic_access` 活动会出现在您现有的活动源中，使用您现有的 Compliance Access Key；无需新的端点或凭证。如果您的组织关闭了 Compliance API，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)以将其开启并创建密钥。
   </Step>
 </Steps>
 
@@ -67,28 +69,24 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 
 ### 使用客户管理密钥时的访问透明度
 
-当 Anthropic 批准您的整个组织使用"customer-managed encryption keys"（客户管理的加密密钥），即 [CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek) 时，也会为该组织启用访问透明度。这发生在批准之时、您附加密钥之前。在 Claude Platform 或 Claude Models on Google Cloud (Anthropic managed) 上，如果您是通过 Enterprise Frontier Safeguards 或 Enterprise Data Controls 获得访问权限的，则改为在附加您的第一个密钥时开启访问透明度，除非它已处于开启状态。您无需单独申请访问透明度。访问透明度仍不涵盖 claude.ai 中的内容。请参阅[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)。
+在附加[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)（CMEK）之前，请先[开启 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并确认 Anthropic 已批准您的组织使用访问透明度。如果两者缺一，Anthropic 可能会拒绝附加该密钥。Enterprise Frontier Safeguards 和 Enterprise Data Controls 均包含该批准。如果您没有这两者但希望申请该批准，请联系您的 Anthropic 客户代表。仅获得批准并不会开启访问透明度。
 
-在 Claude Platform on AWS 上，如果您是通过 Enterprise Frontier Safeguards 获得访问权限的，则将密钥附加到某个工作区只会为该工作区开启访问透明度。
+附加密钥可能会开启访问透明度。开启范围以第一种符合您组织的情况为准：
 
-关于该批准，请注意以下几点：
+* **Claude Platform on AWS：** 访问透明度仅为您附加密钥的工作区开启。
+* **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 访问透明度为您的整个组织开启。
+* **Claude Enterprise：** 访问透明度为您的整个组织开启，但它不涵盖 claude.ai 中的内容。请参阅[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)。
 
-* **关联的组织：** 如果您的组织关联到某个[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)，该批准并不保证关联到该父组织的其他 Claude Console 组织现在或将来会启用访问透明度。其中一些组织可能已启用。
-* **浏览器调用：** 启用了访问透明度的组织无法直接从浏览器调用 Claude API。请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
+附加密钥不会为您的[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)下的其他组织开启访问透明度。
 
-该批准不会更改您的 Compliance API 设置。即使 Compliance API 处于关闭状态，Anthropic 也会记录访问透明度事件，但您只能在其开启时读取这些事件。要读取这些事件：
+如果您已附加密钥，访问透明度可能并未开启。如需确认，请联系您的 Anthropic 客户代表。
+
+即使 Compliance API 处于关闭状态，Anthropic 也会记录访问透明度事件，但您只能在其开启时读取这些事件。要读取这些事件：
 
 1. [开启 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
 2. 使用 [Compliance Access Key 或 Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)读取[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)。请在开启 Compliance API 之后创建 Admin API 密钥，因为之前创建的密钥无法读取活动源。
 
 在 Claude Platform on AWS 上，请使用 Admin 角色从 AWS Console 登录 Claude Console。在[合规](https://platform.claude.com/data-controls/compliance)页面上开启 **Compliance API** 开关。然后，读取活动源。您的 IAM 策略必须允许用于该开关的 `UpdateComplianceSettings` 以及用于活动源的 [`ListComplianceActivities`](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#compliance)。`AnthropicFullAccess` 策略包含这两项。
-
-并非每个使用 CMEK 的组织都启用了访问透明度。例如，在以下情况下可能未启用：
-
-* Anthropic 批准的是单个工作区使用 CMEK，而不是您的整个组织。
-* Anthropic 在 2026 年 11 月 2 日之前批准您的组织使用 CMEK。
-
-如需确认，请联系您的 Anthropic 客户代表。
 
 ## 接收访问透明度事件
 
@@ -247,7 +245,7 @@ JSON 消息示例：
   </Accordion>
 
   <Accordion title="向其自身最终用户提供 Claude 服务的平台可以启用访问透明度吗？">
-    平台部署无法通过申请获得访问透明度。但当 Anthropic 批准某个平台的整个组织使用 CMEK 时，确实会为其启用访问透明度。请参阅[使用客户管理密钥时的访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。请联系您的 Anthropic 客户代表讨论您的用例。
+    平台部署无法通过申请获得访问透明度。[附加客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)可能会开启访问透明度。请联系您的 Anthropic 客户代表讨论您的用例。
   </Accordion>
 
   <Accordion title="对于我的组织注册之前发生的访问，或其较早的数据，我会看到事件吗？">
@@ -263,7 +261,7 @@ JSON 消息示例：
   </Accordion>
 
   <Accordion title="访问透明度与 CMEK 有何关系？">
-    访问透明度不需要 CMEK。当 Anthropic 批准您的整个组织使用 CMEK 时，也会启用访问透明度。请参阅[使用客户管理密钥时的访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。使用 CMEK 时，在您的密钥之外进行的安全保全会在同一活动源上发出一个单独的 `cmek_preserve` 事件。请参阅 [CMEK 内容保全](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#cmek-content-preservation)和[您的密钥之外的有限保存](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)。
+    访问透明度不需要 CMEK。附加密钥可能会开启访问透明度。请参阅[使用客户管理密钥时的访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。使用 CMEK 时，在您的密钥之外进行的安全保全会在同一活动源上发出一个单独的 `cmek_preserve` 事件。请参阅 [CMEK 内容保全](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#cmek-content-preservation)和[您的密钥之外的有限保存](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#limited-preservation-outside-your-key)。
   </Accordion>
 
   <Accordion title="如何确认我的访问透明度记录未被篡改？">

@@ -828,6 +828,55 @@ This task involves multistep reasoning. Think carefully before responding.
 
     puts "Third response usage: #{response3.usage}"
     ```
+
+    ```rust Rust
+    #[tokio::main]
+    async fn main() -> anyhow::Result<()> {
+        let client = anthropic::Client::from_env()?;
+
+        // 获取文章内容
+        let book_url = "https://www.gutenberg.org/cache/epub/1342/pg1342.txt";
+        let book = reqwest::get(book_url).await?.text().await?;
+        let lines: Vec<_> = book
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .collect();
+        // 仅使用足以触发缓存的文本（前几章）
+        let large_text: String = lines.join("\n").chars().take(10_000).collect();
+
+        // 不使用系统提示：改为在 messages 中缓存
+        let question = MessageParam::user([
+            TextBlockParam::new(large_text).cache_control(CacheControl::ephemeral()),
+            TextBlockParam::new("Analyze the tone of this passage."),
+        ]);
+
+        // 第一次请求：建立缓存
+        println!("First request - establishing cache");
+        let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+            .thinking(ThinkingConfigAdaptive::new());
+        let response1 = client.messages().create(&params).await?;
+        println!("First response usage: {:?}", response1.usage);
+
+        // 第二次请求：相同配置（预期缓存命中）
+        println!("\nSecond request - same configuration (cache hit expected)");
+        let question = MessageParam::user("Analyze the characters in this passage.");
+        let params = params.add_message(response1).add_message(question);
+        let response2 = client.messages().create(&params).await?;
+        println!("Second response usage: {:?}", response2.usage);
+
+        // 第三次请求：不同的 effort 级别（预期缓存未命中）
+        println!("\nThird request - different effort level (cache miss expected)");
+        let question = MessageParam::user("Analyze the setting in this passage.");
+        let params = params
+            .add_message(response2)
+            .add_message(question)
+            .output_config(OutputConfig::new().effort(EffortLevel::Low));
+        let response3 = client.messages().create(params).await?;
+        println!("Third response usage: {:?}", response3.usage);
+        Ok(())
+    }
+    ```
   </CodeGroup>
 
   以下是脚本的输出（您看到的数字可能略有不同）：

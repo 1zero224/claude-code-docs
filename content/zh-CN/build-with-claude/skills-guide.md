@@ -326,6 +326,17 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   )
   puts message
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let skill = SkillParams::anthropic("pptx").version("latest");
+  let question = MessageParam::user("Create a presentation about renewable energy");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().add_skill(skill))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 下载生成的文件
@@ -716,6 +727,38 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
     puts "Downloaded: #{file_metadata.filename}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 步骤 1：使用 Skill 创建文件
+  let skill = SkillParams::anthropic("xlsx").version("latest");
+  let question = MessageParam::user("Create an Excel file with a simple budget spreadsheet");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().add_skill(skill))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+
+  // 步骤 2：从响应中提取文件 ID
+  let mut file_ids = Vec::new();
+  for block in &response.content {
+      if let ContentBlock::BashCodeExecutionToolResult(block) = block
+          && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
+      {
+          file_ids.extend(result.content.iter().map(|output| &output.file_id));
+      }
+  }
+
+  // 步骤 3：使用 Files API 下载文件
+  for file_id in file_ids {
+      let file_metadata = client.files().retrieve_metadata(file_id).await?;
+      let file_content = client.files().download(file_id).await?;
+
+      // 步骤 4：保存到磁盘
+      file_content.save_to(&file_metadata.filename).await?;
+      println!("Downloaded: {}", file_metadata.filename);
+  }
+  ```
 </CodeGroup>
 
 **其他 Files API 操作：**
@@ -883,6 +926,27 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   # 删除文件
   client.files.delete(file_id)
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+  let file_id = "file_011CNha8iCJcU1wXNR6q4V8w";
+
+  // 获取文件元数据
+  let file = client.files().retrieve_metadata(file_id).await?;
+  println!(
+      "Filename: {}, Size: {} bytes",
+      file.filename, file.size_bytes
+  );
+
+  // 列出所有文件
+  let mut files = client.files().list(FileListParams::new()).auto_pager();
+  while let Some(file) = files.try_next().await? {
+      println!("{} - {}", file.filename, file.created_at);
+  }
+
+  // 删除文件
+  client.files().delete(file_id).await?;
   ```
 </CodeGroup>
 
@@ -1187,7 +1251,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
   $messages = [
       ['role' => 'user', 'content' => 'Create a sample sales dataset and analyze it'],
-      // 延续助手的文本；container.id 携带执行状态
+      // 将助手的文本传递下去；container.id 承载执行状态
       ['role' => 'assistant', 'content' => implode("\n", array_map(
           fn ($block) => $block->text,
           array_filter($response1->content, fn ($block) => $block->type === 'text'),
@@ -1233,7 +1297,7 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   messages = [
     { role: "user", content: "Create a sample sales dataset and analyze it" },
     {
-      # 延续助手的文本；container.id 携带执行状态
+      # 将助手的文本传递到下一轮；container.id 携带执行状态
       role: "assistant",
       content: response1.content.filter_map { |block| block.text if block.type == :text }.join("\n")
     },
@@ -1256,6 +1320,33 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
   )
 
   puts response2
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 第一个请求会创建容器
+      let skill = SkillParams::anthropic("xlsx").version("latest");
+      let container = ContainerParams::new().add_skill(skill);
+      let question = MessageParam::user("Create a sample sales dataset and analyze it");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+          .container(container.clone())
+          .add_tool(CodeExecutionTool20250825::new());
+      let response1 = client.messages().create(&params).await?;
+
+      // 使用同一容器继续对话
+      // 将助手的文本传递下去；container.id 承载执行状态
+      let reply = MessageParam::assistant(response1.text());
+      let container_id = response1.container.context("No container")?.id;
+      let params = params
+          .container(container.id(container_id)) // Reuse container
+          .add_message(reply)
+          .add_message(MessageParam::user("What was the total revenue?"));
+      let response2 = client.messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1335,7 +1426,7 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
     tools: [{ type: "code_execution_20250825", name: "code_execution" }]
   });
 
-  // 处理长时间操作的 pause_turn
+  // 处理长时间运行操作中的 pause_turn
   for (let i = 0; i < maxRetries; i++) {
     if (response.stop_reason !== "pause_turn") {
       break;
@@ -1643,6 +1734,37 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
       tools: [{ type: "code_execution_20250825", name: "code_execution" }]
     )
   end
+  ```
+
+  ```rust Rust
+  use anthropic::types::messages::{
+      CodeExecutionTool20250825, ContainerParams, MessageCreateParams, MessageParam, Model,
+      SkillParams, StopReason,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let max_retries = 10;
+  let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
+  let container = ContainerParams::new().add_skill(skill);
+  let question = MessageParam::user("Generate and process a large sample dataset");
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(container.clone())
+      .add_tool(CodeExecutionTool20250825::new());
+  let mut response = client.messages().create(&params).await?;
+
+  // 处理长时间运行操作的 pause_turn
+  for _ in 0..max_retries {
+      if response.stop_reason != Some(StopReason::PauseTurn) {
+          break;
+      }
+
+      if let Some(running) = &response.container {
+          params = params.container(container.clone().id(&running.id));
+      }
+      params = params.add_message(response);
+      response = client.messages().create(&params).await?;
+  }
   ```
 </CodeGroup>
 
@@ -1969,6 +2091,21 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
   )
   puts message
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let container = ContainerParams::new().skills([
+      SkillParams::anthropic("xlsx").version("latest"),
+      SkillParams::anthropic("pptx").version("latest"),
+      SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest"),
+  ]);
+  let question = MessageParam::user("Analyze sales data and create a presentation");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(container)
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ***
@@ -1992,7 +2129,7 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
 
 Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` YAML frontmatter 的 `SKILL.md` 文件，以及任何辅助脚本或资源。请参阅 [Skill 编写最佳实践](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/best-practices)了解如何编写一个 Skill，并参阅示例之后的**要求**列表了解完整约束。
 
-上传您的自定义 Skill 以使其在您的工作区中可用。您可以上传 zip 存档或单个文件对象。Python SDK 还提供了一个接受目录路径的 `files_from_dir` 辅助函数，而 CLI 的 `ant apply` 会上传目录本身。
+上传您的自定义 Skill 以使其在您的工作区中可用。您可以上传 zip 存档或单个文件对象。要上传目录，请使用 Python SDK 的 `files_from_dir()`、Rust SDK 的 `Upload::from_dir()` 或 CLI 的 `ant apply`。
 
 文件通过您附加的文件名进行标识（即 cURL 示例中的 `;filename=` 后缀以及 SDK 示例中的文件名参数）。对于本演练中的 Skill，请使用 `zip -r financial_skill.zip financial_skill/` 创建一个 zip 文件，并在 zip 上传选项中用它替换 `example_skill.zip` 占位符。
 
@@ -2279,6 +2416,23 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
   puts "Created skill: #{skill.id}"
   puts "Latest version: #{skill.latest_version_id}"
   ```
+
+  ```rust Rust
+  use anthropic::Upload;
+
+  let client = anthropic::Client::from_env()?;
+
+  // 选项 1：使用 zip 文件
+  let zip = Upload::from_path("example_skill.zip").await?;
+  let skill = client.skills().create(zip).await?;
+
+  // 选项 2：使用目录
+  let files = Upload::from_dir("financial_skill").await?;
+  let skill = client.skills().create(files).await?;
+
+  println!("Created skill: {}", skill.id);
+  println!("Latest version: {}", skill.latest_version_id);
+  ```
 </CodeGroup>
 
 **要求：**
@@ -2438,6 +2592,21 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
     source: "custom"
   )
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 列出所有 Skills
+  let mut skills = client.skills().list(SkillListParams::new()).auto_pager();
+  while let Some(skill) = skills.try_next().await? {
+      let source = skill.source.source_type;
+      println!("{}: {} (source: {source})", skill.id, skill.display_name);
+  }
+
+  // 仅列出自定义 Skills
+  let params = SkillListParams::new().source("custom");
+  let custom_skills = client.skills().list(params).await?;
+  ```
 </CodeGroup>
 
 有关分页和筛选选项，请参阅[列出 Skills API 参考](https://platform.claude.com/docs/zh-CN/api/skills/list)。
@@ -2537,6 +2706,17 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
   puts "Latest version: #{skill.latest_version_id}"
   puts "Created: #{skill.created_at}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let skill_id = "skill_01AbCdEfGhIjKlMnOpQrStUv";
+  let skill = client.skills().retrieve(skill_id).await?;
+
+  println!("Skill: {}", skill.display_name);
+  println!("Latest version: {}", skill.latest_version_id);
+  println!("Created: {}", skill.created_at);
+  ```
 </CodeGroup>
 
 ### 删除 Skill
@@ -2603,6 +2783,13 @@ Skill 包是一个目录，其顶层包含一个带有 `name` 和 `description` 
   client = Anthropic::Client.new
 
   client.skills.delete("skill_01AbCdEfGhIjKlMnOpQrStUv")
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let skill_id = "skill_01AbCdEfGhIjKlMnOpQrStUv";
+  client.skills().delete(skill_id).await?;
   ```
 </CodeGroup>
 
@@ -2980,7 +3167,7 @@ Skills 支持版本管理，以便安全地管理更新：
 
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  // 从完整的 financial_skill/ 包的 zip 文件创建新版本
+  // 从完整 financial_skill/ 包的 zip 文件创建新版本
   VersionCreateParams versionParams = VersionCreateParams.builder()
       .addFile(MultipartField.<InputStream>builder()
           .value(Files.newInputStream(Path.of("financial_skill.zip")))
@@ -3137,6 +3324,45 @@ Skills 支持版本管理，以便安全地管理更新：
   )
   puts latest_response
   ```
+
+  ```rust Rust
+  use anthropic::{
+      Upload,
+      types::{
+          messages::{
+              CodeExecutionTool20250825, ContainerParams, MessageCreateParams, MessageParam,
+              Model, SkillParams,
+          },
+          skills::versions::VersionCreateParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+  let skill_id = "skill_01AbCdEfGhIjKlMnOpQrStUv";
+
+  // 创建新版本
+  let params = VersionCreateParams::builder()
+      .skill_id(skill_id)
+      .files(Upload::from_dir("financial_skill").await?)
+      .build();
+  let new_version = client.skills().versions().create(params).await?;
+
+  // 使用特定版本
+  let skill = SkillParams::custom(skill_id).version(new_version.id);
+  let question = MessageParam::user("Use updated Skill");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().add_skill(skill))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+
+  // 使用最新版本
+  let skill = SkillParams::custom(skill_id).version("latest");
+  let question = MessageParam::user("Use latest Skill version");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().add_skill(skill))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 有关完整详情，请参阅[创建 Skill 版本 API 参考](https://platform.claude.com/docs/zh-CN/api/skills/versions/create)。
@@ -3289,6 +3515,16 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
     ]
   )
   puts dcf_skill.id
+  ```
+
+  ```rust Rust
+  use anthropic::Upload;
+
+  let client = anthropic::Client::from_env()?;
+
+  let files = Upload::from_dir("/path/to/dcf_skill").await?;
+  let dcf_skill = client.skills().create(files).await?;
+  println!("{}", dcf_skill.id);
   ```
 </CodeGroup>
 
@@ -3566,6 +3802,25 @@ Skills 既适用于组织工作，也适用于个人工作。组织使用它们�
   )
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 自定义 DCF 分析 Skill（ID 从 Skills API 创建响应中获取）
+  let dcf_skill_id = "skill_01AbCdEfGhIjKlMnOpQrStUv";
+
+  // 与 Excel 配合使用以创建财务模型
+  let container = ContainerParams::new().skills([
+      SkillParams::anthropic("xlsx").version("latest"),
+      SkillParams::custom(dcf_skill_id).version("latest"),
+  ]);
+  let question = MessageParam::user("Build a DCF valuation model for a SaaS company");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(container)
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 ***
@@ -3754,6 +4009,15 @@ Skills 在代码执行容器中运行，具有以下限制：
     }]
   }
   ```
+
+  ```rust Rust
+  use anthropic::types::messages::{ContainerParams, SkillParams};
+
+  // 固定到特定版本以确保稳定性
+  let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv")
+      .version("skver_01AbCdEfGhIjKlMnOpQrStUv");
+  let container = ContainerParams::new().add_skill(skill);
+  ```
 </CodeGroup>
 
 **对于开发环境：** 使用 `latest`，以便在迭代过程中自动获取最新版本。
@@ -3781,7 +4045,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```
 
   ```bash CLI
-  # 开发过程中使用最新版本
+  # 活跃开发时使用 latest
   ant messages create <<YAML
   model: claude-opus-5-5
   max_tokens: 4096
@@ -3875,7 +4139,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```
 
   ```php PHP
-  // 开发阶段使用 latest
+  // 活跃开发阶段使用 latest
   $container = [
       'skills' => [[
           'type' => 'custom',
@@ -3894,6 +4158,14 @@ Skills 在代码执行容器中运行，具有以下限制：
       version: "latest"
     }]
   }
+  ```
+
+  ```rust Rust
+  use anthropic::types::messages::{ContainerParams, SkillParams};
+
+  // 在活跃开发阶段使用 latest
+  let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
+  let container = ContainerParams::new().add_skill(skill);
   ```
 </CodeGroup>
 
@@ -4287,6 +4559,27 @@ Skills 在代码执行容器中运行，具有以下限制：
   )
   puts response2
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // Skills 以固定且利于缓存的顺序渲染到系统提示中
+  let xlsx = SkillParams::anthropic("xlsx").version("latest");
+  let question = MessageParam::user("Analyze sales data");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().skills([xlsx.clone()]))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response1 = client.messages().create(params).await?;
+
+  // 更改 Skills 列表（[xlsx] 与 [xlsx, pptx]）会改变前缀：缓存未命中，
+  // 而相同的列表则会缓存命中
+  let pptx = SkillParams::anthropic("pptx").version("latest");
+  let question = MessageParam::user("Create a presentation");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().skills([xlsx, pptx]))
+      .add_tool(CodeExecutionTool20250825::new());
+  let response2 = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 为获得最佳缓存性能，请在各请求之间保持 Skills 列表（包括其顺序）一致。固定自定义 Skill 版本也有帮助：使用 `"latest"` 时，如果发布的新版本更改了 Skill 的描述，则可能使缓存的前缀失效。
@@ -4529,6 +4822,35 @@ Skills 在代码执行容器中运行，具有以下限制：
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::{
+      CallError,
+      types::messages::{
+          CodeExecutionTool20250825, ContainerParams, MessageCreateParams, MessageParam, Model,
+          SkillParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let skill = SkillParams::custom("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
+  let question = MessageParam::user("Process data");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .container(ContainerParams::new().add_skill(skill))
+      .add_tool(CodeExecutionTool20250825::new());
+
+  match client.messages().create(params).await {
+      Ok(response) => println!("{response:#?}"),
+      Err(CallError::Api(error))
+          if error.status() == 400 && error.to_string().contains("skill") =>
+      {
+          println!("Skill error: {error}");
+          // 处理 skill 特定的错误
+      }
+      Err(error) => return Err(error.into()),
+  }
+  ```
 </CodeGroup>
 
 ***
@@ -4553,20 +4875,20 @@ Skills API 已结束 beta 阶段，不再需要 beta 标头。从 `skills-2025-1
 
 迁移步骤：
 
-1. **移除 beta 标头。** 从您的请求中删除 `anthropic-beta: skills-2025-10-02`。使用 SDK 时，请调用 `client.skills` (csharp, go: `client.Skills`; java: `client.skills()`; php: `$client->skills`) 而不是 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java: `client.beta().skills()`; php: `$client->beta->skills`)；继续使用 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java: `client.beta().skills()`; php: `$client->beta->skills`) 仅在[不再发送该标头的 SDK 版本](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#sdk-beta-namespace)上有效。较早的版本即使在您未传入任何 beta 名称时，也会从 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java: `client.beta().skills()`; php: `$client->beta->skills`) 发送该标头。
+1. **移除 beta 标头。** 从您的请求中删除 `anthropic-beta: skills-2025-10-02`。使用 SDK 时，请调用 `client.skills` (csharp, go: `client.Skills`; java, rust: `client.skills()`; php: `$client->skills`) 而不是 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java, rust: `client.beta().skills()`; php: `$client->beta->skills`)；继续使用 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java, rust: `client.beta().skills()`; php: `$client->beta->skills`) 仅在[不再发送该标头的 SDK 版本](https://platform.claude.com/docs/zh-CN/build-with-claude/skills-guide#sdk-beta-namespace)上有效。较早的版本即使在您未传入任何 beta 名称时，也会从 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java, rust: `client.beta().skills()`; php: `$client->beta->skills`) 发送该标头。
 2. **重命名代码中的字段**：将 `display_title` 改为 `display_name`，将 `latest_version` 改为 `latest_version_id`。读取 `source.type`，而不是将 `source` 与字符串进行比较。
 3. **使用版本 ID。** 在您存储纪元微秒版本的任何地方，改为存储版本的 `id`，或使用 `latest`。Messages 请求中的 Skill 引用接受版本 ID、`latest`，或（对于 Anthropic Skills）目录版本。
 4. **检查删除调用。** `DELETE /v1/skills/{skill_id}` 现在会连同 Skill 一起删除所有版本。如果您曾依赖 beta 的拒绝行为作为安全保障，请添加您自己的检查。
 
 <Warning>
-  迁移后，通过 `client.skills` (csharp, go: `client.Skills`; java: `client.skills()`; php: `$client->skills`) 或 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java: `client.beta().skills()`; php: `$client->beta->skills`) 删除 Skill 时，也会在一次调用中删除其所有版本。
+  迁移后，通过 `client.skills` (csharp, go: `client.Skills`; java, rust: `client.skills()`; php: `$client->skills`) 或 `client.beta.skills` (csharp, go: `client.Beta.Skills`; java, rust: `client.beta().skills()`; php: `$client->beta->skills`) 删除 Skill 时，也会在一次调用中删除其所有版本。
 </Warning>
 
 在 beta 下所有版本都已被删除的 Skill 没有可返回的当前版本：`GET /v1/skills/{skill_id}` 返回 400 错误，并且在您向其上传版本之前，该 Skill 会从列表响应中被省略。您仍然可以删除它。
 
 ### SDK beta 命名空间
 
-从 Python SDK 1.2.0、TypeScript SDK 0.122.0、Go SDK 1.68.0、Java SDK 2.59.0、PHP SDK 0.45.0、Ruby SDK 1.67.0 和 C# SDK 12.44.0 开始，`client.beta.skills` (csharp, go: `client.Beta.Skills`; java: `client.beta().skills()`; php: `$client->beta->skills`) 不再发送 `skills-2025-10-02`，并返回与 `client.skills` (csharp, go: `client.Skills`; java: `client.skills()`; php: `$client->skills`) 相同的结构，但使用 beta 类型名称（`BetaSkill`、`BetaSkillVersion` (php: `SkillVersion`)、`BetaDeletedSkill`、`BetaDeletedSkillVersion` (php: `DeletedSkillVersion`)）。对于处于 beta 阶段的 Skills 功能，它通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`) 接受 beta 名称。在 beta Messages 类型中，容器 Skill 引用类型已从 `BetaSkill` 重命名为 `BetaContainerSkill`（字段相同：`type`、`skill_id`、`version`）；`BetaSkill` 现在表示 Skill 资源，与非 beta 类型中的 `Skill` 和 `ContainerSkill` 相对应。较早的 SDK 版本的类型对应 beta 结构；如果您依赖这些类型，请在迁移之前继续使用较早的版本。
+从 Python SDK 1.2.0、TypeScript SDK 0.122.0、Go SDK 1.68.0、Java SDK 2.59.0、PHP SDK 0.45.0、Ruby SDK 1.67.0 和 C# SDK 12.44.0 开始，`client.beta.skills` (csharp, go: `client.Beta.Skills`; java, rust: `client.beta().skills()`; php: `$client->beta->skills`) 不再发送 `skills-2025-10-02`，并返回与 `client.skills` (csharp, go: `client.Skills`; java, rust: `client.skills()`; php: `$client->skills`) 相同的结构，但使用 beta 类型名称（`BetaSkill`、`BetaSkillVersion` (php: `SkillVersion`)、`BetaDeletedSkill`、`BetaDeletedSkillVersion` (php: `DeletedSkillVersion`)）。对于处于 beta 阶段的 Skills 功能，它通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`) 接受 beta 名称。在 beta Messages 类型中，容器 Skill 引用类型已从 `BetaSkill` 重命名为 `BetaContainerSkill`（字段相同：`type`、`skill_id`、`version`）；`BetaSkill` 现在表示 Skill 资源，与非 beta 类型中的 `Skill` 和 `ContainerSkill` 相对应。较早的 SDK 版本的类型对应 beta 结构；如果您依赖这些类型，请在迁移之前继续使用较早的版本。
 
 ## 数据保留
 

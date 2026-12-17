@@ -31,7 +31,7 @@ agent:
 
 由于子代理是独立的代理实例，将工作委托给它们可以为您带来四个好处：
 
-* **上下文隔离**：每个子代理在自己的对话中运行，除非子代理是[fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，否则会从头开始。无论哪种方式，中间工具调用和结果都保留在子代理内部；只有其最终消息返回到父代理。`research-assistant` 子代理可以探索数十个文件，而不会有任何内容在主对话中累积。父代理收到的是简洁的摘要，而不是子代理读取的每个文件。有关子代理上下文中的确切内容，请参阅[子代理继承的内容](#what-subagents-inherit)。
+* **上下文隔离**：每个子代理在自己的对话中运行，除非子代理是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，否则会从头开始。无论哪种方式，中间工具调用和结果都保留在子代理内部；只有其最终消息返回到父代理。`research-assistant` 子代理可以探索数十个文件，而不会有任何内容在主对话中累积。父代理收到的是简洁的摘要，而不是子代理读取的每个文件。有关子代理上下文中的确切内容，请参阅[子代理继承的内容](#what-subagents-inherit)。
 * **并行化**：多个子代理可以并发运行，因此独立的子任务在最慢的一个的时间内完成，而不是所有任务的总和。在代码审查期间，您可以同时运行 `style-checker`、`security-scanner` 和 `test-coverage` 子代理，而不是按顺序运行。
 * **专门的指令和知识**：每个子代理可以有一个定制的系统提示，具有特定的专业知识、最佳实践和约束。`database-migration` 子代理可以拥有关于 SQL 最佳实践、回滚策略和数据完整性检查的详细知识，这些在主代理的指令中会是不必要的噪音。
 * **工具限制**：子代理可以限制为特定工具，降低意外操作的风险。`doc-reviewer` 子代理可能只能访问 Read 和 Grep 工具，确保它可以分析但永远不会意外修改您的文档文件。
@@ -187,31 +187,22 @@ Focus on:
 
 ## 子代理继承的内容
 
-除非子代理是[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，否则其上下文窗口会重新开始，没有父对话，但也不是空的。从父代理传递给子代理的唯一内容是 Agent 工具的提示字符串，因此请直接在该提示中包含子代理需要的任何文件路径、错误消息或决策。
-
-具有 [`SendMessage`](https://code.claude.com/docs/zh-CN/tools-reference) 工具的子代理会从会话中运行的其他命名代理列表开始，因此它知道可以向哪些名称发送消息。Claude Code 会在子代理的第一轮自动将列表添加到其中。[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)不会获得该列表，因为它继承的是父对话。
-
-子代理还继承主会话的扩展思考配置。
+[fork](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation) 会继承父对话。对于其他任何子代理，请将其所需的文件路径、错误消息或决策包含在 Agent 工具的提示词字符串中。
 
 下表列出了非分叉子代理的上下文包含的内容以及它遗漏的内容。
 
 | 子代理接收 | 子代理不接收 |
 | :- | :- |
-| 其自身的系统提示（`AgentDefinition.prompt`）和 Agent 工具的提示 | 父代理的对话历史或工具结果 |
+| 其自身的系统提示词（`AgentDefinition.prompt`）和 Agent 工具的提示词 | 父级的完整对话历史 |
 | 项目 CLAUDE.md（通过 [`settingSources`](https://code.claude.com/docs/zh-CN/agent-sdk/claude-code-features#control-filesystem-settings-with-settingsources) 加载）。设置了 [`omitClaudeMd`](#agentdefinition-configuration) 的 Agent 启动时不包含它 | 预加载的 skill 内容，除非在 `AgentDefinition.skills` 中列出 |
 | 工具定义（从父代理继承或 `tools` 中的子集，[为后台运行过滤](https://code.claude.com/docs/zh-CN/sub-agents.md#available-tools)） | 父代理的系统提示 |
+| 主会话的扩展思考配置 | |
 
-> [!NOTE]
->
-> 父 Agent 接收子代理的最终报告，但可能在其自己的回复中对其进行总结。要在面向用户的回复中逐字保留子代理输出，请在传递给主 `query()` 调用的提示词或 `systemPrompt` 选项中包含执行此操作的指令。
->
-> 在 v2.1.210 及更高版本中，Claude Code [在父代理读取最终消息之前扫描它以查找指令形状的模式](https://code.claude.com/docs/zh-CN/sub-agents.md#subagent-output-scanning)。扫描以三种不同的方式处理三种模式：
->
-> * **控制标签模仿**：Claude Code 就地中和仅由工具发出的标签，例如 `<system-reminder>` 块。它在开始角括号后插入反斜杠，不删除任何内容。
-> * **权限配置提及**：Claude Code 保持对权限配置的引用，例如 `.claude/settings.json`、`bypassPermissions` 或 `--dangerously-skip-permissions`，按原样写入。
-> * **轮次标记**：以 `Human:` 或 `Assistant:` 开头的行在冒号前获得反斜杠，因此消息无法模仿对话轮次边界。
->
-> 对于控制标签或权限配置匹配，Claude Code 在前面加上 `[harness: ...]` 标记行，命名匹配的模式；轮次标记匹配不添加标记行。这些是扫描所做的唯一修改：它从不删除或改写子代理的文本。
+## 子代理报告
+
+父 Agent 会收到子代理的最终报告，但可能会在自己的回复中对其进行总结。若要在面向用户的回复中逐字保留该报告，请在传递给主 `query()` 调用的 `prompt` 参数或 `systemPrompt` 选项中提出此要求。
+
+在 v2.1.210 及更高版本中，Claude Code 会在父 Agent 读取最终报告之前[扫描其中类似指令的模式](https://code.claude.com/docs/zh-CN/sub-agents.md#subagent-output-scanning)。
 
 提前结束子代理的 API 错误（例如速率限制）永远不会作为其结果传递。有关前台和后台行为，请参阅[子代理中的 API 错误](https://code.claude.com/docs/zh-CN/sub-agents.md#api-errors-in-subagents)。
 

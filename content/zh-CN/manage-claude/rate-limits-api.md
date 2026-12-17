@@ -25,7 +25,7 @@ description: 使用速率限制 API 以编程方式读取您组织的 API 速率
 
 请使用 [Admin API 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys)或具有 `org:admin` 作用域的 OAuth 令牌进行身份验证。您也可以使用限定于组织的个人或服务账户密钥。个人或服务账户密钥拥有其所属用户或服务账户的权限。限定于单个工作区的密钥（包括工作区密钥）无法使用。请参阅 Admin API 页面的[身份验证](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#authentication)部分。
 
-SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admin API 密钥。SDK 将这些端点公开为 `client.organization.rate_limits` (typescript: `client.organization.rateLimits`; csharp, go: `client.Organization.RateLimits`; java: `client.organization().rateLimits()`; php: `$client->organization->rateLimits`) 和 `client.organization.workspaces.rate_limits` (typescript: `client.organization.workspaces.rateLimits`; csharp, go: `client.Organization.Workspaces.RateLimits`; java: `client.organization().workspaces().rateLimits()`; php: `$client->organization->workspaces->rateLimits`)。每个列表示例中的注释说明了它是会获取更多页面还是仅读取第一页。
+SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admin API 密钥。SDK 将这些端点公开为 `client.organization.rate_limits` (typescript: `client.organization.rateLimits`; csharp, go: `client.Organization.RateLimits`; java: `client.organization().rateLimits()`; php: `$client->organization->rateLimits`; rust: `client.organization().rate_limits()`) 和 `client.organization.workspaces.rate_limits` (typescript: `client.organization.workspaces.rateLimits`; csharp, go: `client.Organization.Workspaces.RateLimits`; java: `client.organization().workspaces().rateLimits()`; php: `$client->organization->workspaces->rateLimits`; rust: `client.organization().workspaces().rate_limits()`)。每个列表示例中的注释说明了它是会获取更多页面还是仅读取第一页。
 
 ## 快速开始
 
@@ -156,6 +156,30 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = RateLimitListParams::new();
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -304,6 +328,29 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = RateLimitListParams::new();
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -507,6 +554,29 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = RateLimitListParams::new().model(Model::ClaudeOpus5_5.as_str());
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
+  ```
 </CodeGroup>
 
 如果模型字符串不匹配任何组，端点将返回 404 错误。您的组织有权访问的任何模型都会匹配到其所属的组。`model` 参数仅在组织端点上受支持；工作区端点不接受该参数。
@@ -667,6 +737,29 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let mut rate_limits = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .list("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -897,6 +990,32 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
       puts "  #{limit.type}: #{limit.value} (#{limit.source.type})"
     end
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params =
+      RateLimitListParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").include_inherited(true);
+  let mut rate_limits = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          let source = limit.source.kind();
+          println!("  {}: {} ({source})", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -1203,6 +1322,34 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
     puts "#{limit.type}: #{limit.value}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let requests = WorkspaceRateLimitUpdateValue::builder()
+      .limit_type(WorkspaceRateLimitType::RequestsPerMinute)
+      .value(2000)
+      .build();
+  let input_tokens = WorkspaceRateLimitUpdateValue::builder()
+      .limit_type(WorkspaceRateLimitType::InputTokensPerMinute)
+      .value(None)
+      .build();
+  let params = RateLimitUpdateParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .rate_limit_id("rlt_01NwFawrTvAijwqn8AjKVBPS")
+      .limits([requests, input_tokens])
+      .build();
+  let entry = client
+      .organization()
+      .workspaces()
+      .rate_limits()
+      .update(params)
+      .await?;
+
+  for limit in entry.limits {
+      println!("{}: {}", limit.limit_type, limit.value);
+  }
+  ```
 </CodeGroup>
 
 响应是该组的条目，其形式与工作区列表端点 `data` 列表中的一个条目相同。其 `limits` 列出更改后工作区在该组上的覆盖值：已清除的限制器类型不会列出，当没有剩余覆盖值时 `limits` 为空。即使紧随其后发出的列表请求尚未显示这些更改，响应中也会包含该请求的更改。
@@ -1379,6 +1526,33 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
       puts "  #{limit.type}: #{limit.value}"
     end
   end
+  ```
+
+  ```rust Rust
+  use anthropic::types::organization::rate_limits::{
+      RateLimitListGroupType, RateLimitListParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = RateLimitListParams::new().group_type(RateLimitListGroupType::Batch);
+  let mut rate_limits = client
+      .organization()
+      .rate_limits()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(entry) = rate_limits.try_next().await? {
+      let group = entry.group.kind();
+      match entry.models {
+          Some(models) => println!("{group} ({})", models.join(", ")),
+          None => println!("{group}"),
+      }
+      for limit in entry.limits {
+          println!("  {}: {}", limit.limit_type, limit.value);
+      }
+  }
   ```
 </CodeGroup>
 

@@ -570,6 +570,39 @@ Here are the functions available in JSONSchema format:
   )
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+      /// The unit of temperature
+      unit: Option<Unit>,
+  }
+
+  #[derive(JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Unit {
+      Celsius,
+      Fahrenheit,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let tool = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather in a given location")
+      .input_examples([
+          json!({ "location": "San Francisco, CA", "unit": "fahrenheit" }),
+          json!({ "location": "Tokyo, Japan", "unit": "celsius" }),
+          json!({ "location": "New York, NY" }), // 'unit' is optional
+      ]);
+
+  let question = MessageParam::user("What's the weather like in San Francisco?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(tool);
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 示例会与您的工具模式一起包含在提示中，向 Claude 展示格式良好的工具调用的具体模式。这些模式表明何时包含可选参数、使用什么格式以及如何构建复杂输入。
@@ -865,6 +898,27 @@ Here are the functions available in JSONSchema format:
     ]
   )
   puts message
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let tool = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather in a given location");
+
+  let question = MessageParam::user("What's the weather like in San Francisco?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5, [question], 1024)
+      .add_tool(tool)
+      .tool_choice(ToolChoice::tool("get_weather"));
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 

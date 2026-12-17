@@ -68,7 +68,7 @@ Declare a larger window only for a model that accepts the larger requests. If th
 
 An effort level sets how much thinking Claude puts into each response. Higher levels give more thorough answers but take longer and use more tokens. Users choose the level with the **Effort** control in the model picker.
 
-Each model starts at Anthropic's recommended level unless you configure otherwise. The **Effort** control marks the recommended level **Default**. For a model that Claude Desktop can't identify from its ID, see [Map an unrecognized model ID to a Claude model](#map-an-unrecognized-model-id-to-a-claude-model).
+Each model starts at Anthropic's recommended level unless you configure otherwise. The **Effort** control marks the starting level: **Recommended** for Anthropic's recommended level, or **Default** where your `defaultModelEffort` or `maxEffort` sets the level. Before Claude Desktop 19.28495.1, the mark is always **Default**. For a model that Claude Desktop can't identify from its ID, see [Map an unrecognized model ID to a Claude model](#map-an-unrecognized-model-id-to-a-claude-model).
 
 ### Per-model effort cap
 
@@ -117,7 +117,7 @@ Without `behavesAs`, users can't change an unrecognized model's effort level. Wh
 
 Set [`alwaysStartWithDefaultModel`](https://claude.com/docs/third-party/claude-desktop/configuration#alwaysstartwithdefaultmodel) to `true` to start every new chat, task, and Code session on the [default model](#model-list-and-default-model) at its [starting effort level](#effort-levels), not on the user's last choice. When the user picks a model or effort level, the choice applies only to that conversation or session.
 
-If you leave `alwaysStartWithDefaultModel` unset, the default model and its starting effort level apply until a user picks a different model or effort level. Claude Desktop remembers that choice and starts the user's new conversations and sessions from it.
+If you leave `alwaysStartWithDefaultModel` unset, the default model and its starting effort level apply until a user picks a different model or effort level. Claude Desktop remembers that choice and starts the user's new conversations and sessions from it. In Claude Desktop 19.28495.1 or later, a new [project chat](https://claude.com/docs/third-party/claude-desktop/data-storage.md#access-between-tasks) starts on the model that the user saved for new projects in **Settings**, if it is on your list, and otherwise on the default model.
 
 When you turn the setting on, Claude Desktop keeps the choices users saved earlier. If you later turn it off, those choices apply again.
 

@@ -14,8 +14,14 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 12 月 16 日
 
+* [OpenTelemetry 导出](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)已结束 beta 阶段，遥测目标 API 不再需要 `telemetry-destinations-2026-08-11` beta 标头。请参阅[从 beta 版迁移](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#moving-from-the-beta)。
+* 在 Compliance API [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed) 中，`platform_telemetry_destination_created` 和 `platform_telemetry_destination_updated` 活动现在仅记录每个目标 URL 的协议、主机以及端口（如有），例如 `https://collector.example.com`。在此更改之前记录的活动仍保留完整 URL。
+* 我们已推出对[使用 Claude 登录](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude)的 beta 支持。您的用户可以从您的连接器、应用或网站使用其 Claude 账户注册或登录。
+* 现在，您无需申请访问权限，即可在 Claude Console 中创建用于通过 Claude 登录的应用。您最多可以使用 10 名测试用户对其进行测试，然后将其发布以供审核。请参阅[设置并发布您的登录应用](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-with-claude-setup)。
 * [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已涵盖 [advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)对其模型的调用。每次调用都有一个 [`anthropic.model_request`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-model-request) span，其中包含 advisor 的模型和令牌用量。
 * [API 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api)现已涵盖 Managed Agents 会话中的 compaction（压缩）。压缩所使用的模型和令牌用量现在位于其模型请求的 span 上，因此请更新任何从压缩 span 读取这些信息的查询。请参阅 [`anthropic.compaction`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-compaction)。
+* 我们已推出公开测试版的 [Rust SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/rust)。您可以从 Rust 调用 Claude API，并使用类型化的请求和响应、流式传输、结构化输出、重试、分页以及 OpenTelemetry 追踪。要从 [crates.io](https://crates.io/crates/anthropic) 安装它，请运行 `cargo add anthropic`。您可以使用 API 密钥、[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)或 `ant` CLI 配置文件进行身份验证。该 SDK 还可与 Amazon Bedrock、Claude Platform on AWS、Claude Models on Google Cloud（Anthropic managed 和 Google managed）以及 Microsoft Foundry 配合使用。在 1.0 版本之前，次要版本可能包含破坏性变更。
+* 用量和成本分析 API 现在可以按标签（例如成本代码）细分用量和成本，范围涵盖各个项目以及项目之外的聊天和会话。此功能目前面向符合条件的 Claude Enterprise 组织提供 beta 版本。请参阅[在报告中包含聊天和会话标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)。
 
 ### 2026 年 12 月 15 日
 
@@ -64,6 +70,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 12 月 3 日
 
+* [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api) 现在可以读取和替换访问包中的 GitHub 仓库和插件。这些端点目前面向 Claude Enterprise 组织提供 beta 版本，需使用 `experimental-claude-tag-2026-10-21` beta 标头。请参阅[管理 Claude Tag Bundle 的仓库](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-bundle-repositories)和[管理 Claude Tag Bundle 的插件](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-bundle-plugins)。
 * The Compliance API’s [remote session list](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#retrieve-remote-sessions) can now return only the sessions with activity since a given time: use `order_by=updated_at` with `updated_at.gte` or `updated_at.gt`. See [Poll for sessions with new activity](https://platform.claude.com/docs/en/manage-claude/compliance-sessions#poll-for-sessions-with-new-activity).
 * 我们已推出 beta 版 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform)（Terraform 提供程序），让您能够以代码形式管理 Claude Platform 资源。它可以管理组织资源，例如工作区、服务账户、Workload Identity Federation（工作负载身份联合）颁发者以及联合规则。它还可以管理 Claude Managed Agents 资源，例如智能体、环境、保管库和技能。在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-models-on-google-cloud-anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-platform-on-aws) 上，您可以管理[其中的许多资源](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#resources-on-each-cloud-platform)。在 [Claude Managed Agents on Amazon Bedrock](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#claude-managed-agents-on-amazon-bedrock) 上，您可以管理智能体、记忆存储和记忆。请使用源地址 `anthropics/anthropic` 从 Terraform Registry 安装。
 

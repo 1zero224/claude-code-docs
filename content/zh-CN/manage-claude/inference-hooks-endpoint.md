@@ -138,6 +138,23 @@ description: 构建 AI 安全服务器，用于接收已签名的推理钩子请
   end
   server.start
   ```
+
+  ```rust Rust
+  // 运行方式：cargo run
+  // 读取完整的响应体；转录内容可能达数 MB。
+  async fn verdict(_body: Bytes) -> Json<Value> {
+      Json(json!({ "action": "allow" }))
+  }
+
+  #[tokio::main]
+  async fn main() -> std::io::Result<()> {
+      let app = Router::new()
+          .fallback(post(verdict))
+          .layer(DefaultBodyLimit::max(64 * 1024 * 1024));
+      let listener = TcpListener::bind("0.0.0.0:8000").await?;
+      axum::serve(listener, app).await
+  }
+  ```
 </CodeGroup>
 
 <Note>
@@ -497,7 +514,7 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
 
 [轮换密钥](https://platform.claude.com/docs/zh-CN/manage-claude/inference-hooks-configuration#rotate-your-signing-secret)是立即切换的，但使用先前密钥签名的请求在之后大约一分钟内仍可能到达，外加任何已在传输中的请求。请让您的 AI 安全服务器在切换期间同时接受两个密钥的签名，以免这些滞后的请求被拒绝。
 
-以下示例是服务器实现，因此没有 shell 选项卡：AI 安全服务器是一个长期运行的 HTTPS 服务，而不是一次性请求。每个示例仅使用该语言的标准库；[Standard Webhooks](https://www.standardwebhooks.com/) 项目也为大多数语言发布了验证库。
+以下示例是服务器实现：AI 安全服务器是一个长期运行的 HTTPS 服务，而不是一次性请求。如果某种语言的标准库提供 HMAC，则示例不使用其他任何库。[Standard Webhooks](https://www.standardwebhooks.com/) 项目也为大多数语言发布了验证库。
 
 <CodeGroup exclude="shell">
   ```python Python
@@ -884,6 +901,54 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
         OpenSSL.fixed_length_secure_compare(candidate, expected)
     end
   end
+  ```
+
+  ```rust Rust
+  use std::time::{SystemTime, UNIX_EPOCH};
+
+  use base64::prelude::*;
+  use hmac::{Hmac, KeyInit, Mac};
+  use http::HeaderMap;
+  use sha2::Sha256;
+
+  const TOLERANCE_SECONDS: u64 = 300;
+
+  /// 如果请求体是由 Anthropic 为该组织签名的，则返回 true。
+  fn verify(secret: &str, headers: &HeaderMap, body: &[u8]) -> bool {
+      // HeaderMap 查找名称时不区分大小写。
+      let header = |name| headers.get(name)?.to_str().ok();
+      let (Some(message_id), Some(timestamp), Some(signatures)) = (
+          header("webhook-id"),
+          header("webhook-timestamp"),
+          header("webhook-signature"),
+      ) else {
+          return false; // unsigned request: not from Anthropic
+      };
+
+      let now = SystemTime::now().duration_since(UNIX_EPOCH);
+      let (Ok(now), Ok(signed_at)) = (now, timestamp.parse()) else {
+          return false;
+      };
+      if now.as_secs().abs_diff(signed_at) > TOLERANCE_SECONDS {
+          return false; // replayed, or the clocks disagree
+      }
+
+      let key = match BASE64_STANDARD.decode(secret.trim_start_matches("whsec_")) {
+          Ok(key) if !key.is_empty() => key,
+          _ => return false, // misconfigured secret: reject rather than crash
+      };
+
+      let mac = Hmac::<Sha256>::new_from_slice(&key)
+          .expect("HMAC takes a key of any length")
+          .chain_update(format!("{message_id}.{timestamp}."))
+          .chain_update(body);
+
+      // verify_slice() 以恒定时间进行比较。
+      signatures
+          .split_whitespace()
+          .filter_map(|candidate| BASE64_STANDARD.decode(candidate.strip_prefix("v1,")?).ok())
+          .any(|signature| mac.clone().verify_slice(&signature).is_ok())
+  }
   ```
 </CodeGroup>
 

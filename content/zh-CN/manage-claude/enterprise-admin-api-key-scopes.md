@@ -59,7 +59,7 @@ description: 了解 Enterprise Admin API 密钥的各作用域允许执行的操
 Claude Tag 是在 Slack 中作为团队成员工作的 Claude。“Access bundle”（访问包）是一组已命名的访问权限（例如连接器和代码仓库），Claude 可以在 Slack 频道或工作区中使用这些权限。
 
 * `read:claude_tag`：读取 Claude Tag 的 Slack 设置和访问包。
-* `write:claude_tag`：设置和移除频道、更改设置、更改访问包的指令，以及附加和分离访问包。
+* `write:claude_tag`：设置和移除频道；更改设置；更改访问包的指令、代码仓库、插件和凭据；以及附加和分离访问包。
 
 有关这些作用域涵盖的端点，请参阅 [Claude Tag API](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api)。
 

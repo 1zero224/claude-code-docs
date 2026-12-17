@@ -1,14 +1,14 @@
 ---
-title: 架构与组件
+title: Claude Platform 上的 MCP 隧道架构
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts
 description: MCP 隧道部署各组成部分的规范名称、两种凭据配置模式以及连接模型。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
-本页定义了 [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)文档中使用的术语。多个组件在配置文件、容器镜像和正文中以不同名称出现；下表为每个组件给出一个规范名称，并列出您可能遇到的别名。
+本页定义了 [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)文档（适用于 Claude Platform）中使用的术语。多个组件在配置文件、容器镜像和正文中以不同名称出现；下表为每个组件给出一个规范名称，并列出您可能遇到的别名。
 
 ## 组件
 
@@ -70,5 +70,5 @@ sequenceDiagram
 
 ## 另请参阅
 
-* [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview)，了解安全模型和责任共担表
+* [Claude Platform 上的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview)，了解安全模型和责任共担表
 * [MCP 隧道参考](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference)，了解代理配置字段、证书要求和设置组件

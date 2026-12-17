@@ -323,6 +323,29 @@ featureMetadata:
     puts "Error: #{e.message}"
   end
   ```
+
+  ```rust Rust
+  /// 拒绝后重置对话上下文
+  fn reset_conversation(messages: &mut Vec<MessageParam>) {
+      messages.clear();
+      println!("Conversation reset due to refusal");
+  }
+
+  let client = anthropic::Client::from_env()?;
+  let mut messages = vec![MessageParam::user("Hello")];
+
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 1024);
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      // 检查消息增量中是否有拒绝
+      if let MessageStreamEvent::MessageDelta(event) = event
+          && event.delta.stop_reason == Some(StopReason::Refusal)
+      {
+          reset_conversation(&mut messages);
+          break;
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 当前的拒绝类型

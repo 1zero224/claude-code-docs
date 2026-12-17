@@ -29,7 +29,7 @@ description: 将模型调用从您自托管的 Claude Managed Agents 服务器�
 
 智能体使用模型的 Claude API ID 来指定模型，例如 `claude-opus-5-5`。服务器会转换该 ID，因此同一个智能体定义无需修改即可在任何提供该模型的提供商下运行。
 
-某些工具和智能体设置取决于提供商。请参阅[取决于推理提供商的差异](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#differences-that-depend-on-your-inference-provider)。
+某些工具和智能体设置取决于提供商。在选择提供商之前，请查看[各推理提供商的功能支持](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider/feature-support)。
 
 ## 向服务器提供云凭据
 
@@ -88,7 +88,7 @@ inference:
 
 凭据来自服务器的环境：
 
-* **Foundry API 密钥：** 设置 `ANTHROPIC_FOUNDRY_API_KEY`。在 Compose 堆栈中，[将该变量传递给服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#pass-a-credential-to-the-compose-stack)。在 Kubernetes 上，将其放入 `cma-server-upstream` Secret 中。如果您的服务器 values 文件中设置了 `earlierNames: true`，则该 Secret 使用另一个名称。请在 [Kubernetes：您的对象名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#object-names)中查找。
+* **Foundry API 密钥：** 设置 `ANTHROPIC_FOUNDRY_API_KEY`。在 Compose 堆栈中，[将该变量传递给服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#pass-a-credential-to-the-compose-stack)。在 Kubernetes 上，将其放入 `cma-server-upstream` Secret 中。如果您的服务器 values 文件中设置了 `earlierNames: true`，则该 Secret 使用另一个名称。请在[早期的对象和命令名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#object-names)中查找。
 * **Microsoft Entra ID：** 不设置 `ANTHROPIC_FOUNDRY_API_KEY`。服务器随后会为服务主体、Azure Kubernetes Service 上的工作负载身份或托管身份获取令牌。该身份需要在 Foundry 资源上拥有允许调用其模型部署的 Azure 角色。对于服务主体，请设置 `AZURE_TENANT_ID`、`AZURE_CLIENT_ID` 和 `AZURE_CLIENT_SECRET`。
 
 对 Foundry 的请求会指定一个部署，服务器将模型 ID 作为部署名称发送。如果某个部署使用其他名称，请使用 [`model_id_overrides`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#map-a-model-id-that-differs) 进行映射。
@@ -99,7 +99,7 @@ inference:
 
 ## 模型网关
 
-首先确认您的 “model gateway”（模型网关）接受哪种请求：
+首先确认您的网关接受哪种请求：
 
 * **与 Claude API 相同的请求，使用一个长期凭据：** 保留默认提供商。将 `ANTHROPIC_BASE_URL` 设置为网关的地址，并将 `ANTHROPIC_API_KEY` 或 `ANTHROPIC_AUTH_TOKEN` 设置为网关所需的凭据。
 * **与 Claude API 相同的请求，但使用短期令牌、在其他标头中传递的凭据或其自己的模型 ID：** 将 `inference.provider` 设置为 `gateway`，并将 `inference.gateway.format` 设置为 `anthropic-messages`。
@@ -132,10 +132,11 @@ inference:
 
 * 在 Compose 堆栈中，[将该变量传递](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#pass-a-credential-to-the-compose-stack)给服务器。
 
-* 在 Kubernetes 上，服务器 chart 无法传递您自己的变量。但它确实会传递 `ANTHROPIC_AUTH_TOKEN`，该变量从 `cma-server-upstream` Secret 中读取，因此请使用该名称：
+* 在 Kubernetes 上，请在运行 `helm install` 或 `helm upgrade` 之前将密钥放入 `cma-server-upstream` Secret 中，因为当 Secret 缺少该密钥时，新的服务器 pod 不会启动：
 
-  1. 设置 `env: { var: ANTHROPIC_AUTH_TOKEN }`。
-  2. 将网关的密钥以 `ANTHROPIC_AUTH_TOKEN` 为名称放入 `cma-server-upstream` Secret 中。如果您的服务器 values 文件中设置了 `earlierNames: true`，则该 Secret 使用另一个名称。请在 [Kubernetes：您的对象名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#object-names)中查找。
+  * 如果您的服务器 values 文件中设置了 `earlierNames: true`，则该 Secret 使用另一个名称。请在[早期的对象和命令名称](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade/special-cases#object-names)中查找。
+  * 以 `env` 给出的名称存储该密钥。在此示例中，该名称为 `LLM_GATEWAY_KEY`。服务器 chart 随后会将该变量传递给服务器。
+  * 该名称可使用大写字母、数字和下划线。chart 会拒绝它自己或服务器用于其他用途的名称，例如 `HTTPS_PROXY`。
 
 对于 `format: anthropic-messages`，请将 `gateway` 块替换为以下内容：
 

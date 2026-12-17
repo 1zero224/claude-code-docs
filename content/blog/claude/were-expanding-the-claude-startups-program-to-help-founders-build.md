@@ -30,9 +30,19 @@ Visit the [Claude Startups page](https://claude.com/programs/startups) to learn 
 For how startups use Claude Code day to day, see [The Claude Code guide for startups](https://claude.com/resources/articles/claude-code-guide-for-startups)
 *Based on one year of Claude Team with five Premium seats at $100 per seat per month, billed annually ($6,000), and the one-time credit ($1,000). Actual value depends on your number and type of seats. Credits are subject to our [Supplemental Credit Terms](https://www.anthropic.com/legal/credit-terms).
 **Based on the combined maximum value of all Claude Startup Stack offers at partner list prices as of September 2026. Actual value depends on which offers you redeem, your plan, and your team size. Offers are provided by partners and subject to their terms. Your company may not be able to receive or combine all offers.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -45,10 +55,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

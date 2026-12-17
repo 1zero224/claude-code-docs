@@ -247,6 +247,17 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question =
+      MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(ToolTextEditor20250728::new().max_characters(10000));
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 按以下方式使用文本编辑器工具：
@@ -583,6 +594,17 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   )
 
   puts response
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question =
+      MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(ToolTextEditor20250728::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 
@@ -1041,6 +1063,67 @@ Claude 首先使用文本编辑器工具查看文件：
 
   puts response
   ```
+
+  ```rust Rust
+  const PRIMES_PY: &str = r#"1: def is_prime(n):
+  2:     """Check if a number is prime."""
+  3:     if n <= 1:
+  4:         return False
+  5:     if n <= 3:
+  6:         return True
+  7:     if n % 2 == 0 or n % 3 == 0:
+  8:         return False
+  9:     i = 5
+  10:     while i * i <= n:
+  11:         if n % i == 0 or n % (i + 2) == 0:
+  12:             return False
+  13:         i += 6
+  14:     return True
+  15:
+  16: def get_primes(limit):
+  17:     """Generate a list of prime numbers up to the given limit."""
+  18:     primes = []
+  19:     for num in range(2, limit + 1)
+  20:         if is_prime(num):
+  21:             primes.append(num)
+  22:     return primes
+  23:
+  24: def main():
+  25:     """Main function to demonstrate prime number generation."""
+  26:     limit = 100
+  27:     prime_list = get_primes(limit)
+  28:     print(f"Prime numbers up to {limit}:")
+  29:     print(prime_list)
+  30:     print(f"Found {len(prime_list)} prime numbers.")
+  31:
+  32: if __name__ == "__main__":
+  33:     main()"#;
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let reply = "I'll help you fix the syntax error in your primes.py file. First, let me take \
+          a look at the file to identify the issue.";
+      let call = ToolUseBlockParam::builder()
+          .id("toolu_01AbCdEfGhIjKlMnOpQrStU")
+          .name("str_replace_based_edit_tool")
+          .input(json!({ "command": "view", "path": "primes.py" }))
+          .build();
+      let result = ContentBlockParam::tool_result(&call.id, PRIMES_PY);
+      let messages = [
+          MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?"),
+          MessageParam::assistant([ContentBlockParam::text(reply), call.into()]),
+          MessageParam::user([result]),
+      ];
+
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+          .add_tool(ToolTextEditor20250728::new());
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 <Tip>
@@ -1491,6 +1574,38 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let reply = "I found the syntax error in your primes.py file. In the `get_primes` function, \
+      there is a missing colon (:) at the end of the for loop line. Let me fix that for you.";
+  let input = json!({
+      "command": "str_replace",
+      "path": "primes.py",
+      "old_str": "    for num in range(2, limit + 1)",
+      "new_str": "    for num in range(2, limit + 1):",
+  });
+  let call = ToolUseBlockParam::builder()
+      .id("toolu_01PqRsTuVwXyZAbCdEfGh")
+      .name("str_replace_based_edit_tool")
+      .input(input)
+      .build();
+  let result = ContentBlockParam::tool_result(
+      &call.id,
+      "Successfully replaced text at exactly one location.",
+  );
+  let messages = [
+      // 之前的消息……
+      MessageParam::assistant([ContentBlockParam::text(reply), call.into()]),
+      MessageParam::user([result]),
+  ];
+
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+      .add_tool(ToolTextEditor20250728::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 最后，Claude 会对修复进行完整的解释：
@@ -1670,6 +1785,21 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
         end
       end
       ```
+
+      ```rust Rust
+      fn handle_editor_tool(call: &ToolUseBlock) -> Result<String, String> {
+          let command = call.input["command"].as_str().unwrap_or_default();
+          let file_path = call.input["path"].as_str().unwrap_or_default();
+
+          match command {
+              "view" => todo!("Read and return file contents"),
+              "str_replace" => todo!("Replace text in file"),
+              "create" => todo!("Create new file"),
+              "insert" => todo!("Insert text at location"),
+              _ => Err(format!("Error: Unknown command {command}")),
+          }
+      }
+      ```
     </CodeGroup>
   </Step>
 
@@ -1719,7 +1849,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       ```
 
       ```csharp C#
-      // 处理 Claude 响应中的 tool use（工具使用）
+      // 处理 Claude 响应中的工具使用
       foreach (var block in response.Content)
       {
           if (block.TryPickToolUse(out var toolUse))
@@ -1791,6 +1921,21 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
         {type: "tool_result", tool_use_id: block.id, content: handle_editor_tool(block.input)}
       end
+      ```
+
+      ```rust Rust
+      // 处理 Claude 响应中的工具使用
+      let mut tool_results = Vec::new();
+      for call in response.tool_uses() {
+          // 根据命令运行工具
+          let result = handle_editor_tool(call);
+
+          // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
+          tool_results.push(match result {
+              Ok(output) => call.result(output),
+              Err(error) => call.error_result(error),
+          });
+      }
       ```
     </CodeGroup>
   </Step>
@@ -1996,6 +2141,21 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
         backup_path
       end
       ```
+
+      ```rust Rust
+      /// 在编辑文件前为其创建备份。
+      fn backup_file(file_path: &Path, backup_dir: &Path) -> io::Result<Option<PathBuf>> {
+          if !file_path.exists() {
+              return Ok(None);
+          }
+
+          // 将 backup_dir 置于 Claude 可编辑的目录之外
+          let file_name = file_path.file_name().unwrap_or_default().display();
+          let backup_path = backup_dir.join(format!("{}-{file_name}", Uuid::new_v4()));
+          fs::copy(file_path, &backup_path)?;
+          Ok(Some(backup_path))
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -2143,6 +2303,22 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
         end
       end
       ```
+
+      ```rust Rust
+      /// 仅当恰好有一处匹配时才替换文本。
+      fn safe_replace(file_path: &Path, old_text: &str, new_text: &str) -> io::Result<String> {
+          let content = fs::read_to_string(file_path)?;
+
+          match content.matches(old_text).count() {
+              0 => Ok("Error: No match found".to_string()),
+              1 => {
+                  fs::write(file_path, content.replace(old_text, new_text))?;
+                  Ok("Successfully replaced text".to_string())
+              }
+              count => Ok(format!("Error: Found {count} matches")),
+          }
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -2281,6 +2457,29 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       rescue SystemCallError => e
         "Verification failed: #{e.message}"
       end
+      ```
+
+      ```rust Rust
+      /// 在进行更改后运行测试或检查。
+      fn verify_changes(file_path: &str) -> String {
+          if !file_path.ends_with(".py") {
+              return "No checks defined for this file type".to_string();
+          }
+
+          // 对于 Python 文件，检查语法错误
+          // -I 可阻止 Python 导入工作目录中的文件
+          let check = Command::new("python3")
+              .args(["-I", "-m", "py_compile", file_path])
+              .output();
+          match check {
+              Ok(output) if output.status.success() => "Syntax check passed".to_string(),
+              Ok(output) => format!(
+                  "Verification failed: {}",
+                  String::from_utf8_lossy(&output.stderr)
+              ),
+              Err(error) => format!("Verification failed: {error}"),
+          }
+      }
       ```
     </CodeGroup>
   </Accordion>

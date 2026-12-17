@@ -190,6 +190,38 @@ description: 在工具调用为异步时，防止有风险的步骤基于伪造�
   outcome = issue_refund("refund_2abc3def")
   puts "#{outcome[:status]}: #{outcome[:content]}"
   ```
+
+  ```rust Rust
+  use std::collections::HashSet;
+
+  struct ToolOutcome {
+      status: &'static str,
+      content: String,
+  }
+
+  // 当 Claude 调用 issue_refund 工具时运行。由您的审批系统填充
+  // approved_refunds。对话中的任何内容都无法写入它。
+  fn issue_refund(refund_id: &str, approved_refunds: &HashSet<String>) -> ToolOutcome {
+      if !approved_refunds.contains(refund_id) {
+          return ToolOutcome {
+              status: "failed",
+              content: format!("Refund {refund_id} has no approval on record. Nothing was paid."),
+          };
+      }
+      // 在此处放置您的支付代码。每笔退款只支付一次。
+      // 从您自己的退款记录中获取金额和收款人。
+      ToolOutcome {
+          status: "completed",
+          content: format!("Refund {refund_id} is paid."),
+      }
+  }
+
+  fn main() {
+      let approved_refunds = HashSet::new();
+      let outcome = issue_refund("refund_2abc3def", &approved_refunds);
+      println!("{}: {}", outcome.status, outcome.content);
+  }
+  ```
 </CodeGroup>
 
 您的循环会将返回的 `status` 和 `content` 放入该调用的 `tool_result` 块中。

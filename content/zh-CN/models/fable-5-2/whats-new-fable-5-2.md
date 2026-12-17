@@ -196,6 +196,11 @@ Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 
   model = Anthropic::Model::CLAUDE_FABLE_5_1 # Before
   model = Anthropic::Model::CLAUDE_FABLE_5_2 # After
   ```
+
+  ```rust Rust
+  let model = Model::ClaudeFable5_1; // Before
+  let model = Model::ClaudeFable5_2; // After
+  ```
 </CodeGroup>
 
 然后检查以下事项：

@@ -39,7 +39,7 @@ featureMetadata:
 
 写入会替换整个列表，因此请先读取列表，然后发送您想要的完整列表。如果您要替换正在使用的范围，请改为按照[如果您将流量迁移到新范围](https://platform.claude.com/docs/zh-CN/manage-claude/ip-allowlist-api#if-you-move-traffic-to-a-new-range)中的步骤操作。
 
-每个请求都必须包含 [`anthropic-version` 标头](https://platform.claude.com/docs/zh-CN/api/versioning)和 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: admin-ip-allowlist-2026-10-22`。在允许列表开启期间，请从列表中的地址发送请求。IPv4 和 IPv6 各自需要单独的范围。 SDK 和 `ant` CLI 会为您发送 beta 标头。它们从 `ANTHROPIC_AUTH_TOKEN` 读取令牌，或从 `ANTHROPIC_API_KEY` 读取密钥。当两者都已设置时，它们会发送密钥，因此如需使用令牌，请取消设置密钥。
+每个请求都必须包含 [`anthropic-version` 标头](https://platform.claude.com/docs/zh-CN/api/versioning)和 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: admin-ip-allowlist-2026-10-22`。在允许列表开启期间，请从列表中的地址发送请求。IPv4 和 IPv6 各自需要单独的范围。SDK 和 `ant` CLI 会为您发送 beta 标头。它们从 `ANTHROPIC_AUTH_TOKEN` 读取令牌，或从 `ANTHROPIC_API_KEY` 读取密钥。当两者都已设置时，它们会发送密钥，因此如需使用令牌，请取消设置密钥。
 
 <Steps>
   <Step title="读取当前列表">
@@ -125,6 +125,22 @@ featureMetadata:
 
       puts "ranges: #{allowlist.ip_ranges.join(", ")}"
       puts "version: #{allowlist.ip_ranges_version}"
+      ```
+
+      ```rust Rust
+      // cargo add anthropic --features admin
+      let client = anthropic::Client::from_env()?;
+
+      let params = IpAllowlistRetrieveParams::new();
+      let allowlist = client
+          .beta()
+          .organization()
+          .ip_allowlist()
+          .retrieve(params)
+          .await?;
+
+      println!("ranges: {}", allowlist.ip_ranges.join(", "));
+      println!("version: {}", allowlist.ip_ranges_version);
       ```
     </CodeGroup>
 
@@ -268,6 +284,24 @@ featureMetadata:
 
       puts "ranges: #{allowlist.ip_ranges.join(", ")}"
       puts "version: #{allowlist.ip_ranges_version}"
+      ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let params = IpAllowlistUpdateParams::builder()
+          .ip_ranges(["198.51.100.0/24", "203.0.113.0/24", "2001:db8::/48"])
+          .ip_ranges_version("09b7842f4c2732d8848f1d4c2fa72b037903aaa8568c48d3db55a3c7bed395a8")
+          .build();
+      let allowlist = client
+          .beta()
+          .organization()
+          .ip_allowlist()
+          .update(params)
+          .await?;
+
+      println!("ranges: {}", allowlist.ip_ranges.join(", "));
+      println!("version: {}", allowlist.ip_ranges_version);
       ```
     </CodeGroup>
 

@@ -205,6 +205,16 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("List all Python files in the current directory.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(ToolBash20250124::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 Claude 会以 `stop_reason: "tool_use"` 和一个 `tool_use` 块进行响应，其中包含供您的应用程序运行的命令：
@@ -731,6 +741,89 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       puts session.execute_command("cd /tmp && pwd")
       puts session.execute_command("pwd") # still /tmp: the session kept its state
       ```
+
+      ```rust Rust
+      use std::{io, process::Stdio};
+
+      use nix::{
+          sys::signal::{Signal, killpg},
+          unistd::Pid,
+      };
+      use tokio::{
+          io::{AsyncBufReadExt, AsyncWriteExt, BufReader},
+          process::{Child, ChildStdin, ChildStdout, Command},
+      };
+      use uuid::Uuid;
+
+      /// 一个在命令之间保持存活的 bash 进程，以便状态得以保留。
+      struct BashSession {
+          process: Child,
+          stdin: ChildStdin,
+          stdout: BufReader<ChildStdout>,
+      }
+
+      impl BashSession {
+          fn new() -> io::Result<Self> {
+              let mut process = Command::new("/bin/bash")
+                  .args(["-c", "exec /bin/bash 2>&1"]) // interleave errors with output, in order
+                  // 移除 API 密钥和令牌，使 Claude 的命令不会继承它们
+                  .env_remove("ANTHROPIC_API_KEY")
+                  .env_remove("ANTHROPIC_AUTH_TOKEN")
+                  .env_remove("ANTHROPIC_IDENTITY_TOKEN")
+                  .process_group(0) // own process group: a timeout can kill every child
+                  .stdin(Stdio::piped())
+                  .stdout(Stdio::piped())
+                  .spawn()?;
+              let stdin = process.stdin.take().ok_or(io::ErrorKind::BrokenPipe)?;
+              let stdout = process.stdout.take().ok_or(io::ErrorKind::BrokenPipe)?;
+              Ok(Self {
+                  process,
+                  stdin,
+                  stdout: BufReader::new(stdout),
+              })
+          }
+
+          /// 在会话中运行命令并返回其输出。
+          async fn execute_command(&mut self, command: &str) -> io::Result<String> {
+              let sentinel = format!("__CLAUDE_BASH_DONE_{}__", Uuid::new_v4()); // unique for each call
+              let script = format!("{command}\necho {sentinel}\n");
+              self.stdin.write_all(script.as_bytes()).await?;
+
+              let mut output = String::new();
+              let mut lines = (&mut self.stdout).split(b'\n');
+              while let Some(line) = lines.next_segment().await? {
+                  let line = String::from_utf8_lossy(&line);
+                  if let Some((rest, _)) = line.split_once(&sentinel) {
+                      output.push_str(rest);
+                      break; // this command's output is complete
+                  }
+                  output.push_str(&line);
+                  output.push('\n');
+              }
+              Ok(output)
+          }
+
+          /// 终止 shell 及其启动的所有进程，然后启动一个新的 shell。
+          async fn restart(&mut self) -> io::Result<()> {
+              if let Some(pid) = self.process.id() {
+                  // 整个进程组可能已经退出
+                  let _ = killpg(Pid::from_raw(pid.cast_signed()), Signal::SIGKILL);
+              }
+              self.process.wait().await?;
+              *self = Self::new()?;
+              Ok(())
+          }
+      }
+
+      #[tokio::main]
+      async fn main() -> io::Result<()> {
+          let mut bash_session = BashSession::new()?;
+          print!("{}", bash_session.execute_command("cd /tmp && pwd").await?);
+          // 仍为 /tmp：会话保留了其状态
+          print!("{}", bash_session.execute_command("pwd").await?);
+          Ok(())
+      }
+      ```
     </CodeGroup>
 
     该会话将 stderr 与 stdout 交错输出，因此错误消息会出现在其发生的位置。该示例省略了完整实现还需要的内容：当命令挂起时，通过超时终止 shell 及其启动的所有进程，然后重启会话。[使用命令超时](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool#follow-implementation-best-practices)最佳实践展示了一种添加方式。
@@ -877,6 +970,22 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         # 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
         tool_results << {type: "tool_result", tool_use_id: block.id, content: result}
       end
+      ```
+
+      ```rust Rust
+      let mut tool_results = Vec::new();
+      for call in response.tool_uses().filter(|call| call.name == "bash") {
+          let result = if call.input["restart"] == true {
+              bash_session.restart().await?;
+              "Bash session restarted".to_string()
+          } else {
+              let command = call.input["command"].as_str().unwrap_or_default();
+              bash_session.execute_command(command).await?
+          };
+
+          // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
+          tool_results.push(call.result(result));
+      }
       ```
     </CodeGroup>
   </Step>
@@ -1233,6 +1342,27 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
 
       puts response.content
       ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let call = ToolUseBlockParam::builder()
+          .id("toolu_01A09q90qw90lq917835lq9")
+          .name("bash")
+          .input(json!({ "command": "ls *.py" }))
+          .build();
+      let result = ContentBlockParam::tool_result(&call.id, "analysis.py\nprocess_data.py\n");
+      let messages = [
+          MessageParam::user("List all Python files in the current directory."),
+          MessageParam::assistant([call]),
+          MessageParam::user([result]),
+      ];
+
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+          .add_tool(ToolBash20250124::new());
+      let response = client.messages().create(params).await?;
+      println!("{:#?}", response.content);
+      ```
     </CodeGroup>
 
     当 `stop_reason` 为 `tool_use` 时，重复"运行并返回"的循环。有关完整循环，请参阅[处理客户端工具的结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls#handling-results-from-client-tools)。
@@ -1479,6 +1609,35 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         [true, nil]
       end
       ```
+
+      ```rust Rust
+      const ALLOWED_COMMANDS: &[&str] = &[
+          "ls", "cat", "echo", "pwd", "grep", "find", "wc", "head", "tail",
+      ];
+      const SHELL_OPERATORS: &[&str] = &["&&", "||", "|", ";", "&", ">", "<", ">>"];
+
+      fn validate_command(command: &str) -> Result<(), String> {
+          // 按空白字符拆分：用于简单的警戒检查已足够
+          let mut tokens = command.split_whitespace();
+
+          // 仅允许显式 allowlist（允许列表）中的命令
+          let executable = tokens.next().ok_or("Empty command")?;
+          if !ALLOWED_COMMANDS.contains(&executable) {
+              return Err(format!("Command '{executable}' is not in the allowlist"));
+          }
+
+          // 拒绝以独立单词形式书写的 shell 运算符
+          for token in tokens {
+              // 带引号的令牌仍可能夹带展开（expansion）
+              let bare = token.trim_start_matches(['"', '\'']);
+              if SHELL_OPERATORS.contains(&token) || bare.starts_with(['$', '`']) {
+                  return Err(format!("Shell operator '{token}' is not allowed"));
+              }
+          }
+
+          Ok(())
+      }
+      ```
     </CodeGroup>
 
     此检查是针对明显错误的绊线，而非强制执行边界。它会拒绝本页其他示例中使用的带空格的链式操作（`&&`）、管道和重定向。它无法捕获与单词粘连在一起的操作符，例如 `cat data.txt|grep x`，因为分词器会将 `data.txt|grep` 保留在一个令牌内。请决定您的应用程序允许哪些命令和操作符。真正的控制手段是隔离：在容器或虚拟机中运行整个会话（请参阅[安全](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool#security)）。
@@ -1699,6 +1858,28 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         "Error: command did not finish within #{timeout} seconds"
       end
       ```
+
+      ```rust Rust
+      use std::{io, time::Duration};
+
+      /// 在会话中运行命令；若命令挂起，则替换该会话。
+      async fn execute_with_timeout(
+          session: &mut BashSession,
+          command: &str,
+          timeout: Duration,
+      ) -> io::Result<String> {
+          if let Ok(output) = tokio::time::timeout(timeout, session.execute_command(command)).await {
+              return output;
+          }
+
+          // 终止 shell 及该命令启动的所有进程，然后启动新的 shell
+          session.restart().await?;
+          Ok(format!(
+              "Error: command did not finish within {} seconds",
+              timeout.as_secs()
+          ))
+      }
+      ```
     </CodeGroup>
 
     终止操作会停止挂起的命令及其启动的所有进程。将消息作为错误 `tool_result` 返回（请参阅[处理错误](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool#handle-errors)），这会将该工具调用标记为失败。
@@ -1770,6 +1951,15 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         "echo 'Hello' > test.txt",
         "cat test.txt" # The session is still in /tmp
       ]
+      ```
+
+      ```rust Rust
+      // 在同一会话中运行的命令会保持状态
+      let commands = [
+          "cd /tmp",
+          "echo 'Hello' > test.txt",
+          "cat test.txt", // The session is still in /tmp
+      ];
       ```
     </CodeGroup>
   </Accordion>
@@ -1853,6 +2043,19 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         truncated = lines.first(max_lines).join("\n")
         "#{truncated}\n\n... Output truncated (#{lines.length} total lines) ..."
       end
+      ```
+
+      ```rust Rust
+      fn truncate_output(output: &str, max_lines: usize) -> String {
+          let lines: Vec<_> = output.lines().collect();
+          let total = lines.len();
+          if total > max_lines {
+              let truncated = lines[..max_lines].join("\n");
+              format!("{truncated}\n\n... Output truncated ({total} total lines) ...")
+          } else {
+              output.to_string()
+          }
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -1941,6 +2144,17 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
         AUDIT.info("output=#{output[0, 200].inspect}") # first 200 characters
         output
       end
+      ```
+
+      ```rust Rust
+      /// 在会话中运行命令，并保留其审计记录。
+      async fn execute_and_log(session: &mut BashSession, command: &str) -> std::io::Result<String> {
+          eprintln!("command={command:?}");
+          let output = session.execute_command(command).await?;
+          let start = format!("{output:.200}"); // first 200 characters
+          eprintln!("output={start:?}");
+          Ok(output)
+      }
       ```
     </CodeGroup>
 

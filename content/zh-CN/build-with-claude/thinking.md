@@ -362,6 +362,23 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
+  let response = client.messages().create(params).await?;
+
+  for block in &response.content {
+      match block {
+          ContentBlock::Thinking(block) => println!("\nThinking: {}", block.thinking),
+          ContentBlock::Text(block) => println!("\nResponse: {}", block.text),
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 响应先包含摘要形式的思考，然后是答案：
@@ -512,6 +529,15 @@ I'll use the **Euclidean algorithm**, repeatedly dividing and taking remainders.
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Summarize this article in one sentence.");
+  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 4096)
+      .thinking(ThinkingConfigParam::disabled());
+  let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
 
@@ -866,9 +892,33 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          MessageStreamEvent::ContentBlockStart(event) => {
+              println!("\nStarting {} block...", event.content_block.kind());
+          }
+          MessageStreamEvent::ContentBlockDelta(event) => match event.delta {
+              ContentBlockDelta::Thinking(delta) => print!("{}", delta.thinking),
+              ContentBlockDelta::Text(delta) => print!("{}", delta.text),
+              _ => {}
+          },
+          _ => {}
+      }
+      stdout().flush()?;
+  }
+  ```
 </CodeGroup>
 
-要在流式传输后重新组装带有签名的完整思考块，请使用 SDK 的消息累积辅助方法 `stream.get_final_message()` (typescript: `stream.finalMessage()`; ruby: `stream.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`)，而不是自己拼接增量。
+要在流式传输后重新组装带有签名的完整思考块，请使用 SDK 的消息累积辅助方法 `stream.get_final_message()` (typescript: `stream.finalMessage()`; ruby: `stream.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`; rust: `.accumulate()`)，而不是自己拼接增量。
 
 <Accordion title="完整的流式事件跟踪">
   ```sse Output
@@ -1387,7 +1437,7 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 
 ### 长请求
 
-当 `max_tokens` 大于 21,333 时，SDK 要求使用流式传输，以避免长时间运行的请求出现 HTTP 超时。这是客户端验证，而非 API 限制。如果您不需要增量处理事件，请将 `.stream()` (java: `.createStreaming()`; csharp: `.CreateStreaming()`; go: `.NewStreaming()`; php: `->createStream()`) 与 `.get_final_message()` (typescript: `.finalMessage()`; ruby: `.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`) 配合使用，以获取完整的 `Message` 对象，而无需自行从各个事件中组装。请参阅[无需处理事件即可获取最终消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#get-the-final-message-without-handling-events)。启用思考时，响应时间会更长，因为生成思考块会增加处理时间。对于每个请求的思考量超过约 32k 令牌的工作负载，请使用[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)来避免网络问题：此类请求的运行时间可能长到触及系统超时和打开连接数限制。
+当 `max_tokens` 大于 21,333 时，SDK 要求使用流式传输，以避免长时间运行的请求出现 HTTP 超时。这是客户端验证，而非 API 限制。如果您不需要增量处理事件，请将 `.stream()` (java: `.createStreaming()`; csharp: `.CreateStreaming()`; go: `.NewStreaming()`; php: `->createStream()`; rust: `.create_stream()`) 与 `.get_final_message()` (typescript: `.finalMessage()`; ruby: `.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`; rust: `.accumulate()`) 配合使用，以获取完整的 `Message` 对象，而无需自行从各个事件中组装。请参阅[无需处理事件即可获取最终消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming#get-the-final-message-without-handling-events)。启用思考时，响应时间会更长，因为生成思考块会增加处理时间。对于每个请求的思考量超过约 32k 令牌的工作负载，请使用[批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)来避免网络问题：此类请求的运行时间可能长到触及系统超时和打开连接数限制。
 
 ## 后续步骤
 

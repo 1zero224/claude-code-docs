@@ -161,7 +161,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
 
   ```kotlin
-  implementation("com.anthropic:anthropic-java:3.22.0")
+  implementation("com.anthropic:anthropic-java:3.24.0")
   ```
 
   ```java Java
@@ -225,6 +225,36 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
     messages: [{ role: "user", content: "Hello, Claude" }]
   )
   puts(message.content)
+  ```
+
+  ### Rust (beta)
+
+  * [Rust SDK docs](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/rust)
+  * [crates.io](https://crates.io/crates/anthropic)
+
+  ```bash
+  cargo add anthropic
+  cargo add tokio --features macros,rt-multi-thread
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+      let params = MessageCreateParams::new(
+          Model::ClaudeOpus5_5,
+          [MessageParam::user("Hello, Claude")],
+          1024, // max_tokens
+      );
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
   ```
 
   ### CLI
@@ -312,11 +342,11 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   ## 最新动态
 
+  * December 16, 2026: [OpenTelemetry 导出结束 beta 阶段](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-out-of-beta) — OpenTelemetry 导出已结束 beta 阶段，遥测目标 API 不再需要 telemetry-destinations-2026-08-11 beta 标头。
+  * December 16, 2026: [Activity Feed 仅记录遥测目标 URL 的源](https://platform.claude.com/docs/zh-CN/release-notes/overview#activity-feed-telemetry-destination-urls) — 在 Compliance API Activity Feed 中，platform\_telemetry\_destination\_created 和 platform\_telemetry\_destination\_updated 活动现在仅记录每个目标 URL 的协议、主机以及端口（如有），例如 https\://collector.example.com。
+  * December 16, 2026: [使用 Claude 登录](https://platform.claude.com/docs/zh-CN/release-notes/overview#sign-in-with-claude) — 我们已推出对使用 Claude 登录的 beta 支持。
+  * December 16, 2026: [用于通过 Claude 登录的自助式应用](https://platform.claude.com/docs/zh-CN/release-notes/overview#sign-in-with-claude-self-serve) — 现在，您无需申请访问权限，即可在 Claude Console 中创建用于通过 Claude 登录的应用。
   * December 16, 2026: [advisor 调用的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-advisor-call-spans) — API 追踪现已涵盖 advisor 工具对其模型的调用。
-  * December 16, 2026: [压缩的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-compaction-spans) — API 追踪现已涵盖 Managed Agents 会话中的 compaction（压缩）。
-  * December 15, 2026: [来自受限沙箱的 Claude API 调用](https://platform.claude.com/docs/zh-CN/release-notes/overview#managed-agents-limited-sandbox-api-calls) — Claude API 已开始拒绝更多来自网络访问权限为 limited 的 Claude Managed Agents 云沙箱的调用，例如使用其他组织的 API 密钥或令牌进行的调用。
-  * December 15, 2026: [Claude Models on Google Cloud (Anthropic managed) 上的 OpenTelemetry API 追踪](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-api-tracing-google-cloud) — API 追踪现已在 Claude Models on Google Cloud (Anthropic managed) 上可用。
-  * December 15, 2026: [OpenAI 兼容端点的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-chat-completions-spans) — API 追踪现已涵盖对 OpenAI 兼容端点 POST /v1/chat/completions 的请求，并提供 anthropic.chat.completions.create span。
 
   [发布说明](https://platform.claude.com/docs/zh-CN/release-notes/overview)
 

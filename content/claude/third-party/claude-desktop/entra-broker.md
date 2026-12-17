@@ -44,7 +44,17 @@ The local [Microsoft 365 connector](https://claude.com/docs/third-party/claude-d
 
 Brokered sign-in is available on Windows and macOS. Linux has no OS identity broker.
 
-What happens on Linux, or on a Windows or macOS device where the broker is unavailable, depends on the feature. For the inference sign-in flows (Foundry, gateway, Amazon Bedrock, and Workforce Identity), the app shows an error that names the browser flow as the alternative rather than falling back to a browser or device-code flow, because a silent fallback would bypass the device policy the broker was chosen to satisfy. Managed MCP servers and the local [Microsoft 365 connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365.md#how-users-sign-in) fall back to the system browser instead. To make the local Microsoft 365 connector's sign-in fail rather than fall back, set [`microsoftAuthBroker`](https://claude.com/docs/third-party/claude-desktop/configuration#microsoftauthbroker) to `required` (Claude Desktop 1.49585.0 or later).
+What happens on Linux, or on a Windows or macOS device where the broker is unavailable, depends on the feature. For the inference sign-in flows (Foundry, gateway, Amazon Bedrock, and Workforce Identity), the app by default shows an error that names the browser flow as the alternative rather than falling back to a browser or device-code flow. Managed MCP servers and the local [Microsoft 365 connector](https://claude.com/docs/third-party/claude-desktop/connectors-m365.md#how-users-sign-in) fall back to the system browser instead. To make the local Microsoft 365 connector's sign-in fail rather than fall back, set [`microsoftAuthBroker`](https://claude.com/docs/third-party/claude-desktop/configuration#microsoftauthbroker) to `required` (Claude Desktop 1.49585.0 or later).
+
+If your sign-in uses `inferenceGatewayOidc` or `inferenceIdpOidc`, you can let the app fall back to the browser when the broker is missing, reports a fault, or can't use your `issuer`. Add `"browserFallback": true`, unquoted, to that key's JSON object, and keep the sign-in flow set to `broker`. The browser doesn't open if the user cancels the brokered sign-in, lets it time out, or is offline. Foundry and Workforce Identity sign-in have no fallback.
+
+Check the following before you turn on the fallback:
+
+* **Broker test**: test brokered sign-in with the fallback off first, because a sign-in that falls back hides a broker fault.
+* **App version**: the fallback requires Claude Desktop 19.28495.1 or later. An earlier version ignores `browserFallback` and uses only the broker.
+* **Redirect URIs**: under **Mobile and desktop applications**, register the [broker's redirect URIs](#register-the-entra-id-application) and `http://127.0.0.1/callback`. With `http://127.0.0.1/callback` registered, Entra ID accepts a browser sign-in for that registration on any device, so leave the fallback off if you rely on brokered sign-in alone.
+* **Conditional Access**: your policies also apply in the browser. If a policy requires a compliant or managed device, the default browser must be [integrated with device identity](#why-use-the-broker). If a policy requires token protection, leave the fallback off.
+* **Refresh token**: the browser sign-in can ask for `offline_access`, which the broker never does, so grant consent for that scope if your tenant requires it. After a fallback, the app stores any refresh token that Entra ID returns. If your organization allows only the broker to hold refresh tokens, leave the fallback off.
 
 ## GCC High and DoD tenants
 
@@ -86,7 +96,7 @@ On macOS, the broker is provided by Intune Company Portal. Each device needs:
 
 ## Token storage
 
-The operating system's broker holds the credential and renews it silently from the device's primary refresh token. The app stores only a reference to the signed-in account, not a refresh token. When the broker can no longer renew silently (for example, the device falls out of compliance or the user's sessions are revoked in Entra), the app prompts the user to sign in again.
+The operating system's broker holds the credential and renews it silently from the device's primary refresh token. The app stores only a reference to the signed-in account, not a refresh token, unless the sign-in [falls back to the browser](#platform-support). When the broker can no longer renew silently (for example, the device falls out of compliance or the user's sessions are revoked in Entra), the app prompts the user to sign in again.
 
 Claude Code in the terminal doesn't use the broker. If you let Claude Code sign in with the browser instead of the broker, for your gateway, your Amazon Bedrock proxy, in-app Workforce Identity sign-in, or in-app Entra ID sign-in, Claude Code can store a refresh token on the computer. See [Allow browser sign-in where your gateway uses the Entra broker](#allow-browser-sign-in-where-your-gateway-uses-the-entra-broker).
 

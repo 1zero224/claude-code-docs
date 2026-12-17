@@ -741,6 +741,41 @@ featureMetadata:
       ```
     </Accordion>
   </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+    use anthropic::types::messages::{MessageCreateParams, MessageParam, Model};
+    use schemars::JsonSchema;
+    use serde::Deserialize;
+
+    #[derive(Debug, Deserialize, JsonSchema)]
+    struct ContactInfo {
+        name: String,
+        email: String,
+        plan_interest: String,
+        demo_requested: bool,
+    }
+
+    let client = anthropic::Client::from_env()?;
+
+    let prompt = "Extract the key information from this email: \
+        John Smith (john@example.com) is interested in our Enterprise plan \
+        and wants to schedule a demo for next Tuesday at 2pm.";
+    let question = MessageParam::user(prompt);
+    let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+    let response = client.messages().parse::<ContactInfo>(params).await?;
+    println!("{:?}", response.parsed_output?);
+    ```
+
+    为您的类型派生 `Deserialize` 和 `JsonSchema`（来自 [`schemars` crate](https://docs.rs/schemars)），并在 `parse()` 中指定该类型。SDK 会转换该类型的 schema，将其作为 `output_config.format` 发送，并在 `parsed_output` 中返回反序列化后的值。
+
+    上述示例输出：
+
+    ```text Output wrap
+    ContactInfo { name: "John Smith", email: "john@example.com", plan_interest: "Enterprise", demo_requested: true }
+    ```
+  </Tab>
 </Tabs>
 
 ## SDK 转换的工作原理
@@ -1224,6 +1259,53 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
     {"name" => "John Smith", "email" => "john@example.com", "plan_interest" => "Enterprise", "demo_requested" => true}
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use anthropic::types::messages::{
+        JsonOutputFormat, MessageCreateParams, MessageParam, Model, OutputConfig,
+    };
+    use serde_json::{Value, json};
+
+    let client = anthropic::Client::from_env()?;
+
+    let format = JsonOutputFormat::new(json!({
+        "type": "object",
+        "properties": {
+            "name": { "type": "string" },
+            "email": { "type": "string" },
+            "plan_interest": { "type": "string" },
+            "demo_requested": { "type": "boolean" },
+        },
+        "required": ["name", "email", "plan_interest", "demo_requested"],
+        "additionalProperties": false,
+    }));
+
+    let prompt = "Extract the key information from this email: \
+        John Smith (john@example.com) is interested in our Enterprise plan \
+        and wants to schedule a demo for next Tuesday at 2pm.";
+    let question = MessageParam::user(prompt);
+    let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+        .output_config(OutputConfig::new().format(format));
+    let response = client.messages().create(params).await?;
+
+    let contact: Value = response.parse_output()?;
+    println!("{contact:#}");
+    ```
+
+    上述示例输出：
+
+    ```json Output
+    {
+      "name": "John Smith",
+      "email": "john@example.com",
+      "plan_interest": "Enterprise",
+      "demo_requested": true
+    }
+    ```
+
+    要将 [API 不支持的约束](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)移入字段描述，请在发送之前将 schema 传入 `anthropic::json_schema::transform()`。
+  </Tab>
 </Tabs>
 
 ## 常见用例
@@ -1669,6 +1751,45 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
       puts "Invoice #{invoice.invoice_number}: $#{invoice.total_amount}"
       invoice.line_items.each { |item| puts "#{item.quantity} x #{item.description}" }
       ```
+
+      ```rust Rust
+      // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct LineItem {
+          description: String,
+          quantity: f64,
+          unit_price: f64,
+      }
+
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct Invoice {
+          invoice_number: String,
+          date: String,
+          total_amount: f64,
+          line_items: Vec<LineItem>,
+          customer_name: String,
+      }
+
+      const INVOICE_TEXT: &str = "
+      Invoice #12345
+      Date: 2024-01-15
+      Customer: Acme Corp
+      2 widgets at $150.00 each
+      1 setup fee at $200.00
+      Total: $500.00
+      ";
+
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
+
+          let question = MessageParam::user(format!("Extract invoice data from: {INVOICE_TEXT}"));
+          let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096);
+          let response = client.messages().parse::<Invoice>(params).await?;
+          println!("{:?}", response.parsed_output?);
+          Ok(())
+      }
+      ```
     </CodeGroup>
   </Accordion>
 
@@ -1957,6 +2078,25 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
         ]
       )
       puts message.parsed_output
+      ```
+
+      ```rust Rust
+      // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct Classification {
+          category: String,
+          confidence: f64,
+          tags: Vec<String>,
+          sentiment: String,
+      }
+
+      let client = anthropic::Client::from_env()?;
+
+      let feedback_text = "Great product, but the delivery was slow.";
+      let question = MessageParam::user(format!("Classify this feedback: {feedback_text}"));
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let response = client.messages().parse::<Classification>(params).await?;
+      println!("{:?}", response.parsed_output?);
       ```
     </CodeGroup>
   </Accordion>
@@ -2414,6 +2554,41 @@ Claude 收到的是简化后的 schema，但会验证响应的辅助工具仍会
       )
       puts message.parsed_output
       ```
+
+      ```rust Rust
+      // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct Payload {
+          message: String,
+      }
+
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct ApiError {
+          code: String,
+          detail: String,
+      }
+
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct Metadata {
+          request_id: String,
+      }
+
+      #[derive(Debug, Deserialize, JsonSchema)]
+      struct ApiResponse {
+          status: String,
+          data: Payload,
+          errors: Option<Vec<ApiError>>,
+          metadata: Metadata,
+      }
+
+      let client = anthropic::Client::from_env()?;
+
+      let question =
+          MessageParam::user("Write an API response: request req_2abc3def has an invalid email.");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let response = client.messages().parse::<ApiResponse>(params).await?;
+      println!("{:?}", response.parsed_output?);
+      ```
     </CodeGroup>
   </Accordion>
 </AccordionGroup>
@@ -2861,6 +3036,38 @@ JSON 输出和严格工具使用解决的是不同的问题，并且可以协同
     ]
   )
   puts message
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct TripPlan {
+      summary: String,
+      next_steps: Vec<String>,
+  }
+
+  #[derive(JsonSchema)]
+  struct SearchFlights {
+      destination: String,
+      #[schemars(extend("format" = "date"))]
+      date: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  // JSON 输出：结构化响应格式
+  let format = JsonOutputFormat::for_type::<TripPlan>();
+
+  // 严格工具使用：保证工具参数符合规范
+  let tool = Tool::strict_for_type::<SearchFlights>("search_flights")
+      .description("Search for available flights to a destination on a specific date");
+
+  let question = MessageParam::user("Help me plan a trip to Paris departing May 15, 2026");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .output_config(OutputConfig::new().format(format))
+      .add_tool(tool);
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
   ```
 </CodeGroup>
 

@@ -48,13 +48,13 @@ featureMetadata:
 
 ## 读取队列深度
 
-`GET /v1/environments/{environment_id}/work/stats` (python, typescript, ruby: `client.beta.environments.work.stats()`; go, csharp: `client.Beta.Environments.Work.Stats()`; java: `client.beta().environments().work().stats()`; php: `$client->beta->environments->work->stats()`; cli: `ant beta:environments:work stats`) 返回某个环境的队列状态：
+`GET /v1/environments/{environment_id}/work/stats` (python, typescript, ruby: `client.beta.environments.work.stats()`; go, csharp: `client.Beta.Environments.Work.Stats()`; java, rust: `client.beta().environments().work().stats()`; php: `$client->beta->environments->work->stats()`; cli: `ant beta:environments:work stats`) 返回某个环境的队列状态：
 
 | 字段 | 含义 | 用途 |
 | ----- | ----- | ----- |
 | `depth` (csharp, go: `Depth`) | 等待被认领的项目。 | 扩缩您的 worker 集群，或针对积压发出告警。 |
 | `pending` (csharp, go: `Pending`) | 已被 worker 认领但尚未确认的项目。worker 辅助工具会在处理每个项目之前先确认它，因此在正常运行时该值保持在接近零的水平。 | 检测在认领和确认之间停滞的 worker：针对持续非零的值发出告警。 |
-| `oldest_queued_at` (java, php: `oldestQueuedAt`; csharp, go: `OldestQueuedAt`) | 队列中仍存在的最旧项目的时间戳，该项目要么正在等待被认领，要么已被认领但尚未确认。当不存在此类项目时为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。 | 查看最旧的项目已等待了多长时间。 |
+| `oldest_queued_at` (java, php: `oldestQueuedAt`; csharp, go: `OldestQueuedAt`) | 队列中仍存在的最旧项目的时间戳，该项目要么正在等待被认领，要么已被认领但尚未确认。当不存在此类项目时为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。 | 查看最旧的项目已等待了多长时间。 |
 | `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) | 在过去 30 秒内进行过轮询的 worker。 | 针对存活状态发出告警。 |
 
 <CodeGroup>
@@ -168,6 +168,20 @@ featureMetadata:
 
   puts "depth=#{stats.depth} pending=#{stats.pending}"
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let environment_id = std::env::var("ANTHROPIC_ENVIRONMENT_ID")?;
+      let work = client.beta().environments().work();
+      let stats = work.stats(environment_id).await?;
+
+      println!("depth={} pending={}", stats.depth, stats.pending);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```json
@@ -182,11 +196,11 @@ featureMetadata:
 
 ## 优雅地停止会话
 
-使用 `POST /v1/environments/{environment_id}/work/{work_id}/stop` (python, typescript, ruby: `client.beta.environments.work.stop()`; go, csharp: `client.Beta.Environments.Work.Stop()`; java: `client.beta().environments().work().stop()`; php: `$client->beta->environments->work->stop()`; cli: `ant beta:environments:work stop`) 请求处理特定会话的 worker 关闭该会话。
+使用 `POST /v1/environments/{environment_id}/work/{work_id}/stop` (python, typescript, ruby: `client.beta.environments.work.stop()`; go, csharp: `client.Beta.Environments.Work.Stop()`; java, rust: `client.beta().environments().work().stop()`; php: `$client->beta->environments->work->stop()`; cli: `ant beta:environments:work stop`) 请求处理特定会话的 worker 关闭该会话。
 
 默认情况下，工作项会进入 `stopping` 状态。worker 会在下一次租约心跳（lease heartbeat）时检测到这一点，取消该会话正在进行的工具调用，并确认关闭。随后工作项变为 `stopped`。Python SDK worker 无法取消同步执行的自定义工具（使用 `@beta_tool` 定义的工具）。它会先总共等待最多 150 秒，让此类调用完成。然后，它会让任何未完成的工具继续运行，并为其调用发布错误结果。
 
-传入 `force: true` (python: `force=True`; csharp: `Force = true`; go: `BetaSelfHostedWorkStopRequest: anthropic.BetaSelfHostedWorkStopRequestParam{Force: anthropic.Bool(true)}`; java: `.force(true)`; cli: `--force`) 可立即将工作项标记为 `stopped`，而无需等待 worker 的确认。强制停止并不会让正在进行的工具调用更早结束，因为 worker 仍然是在下一次心跳时才察觉到停止请求。
+传入 `force: true` (python: `force=True`; csharp: `Force = true`; go: `BetaSelfHostedWorkStopRequest: anthropic.BetaSelfHostedWorkStopRequestParam{Force: anthropic.Bool(true)}`; java, rust: `.force(true)`; cli: `--force`) 可立即将工作项标记为 `stopped`，而无需等待 worker 的确认。强制停止并不会让正在进行的工具调用更早结束，因为 worker 仍然是在下一次心跳时才察觉到停止请求。
 
 由于这些调用是从您的运维工具而非 worker 主机运行的，因此不会自动设置 `ANTHROPIC_WORK_ID`。在运行以下示例之前，请将其设置为目标工作项的 ID。要查找工作项的 ID，请使用环境密钥调用[列出工作项](https://platform.claude.com/docs/zh-CN/api/beta/environments/work/list)，并以 `Authorization: Bearer $ANTHROPIC_ENVIRONMENT_KEY` 的形式发送该密钥。该端点会拒绝您的组织 API 密钥。
 
@@ -324,6 +338,24 @@ featureMetadata:
   )
 
   puts work.state
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::beta::environments::work::WorkStopParams;
+
+      let client = anthropic::Client::from_env()?;
+
+      let params = WorkStopParams::builder()
+          .environment_id(std::env::var("ANTHROPIC_ENVIRONMENT_ID")?)
+          .work_id(std::env::var("ANTHROPIC_WORK_ID")?)
+          .build();
+      let work = client.beta().environments().work().stop(params).await?;
+
+      println!("{}", work.state);
+      Ok(())
+  }
   ```
 </CodeGroup>
 

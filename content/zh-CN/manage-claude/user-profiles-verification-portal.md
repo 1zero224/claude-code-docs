@@ -121,6 +121,20 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
   puts action_url.url
   ```
+
+  ```rust Rust
+  use anthropic::types::user_profiles::action_urls::{ActionUrlCreateParams, UserProfileAction};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = ActionUrlCreateParams::builder()
+      .user_profile_id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+      .action(UserProfileAction::enroll_end_user())
+      .build();
+  let action_url = client.user_profiles().action_urls().create(params).await?;
+
+  println!("{}", action_url.url);
+  ```
 </CodeGroup>
 
 响应中包含该链接及其失效时间：
@@ -139,7 +153,7 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 如果您的组织未启用创建注册链接的功能，该调用会返回 `404`。这与找不到用户配置文件 ID 时返回的状态相同，因此请先检查 ID。
 
-如果您使用的是 Claude Platform on AWS，请改用 `POST /v1/user_profiles/{id}/enrollment_url` 创建链接，并发送 `anthropic-beta: user-profiles-2026-08-18` 标头。该请求不需要请求体，响应包含相同的 `url` 和 `expires_at` 字段。在 SDK 和 CLI 中，该调用位于 beta 命名空间中：`client.beta.user_profiles.create_enrollment_url()` (typescript: `client.beta.userProfiles.createEnrollmentURL()`; csharp: `client.Beta.UserProfiles.CreateEnrollmentUrl()`; go: `client.Beta.UserProfiles.NewEnrollmentURL()`; java: `client.beta().userProfiles().createEnrollmentUrl()`; php: `$client->beta->userProfiles->createEnrollmentURL()`; cli: `ant beta:user-profiles create-enrollment-url`)。
+如果您使用的是 Claude Platform on AWS，请改用 `POST /v1/user_profiles/{id}/enrollment_url` 创建链接，并发送 `anthropic-beta: user-profiles-2026-08-18` 标头。该请求不需要请求体，响应包含相同的 `url` 和 `expires_at` 字段。在 SDK 和 CLI 中，该调用位于 beta 命名空间中：`client.beta.user_profiles.create_enrollment_url()` (typescript: `client.beta.userProfiles.createEnrollmentURL()`; csharp: `client.Beta.UserProfiles.CreateEnrollmentUrl()`; go: `client.Beta.UserProfiles.NewEnrollmentURL()`; java: `client.beta().userProfiles().createEnrollmentUrl()`; php: `$client->beta->userProfiles->createEnrollmentURL()`; cli: `ant beta:user-profiles create-enrollment-url`; rust: `client.beta().user_profiles().create_enrollment_url()`)。
 
 如果您使用的是托管于 Anthropic 的 Microsoft Foundry 部署，请通过创建该用户配置文件的 Claude API 组织来创建链接。`POST /v1/user_profiles/{id}/action_urls` 在 Microsoft Foundry 上不可用。
 
@@ -205,9 +219,25 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 关联账户或项目包括以下步骤：
 
-1. 您用于创建用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。他们在此处开始关联该账户或项目。
-2. 能够管理该 AWS 账户或 Google Cloud 项目中 IAM 的人员按照门户提供的说明进行操作。
-3. 您用于创建用户配置文件的组织的管理员或所有者在门户中完成验证。当门户将该账户或项目显示为 **Linked（已关联）** 时，关联即告完成。
+<Steps>
+  <Step title="开始关联">
+    请您用于创建用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。他们在此处开始关联该账户或项目。
+  </Step>
+
+  <Step title="按照门户的说明操作">
+    请能够管理该 AWS 账户或 Google Cloud 项目中 IAM 的人员按照门户提供的说明进行操作。
+  </Step>
+
+  <Step title="完成验证">
+    请同一组织的管理员或所有者在门户中完成验证。
+
+    门户可能会询问该账户或项目的用途，之后若要更改答案，您可能需要联系 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。请将您自己的使用量放在单独的账户或项目中，并为每个服务于终端客户的账户或项目选择 **Customer use（客户使用）**。
+  </Step>
+
+  <Step title="检查关联">
+    当门户将该账户或项目显示为 **Linked（已关联）** 时，关联即告完成。
+  </Step>
+</Steps>
 
 ## 后续步骤
 

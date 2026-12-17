@@ -24,7 +24,9 @@ description: 在您的 AWS 账户中创建 AWS KMS 密钥，并将其附加到 C
 
   如需限定这些权限的范围，请参阅 [IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#encryption-keys)。
 
-* 如果您是通过 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 获得访问权限的，您还需要开启 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)，并拥有一个除 Default Workspace 之外的工作区。否则，Anthropic 可能会拒绝附加该密钥。
+* [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 已开启，并且 Anthropic 已[批准您的组织使用访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。否则，Anthropic 可能会拒绝附加该密钥。
+
+* 如果您是通过 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 获得 CMEK 访问权限的，您需拥有一个除默认工作区之外的工作区。
 
 * 您有一个未附加任何密钥的工作区，最好是新工作区，因为[现有数据仍由 Anthropic 的密钥加密](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-how-it-works#when-your-key-takes-effect)。示例密钥策略需要用到该工作区的分区 ID。
 

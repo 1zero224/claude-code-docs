@@ -202,7 +202,7 @@ export function register(on) {
 | 终端中的 `claude`，包括编辑器的集成终端和 JetBrains 插件 | 是 | 是 |
 | 桌面应用的代码选项卡，WSL 或 SSH 会话除外 | 是 | 是，[元素表](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)标记为仅限终端的元素除外 |
 | 桌面应用中的 [WSL 会话](https://code.claude.com/docs/zh-CN/desktop-wsl.md) | 否，因为插件在 WSL 会话中不可用 | 否 |
-| 桌面应用中的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)，适用于仅安装在您计算机上的 mod | 否，因为桌面应用不会将其 hook 复制到远程机器 | 否 |
+| 桌面应用中的 [SSH 会话](https://code.claude.com/docs/zh-CN/desktop-ssh.md)，适用于仅安装在您计算机上的 mod | 否，因为桌面应用不会将其 hook 复制到远程机器 | 否 |
 | VS Code 扩展的聊天面板 | 是 | 是，需使用扩展版本 2.1.299 或更高版本。[不获取功能标志](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)的会话（例如 Amazon Bedrock 上的会话）需要 2.1.304 或更高版本。[渲染位置](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md#render-sites)表和[元素](https://code.claude.com/docs/zh-CN/plugins/mods/interface.md#build-a-tree-from-elements)表标出了该面板绘制的内容。 |
 | `claude -p` 和 [Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview.md) | 是 | 否 |
 | 从 claude.ai 或移动应用使用 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 是，在您机器上的会话中 | 在您机器上的终端中 |
@@ -238,11 +238,12 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 | :- | :- | :- | :- |
 | `cc-plugin-agents-md` | 将 `AGENTS.md` 加载为项目指令 | 每个会话，除了[无法读取 `AGENTS.md` 的会话](https://code.claude.com/docs/zh-CN/memory#when-agents-md-support-is-unavailable) | 在 `/plugin` 中禁用它，或[选择哪些指令文件加载](https://code.claude.com/docs/zh-CN/memory.md#choose-which-instruction-files-load) |
 | `cc-plugin-diff` | 接管 [`/diff`](https://code.claude.com/docs/zh-CN/interactive-mode#review-changes-with-%2Fdiff) 并绘制其窗格 | 交互式终端会话 | 在 `/plugin` 中禁用它。`/diff` 保持，Claude Code 的内置版本的命令回答它。 |
+| `cc-plugin-plan` | 接管 `/plan`，并在[侧边栏](https://code.claude.com/docs/zh-CN/permission-modes.md#plan-in-a-sidebar)中显示 Claude 的计划，您可以在其中对计划发表评论 | [全屏模式](https://code.claude.com/docs/zh-CN/fullscreen.md)下的部分终端会话 | 在 `/plugin` 中禁用它，以改用计划模式 |
 | `cc-plugin-plugin-authoring` | 给 Claude [`plugin-authoring` skill](https://code.claude.com/docs/zh-CN/plugins/mods/create#ask-claude-for-a-mod) 用于编写 mod | 除非 Anthropic 已远程关闭已安装的 mod | 在 `/plugin` 中禁用它 |
 | `cc-plugin-sec-default` | 保护您的组织管理的内容免受用户安装的 mods | [保护加载的地方](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#know-what-happens-by-default) | 您不能。管理员在托管设置中[设置顺序](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md#install-your-organizations-mods) |
-| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，或关闭分析，例如使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
+| `cc-plugin-telemetry` | 发送某些 mod（例如内置 mod）记录的分析记录 | Claude Code 自己的分析处于开启状态的任何地方 | 在 `/plugin` 中禁用它，这会让 Claude Code 自己的分析保持开启。若要同时停止该 mod 和这些分析，请设置 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/env-vars) |
 | `cc-plugin-you-should-know` | [You should know](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions)：一个侧边 Agent 在发现您可能错过的内容时，会在输入框上方显示一条注释 | 默认关闭，直到您[将其打开](https://code.claude.com/docs/zh-CN/interactive-mode.md#you-should-know-suggestions) | 在 `/plugin` 中禁用它 |
-| `cc-plugin-easel` | 为 Claude 提供一个绘制图表的工具，并在 MCP 结果采用受支持的时间序列格式（例如 Prometheus 范围查询结果）时，自动在其下方绘制图表 | 满足其[要求](#check-the-charts-mod-requirements)的会话 | 在 `/plugin` 中禁用它。若只想停止自动图表，请在 `/config` 中关闭 **Auto charts**。 |
+| `cc-plugin-easel` | 为 Claude 提供一个绘制图表的工具。对于采用受支持的时间序列格式（例如 Prometheus 范围查询结果）的 MCP 结果，您还可以自动获得图表 | 满足其[要求](#check-the-charts-mod-requirements)的会话 | 在 `/plugin` 中禁用它。若只想停止自动图表，请在 `/config` 中关闭 **Auto charts**。 |
 
 对于不在表中的 **Built-in** 插件，请[在 `/plugin` 中打开其详细信息](https://code.claude.com/docs/zh-CN/plugins/install#manage-installed-plugins)，以了解它的作用。
 
@@ -273,5 +274,5 @@ Claude Code 自身的一些功能就是 mod。要查看您的会话拥有哪些�
 * [使用 mods API](https://code.claude.com/docs/zh-CN/plugins/mods/api.md)：命令、工具、模型调用、计时器和文件
 * [测试 mod](https://code.claude.com/docs/zh-CN/plugins/mods/test.md)：在没有会话的情况下运行的自动化测试
 * [对 mod 进行故障排除](https://code.claude.com/docs/zh-CN/plugins/mods/troubleshoot.md)：mod 什么都不做的原因和调试日志
-* [为您的组织管理 mods](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md)：默认值、托管设置、查看 mod 和策略 mods
+* [为您的组织管理 mod](https://code.claude.com/docs/zh-CN/plugins/mods/admin.md)：默认值、托管设置、查看 mod 和策略 mods
 * [mod 参考](https://code.claude.com/docs/zh-CN/plugins/mods/reference.md)：在哪里查找事件和方法，以及限制

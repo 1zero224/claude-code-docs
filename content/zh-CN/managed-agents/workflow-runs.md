@@ -103,7 +103,7 @@ featureMetadata:
 
 运行以运行中或空闲状态开始。例如，达到预算会暂停正在运行的运行，使其变为空闲。随后提高或移除预算会使其再次运行，除非中断也暂停了它。当其工作流完成、智能体停止它、它失败、其生命周期到期或会话被归档时，正在运行的运行会结束。空闲的运行也可能结束，例如当智能体停止它或会话被归档时。
 
-运行从其 `workflow_run.created` 事件开始到其 `workflow_run.status_ended` 事件为止处于**打开**（open）状态，无论它是正在运行还是空闲。运行在暂停期间处于空闲状态，例如在达到会话预算时。运行有一个[生命周期限制](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#limits)，智能体可以在启动运行时设置它。运行等待您的客户端所花费的时间也计入该生命周期。暂停不会阻止运行的生命周期流逝，因此一直处于暂停状态的运行可能会以 `timeout_error` 结束。以下事件报告运行的开始、其阶段以及其结束。因达到预算而暂停时也会发送一个事件。中断后的暂停可能不会发送任何事件。每个 `workflow_run.*` 事件都包含 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)，仅当未创建运行时，它在 `workflow_run.error` 上才为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
+运行从其 `workflow_run.created` 事件开始到其 `workflow_run.status_ended` 事件为止处于**打开**（open）状态，无论它是正在运行还是空闲。运行在暂停期间处于空闲状态，例如在达到会话预算时。运行有一个[生命周期限制](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#limits)，智能体可以在启动运行时设置它。运行等待您的客户端所花费的时间也计入该生命周期。暂停不会阻止运行的生命周期流逝，因此一直处于暂停状态的运行可能会以 `timeout_error` 结束。以下事件报告运行的开始、其阶段以及其结束。因达到预算而暂停时也会发送一个事件。中断后的暂停可能不会发送任何事件。每个 `workflow_run.*` 事件都包含 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)，仅当未创建运行时，它在 `workflow_run.error` 上才为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
 
 ## 运行事件
 
@@ -111,12 +111,12 @@ featureMetadata:
 
 | 事件 | 何时到达 | 如何处理 |
 | ----- | ----- | ----- |
-| `workflow_run.created` | 智能体启动了一个运行。包含 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)（`wrun_…`）、运行的 `name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)，以及 `phases` (csharp, go: `Phases`)，即工作流声明的阶段，每个阶段都有一个 `id` (csharp, go: `ID`)、一个 `name` (csharp, go: `Name`) 和一个 `description` (csharp, go: `Description`)。当工作流未提供描述时，`description` (csharp, go: `Description`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。`phases` (csharp, go: `Phases`) 始终存在，且可以为空。运行和阶段的 `name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`) 是模型编写的文本，因此可能会重复您请求中的词语。运行的 `name` (csharp, go: `Name`) 也可能是服务器分配的。 | 将该运行记录为打开状态。显示其 `name` (csharp, go: `Name`)，并根据 `phases` (csharp, go: `Phases`) 显示进度。 |
+| `workflow_run.created` | 智能体启动了一个运行。包含 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)（`wrun_…`）、运行的 `name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)，以及 `phases` (csharp, go: `Phases`)，即工作流声明的阶段，每个阶段都有一个 `id` (csharp, go: `ID`)、一个 `name` (csharp, go: `Name`) 和一个 `description` (csharp, go: `Description`)。当工作流未提供描述时，`description` (csharp, go: `Description`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。`phases` (csharp, go: `Phases`) 始终存在，且可以为空。运行和阶段的 `name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`) 是模型编写的文本，因此可能会重复您请求中的词语。运行的 `name` (csharp, go: `Name`) 也可能是服务器分配的。 | 将该运行记录为打开状态。显示其 `name` (csharp, go: `Name`)，并根据 `phases` (csharp, go: `Phases`) 显示进度。 |
 | `workflow_run.status_running` | 当运行开始其工作时（可能在 `created` 之后一段时间），以及每次在预算处暂停后恢复时。中断后的恢复可能不会发送此事件。以空闲状态开始的运行可能会先收到 `workflow_run.status_idle`。 | 将运行显示为运行中。 |
 | `workflow_run.status_idle` | 运行已暂停，例如达到会话预算时。该事件不说明原因。中断后的暂停可能不会发送此事件。 | 要继续，请参阅[成本和预算](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#cost-and-budgets)或[在有打开的运行时中断会话](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#interrupt-a-session-with-runs-open)。 |
 | `workflow_run.phase_started`、`workflow_run.phase_ended` | 工作流进入或离开了某个阶段，或者运行结束时关闭了仍处于打开状态的阶段。结束事件不说明该阶段的工作是否完成。两者都包含 `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`)。结束事件还包含 `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`)，即它所关闭的开始事件的 `id` (csharp, go: `ID`)。两者都不包含阶段名称：请通过 `workflow_run_phase_id` (java: `workflowRunPhaseId`; php: `workflowRunPhaseID`; csharp, go: `WorkflowRunPhaseID`) 在 `workflow_run.created` 的 `phases` (csharp, go: `Phases`) 中查找。 | 更新进度。阶段一次运行一个，按 `phases` (csharp, go: `Phases`) 的顺序，每个阶段最多运行一次，但 API 不保证这一点。通过 `phase_started_id` (java: `phaseStartedId`; php: `phaseStartedID`; csharp, go: `PhaseStartedID`) 将阶段的结束与其开始对应起来。请处理多个阶段同时打开、某个阶段不在 `phases` (csharp, go: `Phases`) 中，以及某个已列出的阶段从未开始的情况，即使在已完成的运行中也是如此。每个开始的阶段也都会在运行的 `workflow_run.status_ended` 之前结束。 |
 | `workflow_run.status_ended` | 运行已结束。始终是该运行的最后一个 `workflow_run.*` 事件。包含 `result` (csharp, go: `Result`)。 | 读取 `result` (csharp, go: `Result`)（见下表）。然后智能体会获得一个轮次来读取运行是如何结束的。在达到预算时，或在主线程等待您的客户端时，该轮次会延后到来。中断后，该轮次可能不会到来：请发送一个 `user.message`，或自行读取 `result` (csharp, go: `Result`)。归档或终止后，该轮次不会到来。 |
-| `workflow_run.error` | 服务器报告运行的错误，或它拒绝的启动。以 `error` 结束的运行会在其 `workflow_run.status_ended` 之前收到此事件，带有相同的错误。包含 `error` (csharp, go: `Error`)：一个 `type` (csharp, go: `Type`) 和一个可以安全记录到日志的 `message` (csharp, go: `Message`)。当未创建运行时，`workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。 | 将其记录到日志，不要将其视为运行的结束。如果 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)，则没有运行启动。否则，请继续跟踪该运行，直到其 `workflow_run.status_ended`。 |
+| `workflow_run.error` | 服务器报告运行的错误，或它拒绝的启动。以 `error` 结束的运行会在其 `workflow_run.status_ended` 之前收到此事件，带有相同的错误。包含 `error` (csharp, go: `Error`)：一个 `type` (csharp, go: `Type`) 和一个可以安全记录到日志的 `message` (csharp, go: `Message`)。当未创建运行时，`workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。 | 将其记录到日志，不要将其视为运行的结束。如果 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)，则没有运行启动。否则，请继续跟踪该运行，直到其 `workflow_run.status_ended`。 |
 
 借助[异步工具](https://platform.claude.com/docs/zh-CN/managed-agents/async-tools)，智能体可以在某个调用等待您的客户端时读取运行的结束方式。
 
@@ -187,7 +187,7 @@ featureMetadata:
 
 一次运行中的每个智能体都在自己的[会话线程](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads)中工作，该线程由服务器根据工作流的需要创建。您可以像对待任何子线程一样列出、读取和流式传输运行的线程，并从主事件流中回答它们的工具调用。要停止它们，请让智能体停止该运行（请参阅[在有打开的运行时中断会话](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#interrupt-a-session-with-runs-open)）。
 
-* **分组：** 运行的线程带有该运行的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)，宣告该线程的 `session.thread_created` 事件也是如此。其他线程以及宣告它们的 `session.thread_created` 事件的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 设置为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
+* **分组：** 运行的线程带有该运行的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`)，宣告该线程的 `session.thread_created` 事件也是如此。其他线程以及宣告它们的 `session.thread_created` 事件的 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 设置为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。
 * **智能体：** `agent` (csharp, go: `Agent`) 显示线程所运行的智能体。对于您在 `multiagent` (csharp, go: `Multiagent`) 中 [`workflows` (csharp, go: `Workflows`) 的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)中列出的智能体，`agent` (csharp, go: `Agent`) 包含该智能体的 `id` (csharp, go: `ID`) 和 `version` (csharp, go: `Version`)。您列出的子智能体的线程也会显示它们。对于工作流定义的智能体（内联智能体），`agent` (csharp, go: `Agent`) 的 `type` 为 `inline`，且没有 `id` (csharp, go: `ID`) 或 `version` (csharp, go: `Version`)。它使用工作流编写的系统提示，而不是会话智能体的系统提示。它还带有工作流为其指定的名称和描述。如果工作流未指定名称，服务器会分配一个。它使用会话智能体（即会话所运行的智能体）的模型。它的工具、MCP 服务器和技能是会话智能体的子集。它会获得全部这些内容，但 API 不保证这一点。它的工具保留各自的权限策略。
 * **线程共享的内容：** 运行的线程在会话的沙箱中工作，因此每个线程都处理相同的文件。这包括会话挂载的记忆存储中的文件。工作流定义的智能体使用会话为其 MCP 服务器解析的凭据来使用这些服务器。每个线程都有自己的对话历史。
 * **事件：** 运行线程的 `session.thread_created`、`session.thread_status_running`、`session.thread_status_idle` 和 `session.thread_status_terminated` 事件也会到达主事件流（请参阅[运行事件](https://platform.claude.com/docs/zh-CN/managed-agents/workflow-runs#run-events)）。其消息事件保留在它自己的流上。服务器发送其线程 webhook 的方式与任何子线程相同。关于线程自身的流记录了什么，请参阅[会话线程事件](https://platform.claude.com/docs/zh-CN/managed-agents/session-threads#session-thread-events)。
@@ -966,6 +966,105 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsAgentEvaluatedPermission as Permission,
+      BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+      BetaManagedAgentsStreamSessionEvents as Event,
+      BetaManagedAgentsUserToolConfirmationResult as Confirmation,
+  };
+
+  let mut open_runs = HashMap::new(); // workflow_run_id -> run name
+  let mut phase_names = HashMap::new(); // (run ID, phase ID) -> phase name
+
+  // 先打开流，再发送用户消息
+  let events = client.beta().sessions().events();
+  let mut stream = events.stream(&session_id).await?;
+
+  let send = |event| {
+      let params = EventSendParams::builder()
+          .session_id(&session_id)
+          .events([event])
+          .build();
+      events.send(params)
+  };
+  let question = "Which contracts in /contracts have a change-of-control clause?";
+  send(BetaManagedAgentsEventParams::user_message(question)).await?;
+
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::WorkflowRunCreated(run) => {
+              println!("Run started: {}", run.name);
+              for phase in run.phases {
+                  phase_names.insert((run.workflow_run_id.clone(), phase.id), phase.name);
+              }
+              open_runs.insert(run.workflow_run_id, run.name);
+          }
+          Event::WorkflowRunPhaseStarted(phase) => {
+              let key = (phase.workflow_run_id, phase.workflow_run_phase_id);
+              println!("  Phase: {}", phase_names.get(&key).unwrap_or(&key.1));
+          }
+          Event::WorkflowRunStatusEnded(run) => {
+              let name = open_runs
+                  .remove(&run.workflow_run_id)
+                  .unwrap_or(run.workflow_run_id);
+              println!("Run ended: {name} ({})", run.result.kind());
+          }
+          Event::AgentCustomToolUse(call) => {
+              // 收到时即回复。
+              let answered = async {
+                  let allowed = match call.evaluated_permission {
+                      Some(Permission::Allow) => true,
+                      Some(Permission::Ask) => {
+                          let approved = approved_by_user(&call.name, &call.input);
+                          let answer = if approved {
+                              Confirmation::Allow
+                          } else {
+                              Confirmation::Deny
+                          };
+                          let confirmation = BetaManagedAgentsEventParams::user_tool_confirmation(
+                              &call.id, answer,
+                          );
+                          send(confirmation).await?;
+                          approved
+                      }
+                      _ => false,
+                  };
+                  // 仅运行允许的调用。
+                  if allowed {
+                      let output = call_tool(&call.name, &call.input);
+                      let result =
+                          BetaManagedAgentsEventParams::user_custom_tool_result(call.id, output);
+                      send(result).await?;
+                  }
+                  Ok::<_, CallError>(())
+              };
+              match answered.await {
+                  Ok(()) => {}
+                  // 迟到的结果可能会被拒绝。
+                  Err(CallError::Api(error)) if error.kind() == ApiErrorKind::BadRequest => {
+                      println!("  Answer to {} refused: {error}", call.name);
+                  }
+                  Err(error) => return Err(error.into()),
+              }
+          }
+          Event::SessionStatusIdle(idle) => match idle.stop_reason {
+              // 当所有运行均已结束且智能体已完成其轮次时即为完成
+              StopReason::EndTurn(_) if open_runs.is_empty() => break,
+              // 带有 requires_action 的 idle 表示正在等待您的客户端，因此请继续读取。
+              StopReason::EndTurn(_) | StopReason::RequiresAction(_) => {}
+              // 遇到任何其他停止原因时，打印该原因并停止。
+              other => {
+                  println!("Session idle: {}", other.kind());
+                  break;
+              }
+          },
+          Event::SessionStatusTerminated(_) => break,
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 在有打开的运行时中断会话
@@ -988,13 +1087,13 @@ featureMetadata:
 
 ### 重新连接后重建运行状态
 
-根据会话的事件重建每个运行的状态。流不会重放您错过的内容：新连接只会传递在其打开之后发出的事件。因此，请使用 `types` (curl: `types[]`; cli: `--type`; csharp, go: `Types`) 过滤器列出事件，每种事件类型一个条目，如[列出过去的事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#list-past-events)中所述。将每个响应的 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 作为 `page` (cli: `--page`; csharp, go: `Page`) 传递，直到 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) 或缺失为止。`workflow_run.created`、`workflow_run.status_running`、`workflow_run.status_idle` 和 `workflow_run.status_ended` 给出每个运行的状态，但在中断后暂停的运行可能仍显示为正在运行。`workflow_run.phase_started` 和 `workflow_run.phase_ended` 用于重建进度。尚无状态事件的运行尚未开始运行。没有用于列出运行的端点。
+根据会话的事件重建每个运行的状态。流不会重放您错过的内容：新连接只会传递在其打开之后发出的事件。因此，请使用 `types` (curl: `types[]`; cli: `--type`; csharp, go: `Types`) 过滤器列出事件，每种事件类型一个条目，如[列出过去的事件](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#list-past-events)中所述。将每个响应的 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 作为 `page` (cli: `--page`; csharp, go: `Page`) 传递，直到 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) 或缺失为止。`workflow_run.created`、`workflow_run.status_running`、`workflow_run.status_idle` 和 `workflow_run.status_ended` 给出每个运行的状态，但在中断后暂停的运行可能仍显示为正在运行。`workflow_run.phase_started` 和 `workflow_run.phase_ended` 用于重建进度。尚无状态事件的运行尚未开始运行。没有用于列出运行的端点。
 
 ## 成本和预算
 
 运行的模型请求计入[会话的预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)。运行本身没有单独的价格。其智能体使用的令牌与会话的其他令牌一样，按各模型的费率计费。关于会话的所有费用，请参阅 [Claude Managed Agents 定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#claude-managed-agents-pricing)。
 
-* **单个运行的用量：** 列出会话的线程，并将具有该运行 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 的线程的 `usage` (csharp, go: `Usage`) 中的令牌数相加。该列表包括已归档的线程（其状态为 `terminated`），因此已完成运行的线程也会被计入。将每个响应的 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 作为 `page` (cli: `--page`; csharp, go: `Page`) 传入，直到 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) 或缺失，并跳过没有 `usage` (csharp, go: `Usage`) 的线程。如果您改为将线程的 `list_cost` (java, php: `listCost`; csharp, go: `ListCost`) 相加，则总额不包括会话运行时间，并且每个数值都是单独舍入的。
+* **单个运行的用量：** 列出会话的线程，并将具有该运行 `workflow_run_id` (java: `workflowRunId`; php: `workflowRunID`; csharp, go: `WorkflowRunID`) 的线程的 `usage` (csharp, go: `Usage`) 中的令牌数相加。该列表包括已归档的线程（其状态为 `terminated`），因此已完成运行的线程也会被计入。将每个响应的 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 作为 `page` (cli: `--page`; csharp, go: `Page`) 传入，直到 `next_page` (ruby: `next_page_`; java, php: `nextPage`; csharp, go: `NextPage`) 为 `null` (python, rust: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`) 或缺失，并跳过没有 `usage` (csharp, go: `Usage`) 的线程。如果您改为将线程的 `list_cost` (java, php: `listCost`; csharp, go: `ListCost`) 相加，则总额不包括会话运行时间，并且每个数值都是单独舍入的。
 * **达到预算时：** 每个未结束的运行都会暂停，会话报告 `idle` 并附带 `budget_reached`；如果还有工具调用在等待，则报告 `requires_action`。每个线程会完成其已开始的模型请求，因此每个正在工作的线程都可能使运行超出预算一个请求。提高或移除预算会恢复因预算而暂停的运行，除非这些运行也因中断而暂停。如果会话的用量包含没有标价的模型，则只有移除预算才会恢复运行；请参阅[没有标价的模型](https://platform.claude.com/docs/zh-CN/managed-agents/budgets#models-without-a-list-price)。暂停运行的生命周期会继续计时，因此运行可能在暂停期间以 `timeout_error` 结束。
 
 ## 限制

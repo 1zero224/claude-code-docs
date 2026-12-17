@@ -1,11 +1,11 @@
 ---
-title: 使用 Docker Compose 部署 MCP 隧道
+title: 使用 Docker Compose 为 Claude Platform 部署 MCP 隧道
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose
 description: 使用 Docker Compose 在虚拟机上安装 MCP 隧道堆栈。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 本指南将[隧道堆栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)作为经过加固的容器部署在单个主机上。相同的配置可以复制到多个主机上以实现高可用性。
@@ -23,7 +23,7 @@ description: 使用 Docker Compose 在虚拟机上安装 MCP 隧道堆栈。
 
 * **已安装 Docker 和 Docker Compose 的主机**。手动流程还需要 `openssl`（1.1.1 或更高版本）。
 
-* 从主机到 `api.anthropic.com`（443 TCP）和[隧道边缘](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)（7844 TCP 和 UDP）的**出站网络连接**。请参阅完整的[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#network-requirements)。
+* 从主机到 `api.anthropic.com`（443 TCP）和[隧道边缘](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)（7844 TCP 和 UDP）的**出站网络连接**。请参阅完整的[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#network-requirements)。
 
 * **一个或多个 MCP 服务器**正在运行，并且主机可以通过您将在 `routes` 下配置的地址访问它们。如果您还没有，请[使用示例服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose#optional-use-a-sample-mcp-server)。
 
@@ -389,7 +389,7 @@ compose 文件从主机环境中读取 `TUNNEL_TOKEN` 且没有默认值，因�
 
 ## 验证部署
 
-通过从 Anthropic 一侧调用[上游 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)进行端到端验证：请参阅[使用通过隧道连接的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers)。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose#optional-use-a-sample-mcp-server)时，路由后的 URL 为 `https://echo.<your-tunnel-domain>/mcp`。如果验证失败，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting)。
+通过从 Anthropic 一侧调用[上游 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)进行端到端验证：请参阅[使用通过隧道连接的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers)。使用[示例 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose#optional-use-a-sample-mcp-server)时，路由后的 URL 为 `https://echo.<your-tunnel-domain>/mcp`。如果验证失败，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/troubleshooting)。
 
 ## 升级
 
@@ -460,7 +460,7 @@ openssl x509 -req -in /tmp/server.csr \
 ## 后续步骤
 
 <CardGroup cols={2}>
-  <Card title="使用通过隧道连接的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers">
+  <Card title="使用通过隧道连接的 MCP 服务器" icon="link" href="https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers">
     将上游 MCP 服务器连接到 Managed Agent 或 Messages API。
   </Card>
 

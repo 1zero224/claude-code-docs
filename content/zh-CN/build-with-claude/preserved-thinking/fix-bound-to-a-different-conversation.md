@@ -515,6 +515,63 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaContentBlock, BetaInputTransformation, BetaMessageParam,
+              BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
+              BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let user_turns = [
+      "How many positive integers below 500 have exactly 6 positive divisors?",
+      "How many have exactly 8?",
+      "How many have exactly 10?",
+  ];
+
+  let binding = BetaThinkingBlockBinding::new()
+      .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 16_000)
+      .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
+      .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01);
+
+  for (turn, user_turn) in (1..).zip(user_turns) {
+      params = params.add_message(BetaMessageParam::user(user_turn));
+      // 只有最后一个请求添加了系统提示，这是有意改变前缀
+      if turn == user_turns.len() {
+          params = params.system("Answer briefly.");
+      }
+      let response = client.beta().messages().create(&params).await?;
+
+      let thinking_blocks = response
+          .content
+          .iter()
+          .filter(|block| matches!(block, BetaContentBlock::Thinking(_)))
+          .count();
+      let entries = response
+          .input_transformations
+          .as_deref()
+          .unwrap_or_default();
+      println!(
+          "thinking blocks: {thinking_blocks}, entries: {}",
+          entries.len()
+      );
+      for entry in entries {
+          if let BetaInputTransformation::ThinkingDropped(dropped) = entry {
+              println!("{} {} {}", entry.kind(), dropped.path, dropped.reason);
+          }
+      }
+      params = params.add_message(response);
+  }
+  ```
 </CodeGroup>
 
 ```text Output wrap

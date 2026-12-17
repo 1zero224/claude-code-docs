@@ -164,11 +164,26 @@ featureMetadata:
 
   stream.text.each { |text| print(text) }
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 无需处理事件即可获取最终消息
 
-如果您不需要在文本到达时对其进行处理，SDK 提供了一种在内部使用流式传输、同时返回完整 `Message` 对象的方式，该对象与 `client.messages.create()` (go: `client.Messages.New()`; java: `client.messages().create()`; csharp: `client.Messages.Create()`; php: `$client->messages->create()`) 返回的对象完全相同。这对于 `max_tokens` 值较大的请求尤其有用，因为在这种情况下 SDK 要求使用流式传输以避免 HTTP 超时。
+如果您不需要在文本到达时对其进行处理，SDK 提供了一种在内部使用流式传输、同时返回完整 `Message` 对象的方式，该对象与 `client.messages.create()` (go: `client.Messages.New()`; java, rust: `client.messages().create()`; csharp: `client.Messages.Create()`; php: `$client->messages->create()`) 返回的对象完全相同。这对于 `max_tokens` 值较大的请求尤其有用，因为在这种情况下 SDK 要求使用流式传输以避免 HTTP 超时。
 
 <CodeGroup exclude="shell:cURL">
   ```bash CLI
@@ -314,9 +329,20 @@ featureMetadata:
     puts block.text if block.type == :text
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Write a detailed analysis...");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 128_000);
+
+  let stream = client.messages().create_stream(params).accumulate().await?;
+  let message = stream.final_message().await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
-`.stream()` (java: `.createStreaming()`; csharp: `.CreateStreaming()`; go: `.NewStreaming()`; php: `->createStream()`) 调用通过服务器发送事件保持 HTTP 连接处于活动状态，然后 SDK 的消息累积辅助方法 `stream.get_final_message()` (typescript: `stream.finalMessage()`; ruby: `stream.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate(event)`; java, php: `MessageAccumulator`) 会将所有事件收集到完整的 `Message` 对象中。
+使用 SDK 时，`.stream()` (java: `.createStreaming()`; csharp: `.CreateStreaming()`; go: `.NewStreaming()`; php: `->createStream()`; rust: `.create_stream()`) 调用通过服务器发送事件保持 HTTP 连接处于活动状态。随后，SDK 的消息累积辅助方法 `stream.get_final_message()` (typescript: `stream.finalMessage()`; ruby: `stream.accumulated_message`; csharp: `.Aggregate()`; go: `message.Accumulate()`; java, php: `MessageAccumulator`; rust: `.accumulate()`) 会将所有事件收集到完整的 `Message` 对象中。
 
 ## 事件类型
 
@@ -561,6 +587,21 @@ data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_d
   )
 
   stream.text.each { |text| print(text) }
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 256);
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
   ```
 </CodeGroup>
 
@@ -904,6 +945,33 @@ data: {"type": "message_stop"}
 
   stream.text.each { |text| print(text) }
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// The city and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let tool = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather in a given location");
+
+  let question = MessageParam::user("What is the weather like in San Francisco?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5, [question], 1024)
+      .add_tool(tool)
+      .tool_choice(ToolChoice::any());
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
+  ```
 </CodeGroup>
 
 ```sse Response
@@ -1197,6 +1265,33 @@ data: {"type":"message_stop"}
     end
   end
   ```
+
+  ```rust Rust
+  use std::io::{Write, stdout};
+
+  use anthropic::types::messages::{
+      ContentBlockDelta, MessageCreateParams, MessageParam, MessageStreamEvent, Model,
+      ThinkingConfigAdaptive, ThinkingDisplayMode,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 20_000)
+      .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let MessageStreamEvent::ContentBlockDelta(event) = event {
+          match event.delta {
+              ContentBlockDelta::Thinking(delta) => print!("{}", delta.thinking),
+              ContentBlockDelta::Text(delta) => print!("{}", delta.text),
+              _ => {}
+          }
+          stdout().flush()?;
+      }
+  }
+  ```
 </CodeGroup>
 
 ```sse Response
@@ -1427,6 +1522,28 @@ data: {"type": "message_stop"}
   )
 
   stream.text.each { |text| print(text) }
+  ```
+
+  ```rust Rust
+  use std::io::{Write, stdout};
+
+  use anthropic::types::messages::{
+      MessageCreateParams, MessageParam, Model, WebSearchTool20250305,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What is the weather like in New York City today?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(WebSearchTool20250305::new().max_uses(5));
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      if let Some(text) = event.text_delta() {
+          print!("{text}");
+          stdout().flush()?;
+      }
+  }
   ```
 </CodeGroup>
 

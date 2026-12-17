@@ -2,34 +2,64 @@
 title: Safety Cases API
 url: https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api
 description: 使用 Compliance API 通过 HTTP 列出、读取和响应 Safety Case。
+featureMetadata:
+  status: beta
+  supportedModels:
+    - claude-fable-5-2
+    - claude-mythos-5-2
+    - claude-fable-5-1
+    - claude-mythos-5-1
+    - claude-fable-5
+    - claude-mythos-5
+    - claude-mythos-preview
+    - claude-opus-5-5
+    - claude-opus-5
+    - claude-sonnet-5-5
+    - claude-sonnet-5
+    - claude-haiku-5-5
+    - claude-haiku-4-5-20251001
+    - claude-opus-4-8
+    - claude-opus-4-7
+    - claude-opus-4-6
+    - claude-sonnet-4-6
+    - claude-opus-4-5-20251101
+  supportedPlatforms:
+    Claude API: beta
+    Claude Platform on AWS: beta
+    Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
-Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可以在 **Safety Case and Transcript storage** 下为每个工作区选择一个 [Case 存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)。如果没有存储桶，对于带有用户配置文件的消息，您将不会收到任何 Safety Case。该 API 是 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的一部分，并且仅在 Claude Platform 上可用。要了解您的团队如何审查和响应 Safety Case，请参阅[审查 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。
+假设 Anthropic 向您发送了一个 Safety Case，您的团队有 7 个日历日来注意到它、进行调查并作出响应。借助 Safety Cases API，您自己的工具可以找到每个新的 Safety Case、读取其被标记的消息，并发送您团队的响应。
+
+该 API 处于测试阶段，是 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的一部分。要了解您会收到哪些 Safety Case 以及您的团队如何审查它们，请参阅[审查 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 ## 获取访问权限
 
 要获取 Safety Cases API 的访问权限：
 
-1. **开启 Compliance API。** 您的组织必须已开启它。如果未开启，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api) 将其开启。
-2. **创建 Console Admin API 密钥。** 以组织管理员身份在 Claude Console 中[创建该密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)。无需选择任何权限范围。只有在该 API 对您的组织可用期间创建的密钥才能访问 Safety Cases API。您之前创建的 Console Admin API 密钥永远不会获得此访问权限。如果您关闭 Compliance API，Safety Cases API 会以 400 错误拒绝您的密钥的请求。
+<Where cloud="claude" label="Claude Platform">
+
+1. **开启 Compliance API。** 如果未开启，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+2. **创建 Console Admin API 密钥。** 在 Safety Cases API 对您的组织可用期间，您创建的每个此类密钥都会获得对它的访问权限。因此，请限制可以创建和持有此类密钥的人员。以组织管理员身份，按照[为 Claude Console 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-console-organization)进行操作。无需选择任何权限范围。
+
+只有在该 API 对您的组织可用期间创建的密钥才能获得此访问权限。之前创建的密钥永远不会获得此访问权限。
 
 要测试该密钥，请使用它[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)：
 
 | 响应 | 含义及操作 |
 | ----- | ----- |
-| 200（即使列表为空） | 您的密钥可以列出 Safety Case。您只会收到未启用 Anthropic Human Review 的工作区的 Safety Case。 |
+| 200（即使列表为空） | 您的密钥可以列出 Safety Case。 |
 | 401、403 或 404 | 您的密钥无法列出 Safety Case。请检查您是否发送了完整的密钥，然后创建另一个 Console Admin API 密钥并重试。 |
 | 新密钥返回 403 或 404 | 该 API 对您的组织不可用。 |
+| 您的组织加入父组织后返回 403 | 您在此之前创建的密钥会失去访问权限。请创建另一个 Console Admin API 密钥。 |
 
 请删除您不需要的所有 Console Admin API 密钥。
 
-该密钥只能访问其所属组织的 Safety Case 和消息，即使在父组织下也是如此。它是一个完整的 Console Admin API 密钥。在该 API 对您的组织可用期间，您创建的每个 Console Admin API 密钥都会获得此访问权限。因此，请限制可以创建和持有此类密钥的人员。测试组织的密钥不会获得此访问权限。
-
-该密钥会获得以下全部三个权限范围：
+该密钥只能访问其所属组织的 Safety Case 和消息，即使在父组织下也是如此。它是一个完整的 Console Admin API 密钥，并会自动获得以下三个权限范围：
 
 | 权限范围 | 允许的操作 |
 | ----- | ----- |
@@ -42,7 +72,33 @@ Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可
 * **Safety Case 和 Safety Notice：** 在该 API 可用的情况下，具有 [`read:org_audit`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-admin-api-key-scopes#across-several-apis) 的密钥只能读取其自身组织的 Safety Case 和 Safety Notice。仅当该组织有父组织时，它们才能这样做。
 * **被标记的消息：** 在某些组织中，具有 `read:org_audit` 的密钥还可以读取被标记的消息，具有 `read:compliance_user_data` 的密钥也可以。其中一些密钥可以访问其父组织下每个组织的被标记消息。
 
-请在每个请求中发送 [`anthropic-version`](https://platform.claude.com/docs/zh-CN/api/versioning) 标头。未包含该标头的请求可能会返回 400 错误。出现 429 或 503 错误后，请稍后重试该请求。
+</Where>
+
+<Where cloud="aws" label="Claude Platform on AWS">
+
+1. **开启 Compliance API。** 如果未开启，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+2. **允许 IAM 操作。** 调用方 IAM 主体需要 [Safety Case 的 IAM 操作](https://platform.claude.com/docs/zh-CN/api/claude-platform-on-aws-iam-actions#safety-cases)以及每个调用方都需要的[两个 AWS STS 操作](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#iam-policies)。Safety Case 操作涵盖每个工作区，因此请限制获得这些操作的人员。
+3. **选择基础 URL。** 使用任意区域的[基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)，因为每个基础 URL 都会返回所有区域的 Safety Case。
+4. **使用您的 [AWS 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#authentication)进行身份验证。** 您不需要 `anthropic-workspace-id` 标头。
+5. **调整示例。** 本页的示例将 Console Admin API 密钥发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Platform on AWS 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#making-requests)中的示例那样。
+
+要测试您的访问权限，请[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)。200 响应表示您可以列出它们，即使列表为空。
+
+</Where>
+
+<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">
+
+1. **开启 Compliance API。** 如果未开启，请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#set-up-the-compliance-api)。
+2. **授予 IAM 权限。** 调用方需要 [Safety Case 的权限](https://platform.claude.com/docs/zh-CN/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#compliance)，`roles/claude.admin` 包含这些权限。这些权限涵盖每个工作区，因此请限制获得这些权限的人员。
+3. **使用[不含工作区的基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。** 将 API 的路径附加到其后，例如 `/v1/compliance/review/cases`。
+4. **使用您的 [Google Cloud 凭据](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)进行身份验证。**
+5. **调整示例。** 本页的示例将 Console Admin API 密钥发送到 `https://api.anthropic.com`。请在每个示例中使用您自己的凭据和基础 URL，就像[在 Claude Models on Google Cloud (Anthropic managed) 上发出请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)中的示例那样。
+
+要测试您的访问权限，请[列出您的 Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#poll)。200 响应表示您可以列出它们，即使列表为空。
+
+</Where>
+
+请在每个请求中发送 [`anthropic-version`](https://platform.claude.com/docs/zh-CN/api/versioning) 标头。如果请求失败，请参阅 [Safety Cases API 故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting)。
 
 ## 轮询 Safety Case
 
@@ -205,6 +261,39 @@ Safety Cases API 通过 HTTP 提供 Safety Case。它处于测试阶段。您可
     puts "#{review_case.id} #{review_case.status.type} #{review_case.updated_at}"
   end
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      // cargo add anthropic --features admin
+      use anthropic::{
+          Timestamp,
+          types::beta::compliance::review::{
+              BetaComplianceReviewOrder,
+              cases::{BetaComplianceReviewCaseOrderBy, CaseListParams},
+          },
+      };
+
+      let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
+      let client = anthropic::ClientBuilder::from_env()
+          .api_key(admin_key)
+          .build()?;
+
+      let review = client.beta().compliance().review();
+      let params = CaseListParams::new()
+          .updated_at_gte("2026-11-23T18:15:34Z".parse::<Timestamp>()?)
+          .order_by(BetaComplianceReviewCaseOrderBy::UpdatedAt)
+          .order(BetaComplianceReviewOrder::Asc)
+          .limit(100);
+
+      // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+      let mut cases = review.cases().list(params).auto_pager();
+      while let Some(case) = cases.try_next().await? {
+          println!("{} {} {}", case.id, case.status.kind(), case.updated_at);
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```json Response
@@ -306,10 +395,11 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
 
 ## 读取消息
 
-获取 `transcripts` 中的每个 `item_id`。您能否读取使用用户配置文件发送的消息取决于密钥：
+要调查 Safety Case，请读取其在 `transcripts` 中列出的被标记消息。
 
-* **Console Admin API 密钥**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 Case 存储桶。
-* **其他密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。使用此类密钥时，请在 `anthropic-user-profile-id` 标头中发送该用户配置文件的 ID。对于任何其他消息，请省略该标头。缺失的 ID 或其他用户配置文件的 ID 会返回 404 错误，对于您未使用用户配置文件发送的消息，发送 ID 同样会返回 404 错误。
+消息会过期，因此请在 Safety Case 送达后立即读取并保存每条消息。读取会在 `content_expires_at` 中返回消息的过期时间。该时间最多为消息自身的 `created_at` 之后的 28 天，并且处于开启状态的 Safety Case 不会延长该时间。消息可能在该时间之前就无法读取。
+
+要读取消息，请发送其 `item_id`：
 
 <CodeGroup>
   ```bash cURL
@@ -390,6 +480,22 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
 
   puts item.to_json
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
+      let client = anthropic::ClientBuilder::from_env()
+          .api_key(admin_key)
+          .build()?;
+
+      let items = client.beta().compliance().review().items();
+      let item = items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL").await?;
+
+      println!("{}", serde_json::to_string_pretty(&item)?);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 响应包含该消息以及 Anthropic 记录的发送者：
@@ -411,6 +517,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   "read_reason": { "type": "safeguards_review" },
   "details": {
     "type": "message",
+    "message_id": "msg_01XFDUDYJgAACzvnptvVoYEL",
     "model": "claude-opus-5-5",
     "content": {
       "type": "create_message",
@@ -431,32 +538,84 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
 }
 ```
 
-`details.content` 包含存储的请求和响应。它不是完全一致的副本：Anthropic 会将部分 URL 截断为其主机名、遮盖 MCP 服务器令牌、移除思考块，并可能将图像或文档替换为调整大小后的图像或占位符。如果未存储任何响应，`details.content.response` 为 `null`。
+`details.content` 包含存储的请求和响应。如果未存储任何响应，其 `response` 为 `null`。该内容不是完全一致的副本，因为 Anthropic 会进行以下更改：
 
-Anthropic 在 `actor` 中为每条消息记录一个发送者：
+* 将部分 URL 截断为其主机名
+* 遮盖 MCP 服务器令牌
+* 移除思考块
+* 可能将图像或文档替换为调整大小后的图像或占位符
+
+Anthropic 可能会新增其他 `actor`、`read_reason` 和 `content_unavailable_reason` 类型，因此请接受您不认识的类型。如果读取返回错误或没有内容，请参阅 [Safety Cases API 故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api-troubleshooting)。
+
+### 识别发送者
+
+Anthropic 在 `actor` 中为每条消息最多记录一个发送者。如果 Anthropic 未记录任何发送者，`actor` 为 `null`。
+
+<Where cloud="claude" label="Claude Platform">
+
+`actor` 的类型取决于发送者：
 
 | 发送者 | `actor` |
 | ----- | ----- |
 | [个人密钥](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)或用户登录 | `user_actor`，包含该账户的 `user_id` 和 `email_address` |
 | 工作区密钥 | `api_actor`，包含该密钥的 `api_key_id` |
 | 服务账户 | `service_account_actor`，包含其 `service_account_id` |
-| 未记录任何发送者 | `null` |
 
-`user_actor` 标识该账户，而不是编写提示的人员。要找到该人员，请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。在没有父组织的组织中，`email_address` 始终为 `null`，在其他组织中可能为 `null`。
+`user_actor` 标识该账户，而不是编写提示的人员。在没有父组织的组织中，`email_address` 始终为 `null`，在其他组织中可能为 `null`。
 
-Anthropic 可能会新增其他 `actor`、`read_reason` 和 `content_unavailable_reason` 类型，因此请接受您不认识的类型。
+</Where>
 
-Safety Case 可能会列出您无法读取的消息。下表显示了请求可能返回的结果：
+<Where cloud="aws" label="Claude Platform on AWS">
 
-| 结果 | 含义 | 操作 |
-| ----- | ----- | ----- |
-| 404 错误 | 例如，消息已过期或不再被标记。 | 404 错误可能是暂时的，因此在将消息视为无法读取之前，请稍后重试。 |
-| 每条消息都返回 404 错误 | 如果 Anthropic 尚未为您的组织开启消息读取功能，或者您的组织不再拥有 Anthropic 对关闭 Anthropic Human Review 的批准，就会出现这种情况。 | 请参阅[寻求帮助](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)。404 错误可能是暂时的，因此在将消息视为无法读取之前，请稍后重试。 |
-| 503 错误 | 该错误可能是暂时的。 | 在将消息视为无法读取之前，请稍后重试。如果该错误持续存在且该工作区使用客户管理密钥，请检查该密钥。 |
-| 400 错误，其 `error.details.error_code` 设置为 `cmek_key_disabled`、`storage_bucket_unreadable` 或 `customer_storage_refusal_unattributed` | 您的客户管理密钥拒绝了读取，或您的存储桶拒绝了读取，或者 Anthropic 无法判断是哪一个。 | 请参阅 [`cmek_key_disabled`](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-troubleshooting#cmek-key-disabled) 或[如果您的存储桶停止工作](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#if-your-bucket-stops-working)，然后重试。如果您这边没有任何变化，请参阅[寻求帮助](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#get-help)。 |
-| 返回消息，但 `details.content` 设置为 `null` | Anthropic 无法返回文本。如果未存储任何副本，`details.content_unavailable_reason.type` 为 `not_captured`；如果 Anthropic 无法返回存储的副本，则为 `stored_copy_unavailable`。`details.model` 也可能为 `null`。 | 请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。 |
+发送者是 `federated_actor`，它指明了 AWS 调用方：
 
-请在 Safety Case 送达后立即读取并保存每条消息，且不晚于 `content_expires_at`。该时间最多为 `created_at` 之后的 28 天，并且处于开启状态的 Safety Case 不会延长该时间。消息可能在该时间之前就无法读取。
+| 字段 | 包含的内容 |
+| ----- | ----- |
+| `provider.signed_principal` | IAM 主体的 ARN，由 AWS 签名。 |
+| `subject` | 调用方的标识符。如果它是角色会话的 ARN，则会话名称可能是由调用方选择的。 |
+
+</Where>
+
+<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">
+
+发送者是 `federated_actor`，它指明了 Google Cloud 调用方：
+
+| 字段 | 包含的内容 |
+| ----- | ----- |
+| `subject` | 调用方的标识符 |
+| `provider.project_number` | 项目编号 |
+
+</Where>
+
+要找到编写提示的人员，请使用您自己的日志（请参阅[记录消息 ID](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases#log-message-ids)）。
+
+### 消息读取的限制
+
+<Where cloud="claude" label="Claude Platform">
+
+您能否读取使用用户配置文件发送的消息取决于密钥：
+
+* **Console Admin API 密钥**无法读取此类消息。该请求会返回 404 错误。如果该工作区有 Case 存储桶，Anthropic 会将该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)写入该工作区的 Case 存储桶。
+* **其他密钥**在某些组织中可以读取此类消息（请参阅[获取访问权限](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api#get-access)）。
+
+使用可以读取此类消息的密钥时，您在 `anthropic-user-profile-id` 标头中发送的内容取决于消息：
+
+* **带有用户配置文件的消息：** 发送该用户配置文件的 ID。缺失的 ID 或其他用户配置文件的 ID 会返回 404 错误。
+* **任何其他消息：** 省略该标头。发送 ID 的读取会返回 404 错误。
+
+</Where>
+
+<Where cloud="aws gcp" label="Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed)">
+
+以下限制适用于每次读取：
+
+* **列出的消息：** 仅当您的某个 Safety Case 列出了某条消息时，您才能读取该消息。
+* **用户配置文件：** 您无法读取使用用户配置文件发送的消息。如果该工作区有 Case 存储桶，请使用该存储桶中该消息的[对话记录](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-case-files#transcript)。
+* **速率限制：** 您的组织每分钟可以发送 40 次消息读取。超出该限制的读取会返回 429 错误。
+
+请在每次消息读取中省略 `anthropic-user-profile-id` 标头，因为发送该标头的读取会失败。
+
+</Where>
 
 ## 响应 Safety Case
 
@@ -592,6 +751,32 @@ Safety Case 可能会列出您无法读取的消息。下表显示了请求可�
 
   puts review_case.status.type
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::beta::compliance::review::cases::{
+          BetaComplianceReviewDetermination, BetaComplianceReviewViolatedPolicyCategory,
+          CaseRespondParams,
+      };
+
+      let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
+      let client = anthropic::ClientBuilder::from_env()
+          .api_key(admin_key)
+          .build()?;
+
+      let review = client.beta().compliance().review();
+      let params = CaseRespondParams::builder()
+          .case_id("rvc_01Hq3Zt8KpWv5NcR2yLbXs7D")
+          .determination(BetaComplianceReviewDetermination::Violation)
+          .policy_categories([BetaComplianceReviewViolatedPolicyCategory::Cyber])
+          .build();
+      let case = review.cases().respond(params).await?;
+
+      println!("{}", case.status.kind());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 `determination` 为必填项，使用 `violation` 时 `policy_categories` 也为必填项，`verdicts` 为可选项：
@@ -610,3 +795,17 @@ Anthropic 以第一个响应为准，无论它是通过 API 还是以文件形�
 | ----- | ----- |
 | 再次发送相同的响应 | 200 响应。不会更改任何内容，因此可以安全地重试。 |
 | 对已关闭的 Safety Case 发送任何其他有效响应 | 400 错误，其 `error.details.error_code` 设置为 `case_closed`。 |
+
+## 可用性
+
+Safety Cases API在所有模型上处于 beta 阶段。
+
+### API 支持
+
+#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+
+* 可用性：可用
+
+| 状态 | 云平台 |
+| ----- | ----- |
+| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |

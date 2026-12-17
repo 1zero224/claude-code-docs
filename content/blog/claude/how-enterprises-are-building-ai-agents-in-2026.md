@@ -27,8 +27,9 @@ Nine in 10 leaders report that agents are shifting how their teams work, with em
 This transition requires purpose-built infrastructure: models optimized for coding and enterprise workflows, frameworks like the [Agent SDK](https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk), and tools like [Claude Code](https://claude.com/product/claude-code) that help teams move from prototype to production faster.
 We're also finding that while coding has been the proving ground for AI agents, it's just the beginning. As agents expand into research, customer service, financial planning, and supply chain operations, the organizations that build expertise now will capture disproportionate value as the technology matures.
 **Read the full 2026 State of AI Agents Report, [here](https://claude.com/resources/guides/the-2026-state-of-ai-agents-report).**
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 9, 2026
 ### The political economy of multi-agent governance
@@ -39,6 +40,7 @@ Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
+
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 Article Dec 3, 2026
 ### Understanding the business value of Claude Code
@@ -49,4 +51,15 @@ Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
+Article Nov 13, 2026
+### Building strong safety evaluations
+Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
+
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
+Article Nov 9, 2026
+### Claude can design electronic prototypes from start to finish
+We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
+(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)
+View more

@@ -20,7 +20,7 @@ Claude Code 通过环境变量支持各种企业网络和安全配置。
 
 > [!NOTE]
 >
-> 本页面显示的所有环境变量也可以在 [`settings.json`](https://code.claude.com/docs/zh-CN/settings) 中配置。
+> 您也可以在 [`settings.json`](https://code.claude.com/docs/zh-CN/settings) 中设置这些变量，但[在云端和 Desktop 会话中存在限制](#network-variables-in-cloud-and-claude-desktop-sessions)。
 
 当您[登录远程 MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md#authenticate-with-remote-mcp-servers)时，Claude Code 会将您的[代理](#proxy-configuration)、[CA](#custom-ca-certificates) 和[客户端证书](#mtls-authentication)变量应用于其发送的登录请求。对于 [`claude mcp login`](https://code.claude.com/docs/zh-CN/mcp#authenticate-from-the-command-line)，请在 shell、`~/.claude/settings.json` 或[托管设置文件](https://code.claude.com/docs/zh-CN/managed-settings.md#deploy-a-managed-settings-file)中设置这些变量，而不是在项目设置或本地设置中设置。
 
@@ -28,7 +28,7 @@ Claude Code 通过环境变量支持各种企业网络和安全配置。
 
 ### 环境变量
 
-Claude Code 遵守标准代理环境变量。在 Claude Desktop 会话中，当应用管理提供商连接时，Claude Code 仅从托管设置和 `~/.claude/settings.json` 中读取它们；有关范围规则，请参阅 [mTLS 身份验证](#mtls-authentication)。
+Claude Code 遵守标准代理环境变量。
 
 ```bash theme={null}
 # HTTPS 代理（推荐）
@@ -81,15 +81,17 @@ export HTTPS_PROXY=http://username:password@proxy.example.com:8080
 export CLAUDE_CODE_CERT_STORE=bundled
 ```
 
-仅信任操作系统证书存储：
+信任操作系统证书存储而非捆绑的集合：
 
 ```bash theme={null}
 export CLAUDE_CODE_CERT_STORE=system
 ```
 
+如果操作系统存储中完全没有可用的证书，Claude Code 将使用捆绑的集合。
+
 > [!NOTE]
 >
-> `CLAUDE_CODE_CERT_STORE` 没有专用的 `settings.json` 架构键。通过 `~/.claude/settings.json` 中的 `env` 块或直接在进程环境中设置它。
+> 对于终端会话，您也可以在 `~/.claude/settings.json` 的 `env` 块中设置 `CLAUDE_CODE_CERT_STORE`。
 
 ## 自定义 CA 证书
 
@@ -137,7 +139,9 @@ Claude Code 根据失败的请求重新读取文件，而不是通过监视文�
 
 在当前密钥对过期之前替换文件，以便 Claude Code 在下次启动时不会加载已过期的密钥对。
 
-在[云会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，托管环境管理与 API 的连接，因此当这些变量来自设置文件 `env` 块时，Claude Code 会忽略以下变量：
+## 云端会话和 Claude Desktop 会话中的网络变量
+
+无论您从何处启动由 Anthropic 托管的[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，当[代理变量](#environment-variables)和以下变量来自设置文件的 `env` 块时，Claude Code 都会忽略它们：
 
 * `CLAUDE_CODE_CLIENT_CERT`
 * `CLAUDE_CODE_CLIENT_KEY`
@@ -148,11 +152,20 @@ Claude Code 根据失败的请求重新读取文件，而不是通过监视文�
 
 Claude Code 在会话的调试日志中记录每个被忽略的键。
 
-在由应用管理提供商连接的 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 会话中（例如[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)上的 Code 选项卡以及 Cowork 会话），Claude Code 仅从[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)和 `~/.claude/settings.json` 读取这些变量（`CLAUDE_CODE_OAUTH_SCOPES` 除外）以及代理变量 `HTTP_PROXY`、`HTTPS_PROXY` 和 `NO_PROXY`。它会忽略仓库自身设置文件中的这些变量，因此已检出的仓库无法重定向凭据来自应用的会话的 TLS 或代理路径。在 v2.1.217 之前，当应用管理连接时，Claude Code 会忽略每个设置文件中的这些变量。
+当 [Claude Desktop](https://code.claude.com/docs/zh-CN/desktop.md) 应用管理提供商连接时，请在与您的会话类型对应的设置中设置[代理变量](#environment-variables)以及上面列出的 `CLAUDE_CODE_CLIENT_*` 和 `NODE_*` TLS 变量：
 
-在通过 claude.ai 登录的本地、SSH 或 WSL Code 选项卡会话中，您可以在任何设置文件中设置这些变量和代理变量，`CLAUDE_CODE_OAUTH_SCOPES` 除外。Desktop 会在 Code 选项卡和 Cowork 会话中自行设置 `CLAUDE_CODE_OAUTH_SCOPES`，因此您无法设置它。
+* **使用[第三方提供商](https://code.claude.com/docs/zh-CN/third-party-integrations.md)的 Code 标签页**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)或 `~/.claude/settings.json`
+* **在您的机器上运行的 Cowork**：[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#where-and-when-a-policy-applies)
 
-当会话的启动环境已设置某个变量时，Claude Code 会[忽略设置文件中的值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)，并在[调试日志](https://code.claude.com/docs/zh-CN/debug-your-config.md)中注明该变量的名称。要在本地会话中使用您自己的代理或证书值，请[将其添加到已保存的本地环境](https://code.claude.com/docs/zh-CN/desktop.md#set-environment-variables-for-local-sessions)。[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)无论您在何处启动，都遵循上述云端会话规则。
+要在托管设置或 `~/.claude/settings.json` 中设置这些变量，需要 Claude Code v2.1.217 或更高版本。当应用管理连接时，Claude Code 会忽略仓库设置中的代理和 TLS 变量。
+
+> [!NOTE]
+>
+> 在部署托管设置之前，请查看[如何保留 Claude Desktop 传递给其会话的限制](https://code.claude.com/docs/zh-CN/managed-settings.md#let-an-embedding-host-add-policy)。
+
+在通过 claude.ai 登录的本地、SSH 或 WSL Code 标签页会话中，您可以在任何设置文件中设置相同的代理和 TLS 变量。Desktop 会在 Code 标签页和 Cowork 会话中自行设置 `CLAUDE_CODE_OAUTH_SCOPES`，因此您无法设置它。
+
+当 Desktop 会话的启动环境已设置某个代理或 TLS 变量时，Claude Code [可能会忽略任何设置文件中该变量的值](https://code.claude.com/docs/zh-CN/settings-reference.md#how-env-values-interact-with-your-shell)。要在本地会话中使用您自己的代理或证书值，请[将其添加到已保存的本地环境中](https://code.claude.com/docs/zh-CN/desktop.md#set-environment-variables-for-local-sessions)。
 
 ## 验证你的配置
 
@@ -206,7 +219,7 @@ mTLS: Loaded client key from CLAUDE_CODE_CLIENT_KEY
 
 Claude Code 运行四个独立的计时器，当流式模型响应变得安静时会中止该响应，因此死连接会失败并重试，而不是挂起。完全没有收到响应头的请求会以以下两种方式之一结束：
 
-* **在运行首字节截止时间的连接上**：第一次尝试最迟会在该截止时间结束。要更改它，请设置 `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS`。有关重试的等待时间，请参阅 [API 无响应](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
+* **在运行首字节截止时间的连接上**：第一次尝试最迟会在该截止时间结束。要更改它，请设置 `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS`。有关重试的等待时间，请参阅 [No response from API](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
 * **在其他连接上**：默认情况下，请求会在 5 到 6 分钟后、主体空闲超时触发时结束。要更早结束请求，请降低 `API_TIMEOUT_MS`。在 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 会话中，您也可以改为通过[启用首字节截止时间](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#retry-an-unanswered-request-sooner-with-the-first-byte-deadline)来更早结束第一次尝试。
 
 | 计时器 | 中止条件 | 运行位置 | 默认超时 |
@@ -223,7 +236,7 @@ Claude Code 运行四个独立的计时器，当流式模型响应变得安静�
 * `CLAUDE_ENABLE_STREAM_WATCHDOG` 和 `CLAUDE_ENABLE_BYTE_WATCHDOG` 在表列出的连接范围内，使用 `1` 强制打开相应的监视器或使用 `0` 关闭；这两个变量都不会将监视器扩展到它不覆盖的连接类型。`CLAUDE_ENABLE_BYTE_WATCHDOG` 设置为 `0` 也会关闭首字节截止时间。
 * `CLAUDE_STREAM_IDLE_TIMEOUT_MS` 设置两个监视器的超时。Claude Code 将低于 5 分钟的值提高到 5 分钟，并将字节级监视器的值上限设为 30 分钟。在 v2.1.328 或更高版本上，设置超过 5 分钟的值还会延长主体空闲超时，最长可达 30 分钟。
 * `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS` 设置字节级监视器的超时，而不改变事件级监视器的超时，限制在 10 秒到 30 分钟之间，并优先于 `CLAUDE_STREAM_IDLE_TIMEOUT_MS` 用于该监视器。
-* `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS` 设置首字节截止时间。在 Claude apps gateway 会话中，设置此变量即可[启用该截止时间](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#retry-an-unanswered-request-sooner-with-the-first-byte-deadline)。在其他运行该截止时间的连接上，如果保持此变量未设置，Claude Code 会使用字节级监视器的超时，因此 `CLAUDE_STREAM_IDLE_TIMEOUT_MS` 和 `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS` 也会改变截止时间。有关该值的限制，请参阅 [API 无响应](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
+* `CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS` 设置首字节截止时间。在 Claude apps gateway 会话中，设置此变量即可[启用该截止时间](https://code.claude.com/docs/zh-CN/claude-apps-gateway-deploy.md#retry-an-unanswered-request-sooner-with-the-first-byte-deadline)。在其他运行该截止时间的连接上，如果保持此变量未设置，Claude Code 会使用字节级监视器的超时，因此 `CLAUDE_STREAM_IDLE_TIMEOUT_MS` 和 `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS` 也会改变截止时间。有关该值的限制，请参阅 [No response from API](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
 * `API_TIMEOUT_MS` 限制等待响应头的时间，而不是响应头到达后响应可以流式传输多长时间。在首字节截止时间不运行的情况下，将 `API_TIMEOUT_MS` 设置为低于 `300000` 的正值，以便在 5 分钟内重试未得到应答的请求。请将 `API_TIMEOUT_MS` 保持在您预期的最长响应头等待时间以及最长[非流式请求](https://code.claude.com/docs/zh-CN/errors.md#streaming-response-ended-before-any-complete-data-was-received)所需时间之上：需要更长时间的请求会在每次重试时再次超时。
 * `API_FORCE_IDLE_TIMEOUT` 设置为 `0` 会关闭主体空闲超时，设置为 `1` 会为每个提供商打开它。监视器独立于它运行，因此要让流暂停超过其阈值，也要提高或禁用它们。
 
@@ -231,11 +244,11 @@ Claude Code 运行四个独立的计时器，当流式模型响应变得安静�
 
 在 [非交互式会话](https://code.claude.com/docs/zh-CN/headless.md) 中，以及在任何会话中的子代理响应中，Claude Code 可能首先提示 Claude 继续被切断的响应；[该通知的条目](https://code.claude.com/docs/zh-CN/errors.md#the-response-above-may-be-incomplete) 说明何时执行此操作以及何时仍然看到通知。
 
-当首字节截止时间触发时，没有响应已开始，因此没有部分输出可保留。有关 Claude Code 如何重新发送请求以及何时轮次改为结束，请参阅 [API 无响应](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
+当首字节截止时间触发时，没有响应已开始，因此没有部分输出可保留。有关 Claude Code 如何重新发送请求以及何时轮次改为结束，请参阅 [No response from API](https://code.claude.com/docs/zh-CN/errors.md#no-response-from-api)。
 
 ## 网络访问要求
 
-Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这些 URL 加入白名单，特别是在容器化或受限网络环境中。当首次运行设置无法连接到 `api.anthropic.com` 或 `platform.claude.com` 时，连接性检查会指向这里；有关检查消息和恢复步骤，请参阅[无法连接到 Anthropic 服务](https://code.claude.com/docs/zh-CN/errors.md#unable-to-connect-to-anthropic-services)。
+Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这些 URL 加入允许列表，特别是在容器化或受限网络环境中。当首次运行设置无法连接到 `api.anthropic.com` 或 `platform.claude.com` 时，连接性检查会指向这里；有关检查消息和恢复步骤，请参阅[无法连接到 Anthropic 服务](https://code.claude.com/docs/zh-CN/errors.md#unable-to-connect-to-anthropic-services)。
 
 | URL | 用途 |
 | - | - |
@@ -257,14 +270,14 @@ Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这�
 | `api.github.com` | 针对 `github.com` 仓库的 [PR 审查状态](https://code.claude.com/docs/zh-CN/interactive-mode.md#pr-review-status)和自动模式的[仓库可见性](https://code.claude.com/docs/zh-CN/auto-mode-config.md#define-trusted-infrastructure)检查。可选：如果您阻止此主机，Claude Code 将在没有这些检查的情况下运行 |
 | `raw.githubusercontent.com` | [`/release-notes`](https://code.claude.com/docs/zh-CN/commands) 的更新日志源。在交互式会话中，当 Claude Code 的缓存更新日志尚未涵盖运行版本时（例如更新后的首次启动），Claude Code 也会在启动时在后台获取它；非交互式和云会话永远不会获取它 |
 | `*-review.googlesource.com` | `googlesource.com` 检出上的 Gerrit 更改查询。当 Claude Desktop Code 标签会话在[受信任](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)的检出上启动或恢复，且其 `origin` 是 `googlesource.com` 主机时，Claude Code 会匿名向该主机的 `-review` 服务器查询与 HEAD 的 `Change-Id` 匹配的开放更改，每次启动或恢复一次。其他会话类型跳过查询，不会联系其他 Gerrit 主机。可选：使用 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 禁用 |
-| `http-intake.logs.us5.datadoghq.com` | 操作遥测事件，仅在 CLI 直接使用 Anthropic API 时发送，不适用于 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry。可选：使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services) 或 `DO_NOT_TRACK` 禁用 |
+| `http-intake.logs.us5.datadoghq.com` | 操作遥测事件，仅在 CLI 使用 Anthropic API 或位于 `ANTHROPIC_BASE_URL` 的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)时发送。当您将 CLI 配置为使用 Amazon Bedrock、Google Cloud 的 Agent Platform 或 Microsoft Foundry 时不会发送。可选：使用 [`DISABLE_TELEMETRY`](https://code.claude.com/docs/zh-CN/data-usage#telemetry-services) 或 `DO_NOT_TRACK` 禁用 |
 | `browser-intake-us5-datadoghq.com` | 操作错误报告，在 CLI 直接使用 Anthropic API 且服务器端推出门启用时发送。可选：使用 `DISABLE_ERROR_REPORTING` 或 `DISABLE_TELEMETRY` 禁用；请参阅[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services) |
 | `formulae.brew.sh` | Homebrew 安装上的更新版本检查。其他安装方法不会联系此主机 |
 | `code.claude.com` | 内置 claude-code-guide 代理和预先批准的 WebFetch 请求进行的 Claude Code 文档查询。阻止此主机仅影响文档查询 |
 
 如果您通过 npm 安装 Claude Code 或管理自己的二进制分发，最终用户不需要 `downloads.claude.ai` 的本机安装程序和自动更新程序用途，但 npm 和 bun 安装需要其包注册表 `registry.npmjs.org`，除非您的组织镜像它。表中的其他用途适用于任何安装方法。
 
-两个 Datadog 摄取主机仅携带可选的操作遥测，设置 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 会禁用两者。第三方提供商上的会话永远不会发送到这些主机，即使平台设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 且遥测指标默认启用。有关 Claude Code 发送的所有内容以及如何在最终确定白名单之前禁用它，请参阅[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)。
+两个 Datadog 摄取主机仅携带可选的操作遥测，设置 [`CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`](https://code.claude.com/docs/zh-CN/env-vars) 会禁用两者。第三方提供商上的会话永远不会发送到这些主机，即使平台设置了 [`CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST`](https://code.claude.com/docs/zh-CN/env-vars) 且遥测指标默认启用。有关 Claude Code 发送的所有内容以及如何在最终确定允许列表之前禁用它，请参阅[遥测服务](https://code.claude.com/docs/zh-CN/data-usage.md#telemetry-services)。
 
 ### 云提供商和 LLM 网关路由
 
@@ -274,17 +287,17 @@ Claude Code 需要访问以下 URL。在代理配置和防火墙规则中将这�
 
 如果您的开发人员在通过 [`ANTHROPIC_BASE_URL`](https://code.claude.com/docs/zh-CN/llm-gateway-connect#set-the-base-url-and-credential) 设置的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)后面使用[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，请确保通过您的代理可以访问 `api.anthropic.com`。当 Claude Code 发送快速模式可用性检查时，该检查会通过任何已配置的 HTTP 代理发送到该主机，而永远不会发送到网关。有关何时不发送该检查，以及在每种情况下恢复快速模式的变量，请参阅[在代理和 LLM 网关后面使用快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-behind-proxies-and-llm-gateways)。
 
-### 组织 IP 白名单和代理出口
+### 组织 IP 允许列表和代理出口
 
-如果您的组织为 Claude 启用了 [IP 白名单](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请通过与 `claude.ai` 和 `api.anthropic.com` 相同的代理出口路由 `bridge.claudeusercontent.com`，例如将其放在相同的 Zscaler 应用段或 Netskope 转向策略中。如果您无法以这种方式路由它，请将代理用于该主机的出口地址添加到您的组织的 IP 白名单中，但仅当该地址专用于您的组织时：共享代理出口范围也允许代理供应商的其他客户。
+如果您的组织为 Claude 启用了 [IP 允许列表](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请通过与 `claude.ai` 和 `api.anthropic.com` 相同的代理出口路由 `bridge.claudeusercontent.com`，例如将其放在相同的 Zscaler 应用段或 Netskope 转向策略中。如果您无法以这种方式路由它，请将代理用于该主机的出口地址添加到您的组织的 IP 允许列表中，但仅当该地址专用于您的组织时：共享代理出口范围也允许代理供应商的其他客户。
 
-Anthropic 使用它们到达的地址检查与您的组织 IP 白名单的 `bridge.claudeusercontent.com` 连接。如果您的代理通过不在该白名单上的地址为该主机发送流量，Claude Code 无法连接到 [Chrome 中的 Claude](https://code.claude.com/docs/zh-CN/chrome.md) 扩展，即使 Claude Code 的其余部分有效。
+Anthropic 会根据连接的来源地址，对照您组织的 IP 允许列表检查到 `bridge.claudeusercontent.com` 的连接。如果您的代理通过不在该允许列表上的地址为该主机发送流量，Claude Code 无法连接到 [Chrome 中的 Claude](https://code.claude.com/docs/zh-CN/chrome.md) 扩展，即使 Claude Code 的其余部分有效。
 
-### GitHub 白名单和防火墙
+### GitHub 允许列表和防火墙
 
-Anthropic 托管环境中的 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的存储库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
+Anthropic 托管环境中的 [云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md) 和 [Code Review](https://code.claude.com/docs/zh-CN/code-review.md) 从 Anthropic 管理的基础设施连接到您的仓库；[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中的会话从您的网络内部连接，除非运行程序选择加入 [Anthropic git 代理](https://code.claude.com/docs/zh-CN/self-hosted-environments-deploy.md#use-the-anthropic-git-proxy)，该代理从 Anthropic 一侧获取。
 
-如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，请启用[已安装 GitHub App 的 IP 白名单继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)，并且还要[添加白名单条目](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)以用于 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)。继承仅涵盖 Claude GitHub App 作为安装进行的请求，不涵盖它代表您的用户进行的请求。对于其他防火墙，请参阅 [Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)。
+如果您的 GitHub Enterprise Cloud 组织按 IP 地址限制访问，请启用[已安装 GitHub App 的 IP 允许列表继承](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#allowing-access-by-github-apps)，并且还要[添加允许列表条目](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization#adding-an-allowed-ip-address)以用于 Anthropic 的[出站 IP 地址](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses)。继承仅涵盖 Claude GitHub App 作为安装进行的请求，不涵盖它代表您的用户进行的请求。对于其他防火墙，请参阅 [Anthropic API IP 地址](https://platform.claude.com/docs/en/api/ip-addresses)。
 
 #### 允许访问 GitHub Enterprise Server
 

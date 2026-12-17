@@ -7,7 +7,7 @@ description: 通过 `anthropic-beta` 标头或 SDK 的 `betas` 参数，在实�
 Beta 标头（beta headers）允许您在实验性功能和新模型能力成为标准 API 的一部分之前访问它们。
 
 <Info>
-  [客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 提供了一个 `client.beta` (csharp, go: `client.Beta`; java: `client.beta()`; php: `$client->beta`) 命名空间，用于在启用 beta 功能的情况下调用 API。
+  [客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 提供了一个 `client.beta` (csharp, go: `client.Beta`; java, rust: `client.beta()`; php: `$client->beta`) 命名空间，用于在启用 beta 功能的情况下调用 API。
 </Info>
 
 ## 如何使用 beta 标头
@@ -24,7 +24,7 @@ content-type: application/json
 
 每个功能的文档都会说明需要发送的确切 beta 名称。[API 概述](https://platform.claude.com/docs/zh-CN/api/overview)列出了处于 beta 阶段的 API。
 
-以下示例发送了一个使用 [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) beta 的请求。SDK 通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`) 接收 beta 名称，并为您发送 `anthropic-beta` 标头：
+以下示例发送了一个使用 [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) beta 的请求。SDK 通过 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`) 接收 beta 名称，并为您发送 `anthropic-beta` 标头：
 
 <CodeGroup>
   ```bash cURL
@@ -149,6 +149,17 @@ content-type: application/json
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_beta(AnthropicBeta::ContextManagement2025_06_27);
+  let response = client.beta().messages().create(params).await?;
+
+  println!("{:#?}", response.content);
+  ```
 </CodeGroup>
 
 <Warning>
@@ -176,11 +187,18 @@ anthropic-beta: feature2
 anthropic-beta: feature3
 ```
 
-使用 SDK 时，请列出每个功能（例如 `betas=["feature1", "feature2"]` (typescript, ruby: `betas: ["feature1", "feature2"]`; php: `betas: ['feature1', 'feature2']`; csharp: `Betas = ["feature1", "feature2"]`; go: `Betas: []anthropic.AnthropicBeta{"feature1", "feature2"}`; java: `.addBeta("feature1").addBeta("feature2")`)）。使用 CLI 时，请传递单个 `--beta` 标志，并用逗号分隔功能名称（例如 `--beta feature1,feature2`）。您也可以重复使用该标志（例如 `--beta feature1 --beta feature2`）。
+使用 SDK 时，请列出每个功能（例如 `betas=["feature1", "feature2"]` (typescript, ruby: `betas: ["feature1", "feature2"]`; php: `betas: ['feature1', 'feature2']`; csharp: `Betas = ["feature1", "feature2"]`; go: `Betas: []anthropic.AnthropicBeta{"feature1", "feature2"}`; java: `.addBeta("feature1").addBeta("feature2")`; rust: `.betas(["feature1", "feature2"])`)）。使用 CLI 时，请传递单个 `--beta` 标志，并用逗号分隔功能名称（例如 `--beta feature1,feature2`）。您也可以重复使用该标志（例如 `--beta feature1 --beta feature2`）。
 
 ### 其他平台上的 beta 功能
 
-在所有接受 beta 名称的平台上，beta 名称都是相同的，但并非每个平台都接受所有 beta。[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 和 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 与 Claude API 一样，通过 `anthropic-beta` 标头接收 beta 名称。要发送多个 beta，请将它们的名称放在一个标头中，并用逗号分隔：Claude Models on Google Cloud (Google managed) 只读取一个 `anthropic-beta` 标头并忽略其余标头，因此其他标头中的 beta 不会生效。
+在所有接受 beta 名称的平台上，beta 名称都是相同的，但并非每个平台都接受所有 beta。以下平台与 Claude API 一样，通过 `anthropic-beta` 标头接收 beta 名称：
+
+* [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+* [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+* [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
+* [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+要发送多个 beta，请将它们的名称放在一个标头中，并用逗号分隔。Claude Models on Google Cloud (Google managed) 只读取一个 `anthropic-beta` 标头并忽略其余标头，因此其他标头中的 beta 不会生效。
 
 在 Amazon Bedrock 上，beta 名称的放置位置取决于您调用的 API：
 
@@ -197,9 +215,11 @@ anthropic-beta: feature3
 | `/v1/tunnels` | `mcp-tunnels-2026-06-22` |
 | `/v1/memory_stores` 及其子资源 | `agent-memory-2026-07-22` |
 
-SDK 的 `client.beta` (csharp, go: `client.Beta`; java: `client.beta()`; php: `$client->beta`) 命名空间会自动添加这些标头。仅在发出原始 HTTP 请求时才需要您自行添加。有关详细信息，请参阅 [Managed Agents 概述](https://platform.claude.com/docs/zh-CN/managed-agents/overview)、[使用智能体记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory)和 [MCP 隧道参考](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference#tunnels-api)。
+SDK 的 `client.beta` (csharp, go: `client.Beta`; java, rust: `client.beta()`; php: `$client->beta`) 命名空间会自动添加这些标头。仅在发出原始 HTTP 请求时才需要您自行添加。有关详细信息，请参阅 [Claude Managed Agents 概述](https://platform.claude.com/docs/zh-CN/managed-agents/overview)、[使用智能体记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory)和 [MCP 隧道参考](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference#tunnels-api)。
 
 适用于同一端点的特定端点标头并不总是可以组合使用。在记忆存储端点上，`agent-memory-2026-07-22` 会取代 `managed-agents-2026-04-01`：在同一请求中同时发送两者会返回 `400` 错误。SDK 会自动为每个端点发送正确的标头。
+
+在 [适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock) 上，记忆存储端点改为接收 `managed-agents-2026-04-01`。
 
 ### 版本命名约定
 

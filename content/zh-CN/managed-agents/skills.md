@@ -46,6 +46,8 @@ featureMetadata:
 
 要了解如何编写自定义技能，请参阅 [Agent Skills](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview) 和[技能编写最佳实践](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/best-practices)。要将自定义技能上传到您的工作区，请参阅[创建自定义技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills#create-a-custom-skill)。
 
+在 Amazon Bedrock 上，智能体从文件夹获取技能，而不使用 Skills API 或 GitHub 仓库，详见[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
+
 ## 创建自定义技能
 
 自定义技能是一个包含 `SKILL.md` 文件以及任何支持文件的目录，以 zip 压缩包或单独文件的形式上传到您的工作区。创建技能会返回 `skill_*` ID，您在将其附加到智能体时会引用该 ID。Anthropic 预构建技能已在每个工作区中可用，无需执行此步骤。如果只使用预构建技能，请跳至[将技能附加到智能体](https://platform.claude.com/docs/zh-CN/managed-agents/skills#attach-skills-to-an-agent)。
@@ -224,10 +226,22 @@ featureMetadata:
   puts "Latest version: #{skill.latest_version_id}"
   ```
 
+  ```rust Rust
+  use anthropic::Upload;
+
+  let client = anthropic::Client::from_env()?;
+
+  let files = Upload::from_dir("example_skill").await?;
+  let skill = client.skills().create(files).await?;
+
+  println!("Created skill: {}", skill.id);
+  println!("Latest version: {}", skill.latest_version_id);
+  ```
+
   ```hcl Terraform
-  # Publishes skills/pr-summary/ (SKILL.md at its root) as one skill.
-  # Paths are relative to skills/, so the skill's top-level directory
-  # is pr-summary/, matching the `name` in SKILL.md's frontmatter.
+  # 将 skills/pr-summary/（根目录含 SKILL.md）发布为一个 skill。
+  # 路径相对于 skills/，因此该 skill 的顶层目录
+  # 为 pr-summary/，与 SKILL.md frontmatter 中的 `name` 一致。
   resource "anthropic_skill" "pr_summary" {
     # ...
     dynamic "file" {
@@ -422,6 +436,24 @@ featureMetadata:
       {type: "custom", skill_id: "skill_01AbCdEfGhIjKlMnOpQrStUv", version: "latest"}
     ]
   )
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::agents::{
+      AgentCreateParams, BetaManagedAgentsAnthropicSkillParams,
+      BetaManagedAgentsCustomSkillParams, BetaManagedAgentsModel,
+  };
+
+  let custom_skill =
+      BetaManagedAgentsCustomSkillParams::new("skill_01AbCdEfGhIjKlMnOpQrStUv").version("latest");
+  let params = AgentCreateParams::builder()
+      .name("Financial Analyst")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system("You are a financial analysis agent.")
+      .add_skill(BetaManagedAgentsAnthropicSkillParams::new("xlsx"))
+      .add_skill(custom_skill)
+      .build();
+  let agent = client.beta().agents().create(params).await?;
   ```
 
   ```hcl Terraform
@@ -630,6 +662,18 @@ featureMetadata:
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let repo = BetaManagedAgentsGitHubRepositoryResourceParams::new("https://github.com/org/repo")
+      .mount_path("/workspace/repo")
+      .authorization_token("ghp_your_github_token");
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_resource(repo)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 

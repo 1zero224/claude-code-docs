@@ -28,7 +28,7 @@ agent:
 | :- | :- | :- |
 | `Ctrl+C` | 中断或清除输入 | 中断正在运行的操作。如果没有任何操作在运行，第一次按下会清除提示输入，第二次按下会退出 Claude Code。要找回被清除的草稿，请参阅[找回被清除的草稿](#bring-back-a-cleared-draft) |
 | `Ctrl+X Ctrl+K` | 停止此会话中所有正在运行的[后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)，并在该会话的剩余时间内关闭 [Artifact 自动回复](https://code.claude.com/docs/zh-CN/artifacts.md#let-claude-reply-to-comments-on-its-own)。在 3 秒内按两次以确认。后台子代理的权限提示打开时，您也可以按此快捷键 | 子代理控制 |
-| `Ctrl+D` | 退出 Claude Code 会话 | 第一次按下显示确认提示，第二次在 800ms 内按下会退出。当提示有文本时，`Ctrl+D` 会删除光标后的字符 |
+| `Ctrl+D` | 退出 Claude Code 会话 | 第一次按下显示确认提示，第二次在 800ms 内按下会退出。当输入框中有文本时，`Ctrl+D` 会删除光标后的字符 |
 | `Ctrl+G` 或 `Ctrl+X Ctrl+E` | 在默认文本编辑器中打开 | 在默认文本编辑器中编辑您的提示词或自定义回复。`Ctrl+X Ctrl+E` 是 readline 原生的快捷键。在 `/config` 中打开 **Show last response in external editor**，可将 Claude 的上一条回复以 `#` 注释形式作为上下文添加在您的提示词上方；保存时 Claude Code 会移除该注释块 |
 | `Ctrl+L` | 重绘屏幕 | 强制完整的终端重绘，保持输入和对话历史。如果显示变得混乱或部分空白，请使用此选项恢复。请参阅[清除对话](https://code.claude.com/docs/zh-CN/fullscreen.md#clear-the-conversation)了解全屏渲染 |
 | `Ctrl+O` | 切换记录查看器 | 显示详细的工具使用和执行情况，每条助手消息上都有时间戳和使用的模型。还会展开默认折叠的行，例如 MCP 调用，显示为单个 `Called slack 3 times` 行，以及[来自您其他会话的消息](https://code.claude.com/docs/zh-CN/cross-session-messaging.md#what-a-message-looks-like)，显示为单行 `Message from @<sender>` 预览 |
@@ -44,7 +44,7 @@ agent:
 | `Esc` | 中断 Claude 或关闭对话框 | 停止当前响应或工具调用中途，以便您可以重定向。Claude 保留迄今为止所做的工作。如果您有[排队的消息](#queue-messages-while-claude-works)，Claude Code 会在下一步发送它们。当对话框打开时，`Esc` 会关闭对话框。当选中页脚项目时，例如提示下方的[子代理面板](https://code.claude.com/docs/zh-CN/sub-agents.md#run-subagents-in-foreground-or-background)中的一行，`Esc` 会[取消选择它](https://code.claude.com/docs/zh-CN/keybindings.md#footer-actions)而不是中断。在权限提示上，`Esc` 会拒绝该操作，与[**No** 不带注释](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)相同 |
 | `Esc` + `Esc` | 清除输入草稿或回退 | 在 [vim 模式](#vim-editor-mode)之外，当提示输入包含文本时，双 `Esc` 会清除它并将草稿保存到历史记录，以便 `Up` 可以调用它。当输入为空时，双 `Esc` 会打开[回退菜单](https://code.claude.com/docs/zh-CN/checkpointing.md)以从之前的某个点恢复或总结代码和对话。在 vim 模式下，该菜单从 NORMAL 模式打开 |
 | `Ctrl+Enter` 或 `Ctrl+X Ctrl+S` | 立即发送排队的消息 | 发送您的[排队的消息](#queue-messages-while-claude-works)和您的草稿与它们一起立即发出。[Claude Code 何时发送您排队的内容](#when-claude-code-sends-what-you-queued)涵盖了 Claude 正在处理的轮次会发生什么。在[shell 模式](#shell-mode-with-prefix)中，该键仅排队您的命令。在不报告扩展键的终端中，`Ctrl+Enter` 作为普通 `Enter` 到达；`Ctrl+X Ctrl+S` 在任何终端中都有效。需要 Claude Code v2.1.275 或更高版本 |
-| `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 循环切换 `default`（在模式指示器中标记为 Manual）、`acceptEdits` 和 `plan`，然后在可用时切换到 `bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示上，相同的键会关闭打开的[注释字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。如果没有字段打开，当提示提供该选项时，它会选择在会话剩余时间内允许该操作的选项。在计划批准提示上，它会批准该计划 |
+| `Shift+Tab` 或在 Node 或 Bun 运行时不启用 VT 输入模式时在 Windows 上使用 `Alt+M` | 循环权限模式 | 依次循环切换 `default`（在模式指示器中标记为 Manual）和 `acceptEdits`，然后在可用时切换到 `plan`、`bypassPermissions` 和 `auto`。请参阅[权限模式](https://code.claude.com/docs/zh-CN/permission-modes.md)。在文件权限提示中，同一按键会关闭已打开的[评论字段](https://code.claude.com/docs/zh-CN/permissions.md#add-a-comment-when-you-answer-a-permission-prompt)。在没有打开字段时，如果提示提供了在本次会话剩余时间内允许该操作的选项，该按键会选择此选项。在计划批准提示中，该按键会批准计划 |
 | `Option+P`（macOS）或 `Alt+P`（Windows/Linux） | 切换模型 | 在不清除提示的情况下切换模型 |
 | `Option+T`（macOS）或 `Alt+T`（Windows/Linux） | 切换扩展思考 | 启用或禁用扩展思考模式。对 Opus 5.5、Sonnet 5.5、Haiku 5.5 或 Fable 模型无效，它们始终使用扩展思考。在 macOS 上无需配置 Option 为 Meta 即可工作 |
 | `Option+O`（macOS）或 `Alt+O`（Windows/Linux） | 切换快速模式 | 启用或禁用[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md) |
@@ -323,7 +323,7 @@ Claude Code 支持在后台运行 Bash 命令，允许你在长时间运行的�
 * 提示 Claude Code 在后台运行命令
 * 按 `Ctrl+B` 将常规 Bash 工具调用移到后台。Tmux 用户必须按两次 `Ctrl+B`，因为 tmux 有前缀键。
 
-当命令在完成前达到超时时，Claude Code 会自动[将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)而不是停止它，除非命令以 `sleep` 开头。如果您已通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 或以 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)启动关闭了后台命令，命令会在超时时停止。要更改超时时间，请设置 [Bash 超时环境变量](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)。
+当命令在完成前达到超时时，Claude Code 可以[将其移到后台](https://code.claude.com/docs/zh-CN/tools-reference.md#foreground-commands-that-move-to-the-background)。如果您已通过 [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](https://code.claude.com/docs/zh-CN/env-vars#variables) 或以 [bare 模式](https://code.claude.com/docs/zh-CN/headless.md#start-faster-with-bare-mode)启动关闭了后台命令，命令会在超时时停止。要更改超时时间，请设置 [Bash 超时环境变量](https://code.claude.com/docs/zh-CN/tools-reference.md#timeout-and-output-limits)。
 
 **主要功能：**
 
@@ -365,7 +365,7 @@ Shell 模式：
 * 支持相同的 `Ctrl+B` 后台运行，用于长时间运行的命令
 * 不需要 Claude 解释或批准命令
 * 支持基于历史的自动完成：输入部分命令并按 `Tab` 从当前项目中的前面 `!` 命令完成
-* 支持实时文件路径自动完成：输入包含正斜杠的 token，例如 `./src/` 或 `~/`，查看匹配文件和目录的下拉列表，然后按 `Tab` 接受。在 Windows 上也使用正斜杠；下拉列表由 `/` 触发，而不是 `\`
+* 支持实时文件路径自动完成：输入包含正斜杠的 token，例如 `./src/` 或 `~/`，查看匹配文件和目录的下拉列表，然后按 `Tab` 接受。在 Windows 上也使用正斜杠
 * 在空提示上按 `Escape`、`Backspace` 或 `Ctrl+U` 退出
 * 将以 `!` 开头的文本粘贴到空提示中会自动进入 shell 模式，与输入的 `!` 行为匹配
 
@@ -441,7 +441,7 @@ Claude Code 还在多种情况下跳过单个建议，包括：
 * 在对话的第一轮之后，在某些会话中
 * 前一个响应以错误结束
 * 当你处于 Plan Mode 时
-* 您的账户接近或已达到用量限制。要使此跳过在达到限制之前不生效，请将 [`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `true`。在 v2.1.238 之前，即使将该变量设置为 `true`，Claude Code 也会在接近限制时跳过建议
+* 您的账户接近或已达到用量限制。要使此跳过在达到限制之前不生效，请将 [`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `true`
 * 在[代理团队](https://code.claude.com/docs/zh-CN/agent-teams.md)中，默认情况下在队友的会话中。主导的会话显示建议
 
 提示 `Showing fewer prompt suggestions · use one to bring them back` 表示由于您连续多次未使用建议，Claude Code 正在降低显示建议的频率。要恢复正常频率，请使用一个建议，或将 [`CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION`](https://code.claude.com/docs/zh-CN/env-vars) 设置为 `true`。
@@ -628,7 +628,7 @@ Claude Code 没有自己的单词列表：当您的检查器说一个单词拼�
 如果 Claude Code 移除了任何内容，它会发送清理后的提示词，或者将其放回输入框供您审查。要判断属于哪种情况，请查看通知：
 
 * **`Removed 3 invisible characters from your prompt`**：如果输入框为空，则您的提示词已在移除这些字符后发送。如果提示词仍在输入框中，则表示尚未发送，请再次按 Enter。
-* **`Removed 3 invisible characters · review your prompt · Enter to send`**：未发送任何内容。请阅读输入框中清理后的提示词，然后按 Enter 按显示的内容发送。
+* **`Removed 3 invisible characters · review your prompt · enter to send`**：未发送任何内容。请阅读输入框中清理后的提示词，然后按 Enter 按显示的内容发送。
 
 当您在命令行上传递提示词时，例如 `claude "fix the login bug"`，Claude Code 会移除这些字符，显示通知，并发送清理后的提示词。如果清理后的提示词将以 `/` 开头，Claude Code 会改为将其放在输入框中供您审查和发送。
 
@@ -689,16 +689,16 @@ diff 对话框以带边框的区块形式在输入框上方打开，列出您更
 /btw what was the name of that config file again?
 ```
 
-Claude 从对话中已有的内容回答附加问题：你的消息、它的回复以及它收集的工具结果。你可以询问 Claude 已经读过的代码、它之前做出的决定，或会话中的任何其他内容。后来的附加问题也会看到你之前的附加问题：Claude Code 在每次提问时重放最新的 20 个交换，直到你清除它们。问题和答案永远不会进入对话历史记录。在终端中，它们以可关闭的覆盖层形式出现。终端将线程保存在内存中：按 `x` 清除之前的交换，退出 Claude Code 时它就消失了。
+Claude 可以看到对话中已有的内容：您的消息、它的回复以及它收集的工具结果。您可以询问 Claude 已经读过的代码、它之前做出的决定，或会话中的任何其他内容。在本地会话的终端可关闭覆盖层中，Claude 还会看到您最新的 20 个 `/btw` 交换，直到您清除它们或退出 Claude Code。
 
 有关 VS Code 扩展，请参阅 [VS Code 中的附加问题](#side-questions-in-vs-code)。
 
 * **Claude 工作时可用**：即使 Claude 正在处理回复，您也可以运行 `/btw`。附加问题独立运行，不会中断主要轮次。它可以看到到目前为止对话中的所有内容，除了 Claude 仍在编写的回复。
 * **无工具访问**：附加问题仅从上下文中已有的内容回答。
 * **单一响应**：覆盖层中没有后续回合。要继续线程，请提出另一个 `/btw` 问题。要在本地会话中继续使用完整的工具访问，按 `f` 将此问题和答案分叉到 [后台子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)。
-* **低成本**：当对话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)预热时，附加问题的成本仅略高于答案本身。
+* **低成本**：当对话的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md)预热时，覆盖层中关于主对话的附加问题的成本仅略高于答案本身。
 
-您最新的五个之前的附加问题以暗淡的列表形式出现在当前答案上方，并显示任何较旧问题的计数。
+在覆盖层中，您最新的五个之前的附加问题以暗淡的列表形式出现在当前答案上方，并显示任何较旧问题的计数。
 
 要在关闭覆盖层后返回到它，运行不带问题的 `/btw`。覆盖层在您最近的交换处重新打开。
 
@@ -713,7 +713,7 @@ Claude 从对话中已有的内容回答附加问题：你的消息、它的回�
 | `f` | 启动 [分叉的子代理](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)，它继承父对话加上此问题和答案，以便它可以继续使用完整的工具访问。你留在当前会话中，并在 [提示符下方的面板](https://code.claude.com/docs/zh-CN/sub-agents.md#observe-and-steer-running-forks)中找到分叉。仅在本地会话中可用 |
 | `x` | 清除当前答案上方显示的之前 `/btw` 交换的列表 |
 
-在附加的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#attach-to-a-session)中，`Left` 分离并将你返回到代理视图，即使答案仍在到达。附加问题在你离开时继续运行。下次你附加到会话时，覆盖层会重新打开，显示附加问题或其答案。在 v2.1.257 之前，`Left` 在那里不分离。
+在附加的 [后台会话](https://code.claude.com/docs/zh-CN/agent-view.md#attach-to-a-session)中打开覆盖层时，按 `Left` 可分离并返回到 Agent 视图。附加问题在您离开时继续运行。下次您附加到会话时，覆盖层会重新打开，显示附加问题或其答案。在 v2.1.257 之前，`Left` 在那里不分离。
 
 `/btw` 可以看到您的完整对话，或[您已打开的子代理会话记录](#ask-btw-about-a-subagent)，但没有工具。[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)有工具，从它接收的提示词开始。[分叉](https://code.claude.com/docs/zh-CN/sub-agents.md#fork-the-current-conversation)从此对话的副本开始。使用 `/btw` 询问 Claude 从此会话中已知的内容；使用子代理去发现新的东西。
 
@@ -769,14 +769,14 @@ Claude Code 等待时，会话底部的几行会显示您的限制何时重置�
 
 ```text theme={null}
 Usage limit reached · limit resets 3:45pm
-Continuing automatically at 3:45pm · Esc to cancel
+Continuing automatically at 3:45pm · esc to cancel
 ```
 
 这两行在这些文字之后都可能带有更多内容，例如第一行中的帮助链接，或第二行中的 `/usage-credits to continue now`。
 
 保持会话打开。接下来发生的情况取决于等待如何结束：
 
-* **在重置时**：第二行变为 `Continuing shortly · Esc to cancel`。然后对话中出现 `Usage limit reset · Continuing automatically`，Claude Code 提示 Claude 从停止的地方继续任务。它不会重新发送您的最后一条消息。
+* **在重置时**：第二行变为 `Continuing shortly · esc to cancel`。然后对话中出现 `Usage limit reset · Continuing automatically`，Claude Code 提示 Claude 从停止的地方继续任务。
 * **计算机睡眠后**：如果睡眠超过约 30 分钟，并且限制在睡眠期间重置，第一行显示 `Your usage limit has reset`。按 `Enter` 继续。如果睡眠时间较短，或睡眠在重置之前结束，Claude Code 会自动继续。
 * **提前**：当您使用 `/usage-credits` 完成添加 [使用额度](https://code.claude.com/docs/zh-CN/costs.md#add-usage-credits-to-your-subscription)、在 `/upgrade` 后重新登录或在等待期间使用 `/model` 切换模型时，Claude Code 会检查使用情况是否再次可用，如果可用则立即继续。它不会在您在浏览器中自行进行的升级或购买后进行检查。在 [`opusplan`](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting) 和其他在不同模型上运行计划模式的模型设置下，Claude Code 会等待重置。
 
@@ -811,7 +811,7 @@ Claude Code 在这些情况下不会自动启动等待：
 Claude Code 在这些情况下根本不提供等待：
 
 * **后台会话和 `-p` 运行**：菜单行不可用。
-* **API 密钥、云提供商和基于使用情况的计费**：那里的使用情况按请求计量，因此没有重置可等待。
+* **API 密钥、云提供商和基于使用情况的计费**：那里的使用情况按请求计量。
 * **没有保存的 claude.ai 登录的 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway#subscriptions-and-gateways)**：Claude Code 仅在保存的 claude.ai 登录是活跃凭证时才提供等待。
 
 ### 关闭自动继续
@@ -880,7 +880,7 @@ Claude Code 根据它从您的 git remote 识别出的仓库主机来构建链�
 
 | 您的仓库的主机 | `owner/repo#123` 链接到 |
 | :- | :- |
-| github.com、GitHub Enterprise 主机或下面未列出的任何主机 | `https://<host>/owner/repo/issues/123` |
+| github.com 或 GitHub Enterprise 主机 | `https://<host>/owner/repo/issues/123` |
 | gitlab.com | `https://gitlab.com/owner/repo/-/issues/123` |
 | bitbucket.org、codeberg.org 或 gitea.com | 无链接；参考保持为纯文本 |
 

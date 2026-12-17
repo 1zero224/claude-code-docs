@@ -188,6 +188,10 @@ CLI 和 SDK worker 支持不同的组合：
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有 `EnvironmentWorker`。请改为运行 `ant` CLI worker：`ant beta:worker poll --workdir /workspace`。
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有 `EnvironmentWorker`。请改为运行 `ant` CLI worker：`ant beta:worker poll --workdir /workspace`。
+  </CodeGroupItem>
 </CodeGroup>
 
 ## 通过 webhook 触发 worker
@@ -465,6 +469,10 @@ CLI 和 SDK worker 支持不同的组合：
 
       <CodeGroupItem language="Ruby">
         Ruby SDK 没有 `EnvironmentWorker`。要从您自己的代码处理工作项，请按照[选择部署模式](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers#choose-a-deployment-pattern)中的说明实现您自己的 worker。
+      </CodeGroupItem>
+
+      <CodeGroupItem language="Rust">
+        Rust SDK 没有 `EnvironmentWorker`。要从您自己的代码处理工作项，请按照[选择部署模式](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-workers#choose-a-deployment-pattern)中的说明实现您自己的 worker。
       </CodeGroupItem>
     </CodeGroup>
 

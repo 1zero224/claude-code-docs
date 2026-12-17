@@ -133,7 +133,7 @@ CMEK keys can only be attached to workspaces in this organization that have infe
 
 ### 工作区没有加密密钥设置
 
-只有[保留数据的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)才有此设置，因此请先为该工作区选择**标准数据保留**。Legacy ZDR 组织的默认工作区无法切换，因此请使用其他工作区。
+只有[保留数据的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-data-retention#data-retention)才有此设置，因此请先为该工作区选择**标准数据保留**。
 
 ### 没有加密密钥部分
 

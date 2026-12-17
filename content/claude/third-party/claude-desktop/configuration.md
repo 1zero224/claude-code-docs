@@ -4673,10 +4673,27 @@ Unless a label in its entry says otherwise, a key can be set in an MDM profile o
 * [Configuration implementation](https://claude.com/docs/third-party/claude-desktop/configuration-format.md): how configuration differs between a device's own configuration and the Enterprise Admin Console, and how to write each value type.
 * [Configuration changelog](https://claude.com/docs/third-party/claude-desktop/configuration-changelog.md): the desktop release each key first appeared in.
 * [Models and effort levels](https://claude.com/docs/third-party/claude-desktop/models.md): how the keys under **Models** work together.
-* [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#how-unified-claude-interacts-with-other-settings): how `desktopHome` overrides the other keys under **Chat surface** and **Cowork surface**.
+* [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#how-unified-claude-interacts-with-other-settings): how `desktopHome` overrides `chatTabEnabled`, `chatAdvancedFileAnalysisEnabled`, and `coworkTabEnabled`.
 * [Automatic deletion of idle sessions](https://claude.com/docs/third-party/claude-desktop/data-storage.md#automatic-deletion-of-idle-sessions): which key under **Session retention** covers a conversation started from the home screen.
 * [Skill scanning](https://claude.com/docs/third-party/claude-desktop/extensions.md#skill-scanning): what `skillScanningEnabled` turns on, which model runs a scan, and what users and your collector see.
 * [Status line](https://claude.com/docs/third-party/claude-desktop/status-line.md): where to install the program that `sessionStatusLine` runs, what the program receives, and what it can print.
+
+### Newer names for six keys
+
+Claude Desktop 19.28495.1 or later also reads six keys under a newer name. The earlier names keep working, with no end date. This reference, the exported templates, and the diagnostic report still show the earlier names.
+
+| Key | Newer name |
+| - | - |
+| `coworkEgressAllowedHosts` | `allowedEgressHosts` |
+| `coworkSessionRetentionDays` | `taskSessionRetentionDays` |
+| `coworkVmDiskSizeGB` | `workspaceVmDiskSizeGB` |
+| `coworkVmIpv6Enabled` | `workspaceVmIpv6Enabled` |
+| `coworkEDRIntegration` | `workspaceVmEdrPackagePath` |
+| `coworkEDRIntegrationVendor` | `workspaceVmEdrVendorId` |
+
+* **Earlier versions**: update every device before you use a newer name. An earlier version leaves the setting unset, and [can turn off other settings too](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize).
+* **Both names in one source**: Claude Desktop uses the newer name's value, unless that value is blank. Between sources, [the usual order](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#which-configuration-source-applies-on-a-device) decides.
+* **Claude apps gateway**: if a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) serves your Claude Desktop settings, keep the earlier names there, because the gateway passes a newer name on without checking its value.
 
 ### Recommended security profiles
 
@@ -4738,7 +4755,7 @@ These profiles are examples, not built-in presets. Adjust them for your environm
 
 Each [`managedMcpServers`](#managedmcpservers) entry can carry a `toolPolicy` that sets the approval state per tool, by the tool's name as the server lists it. In Claude Desktop 18.19841.0 or later, while a server is connected, the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report) lists each name in the server's `toolPolicy` that matches none of the server's tools. The report doesn't check an entry whose `transport` is `policy-only`. A `toolPolicy` takes these values:
 
-* `"allow"`: in tasks, the tool runs without an approval prompt, except that some of a built-in server's [irreversible actions](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#how-built-in-servers-behave) stay at the `"ask"` setting or a stricter one. In local Code sessions and Code sessions on an SSH host, `"allow"` doesn't pre-approve the tool, so the user can see an approval prompt for it. For a server that a plugin provides, see [Set tool permissions for a plugin server](https://claude.com/docs/third-party/claude-desktop/extensions.md#set-tool-permissions-for-a-plugin-server).
+* `"allow"`: in tasks, the tool runs without an approval prompt, except that some of a built-in server's [irreversible actions](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#how-built-in-servers-behave) need an `"allow"` under the tool's exact name. In local Code sessions and Code sessions on an SSH host, `"allow"` doesn't pre-approve the tool, so the user can see an approval prompt for it. For a server that a plugin provides, see [Set tool permissions for a plugin server](https://claude.com/docs/third-party/claude-desktop/extensions.md#set-tool-permissions-for-a-plugin-server).
 * `"ask"`: every call that Claude makes needs approval; the prompt offers no approval that lasts for the session or longer. A plugin's [hook](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-hooks) can answer the approval prompt in the user's place. To run only the hooks that your Claude Code managed settings provide, see [Turn off user hooks](https://claude.com/docs/third-party/claude-desktop/extensions.md#turn-off-user-hooks).
 * `"blocked"`: the tool is removed from Claude's session; connector settings show it as blocked by your organization.
 

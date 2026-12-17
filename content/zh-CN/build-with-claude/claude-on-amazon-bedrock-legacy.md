@@ -4,9 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-b
 description: 通过 InvokeModel 和 Converse API，在 Amazon Bedrock 的 bedrock-runtime 端点上使用 Claude 模型。
 ---
 
-<Note>
-  本页介绍 Amazon Bedrock 的 `bedrock-runtime` 端点：使用 AWS event-stream 编码的 `InvokeModel` 和 `Converse` API。有关 `bedrock-mantle` 端点上可用的模型，请参阅 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，它在 `/anthropic/v1/messages` 使用 Messages API 并采用 SSE 流式传输。如需由 Anthropic 运营、通过 AWS Marketplace 计费且通常可在同日获得新功能的替代方案，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。现有 Bedrock 用户可以参考[迁移指南](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#migrating-from-amazon-bedrock)。
-</Note>
+本页介绍 Amazon Bedrock 的 `bedrock-runtime` 端点：使用 AWS event-stream 编码的 `InvokeModel` 和 `Converse` API。有关 `bedrock-mantle` 端点上可用的模型，请参阅 [Amazon Bedrock 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，它在 `/anthropic/v1/messages` 使用 Messages API 并采用 SSE 流式传输。如需由 Anthropic 运营、通过 AWS Marketplace 计费且通常可在同日获得新功能的替代方案，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。现有 Bedrock 用户可以参考[迁移指南](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#migrating-from-amazon-bedrock)。
 
 <Warning>
   最新版本的 SDK 默认发送 API 版本 `2026-10-21`，包括通过 Amazon Bedrock 发送时。本页模型表中版本号为 4.6 或更低的模型在 Bedrock 上不支持 `2026-10-21`，向这些模型发送该版本的请求可能会返回 400 错误。如果您通过 SDK 调用这些模型，请将 SDK 保持在您当前使用的版本，并在安装 SDK 的位置固定该版本，以免之后的安装将其升级。如果您通过 Boto3 等 AWS SDK 调用 `InvokeModel`，则需要自行在请求体中设置 `anthropic_version`。Anthropic SDK 的新默认值不适用于这些请求。
@@ -128,6 +126,15 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     ```
 
     [列出可用模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#list-available-models) 中的示例还需要 AWS 的 Bedrock 客户端。将 `gem "aws-sdk-bedrock"` 添加到您的 `Gemfile` 中。
+  </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features bedrock
+    cargo add tokio --features macros,rt-multi-thread
+    ```
+
+    Rust SDK 没有早于 API 版本 `2026-10-21` 的版本。要调用版本号为 4.6 或更低的模型，请将客户端的 `anthropic-version` 标头设置为 `bedrock-2023-05-31`。
   </Tab>
 
   <Tab title="Boto3 (Python)">
@@ -543,6 +550,29 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
     ```
   </Tab>
 
+  <Tab title="Rust">
+    ```rust
+    use anthropic::{
+        platforms::bedrock,
+        types::messages::{MessageCreateParams, MessageParam},
+    };
+
+    // 使用默认的 AWS 凭证提供程序，例如 ~/.aws/credentials 或
+    // AWS_ACCESS_KEY_ID 和 AWS_SECRET_ACCESS_KEY 环境变量。
+    let client = bedrock::ClientBuilder::from_env()
+        .region("us-west-2")
+        // 编号为 4.6 或更低的模型必需
+        .default_header("anthropic-version", "bedrock-2023-05-31")
+        .build()?;
+
+    let model = "global.anthropic.claude-opus-4-6-v1";
+    let question = MessageParam::user("Hello, world");
+    let params = MessageCreateParams::new(model, [question], 256);
+    let message = client.messages().create(params).await?;
+    println!("{}", message.text());
+    ```
+  </Tab>
+
   <Tab title="Boto3 (Python)">
     ```python
     import boto3
@@ -755,6 +785,28 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
     puts message.content.first.text
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use anthropic::{
+        platforms::bedrock,
+        types::messages::{MessageCreateParams, MessageParam},
+    };
+
+    let client = bedrock::ClientBuilder::from_env()
+        .auth(bedrock::Auth::ApiKey("your-bearer-token".into()))
+        .region("us-west-2")
+        // 编号为 4.6 或更低的模型必需
+        .default_header("anthropic-version", "bedrock-2023-05-31")
+        .build()?;
+
+    let model = "us.anthropic.claude-opus-4-6-v1";
+    let question = MessageParam::user("Hello!");
+    let params = MessageCreateParams::new(model, [question], 1024);
+    let message = client.messages().create(params).await?;
+    println!("{}", message.text());
+    ```
+  </Tab>
 </Tabs>
 
 ## 活动日志记录
@@ -769,7 +821,7 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 
 ## 功能支持
 
-有关包含 Amazon Bedrock 可用性的完整功能列表，请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
+要查看此处未列出的功能，请在[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中找到该功能，并阅读其页面上的"可用性"部分。该部分将此端点称为 Amazon Bedrock（`bedrock-runtime`）。
 
 ### 支持的主要功能
 
@@ -785,7 +837,7 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 ### 不支持的功能
 
 * 输入源（图像和文档的 URL 源、Files API）
-* 服务器端工具（代码执行、网络搜索、网页获取、advisor）
+* 服务器端工具（代码执行、网页搜索、网页获取、advisor）
 * Agent 基础设施（Agent Skills、MCP 连接器、programmatic tool calling（程序化工具调用））
 * API 端点（Message Batches、Models、Admin、Compliance、用量和成本）
 * Claude Managed Agents
@@ -996,6 +1048,26 @@ Bedrock 提供两种端点类型：
     )
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use anthropic::{
+        platforms::bedrock,
+        types::messages::{MessageCreateParams, MessageParam},
+    };
+
+    let client = bedrock::ClientBuilder::from_env()
+        .region("us-west-2")
+        // 编号为 4.6 或更低的模型必需
+        .default_header("anthropic-version", "bedrock-2023-05-31")
+        .build()?;
+
+    let model = "global.anthropic.claude-opus-4-6-v1";
+    let question = MessageParam::user("Hello, world");
+    let params = MessageCreateParams::new(model, [question], 256);
+    let message = client.messages().create(params).await?;
+    ```
+  </Tab>
 </Tabs>
 
 **使用区域端点（CRIS）：**
@@ -1153,6 +1225,27 @@ Bedrock 提供两种端点类型：
       max_tokens: 256,
       messages: [{role: "user", content: "Hello, world"}]
     )
+    ```
+  </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use anthropic::{
+        platforms::bedrock,
+        types::messages::{MessageCreateParams, MessageParam},
+    };
+
+    let client = bedrock::ClientBuilder::from_env()
+        .region("us-west-2")
+        // 对于版本号为 4.6 或更低的模型，此项为必需
+        .default_header("anthropic-version", "bedrock-2023-05-31")
+        .build()?;
+
+    // 使用美国区域端点 (CRIS)
+    let model = "us.anthropic.claude-opus-4-6-v1"; // Regional prefix
+    let question = MessageParam::user("Hello, world");
+    let params = MessageCreateParams::new(model, [question], 256);
+    let message = client.messages().create(params).await?;
     ```
   </Tab>
 </Tabs>

@@ -5,7 +5,7 @@ description: 了解在哪些平台上可以将 Cyber Verification Program 与 En
 ---
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 [Cyber Verification Program](https://support.claude.com/en/articles/14604842) 帮助您的安全团队使用 Claude 完成会被标准网络安全防护措施阻止的工作。[Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS）将存储的提示和响应保留在您组织自己的云账户中。您可以在[部分平台](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program#platforms)上将该计划与 EFS 结合使用。

@@ -292,6 +292,10 @@ Python、TypeScript 和 Go SDK 提供了三个不同控制级别的辅助工具�
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有 `EnvironmentWorker`。要从您自己的代码中响应自定义工具调用，请在会话的事件流上发送每个结果，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所示。
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有 `EnvironmentWorker`。要从您自己的代码中响应自定义工具调用，请在会话的事件流上发送每个结果，如[返回自定义工具结果](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming#return-a-custom-tool-result)中所示。
+  </CodeGroupItem>
 </CodeGroup>
 
 ### 工作轮询器
@@ -370,6 +374,10 @@ Python、TypeScript 和 Go SDK 提供了三个不同控制级别的辅助工具�
 
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有 `AgentToolContext`。
+  </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有 `AgentToolContext`。
   </CodeGroupItem>
 </CodeGroup>
 

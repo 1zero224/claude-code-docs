@@ -310,6 +310,26 @@ GitHub 仓库会被缓存，因此后续使用同一仓库的会话启动速度�
   )
   ```
 
+  ```rust Rust
+  let server = BetaManagedAgentsUrlMcpServerParams::builder()
+      .name("github")
+      .url("https://api.githubcopilot.com/mcp/")
+      .build();
+  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+      .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+      .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+
+  let params = AgentCreateParams::builder()
+      .name("Code Reviewer")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system("You are a code review assistant with access to GitHub.")
+      .add_mcp_server(server)
+      .add_tool(toolset)
+      .add_tool(BetaManagedAgentsMcpToolsetParams::new("github"))
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "code_reviewer" {
     name  = "Code Reviewer"
@@ -480,6 +500,18 @@ GitHub 仓库会被缓存，因此后续使用同一仓库的会话启动速度�
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let repo = BetaManagedAgentsGitHubRepositoryResourceParams::new("https://github.com/org/repo")
+      .mount_path("/workspace/repo")
+      .authorization_token("ghp_your_github_token");
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_resource(repo)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -677,11 +709,22 @@ GitHub 仓库会被缓存，因此后续使用同一仓库的会话启动速度�
     }
   ]
   ```
+
+  ```rust Rust
+  let resources = [
+      BetaManagedAgentsGitHubRepositoryResourceParams::new("https://github.com/org/frontend")
+          .mount_path("/workspace/frontend")
+          .authorization_token("ghp_your_github_token"),
+      BetaManagedAgentsGitHubRepositoryResourceParams::new("https://github.com/org/backend")
+          .mount_path("/workspace/backend")
+          .authorization_token("ghp_your_github_token"),
+  ];
+  ```
 </CodeGroup>
 
 ## 在运行中的会话上管理仓库
 
-会话创建后，您可以列出其仓库资源并轮换其授权令牌。每个资源都有一个在会话创建时返回的 `id` (csharp, go: `ID`)（也可通过 `GET /v1/sessions/{session_id}/resources` (python, typescript, ruby: `client.beta.sessions.resources.list()`; go, csharp: `client.Beta.Sessions.Resources.List()`; java: `client.beta().sessions().resources().list()`; php: `$client->beta->sessions->resources->list()`; cli: `ant beta:sessions:resources list`) 获取），您可以使用它进行更新。仓库在会话的整个生命周期内保持挂载；如需更改挂载的仓库，请创建新会话。
+会话创建后，您可以列出其仓库资源并轮换其授权令牌。每个资源都有一个在会话创建时返回的 `id` (csharp, go: `ID`)（也可通过 `GET /v1/sessions/{session_id}/resources` (python, typescript, ruby: `client.beta.sessions.resources.list()`; go, csharp: `client.Beta.Sessions.Resources.List()`; java, rust: `client.beta().sessions().resources().list()`; php: `$client->beta->sessions->resources->list()`; cli: `ant beta:sessions:resources list`) 获取），您可以使用它进行更新。仓库在会话的整个生命周期内保持挂载；如需更改挂载的仓库，请创建新会话。
 
 <CodeGroup>
   ```bash cURL
@@ -817,6 +860,23 @@ GitHub 仓库会被缓存，因此后续使用同一仓库的会话启动速度�
     session_id: session.id,
     authorization_token: "ghp_your_new_github_token"
   )
+  ```
+
+  ```rust Rust
+  let resources = client.beta().sessions().resources();
+
+  // 列出会话上的资源
+  let listed = resources.list(&session.id).await?;
+  let repo_resource_id = listed.data[0].id().context("the resource has no ID")?;
+  println!("{repo_resource_id}"); // "sesrsc_01ABC..."
+
+  // 轮换授权令牌
+  let params = ResourceUpdateParams::builder()
+      .session_id(&session.id)
+      .resource_id(repo_resource_id)
+      .authorization_token("ghp_your_new_github_token")
+      .build();
+  resources.update(params).await?;
   ```
 </CodeGroup>
 
@@ -971,6 +1031,15 @@ GitHub 仓库会被缓存，因此后续使用同一仓库的会话启动速度�
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let task = "Fix the type error in src/utils.ts, commit it to a new branch, and push it.";
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .add_event(BetaManagedAgentsEventParams::user_message(task))
+      .build();
+  client.beta().sessions().events().send(params).await?;
   ```
 </CodeGroup>
 

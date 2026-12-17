@@ -36,11 +36,7 @@ agent:
 
 ### `/plugin isn't available in this environment`
 
-您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行回复而不是打开任何东西。
-
-例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)、Agent SDK 和 VS Code 扩展面板中看到此回复。
-
-在 VS Code 扩展面板中，只有 `/plugin` 行后面跟着内容（例如 `/plugin install <plugin>@<marketplace>`）才会收到此回复。单独键入 `/plugin` 或 `/plugins` 会打开 **Manage plugins** 对话框。
+您在 Claude Code 终端会话之外的某个地方键入了 `/plugin`，Claude 用这一行进行了回复。例如，您会在使用 `claude -p` 的[非交互模式](https://code.claude.com/docs/zh-CN/headless.md)和 Agent SDK 中看到此回复。
 
 从您所在的表面安装插件：
 
@@ -364,7 +360,7 @@ Claude Code 在您的 `PATH` 上查找 `git`，并拒绝运行仅在当前目录
 
 您运行了 `/plugin install <name>@<marketplace>` 或 `claude plugin install <name>@<marketplace>`，插件名称不在您机器上该市场目录的副本中。
 
-当您根本没有添加市场时，`claude plugin install` 在您的 shell 中打印相同的消息。如果 `claude plugin marketplace update <marketplace>` 然后回答 `Marketplace '<marketplace>' not found`，[首先添加市场](#add-a-marketplace)。
+当您尚未添加该市场时，也可能看到此消息。如果消息中说明了这一点，请按照其给出的步骤操作。否则，如果在您的 shell 中运行 `claude plugin marketplace update <marketplace>` 打印 `Marketplace '<marketplace>' not found`，请先[添加市场](https://code.claude.com/docs/zh-CN/plugins/install.md#add-a-marketplace)。
 
 #### `not found in marketplace` 带有刷新提示
 
@@ -498,7 +494,7 @@ Marketplace team-tools is added but ignored. Its location is on a network drive,
 
 **处理方法：**
 
-* 按照消息中的修复方法操作。在您的 shell 中，运行 `claude plugin marketplace remove <name>`，然后从受支持的源或本地路径再次添加该市场，并重新安装其插件（remove 命令会卸载这些插件）。remove 命令对被忽略的条目同样有效
+* 按照消息中的修复方法操作。在您的 shell 中，运行 `claude plugin marketplace remove <name>`，然后从受支持的源或本地路径再次添加该市场，并重新安装其插件（remove 命令会卸载这些插件）
 * 要保留位于网络位置的市场，请在您的用户设置或托管设置中的 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 下声明它；仓库的 `.claude/settings.json` 或 `.claude/settings.local.json` 中的声明不算数
 * 对于与其设置声明不同的源，请从声明的源重新添加市场，或更改声明。`claude plugin marketplace add` 会拒绝同样的不匹配；请参阅 [对应的 `Cannot add marketplace` 条目](#cannot-add-marketplace-source-doesnt-match)
 * 对于被拒绝的名称，请删除该市场；如果该行给出了 `Remove it:` 之后的命令，则使用该命令。以相同名称再次添加会再次被拒绝
@@ -669,7 +665,7 @@ Could not move the new copy of this plugin version into /home/user/.claude/plugi
 
 ### `Run /reload-plugins to apply.`
 
-`/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时，输入框上方可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
+`/plugin` 中的安装摘要以 `Run /reload-plugins to apply.` 结尾，而不是 `Plugin is now active.`。同时可能会出现 `Plugins changed. Run /reload-plugins to activate.` 通知。
 
 您不需要键入命令。面板关闭，Claude Code 为您运行 `/reload-plugins`，或将其排队直到流式传输的响应完成。
 

@@ -45,11 +45,13 @@ While the **Design systems** setting is off, no one can pick a design system for
 
 - **Docs, Slides, and Design:** On by default on Team and Enterprise plans.
 
-- **Motion:** On by default on Team plans, and off by default on Enterprise plans.
+- **Motion:** On by default on Team plans. On Enterprise plans, it turns on by default on January 6, 2027, including for users in custom roles with the **Artifacts** capability. If an owner turned it on or off before then, or selected "Keep disabled" in the notice about this change, that setting stays. It isn't on by default for organizations with a HIPAA-ready configuration, organization-wide zero data retention (ZDR), or customer-managed encryption keys (CMEK).
 
 - **Data:** On by default on Team and Enterprise plans.
 
-- **Sheets and Whiteboards (beta):** On by default on Team plans, and off on Enterprise plans until an owner turns them on.
+- **Sheets (beta):** On by default on Team plans. On Enterprise plans, it turns on by default on January 6, 2027, unless an owner has already saved a setting. From December 18, owners can select "Keep disabled" to keep it off. On January 6, custom roles with the **Artifacts** capability gain it too, except in organizations that had already turned Sheets on. It stays off by default for organizations with customer-managed encryption keys (CMEK) or organization-wide zero data retention (ZDR), and isn't available to organizations with a HIPAA-ready configuration.
+
+- **Whiteboards (beta):** On by default on Team plans. On Enterprise plans, it turns on by default on January 6, 2027, unless an owner has already saved a setting. From December 18, owners can select "Keep disabled" to keep it off. Custom roles set to all generally available capabilities include Whiteboards from December 17, and users can use it once it's on for your organization. On January 6, custom roles with the **Artifacts** capability gain it too. It stays off by default for organizations with customer-managed encryption keys (CMEK) or organization-wide zero data retention (ZDR), and isn't available to organizations with K-12 terms or a hybrid deployment.
 
 ### Legal templates
 
@@ -409,7 +411,7 @@ When an artifact is shared with a group, access follows current group membership
 
 ### Organizations with special configurations
 
-- **HIPAA-ready configurations:** An Owner or Primary Owner can turn on Claude Docs, Slides, Design, Data, and Motion in **[Organization settings > Artifacts](https://claude.ai/admin-settings/artifacts)** after accepting the terms. These aren't covered under your Business Associate Agreement (BAA), so keep protected health information (PHI) out of them. Sheets and Whiteboards aren't available. Artifacts can't be shared outside your organization: **External sharing**, "Allow external sharing" for a single artifact, **Email invitations outside your organization**, and **Email invitations within your parent organization** are locked, and Owners and Primary Owners can't turn them on. Contributors can't upload files to artifacts.
+- **HIPAA-ready configurations:** An Owner or Primary Owner can turn on Claude Docs, Slides, Design, Data, and Motion in **[Organization settings > Artifacts](https://claude.ai/admin-settings/artifacts)** after accepting the terms. These aren't covered under your Business Associate Agreement (BAA), so keep protected health information (PHI) out of them. Sheets and Whiteboards aren't available. Artifacts can't be shared outside your organization: **External sharing**, "Allow external sharing" for a single artifact, **Email invitations outside your organization**, and **Email invitations within your parent organization** are locked, and Owners and Primary Owners can't turn them on. Contributors can't upload files to artifacts. Right now, new artifacts can't use connectors, even when **Enable artifact connectors** is on.
 
 - **CMEK:** Artifacts are available. Labels and Claude's picks on Explore aren't available.
 

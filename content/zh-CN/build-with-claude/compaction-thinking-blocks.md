@@ -710,6 +710,75 @@ featureMetadata:
   # 4. 返回 200 且没有被丢弃的块，说明保留的思考仍然有效。
   puts "Dropped thinking blocks: #{(third.input_transformations || []).length}"
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaCompactionConfig, BetaContentBlock, BetaMessageParam, BetaStopReason,
+                  BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
+                  BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+              },
+          },
+          messages::Model,
+      };
+
+      let client = anthropic::Client::from_env()?;
+
+      // 使用 Error 时，未通过前缀检查的 thinking 块会导致请求失败并返回 400。
+      let binding = BetaThinkingBlockBinding::new()
+          .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::Error);
+      // Claude Fable 5.1 是首个将回传的 thinking 与对话进行比对检查的模型。
+      let mut params = MessageCreateParams::new(Model::ClaudeFable5_1, [], 8192)
+          .system("You help plan a recipe app's release. Keep answers short.")
+          .add_beta(AnthropicBeta::Compact2026_09_04)
+          .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01)
+          .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding));
+
+      // 1. 在开启 thinking 的情况下进行一段简短对话。
+      let question = BetaMessageParam::user("What are the main entities in the app's data model?");
+      params = params.add_message(question);
+      let first = client.beta().messages().create(&params).await?;
+      let question = BetaMessageParam::user(
+          "Testing starts on Tuesday, March 3, 2026, takes 10 weekdays, and pauses on March 9 and \
+           March 16. On which date does it end?",
+      );
+      params = params.add_message(first).add_message(question);
+      let second = client.beta().messages().create(&params).await?;
+      let thinking_blocks = second
+          .content
+          .iter()
+          .filter(|block| matches!(block, BetaContentBlock::Thinking(_)))
+          .count();
+      println!("Thinking blocks in the kept turn: {thinking_blocks}");
+      params = params.add_message(second);
+
+      // 2. 总结第一轮对话。第二轮对话不包含在请求中。
+      let summary_params = params
+          .clone()
+          .max_tokens(4096)
+          .messages(params.messages[..2].to_vec())
+          .compaction(BetaCompactionConfig::summarize());
+      let summary = client.beta().messages().create(summary_params).await?;
+      if summary.stop_reason != Some(BetaStopReason::Compaction) {
+          anyhow::bail!("No summary: {:?}", summary.stop_reason);
+      }
+
+      // 3. 将该块放在保留的轮次之前，然后提出下一个问题。
+      params.messages.splice(..2, [summary.into()]);
+      let question = BetaMessageParam::user("Which day should the release go out?");
+      params = params.add_message(question);
+      let third = client.beta().messages().create(params).await?;
+
+      // 4. 返回 200 且没有被丢弃的块，即表示保留的 thinking 有效。
+      let dropped = third.input_transformations.unwrap_or_default();
+      println!("Dropped thinking blocks: {}", dropped.len());
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ```text Output wrap

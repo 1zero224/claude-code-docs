@@ -30,8 +30,9 @@ Many companies choose based on who will work with Claude, whether that’s devel
   - **Claude Enterprise in AWS Marketplace**: Companies can give employees Chat, Claude Cowork, and Claude Code in a single seat, with enterprise admin controls.
   - **Claude Desktop on Amazon Bedrock**: Employees work in the Claude desktop app, including Chat, Claude Cowork, and Claude Code, with requests running through Amazon Bedrock in the company’s own AWS account.
 To get started, contact your AWS or Anthropic account team.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
@@ -42,11 +43,22 @@ Article Dec 14, 2026
 ### Introducing the reseller program for the Claude Partner Network
 ](https://claude.com/resources/articles/introducing-reseller-program)[
 Article Nov 12, 2026
-### J. Crew brings its signature approach to styling to life with Claude
+### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
 ](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
 Article Nov 9, 2026
 ### JPMorganChase expands Claude Code to more employees across the firm
 Claude Code
-](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)
+](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
+Article Oct 28, 2026
+### IDC brings Quanta into Claude and adopts Claude across the company
+IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
+Claude Cowork
+2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)[
+Article Oct 21, 2026
+### HCLTech joins the Claude Partner Network as a Global Premier partner
+HCLTech will bring Claude into the solutions it provides for banks, hospitals, telecom companies, and manufacturers.
+](https://claude.com/resources/articles/hcltech-joins-claude-partner-network)
+View more

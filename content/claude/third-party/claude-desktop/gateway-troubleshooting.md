@@ -74,7 +74,7 @@ If the output doesn't include the intermediate certificate that issued the gatew
 
 ### `Unable to connect to API (INVALID_PURPOSE)`
 
-A certificate in your gateway's chain isn't valid for its purpose. Either a root or intermediate certificate isn't marked as a certificate authority, or a certificate's extended key usage leaves out server authentication. To check the root certificate, see [TLS-intercepting proxies](https://claude.com/docs/third-party/claude-desktop/network-proxy.md#tls-intercepting-proxies).
+A certificate in your gateway's chain isn't valid for its purpose. Either a root or intermediate certificate isn't marked as a certificate authority, or a certificate's extended key usage leaves out server authentication. To check your private root and intermediate certificates, see [TLS-intercepting proxies](https://claude.com/docs/third-party/claude-desktop/network-proxy.md#tls-intercepting-proxies).
 
 ## Model picker problems
 

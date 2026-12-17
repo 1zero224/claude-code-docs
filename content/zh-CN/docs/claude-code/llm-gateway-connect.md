@@ -195,7 +195,7 @@ CLI 读取您[在 shell 中](#set-as-shell-environment-variables)或[在设置�
 
 启用网关配置后，环境选择器不提供 Anthropic 托管的云环境，并且 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 不可用。
 
-在网关配置下，SSH 会话处于 beta 阶段，需要 Claude Desktop v1.40609.0 或更高版本。连接之前，请检查允许列表和网关地址：
+在网关配置下，SSH 会话需要 Claude Desktop v1.40609.0 或更高版本。连接之前，请检查允许列表和网关地址：
 
 * **允许的主机**：SSH 会话默认关闭。要启用它们，您或您的管理员需要在第三方推理配置的 [`sshHostAllowlist`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostallowlist) 键中列出允许的主机
 * **网关地址**：远程机器会自行连接网关，因此位于您计算机 `localhost` 上的网关不适用于 SSH 会话
@@ -398,13 +398,13 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 
 ### 通过网关路由到云提供商
 
-这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 AWS 上的 Claude Platform 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
+这些配置使用提供商特定的基础 URL 变量代替 `ANTHROPIC_BASE_URL` 将 Claude Code 指向通过网关的云提供商。Amazon Bedrock 和 Google Cloud 的 Agent Platform 网关接受这些提供商的原生请求格式；Microsoft Foundry 和 Claude Platform on AWS 网关接受 Anthropic Messages 格式。在 Amazon Bedrock 和 Google Cloud 的 Agent Platform 路由上，Claude Code 也将它发送的 beta 标头和请求字段限制为该提供商接受的集合。有关您的网关在每条路由上接收的内容，请参阅[网关兼容性指南](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md)。
 
-仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 AWS 上的 Claude Platform 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
+仅在您的网关团队特别命名 Amazon Bedrock、Google Cloud 的 Agent Platform、Microsoft Foundry 或 Claude Platform on AWS 时使用一个。如果上面的[验证请求](#verify-the-connection)返回 JSON，您可以跳过本部分。
 
-为您的网关团队命名的提供商设置块。Amazon Bedrock、Google Cloud 的 Agent Platform 和 AWS 上的 Claude Platform 块中的跳过身份验证变量告诉 Claude Code 不要使用提供商凭证签署请求，因为网关持有这些。如果网关也需要自己的令牌，您放置它的位置取决于提供商：
+为您的网关团队命名的提供商设置块。Amazon Bedrock、Google Cloud 的 Agent Platform 和 Claude Platform on AWS 块中的跳过身份验证变量告诉 Claude Code 不要使用提供商凭证签署请求，因为网关持有这些。如果网关也需要自己的令牌，您放置它的位置取决于提供商：
 
-* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 AWS 上的 Claude Platform**：在块后添加 `ANTHROPIC_AUTH_TOKEN`。Claude Code 将其作为 `Authorization: Bearer` 标头发送到网关。对于不同方案或标头中的凭证，请改用 [`ANTHROPIC_CUSTOM_HEADERS`](#send-additional-headers)。无论如何都保持跳过身份验证变量设置，因为没有它，Claude Code 会删除 `ANTHROPIC_AUTH_TOKEN`、[`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 或 `ANTHROPIC_CUSTOM_HEADERS` 会添加的任何 `Authorization` 标头。
+* **Amazon Bedrock、Google Cloud 的 Agent Platform 或 Claude Platform on AWS**：在块后添加 `ANTHROPIC_AUTH_TOKEN`。Claude Code 将其作为 `Authorization: Bearer` 标头发送到网关。对于不同方案或标头中的凭证，请改用 [`ANTHROPIC_CUSTOM_HEADERS`](#send-additional-headers)。无论如何都保持跳过身份验证变量设置，因为没有它，Claude Code 会删除 `ANTHROPIC_AUTH_TOKEN`、[`apiKeyHelper`](#rotate-credentials-with-apikeyhelper) 或 `ANTHROPIC_CUSTOM_HEADERS` 会添加的任何 `Authorization` 标头。
 * **Microsoft Foundry**：使用 `ANTHROPIC_FOUNDRY_API_KEY`，如[其块](#microsoft-foundry)所示
 
 #### Amazon Bedrock
@@ -479,9 +479,9 @@ Claude Code 默认缓存助手的输出五分钟，并在缓存生命周期过�
 > $env:CLAUDE_CODE_USE_FOUNDRY = "1"
 > ```
 
-#### AWS 上的 Claude Platform
+#### Claude Platform on AWS
 
-有关工作区 ID，请参阅 [AWS 上的 Claude Platform](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
+有关工作区 ID，请参阅 [Claude Platform on AWS](https://code.claude.com/docs/zh-CN/claude-platform-on-aws.md)。
 
 > [tab] Bash 或 Zsh
 >
@@ -526,7 +526,7 @@ AWS auth skipped
 | `API returned an empty or malformed response (HTTP 200)` | 网关或中间代理返回了非 API 响应，通常是 HTML 错误或登录页面 | 使用上面的 [curl 请求](#verify-the-connection)测试；修复返回非 Claude API 响应的网关路由。[错误参考](https://code.claude.com/docs/zh-CN/errors.md#api-returned-an-empty-or-malformed-response)解释了消息报告的详细信息 |
 | `400` 错误指出 `context_management`、`Extra inputs are not permitted` 或其他无法识别的字段 | 网关将请求转发到上游，该上游拒绝 Claude Code 发送到 Anthropic 格式端点的字段 | 设置 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`，它抑制大多数预发布字段；请参阅[功能传递](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#feature-pass-through)。某些 beta 不受此标志限制；对于那些，设置匹配的 `CLAUDE_CODE_USE_*` 提供商变量，以便 Claude Code 仅发送该提供商接受的内容。有关取决于消息所指字段的步骤，请参阅 [Extra inputs are not permitted](https://code.claude.com/docs/zh-CN/errors.md#extra-inputs-are-not-permitted) |
 | `400` 错误指出 `thinking` 或 `adaptive`，例如 `Input tag 'adaptive' found` | 上游模型构建不接受自适应推理，而 Claude Code 会为 Claude Opus 4.6、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Fable 5 及更高版本的模型请求自适应推理 | 升级网关的上游。在 Opus 4.6 和 Sonnet 4.6 上，`CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING=1` 代替有效。[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)能力变量仅适用于提供商配置，例如 `CLAUDE_CODE_USE_BEDROCK` 和 `CLAUDE_CODE_USE_VERTEX`，不在 `ANTHROPIC_BASE_URL` 网关后面 |
-| `400` 错误声明网关自己的措辞中的上下文或令牌限制，例如 `ContextWindowExceededError` 或 `prompt token count of N exceeds the limit of M` | 网关强制执行比模型的本机窗口更小的上下文，并重写上游错误，因此 Claude Code 不会将其识别为[过长错误](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)，也不会自动紧凑和重试 | 运行 `/compact` 以恢复会话。要防止它，请将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 设置为网关的限制；Claude Code 将该值限制在至少 100,000 令牌和最多模型的上下文窗口，因此您无法匹配低于 100,000 的网关限制，`/compact` 仍然是那里的恢复。还要将 `CLAUDE_CODE_MAX_OUTPUT_TOKENS` 设置为低于网关模型的输出限制 |
+| `400` 错误以网关自己的措辞说明上下文或 token 限制，例如 `prompt token count of N exceeds the limit of M` | 网关强制执行比模型的原生窗口更小的上下文，并重写上游错误。当 Claude Code 未将重写后的错误识别为[过长错误](https://code.claude.com/docs/zh-CN/errors.md#prompt-is-too-long)时，它不会自动压缩并重试。 | 要恢复会话，请运行 [`/rewind`](https://code.claude.com/docs/zh-CN/checkpointing#rewind-and-summarize)，选择首次返回该错误的提示词，然后恢复对话。接着清空输入框并运行 `/compact`。如果仍然失败，请进一步回退。要防止该错误，请将 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 设置为网关的限制。最小值为 100,000 token。还要将 `CLAUDE_CODE_MAX_OUTPUT_TOKENS` 设置为低于网关模型的输出限制 |
 | `400` 错误在每个请求上，在网关自己的措辞中拒绝工具的输入架构或其 `pattern`，在 Claude Code v2.1.265 到 v2.1.267 上 | 在这些版本的逐步推出中，[Artifact 工具](https://code.claude.com/docs/zh-CN/artifacts.md#availability)架构携带带有 `\p{...}` Unicode 字符类的正则表达式。Anthropic API 接受它，但检查每个工具架构的 `pattern` 的网关或上游使用其自己的正则表达式引擎拒绝整个请求 | 更新到 v2.1.268 或更高版本，它不发送正则表达式。在受影响的版本上，[关闭 artifacts](https://code.claude.com/docs/zh-CN/artifacts.md#disable-artifacts)，这会从请求中删除工具及其架构 |
 | `400` 错误在每个请求上，在网关自己的措辞中拒绝无法识别的工具类型，例如 `Input tag 'advisor_20260301'`，在 Claude Code v2.1.275 上 | 在该版本的逐步推出中，即使关闭了 advisor，请求也会携带 [advisor 工具](https://code.claude.com/docs/zh-CN/advisor.md)条目。Anthropic API 接受它，但验证工具类型的网关或上游拒绝整个请求；一个[按原样转发请求正文字段](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#forward-as-open-lists)的网关不受影响地通过它。该条目是一个不携带任何对话内容的声明 | 更新到 v2.1.276 或更高版本，除非您打开 advisor，否则它不会在 `ANTHROPIC_BASE_URL` 网关后面发送该条目。在 v2.1.275 上，设置 [`CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`](https://code.claude.com/docs/zh-CN/env-vars)，这会从请求中删除该条目 |
 | 模型从 `/model` 选择器中缺失 | 网关模型名称不在 Claude Code 的内置列表中，或 Claude Code 显示替换内置选项的 [`modelPicker`](https://code.claude.com/docs/zh-CN/settings-reference#modelpicker) 阵容 | 启用[网关模型发现](#add-gateway-models-to-the-model-picker)或使用[模型配置](https://code.claude.com/docs/zh-CN/model-config.md)变量添加名称。如果 Claude Code 显示替换 `modelPicker` 阵容，请将网关模型添加到其中，或在托管设置提供时要求您的管理员添加它们 |

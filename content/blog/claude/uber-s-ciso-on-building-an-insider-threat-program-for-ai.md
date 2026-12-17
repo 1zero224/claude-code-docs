@@ -29,8 +29,9 @@ AI adoption is a business imperative. It's coming whether we want it or not, and
 Every company already runs an insider threat program for its people. Nobody argues about that. We accept the sometimes onerous data retention, and we monitor things we'd rather not monitor, because we know humans occasionally act outside the bounds of their role, for any number of reasons.
 Frontier models introduce the same risk. These models may be directed to act outside the constraints we expect them to operate within. So we need the equivalent capability for AI. That insider threat program for models is going to be essential to rolling these systems out safely and securely.
 *Learn more about [Enterprise Frontier Safeguards (opens in new tab)](https://www.anthropic.com/news/enterprise-frontier-safeguards).*
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Nov 23, 2026
 ### KPMG's Todd Lohr on AI when your data is also your clients' data
@@ -50,4 +51,16 @@ Claude Enterprise
 Article Oct 6, 2026
 ### How Comcast and Booz Allen use Claude Mythos to find exploit chains and secure their codebases
 Security teams at Comcast and Booz Allen used Claude Mythos-class models through Project Glasswing to find, validate, and fix vulnerabilities their existing scanners missed.
-](https://claude.com/resources/articles/how-comcast-booz-allen-use-claude-mythos-to-secure-their-codebases)
+](https://claude.com/resources/articles/how-comcast-booz-allen-use-claude-mythos-to-secure-their-codebases)[
+Article Sep 29, 2026
+### Agents you can coach: how Asana builds human-agent teams with Claude
+Arnab Bose, Chief Product Officer at Asana, on how Asana runs AI agents as teammates with scoped roles, shared memory, and work that everyone can see. ‍
+Claude Platform
+](https://claude.com/resources/articles/agents-you-can-coach-how-asana-builds-human-agent-teams-with-claude)[
+Article Sep 28, 2026
+### Automating eval design and hillclimbing with Claude
+Principles for designing evals and hillclimbing against them without fooling yourself, and how the claude-api skill's build-eval and hillclimb commands put them to work.
+Claude Platform
+
+(opens in new tab)](https://claude.dev/blog/automating-eval-design-and-hillclimbing/)
+View more

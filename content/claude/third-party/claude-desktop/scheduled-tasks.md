@@ -45,6 +45,8 @@ Each run is a new session, so an approval for that run alone ends with it. For a
 
 The task's page lists these approvals under **Always allowed**, where the user can remove them. An **Allow for all tasks** approval for a [plugin's own server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#approvals-that-users-keep-for-a-plugin-server) can also answer a run. The plugin's page lists it, not the task's page.
 
+In Claude Desktop 19.28495.1 or later, an unattended run of a recurring task in the Code tab can pause its own task without asking, in every permission mode. Claude Desktop notifies the user, and the task's page shows **Paused** with **By Claude**. A deny or ask rule for `mcp__scheduled-tasks__update_scheduled_task` still applies.
+
 ### Permission mode of a scheduled task in the Claude tab
 
 By default, a new scheduled task in the Claude tab runs in **Manual**, whether Claude creates the task or the user creates it on the **Scheduled** page. The task doesn't take the mode that the user last picked for a session.

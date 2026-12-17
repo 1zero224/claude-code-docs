@@ -45,7 +45,7 @@ Anthropic 发布的插件不会被清点；其使用情况由[分析 API](https:
 * 您的主要所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中创建 Enterprise Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。该密钥需要 `read:plugins` 作用域、`write:plugins` 作用域或两者兼有。另外两个作用域也允许读取：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
 * 不使用 SDK 或 CLI 时，请求携带 `x-api-key` 和 `anthropic-version: 2026-10-21` 标头。带有 JSON 请求体的请求还会携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
-SDK 在 `client.beta.organization` (csharp, go: `client.Beta.Organization`; java: `client.beta().organization()`; php: `$client->beta->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization` 下提供；它们会为您发送 `anthropic-version` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
+SDK 在 `client.beta.organization` (csharp, go: `client.Beta.Organization`; java, rust: `client.beta().organization()`; php: `$client->beta->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization` 下提供；它们会为您发送 `anthropic-version` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
 
 发送 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01` 的请求获得的 `content_scan.reason` 值使用连字符代替下划线，例如用 `credential-exposure` 代替 `credential_exposure`。某些版本的 SDK 和 `ant` CLI 会为您发送此标头。升级到不发送此标头的版本会改变您获得的值。
 
@@ -166,6 +166,28 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   page.auto_paging_each do |plugin|
     puts "#{plugin.id}: #{plugin.name}"
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  use anthropic::types::beta::organization::plugins::{BetaPluginOwnerType, PluginListParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = PluginListParams::new()
+      .owner_type(BetaPluginOwnerType::Organization)
+      .limit(20);
+  let mut plugins = client
+      .beta()
+      .organization()
+      .plugins()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(plugin) = plugins.try_next().await? {
+      println!("{}: {}", plugin.id, plugin.name);
+  }
   ```
 </CodeGroup>
 
@@ -590,6 +612,33 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      puts "plugin_id: #{setting.plugin_id}"
      puts "installation_preference: #{setting.installation_preference}"
      ```
+
+     ```rust Rust
+     use anthropic::types::beta::organization::plugins::{
+         BetaPluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = InstallationSettingUpdateParams::builder()
+         .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+         .target("organization")
+         .installation_preference(BetaPluginInstallationPreference::Required)
+         .build();
+     let setting = client
+         .beta()
+         .organization()
+         .plugins()
+         .installation_settings()
+         .update(params)
+         .await?;
+
+     println!("plugin_id: {}", setting.plugin_id);
+     println!(
+         "installation_preference: {}",
+         setting.installation_preference
+     );
+     ```
    </CodeGroup>
 
    然后使用 `DELETE /v1/organizations/plugins/{plugin_id}/installation_settings/{target}` 移除该组的设置，其中 `{target}` 是该组的 ID。组的设置会为其成员替换组织范围的值，而不是在其基础上叠加，因此残留的 `available` 组设置会使这些成员停留在 `available`。
@@ -814,6 +863,27 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
     puts "#{plugin.id}: #{plugin.name}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::plugins::{BetaPluginOwnerType, PluginListParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = PluginListParams::new()
+      .owner_type(BetaPluginOwnerType::Organization)
+      .limit(20);
+  let mut plugins = client
+      .beta()
+      .organization()
+      .plugins()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(plugin) = plugins.try_next().await? {
+      println!("{}: {}", plugin.id, plugin.name);
+  }
+  ```
 </CodeGroup>
 
 ### 创建插件
@@ -962,6 +1032,22 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   puts "id: #{plugin.id}"
   puts "served_version_id: #{plugin.served_version_id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let archive = Upload::from_path("dist/sales-toolkit.zip").await?;
+  let params = PluginCreateParams::new([archive]).release_notes("First release");
+  let plugin = client
+      .beta()
+      .organization()
+      .plugins()
+      .create(params)
+      .await?;
+
+  println!("id: {}", plugin.id);
+  println!("served_version_id: {}", plugin.served_version_id);
   ```
 </CodeGroup>
 
@@ -1188,6 +1274,33 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   puts "id: #{plugin.id}"
   puts "served_version_id: #{plugin.served_version_id}"
   ```
+
+  ```rust Rust
+  use anthropic::{Upload, types::beta::organization::plugins::PluginCreateParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  // filename() 会保留每个文件在插件内的路径；
+  // 若不使用它，文件将仅以其基本名称发送。
+  let mut files = Vec::new();
+  for path in [
+      ".claude-plugin/plugin.json",
+      "skills/account-research/SKILL.md",
+  ] {
+      files.push(Upload::from_path(path).await?.filename(path));
+  }
+  let params =
+      PluginCreateParams::new(files).marketplace_id("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r");
+  let plugin = client
+      .beta()
+      .organization()
+      .plugins()
+      .create(params)
+      .await?;
+
+  println!("id: {}", plugin.id);
+  println!("served_version_id: {}", plugin.served_version_id);
+  ```
 </CodeGroup>
 
 除了违反[上传要求](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#upload-requirements)的上传返回 `400`（请求体超过 200 MB 时返回 `413`）以及通用响应（当 `marketplace_id` 是成员的个人市场时返回 `403`；请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)）之外，创建操作还可能因以下原因失败：
@@ -1293,6 +1406,20 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   puts "id: #{plugin.id}"
   puts "name: #{plugin.name}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let plugin = client
+      .beta()
+      .organization()
+      .plugins()
+      .retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .await?;
+
+  println!("id: {}", plugin.id);
+  println!("name: {}", plugin.name);
   ```
 </CodeGroup>
 
@@ -1419,6 +1546,24 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   puts "id: #{plugin.id}"
   puts "served_version_id: #{plugin.served_version_id}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = PluginUpdateParams::builder()
+      .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .served_version_id("pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p")
+      .build();
+  let plugin = client
+      .beta()
+      .organization()
+      .plugins()
+      .update(params)
+      .await?;
+
+  println!("id: {}", plugin.id);
+  println!("served_version_id: {}", plugin.served_version_id);
+  ```
 </CodeGroup>
 
 ```json
@@ -1471,7 +1616,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 `DELETE /v1/organizations/plugins/{plugin_id}` 永久删除插件及其包含的每个版本，效果与管理员在 claude.ai 中执行删除相同。它适用于 `manual` 市场中的任何插件，包括成员的插件，即使该成员此后已离开组织。删除返回时，该插件、其版本及其文件将从所有读取结果中消失，并且不再向成员提供。组织拥有插件的安装设置会随之移除；成员拥有插件的共享会被撤回，并且该插件对其所有者也会消失。从 Git 同步的市场中的插件会返回 `400`：请从存储库中移除它，或在 claude.ai 中移除该市场。需要 `write:plugins` 作用域。
 
-删除无法撤销，且不支持按版本删除。如果要以可逆方式停止提供组织拥有的插件，请将其组织范围的安装设置设为 `not_available`（原本继承其市场默认值的插件将获得自己的设置，之后[移除该组织范围设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#remove-an-installation-setting)即可让插件恢复为默认值），并移除（或设为 `not_available`）`GET /v1/organizations/plugins/{plugin_id}/installation_settings` 列出的每个组设置，因为组的设置会为其成员覆盖组织范围的值。请依次发送这些写入请求，而不是并行发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。成员拥有的插件无法通过此 API 停止提供，只能将其删除，且仅当其市场为 `manual` 时才可删除。
+删除无法撤销，且无法删除单个版本。如果要以可逆方式停止提供组织拥有的插件，请执行以下操作：
+
+1. 将其组织范围的安装设置设为 `not_available`。原本继承其市场默认值的插件将获得自己的设置。之后[移除该组织范围设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#remove-an-installation-setting)即可让插件恢复为默认值。
+2. 移除 `GET /v1/organizations/plugins/{plugin_id}/installation_settings` 列出的每个组设置，或将其设为 `not_available`。组的设置会为其成员覆盖组织范围的值。
+
+请依次发送这些写入请求，而不是并行发送（请参阅[设置安装设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#set-an-installation-setting)）。
+
+这些步骤不会阻止已在 Claude Tag Bundle 中的插件在其中加载。请参阅[停止加载插件](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-bundle-plugins#stop-a-plugin-from-loading)。
+
+成员拥有的插件无法通过此 API 停止提供，只能将其删除，且仅当其市场为 `manual` 时才可删除。
 
 清单包含成员在 claude.ai 中创建的内容，删除操作会为他们永久移除这些内容。因此，不要仅仅因为某个插件不是由您的流水线创建的就将其删除：它可能是成员或管理员添加的。在脚本将某个插件作为您流水线自己的插件删除之前，请检查该插件的 `created_by`。它必须是带有您流水线某个密钥的 `api_key_id` 的 `api_actor`。如果为任何其他值（包括 `null`），请勿假定该插件是由您的流水线创建的。删除操作还会移除其他人添加到该插件的任何版本。请对每个版本的 `created_by` 执行相同的检查，并读取[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)返回结果的每一页。如果有任何版本未通过检查（包括 `created_by` 为 `null` 的版本），请勿自动删除该插件。
 
@@ -1558,6 +1712,19 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   deleted_plugin = client.beta.organization.plugins.delete(plugin_id)
 
   puts "id: #{deleted_plugin.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let deleted_plugin = client
+      .beta()
+      .organization()
+      .plugins()
+      .delete("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .await?;
+
+  println!("id: {}", deleted_plugin.plugin_id);
   ```
 </CodeGroup>
 
@@ -1689,6 +1856,24 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   page.auto_paging_each do |version|
     puts "#{version.id}: #{version.manifest_version}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = VersionListParams::new("plugin_01Hq3vX8kZcN2mB7pR4tY9wL").limit(50);
+  let mut versions = client
+      .beta()
+      .organization()
+      .plugins()
+      .versions()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(version) = versions.try_next().await? {
+      println!("{}: {:?}", version.id, version.manifest_version);
+  }
   ```
 </CodeGroup>
 
@@ -1852,6 +2037,27 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   puts "id: #{version.id}"
   puts "manifest_version: #{version.manifest_version}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let archive = Upload::from_path("dist/sales-toolkit.zip").await?;
+  let params = VersionCreateParams::builder()
+      .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .files([archive])
+      .release_notes("Adds the call-prep command.")
+      .build();
+  let version = client
+      .beta()
+      .organization()
+      .plugins()
+      .versions()
+      .create(params)
+      .await?;
+
+  println!("id: {}", version.id);
+  println!("manifest_version: {:?}", version.manifest_version);
+  ```
 </CodeGroup>
 
 ```json
@@ -2004,6 +2210,25 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   puts "id: #{version.id}"
   puts "manifest_version: #{version.manifest_version}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = VersionRetrieveParams::builder()
+      .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .version("latest")
+      .build();
+  let version = client
+      .beta()
+      .organization()
+      .plugins()
+      .versions()
+      .retrieve(params)
+      .await?;
+
+  println!("id: {}", version.id);
+  println!("manifest_version: {:?}", version.manifest_version);
+  ```
 </CodeGroup>
 
 ### 下载版本的文件
@@ -2148,6 +2373,27 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   # SDK 返回的归档已读入内存，形式为 StringIO。
   File.binwrite("#{plugin_id}_#{version_id}.zip", archive.string)
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL";
+  let version_id = "pluginver_01Km7tL4pR9xF5sU2zV3jP6q";
+  let params = VersionDownloadParams::builder()
+      .plugin_id(plugin_id)
+      .version(version_id)
+      .build();
+  let archive = client
+      .beta()
+      .organization()
+      .plugins()
+      .versions()
+      .download(params)
+      .await?;
+
+  let path = format!("{plugin_id}_{version_id}.zip");
+  archive.save_to(path).await?;
+  ```
 </CodeGroup>
 
 无论内容扫描结果如何，都会返回该归档文件，因此您可以检查未向成员提供的版本。它按存储的原样提供。对于 `manual` 市场中组织拥有的插件，只要它满足当前的上传要求，您就可以将其原封不动地作为新版本上传。
@@ -2270,11 +2516,28 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
     puts "#{setting.plugin_id}: #{setting.installation_preference}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let mut settings = client
+      .beta()
+      .organization()
+      .plugins()
+      .installation_settings()
+      .list("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(setting) = settings.try_next().await? {
+      println!("{}: {}", setting.plugin_id, setting.installation_preference);
+  }
+  ```
 </CodeGroup>
 
 ### 设置安装设置
 
-`POST /v1/organizations/plugins/{plugin_id}/installation_settings/{target}` 为组织拥有的插件设置某个目标的安装设置，可创建该设置或更改其已有的值。请求体的唯一字段是 `installation_preference`（`required`、`auto_install`、`available` 或 `not_available`），且为必填。设置为目标已有的值不会产生任何更改。设置 `organization` 目标会使插件停止继承其市场的默认值（`organization_installation_preference_inherited` 变为 `false`），即使该值与默认值相同也是如此，因此插件将不再跟随市场默认值的后续更改。要让插件恢复为其市场的默认值，请[移除组织范围设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#remove-an-installation-setting)；组设置不受影响。组目标必须是您的组织在 `GET /v1/organizations/rbac_groups` 中可见的组，否则请求返回 `404`。该更改不会改变插件的 `updated_at`；它会记录在活动源上。返回该设置。需要 `write:plugins` 作用域。
+`POST /v1/organizations/plugins/{plugin_id}/installation_settings/{target}` 为组织拥有的插件设置某个目标的安装设置，可创建该设置或更改其已有的值。请求体的唯一字段是 `installation_preference` (java, php: `installationPreference`; csharp, go: `InstallationPreference`)（`required`、`auto_install`、`available` 或 `not_available`），且为必填。设置为目标已有的值不会产生任何更改。设置 `organization` 目标会使插件停止继承其市场的默认值，即使该值与默认值相同也是如此。`organization_installation_preference_inherited` (java, php: `organizationInstallationPreferenceInherited`; csharp, go: `OrganizationInstallationPreferenceInherited`) 变为 `false`，插件将不再跟随市场默认值的后续更改。要让插件恢复为其市场的默认值，请[移除组织范围设置](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#remove-an-installation-setting)；组设置不受影响。组目标必须是您的组织在 `GET /v1/organizations/rbac_groups` 中可见的组，否则请求返回 `404`。该更改不会改变插件的 `updated_at`；它会记录在活动源上。返回该设置。需要 `write:plugins` 作用域。
 
 请逐个发送同一插件的安装设置写入请求。如果同一插件的多个写入请求同时到达，服务器会依次处理它们，并可能对其中一些返回 `503` 而不应用它们。该 `503` 带有 `x-should-retry: true`，并且该写入可以安全地重复：等待一两秒，然后再次发送。
 
@@ -2409,6 +2672,33 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   puts "plugin_id: #{setting.plugin_id}"
   puts "installation_preference: #{setting.installation_preference}"
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::plugins::{
+      BetaPluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = InstallationSettingUpdateParams::builder()
+      .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .target("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK")
+      .installation_preference(BetaPluginInstallationPreference::Available)
+      .build();
+  let setting = client
+      .beta()
+      .organization()
+      .plugins()
+      .installation_settings()
+      .update(params)
+      .await?;
+
+  println!("plugin_id: {}", setting.plugin_id);
+  println!(
+      "installation_preference: {}",
+      setting.installation_preference
+  );
+  ```
 </CodeGroup>
 
 ```json
@@ -2529,6 +2819,24 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   puts "plugin_id: #{removed_setting.plugin_id}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = InstallationSettingRemoveParams::builder()
+      .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+      .target("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK")
+      .build();
+  let removed_setting = client
+      .beta()
+      .organization()
+      .plugins()
+      .installation_settings()
+      .remove(params)
+      .await?;
+
+  println!("plugin_id: {}", removed_setting.plugin_id);
+  ```
 </CodeGroup>
 
 ```json
@@ -2646,6 +2954,23 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   page.auto_paging_each do |share|
     puts "plugin_id: #{share.plugin_id}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let mut shares = client
+      .beta()
+      .organization()
+      .plugins()
+      .shares()
+      .list("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t")
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(share) = shares.try_next().await? {
+      println!("plugin_id: {}", share.plugin_id);
+  }
   ```
 </CodeGroup>
 
@@ -2811,6 +3136,27 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
     puts "#{marketplace.id}: #{marketplace.name}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::{
+      plugin_marketplaces::PluginMarketplaceListParams, plugins::BetaPluginOwnerType,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = PluginMarketplaceListParams::new().owner_type(BetaPluginOwnerType::Organization);
+  let mut marketplaces = client
+      .beta()
+      .organization()
+      .plugin_marketplaces()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(marketplace) = marketplaces.try_next().await? {
+      println!("{}: {}", marketplace.id, marketplace.name);
+  }
+  ```
 </CodeGroup>
 
 ### 获取市场
@@ -2908,6 +3254,20 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   puts "id: #{marketplace.id}"
   puts "name: #{marketplace.name}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let marketplace = client
+      .beta()
+      .organization()
+      .plugin_marketplaces()
+      .retrieve("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r")
+      .await?;
+
+  println!("id: {}", marketplace.id);
+  println!("name: {}", marketplace.name);
   ```
 </CodeGroup>
 
@@ -3034,6 +3394,33 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   puts "id: #{marketplace.id}"
   puts "default_installation_preference: #{marketplace.default_installation_preference}"
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::{
+      plugin_marketplaces::PluginMarketplaceUpdateParams,
+      plugins::BetaPluginInstallationPreference,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let preference = BetaPluginInstallationPreference::Available;
+  let params = PluginMarketplaceUpdateParams::builder()
+      .marketplace_id("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r")
+      .default_installation_preference(preference)
+      .build();
+  let marketplace = client
+      .beta()
+      .organization()
+      .plugin_marketplaces()
+      .update(params)
+      .await?;
+
+  println!("id: {}", marketplace.id);
+  println!(
+      "default_installation_preference: {:?}",
+      marketplace.default_installation_preference
+  );
   ```
 </CodeGroup>
 
@@ -3175,6 +3562,22 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   puts "valid: #{report.valid}"
   puts "total_plugin_count: #{report.total_plugin_count}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let url = "https://github.com/example-org/claude-plugins";
+  let params = PluginMarketplaceValidateRepositoryParams::new(url).git_ref("release-candidate");
+  let report = client
+      .beta()
+      .organization()
+      .plugin_marketplaces()
+      .validate_repository(params)
+      .await?;
+
+  println!("valid: {}", report.valid);
+  println!("total_plugin_count: {}", report.total_plugin_count);
   ```
 </CodeGroup>
 
@@ -3333,6 +3736,22 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   puts "valid: #{report.valid}"
   puts "total_plugin_count: #{report.total_plugin_count}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let archive = Upload::from_path("marketplace.zip").await?;
+  let params = PluginMarketplaceValidateArchiveParams::new(archive);
+  let report = client
+      .beta()
+      .organization()
+      .plugin_marketplaces()
+      .validate_archive(params)
+      .await?;
+
+  println!("valid: {}", report.valid);
+  println!("total_plugin_count: {}", report.total_plugin_count);
+  ```
 </CodeGroup>
 
 除了所有端点共享的响应（请参阅[错误响应](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#error-responses)和[速率限制](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#rate-limiting)）之外，请求本身还可能以下列方式失败：
@@ -3447,7 +3866,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
 ## 分页
 
-列表端点使用 **opaque cursor**（不透明游标）。第一个请求最多返回 `limit` 行以及一个 `next_page` 游标。在下一个请求中将该游标原样作为 `page` 参数传递，并重复此操作，直到 `next_page` 为 `null`。请将游标字符串视为不透明的：不要自行解析、修改或构造它。[列出插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-plugins)可能会返回少于 `limit` 行的页面，甚至是没有任何行的页面，而 `next_page` 仍然被设置。因此，较短的页面或空页面并不一定是最后一页。Python、TypeScript、C#、Go、Java 和 Ruby SDK 中的列表迭代器考虑到了这一点。CLI 也考虑到了这一点，但使用 `--format raw` 时除外。只要设置了 `next_page`，两者都会请求下一页。在 PHP 和 cURL 中，请自行请求每一页，并将其 `next_page` 作为 `page` 传递。
+列表端点使用 **opaque cursor**（不透明游标）。第一个请求最多返回 `limit` 行以及一个 `next_page` 游标。在下一个请求中将该游标原样作为 `page` 参数传递，并重复此操作，直到 `next_page` 为 `null`。请将游标字符串视为不透明的：不要自行解析、修改或构造它。[列出插件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-plugins)可能会返回少于 `limit` 行的页面，甚至是没有任何行的页面，而 `next_page` 仍然被设置。因此，较短的页面或空页面并不一定是最后一页。除 PHP 外，每个 SDK 中的列表迭代器都考虑到了这一点。CLI 也考虑到了这一点，但使用 `--format raw` 时除外。只要设置了 `next_page`，两者都会请求下一页。在 PHP 和 cURL 中，请自行请求每一页，并将其 `next_page` 作为 `page` 传递。
 
 `limit` 默认为 20，最小值为 1。插件、安装设置和共享的最大值为 100，版本和市场的最大值为 1,000。每个列表都按从新到旧的顺序排列。
 

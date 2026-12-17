@@ -131,7 +131,9 @@ curl -sS -o /tmp/resp.txt -w '%{http_code}' 'https://sts.amazonaws.com/?Action=G
 and tell me the HTTP status code it prints and, only if it is not 200, the first 200 characters of /tmp/resp.txt.
 ```
 
-A status of 200 means the sign-in worked. Then check CloudTrail in the AWS account for an `AssumeRoleWithWebIdentity` event on your role whose identity provider names `identity.anthropic.com/agents`. Claude signs in at the global STS endpoint, `sts.amazonaws.com`, so the event is recorded in the US East (N. Virginia) region; look there or in a multi-region trail, and allow a few minutes for it to appear. The role session name is an opaque ID for the Claude session that signed in. Claude may reuse one sign-in's credentials for most of the hour across threads in the same channel, so not every request produces a sign-in event. After AWS denies a request, Claude signs in again on the next one.
+A status of 200 means the sign-in worked. Then check CloudTrail in the AWS account for an `AssumeRoleWithWebIdentity` event on your role whose identity provider names `identity.anthropic.com/agents`. Look in the US East (N. Virginia) region or in a multi-region trail, and allow a few minutes for the event to appear. Claude signs in at that region's STS endpoint, `sts.us-east-1.amazonaws.com`. If that endpoint refuses the sign-in or doesn't respond, Claude can try again at the global endpoint, `sts.amazonaws.com`, so one sign-in can appear as two events.
+
+The role session name is an opaque ID for the Claude session that signed in. Claude may reuse one sign-in's credentials for most of the hour across threads in the same channel, so not every request produces a sign-in event. After AWS denies a request, Claude signs in again on the next one.
 
 If Claude reports that the request was refused, CloudTrail usually shows why.
 

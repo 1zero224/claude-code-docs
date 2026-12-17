@@ -328,6 +328,34 @@ MCP 连接器使用两个组件：
 
   puts response
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaMcpToolset, BetaMessageParam, BetaRequestMcpServerUrlDefinition,
+              MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let server = BetaRequestMcpServerUrlDefinition::builder()
+      .name("example-mcp")
+      .url("https://example-server.modelcontextprotocol.io/sse")
+      .authorization_token("YOUR_TOKEN")
+      .build();
+  let question = BetaMessageParam::user("What tools do you have available?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1000)
+      .add_mcp_server(server)
+      .add_tool(BetaMcpToolset::new("example-mcp"))
+      .add_beta(AnthropicBeta::McpClient2025_11_20);
+  let response = client.beta().messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 ## MCP 服务器配置
@@ -1160,6 +1188,60 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
   # 使用固定的工具集时，响应中不含 mcp_tool_listing 块。
   puts second.content.map(&:type).inspect
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaContentBlock, BetaMcpToolParam, BetaMcpToolset, BetaMessageParam,
+                  BetaRequestMcpServerUrlDefinition, MessageCreateParams,
+              },
+          },
+          messages::Model,
+      };
+
+      let client = anthropic::Client::from_env()?;
+
+      let server = BetaRequestMcpServerUrlDefinition::builder()
+          .name("example-mcp")
+          .url("https://example-server.modelcontextprotocol.io/sse")
+          .authorization_token("YOUR_TOKEN")
+          .build();
+      let question = BetaMessageParam::user("What tools do you have available?");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .add_beta(AnthropicBeta::McpClient2026_09_15)
+          .add_mcp_server(server)
+          .add_tool(BetaMcpToolset::new("example-mcp"));
+
+      // 第一次请求：工具集未固定，因此 API 会向服务器请求
+      // 其工具列表，响应以 mcp_tool_listing 块开头。
+      let first = client.beta().messages().create(&params).await?;
+
+      let Some(BetaContentBlock::McpToolListing(listing)) = first.content.into_iter().next() else {
+          anyhow::bail!("The response has no mcp_tool_listing block");
+      };
+      let names: Vec<_> = listing.tools.iter().map(|tool| &tool.name).collect();
+      println!("{names:?}");
+
+      // 固定列表：将该块中的工具复制到工具集中。API 将使用
+      // 这些条目，不会再次向服务器请求。
+      let tools: Vec<_> = listing
+          .tools
+          .into_iter()
+          .map(BetaMcpToolParam::from)
+          .collect();
+      let params = params.tools([BetaMcpToolset::new("example-mcp").tools(tools)]);
+      let second = client.beta().messages().create(params).await?;
+
+      // 工具集固定后，响应中不再包含 mcp_tool_listing 块。
+      let kinds: Vec<_> = second.content.iter().map(|block| block.kind()).collect();
+      println!("{kinds:?}");
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 如果同时使用 `inline-tools-2026-09-15` beta 标头，您还可以在对话进行中添加 MCP 服务器。请参阅[在对话中途添加 MCP 服务器](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#add-an-mcp-server-mid-conversation-beta)。
@@ -1307,8 +1389,8 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-mcp:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-mcp:3.24.0")
         ```
       </Tab>
 
@@ -1317,12 +1399,12 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-mcp</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -1343,6 +1425,10 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     ```bash
     bundle add anthropic mcp
     ```
+  </Tab>
+
+  <Tab title="Rust">
+    Rust SDK 没有客户端 MCP 辅助函数。要使用远程服务器的工具，请设置 [`mcp_servers` API 参数](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#using-the-mcp-connector-in-the-messages-api)。
   </Tab>
 </Tabs>
 
@@ -1394,6 +1480,10 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   # 这些辅助函数通过 Anthropic::Mcp 模块公开
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有客户端 MCP 辅助函数。
+  </CodeGroupItem>
 </CodeGroup>
 
 | 辅助函数 | 说明 |
@@ -1648,6 +1738,10 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   final_message = runner.run_until_finished.last
   puts final_message
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有客户端 MCP 辅助函数。要使用远程服务器的工具，请设置 [`mcp_servers` API 参数](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#using-the-mcp-connector-in-the-messages-api)。
+  </CodeGroupItem>
 </CodeGroup>
 
 ### 使用 MCP 提示
@@ -1757,6 +1851,10 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 
   puts response
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有客户端 MCP 辅助函数。
+  </CodeGroupItem>
 </CodeGroup>
 
 ### 使用 MCP 资源
@@ -2005,6 +2103,10 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
   uploaded_file = anthropic.files.upload(file: file)
   puts uploaded_file.id
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有客户端 MCP 辅助函数。
+  </CodeGroupItem>
 </CodeGroup>
 
 ### 错误处理
@@ -2014,6 +2116,18 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
 ## 批量请求
 
 您可以在 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 请求中包含 `mcp_servers`。通过 Batches API 进行的 MCP 工具调用与常规 Messages API 请求中的调用定价相同。
+
+## 为您的组织关闭 MCP 连接器
+
+组织管理员可以在 Claude Console 的[**功能**](https://platform.claude.com/settings/capabilities)页面上关闭 **Allow access to the MCP connector**。此设置默认开启，更改最多可能需要一小时才能生效。关闭此设置后：
+
+* 包含 `mcp_servers` 的 Messages API 请求会失败，并返回错误代码 `organization_mcp_servers_disabled`。
+* 在消息批处理中，每个包含 `mcp_servers` 的请求都会得到 `errored` 结果。
+* 在 Claude Managed Agents 中，[会话无法使用 MCP 服务器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector#when-your-organization-turns-off-the-mcp-connector)。
+
+此设置仅在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上可用。
+
+此设置不会影响您自行运行的 MCP 客户端。要继续使用 MCP 工具，您可以借助[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#client-side-mcp-helpers)运行您自己的客户端。
 
 ## 数据保留
 

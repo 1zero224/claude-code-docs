@@ -160,6 +160,18 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
   )
   puts message
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = MessageCreateParams::new(
+      Model::ClaudeOpus5_5,
+      [MessageParam::user("Hello, Claude")],
+      1024, // max_tokens
+  );
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
 ```json Output
@@ -326,6 +338,19 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
     ]
   )
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let messages = [
+      MessageParam::user("Hello, Claude"),
+      MessageParam::assistant("Hello!"),
+      MessageParam::user("Can you describe LLMs to me?"),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
   ```
 </CodeGroup>
 
@@ -510,6 +535,18 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
     ]
   )
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let messages = [
+      MessageParam::user("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"),
+      MessageParam::assistant("The answer is ("),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus4_5_20251101, messages, 1);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
   ```
 </CodeGroup>
 
@@ -752,6 +789,25 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   answer = text_block&.text&.strip
   raise "Unexpected answer: #{answer.inspect}" unless %w[A B C].include?(answer)
   puts answer
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      let question =
+          MessageParam::user("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+          .system("Answer with only the letter of the correct option.");
+      let message = client.messages().create(params).await?;
+
+      match message.text().trim() {
+          answer @ ("A" | "B" | "C") => println!("{answer}"),
+          answer => anyhow::bail!("Unexpected answer: {answer}"),
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1300,6 +1356,39 @@ Claude 可以读取请求中的文本和图像。您可以使用 `base64`、`url
     ]
   )
   puts message_from_url
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::messages::{
+          Base64ImageSourceMediaType, ContentBlockParam, ImageBlockParam, MessageCreateParams,
+          MessageParam, Model,
+      };
+
+      let client = anthropic::Client::from_env()?;
+      let image_url = "https://platform.claude.com/docs/images/vision-example.jpg";
+
+      // 选项 1：base64 编码的图像
+      let image_data = reqwest::get(image_url).await?.bytes().await?;
+      let question = MessageParam::user([
+          ImageBlockParam::from_bytes(image_data, Base64ImageSourceMediaType::Jpeg).into(),
+          ContentBlockParam::text("What is in the above image?"),
+      ]);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{message:#?}");
+
+      // 选项 2：通过 URL 引用的图像
+      let question = MessageParam::user([
+          ImageBlockParam::from_url(image_url).into(),
+          ContentBlockParam::text("What is in the above image?"),
+      ]);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message_from_url = client.messages().create(params).await?;
+      println!("{message_from_url:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 

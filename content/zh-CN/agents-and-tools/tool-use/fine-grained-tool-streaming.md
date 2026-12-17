@@ -493,6 +493,43 @@ featureMetadata:
     puts "Complete tool input: #{block.input}" if block.type == :tool_use
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct MakeFile {
+      /// The filename to write text to
+      filename: String,
+      /// An array of lines of text to write to the file
+      lines_of_text: Vec<String>,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let make_file = Tool::for_type::<MakeFile>("make_file")
+      .description("Write text to a file")
+      .eager_input_streaming(true);
+
+  let question = MessageParam::user("Can you write a long poem and make a file called poem.txt?");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 65536).add_tool(make_file);
+
+  let mut stream = client.messages().create_stream(params).accumulate().await?;
+  while let Some(event) = stream.try_next().await? {
+      if let MessageStreamEvent::ContentBlockDelta(event) = event
+          && let ContentBlockDelta::InputJson(delta) = event.delta
+      {
+          print!("{}", delta.partial_json);
+          std::io::stdout().flush()?;
+      }
+  }
+  let final_message = stream.final_message().await?;
+
+  println!();
+  for call in final_message.tool_uses() {
+      println!("Complete tool input: {}", call.input);
+  }
+  ```
 </CodeGroup>
 
 每个输入片段在 Claude 写出它的那一刻就会到达，这些片段拼接成完整的工具输入，因此这首诗会一段一段地到达：
@@ -510,7 +547,7 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
 
 当 `tool_use` 内容块进行流式传输时，初始的 `content_block_start` 事件包含 `input: {}`（一个空对象）。这是一个占位符。实际输入以一系列 `input_json_delta` 事件的形式到达，每个事件携带一个 `partial_json` 字符串片段。要组装完整的输入，请将这些片段连接起来，并在块关闭时解析结果。
 
-如果您的 SDK 提供了累积器辅助工具（如上一个示例中的 Python、TypeScript、Go、Java 和 Ruby 标签页所示），它会为您处理这些工作。当您的 SDK 没有辅助工具，或者您希望完全控制输入的组装方式时，请使用手动模式。
+如果您的 SDK 提供了累积器辅助工具，它会为您处理这些工作。当您的 SDK 没有辅助工具，或者您希望完全控制输入的组装方式时，请使用手动模式。
 
 累积约定：
 
@@ -914,10 +951,59 @@ Complete tool input: {"filename": "poem.txt", "lines_of_text": ["The Wanderer's 
     end
   end
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      city: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let get_weather = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get current weather for a city")
+      .eager_input_streaming(true);
+
+  let question = MessageParam::user("Weather in Paris?");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(get_weather);
+
+  let mut tool_inputs = HashMap::new(); // index -> accumulated JSON string
+
+  let mut stream = client.messages().create_stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          MessageStreamEvent::ContentBlockStart(event) => {
+              if let ContentBlockStartEventContentBlock::ToolUse(_) = event.content_block {
+                  tool_inputs.insert(event.index, String::new());
+              }
+          }
+          MessageStreamEvent::ContentBlockDelta(event) => {
+              if let ContentBlockDelta::InputJson(delta) = event.delta
+                  && let Some(raw_input) = tool_inputs.get_mut(&event.index)
+              {
+                  raw_input.push_str(&delta.partial_json);
+              }
+          }
+          MessageStreamEvent::ContentBlockStop(event) => {
+              if let Some(raw_input) = tool_inputs.get(&event.index) {
+                  match serde_json::from_str::<Value>(raw_input) {
+                      Ok(parsed) => println!("Tool input: {parsed}"),
+                      // 累积的字符串不保证是有效的 JSON。
+                      // 请参阅本页的“处理工具响应中的无效 JSON”。
+                      Err(_) => println!("Invalid tool input: {raw_input}"),
+                  }
+              }
+          }
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 <Tip>
-  对片段做出反应和组装片段是两个独立的关注点。第一个示例在每个片段到达时对其做出反应，并且在使用累积器辅助工具的标签页中仍然将组装工作交给 SDK。当您不使用累积器辅助工具，或者希望完全控制组装过程时，请使用手动模式。
+  对片段做出反应和组装片段是两个独立的关注点。第一个示例在每个片段到达时对其做出反应，并且在使用累积器辅助工具的地方将组装工作交给 SDK。
 </Tip>
 
 ## 处理工具响应中的无效 JSON

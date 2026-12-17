@@ -18,8 +18,9 @@ HCLTech is bringing Claude into its business in three places and is designing ea
 “Few technology companies combine the scale of a global systems integrator with the product depth of an ISV,” says C Vijayakumar, CEO and Managing Director at HCLTech. “That gives us a rare advantage to securely engineer and deploy Agentic AI at scale and deliver the business outcomes that matter most to our clients. Our partnership with Anthropic further strengthens our capabilities to achieve the same.”
 "AI can only be as useful as it is trustworthy, and we build Claude to give companies the confidence to bring it into their most sensitive and valuable work,” says Daniela Amodei, Co-founder and President at Anthropic. “HCLTech manages those kinds of systems for banks, hospitals, telecom companies and manufacturers, and we’re excited to partner with them as they integrate Claude and Claude Code. This partnership — and our broader commitment to advancing capability and safety together — is how AI will change the way entire industries run for the better.”
 To learn more about working with Anthropic partners, visit the [Claude Partner Network (opens in new tab)](https://claude.com/partners).
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
@@ -35,7 +36,18 @@ Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give cu
 Claude Managed Agents
 ](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
 Article Nov 12, 2026
-### J. Crew brings its signature approach to styling to life with Claude
+### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
-](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)
+](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
+Article Nov 9, 2026
+### JPMorganChase expands Claude Code to more employees across the firm
+Claude Code
+](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
+Article Oct 28, 2026
+### IDC brings Quanta into Claude and adopts Claude across the company
+IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
+Claude Cowork
+2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)
+View more

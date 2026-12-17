@@ -300,6 +300,38 @@ featureMetadata:
   )
   puts "Stop reason: #{response.stop_reason}"
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{BetaCompactionConfig, BetaMessageParam, MessageCreateParams},
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let history = [
+      BetaMessageParam::user(
+          "I am building a recipe app. Help me name the main entities in the data model.",
+      ),
+      BetaMessageParam::assistant(
+          "Start with Recipe, Ingredient, and Step. Add a RecipeIngredient entry that holds \
+           the quantity and unit for each ingredient in a recipe.",
+      ),
+      BetaMessageParam::user("Good. Now suggest field names for Recipe."),
+  ];
+
+  // max_tokens 限制整个调用（包括任何思考内容）的令牌数，因此请预留数千个令牌。
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, history, 4096)
+      .add_beta(AnthropicBeta::Compact2026_09_04)
+      .compaction(BetaCompactionConfig::summarize());
+  let response = client.beta().messages().create(params).await?;
+  if let Some(stop_reason) = response.stop_reason {
+      println!("Stop reason: {stop_reason}");
+  }
+  ```
 </CodeGroup>
 
 ```json Response
@@ -791,6 +823,58 @@ API 会将摘要放在该块所在的位置，并将之后的每条消息原样�
       end
     end
   end
+  ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaCompactionConfig, BetaMessageParam, BetaStopReason, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const COMPACT_AT_TOKENS: i64 = 2500;
+  const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
+
+  let questions = [
+      "What are the main entities in the data model?",
+      "Which fields should Recipe have?",
+      "Which fields should Ingredient have?",
+      "Which fields should RecipeIngredient have?",
+      "Which fields should Step have?",
+      "Which indexes should these tables have?",
+      "Which fields should be required?",
+      "Which fields should have default values?",
+  ];
+
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
+      .system(SYSTEM)
+      .add_beta(AnthropicBeta::Compact2026_09_04);
+  for (turn, question) in (1..).zip(questions) {
+      params = params.add_message(BetaMessageParam::user(question));
+      let response = client.beta().messages().create(&params).await?;
+      // 下一次请求也会发送此回复，因此需将其计入。
+      let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
+      params = params.add_message(response);
+
+      if conversation_tokens > COMPACT_AT_TOKENS && turn < questions.len() {
+          let summary_params = params
+              .clone()
+              .max_tokens(4096)
+              .compaction(BetaCompactionConfig::summarize());
+          let summary = client.beta().messages().create(summary_params).await?;
+          if summary.stop_reason == Some(BetaStopReason::Compaction) {
+              params.messages = vec![summary.into()];
+              println!("Compacted before turn {}", turn + 1);
+          }
+      }
+  }
   ```
 </CodeGroup>
 

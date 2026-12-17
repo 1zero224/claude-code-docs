@@ -36,7 +36,7 @@ Claude Code 通过多个 API 提供商之一连接到 Claude。您的选择会�
 
 | 提供商 | 何时选择 |
 | :- | :- |
-| Claude for Teams / Enterprise | 您希望 Claude Code 和 claude.ai 在一个按座位订阅下，无需运行基础设施。这是默认建议。 |
+| Claude for Teams / Enterprise | 您希望 Claude Code 和 claude.ai 在同一订阅下，无需运行基础设施。这是默认建议。 |
 | Claude Console | 您是 API 优先或希望按使用量付费 |
 | Amazon Bedrock | 您希望继承现有的 AWS 合规控制和计费 |
 | Google Cloud's Agent Platform | 您希望继承现有的 GCP 合规控制和计费 |
@@ -200,9 +200,9 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | 使用情况监控 | 会话、工具和 token 的 OpenTelemetry 导出 | 所有提供商 | [监控](https://code.claude.com/docs/zh-CN/monitoring-usage.md) |
 | 分析仪表板 | Teams / Enterprise 上具有排行榜的采用和贡献指标；Console 上的每用户使用情况和支出指标 | Teams / Enterprise 在 [claude.ai/analytics](https://claude.ai/analytics/claude-code)，Console 在 [platform.claude.com/claude-code](https://platform.claude.com/claude-code) | [分析](https://code.claude.com/docs/zh-CN/analytics.md) |
 | 编程式报告 | 通过 API 的每用户使用情况和成本数据 | Enterprise 的 [Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics)，Console 的 [Claude Code Analytics API](https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
-| 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
+| 支出控制 | 支出限制和速率限制 | Teams / Enterprise 的[组织设置](https://claude.ai/admin-settings/usage)，Console 的组织和工作区限制；在第三方云上，云预算控制或具有每用户[支出限制](https://code.claude.com/docs/zh-CN/claude-apps-gateway-spend-limits.md)的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) | [成本](https://code.claude.com/docs/zh-CN/costs.md#manage-costs-for-your-organization) |
 
-在 Teams 和 Enterprise 上，每用户使用情况和支出数字来自您组织的分析设置中的[支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，而不是分析仪表板。云提供商通过 AWS Cost Explorer、GCP Billing 或 Azure Cost Management 公开支出。有关跨 Claude chat、Claude Code 和 Cowork 规划企业预算的信息，请参阅 [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)。
+在 Teams 和 Enterprise 上，每用户使用情况和支出数字来自您组织的分析设置中的[支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)。云提供商通过 AWS Cost Explorer、GCP Billing 或 Azure Cost Management 公开支出。有关跨 Claude chat、Claude Code 和 Cowork 规划企业预算的信息，请参阅 [Claude Enterprise consumption guide](https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide)。
 
 ## 审查数据处理
 
@@ -211,8 +211,8 @@ WSL 2 实用程序 VM 内的进程对 Windows 端端点检测传感器不可见�
 | 主题 | 需要了解的内容 | 从何处开始 |
 | :- | :- | :- |
 | 数据使用政策 | Anthropic 收集的内容、保留多长时间、永远不会用于训练的内容 | [数据使用](https://code.claude.com/docs/zh-CN/data-usage.md) |
-| Zero Data Retention (ZDR) | 请求完成后不存储任何内容。适用于 Claude for Enterprise 上符合条件的账户 | [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
-| HIPAA 配置 | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code 功能会被关闭，其他功能默认关闭 | [为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
+| Zero Data Retention (ZDR) | Claude Code 会话期间生成的提示词和模型响应在响应返回后不会被 Anthropic 存储，但为遵守法律或打击滥用所需的情况除外。适用于 Claude for Enterprise 上符合条件的账户 | [零数据保留](https://code.claude.com/docs/zh-CN/zero-data-retention.md) |
+| HIPAA 配置 | 适用于已启用 HIPAA 的 Claude for Enterprise 组织。部分 Claude Code 功能会被关闭，另一些功能默认关闭 | [为 HIPAA 就绪组织设置 Claude Code](https://code.claude.com/docs/zh-CN/hipaa-setup.md) |
 | 安全架构 | 网络模型、加密、身份验证、审计跟踪 | [安全](https://code.claude.com/docs/zh-CN/security.md) |
 
 如果您需要请求级别的审计日志或按数据敏感性路由流量，我们建议您在开发人员和您的提供商之间放置网关：自托管的 [Claude apps gateway](https://code.claude.com/docs/zh-CN/claude-apps-gateway) 记录带有 IdP 身份的每个请求审计日志，或者您也可以使用另一个 [LLM 网关](https://code.claude.com/docs/zh-CN/llm-gateway)。通过网关的会话不符合 HIPAA 配置的条件。[检查开发人员的登录和连接方式](https://code.claude.com/docs/zh-CN/hipaa-setup.md#check-how-developers-sign-in-and-connect) 列出了哪些登录和连接方式符合条件。有关监管要求和认证，请参阅 [法律和合规](https://code.claude.com/docs/zh-CN/legal-and-compliance.md)。

@@ -35,7 +35,7 @@ agent:
 插件可以包含在您的机器上使用您的用户权限运行代码的内容，以及作为指令进入 Claude 上下文的内容，所以[在安装前审查插件](#review-a-plugin-before-you-install)。以下是已安装的插件可以做的事情：
 
 * **Hooks**：插件的 [hooks](https://code.claude.com/docs/zh-CN/hooks.md) 在 Claude Code 生命周期中的特定点（例如工具调用之前或之后）作为 shell 命令运行。
-* **Monitors**：插件的 [monitors](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors) 作为后台 shell 命令运行，Claude Code 会在会话开始时、您重新加载插件时，或某个指定的 skill 首次运行时自行启动它们。
+* **监视器**：插件的[监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)作为后台 shell 命令运行，Claude Code 会在会话开始时、您重新加载插件时，或某个指定的 skill 首次运行时自行启动它们。
 * **Mods**：插件的 [mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md) 在 Claude Code 内使用您的权限运行 JavaScript。要在安装前列出 mod 的功能，请参阅[决定是否信任 mod](https://code.claude.com/docs/zh-CN/plugins/mods/overview.md#decide-whether-to-trust-a-mod)。
 * **MCP 和 LSP 服务器**：Claude Code 连接到启用的插件声明的 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)，并为 Claude 提供它们的工具。stdio MCP 服务器作为 Claude Code 在您的机器上启动的进程运行。Claude Code 也启动插件声明的语言服务器。
 * **`bin/` 目录**：Claude Code 将每个启用的插件的 `bin/` 目录添加到 Bash 工具 shell 的 `PATH` 中，所以 Claude 的 Bash 命令可以运行那里的任何可执行文件。Claude 通过 [PowerShell 工具](https://code.claude.com/docs/zh-CN/tools-reference.md#powershell-tool)运行的命令在[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)外运行时，其 `PATH` 中会包含这些目录；在沙箱内运行时则不包含。
@@ -114,10 +114,10 @@ Claude Code 的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)
 
 ### 删除您不再信任的插件
 
-在您的 shell 中，使用您安装它的 `--scope` 运行 [`claude plugin uninstall <plugin>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-uninstall)。然后重启所有已打开的会话（这些会话仍在运行该插件），并检查卸载删除了什么以及留下了什么：
+在您的 shell 中，使用您安装它的 `--scope` 运行 [`claude plugin uninstall <plugin>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference#plugin-uninstall)。添加 `--prune` 可同时删除不再被任何剩余插件需要的自动安装的[依赖](https://code.claude.com/docs/zh-CN/plugins/dependencies.md)。然后重启所有已打开的会话（这些会话仍在运行该插件），并检查卸载删除了什么以及留下了什么：
 
 * **持久数据**：默认情况下，当这是插件安装的最后一个作用域时，卸载也会删除插件的持久数据目录。对于 `--keep-data` 和其他保留数据的情况，请参阅 [plugin uninstall](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-uninstall)。
-* **缓存文件**：插件的文件在 `~/.claude/plugins/cache/` 下保留在磁盘上 14 天，然后[后台扫描将其删除](https://code.claude.com/docs/zh-CN/plugins/loading.md#cleanup-of-previous-versions)。卸载最后一个插件后，孤立目录保留到您安装另一个。要立即删除文件，请自己删除 `~/.claude/plugins/cache/<marketplace>/<plugin>/` 下的插件目录。
+* **缓存文件**：插件的文件在 `~/.claude/plugins/cache/` 下至少保留在磁盘上 14 天，然后[后台扫描将其删除](https://code.claude.com/docs/zh-CN/plugins/loading.md#cleanup-of-previous-versions)。卸载最后一个插件后，孤立目录保留到您安装另一个。要立即删除文件，请自己删除 `~/.claude/plugins/cache/<marketplace>/<plugin>/` 下的插件目录。
 * **市场**：如果您也不信任市场的所有者，[也删除市场](https://code.claude.com/docs/zh-CN/plugins/install.md#manage-marketplaces)。
 
 ## 识别 Claude Code 何时拒绝或警告
@@ -134,12 +134,18 @@ Plugins can run code on your computer, with access to your files and shell. Make
 
 如果您的组织在[托管设置](https://code.claude.com/docs/zh-CN/plugins/org.md)中设置了 `pluginTrustMessage`，Claude Code 会将该文本附加到警告中。
 
+### 安装后的权限警告
+
+当 `claude plugin install` 或 `claude plugin enable` 打印 `Review what <plugin> can do` 时，请阅读其下方的各行内容。这些行列出了插件为自身授予的广泛权限，例如无需询问即可运行任何 shell 命令。如果您不接受这些权限，请[移除该插件](#remove-a-plugin-you-no-longer-trust)。此警告需要[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)。
+
+此警告不会列出插件可以运行的所有内容，例如 MCP 服务器，因此请在安装之前[审查每个插件](#review-a-plugin-before-you-install)。
+
 ### 不受信任的市场来源和失败的完整性检查
 
 Claude Code 在这些情况下拒绝加载市场或安装插件，每种情况都有自己的错误消息：
 
-* **不受信任的市场来源**：当市场使用官方或社区名称但其来源在 `github.com/anthropics/` 之外时，Claude Code 停止加载市场和您从它安装的插件。错误是[市场从不受信任的来源注册](https://code.claude.com/docs/zh-CN/errors.md#marketplace-is-registered-from-an-untrusted-source)。
-* **存档完整性**：当市场条目将 [`archive` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#archive-plugin-source)固定到 `sha256` 摘要，并且下载的文件的摘要与其不匹配时，Claude Code 拒绝安装。错误是[插件存档完整性检查失败](https://code.claude.com/docs/zh-CN/errors.md#plugin-archive-integrity-check-failed)。
+* **不受信任的市场来源**：当您添加的市场使用[官方或社区名称](#marketplace-tiers)但其来源在 `github.com/anthropics/` 之外时，Claude Code 停止加载该市场以及您从中安装的插件。错误是 [Marketplace is registered from an untrusted source](https://code.claude.com/docs/zh-CN/errors.md#marketplace-is-registered-from-an-untrusted-source)。
+* **存档完整性**：当市场条目将 [`archive` 源](https://code.claude.com/docs/zh-CN/plugins/marketplace-reference#archive-plugin-source)固定到 `sha256` 摘要，并且下载的文件的摘要与其不匹配时，Claude Code 拒绝安装。错误是 [Plugin archive integrity check failed](https://code.claude.com/docs/zh-CN/errors.md#plugin-archive-integrity-check-failed)。
 
 `sha256` 固定与社区目录的提交 SHA 固定分开，后者选择要检出的 git 提交。
 
@@ -157,7 +163,7 @@ Claude Code 在这些情况下拒绝加载市场或安装插件，每种情况�
 
 ## 在遥测中查找插件
 
-如果您的组织将 Claude Code 的 [OpenTelemetry 事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md)导出到其自己的后端，[市场层级](#marketplace-tiers)决定哪些插件名称出现在那里：
+如果您的组织将 Claude Code 的 [OpenTelemetry 事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md)导出到其自己的后端，[市场层级](#marketplace-tiers)决定哪些插件名称出现在以下记录中：
 
 * **[插件加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)**：事件按原样报告官方层级插件和市场名称。对于社区和第三方层级，`plugin.name` 和 `marketplace.name` 是字面字符串 `third-party`，除非您设置 `OTEL_LOG_TOOL_DETAILS=1`。
 * **插件范围**：加载事件的 `plugin.scope` 仍然报告插件来自的位置，例如 `org` 用于您的托管设置启用的插件或 `user-local` 用于任何其他第三方插件。[插件加载事件](https://code.claude.com/docs/zh-CN/monitoring-usage.md#plugin-loaded-event)列出每个值。

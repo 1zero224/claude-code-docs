@@ -226,6 +226,18 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
 
   puts message.to_json
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let prompt = "Use the code execution tool to calculate the mean and standard deviation of \
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]";
+  let question = MessageParam::user(prompt);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string_pretty(&response)?);
+  ```
 </CodeGroup>
 
 响应中交替出现 `server_tool_use` 块（Claude 运行的命令）及其工具结果块，随后是 Claude 的文本。顶层还包含一个 `container` 对象，您可以[在多个请求之间复用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#container-reuse)其 `id`。有关块的结构，请参阅[响应格式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#response-format)。
@@ -554,6 +566,24 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   )
 
   puts response.to_json
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 上传文件
+  let upload = Upload::from_path("data.csv").await?;
+  let file = client.files().upload(upload).await?;
+
+  // 将 file_id 用于代码执行
+  let question = MessageParam::user([
+      ContentBlockParam::text("Analyze this CSV data"),
+      ContentBlockParam::container_upload(file.id),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+  println!("{}", serde_json::to_string_pretty(&response)?);
   ```
 </CodeGroup>
 
@@ -891,6 +921,36 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
     puts "Downloaded: #{file_metadata.filename}"
   end
+  ```
+
+  ```rust Rust
+  // 初始化客户端
+  let client = anthropic::Client::from_env()?;
+
+  // 请求执行会创建文件的代码
+  let question =
+      MessageParam::user("Create a matplotlib visualization and save it as output.png");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(CodeExecutionTool20250825::new());
+  let response = client.messages().create(params).await?;
+
+  // 从响应中提取文件 ID
+  let mut file_ids = Vec::new();
+  for block in &response.content {
+      if let ContentBlock::BashCodeExecutionToolResult(block) = block
+          && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
+      {
+          file_ids.extend(result.content.iter().map(|output| &output.file_id));
+      }
+  }
+
+  // 下载已创建的文件
+  for file_id in file_ids {
+      let metadata = client.files().retrieve_metadata(file_id).await?;
+      let content = client.files().download(file_id).await?;
+      content.save_to(&metadata.filename).await?;
+      println!("Downloaded: {}", metadata.filename);
+  }
   ```
 </CodeGroup>
 
@@ -1423,6 +1483,33 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
   puts response2.to_json
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 第一个请求：在新容器中创建一个包含随机数的文件
+      let question =
+          MessageParam::user("Write a file with a random number and save it to '/tmp/number.txt'");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+          .add_tool(CodeExecutionTool20250825::new());
+      let response = client.messages().create(params).await?;
+      let container = response
+          .container
+          .context("The response has no container")?;
+
+      // 第二个请求：传回容器 ID，以便 Claude 复用同一个容器
+      let question =
+          MessageParam::user("Read the number from '/tmp/number.txt' and calculate its square");
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+          .container(container.id)
+          .add_tool(CodeExecutionTool20250825::new());
+      let response = client.messages().create(params).await?;
+      println!("{}", serde_json::to_string_pretty(&response)?);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 ## 将代码执行与其他执行工具结合使用
@@ -1527,7 +1614,7 @@ data: {"type": "content_block_start", "index": 2, "content_block": {"type": "bas
 
 ## 数据保留
 
-代码执行在服务器端沙盒容器中运行。容器数据（包括执行产物、上传的文件和输出）最多保留 30 天。此保留期适用于在容器环境中处理的所有数据。代码执行在 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 中创建的文件（可通过 `client.files.download()` (csharp, go: `client.Files.Download()`; java: `client.files().download()`; php: `$client->files->download()`) 检索）会一直保留，直到被明确删除。
+代码执行在服务器端沙盒容器中运行。容器数据（包括执行产物、上传的文件和输出）最多保留 30 天。此保留期适用于在容器环境中处理的所有数据。代码执行在 [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) 中创建的文件（可通过 `GET /v1/files/{file_id}/content` (cli: `ant files download`; python, typescript, ruby: `client.files.download()`; csharp, go: `client.Files.Download()`; java, rust: `client.files().download()`; php: `$client->files->download()`) 检索）会一直保留，直到您将其删除。
 
 ## 后续步骤
 

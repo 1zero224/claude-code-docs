@@ -2614,16 +2614,16 @@ interface BetaContainerUploadBlock {
   file_id: string;
 }
 
-/** A compaction block returned when autocompact is triggered. When content is None, it indicates the compaction failed to produce a valid summary (e.g., malformed output from the model). Clients may round-trip compaction blocks with null content; the server treats them as no-ops. */
+/** A summary that stands in for the messages it summarizes. A block that carries a `signature` (the compact-2026-09-04 beta) never has null content. A block without a `signature` has null content when no summary was produced. A block with null content can be sent back as returned, and the server ignores it. */
 interface BetaCompactionBlock {
   type: "compaction";
-  /** Summary of compacted content, or null if compaction failed */
+  /** The summary text, or null when no summary was produced. Never null on a block that carries a `signature`. */
   content: string | null;
   /** Opaque metadata from prior compaction, to be round-tripped verbatim */
   encrypted_content: string | null; // beta header: task-budgets-2026-03-13
   /** Signature over the summary, to be sent back with the block verbatim */
   signature?: string | null; // beta header: compact-2026-09-04
-  /** The tool changes of the compacted range: the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect at the end of the range, or `[]` when the range changed no tool. Absent when the server did not compute them. Send the block back unchanged. */
+  /** Under compact-2026-09-04, the `tool_addition` and `tool_removal` blocks that take the request's `tools` to the tool set in effect when the summarized messages end. Absent, never `[]`, when those messages held no tool block or the server did not record the changes. The request's `tools` then apply after the summary, and a caller that still needs the changes sends them itself in a `role: "system"` message after the block. Send the block back unchanged. `null` and `[]` sent back mean absent. */
   tool_changes?: Array<BetaResponseToolAdditionBlock | BetaResponseToolRemovalBlock> | null; // beta header: inline-tools-2026-09-15
 }
 
@@ -23427,7 +23427,7 @@ const betaExternalStorage = await client.beta.organization.externalStorage.creat
   provider_config: {
     account_id: "111122223333",
     bucket_name: "acme-safety-retention",
-    region: "us-east-2",
+    region: "us-east-1",
     type: "aws"
   }
 });
@@ -23445,7 +23445,7 @@ console.log(betaExternalStorage.id);
   "provider_config": {
     "account_id": "111122223333",
     "bucket_name": "acme-safety-retention",
-    "region": "us-east-2",
+    "region": "us-east-1",
     "type": "aws"
   },
   "setup_template_version": "2",
@@ -23646,7 +23646,7 @@ for await (const betaExternalStorage of client.beta.organization.externalStorage
       "provider_config": {
         "account_id": "111122223333",
         "bucket_name": "acme-safety-retention",
-        "region": "us-east-2",
+        "region": "us-east-1",
         "type": "aws"
       },
       "setup_template_version": "2",
@@ -23711,7 +23711,7 @@ console.log(betaExternalStorage.id);
   "provider_config": {
     "account_id": "111122223333",
     "bucket_name": "acme-safety-retention",
-    "region": "us-east-2",
+    "region": "us-east-1",
     "type": "aws"
   },
   "setup_template_version": "2",
@@ -23779,7 +23779,7 @@ console.log(betaExternalStorage.id);
   "provider_config": {
     "account_id": "111122223333",
     "bucket_name": "acme-safety-retention",
-    "region": "us-east-2",
+    "region": "us-east-1",
     "type": "aws"
   },
   "setup_template_version": "2",
@@ -23939,7 +23939,7 @@ console.log(betaExternalStorage.id);
   "provider_config": {
     "account_id": "111122223333",
     "bucket_name": "acme-safety-retention",
-    "region": "us-east-2",
+    "region": "us-east-1",
     "type": "aws"
   },
   "setup_template_version": "2",
@@ -28158,7 +28158,7 @@ const client = new Anthropic({
 
 // Automatically fetches more pages as needed.
 for await (const betaAnalyticsPluginActivity of client.beta.organization.analytics.plugins.list()) {
-  console.log(betaAnalyticsPluginActivity.plugin_id);
+  console.log(betaAnalyticsPluginActivity.organization_plugin_id);
 }
 ```
 
@@ -28177,8 +28177,10 @@ for await (const betaAnalyticsPluginActivity of client.beta.organization.analyti
       "distinct_user_count": 0,
       "install_count": 0,
       "invocation_count": 0,
+      "organization_plugin_id": "organization_plugin_id",
       "plugin_id": "plugin_id",
       "plugin_name": "plugin_name",
+      "qualified_plugin_name": "qualified_plugin_name",
       "chat_cowork_unified_metrics": {
         "distinct_session_plugin_used_count": 0
       },
@@ -28232,10 +28234,14 @@ interface BetaAnalyticsPluginActivity {
   install_count: number | null;
   /** Number of plugin invocations on the requested day */
   invocation_count: number;
-  /** Stable plugin identifier when available (e.g. `serena@claude-plugins-official`). Null for third-party Claude Code plugins (redacted at the source) and Cowork slash commands that carry only a hashed id. */
+  /** ID of the organization's own plugin, as the Plugins API returns it. Null for other plugins, and if the ID isn't known. A future API version will return it as `plugin_id` instead. */
+  organization_plugin_id: string | null;
+  /** Same as `qualified_plugin_name`. A future API version will return the plugin's ID here instead. */
   plugin_id: string | null;
   /** Name of the plugin */
   plugin_name: string;
+  /** Plugin and marketplace name (e.g. `serena@claude-plugins-official`). Null if it isn't known. */
+  qualified_plugin_name: string | null;
   /** Plugin use recorded while members had Chat and Cowork unified (Cowork's features inside claude.ai chat) turned on. A count is null in date-range mode where it cannot be computed. Omitted from the response where Chat and Cowork unified is not available. */
   chat_cowork_unified_metrics?: BetaAnalyticsPluginChatCoworkUnifiedMetrics | null;
   /** Product that produced this row's activity: one of `chat`, `claude_code`, `cowork`, `office_agent`, or `chat_cowork_unified` (Chat and Cowork unified). These are the canonical Cost & Usage product names; an `office_agent` row's per-surface breakdown is in its `office_metrics`. On `/plugins` only `cowork`, `claude_code` and `chat_cowork_unified` occur (the only surfaces with plugin attribution); on `/artifacts` only `chat`, `claude_code`, `cowork` and `chat_cowork_unified` occur (the surfaces that create artifacts); `/apps/chat/projects` does not support the product dimension (a `product` entry in `group_by[]` or `filter[]` there is rejected). Present only when the request grouped by `product`. */
@@ -28408,7 +28414,7 @@ interface BetaAnalyticsSkillActivity {
   invocation_count: number | null;
   /** Office Agent activity metrics for a single skill on a given day, broken out by Office product. */
   office_metrics: BetaAnalyticsSkillOfficeMetrics;
-  /** ID of the plugin recorded as having delivered the skill (for example `plugin_01JyHfbRkZvD1gW7oTqXc3Ne`): the `id` that the Plugins API (`/v1/organizations/plugins`) returns for that plugin, so that a skill's usage can be matched to its plugin. The value is the same on every `group_by[]` and `filter[]` cut of the skill. In date-range rollup mode (`starting_date`/`ending_date`) it is the one ID recorded in the range, or null if more than one was. Null when `skill_name` is a name rather than an opaque skill id, when no plugin is recorded as having delivered the skill, for skills from plugins that Anthropic publishes, and when plugin IDs are not enabled for this organization. One skill's usage can be split between a row keyed by its id and a row keyed by its name, so a sum by `plugin_id` can under-count a plugin's use. The plugin may since have been deleted, so a lookup of the ID can return 404. This is not the `plugin_id` of `/v1/organizations/analytics/plugins`, which is a `name@marketplace` identifier. */
+  /** ID of the plugin that the skill came from, as the Plugins API returns it. Null if that isn't known, and for Anthropic's plugins. */
   plugin_id: string | null;
   /** Skill share status (claude.ai only): one of `private`, `organization`, or `public`. Null for skills used only in Claude Code or Office (no per-skill share-status concept) and when share-status reporting is not yet available for the organization. Filterable via `filter[]=share_status:{value}`. */
   share_status: "organization" | "private" | "public" | null;
@@ -32029,7 +32035,7 @@ interface BetaPluginAPIActor {
 
 Retrieve a Plugin by ID.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -32257,7 +32263,7 @@ organization's own, and their files can be downloaded through the version archiv
 endpoint. Those downloads can be recorded on the Compliance API activity feed; the
 version archive endpoint says when.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -32618,7 +32624,7 @@ List a Plugin's versions, newest first.
 The first item of the first page is the version the Plugin's `latest_version_id`
 refers to.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -32704,7 +32710,7 @@ interface VersionListParams {
 
 Retrieve one version of a Plugin by its ID, or the Plugin's newest version.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -32788,7 +32794,7 @@ The response body is the archive (`Content-Type: application/zip`), sent as an
 attachment whose filename is derived from the Plugin's name; name saved files from
 the IDs in the request path, since that filename is not unique.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every read scope above (`read:plugins`, `read:org_audit`, and
 `read:compliance_org_data`) can download the files of plugins in members' personal
@@ -32871,7 +32877,7 @@ The list holds the Plugin's own organization-wide setting (absent while the Plug
 inherits its marketplace's default) and each RBAC Group's own setting. A
 member-owned Plugin has shares instead, so this path returns 404 for one.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -33162,7 +33168,7 @@ Shares are read-only in this API: members give and withdraw them in claude.ai. T
 Plugin's `owner` gave each share listed. An organization-owned Plugin has installation
 settings instead of shares, so this path returns 404 for one.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -33267,7 +33273,7 @@ claude.ai, not through this API. The organization's library marketplace, the
 organization-owned `manual` marketplace that uploads go to when no marketplace is
 named, is created the first time something is put in it and is listed from then on.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -33371,7 +33377,7 @@ type BetaPluginMarketplaceSource = "directory" | "github" | "gitlab" | "manual" 
 
 Retrieve a plugin marketplace by ID.
 
-**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:plugins` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 **Rate limit:** 300 requests per minute for the organization the key was created in (the parent organization, if the key has no organization of its own), shared by all Plugins API `GET` and validation requests.
 
@@ -33771,7 +33777,7 @@ listed. `enabled` is the owner's on/off switch, and `tool_policies` are the most
 owner lets members allow for each tool, with `*` as the connector-wide default. What
 each RBAC Role grants for a connector is on the List Connector RBAC Roles endpoint.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -33972,7 +33978,7 @@ Retrieve one of the organization's Connectors by ID.
 
 A connector the organization has removed returns `404`.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34071,7 +34077,7 @@ the page again, and if the value persists, list that role's permissions with the
 RBAC Role Permissions endpoint, which needs one of its own scopes, such as
 `read:org_audit`.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34170,7 +34176,7 @@ you page through `status[]=pending` drops out of later pages, and one asked for 
 while you page can appear twice or be skipped. A recent decision or block change,
 made through this API or in claude.ai, may not show in reads right away.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34298,7 +34304,7 @@ Retrieve the organization's Connector Request for one directory connector.
 
 Returns `404` when no current member of the organization has asked for the connector.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34634,7 +34640,7 @@ members' requests are listed. The entries that one decision answered share its
 answered. Returns `404` when no current member of the organization has asked for the
 connector.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34760,7 +34766,7 @@ Block endpoint, by approving the connector's Connector Request, or when an owner
 the connector in claude.ai. A block can exist for a connector that nobody asked for,
 and is independent of a Connector Request's `status`.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -34840,7 +34846,7 @@ Retrieve the organization's Connector Request Block for one directory connector.
 
 Returns `404` when the connector is not blocked.
 
-**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope.
+**Accepted credentials:** an Admin API key with the `read:connectors` or `read:org_audit` scope, or a Compliance Access Key with the `read:compliance_org_data` scope. That scope is accepted only while the Compliance API is enabled.
 
 Every request must include the beta header `anthropic-beta: ce-connectors-2026-09-16`. A request without it returns `404`, exactly as if the endpoint did not exist. The Connectors API is in beta and is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
 
@@ -35054,7 +35060,6 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - Signature: `client.beta.organization.telemetryDestinations.create(params: TelemetryDestinationCreateParams, options?: RequestOptions): BetaTelemetryDestination`
 - Endpoint: `POST /v1/organizations/telemetry_destinations`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Register an OpenTelemetry destination for the organization.
 
@@ -35086,9 +35091,6 @@ console.log(betaTelemetryDestination.id);
   "id": "id",
   "created_at": "2019-12-27T18:11:19.117Z",
   "delivery_health": {
-    "last_error": "last_error",
-    "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z",
     "traces": {
       "last_error": "last_error",
       "last_error_at": "2019-12-27T18:11:19.117Z",
@@ -35131,7 +35133,7 @@ interface TelemetryDestinationCreateParams {
   headers?: Record<string, string>;
   /** The settings for the traces that the destination receives. If you leave it out, every setting takes its default. */
   traces?: BetaTelemetryDestinationTracesParams | null;
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35183,22 +35185,7 @@ interface BetaTelemetryDestinationTracesParams {
 
 interface BetaTelemetryDestinationDeliveryHealth {
   /** The most recent results of the deliveries of spans to this destination. */
-  traces: BetaTelemetryDestinationSignalDeliveryHealth; // beta header: telemetry-destinations-2026-08-11
-  /**
-   * A message that describes the most recent failed delivery to the destination, or `null` if no delivery has failed yet. Examples are `temporary DNS failure`, `TLS failure`, `timeout`, `connection failure`, `invalid address`, `HTTP error (status 503)`, and `redirect (status 301)`. The message is `invalid address` both for a hostname that doesn't exist and for an address that isn't publicly routable. It never contains the endpoint's response body, a header value, a network address, or TLS details. `last_error` and `last_error_at` always change together. A later successful delivery doesn't clear them. If `last_success_at` is later than `last_error_at`, a delivery has succeeded since this failure. See the [OpenTelemetry export guide](https://platform.claude.com/docs/en/manage-claude/opentelemetry/api?sdk_languages=typescript#delivery-errors) to learn the likely cause of each error.
-   * @deprecated Read `delivery_health.traces.last_error` instead.
-   */
-  last_error: string | null; // beta header: telemetry-destinations-2026-08-11
-  /**
-   * Time of the failure that `last_error` describes. Changes together with `last_error`. Null until a delivery first fails.
-   * @deprecated Read `delivery_health.traces.last_error_at` instead.
-   */
-  last_error_at: string | null; // format: date-time, beta header: telemetry-destinations-2026-08-11
-  /**
-   * Time of the most recent successful delivery to the destination, or `null` if no delivery has succeeded yet.
-   * @deprecated Read `delivery_health.traces.last_success_at` instead.
-   */
-  last_success_at: string | null; // format: date-time, beta header: telemetry-destinations-2026-08-11
+  traces: BetaTelemetryDestinationSignalDeliveryHealth;
 }
 
 type BetaTelemetryDestinationState = BetaTelemetryDestinationStateEnabled | BetaTelemetryDestinationStateDisabled;
@@ -35304,7 +35291,6 @@ interface BetaTelemetryDestinationDisabledReasonRedirect {
 
 - Signature: `client.beta.organization.telemetryDestinations.list(params?: TelemetryDestinationListParams, options?: RequestOptions): PageCursor<BetaTelemetryDestination>`
 - Endpoint: `GET /v1/organizations/telemetry_destinations`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 List the organization's destinations, newest first, optionally only those that cover given workspaces.
 
@@ -35334,9 +35320,6 @@ for await (const betaTelemetryDestination of client.beta.organization.telemetryD
       "id": "id",
       "created_at": "2019-12-27T18:11:19.117Z",
       "delivery_health": {
-        "last_error": "last_error",
-        "last_error_at": "2019-12-27T18:11:19.117Z",
-        "last_success_at": "2019-12-27T18:11:19.117Z",
         "traces": {
           "last_error": "last_error",
           "last_error_at": "2019-12-27T18:11:19.117Z",
@@ -35378,7 +35361,7 @@ interface TelemetryDestinationListParams {
   page?: string; // query parameter
   /** Return only the destinations that cover at least one of these workspaces (`wrkspc_...`). Send at most 100 IDs, as `workspace_ids[]`. A destination covers a workspace when its `workspaces.type` is `all`, when its `include` list has the workspace, or when its `exclude` list doesn't have it. Destinations in either state can match. An ID that isn't the ID of one of the organization's workspaces doesn't match any destination, not even one whose type is `all`. */
   workspace_ids?: Array<string>; // query parameter
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35387,7 +35370,6 @@ interface TelemetryDestinationListParams {
 
 - Signature: `client.beta.organization.telemetryDestinations.retrieve(destinationID: string, params?: TelemetryDestinationRetrieveParams, options?: RequestOptions): BetaTelemetryDestination`
 - Endpoint: `GET /v1/organizations/telemetry_destinations/{destination_id}`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Read a destination's configuration, state, and most recent delivery results.
 
@@ -35416,9 +35398,6 @@ console.log(betaTelemetryDestination.id);
   "id": "id",
   "created_at": "2019-12-27T18:11:19.117Z",
   "delivery_health": {
-    "last_error": "last_error",
-    "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z",
     "traces": {
       "last_error": "last_error",
       "last_error_at": "2019-12-27T18:11:19.117Z",
@@ -35454,7 +35433,7 @@ console.log(betaTelemetryDestination.id);
 destinationID: string; // path parameter
 
 interface TelemetryDestinationRetrieveParams {
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35463,7 +35442,6 @@ interface TelemetryDestinationRetrieveParams {
 
 - Signature: `client.beta.organization.telemetryDestinations.update(destinationID: string, params: TelemetryDestinationUpdateParams, options?: RequestOptions): BetaTelemetryDestination`
 - Endpoint: `POST /v1/organizations/telemetry_destinations/{destination_id}`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Change a telemetry destination's settings, its state, or which workspaces it covers.
 
@@ -35497,9 +35475,6 @@ console.log(betaTelemetryDestination.id);
   "id": "id",
   "created_at": "2019-12-27T18:11:19.117Z",
   "delivery_health": {
-    "last_error": "last_error",
-    "last_error_at": "2019-12-27T18:11:19.117Z",
-    "last_success_at": "2019-12-27T18:11:19.117Z",
     "traces": {
       "last_error": "last_error",
       "last_error_at": "2019-12-27T18:11:19.117Z",
@@ -35547,7 +35522,7 @@ interface TelemetryDestinationUpdateParams {
   traces?: BetaTelemetryDestinationTracesParams | null;
   /** The new workspace scope, in the same form as on create. The field can't be `null`. The API refuses an update that changes the type or sends `workspace_ids` while the destination's list has more than 750 workspaces. */
   workspaces?: BetaTelemetryDestinationWorkspacesParams;
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35572,7 +35547,6 @@ interface BetaTelemetryDestinationStateDisabledParams {
 
 - Signature: `client.beta.organization.telemetryDestinations.delete(destinationID: string, params?: TelemetryDestinationDeleteParams, options?: RequestOptions): BetaDeletedTelemetryDestination`
 - Endpoint: `DELETE /v1/organizations/telemetry_destinations/{destination_id}`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Delete a destination and its workspace list.
 
@@ -35592,14 +35566,13 @@ const client = new Anthropic({
 const betaDeletedTelemetryDestination =
   await client.beta.organization.telemetryDestinations.delete("destination_id");
 
-console.log(betaDeletedTelemetryDestination.id);
+console.log(betaDeletedTelemetryDestination.telemetry_destination_id);
 ```
 
 #### Example response (200)
 
 ```json
 {
-  "id": "id",
   "telemetry_destination_id": "telemetry_destination_id",
   "type": "telemetry_destination_deleted"
 }
@@ -35612,7 +35585,7 @@ console.log(betaDeletedTelemetryDestination.id);
 destinationID: string; // path parameter
 
 interface TelemetryDestinationDeleteParams {
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35625,11 +35598,6 @@ interface BetaDeletedTelemetryDestination {
   type: "telemetry_destination_deleted";
   /** ID of the deleted destination (`tdst_...`). */
   telemetry_destination_id: string;
-  /**
-   * ID of the deleted destination (`tdst_...`).
-   * @deprecated Use `telemetry_destination_id` instead; `id` always has the same value.
-   */
-  id: string; // beta header: telemetry-destinations-2026-08-11
 }
 ```
 
@@ -35637,7 +35605,6 @@ interface BetaDeletedTelemetryDestination {
 
 - Signature: `client.beta.organization.telemetryDestinations.test(destinationID: string, params?: TelemetryDestinationTestParams, options?: RequestOptions): BetaTelemetryDestinationTestResponse`
 - Endpoint: `POST /v1/organizations/telemetry_destinations/{destination_id}/test`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Send one test span, named `anthropic.test`, to the destination with its registered headers, once and without retries, and report the destination's answer. The response is 200 whether or not the destination answered with a 2xx status: its `result` has the type `success`, or the type `failure` and the reason in `error`. The destination's configuration, `state` and `delivery_health` do not change. A disabled destination can be tested too. Wait 10 seconds between tests of one destination; a request that comes sooner may be answered with status 429.
 
@@ -35674,7 +35641,7 @@ console.log(betaTelemetryDestinationTestResponse.result);
 destinationID: string; // path parameter
 
 interface TelemetryDestinationTestParams {
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35714,7 +35681,6 @@ interface BetaTelemetryDestinationTestFailure {
 
 - Signature: `client.beta.organization.telemetryDestinations.workspaces.list(destinationID: string, params?: WorkspaceListParams, options?: RequestOptions): PageCursor<BetaTelemetryDestinationWorkspace>`
 - Endpoint: `GET /v1/organizations/telemetry_destinations/{destination_id}/workspaces`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 List the workspaces on a destination's workspace list, newest entry first.
 
@@ -35766,7 +35732,7 @@ interface WorkspaceListParams {
   limit?: number; // query parameter, format: int32
   /** Opaque cursor from a previous response's `next_page`. Leave it out to get the first page. */
   page?: string; // query parameter
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35790,7 +35756,6 @@ interface BetaTelemetryDestinationWorkspace {
 
 - Signature: `client.beta.organization.telemetryDestinations.workspaces.add(workspaceID: string, params: WorkspaceAddParams, options?: RequestOptions): BetaTelemetryDestinationWorkspace`
 - Endpoint: `POST /v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Add one workspace to a destination's workspace list.
 
@@ -35837,7 +35802,7 @@ workspaceID: string; // path parameter
 interface WorkspaceAddParams {
   /** ID of the destination (`tdst_...`). */
   destination_id: string; // path parameter
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```
@@ -35846,7 +35811,6 @@ interface WorkspaceAddParams {
 
 - Signature: `client.beta.organization.telemetryDestinations.workspaces.remove(workspaceID: string, params: WorkspaceRemoveParams, options?: RequestOptions): BetaDeletedTelemetryDestinationWorkspace`
 - Endpoint: `DELETE /v1/organizations/telemetry_destinations/{destination_id}/workspaces/{workspace_id}`
-- Beta header: `anthropic-beta: telemetry-destinations-2026-08-11`
 
 Remove one workspace from a destination's workspace list.
 
@@ -35892,7 +35856,7 @@ workspaceID: string; // path parameter
 interface WorkspaceRemoveParams {
   /** ID of the destination (`tdst_...`). */
   destination_id: string; // path parameter
-  /** This endpoint is in beta: requests must send `telemetry-destinations-2026-08-11` in this header. */
+  /** Optional header to specify the beta version(s) you want to use. */
   betas?: Array<AnthropicBeta>; // header parameter
 }
 ```

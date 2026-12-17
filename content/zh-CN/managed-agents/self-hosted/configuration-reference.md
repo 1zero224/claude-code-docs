@@ -130,7 +130,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `inference.gateway.url`<br />`CMA_INFERENCE__GATEWAY__URL` | 无 | 必需。接收模型调用的 URL。使用 `bedrock-invoke` 和 `vertex-raw-predict` 时，`{model}` 标记模型 ID 所在的位置。使用 `vertex-raw-predict` 时，URL 必须以 `/{model}:rawPredict` 结尾。 |
 | `inference.gateway.format`<br />`CMA_INFERENCE__GATEWAY__FORMAT` | 无 | 必需。网关接受的请求格式：`bedrock-invoke`、`anthropic-messages` 或 `vertex-raw-predict`。 |
 | `inference.gateway.model_map`<br />仅文件 | 无 | 必需。智能体可指定的每个模型 ID 到网关所需 ID 的映射。请为每个值加引号，与 `inference.headers` 相同。 |
-| `inference.gateway.streaming`<br />`CMA_INFERENCE__GATEWAY__STREAMING` | `false` | 服务器是否发送该格式的流式调用，以便回复在模型生成时即到达。使用 `bedrock-invoke` 时，该调用会发送到附加了 `-with-response-stream` 的同一 URL。使用 `vertex-raw-predict` 时，该调用会发送到将 `:rawPredict` 替换为 `:streamRawPredict` 的同一 URL。请在 `inference.gateway.url` 中保留 `:rawPredict`。 |
+| `inference.gateway.streaming`<br />`CMA_INFERENCE__GATEWAY__STREAMING` | 使用 `anthropic-messages` 时为 `true`，使用其他格式时为 `false` | 服务器是否发送该格式的流式调用，以便回复在模型生成时即到达。使用 `bedrock-invoke` 时，该调用会发送到附加了 `-with-response-stream` 的同一 URL。使用 `vertex-raw-predict` 时，该调用会发送到将 `:rawPredict` 替换为 `:streamRawPredict` 的同一 URL。请在 `inference.gateway.url` 中保留 `:rawPredict`。 |
 | `inference.credentials.supplier`<br />`CMA_INFERENCE__CREDENTIALS__SUPPLIER` | 无 | 必需。网关凭据的来源。`env` 表示一个长期有效的密钥，`oauth_exchange` 表示短期令牌，`azure` 表示颁发给服务器自身 Azure 身份的 Microsoft Entra ID 令牌。 |
 | `inference.credentials.env.var`<br />`CMA_INFERENCE__CREDENTIALS__ENV__VAR` | 无 | 使用 `env` 时必需。保存密钥的环境变量名称。 |
 | `inference.credentials.azure.scope`<br />`CMA_INFERENCE__CREDENTIALS__AZURE__SCOPE` | 无 | 使用 `azure` 时必需。服务器为其请求令牌的作用域：您网关的应用注册的应用程序 ID URI 或应用程序 ID，后跟 `/.default`。 |
@@ -248,13 +248,13 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 ## MCP 服务器
 
-请参阅[MCP 服务器需要允许列表条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry)。
+要允许某个 MCP 服务器，请参阅[自托管 Claude Managed Agents 的 MCP 服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers)。
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
 | `mcp.allowed_hostnames`<br />`CMA_MCP__ALLOWED_HOSTNAMES` | 无 | 服务器可以连接的 MCP 服务器的确切主机名。如果未设置，服务器不连接任何 MCP 服务器。 |
 | `mcp.private_hostnames`<br />仅文件 | 无 | `mcp.allowed_hostnames` 中可以解析为私有地址的主机名。 |
-| `mcp.max_result_bytes`<br />`CMA_MCP__MAX_RESULT_BYTES` | `102400` (100 KiB) | 模型可以看到的单个 MCP 工具结果的最大字节数。最小值为 `1024`。 |
+| `mcp.max_result_bytes`<br />`CMA_MCP__MAX_RESULT_BYTES` | `8388608` (8 MiB) | 会话保留的单个 MCP 工具结果的最大字节数。服务器会丢弃其余部分。最小值为 `1024`。即使设置了更高的值，服务器也会拒绝超过 8 MiB 的响应。 |
 
 ## 工作负载授权许可设置
 
@@ -271,7 +271,7 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 ## Git 仓库
 
-请参阅[Git 仓库需要允许列表条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry)。
+要允许某个 Git 主机，请参阅[自托管 Claude Managed Agents 的 Git 仓库](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/git-repositories)。
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
@@ -292,9 +292,17 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 * **主机：** 对于 `git.allowed_hostnames` 未列出的主机上的 URL，服务器会返回 `400`。错误消息会说明 URL 必须位于 `github.com` 上，即使您列出了其他主机。
 * **推送：** 服务器始终拒绝删除分支的推送，或更改分支以外任何内容（例如标签）的推送。
 
+### 仓库中的技能
+
+智能体可以遵循其会话仓库的 `.claude/skills` 目录中的技能，因此任何可以向该目录提交的人都可以向智能体下达指令。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `git.repository_skills`<br />`CMA_GIT__REPOSITORY_SKILLS` | `true` | 服务器是否告知会话的智能体在该目录中查找技能。为 `false` 时，列出仓库文件的智能体仍可能找到某个技能并遵循它。 |
+
 ## Web 工具和技能
 
-请参阅[Web 工具需要服务器设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)。
+要启用 Web 工具，请参阅[自托管 Claude Managed Agents 的 Web 工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/web-tools)。
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
@@ -305,13 +313,39 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 | `skills.max_name_chars`<br />`CMA_SKILLS__MAX_NAME_CHARS` | `64` | `SKILL.md` 文件的 `name` 的最大长度。最大值为 `255`。 |
 | `skills.max_description_chars`<br />`CMA_SKILLS__MAX_DESCRIPTION_CHARS` | `1024` | `SKILL.md` 文件的 `description` 的最大长度。 |
 
+## 动态工作流
+
+要限制、结束或关闭工作流运行，请参阅[自托管 Claude Managed Agents 的动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/dynamic-workflows)。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `workflows.enabled`<br />`CMA_WORKFLOWS__ENABLED` | `true` | 智能体是否可以启动工作流运行。在设置 `false` 之前，请阅读[关闭动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/dynamic-workflows#turn-off)，因为届时具有工作流的智能体将无法启动会话。 |
+| `workflows.max_agents_per_run`<br />`CMA_WORKFLOWS__MAX_AGENTS_PER_RUN` | `1000` | 单次运行总共可以启动的最大智能体数。请求更多智能体的运行会以错误结束。最小值为 `1`。使用 `store.backend: postgres` 时最大值为 `10000`，使用 `memory` 时为 `2000`。 |
+| `workflows.max_live_threads_per_run`<br />`CMA_WORKFLOWS__MAX_LIVE_THREADS_PER_RUN` | `64` | 单次运行同时可拥有的最大智能体数。其余智能体会等待。最小值为 `1`。使用 `store.backend: postgres` 时最大值为 `2000`，使用 `memory` 时为 `128`。 |
+| `workflows.max_live_threads`<br />`CMA_WORKFLOWS__MAX_LIVE_THREADS` | `128` | 单个会话的所有运行同时可拥有的最大智能体数。它们不计入 `limits.max_live_subagent_threads`。取值范围与 `workflows.max_live_threads_per_run` 相同。 |
+| `workflows.max_open_runs`<br />`CMA_WORKFLOWS__MAX_OPEN_RUNS` | `10` | 单个会话可以同时打开的最大运行数。达到上限时，服务器会拒绝启动新的运行。最小值为 `1`，最大值为 `10`。 |
+
+## 文件存储
+
+要设置文件存储，请参阅[自托管 Claude Managed Agents 的 Files API](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/files)。
+
+| 设置<br />环境变量 | 默认值 | 描述 |
+| ----- | ----- | ----- |
+| `files.store.backend`<br />`CMA_FILES__STORE__BACKEND` | 无 | 服务器保存文件内容的位置。如果未设置，Files API 处于关闭状态。可选值为 `azure`、`gcs`、`s3` 和 `directory`。前三项需要 `store.backend: postgres`，`directory` 适用于单台主机上的服务器。 |
+| `files.store.azure.account`<br />`CMA_FILES__STORE__AZURE__ACCOUNT` | 无 | 仅限 `azure`。存储账户。 |
+| `files.store.azure.container`<br />`CMA_FILES__STORE__AZURE__CONTAINER` | 无 | 仅限 `azure`。该存储账户中的容器。 |
+| `files.store.gcs.bucket`<br />`CMA_FILES__STORE__GCS__BUCKET` | 无 | 仅限 `gcs`。存储桶的名称。 |
+| `files.store.s3.bucket`<br />`CMA_FILES__STORE__S3__BUCKET` | 无 | 仅限 `s3`。存储桶的名称。 |
+| `files.store.s3.region`<br />`CMA_FILES__STORE__S3__REGION` | `AWS_REGION` 的值 | 仅限 `s3`。存储桶所在的 AWS 区域。除非设置了 `AWS_REGION`，否则必需。 |
+| `files.store.directory.path`<br />`CMA_FILES__STORE__DIRECTORY__PATH` | 无 | 仅限 `directory`。一个现有目录的路径。 |
+
 ## 限制、超时和调度
 
 | 设置<br />环境变量 | 默认值 | 描述 |
 | ----- | ----- | ----- |
 | `limits.max_active_sessions`<br />`CMA_LIMITS__MAX_ACTIVE_SESSIONS` | `64` | 仅限 `store.backend: memory`。同时运行轮次的最大会话数。`0` 表示无限制。 |
 | `limits.max_live_subagent_threads`<br />`CMA_LIMITS__MAX_LIVE_SUBAGENT_THREADS` | `25` | 单个会话同时可持有的最大子智能体线程数。线程在被归档或终止之前都会计入，因此空闲线程也会计入。达到上限时，智能体无法再启动其他子智能体。最小值为 `1`，最大值为 `4000`。 |
-| `scheduler.max_concurrent_turns`<br />`CMA_SCHEDULER__MAX_CONCURRENT_TURNS` | `64` | 仅限 `store.backend: postgres`。单个服务器同时运行的最大轮次数。最小值为 `1`。服务器会额外保留仅供子智能体轮次使用的槽位。其数量为此值的四分之一，且至少为 `4`。使用默认值时，单个服务器可以运行 64 个轮次外加 16 个子智能体轮次。 |
+| `scheduler.max_concurrent_turns`<br />`CMA_SCHEDULER__MAX_CONCURRENT_TURNS` | `128` | 仅限 `store.backend: postgres`。单个服务器同时运行的最大轮次数。最小值为 `1`。服务器会额外保留仅供子智能体轮次使用的槽位。其数量为此值的四分之一，且至少为 `4`。使用默认值时，单个服务器可以运行 128 个轮次外加 32 个子智能体轮次。工作流智能体有一个单独的限制，其大小与此设置相同。 |
 | `scheduler.claim_poll_interval`<br />`CMA_SCHEDULER__CLAIM_POLL_INTERVAL` | `1s` | 仅限 `store.backend: postgres`。有空闲轮次槽位的服务器在数据库中查找等待中工作的频率。最小值为 `50ms`。 |
 | `scheduler.sandbox_claim`<br />`CMA_SCHEDULER__SANDBOX_CLAIM` | `immediate` | worker 可以启动会话沙箱的时机。`immediate` 表示会话一经创建即可启动，因此首次工具调用的等待时间最短。`tool_call` 表示在会话首次进行需要沙箱的工具调用时启动，因此不进行此类调用的会话不会使用沙箱。 |
 | `limits.model_call_timeout`<br />`CMA_LIMITS__MODEL_CALL_TIMEOUT` | `20m` | 单次模型调用（包括重试）在服务器取消之前可以运行的时长。 |
@@ -331,9 +365,10 @@ description: 查看自托管 Claude Managed Agents 服务器的设置存放在�
 
 | 字段 | 描述 |
 | ----- | ----- |
-| `fast_supported` | 模型是否接受 `speed: "fast"`。对于您添加的模型是必需的。 |
+| `fast_supported` | 模型是否接受 `speed: "fast"`。对于您添加的模型是必需的，除非其 ID 是某个已知模型的 ID 后跟连字符和更多文本。 |
 | `inference_geo_supported` | 模型是否接受 `inference_geo`。 |
-| `forced_tool_choice_supported` | 模型是否接受强制其调用某一个工具的请求。服务器仅在运行已获批准的 `web_search` 或 `web_fetch` 调用时才会发送此类请求。如果为 `false`，服务器从不在此模型上强制使用工具。 |
+| `forced_tool_choice_supported` | 模型是否接受强制其调用某一个工具的请求。服务器仅在运行 `web_search` 或 `web_fetch` 调用时才会发送此类请求。如果为 `false`，服务器从不在此模型上强制使用工具。 |
+| `system_message_supported` | 该模型上的会话是否接受 `system.message` 事件。仅在您确认推理提供商在此模型上接受 `system` 角色的消息后才设置 `true`。如果提供商拒绝该消息，收到该事件的会话之后的每个轮次都会失败，即使您之后设置了 `false` 也是如此。 |
 | `effort_supported` | 模型是否接受努力级别。 |
 | `effort_levels` | 模型接受的努力级别，取自 `low`、`medium`、`high`、`xhigh` 和 `max`。在没有内置级别的模型上使用 `effort_supported: true` 时必需。 |
 | `effort_default` | 其智能体未指定努力级别的会话所用的努力级别。它必须是 `effort_levels` 之一。在没有内置默认值的模型上使用 `effort_supported: true` 时必需。 |

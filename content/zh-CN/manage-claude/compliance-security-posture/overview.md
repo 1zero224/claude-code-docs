@@ -24,9 +24,11 @@ claude.ai **组织设置**中的 **Security posture** 页面会将您组织的 C
 * 要验证已存储的事件，请参阅[将已存储的 Security posture 事件与当前结果进行核对](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/check-events-against-results)。
 * 如果端点与页面不一致，请参阅[声明在响应中的显示方式](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference#how-an-attestation-shows-in-the-response)。
 
-要了解谁可以查看 Security posture 页面、在该页面上进行声明，或者将其关闭和开启，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
+有关 Security posture 页面本身的帮助，请使用以下页面：
 
-如果 Security posture 页面因声明的备注而拒绝保存该声明，请参阅 [Security posture 页面上被拒绝的保存](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves)。
+* 要了解谁可以查看 Security posture 页面、在该页面上进行声明，或者将其关闭和开启，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
+* 如果 Security posture 页面因声明的备注而拒绝保存该声明，请参阅 [Security posture 页面上被拒绝的保存](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves)。
+* 要了解 Anthropic 会将声明存储多长时间以及如何加密声明，请参阅[声明的保留与加密](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/attestation-retention)。
 
 要了解这些数据，请继续阅读。
 
@@ -52,7 +54,7 @@ Security posture 会评估一系列控制项，并为每个控制项给出一个
 * “已接受风险”（`accepted_risk`）：该控制项未落实，且组织接受该风险。
 * “未通过”（`control_failed`）：该控制项未落实。
 
-有权进行声明的人员在页面上进行声明。API 可以读取声明，但无法创建声明。当有人进行声明时，页面可以提出一个问题，有时会要求作答。页面会将回答作为该声明的备注随声明存储，最多 2,000 个字符（请参阅[有人进行声明时 Anthropic 存储的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-anthropic-stores-when-someone-attests)）。活动源中的活动从不包含该备注，也不会显示存在备注。端点也不返回备注。
+有权进行声明的人员在页面上进行声明。API 可以读取声明，但无法创建声明。当有人进行声明时，页面可以提出一个问题，有时会要求作答。页面会将回答作为该声明的备注随声明存储，最多 2,000 个字符（请参阅[声明的保留与加密](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/attestation-retention)）。活动源中的活动从不包含该备注，也不会显示存在备注。端点也不返回备注。
 
 要了解谁可以进行声明，请参阅 [Security posture 页面的角色](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/roles)。
 
@@ -119,16 +121,4 @@ Security posture 会评估一系列控制项，并为每个控制项给出一个
 
 ## 有人进行声明时 Anthropic 存储的内容
 
-Anthropic 为每个控制项存储一条声明，包括其值、做出声明的时间、结束日期（如有）以及进行声明的人员的账户等内容。再次进行声明会替换该声明，除非保存被拒绝（请参阅 [Security posture 页面上被拒绝的保存](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves)）。
-
-在声明到达其结束日期或[自动终止](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#what-ends-an-attestation)之后，Anthropic 会继续存储该声明，直到有人撤销该声明或 Anthropic 在删除该组织时一并删除该声明。如果进行声明的人员的账户被删除，Anthropic 会继续存储该声明，但该声明将不再注明由谁进行了声明。活动源中由此人引起的任何活动仍会注明此人。撤销或替换声明不会从活动源中移除任何内容（请参阅[谁可以看到声明者](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/overview#who-can-see-who-attested)）。
-
-[客户管理的加密密钥（CMEK）](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)、[Claude Code 的零数据保留（ZDR）](https://code.claude.com/docs/en/zero-data-retention)以及 [HIPAA 就绪的 Enterprise 计划](https://support.claude.com/en/articles/13296973-hipaa-ready-enterprise-plans)，都不会改变 Anthropic 就声明的控制项、值、日期和账户存储哪些内容。这三者中的任何一项都不会缩短 Anthropic 存储这四项内容的时长。CMEK 不会加密这些字段。
-
-声明的备注是对 Security posture 页面在有人进行声明时可能提出的问题的回答。Anthropic 会存储声明的备注，直到有人撤销该声明或 Anthropic 在删除该组织时一并删除该备注。再次进行声明可能会替换或移除该备注。自定义对话保留期不会缩短 Anthropic 存储该声明或该备注的时长。活动源中的活动从不包含该备注（请参阅[活动源不记录的内容](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/events-reference#what-the-feed-does-not-record)）。
-
-某些组织由于其数据处理设置（例如 CMEK 或 ZDR）而无法随声明保存备注。对于这些组织，Security posture 页面在有人进行声明时不会显示备注框，也不会要求作答。
-
-如果某个组织在这些设置对其生效之前已保存了备注，该备注会继续随其声明一起存储。Security posture 页面不会显示该备注，再次保存该声明可能会被拒绝，也可能会在不显示该备注的情况下将其删除。请参阅[如果您的组织无法看到该备注](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/refused-saves#if-your-organization-cannot-see-the-comment)。
-
-在 Security posture 对某个组织不可用期间，Anthropic 会继续存储该组织的声明和备注。在此期间，任何人都无法在 Security posture 页面上查看或撤销它们。
+Anthropic 会存储控制项的最新声明以及随其保存的任何备注。即使您的组织使用客户管理的加密密钥、Claude Code 的零数据保留或 HIPAA 就绪的 Enterprise 计划，Anthropic 也会存储声明。有关保留、加密以及保存备注的限制，请参阅[声明的保留与加密](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/attestation-retention)。

@@ -164,6 +164,17 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
   puts response.model
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+      .fallbacks(BetaFallbacksParam::Default)
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+  let response = client.beta().messages().create(params).await?;
+  println!("{}", response.model);
+  ```
 </CodeGroup>
 
 以下各节介绍拒绝响应包含的内容、何时使用服务端或客户端回退，以及各自的计费方式。
@@ -497,6 +508,28 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
   model = response.model
   puts JSON.generate({stop_reason:, model:, served_by_fallback:})
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+      .fallbacks(BetaFallbacksParam::Default)
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+  let response = client.beta().messages().create(params).await?;
+
+  // usage.iterations 中的 fallback_message 条目表示运行了备用模型；
+  // 请结合 stop_reason 确认该响应确实由备用模型提供。
+  let iterations = response.usage.iterations.unwrap_or_default();
+  let fallback_ran = iterations
+      .iter()
+      .any(|iteration| matches!(iteration, BetaIterationsUsageItem::FallbackMessage(_)));
+  let served_by_fallback = fallback_ran && response.stop_reason != Some(BetaStopReason::Refusal);
+
+  println!("stop_reason: {:?}", response.stop_reason);
+  println!("model: {}", response.model);
+  println!("served_by_fallback: {served_by_fallback}");
+  ```
 </CodeGroup>
 
 Anthropic 根据模型的能力，为每个模型和每个策略类别分别设置安全保障措施：根据类别不同，被标记的请求可能会回退到能力较弱的模型，或被拒绝。`"default"` 模式为您封装了这些按模型、按类别的推荐，因此被拒绝的请求会在 Anthropic 针对该类别推荐的模型上重试。无论哪种方式，回退都是可见的：响应会指明处理它的模型，`fallback` 内容块会标记交接点。
@@ -647,6 +680,17 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
   )
 
   puts response.model
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = BetaMessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+      .fallbacks([BetaFallbackParam::new(Model::ClaudeOpus4_8)])
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+  let response = client.beta().messages().create(params).await?;
+  println!("{}", response.model);
   ```
 </CodeGroup>
 
@@ -1132,6 +1176,10 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   )
   puts "served by: #{message.model}"
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 不包含拒绝回退中间件。请使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)或[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+  </CodeGroupItem>
 </CodeGroup>
 
 对于快速模式请求，请在每个回退条目上将 `speed` 设置为 `null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; ruby: `nil`)，如[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)所示。
@@ -1183,7 +1231,7 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 
 该尝试对应的 `fallbacks` 条目上的 `speed` 会覆盖此行为，因此您可以预先知道其速度：
 
-* 如果请求发送了 `server-side-fallback-2026-07-01` 标头，`null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; php: `BetaFallbackParam::with(model: $model)->withSpeed(null)`; ruby: `nil`) 会以标准速度运行该尝试。
+* 如果请求发送了 `server-side-fallback-2026-07-01` 标头，`null` (python: `None`; go: `ExtraFields: map[string]any{"speed": nil}`; java: `Optional.empty()`; php: `BetaFallbackParam::with(model: $model)->withSpeed(null)`; ruby: `nil`; rust: `Nullable::Null`) 会以标准速度运行该尝试。
 * `"fast"` 仅以快速速度运行该尝试。如果该模型没有快速模式，API 会预先拒绝整个请求。如果您在该模型上的快速模式限制为 0，或者您已达到该限制，您会收到上一次尝试的拒绝。
 
 使用 `fallbacks: "default"` 时，任何条目都无法设置 `speed`，因此请自行指定模型来控制速度。
@@ -1218,7 +1266,7 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   import { BetaFallbackState, betaRefusalFallbackMiddleware } from "@anthropic-ai/sdk";
 
   const client = new Anthropic({
-    // null 会从重试中移除 speed，重试随后以标准速度运行。
+    // null 会从重试请求中移除 speed，重试随后以标准速度运行。
     middleware: [betaRefusalFallbackMiddleware([{ model: "claude-opus-4-8", speed: null }])]
   });
   ```
@@ -1254,7 +1302,7 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   			[]anthropic.BetaFallbackParam{{
   				Model: anthropic.ModelClaudeOpus4_8,
   				// Speed 字段不能为 nil，因此在此处设置。nil 会从重试中移除 speed，
-  				// 重试随后以标准速度运行。
+  				// 该重试随后以标准速度运行。
   				ExtraFields: map[string]any{"speed": nil},
   			}},
   		)),
@@ -1308,6 +1356,10 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
     ]
   )
   ```
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 不包含拒绝回退中间件。请使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)或[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+  </CodeGroupItem>
 </CodeGroup>
 
 ### 使用手动重试

@@ -111,6 +111,10 @@ Claude Console 中的 [OAuth apps](https://platform.claude.com/customers/oauth-a
     如果对话框显示 **Prove your domain**，请在您管理域名 DNS 的位置添加对话框提供给您的 TXT 记录。然后，点击 **Check**。当域名显示为 **Proven** 时，点击 **Continue**。
   </Step>
 
+  <Step title="选择是否包含连接器">
+    如果对话框显示 **Include your connectors**，请在选择任何连接器之前，参阅[随应用审核一起提交连接器](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/sign-in-from-your-connector-test#include-connectors)。
+  </Step>
+
   <Step title="提交应用">
     如果对话框显示接受条款的复选框，请勾选它。然后，点击 **Submit for review**。
   </Step>

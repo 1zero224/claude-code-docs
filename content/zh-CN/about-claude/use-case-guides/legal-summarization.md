@@ -117,6 +117,17 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
     "Special provisions (furniture, parking, and subletting restrictions)"
   ]
   ```
+
+  ```rust Rust
+  let details_to_extract = [
+      "Parties involved (sublessor, sublessee, and original lessor)",
+      "Property details (address, description, and permitted use)",
+      "Term and rent (start date, end date, monthly rent, and security deposit)",
+      "Responsibilities (utilities, maintenance, and repairs)",
+      "Consent and notices (landlord's consent, and notice requirements)",
+      "Special provisions (furniture, parking, and subletting restrictions)",
+  ];
+  ```
 </CodeGroup>
 
 ### 建立成功标准
@@ -443,11 +454,34 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
   document_text = get_llm_text(pdf_data)
   puts document_text[0, 50_000]
   ```
+
+  ```rust Rust
+  use regex::Regex;
+
+  fn get_llm_text(pdf_data: &[u8]) -> anyhow::Result<String> {
+      let text = pdf_extract::extract_text_from_mem(pdf_data)?;
+
+      // 删除页码
+      let text = Regex::new(r"\n\s*\d+\s*\n")?.replace_all(&text, "\n");
+
+      // 删除多余的空白
+      let text = Regex::new(r"\s+")?.replace_all(&text, " ");
+
+      Ok(text.into_owned())
+  }
+
+  // 将 PDF 文件下载到内存中
+  let url = "https://raw.githubusercontent.com/anthropics/claude-cookbooks/main/capabilities/summarization/data/Sample%20Sublease%20Agreement.pdf";
+  let pdf_data = reqwest::get(url).await?.bytes().await?;
+
+  let document_text = get_llm_text(&pdf_data)?;
+  println!("{document_text:.50000}");
+  ```
 </CodeGroup>
 
 在此示例中，您首先下载 Claude Cookbook 的[摘要示例](https://platform.claude.com/cookbook/capabilities-summarization-guide)中使用的示例转租协议 PDF。该协议来源于 [sec.gov 网站](https://www.sec.gov/Archives/edgar/data/1045425/000119312507044370/dex1032.htm)上一份公开的转租协议。
 
-该示例使用 `pypdf` (typescript: `pdf-parse`; csharp: `PdfPig`; go: `github.com/ledongthuc/pdf`; java: `org.apache.pdfbox:pdfbox`; php: `smalot/pdfparser`; ruby: `pdf-reader`) 库提取 PDF 的内容并将其转换为文本。然后通过删除页码和多余的空白来清理文本数据。
+该示例使用 `pypdf` (typescript: `pdf-parse`; csharp: `PdfPig`; go: `github.com/ledongthuc/pdf`; java: `org.apache.pdfbox:pdfbox`; php: `smalot/pdfparser`; ruby: `pdf-reader`; rust: `pdf-extract`) 库提取 PDF 的内容并将其转换为文本。然后，该示例通过删除页码和多余的空白来清理文本。
 
 ### 构建强大的提示
 
@@ -808,6 +842,48 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   sublease_summary = summarize_document(document_text, details_to_extract)
   puts sublease_summary
+  ```
+
+  ```rust Rust
+  // 初始化 Anthropic 客户端
+  let client = Client::from_env()?;
+
+  async fn summarize_document(
+      client: &Client,
+      text: &str,
+      details_to_extract: &[&str],
+  ) -> anthropic::Result<String> {
+      // 格式化要提取的详细信息，以便放入提示的上下文中
+      let details_to_extract_str = details_to_extract.join("\n");
+
+      // 提示模型总结转租协议
+      let prompt = indoc::formatdoc! {r#"
+          Summarize the following sublease agreement. Focus on these key aspects:
+
+          {details_to_extract_str}
+
+          Provide the summary in bullet points nested within the XML header for each section. For example:
+
+          <parties involved>
+          - Sublessor: [Name]
+          // Add more details as needed
+          </parties involved>
+
+          If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble.
+
+          Sublease agreement text:
+          {text}"#};
+
+      let system = "You are a legal analyst specializing in real estate law, known for highly \
+                    accurate and detailed summaries of sublease agreements.";
+      let question = MessageParam::user(prompt);
+      let params =
+          MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000).system(system);
+      Ok(client.messages().create(params).await?.text())
+  }
+
+  let sublease_summary = summarize_document(&client, &document_text, &details_to_extract).await?;
+  println!("{sublease_summary}");
   ```
 </CodeGroup>
 
@@ -1296,6 +1372,57 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
 
   long_summary = summarize_long_document(document_text, details_to_extract)
   puts long_summary
+  ```
+
+  ```rust Rust
+  fn chunk_text(text: &str, chunk_size: usize) -> Vec<String> {
+      let chars: Vec<_> = text.chars().collect();
+      chars.chunks(chunk_size).map(String::from_iter).collect()
+  }
+
+  async fn summarize_long_document(
+      client: &Client,
+      text: &str,
+      details_to_extract: &[&str],
+  ) -> anthropic::Result<String> {
+      // 格式化要提取的详细信息，以便放入提示的上下文中
+      let details_to_extract_str = details_to_extract.join("\n");
+
+      // 遍历各个块并逐一总结
+      let mut chunk_summaries = String::new();
+      for chunk in chunk_text(text, 20_000) {
+          chunk_summaries += &summarize_document(client, &chunk, details_to_extract).await?;
+      }
+
+      let final_summary_prompt = indoc::formatdoc! {r#"
+          You are looking at the chunked summaries of multiple documents that are all related.
+          Combine the following summaries of the document from different truthful sources into a coherent overall summary:
+
+          <chunked_summaries>
+          {chunk_summaries}
+          </chunked_summaries>
+
+          Focus on these key aspects:
+          {details_to_extract_str}
+
+          Provide the summary in bullet points nested within the XML header for each section. For example:
+
+          <parties involved>
+          - Sublessor: [Name]
+          // Add more details as needed
+          </parties involved>
+
+          If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble."#};
+
+      let question = MessageParam::user(final_summary_prompt);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+          .system("You are a legal expert that summarizes notes on one document.");
+      Ok(client.messages().create(params).await?.text())
+  }
+
+  let long_summary =
+      summarize_long_document(&client, &document_text, &details_to_extract).await?;
+  println!("{long_summary}");
   ```
 </CodeGroup>
 

@@ -578,6 +578,72 @@ agent.message   {"id": "sevt_01abc...", "content": [...]}
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::{
+      BetaManagedAgentsEventDelta as Delta,
+      events::{
+          BetaManagedAgentsAgentMessageContentBlock as Block,
+          BetaManagedAgentsStreamSessionEvents as Event,
+      },
+  };
+
+  // 在此连接上选择启用 agent.message 预览
+  let events = client.beta().sessions().events();
+  let params = EventStreamParams::new(&session.id)
+      .add_event_delta(BetaManagedAgentsDeltaType::AgentMessage);
+  let mut stream = events.stream(params).await?;
+
+  let message =
+      BetaManagedAgentsEventParams::user_message("Describe the repo in one sentence.");
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  events.send(params).await?;
+
+  // Rust SDK 没有用于这些事件的累加器辅助函数，因此
+  // 按事件 ID、再按内容索引保存预览文本。
+  let mut previews: HashMap<String, BTreeMap<i64, String>> = HashMap::new();
+
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::EventStart(start) => {
+              let id = start.event.id().unwrap_or_default();
+              println!("event_start             {} {id}", start.event.kind());
+          }
+          Event::EventDelta(event) => {
+              if let Delta::Content(delta) = event.delta {
+                  let preview = previews.entry(event.event_id).or_default();
+                  let block = preview.entry(delta.index.unwrap_or(0)).or_default();
+                  block.push_str(&delta.content.text);
+                  let text: String = preview.values().map(String::as_str).collect();
+                  println!("event_delta             preview: {text:?}");
+              }
+          }
+          Event::AgentMessage(event) => {
+              // 缓冲的事件即为正式记录：它会替换并关闭预览
+              previews.remove(&event.id);
+              let mut text = String::new();
+              for block in event.content {
+                  if let Block::Text(block) = block {
+                      text.push_str(&block.text);
+                  }
+              }
+              println!("agent.message           {} {text:?}", event.id);
+          }
+          Event::SpanModelRequestEnd(_) => {
+              // 不会再有增量到来。关闭所有
+              // 缓冲事件始终未到达的预览。
+              for (event_id, _) in previews.drain() {
+                  println!("span.model_request_end  closing preview for {event_id}");
+              }
+          }
+          Event::SessionStatusIdle(_) => break,
+          _ => {}
+      }
+  }
+  ```
 </CodeGroup>
 
 ## 预览会话线程事件
@@ -875,6 +941,56 @@ agent.message   {"id": "sevt_01abc...", "content": [...]}
       # 忽略其他事件类型
     end
   end
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::{
+      BetaManagedAgentsEventDelta as Delta,
+      events::BetaManagedAgentsAgentMessageContentBlock as Block,
+      threads::BetaManagedAgentsStreamSessionThreadEvents as Event,
+  };
+
+  // 列出会话的线程并选择一个子线程：子线程具有
+  // parent_thread_id，而主线程的 parent_thread_id 为 None。
+  let threads = client.beta().sessions().threads();
+  let mut listed = threads.list(&session.id).auto_pager();
+  let child_thread = loop {
+      match listed.try_next().await? {
+          Some(thread) if thread.parent_thread_id.is_some() => break thread,
+          Some(_) => {}
+          None => anyhow::bail!("The session has no child thread"),
+      }
+  };
+
+  // 子线程的流所接受的 event_deltas 参数
+  // 与会话流相同。
+  let params = EventStreamParams::builder()
+      .session_id(&session.id)
+      .thread_id(&child_thread.id)
+      .add_event_delta(BetaManagedAgentsDeltaType::AgentMessage)
+      .build();
+  let mut stream = threads.events().stream(params).await?;
+  while let Some(event) = stream.try_next().await? {
+      match event {
+          Event::EventDelta(event) => {
+              if let Delta::Content(delta) = event.delta {
+                  print!("{}", delta.content.text);
+              }
+          }
+          Event::AgentMessage(event) => {
+              // 缓冲的事件是权威记录；渲染其内容。
+              println!();
+              for block in event.content {
+                  if let Block::Text(block) = block {
+                      print!("{}", block.text);
+                  }
+              }
+              println!();
+          }
+          Event::SessionThreadStatusIdle(_) => break,
+          _ => {}
+      }
+  }
   ```
 </CodeGroup>
 

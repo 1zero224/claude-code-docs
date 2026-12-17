@@ -36,7 +36,7 @@ Spend Limits API（支出限额 API）让您可以为每位 Claude Enterprise �
 * **基于用量的 Enterprise 计划：**&#x60A8;无需设置[用量额度（usage credits）](https://support.claude.com/en/articles/12005970)。
 * **基于席位的 Enterprise 计划：**&#x8BF7;在 [claude.ai 组织设置](https://claude.ai/admin-settings/usage)中开启用量额度。该开关的标签为 **Turn on usage credits** 或 **Enable extra usage**。有关步骤，请参阅[管理 Team 和基于席位的 Enterprise 计划的用量额度](https://support.claude.com/en/articles/12005970)。如果您无法开启该开关，请向您的主要所有者、组织所有者或您的 Anthropic 客户团队寻求帮助。
 
-SDK 在 `client.beta.organization.spend_limits` (typescript: `client.beta.organization.spendLimits`; csharp, go: `client.Beta.Organization.SpendLimits`; java: `client.beta().organization().spendLimits()`; php: `$client->beta->organization->spendLimits`) 下提供这些端点，`ant` CLI 则在 `ant beta:organization:spend-limits` 下提供。两者都会为您发送 `anthropic-version` 标头。示例从 `ANTHROPIC_API_KEY` 环境变量中读取 Admin API 密钥。在您遍历结果时，SDK 和 CLI 会自动为您获取更多页面，因此 `limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api#pagination)）。
+SDK 在 `client.beta.organization.spend_limits` (typescript: `client.beta.organization.spendLimits`; csharp, go: `client.Beta.Organization.SpendLimits`; java: `client.beta().organization().spendLimits()`; php: `$client->beta->organization->spendLimits`; rust: `client.beta().organization().spend_limits()`) 下提供这些端点，`ant` CLI 则在 `ant beta:organization:spend-limits` 下提供。两者都会为您发送 `anthropic-version` 标头。示例从 `ANTHROPIC_API_KEY` 环境变量中读取 Admin API 密钥。在您遍历结果时，SDK 和 CLI 会自动为您获取更多页面，因此 `limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api#pagination)）。
 
 ## 快速开始
 
@@ -169,6 +169,28 @@ SDK 在 `client.beta.organization.spend_limits` (typescript: `client.beta.organi
       puts "#{scope.user_id}: #{effective_limit.period_to_date_spend} of #{amount}"
     end
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = EffectiveListParams::new().limit(20);
+  let mut effective_limits = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .effective()
+      .list(params)
+      .auto_pager();
+
+  while let Some(effective_limit) = effective_limits.try_next().await? {
+      if let BetaSpendSummaryScope::User(scope) = effective_limit.scope {
+          let spend = effective_limit.period_to_date_spend;
+          let amount = effective_limit.amount.as_deref().unwrap_or("unlimited");
+          println!("{}: {spend} of {amount}", scope.user_id);
+      }
+  }
   ```
 </CodeGroup>
 
@@ -372,6 +394,27 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
     end
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = EffectiveListParams::new().limit(20);
+  let mut effective_limits = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .effective()
+      .list(params)
+      .auto_pager();
+
+  while let Some(effective_limit) = effective_limits.try_next().await? {
+      if let BetaSpendSummaryScope::User(scope) = effective_limit.scope {
+          let spend = effective_limit.period_to_date_spend;
+          let amount = effective_limit.amount.as_deref().unwrap_or("unlimited");
+          println!("{}: {spend} of {amount}", scope.user_id);
+      }
+  }
+  ```
 </CodeGroup>
 
 ```json
@@ -499,6 +542,21 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
   puts "id: #{spend_limit.id}"
   puts "amount: #{amount}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let spend_limit = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .retrieve("spl_01AbCdEfGhIjKlMnOpQrSt")
+      .await?;
+
+  let amount = spend_limit.amount.as_deref().unwrap_or("none");
+  println!("id: {}", spend_limit.id);
+  println!("amount: {amount}");
+  ```
 </CodeGroup>
 
 ### 设置按用户的覆盖值
@@ -625,6 +683,28 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
   puts "id: #{spend_limit.id}"
   puts "amount: #{spend_limit.amount}"
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::spend_limits::{
+      SpendLimitSetParams, SpendLimitSetScope,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = SpendLimitSetParams::builder()
+      .scope(SpendLimitSetScope::user("user_01AbCdEfGh"))
+      .amount("75000")
+      .build();
+  let spend_limit = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .set(params)
+      .await?;
+
+  println!("id: {}", spend_limit.id);
+  println!("amount: {:?}", spend_limit.amount);
+  ```
 </CodeGroup>
 
 ```json
@@ -722,6 +802,19 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
   deleted_spend_limit = client.beta.organization.spend_limits.delete("spl_01RsTuVwXyZaBcDeFgHiJk")
 
   puts "id: #{deleted_spend_limit.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let deleted_spend_limit = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .delete("spl_01RsTuVwXyZaBcDeFgHiJk")
+      .await?;
+
+  println!("id: {}", deleted_spend_limit.spend_limit_id);
   ```
 </CodeGroup>
 
@@ -843,6 +936,29 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
     puts "#{increase_request.id}: #{increase_request.status}"
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::spend_limits::increase_requests::{
+      BetaSpendLimitIncreaseRequestStatus, IncreaseRequestListParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = IncreaseRequestListParams::new()
+      .status([BetaSpendLimitIncreaseRequestStatus::Pending])
+      .limit(50);
+  let mut increase_requests = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .increase_requests()
+      .list(params)
+      .auto_pager();
+
+  while let Some(increase_request) = increase_requests.try_next().await? {
+      println!("{}: {}", increase_request.id, increase_request.status);
+  }
+  ```
 </CodeGroup>
 
 每个待处理请求都携带实时的 `spend_summary`，显示请求者当前的有效支出限额和本期至今支出，足以在无需单独查询的情况下做出决定。
@@ -940,6 +1056,21 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
   puts "id: #{increase_request.id}"
   puts "status: #{increase_request.status}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let increase_request = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .increase_requests()
+      .retrieve("slir_01AbCdEfGhIjKlMnOpQrSt")
+      .await?;
+
+  println!("id: {}", increase_request.id);
+  println!("status: {}", increase_request.status);
   ```
 </CodeGroup>
 
@@ -1065,6 +1196,26 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
   puts "id: #{increase_request.id}"
   puts "status: #{increase_request.status}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = IncreaseRequestApproveParams::builder()
+      .spend_limit_increase_request_id("slir_01AbCdEfGhIjKlMnOpQrSt")
+      .amount("75000")
+      .suppress_notification(true)
+      .build();
+  let increase_request = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .increase_requests()
+      .approve(params)
+      .await?;
+
+  println!("id: {}", increase_request.id);
+  println!("status: {}", increase_request.status);
+  ```
 </CodeGroup>
 
 ### 拒绝提高请求
@@ -1182,6 +1333,23 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
   puts "id: #{increase_request.id}"
   puts "status: #{increase_request.status}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params =
+      IncreaseRequestDenyParams::new("slir_01AbCdEfGhIjKlMnOpQrSt").suppress_notification(true);
+  let increase_request = client
+      .beta()
+      .organization()
+      .spend_limits()
+      .increase_requests()
+      .deny(params)
+      .await?;
+
+  println!("id: {}", increase_request.id);
+  println!("status: {}", increase_request.status);
   ```
 </CodeGroup>
 
@@ -1311,6 +1479,29 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
        puts "#{increase_request.id}: #{increase_request.status}"
      end
      ```
+
+     ```rust Rust
+     use anthropic::types::beta::organization::spend_limits::increase_requests::{
+         BetaSpendLimitIncreaseRequestStatus, IncreaseRequestListParams,
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = IncreaseRequestListParams::new()
+         .status([BetaSpendLimitIncreaseRequestStatus::Pending])
+         .limit(100);
+     let mut increase_requests = client
+         .beta()
+         .organization()
+         .spend_limits()
+         .increase_requests()
+         .list(params)
+         .auto_pager();
+
+     while let Some(increase_request) = increase_requests.try_next().await? {
+         println!("{}: {}", increase_request.id, increase_request.status);
+     }
+     ```
    </CodeGroup>
 
    每个请求都携带请求者的 `actor.user_id` 和实时的 `spend_summary`，其中包含其当前有效的 `amount` 和 `period_to_date_spend`，足以在无需单独查询的情况下做出决定。
@@ -1434,6 +1625,26 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
      puts "id: #{increase_request.id}"
      puts "status: #{increase_request.status}"
+     ```
+
+     ```rust Rust
+     let client = anthropic::Client::from_env()?;
+
+     let params = IncreaseRequestApproveParams::builder()
+         .spend_limit_increase_request_id("slir_01AbCdEfGhIjKlMnOpQrSt")
+         .amount("75000")
+         .suppress_notification(true)
+         .build();
+     let increase_request = client
+         .beta()
+         .organization()
+         .spend_limits()
+         .increase_requests()
+         .approve(params)
+         .await?;
+
+     println!("id: {}", increase_request.id);
+     println!("status: {}", increase_request.status);
      ```
    </CodeGroup>
 
@@ -1608,6 +1819,38 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
        end
      end
      ```
+
+     ```rust Rust
+     use anthropic::{
+         Timestamp,
+         types::beta::organization::analytics::{
+             BetaAnalyticsActor, BetaAnalyticsActorType,
+             cost::{BetaAnalyticsCostGroupBy, CostListParams},
+         },
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = CostListParams::builder()
+         .starting_at(Timestamp::try_from("2026-06-01T00:00:00Z")?)
+         .actor_types([BetaAnalyticsActorType::UserActor])
+         .group_by([BetaAnalyticsCostGroupBy::Actor])
+         .limit(1000)
+         .build();
+     let mut cost_rows = client
+         .beta()
+         .organization()
+         .analytics()
+         .cost()
+         .list(params)
+         .auto_pager();
+
+     while let Some(cost_row) = cost_rows.try_next().await? {
+         if let Some(BetaAnalyticsActor::User(actor)) = cost_row.group.actor {
+             println!("{}: {}", actor.user_id, cost_row.cost.amount);
+         }
+     }
+     ```
    </CodeGroup>
 
    每行包含 `group.actor.user_id`、`group.actor.email_address` 和 `cost.amount`（成员的支出，以该行 `cost.currency` 的最小单位表示，例如美分）。
@@ -1756,6 +1999,29 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
          puts "#{scope.user_id}: #{effective_limit.period_to_date_spend} of #{amount}"
        end
      end
+     ```
+
+     ```rust Rust
+     let client = anthropic::Client::from_env()?;
+
+     let params = EffectiveListParams::new()
+         .user_ids(["user_01AbCdEfGh", "user_01JkLmNoPq"])
+         .limit(100);
+     let mut effective_limits = client
+         .beta()
+         .organization()
+         .spend_limits()
+         .effective()
+         .list(params)
+         .auto_pager();
+
+     while let Some(effective_limit) = effective_limits.try_next().await? {
+         if let BetaSpendSummaryScope::User(scope) = effective_limit.scope {
+             let spend = effective_limit.period_to_date_spend;
+             let amount = effective_limit.amount.as_deref().unwrap_or("unlimited");
+             println!("{}: {spend} of {amount}", scope.user_id);
+         }
+     }
      ```
    </CodeGroup>
 
@@ -1954,6 +2220,43 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
        end
      end
      ```
+
+     ```rust Rust
+     use anthropic::{
+         Timestamp,
+         types::beta::organization::analytics::{
+             BetaAnalyticsActor, BetaAnalyticsActorType, BetaAnalyticsTimeBucketWidth,
+             cost::{BetaAnalyticsCostGroupBy, CostListParams},
+         },
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = CostListParams::builder()
+         .starting_at(Timestamp::try_from("2026-06-09T00:00:00Z")?)
+         .ending_at(Timestamp::try_from("2026-06-23T00:00:00Z")?)
+         .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+         .actor_types([BetaAnalyticsActorType::UserActor])
+         .group_by([BetaAnalyticsCostGroupBy::Actor])
+         .limit(1000)
+         .build();
+     let mut cost_rows = client
+         .beta()
+         .organization()
+         .analytics()
+         .cost()
+         .list(params)
+         .auto_pager();
+
+     while let Some(cost_row) = cost_rows.try_next().await? {
+         if let Some(BetaAnalyticsActor::User(actor)) = cost_row.group.actor {
+             println!(
+                 "{} {}: {}",
+                 actor.user_id, cost_row.starting_at, cost_row.cost.amount
+             );
+         }
+     }
+     ```
    </CodeGroup>
 
    设置 `time_bucket_width` 后，每个成员在有用量的每一天各占一行。请翻阅每一页以收集每个成员的完整序列。
@@ -2112,6 +2415,33 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
        end
      end
      ```
+
+     ```rust Rust
+     use anthropic::types::beta::organization::spend_limits::{
+         BetaSpendLimitPeriod, BetaSpendSummaryScope, effective::EffectiveListParams,
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = EffectiveListParams::new()
+         .user_ids(["user_01AbCdEfGh"])
+         .period([BetaSpendLimitPeriod::Monthly]);
+     let mut effective_limits = client
+         .beta()
+         .organization()
+         .spend_limits()
+         .effective()
+         .list(params)
+         .auto_pager();
+
+     while let Some(effective_limit) = effective_limits.try_next().await? {
+         if let BetaSpendSummaryScope::User(scope) = effective_limit.scope {
+             let spend = effective_limit.period_to_date_spend;
+             let amount = effective_limit.amount.as_deref().unwrap_or("unlimited");
+             println!("{}: {spend} of {amount}", scope.user_id);
+         }
+     }
+     ```
    </CodeGroup>
 
 2. 提高上限：
@@ -2245,6 +2575,29 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
      puts "id: #{spend_limit.id}"
      puts "amount: #{spend_limit.amount}"
      ```
+
+     ```rust Rust
+     use anthropic::types::beta::organization::spend_limits::{
+         BetaSpendLimitPeriod, SpendLimitSetParams, SpendLimitSetScope,
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let params = SpendLimitSetParams::builder()
+         .scope(SpendLimitSetScope::user("user_01AbCdEfGh"))
+         .amount("500000")
+         .period(BetaSpendLimitPeriod::Monthly)
+         .build();
+     let spend_limit = client
+         .beta()
+         .organization()
+         .spend_limits()
+         .set(params)
+         .await?;
+
+     println!("id: {}", spend_limit.id);
+     println!("amount: {:?}", spend_limit.amount);
+     ```
    </CodeGroup>
 
 3. 如果响应人员在事件期间需要更广泛的访问权限，请预先配置一个事件响应人员组，其[自定义角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-management#custom-roles)授予该权限，并在事件持续期间将该成员加入其中：
@@ -2358,6 +2711,25 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 
      puts "user_id: #{member.user_id}"
      puts "rbac_group_id: #{member.rbac_group_id}"
+     ```
+
+     ```rust Rust
+     let client = anthropic::Client::from_env()?;
+
+     let params = MemberAddParams::builder()
+         .rbac_group_id("rbac_group_01UvWxYzAbCdEfGhIjKlMn")
+         .user_id("user_01AbCdEfGh")
+         .build();
+     let member = client
+         .beta()
+         .organization()
+         .rbac_groups()
+         .members()
+         .add(params)
+         .await?;
+
+     println!("user_id: {}", member.user_id);
+     println!("rbac_group_id: {}", member.rbac_group_id);
      ```
    </CodeGroup>
 

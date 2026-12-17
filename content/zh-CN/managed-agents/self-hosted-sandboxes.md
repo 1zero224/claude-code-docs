@@ -195,6 +195,19 @@ featureMetadata:
       puts environment.id
       ```
 
+      ```rust Rust
+      use anthropic::types::beta::environments::{
+          BetaSelfHostedConfigParams, EnvironmentCreateParams,
+      };
+
+      let client = anthropic::Client::from_env()?;
+
+      let config = BetaSelfHostedConfigParams::new();
+      let params = EnvironmentCreateParams::new("self-hosted").config(config);
+      let environment = client.beta().environments().create(params).await?;
+      println!("{}", environment.id);
+      ```
+
       ```hcl Terraform
       resource "anthropic_beta_environment" "self_hosted" {
         name = "self-hosted"
@@ -231,7 +244,7 @@ featureMetadata:
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -295,7 +308,7 @@ featureMetadata:
   </Step>
 
   <Step title="验证 worker 已连接">
-    在您自己的机器上，将 `ANTHROPIC_API_KEY` 设置为您的 Claude API 密钥（而不是环境密钥），并将 `ANTHROPIC_ENVIRONMENT_ID` (python, ruby: `environment_id`; typescript, java, csharp: `environmentId`; go: `environmentID`; php: `$environmentId`) 设置为环境 ID。确认 `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) 至少为 1：
+    在您自己的机器上，将 `ANTHROPIC_API_KEY` 设置为您的 Claude API 密钥（而不是环境密钥），并将 `ANTHROPIC_ENVIRONMENT_ID` (python, ruby, rust: `environment_id`; typescript, java, csharp: `environmentId`; go: `environmentID`; php: `$environmentId`) 设置为环境 ID。确认 `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) 至少为 1：
 
     <CodeGroup>
       ```bash cURL
@@ -370,13 +383,22 @@ featureMetadata:
 
       puts "workers_polling=#{stats.workers_polling}"
       ```
+
+      ```rust Rust
+      let client = anthropic::Client::from_env()?;
+
+      let work = client.beta().environments().work();
+      let stats = work.stats(environment_id).await?;
+
+      println!("workers_polling={}", stats.workers_polling.unwrap_or(0));
+      ```
     </CodeGroup>
 
     如果 `workers_polling` (java, php: `workersPolling`; csharp, go: `WorkersPolling`) 一直为 0，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-operations#troubleshooting)。
   </Step>
 
   <Step title="启动会话">
-    将 `AGENT_ID` (python, ruby: `agent_id`; typescript, java, csharp: `agentId`; go: `agentID`; php: `$agentId`) 设置为您的智能体 ID。创建一个以该环境为目标的会话，然后向其发送一个任务：
+    将 `AGENT_ID` (python, ruby, rust: `agent_id`; typescript, java, csharp: `agentId`; go: `agentID`; php: `$agentId`) 设置为您的智能体 ID。创建一个以该环境为目标的会话，然后向其发送一个任务：
 
     <CodeGroup>
       ```bash cURL
@@ -568,6 +590,21 @@ featureMetadata:
           }
         ]
       )
+      ```
+
+      ```rust Rust
+      let params = SessionCreateParams::builder()
+          .agent(agent_id)
+          .environment_id(environment_id)
+          .build();
+      let session = client.beta().sessions().create(params).await?;
+
+      let task = r#"Write the output of "uname -a" to hello.txt in your working directory."#;
+      let params = EventSendParams::builder()
+          .session_id(&session.id)
+          .add_event(BetaManagedAgentsEventParams::user_message(task))
+          .build();
+      client.beta().sessions().events().send(params).await?;
       ```
     </CodeGroup>
 

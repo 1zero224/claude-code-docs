@@ -39,6 +39,8 @@ featureMetadata:
 
 会话（session）是环境中的一个智能体实例。每个会话都引用一个[智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)和一个[环境](https://platform.claude.com/docs/zh-CN/managed-agents/environments)（两者分别单独创建），并在多次交互中维护对话历史。会话遵循两步生命周期：首先[创建会话](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#creating-a-session)，然后[发送用户事件](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#starting-the-session)以开始工作。您也可以使用 [`initial_events` (java, php: `initialEvents`; csharp, go: `InitialEvents`)](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#seed-the-session-with-initial-events) 将这两步合并为一次调用。
 
+在 Amazon Bedrock 上，本页的大多数示例都需要修改，且部分章节不适用，因此请先阅读[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
+
 ## 创建会话
 
 会话需要一个 `agent` ID 和一个 `environment` ID。智能体是带版本的资源；以字符串形式传入 `agent` (csharp, go: `Agent`) ID 时，会使用最新的智能体版本创建会话。
@@ -113,6 +115,14 @@ featureMetadata:
     agent: agent.id,
     environment_id: environment.id
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -204,6 +214,14 @@ featureMetadata:
     agent: {type: :agent, id: agent.id, version: 1},
     environment_id: environment.id
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(BetaManagedAgentsAgentParams::new(&agent.id).version(1))
+      .environment_id(&environment.id)
+      .build();
+  let pinned_session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -429,6 +447,34 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::sessions::events::{
+      BetaManagedAgentsSessionEvent as Event, BetaManagedAgentsUserContentBlock as Block,
+  };
+
+  let task = "List the files in the working directory.";
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_initial_event(BetaManagedAgentsUserMessageEventParams::new(task))
+      .build();
+  let seeded_session = client.beta().sessions().create(params).await?;
+
+  // initial_events 不会在创建响应中回显；请从
+  // 会话的事件列表中读回它们。
+  let events = client.beta().sessions().events();
+  let mut history = events.list(&seeded_session.id).auto_pager();
+  while let Some(event) = history.try_next().await? {
+      if let Event::UserMessage(event) = event {
+          for block in event.content {
+              if let Block::Text(block) = block {
+                  println!("Seeded event: {}", block.text);
+              }
+          }
+      }
+  }
+  ```
 </CodeGroup>
 
 `initial_events` (java, php: `initialEvents`; csharp, go: `InitialEvents`) 不会在创建响应中回显。要查看预置的消息，请列出会话的事件。
@@ -621,6 +667,23 @@ featureMetadata:
   puts "Model: #{override_session.agent.model.id}"
   puts "System: #{override_session.agent.system_.inspect}"
   ```
+
+  ```rust Rust
+  let model =
+      BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeSonnet5_5);
+  let overrides = BetaManagedAgentsAgentWithOverridesParams::new(&agent.id)
+      .model(model)
+      .system(Nullable::Null); // clear the agent's system prompt for this session
+  let params = SessionCreateParams::builder()
+      .agent(overrides)
+      .environment_id(&environment.id)
+      .build();
+  let override_session = client.beta().sessions().create(params).await?;
+
+  // 响应中的 agent 是已应用覆盖项的解析后快照。
+  println!("Model: {}", override_session.agent.model.id);
+  println!("System: {:?}", override_session.agent.system);
+  ```
 </CodeGroup>
 
 #### 为会话固定推理地理位置
@@ -766,6 +829,20 @@ featureMetadata:
   )
   puts "Inference geo: #{session.agent.model.inference_geo}"
   ```
+
+  ```rust Rust
+  // 完整替换 agent 的 `model`：需重新指定 `id`，并添加 `inference_geo` 以固定推理地域。
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .inference_geo("us");
+  let params = SessionCreateParams::builder()
+      .agent(BetaManagedAgentsAgentWithOverridesParams::new(&agent.id).model(model))
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  if let Some(geo) = &session.agent.model.inference_geo {
+      println!("Inference geo: {geo}");
+  }
+  ```
 </CodeGroup>
 
 <Tip>
@@ -896,6 +973,22 @@ featureMetadata:
   )
   puts "#{session.id} #{session.budget.max_list_cost.amount}" # sesn_01... 125
   ```
+
+  ```rust Rust
+  let max_list_cost = BetaMonetaryAmount::builder()
+      .amount("125")
+      .currency(BetaCurrency::Usd)
+      .build();
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .budget(BetaManagedAgentsBudget::limit(max_list_cost))
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  if let Some(BetaManagedAgentsBudget::Limit(budget)) = &session.budget {
+      println!("{} {}", session.id, budget.max_list_cost.amount); // sesn_01... 125
+  }
+  ```
 </CodeGroup>
 
 请参阅[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)，了解预算的执行方式、哪些内容计入标价成本，以及预算在多智能体会话中的行为。
@@ -993,6 +1086,15 @@ featureMetadata:
     environment_id: environment.id,
     vault_ids: [vault.id]
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_vault_id(&vault.id)
+      .build();
+  let vault_session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -1119,6 +1221,16 @@ featureMetadata:
       }
     ]
   )
+  ```
+
+  ```rust Rust
+  let message =
+      BetaManagedAgentsEventParams::user_message("List the files in the working directory.");
+  let params = EventSendParams::builder()
+      .session_id(&session.id)
+      .events([message])
+      .build();
+  client.beta().sessions().events().send(params).await?;
   ```
 </CodeGroup>
 

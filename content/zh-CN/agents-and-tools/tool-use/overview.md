@@ -132,6 +132,16 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   )
   puts message.content
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("What is the latest on the Mars rover?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebSearchTool20260209::new());
+  let response = client.messages().create(params).await?;
+  println!("{:#?}", response.content);
+  ```
 </CodeGroup>
 
 Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返回带有引用的结果。要让 Claude 调用您定义的函数，请传入一个带有 `input_schema` 的工具，然后在 Claude 返回 `tool_use` 块时运行该调用。[客户端工具示例](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview#how-tool-use-works)完整展示了这一往返过程。详细了解[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)和[处理工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)。
@@ -619,6 +629,43 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   # Claude 会利用该结果回答最初的问题。
   final_text = followup.content.find { |block| block.type == :text }
   puts final_text.text
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      /// City and state, e.g. San Francisco, CA
+      location: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let tool = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the current weather for a given location.");
+  let question = MessageParam::user("What's the weather in San Francisco?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      .add_tool(tool)
+      // 要求每轮最多进行一次工具调用。
+      .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+
+  // Claude 会回复一个 tool_use 块，其中包含工具名称及其参数。
+  let response = client.messages().create(&params).await?;
+  let mut results = Vec::new();
+  for tool_use in response.tool_uses() {
+      println!("Claude called {} with {}", tool_use.name, tool_use.input);
+
+      // 运行该工具，然后在 tool_result 块中发回结果。
+      let weather = "15 degrees Celsius, partly cloudy"; // your weather lookup goes here
+      results.push(tool_use.result(weather));
+  }
+  let params = params
+      .add_message(response)
+      .add_message(MessageParam::user(results));
+  let followup = client.messages().create(params).await?;
+
+  // Claude 使用该结果回答最初的问题。
+  println!("{}", followup.text());
   ```
 </CodeGroup>
 

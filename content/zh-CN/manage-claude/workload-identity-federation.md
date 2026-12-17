@@ -342,6 +342,28 @@ description: 使用来自您自己的身份提供商的短期身份令牌（而�
 
   puts message.content.find { it.type == :text }.text
   ```
+
+  ```rust Rust
+  use anthropic::{
+      ClientBuilder,
+      credentials::{IdentityToken, WorkloadIdentity},
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let workload = WorkloadIdentity::builder()
+      .identity_token(IdentityToken::file("/var/run/secrets/anthropic.com/token"))
+      .federation_rule_id("fdrl_...")
+      .organization_id("00000000-0000-0000-0000-000000000000")
+      .service_account_id("svac_...")
+      .workspace_id("wrkspc_...")
+      .build();
+  let client = ClientBuilder::from_env().credentials(workload).build()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
 令牌交换响应遵循 [RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749#section-5.1)。字段参考请参阅[令牌交换响应](https://platform.claude.com/docs/zh-CN/manage-claude/wif-reference#token-exchange-response)。

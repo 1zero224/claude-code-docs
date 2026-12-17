@@ -49,6 +49,7 @@ Each device also keeps a small record from the last response it applied, and app
 * `disableEssentialTelemetry`, `disableNonessentialTelemetry`, `disableDeploymentModeChooser`, `microsoftAuthBroker`, `modelCatalogUrl`, and `quickEntryDefaultShortcut`
 * Some restrictions that the response turns on, such as `isLocalDevMcpEnabled` set to `false`
 * On Claude Desktop 7.37095.0 or later, [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) set to `true`. Updates then stay blocked at each launch, with no time limit, until the app gets a usable response from your server at a launch, and that response leaves out the key or sets the key to `false`. The block ends at that launch or at the next launch. A `401`, a `5xx`, or a response to a request with nobody signed in doesn't end it, but signing out does.
+* In Claude Desktop 19.28495.1 or later, a mark that the response leaves Claude's virtual machine unused, as `desktopHome` set to `off` does. At the next launch, the app then neither downloads nor starts the virtual machine until it applies a response from your server.
 
 The record holds no credentials, inference provider settings, MCP servers, or other lists, such as the folders the app may use. It also doesn't hold whether the Claude and Code tabs are available.
 

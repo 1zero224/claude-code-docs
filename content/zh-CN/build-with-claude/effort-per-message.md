@@ -306,6 +306,40 @@ featureMetadata:
     end
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::{
+      beta::{
+          AnthropicBeta,
+          messages::{
+              BetaEffortLevel, BetaMessageParam, BetaOutputConfig, BetaSystemMessageOutputConfig,
+              BetaSystemMessageParam, BetaSystemMessageParamContent, MessageCreateParams,
+          },
+      },
+      messages::Model,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let low_effort = BetaSystemMessageOutputConfig::new().effort(BetaEffortLevel::Low);
+  let messages = [
+      BetaMessageParam::user("Plan a migration from SQLite to PostgreSQL in three short steps."),
+      BetaMessageParam::assistant(
+          "1. Export the SQLite data. 2. Create the PostgreSQL schema. \
+           3. Import the data and verify row counts.",
+      ),
+      // 仅含 effort 的系统消息：新级别从下一个用户轮次开始生效。
+      BetaSystemMessageParam::new(BetaSystemMessageParamContent::Blocks(vec![]))
+          .output_config(low_effort)
+          .into(),
+      BetaMessageParam::user("Summarize the plan in one sentence."),
+  ];
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 4096)
+      .output_config(BetaOutputConfig::new().effort(BetaEffortLevel::High))
+      .add_beta(AnthropicBeta::MidConversationOutputConfig2026_07_01);
+  let response = client.beta().messages().create(params).await?;
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 该消息的位置决定新级别何时开始生效：

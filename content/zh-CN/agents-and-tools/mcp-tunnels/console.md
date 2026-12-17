@@ -1,11 +1,11 @@
 ---
-title: 在 Claude Console 中管理隧道
+title: 在 Claude Platform 上管理 MCP 隧道
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/console
 description: 在 Claude Console 中创建隧道、注册 CA 证书、获取隧道令牌，并将通过隧道连接的 MCP 服务器附加到智能体。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 本页介绍 MCP 隧道部署中 Console 一侧的内容：创建隧道、注册您的 CA 证书、获取隧道令牌，以及将[上游 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)附加到智能体。[使用 Helm 部署 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-helm)和[使用 Docker Compose 部署 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/deploy-compose)介绍了如何在您的网络内部运行[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)。
@@ -116,7 +116,7 @@ Anthropic 根据您在隧道上注册的 CA 证书来验证到您[代理](https:
 
 ## 在智能体中使用隧道
 
-一旦您的栈正在运行，即可在创建 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 会话时，将通过隧道连接的 MCP 服务器添加到智能体。如需改为从 Messages API 调用相同的服务器，请参阅[使用通过隧道连接的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#use-the-tunneled-mcp-servers)。
+一旦您的栈正在运行，即可在创建 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 会话时，将通过隧道连接的 MCP 服务器添加到智能体。如需改为从 Messages API 调用相同的服务器，请参阅[使用通过隧道连接的 MCP 服务器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#use-the-tunneled-mcp-servers)。
 
 <Steps>
   <Step title="打开创建会话对话框">

@@ -38,9 +38,29 @@ Claude also powers [Agent Mode natively inside Excel](https://support.microsoft.
 All Mac and Windows users on paid plans can access the improved communication between [Claude for Excel](https://claude.com/claude-in-excel) ([see guide](https://support.claude.com/en/articles/12650343-use-claude-for-excel)) and [Claude for PowerPoint](https://claude.com/claude-in-powerpoint) ([see guide](https://support.claude.com/en/articles/13521390-use-claude-in-powerpoint)) in beta. Skills in Excel and PowerPoint are also available on all paid plans. For best practices on getting the most out of these new tools, [register for our webinar](https://claude.com/resources/webinars/best-practices-for-claude-in-excel-and-powerpoint).
 We're proud of our partnership with Microsoft and aspire to help more people experience the power of Microsoft 365 and Claude together.
 ‍
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -50,13 +70,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Don't let infrastructure slow down your agent build
-Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
-Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
+](https://claude.com/resources/articles/salesforce-in-claude)
+View more

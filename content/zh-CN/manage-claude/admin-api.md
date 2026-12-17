@@ -37,7 +37,7 @@ Admin API 接受以下三种凭证中的任意一种：
 
 Admin API 密钥涵盖大多数端点，但服务账户、联合身份颁发者和联合规则端点仅接受 `org:admin` OAuth 令牌。以下示例分别使用 OAuth 令牌和 Admin API 密钥调用[组织信息端点](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#accessing-organization-info)。
 
-SDK 在 `client.organization` (csharp, go: `client.Organization`; java: `client.organization()`; php: `$client->organization`) 下公开本页中的端点，`ant` CLI 则在 `ant organization` 下公开这些端点。本页中的示例使用默认客户端，该客户端从 `ANTHROPIC_API_KEY` 读取 Admin API 密钥，或从 `ANTHROPIC_AUTH_TOKEN` 读取 OAuth bearer 令牌。每个列表示例中的注释会说明它是获取更多页面，还是仅读取第一页。有关每个端点的参数和响应，请参阅 [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/organization)。
+SDK 在 `client.organization` (csharp, go: `client.Organization`; java, rust: `client.organization()`; php: `$client->organization`) 下公开本页中的端点，`ant` CLI 则在 `ant organization` 下公开这些端点。本页中的示例使用默认客户端，该客户端从 `ANTHROPIC_API_KEY` 读取 Admin API 密钥，或从 `ANTHROPIC_AUTH_TOKEN` 读取 OAuth bearer 令牌。每个列表示例中的注释会说明它是获取更多页面，还是仅读取第一页。有关每个端点的参数和响应，请参阅 [Admin API 参考](https://platform.claude.com/docs/zh-CN/api/organization)。
 
 ### OAuth bearer 令牌
 
@@ -145,6 +145,17 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   puts "id: #{organization.id}"
   puts "name: #{organization.name}"
   ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = OrganizationRetrieveParams::new();
+  let organization = client.organization().retrieve(params).await?;
+
+  println!("id: {}", organization.id);
+  println!("name: {}", organization.name);
+  ```
 </CodeGroup>
 
 `ANTHROPIC_AUTH_TOKEN` 中的令牌有效期较短，并且不会在其中自动续期。当请求开始返回 401 时，请按照以下步骤操作：
@@ -245,6 +256,16 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
   puts "id: #{organization.id}"
   puts "name: #{organization.name}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = OrganizationRetrieveParams::new();
+  let organization = client.organization().retrieve(params).await?;
+
+  println!("id: {}", organization.id);
+  println!("name: {}", organization.name);
   ```
 </CodeGroup>
 
@@ -384,6 +405,18 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
     puts "#{user.id}: #{user.email} (#{user.role})"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = UserListParams::new().limit(10);
+  let mut users = client.organization().users().list(params).auto_pager();
+
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+  while let Some(user) = users.try_next().await? {
+      println!("{}: {} ({})", user.id, user.email, user.role);
+  }
+  ```
 </CodeGroup>
 
 更新成员的角色：
@@ -499,6 +532,21 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   puts "id: #{user.id}"
   puts "role: #{user.role}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::users::{UserUpdateParams, UserUpdateRole};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = UserUpdateParams::builder()
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .role(UserUpdateRole::Developer)
+      .build();
+  let user = client.organization().users().update(params).await?;
+
+  println!("id: {}", user.id);
+  println!("role: {}", user.role);
+  ```
 </CodeGroup>
 
 从组织中移除成员：
@@ -575,6 +623,18 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   removed_user = client.organization.users.remove(user_id)
 
   puts "id: #{removed_user.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let removed_user = client
+      .organization()
+      .users()
+      .remove("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .await?;
+
+  println!("id: {}", removed_user.user_id);
   ```
 </CodeGroup>
 
@@ -706,6 +766,23 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   puts "status: #{invite.status}"
   puts "expires_at: #{invite.expires_at.iso8601}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::invites::{InviteCreateParams, InviteCreateRole};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = InviteCreateParams::builder()
+      .email("user@example.com")
+      .role(InviteCreateRole::Developer)
+      .build();
+  let invite = client.organization().invites().create(params).await?;
+
+  println!("id: {}", invite.id);
+  println!("email: {}", invite.email);
+  println!("status: {}", invite.status);
+  println!("expires_at: {}", invite.expires_at);
+  ```
 </CodeGroup>
 
 列出待处理、已接受和已过期的邀请：
@@ -812,6 +889,18 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
     puts "#{invite.id}: #{invite.email} (#{invite.status})"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = InviteListParams::new().limit(10);
+  let mut invites = client.organization().invites().list(params).auto_pager();
+
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  while let Some(invite) = invites.try_next().await? {
+      println!("{}: {} ({})", invite.id, invite.email, invite.status);
+  }
+  ```
 </CodeGroup>
 
 删除邀请：
@@ -892,6 +981,18 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   deleted_invite = client.organization.invites.delete(invite_id)
 
   puts "id: #{deleted_invite.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let deleted_invite = client
+      .organization()
+      .invites()
+      .delete("invite_015gWxHNr6h6TdRPZTmuCGnn")
+      .await?;
+
+  println!("id: {}", deleted_invite.invite_id);
   ```
 </CodeGroup>
 
@@ -1037,6 +1138,29 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::workspaces::{
+      NoBillingWorkspaceRole, members::MemberAddParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberAddParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
+      .build();
+  let member = client
+      .organization()
+      .workspaces()
+      .members()
+      .add(params)
+      .await?;
+
+  println!("user_id: {}", member.user_id);
+  println!("workspace_role: {}", member.workspace_role);
+  ```
 </CodeGroup>
 
 列出工作区的成员：
@@ -1161,6 +1285,23 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   members.data.each do |member|
     puts "#{member.user_id}: #{member.workspace_role}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberListParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").limit(10);
+  let mut members = client
+      .organization()
+      .workspaces()
+      .members()
+      .list(params)
+      .auto_pager();
+
+  // 会按需自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  while let Some(member) = members.try_next().await? {
+      println!("{}: {}", member.user_id, member.workspace_role);
+  }
   ```
 </CodeGroup>
 
@@ -1295,6 +1436,27 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   puts "user_id: #{member.user_id}"
   puts "workspace_role: #{member.workspace_role}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberUpdateParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .workspace_role(WorkspaceRole::WorkspaceAdmin)
+      .build();
+  let member = client
+      .organization()
+      .workspaces()
+      .members()
+      .update(params)
+      .await?;
+
+  println!("user_id: {}", member.user_id);
+  println!("workspace_role: {}", member.workspace_role);
+  ```
 </CodeGroup>
 
 从工作区中移除成员：
@@ -1398,6 +1560,23 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   )
 
   puts "user_id: #{removed_member.user_id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = MemberRemoveParams::builder()
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+      .build();
+  let removed_member = client
+      .organization()
+      .workspaces()
+      .members()
+      .remove(params)
+      .await?;
+
+  println!("user_id: {}", removed_member.user_id);
   ```
 </CodeGroup>
 
@@ -1546,6 +1725,23 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
     puts "#{api_key.id}: #{api_key.name} (#{api_key.status})"
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::api_keys::{ApiKeyListParams, ApiKeyListStatus};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = ApiKeyListParams::new()
+      .limit(10)
+      .status(ApiKeyListStatus::Active)
+      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ");
+  let mut api_keys = client.organization().api_keys().list(params).auto_pager();
+
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+  while let Some(api_key) = api_keys.try_next().await? {
+      println!("{}: {} ({})", api_key.id, api_key.name, api_key.status);
+  }
+  ```
 </CodeGroup>
 
 重命名或停用 API 密钥：
@@ -1683,6 +1879,21 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   puts "name: #{api_key.name}"
   puts "status: #{api_key.status}"
   ```
+
+  ```rust Rust
+  use anthropic::types::organization::api_keys::{ApiKeyUpdateParams, ApiKeyUpdateStatus};
+
+  let client = anthropic::Client::from_env()?;
+
+  let params = ApiKeyUpdateParams::new("apikey_01Rj2N8SVvo6BePZj99NhmiT")
+      .status(ApiKeyUpdateStatus::Inactive)
+      .name("New Key Name");
+  let api_key = client.organization().api_keys().update(params).await?;
+
+  println!("id: {}", api_key.id);
+  println!("name: {}", api_key.name);
+  println!("status: {}", api_key.status);
+  ```
 </CodeGroup>
 
 ### 服务账户
@@ -1776,6 +1987,16 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
   puts "id: #{organization.id}"
   puts "name: #{organization.name}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = OrganizationRetrieveParams::new();
+  let organization = client.organization().retrieve(params).await?;
+
+  println!("id: {}", organization.id);
+  println!("name: {}", organization.name);
   ```
 </CodeGroup>
 

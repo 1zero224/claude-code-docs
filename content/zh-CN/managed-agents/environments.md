@@ -173,6 +173,15 @@ featureMetadata:
   puts "Environment ID: #{environment.id}"
   ```
 
+  ```rust Rust
+  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+  let config = BetaCloudConfigParams::new().networking(networking);
+  let params = EnvironmentCreateParams::new("python-dev").config(config);
+  let environment = client.beta().environments().create(params).await?;
+
+  println!("Environment ID: {}", environment.id);
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_environment" "python_dev" {
     name = "python-dev"
@@ -265,6 +274,14 @@ featureMetadata:
     agent: agent.id,
     environment_id: environment.id
   )
+  ```
+
+  ```rust Rust
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
   ```
 </CodeGroup>
 
@@ -434,6 +451,23 @@ featureMetadata:
       networking: {type: "limited", allow_package_managers: true}
     }
   )
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::environments::{
+      BetaCloudConfigParams, BetaLimitedNetworkParams, BetaPackagesParams,
+      EnvironmentCreateParams,
+  };
+
+  let packages = BetaPackagesParams::new()
+      .pip(["pandas", "numpy", "scikit-learn"])
+      .npm(["express"]);
+  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+  let config = BetaCloudConfigParams::new()
+      .packages(packages)
+      .networking(networking);
+  let params = EnvironmentCreateParams::new("data-analysis").config(config);
+  let environment = client.beta().environments().create(params).await?;
   ```
 
   ```hcl Terraform
@@ -638,6 +672,20 @@ featureMetadata:
       }
     }
   )
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::environments::{
+      BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+  };
+
+  let networking = BetaLimitedNetworkParams::new()
+      .allowed_hosts(["api.example.com"])
+      .allow_mcp_servers(true)
+      .allow_package_managers(true);
+  let config = BetaCloudConfigParams::new().networking(networking);
+  let params = EnvironmentCreateParams::new("api-access").config(config);
+  let environment = client.beta().environments().create(params).await?;
   ```
 
   ```hcl Terraform
@@ -892,6 +940,22 @@ featureMetadata:
 
   # 删除环境
   client.beta.environments.delete(environment.id)
+  ```
+
+  ```rust Rust
+  let environments = client.beta().environments();
+
+  // 列出环境
+  let page = environments.list(EnvironmentListParams::new()).await?;
+
+  // 检索特定环境
+  let env = environments.retrieve(&environment.id).await?;
+
+  // 归档环境（只读，不可创建新会话）
+  environments.archive(&environment.id).await?;
+
+  // 删除环境
+  environments.delete(&environment.id).await?;
   ```
 </CodeGroup>
 

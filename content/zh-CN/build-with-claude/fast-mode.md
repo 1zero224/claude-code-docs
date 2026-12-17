@@ -198,6 +198,16 @@ featureMetadata:
     puts block.text if block.is_a?(Anthropic::Models::TextBlock)
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Refactor this module to use dependency injection");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096).speed(Speed::Fast);
+  let response = client.messages().create(params).await?;
+  println!("{}", response.text());
+  ```
 </CodeGroup>
 
 在 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上，快速模式有自己的模型 ID，速度由部署决定。请将快速模式请求发送到快速模式模型的部署，并省略 `speed`：
@@ -356,6 +366,19 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
   puts(response.usage.speed)  # "fast" or "standard"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).speed(Speed::Fast);
+  let response = client.messages().create(params).await?;
+
+  if let Some(speed) = response.usage.speed {
+      println!("{speed}"); // "fast" or "standard"
+  }
+  ```
 </CodeGroup>
 
 ```json Output
@@ -385,11 +408,11 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 ### 自动重试
 
-默认情况下，SDK 会自动重试快速模式的 `429` 错误最多 2 次（可通过 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 进行配置）。每次重试前，它都会等待 `retry-after` 标头中指定的延迟时间。由于快速模式速率限制采用持续的令牌补充机制，其 `retry-after` 延迟通常很短，一旦有可用容量，请求即可成功。
+默认情况下，SDK 会自动重试快速模式的 `429` 错误最多 2 次（可通过 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`; rust: `.max_retries()`) 进行配置）。每次重试前，它都会等待 `retry-after` 标头中指定的延迟时间。由于快速模式速率限制采用持续的令牌补充机制，其 `retry-after` 延迟通常很短，一旦有可用容量，请求即可成功。
 
 ### 回退到标准速度
 
-如果您更希望回退到标准速度而不是等待快速模式容量，请捕获速率限制错误，并在不带 `speed: "fast"` 的情况下重试。在 Microsoft Foundry 中的 Claude 上，速度由部署决定，因此请改为在标准模型的部署上重试。在初始快速请求上将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 设置为 `0`，即可跳过自动重试，并在遇到速率限制错误时立即失败。
+如果您更希望回退到标准速度而不是等待快速模式容量，请捕获速率限制错误，并在不带 `speed: "fast"` 的情况下重试。在 Microsoft Foundry 中的 Claude 上，速度由部署决定，因此请改为在标准模型的部署上重试。在初始快速请求上将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`; rust: `.max_retries()`) 设置为 `0`，即可跳过自动重试，并在遇到速率限制错误时立即失败。
 
 <Note>
   从快速速度回退到标准速度会导致[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)未命中。不同速度的请求不共享缓存前缀。
@@ -397,7 +420,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 如果 Claude 拒绝了快速模式请求，[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)介绍了如何以标准速度回退。
 
-由于将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`) 设置为 `0` 也会禁用其他瞬态错误（过载、内部服务器错误）的重试，因此以下示例会在遇到这些错误后重新发送请求。
+由于将 `max_retries` (typescript, php: `maxRetries`; java: `.maxRetries()`; csharp: `MaxRetries`; go: `option.WithMaxRetries()`; rust: `.max_retries()`) 设置为 `0` 也会禁用其他瞬态错误（过载、内部服务器错误）的重试，因此以下示例会在遇到这些错误后重新发送请求。
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   ```python Python
@@ -682,6 +705,44 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
     speed: "fast",
     request_options: { max_retries: 0 }
   )
+  ```
+
+  ```rust Rust
+  async fn create_message_with_fast_fallback(
+      client: &Client,
+      mut params: MessageCreateParams,
+      mut max_attempts: u32,
+  ) -> anthropic::Result<Message> {
+      loop {
+          let is_fast = params.speed == Nullable::Some(Speed::Fast);
+          let max_retries = if is_fast { 0 } else { 2 };
+          let call = client.messages().create(&params).max_retries(max_retries);
+          match call.await {
+              Ok(message) => return Ok(message),
+              Err(CallError::Api(error))
+                  if error.kind() == ApiErrorKind::RateLimit && is_fast =>
+              {
+                  params.speed = Nullable::Unset;
+              }
+              Err(CallError::Api(error))
+                  if error.status().is_server_error() && max_attempts > 1 =>
+              {
+                  max_attempts -= 1;
+              }
+              Err(CallError::Connection(_) | CallError::Timeout(_)) if max_attempts > 1 => {
+                  max_attempts -= 1;
+              }
+              Err(error) => return Err(error.into()),
+          }
+      }
+  }
+
+  let client = Client::from_env()?;
+
+  let question = MessageParam::user("Hello");
+  let params =
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).speed(Speed::Fast);
+  let message = create_message_with_fast_fallback(&client, params, 3).await?;
   ```
 </CodeGroup>
 

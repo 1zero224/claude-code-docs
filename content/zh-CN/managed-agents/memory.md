@@ -158,6 +158,13 @@ featureMetadata:
   puts store.id # memstore_01Hx...
   ```
 
+  ```rust Rust
+  let params = MemoryStoreCreateParams::new("User Preferences")
+      .description("Per-user preferences and project context.");
+  let store = client.beta().memory_stores().create(params).await?;
+  println!("{}", store.id); // memstore_01Hx...
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_memory_store" "user_preferences" {
     name        = "User Preferences"
@@ -249,6 +256,16 @@ featureMetadata:
     path: "/formatting_standards.md",
     content: "All reports use GAAP formatting. Dates are ISO-8601..."
   )
+  ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryCreateParams::builder()
+      .memory_store_id(&store.id)
+      .path("/formatting_standards.md")
+      .content("All reports use GAAP formatting. Dates are ISO-8601...")
+      .build();
+  memories.create(params).await?;
   ```
 
   ```hcl Terraform
@@ -421,6 +438,18 @@ featureMetadata:
     ]
   )
   ```
+
+  ```rust Rust
+  let resource = BetaManagedAgentsMemoryStoreResourceParam::new(&store.id)
+      .access(BetaManagedAgentsMountMode::ReadWrite)
+      .instructions("User preferences and project context. Check before starting any task.");
+  let params = SessionCreateParams::builder()
+      .agent(&agent.id)
+      .environment_id(&environment.id)
+      .add_resource(resource)
+      .build();
+  let session = client.beta().sessions().create(params).await?;
+  ```
 </CodeGroup>
 
 <Warning>
@@ -546,6 +575,15 @@ featureMetadata:
     puts "#{entry.type}  #{entry.path}"
   end
   ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryListParams::new(&store.id).path_prefix("/");
+  let page = memories.list(params).await?;
+  for item in page.data {
+      println!("{} {}", item.kind(), item.path().unwrap_or_default());
+  }
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[列出记忆](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memories/list)参考文档。
@@ -623,13 +661,23 @@ featureMetadata:
   )
   puts retrieved.content
   ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryRetrieveParams::builder()
+      .memory_store_id(&store.id)
+      .memory_id(&memory.id)
+      .build();
+  let retrieved = memories.retrieve(params).await?;
+  println!("{}", retrieved.content.unwrap_or_default());
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[检索记忆](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memories/retrieve)参考文档。
 
 ### 创建记忆
 
-`POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`) 会在给定的 `path` (csharp, go: `Path`) 处创建一条记忆。创建操作不会覆盖已有内容；要[更新现有记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory#update-a-memory)，请使用 `POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`)。
+`POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`; rust: `client.beta().memory_stores().memories().create()`) 会在给定的 `path` (csharp, go: `Path`) 处创建一条记忆。创建操作不会覆盖已有内容；要[更新现有记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory#update-a-memory)，请使用 `POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`; rust: `client.beta().memory_stores().memories().update()`)。
 
 <CodeGroup>
   ```bash cURL
@@ -709,13 +757,23 @@ featureMetadata:
     content: "Always use tabs, not spaces."
   )
   ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryCreateParams::builder()
+      .memory_store_id(&store.id)
+      .path("/preferences/formatting.md")
+      .content("Always use tabs, not spaces.")
+      .build();
+  let memory = memories.create(params).await?;
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[创建记忆](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memories/create)参考文档。
 
 ### 更新记忆
 
-`POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`) 按 ID 修改现有记忆。您可以更改 `content` (csharp, go: `Content`)、`path` (csharp, go: `Path`)（即重命名），或两者都更改。以下示例将一条记忆重命名到归档路径：
+`POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`; rust: `client.beta().memory_stores().memories().update()`) 按 ID 修改现有记忆。您可以更改 `content` (csharp, go: `Content`)、`path` (csharp, go: `Path`)（即重命名），或两者都更改。以下示例将一条记忆重命名到归档路径：
 
 <CodeGroup>
   ```bash cURL
@@ -791,6 +849,16 @@ featureMetadata:
     memory_store_id: store.id,
     path: "/archive/2026_q1_formatting.md"
   )
+  ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryUpdateParams::builder()
+      .memory_store_id(&store.id)
+      .memory_id(&memory.id)
+      .path("/archive/2026_q1_formatting.md")
+      .build();
+  memories.update(params).await?;
   ```
 </CodeGroup>
 
@@ -892,6 +960,18 @@ featureMetadata:
     precondition: {type: "content_sha256", content_sha256: mem.content_sha256}
   )
   ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let precondition = BetaManagedAgentsPrecondition::content_sha256(&memory.content_sha256);
+  let params = MemoryUpdateParams::builder()
+      .memory_store_id(&store.id)
+      .memory_id(&memory.id)
+      .content("CORRECTED: Always use 2-space indentation.")
+      .precondition(precondition)
+      .build();
+  memories.update(params).await?;
+  ```
 </CodeGroup>
 
 ### 删除记忆
@@ -958,6 +1038,15 @@ featureMetadata:
     memory_store_id: store.id
   )
   ```
+
+  ```rust Rust
+  let memories = client.beta().memory_stores().memories();
+  let params = MemoryDeleteParams::builder()
+      .memory_store_id(&store.id)
+      .memory_id(&memory.id)
+      .build();
+  memories.delete(params).await?;
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[删除记忆](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memories/delete)参考文档。
@@ -966,9 +1055,9 @@ featureMetadata:
 
 对记忆的每次变更都会创建一个不可变的**记忆版本**（`memver_...`）。使用版本端点可以审计谁在何时更改了什么、检查或恢复先前的快照，以及通过脱敏（redact）从历史记录中清除敏感内容。
 
-版本属于存储（而非单条记忆），并且在记忆本身被删除时不会被删除，因此审计跟踪也涵盖已删除的记忆，但须遵守后文所述的保留规则。版本在写入后保留 30 天；不过，活动记忆的近期版本无论时间多久都会始终保留，因此不常更改的记忆可能会保留超过 30 天的历史记录。实时的 `GET /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.retrieve()`; typescript: `client.beta.memoryStores.memories.retrieve()`; go: `client.Beta.MemoryStores.Memories.Get()`; java: `client.beta().memoryStores().memories().retrieve()`; csharp: `client.Beta.MemoryStores.Memories.Retrieve()`; php: `$client->beta->memoryStores->memories->retrieve()`; cli: `ant beta:memory-stores:memories retrieve`) 调用始终返回最新版本；版本端点则为您提供保留的历史记录。
+版本属于存储，而非单条记忆。删除记忆不会删除其版本，因此审计跟踪也涵盖已删除的记忆。每个版本在写入后保留 30 天。不过，活动记忆的近期版本无论时间多久都会始终保留。因此，不常更改的记忆可能会保留超过 30 天的历史记录。实时的 `GET /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.retrieve()`; typescript: `client.beta.memoryStores.memories.retrieve()`; go: `client.Beta.MemoryStores.Memories.Get()`; java: `client.beta().memoryStores().memories().retrieve()`; csharp: `client.Beta.MemoryStores.Memories.Retrieve()`; php: `$client->beta->memoryStores->memories->retrieve()`; cli: `ant beta:memory-stores:memories retrieve`; rust: `client.beta().memory_stores().memories().retrieve()`) 调用始终返回最新版本。版本端点则为您提供保留的历史记录。
 
-没有专门的恢复端点；要回滚，请检索您想要的版本，并使用 `POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`) 将其 `content` (csharp, go: `Content`) 写回（如果父记忆已被删除，则使用 `POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`)，前提是您想要的版本仍被保留）。
+没有专门的恢复端点；要回滚，请检索您想要的版本，并使用 `POST /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.update()`; typescript: `client.beta.memoryStores.memories.update()`; go, csharp: `client.Beta.MemoryStores.Memories.Update()`; java: `client.beta().memoryStores().memories().update()`; php: `$client->beta->memoryStores->memories->update()`; cli: `ant beta:memory-stores:memories update`; rust: `client.beta().memory_stores().memories().update()`) 将其 `content` (csharp, go: `Content`) 写回（如果父记忆已被删除，则使用 `POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`; rust: `client.beta().memory_stores().memories().create()`)，前提是您想要的版本仍被保留）。
 
 过去的记忆版本可能会在 30 天后被删除。要更长时间地保留记忆历史，请通过 API 导出版本。
 
@@ -1086,6 +1175,19 @@ featureMetadata:
 
   version_id = versions.data[1].id
   ```
+
+  ```rust Rust
+  let memory_versions = client.beta().memory_stores().memory_versions();
+  let params = MemoryVersionListParams::new(&store.id).memory_id(&memory.id);
+  let mut versions = memory_versions.list(params).auto_pager();
+  let mut version_ids = Vec::new();
+  while let Some(version) = versions.try_next().await? {
+      println!("{}: {}", version.id, version.operation);
+      version_ids.push(version.id);
+  }
+
+  let version_id = &version_ids[1];
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[列出记忆版本](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memory_versions/list)参考文档。
@@ -1166,6 +1268,16 @@ featureMetadata:
   )
   puts version.content
   ```
+
+  ```rust Rust
+  let memory_versions = client.beta().memory_stores().memory_versions();
+  let params = MemoryVersionRetrieveParams::builder()
+      .memory_store_id(&store.id)
+      .memory_version_id(version_id)
+      .build();
+  let version = memory_versions.retrieve(params).await?;
+  println!("{}", version.content.unwrap_or_default());
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[检索记忆版本](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/memory_versions/retrieve)参考文档。
@@ -1242,6 +1354,15 @@ featureMetadata:
     version_id,
     memory_store_id: store.id
   )
+  ```
+
+  ```rust Rust
+  let memory_versions = client.beta().memory_stores().memory_versions();
+  let params = MemoryVersionRedactParams::builder()
+      .memory_store_id(&store.id)
+      .memory_version_id(version_id)
+      .build();
+  memory_versions.redact(params).await?;
   ```
 </CodeGroup>
 
@@ -1322,6 +1443,14 @@ featureMetadata:
     puts "#{memory_store.id} #{memory_store.name} #{memory_store.archived_at}"
   end
   ```
+
+  ```rust Rust
+  let params = MemoryStoreListParams::new().include_archived(true);
+  let mut stores = client.beta().memory_stores().list(params).auto_pager();
+  while let Some(store) = stores.try_next().await? {
+      println!("{} {} {:?}", store.id, store.name, store.archived_at);
+  }
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[列出记忆存储](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/list)参考文档。
@@ -1372,19 +1501,23 @@ featureMetadata:
   ```ruby Ruby
   client.beta.memory_stores.archive(store.id)
   ```
+
+  ```rust Rust
+  client.beta().memory_stores().archive(&store.id).await?;
+  ```
 </CodeGroup>
 
 有关完整参数和响应结构，请参阅[归档记忆存储](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/archive)参考文档。
 
-要[永久删除存储](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/delete)及其所有记忆和版本，请调用 `DELETE /v1/memory_stores/{memory_store_id}` (python, ruby: `client.beta.memory_stores.delete()`; typescript: `client.beta.memoryStores.delete()`; go, csharp: `client.Beta.MemoryStores.Delete()`; java: `client.beta().memoryStores().delete()`; php: `$client->beta->memoryStores->delete()`; cli: `ant beta:memory-stores delete`)。
+要[永久删除存储](https://platform.claude.com/docs/zh-CN/api/beta/memory_stores/delete)及其所有记忆和版本，请调用 `DELETE /v1/memory_stores/{memory_store_id}` (python, ruby: `client.beta.memory_stores.delete()`; typescript: `client.beta.memoryStores.delete()`; go, csharp: `client.Beta.MemoryStores.Delete()`; java: `client.beta().memoryStores().delete()`; php: `$client->beta->memoryStores->delete()`; cli: `ant beta:memory-stores delete`; rust: `client.beta().memory_stores().delete()`)。
 
 ## 记忆管理最佳实践
 
-当存储达到 10,000 条记忆的上限时，写入新记忆的操作会失败：包括直接的 `POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`) 调用，以及智能体对未映射路径的文件写入。现有记忆仍可读取和编辑。以下实践可帮助您远低于该上限，并在达到上限时从容恢复。
+当存储达到 10,000 条记忆的上限时，写入新记忆的操作会失败：包括直接的 `POST /v1/memory_stores/{memory_store_id}/memories` (python, ruby: `client.beta.memory_stores.memories.create()`; typescript: `client.beta.memoryStores.memories.create()`; go: `client.Beta.MemoryStores.Memories.New()`; java: `client.beta().memoryStores().memories().create()`; csharp: `client.Beta.MemoryStores.Memories.Create()`; php: `$client->beta->memoryStores->memories->create()`; cli: `ant beta:memory-stores:memories create`; rust: `client.beta().memory_stores().memories().create()`) 调用，以及智能体对未映射路径的文件写入。现有记忆仍可读取和编辑。以下实践可帮助您远低于该上限，并在达到上限时从容恢复。
 
 * **使用专注的存储。**&#x4E0E;其使用一个大型通用存储，不如使用更小的专用存储：每个用户一个，共享领域知识一个，项目特定上下文一个。每个存储都有各自 10,000 条记忆的上限，因此限定存储范围可以降低任何单个存储被填满的可能性。
 
-* **在存储填满之前进行精简或清理。**&#x4F7F;用 `DELETE /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.delete()`; typescript: `client.beta.memoryStores.memories.delete()`; go, csharp: `client.Beta.MemoryStores.Memories.Delete()`; java: `client.beta().memoryStores().memories().delete()`; php: `$client->beta->memoryStores->memories->delete()`; cli: `ant beta:memory-stores:memories delete`) 删除过时或冗余的记忆。您还可以运行一个[梦境会话](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)，它会将零散的内容整合到一个单独的新输出存储中，而不是修改原始存储。将您的会话切换到该输出存储，然后归档或删除原始存储。
+* **在存储填满之前进行精简或清理。**&#x4F7F;用 `DELETE /v1/memory_stores/{memory_store_id}/memories/{memory_id}` (python, ruby: `client.beta.memory_stores.memories.delete()`; typescript: `client.beta.memoryStores.memories.delete()`; go, csharp: `client.Beta.MemoryStores.Memories.Delete()`; java: `client.beta().memoryStores().memories().delete()`; php: `$client->beta->memoryStores->memories->delete()`; cli: `ant beta:memory-stores:memories delete`; rust: `client.beta().memory_stores().memories().delete()`) 删除过时或冗余的记忆。您还可以运行一个[梦境会话](https://platform.claude.com/docs/zh-CN/managed-agents/dreams)，它会将零散的内容整合到一个单独的新输出存储中，而不是修改原始存储。将您的会话切换到该输出存储，然后归档或删除原始存储。
 
 * **在合适的时候附加新存储。**&#x5982;果某个存储已经超出其有用范围，请为新内容附加一个全新的存储，并以 `read_only` 访问权限附加原始存储。智能体可以从两者读取，同时只写入新存储。
 

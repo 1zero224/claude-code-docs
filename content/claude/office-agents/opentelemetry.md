@@ -742,7 +742,7 @@ attributes the other `agent.*` spans carry.
 | `compaction.post_tokens` | Token count after summarization |
 | `compaction.tokens_saved` | Delta |
 | `compaction.success` | Boolean |
-| `compaction.trigger` | Currently always `reactive` |
+| `compaction.trigger` | `reactive` when the request was too long, `proactive` when the summary ran ahead of that |
 
 ### file.upload
 

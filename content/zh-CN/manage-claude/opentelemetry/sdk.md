@@ -1,12 +1,12 @@
 ---
 title: 在 Anthropic SDK 中设置 OpenTelemetry
 url: https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk
-description: 追踪 Anthropic SDK 在 Python、TypeScript、C#、Go、Java、PHP 或 Ruby 中的请求和工具使用，并将 span 发送到您的可观测性平台。
+description: 追踪 Anthropic SDK 的请求和工具使用，并将 span 发送到您的可观测性平台。
 featureMetadata:
   topic:
     title: OpenTelemetry
     url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
-  status: beta
+  status: stable
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -27,22 +27,18 @@ featureMetadata:
     - claude-sonnet-4-6
     - claude-opus-4-5-20251101
   supportedPlatforms:
-    Claude API: beta
-    Amazon Bedrock: beta
-    Amazon Bedrock (bedrock-runtime): beta
-    Claude Platform on AWS: beta
-    Claude Models on Google Cloud (Anthropic managed): beta
-    Claude Models on Google Cloud (Google managed): beta
-    Microsoft Foundry: beta
+    Claude API: stable
+    Amazon Bedrock: stable
+    Amazon Bedrock (bedrock-runtime): stable
+    Claude Platform on AWS: stable
+    Claude Models on Google Cloud (Anthropic managed): stable
+    Claude Models on Google Cloud (Google managed): stable
+    Microsoft Foundry: stable
 ---
 
 借助 OpenTelemetry，Anthropic SDK 可以为其发送的每个请求以及 [tool runner](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner)（工具运行器）运行的每次工具使用发出一个 “span”（跨度）。您可以在可观测性平台中查看这些 span，它们会嵌套在您自己的 “trace”（追踪）中。
 
 SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “exporter”（导出器）会将它们发送到您的可观测性平台。
-
-<Note>
-  在 beta 期间，SDK 选项和 span 架构可能会以破坏您的代码、查询或仪表板的方式发生变化。例如，新版本的 SDK 可能会重命名某个 span、属性、选项或环境变量。请在依赖项中固定 SDK 版本，以便自行选择何时采用这些变更。
-</Note>
 
 ## 1. 安装 SDK
 
@@ -69,7 +65,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     如果您的应用程序尚未使用 OpenTelemetry SDK，请将其与控制台导出器一起安装，您将在下一步中使用该导出器打印 span：
 
     ```bash
-    npm install @opentelemetry/sdk-trace-node
+    npm install @opentelemetry/api @opentelemetry/sdk-trace @opentelemetry/context-async-hooks @opentelemetry/core
     ```
   </Tab>
 
@@ -103,7 +99,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
         ```
       </Tab>
 
@@ -112,7 +108,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -152,6 +148,18 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     bundle add opentelemetry-sdk
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features opentelemetry-0_33
+    ```
+
+    如果您的应用程序尚未使用 OpenTelemetry SDK，请将其与控制台导出器一起安装，您将在下一步中使用该导出器打印 span。版本必须与该特性名称中的版本一致：
+
+    ```bash
+    cargo add opentelemetry@0.33 opentelemetry_sdk@0.33 opentelemetry-stdout@0.33
+    ```
+  </Tab>
 </Tabs>
 
 ## 2. 注册 tracer provider
@@ -184,18 +192,33 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   ```typescript TypeScript
   import Anthropic from "@anthropic-ai/sdk";
+  import { context, propagation, trace } from "@opentelemetry/api";
+  import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+  import {
+    CompositePropagator,
+    W3CBaggagePropagator,
+    W3CTraceContextPropagator
+  } from "@opentelemetry/core";
   import {
     ConsoleSpanExporter,
-    NodeTracerProvider,
-    SimpleSpanProcessor
-  } from "@opentelemetry/sdk-trace-node";
+    SimpleSpanProcessor,
+    TracerProvider
+  } from "@opentelemetry/sdk-trace";
 
   // 注册一个 tracer provider，将每个 span 打印到控制台。
-  const provider = new NodeTracerProvider({
-    spanProcessors: [new SimpleSpanProcessor(new ConsoleSpanExporter())]
+  const provider = new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter: new ConsoleSpanExporter() })]
   });
-  // register() 还会安装上下文管理器，使 SDK 的 span 能嵌套在您的 span 之下。
-  provider.register();
+  trace.setGlobalTracerProvider(provider);
+  // 注册一个上下文管理器，使 SDK 的 span 能嵌套在您的 span 之下。
+  context.setGlobalContextManager(new AsyncLocalStorageContextManager());
+  // TracerProvider 不会注册 propagator，因此需注册 W3C trace context
+  // 和 baggage propagator，SDK 会用它们将两者发送到 API。
+  propagation.setGlobalPropagator(
+    new CompositePropagator({
+      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()]
+    })
+  );
 
   const client = new Anthropic();
 
@@ -371,30 +394,50 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   )
   puts(message.content)
   ```
+
+  ```rust Rust
+  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model};
+  use opentelemetry::global;
+  use opentelemetry_sdk::{propagation::TraceContextPropagator, trace::SdkTracerProvider};
+
+  // 注册一个 tracer provider，将每个 span 打印到控制台。
+  let provider = SdkTracerProvider::builder()
+      .with_simple_exporter(opentelemetry_stdout::SpanExporter::default())
+      .build();
+  global::set_tracer_provider(provider);
+  global::set_text_map_propagator(TraceContextPropagator::new());
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{}", message.text());
+  ```
 </CodeGroup>
 
 控制台会显示一个 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create) span。
 
 ## 3. 将 span 发送到您的可观测性平台
 
-将控制台导出器替换为指向您的可观测性平台的 OTLP 导出器。有关您所用语言的设置，请参阅 OpenTelemetry 文档中的 [Python 导出器](https://opentelemetry.io/docs/languages/python/exporters/)、[TypeScript 导出器](https://opentelemetry.io/docs/languages/js/exporters/)、[.NET 导出器](https://opentelemetry.io/docs/languages/dotnet/exporters/)、[Go 导出器](https://opentelemetry.io/docs/languages/go/exporters/)、[Java SDK 配置](https://opentelemetry.io/docs/languages/java/configuration/)、[PHP 导出器](https://opentelemetry.io/docs/languages/php/exporters/)或 [Ruby 导出器](https://opentelemetry.io/docs/languages/ruby/exporters/)。
+将控制台导出器替换为指向您的可观测性平台的 OTLP 导出器。有关您所用语言的设置，请参阅 OpenTelemetry 文档中的 [Python 导出器](https://opentelemetry.io/docs/languages/python/exporters/)、[TypeScript 导出器](https://opentelemetry.io/docs/languages/js/exporters/)、[.NET 导出器](https://opentelemetry.io/docs/languages/dotnet/exporters/)、[Go 导出器](https://opentelemetry.io/docs/languages/go/exporters/)、[Java SDK 配置](https://opentelemetry.io/docs/languages/java/configuration/)、[PHP 导出器](https://opentelemetry.io/docs/languages/php/exporters/)、[Ruby 导出器](https://opentelemetry.io/docs/languages/ruby/exporters/)或 [Rust 导出器](https://opentelemetry.io/docs/languages/rust/exporters/)。
 
 ## 4. 配置 SDK
 
 使用以下选项来决定 span 中包含哪些内容以及将它们发送到何处。您可以在代码中设置选项，或者（如果该选项有对应的环境变量）使用其名称下方列出的环境变量进行设置。
 
 <Note>
-  如果您向客户端传递 `open_telemetry` (typescript, java, php: `openTelemetry`; csharp: `OpenTelemetry`; go: `option.With…()`)，它会整体覆盖该选项的环境变量，包括嵌套键。您省略的任何嵌套键都会使用表中的默认值，即使设置了其环境变量也是如此。
+  如果您向客户端传递 `open_telemetry` (typescript, java, php: `openTelemetry`; csharp: `OpenTelemetry`; go: `option.With…()`; rust: `.open_telemetry()`)，它会整体覆盖该选项的环境变量，包括嵌套键。您省略的任何嵌套键都会使用表中的默认值，即使设置了其环境变量也是如此。
 </Note>
 
 | 选项 | 用途 | 默认值 |
 | ----- | ----- | ----- |
-| `traces.content_mode` (typescript, java, php: `traces.contentMode`; csharp: `Traces.ContentMode`; go: `option.WithOpenTelemetryTracesContentMode()`)<br />`ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE=content` | 在 span 中包含提示和响应。请参阅[内容模式](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 | `metadata_only` |
-| `traces.max_content_bytes` (typescript, java, php: `traces.maxContentBytes`; csharp: `Traces.MaxContentBytes`; go: `option.WithOpenTelemetryTracesMaxContentBytes()`)<br />`ANTHROPIC_OPEN_TELEMETRY_TRACES_MAX_CONTENT_BYTES` | 更改每个 span 的内容限制。请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)。 | 0.75 MB |
-| `conversation_id` (typescript, java, php: `conversationId`; csharp: `ConversationId`; go: `option.WithOpenTelemetryConversationID()`) | 将多次调用关联到一个对话中。SDK 会将该 ID 写入 `gen_ai.conversation.id`。该 ID 在两种内容模式下都会被导出，因此请勿在其中放入个人数据或机密信息。 | 无 |
-| `tracer_provider` (typescript, java, php: `tracerProvider`; csharp: `AddSource("com.anthropic.sdk.csharp*")`; go: `option.WithTracerProvider()`) | 选择接收 SDK span 的 tracer provider。 | 您在[注册 tracer provider](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#register-a-tracer-provider) 中设置的 tracer provider |
-| `propagation` (go: `option.WithOpenTelemetryPropagation()`)<br />`ANTHROPIC_OPEN_TELEMETRY_PROPAGATION=false` | 停止随请求发送 trace 上下文和 baggage 请求头，例如当您的 HTTP 客户端插桩已经发送它们时。SDK 仍会发出 span。适用于 Python、TypeScript、Go、Java、Ruby 和 PHP SDK。 | 开启 |
-| `open_telemetry` (typescript, java, php: `openTelemetry`; csharp: `OpenTelemetry`; go: `option.WithoutOpenTelemetry()`)<br />`ANTHROPIC_OPEN_TELEMETRY=false` | 为某个客户端关闭 span，例如当另一个库已经在追踪该 SDK 时。 | 开启 |
+| `traces.content_mode` (typescript, java, php: `traces.contentMode`; csharp: `Traces.ContentMode`; go: `option.WithOpenTelemetryTracesContentMode()`; rust: `Traces::content_mode()`)<br />`ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE=content` | 在 span 中包含提示和响应。请参阅[内容模式](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)。 | `metadata_only` |
+| `traces.max_content_bytes` (typescript, java, php: `traces.maxContentBytes`; csharp: `Traces.MaxContentBytes`; go: `option.WithOpenTelemetryTracesMaxContentBytes()`; rust: `Traces::max_content_bytes()`)<br />`ANTHROPIC_OPEN_TELEMETRY_TRACES_MAX_CONTENT_BYTES` | 更改每个 span 的内容限制。请参阅[内容限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#content-limits)。 | 0.75 MB |
+| `conversation_id` (typescript, java, php: `conversationId`; csharp: `ConversationId`; go: `option.WithOpenTelemetryConversationID()`; rust: `.conversation_id()`) | 将多次调用关联到一个对话中。SDK 会将该 ID 写入 `gen_ai.conversation.id`。该 ID 在两种内容模式下都会被导出，因此请勿在其中放入个人数据或机密信息。 | 无 |
+| `tracer_provider` (typescript, java, php: `tracerProvider`; csharp: `AddSource("com.anthropic.sdk.csharp*")`; go: `option.WithTracerProvider()`; rust: `OpenTelemetry::tracer_provider()`) | 选择接收 SDK span 的 tracer provider。 | 您在[注册 tracer provider](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#register-a-tracer-provider) 中设置的 tracer provider |
+| `propagation` (go: `option.WithOpenTelemetryPropagation()`; rust: `OpenTelemetry::propagation()`)<br />`ANTHROPIC_OPEN_TELEMETRY_PROPAGATION=false` | 停止随请求发送 trace 上下文和 baggage 请求头，例如当您的 HTTP 客户端插桩已经发送它们时。SDK 仍会发出 span。适用于除 C# 之外的所有 SDK。 | 开启 |
+| `open_telemetry` (typescript, java, php: `openTelemetry`; csharp: `OpenTelemetry`; go: `option.WithoutOpenTelemetry()`; rust: `.open_telemetry(false)`)<br />`ANTHROPIC_OPEN_TELEMETRY=false` | 为某个客户端关闭 span，例如当另一个库已经在追踪该 SDK 时。 | 开启 |
 
 以下示例展示了如何使用每个选项：
 
@@ -421,7 +464,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   ```
 
   ```typescript TypeScript
-  // 使用指定的 tracer provider 并记录内容。
+  // 使用特定的 tracer provider 并记录内容。
   // 设置 openTelemetry 会覆盖所有 ANTHROPIC_OPEN_TELEMETRY* 环境变量。
   const client = new Anthropic({
     openTelemetry: { tracerProvider: provider, traces: { contentMode: "content" } }
@@ -569,6 +612,27 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     request_options: {open_telemetry: {conversation_id: "conv_42"}}
   )
   ```
+
+  ```rust Rust
+  // 使用指定的 tracer provider 并记录内容。
+  // 设置 open_telemetry 会覆盖所有 ANTHROPIC_OPEN_TELEMETRY* 环境变量。
+  let options = OpenTelemetry::new()
+      .tracer_provider(provider)
+      .traces(Traces::new().content_mode(ContentMode::Content));
+  let client = ClientBuilder::from_env().open_telemetry(options).build()?;
+
+  // 为单个客户端关闭 span。
+  let quiet_client = ClientBuilder::from_env().open_telemetry(false).build()?;
+
+  // 为单个请求设置会话 ID。
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client
+      .messages()
+      .create(params)
+      .conversation_id("conv_42")
+      .await?;
+  ```
 </CodeGroup>
 
 ## 后续步骤
@@ -585,7 +649,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
 ## 流追踪
 
-流的 `anthropic.messages.create` span 会在您的代码读取完整个流或关闭流时结束，因此如果您提前停止读取某个流，请将其关闭。在内容模式下，只有当您使用 `messages.stream()` (go: `Messages.NewStreaming()`; java: `messages().createStreaming()`; csharp: `Messages.CreateStreaming()`; php: `messages->createStream()`) 读取流时，span 才会包含模型响应。
+流的 `anthropic.messages.create` span 会在您的代码读取完整个流或关闭流时结束，因此如果您提前停止读取某个流，请将其关闭。在内容模式下，只有当您使用 `messages.stream()` (go: `Messages.NewStreaming()`; java: `messages().createStreaming()`; csharp: `Messages.CreateStreaming()`; php: `messages->createStream()`; rust: `create_stream(params).accumulate()`) 读取流时，span 才会包含模型响应。
 
 您在读取流时启动的 span 是 SDK span 的同级 span，而不是其子 span。要将它们与请求归为一组，请启动您自己的 span，将调用和读取循环都包含在内。
 
@@ -650,6 +714,13 @@ SDK 会在每个请求中使用您应用程序的传播器，通过 `traceparent
 
   ```ruby Ruby
   client = Anthropic::Client.new(open_telemetry: {propagation: false})
+  ```
+
+  ```rust Rust
+  use anthropic::{ClientBuilder, telemetry::OpenTelemetry};
+
+  let options = OpenTelemetry::new().propagation(false);
+  let client = ClientBuilder::from_env().open_telemetry(options).build()?;
   ```
 </CodeGroup>
 
@@ -792,6 +863,30 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
     )
   end
   ```
+
+  ```rust Rust
+  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model};
+  use opentelemetry::{
+      Context, KeyValue, baggage::BaggageExt, global, propagation::TextMapCompositePropagator,
+      trace::FutureExt,
+  };
+  use opentelemetry_sdk::propagation::{BaggagePropagator, TraceContextPropagator};
+
+  // 注册一个同时写入 baggage 的 propagator。
+  global::set_text_map_propagator(TextMapCompositePropagator::new(vec![
+      Box::new(TraceContextPropagator::new()),
+      Box::new(BaggagePropagator::new()),
+  ]));
+
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  let context = Context::current_with_baggage([KeyValue::new("user.id", "4f2a")]);
+  let create = async { client.messages().create(params).await };
+  let message = create.with_context(context).await?;
+  ```
 </CodeGroup>
 
 ## 故障排除
@@ -799,16 +894,17 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
 | 问题 | 检查内容 |
 | ----- | ----- |
 | 没有来自 SDK 的 span | 在第一次调用之前注册 tracer provider。确保您已按[安装 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#install-the-sdk) 中的说明安装了 SDK，并且 `ANTHROPIC_OPEN_TELEMETRY` 不是 `false`。 |
+| 在 TypeScript 中，导入 `@opentelemetry/exporter-trace-otlp-http` 失败并提示 “Named export ‘SeverityNumber’ not found” | 从 0.300.0 版本开始，该导出器所需的 `@opentelemetry/api` 版本比 `@opentelemetry/sdk-trace-node` 所允许的更新。若要保留 `@opentelemetry/sdk-trace-node`，请使用 `npm install @opentelemetry/exporter-trace-otlp-http@"<0.300"` 安装较早版本的导出器。若要使用最新的导出器，请将 `@opentelemetry/sdk-trace-node` 替换为[安装 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#install-the-sdk) 中的软件包，并按[注册 tracer provider](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#register-a-tracer-provider) 中的说明设置您的 tracer provider。 |
 | Java SDK 不向已注册的 tracer provider 发送 span，或不向 API 发送 trace 上下文 | 另一个依赖项将 `opentelemetry-api` 设置为低于 1.57.0 的版本。请将 `opentelemetry-api` 升级到 1.57.0 或更高版本。 |
-| SDK span 没有嵌套在您的 span 之下，或者您的工具创建的 span 没有嵌套在工具 span 之下 | 在您自己的某个 span 内部调用 SDK，如[将 API span 连接到您自己的追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)中的示例所示。在 Go 中，请从工具运行器传递给工具的 `ctx` 启动您的工具创建的 span。 |
+| SDK span 没有嵌套在您的 span 之下，或者您的工具创建的 span 没有嵌套在工具 span 之下 | 在您自己的某个 span 内部调用 SDK，如[将 API span 连接到您自己的追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#connect-api-spans-to-your-own-traces)中的示例所示。在 Go 中，请从工具运行器传递给工具的 `ctx` 启动您的工具创建的 span。另请检查您的 tracer provider 是否已按[注册 tracer provider](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#register-a-tracer-provider) 中的说明进行设置。 |
 | 来自 SDK 的请求没有 `traceparent` 请求头 | 向 OpenTelemetry 注册 W3C trace 上下文传播器。SDK 使用您应用程序的传播器写入请求头。 |
-| API span 没有 `user.id` | 除 C# 外，请向 OpenTelemetry 注册 W3C baggage 传播器。确保该 ID 不包含电子邮件地址。如果您的组织与 Anthropic 之间存在 [HIPAA 或 FERPA 数据处理限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)，API 不会设置 `user.id`。对于 Managed Agents 轮次，请参阅 [`anthropic.session.turn`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-turn)。 |
+| API span 没有 `user.id` | 除 C# 外，请向 OpenTelemetry 注册 W3C baggage 传播器。在 TypeScript 中，还需注册一个上下文管理器，如[注册 tracer provider](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#register-a-tracer-provider) 所示。确保该 ID 不包含电子邮件地址。如果您的组织与 Anthropic 之间存在 [HIPAA 或 FERPA 数据处理限制](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry#choose-a-content-mode)，API 不会设置 `user.id`。对于 Managed Agents 轮次，请参阅 [`anthropic.session.turn`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-session-turn)。 |
 | 流的 SDK span 没有结束或不包含响应 | 请参阅[流追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk#trace-a-stream)。 |
 | 每个请求出现两次 | 请求的 SDK span 和 API span 具有相同的名称。使用 span 类型或 `service.name` 来区分它们。如果另一个库也在追踪该 SDK，请关闭两者之一。 |
 
 ## 可用性
 
-SDK 追踪在所有模型上处于 beta 阶段。
+SDK 追踪在所有模型上可用。
 
 ### API 支持
 
@@ -818,7 +914,7 @@ SDK 追踪在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | 所有支持的平台 |
+| 可用 | 所有支持的平台 |
 
 #### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
 
@@ -827,4 +923,4 @@ SDK 追踪在所有模型上处于 beta 阶段。
 
 | 状态 | 云平台 |
 | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |

@@ -1,11 +1,11 @@
 ---
-title: MCP 隧道参考
+title: Claude Platform 的 MCP 隧道参考
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/reference
 description: 代理配置字段、Tunnels REST API、证书要求以及设置组件。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 ## 代理配置
@@ -45,6 +45,8 @@ Tunnels REST API 位于 `/v1/tunnels`，支持创建、列出和归档隧道，�
 <Warning>
   所有 MCP 隧道端点都需要通过 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）获取的、具有 `workspace:manage_tunnels` 作用域的 bearer 令牌。不接受 Admin API 密钥。
 </Warning>
+
+本节中的令牌和标头适用于 Claude Platform。Claude Enterprise 中的隧道有其自己的[隧道凭据](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/limits#tunnel-credentials)。
 
 每个请求必需的标头：
 

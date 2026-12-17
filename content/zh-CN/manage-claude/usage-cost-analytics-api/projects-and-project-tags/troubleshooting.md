@@ -37,6 +37,8 @@ featureMetadata:
 
 ## 部分行没有项目或没有标签值
 
+如果您的报告包含聊天和会话标签，请改为参阅[`tags.claude_apps` 值为 `null`](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/troubleshooting#claude-apps-value-is-null)。
+
 这些行是预期的。这类行分为两种，同时按项目和项目标签分组的报告会将它们区分开来。
 
 在该报告中，没有项目 ID 的行也没有标签值。它包含以下用量和成本：
@@ -95,3 +97,20 @@ featureMetadata:
 
 * **以 `chan_` 开头的 ID：** 请调用 [Get Project Usage](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/projects/list)，而不是 Get Chat Project Usage。对于私有项目、已删除的项目或没有名称的项目，其 `project_name` (java, php: `projectName`; csharp, go: `ProjectName`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)。您可能无法将这些 ID 与名称对应。
 * **以 `claude_proj_` 开头的 ID：** [Get Chat Project Usage](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/apps/chat/projects/list) 不包括在从 `starting_date` (java, php: `startingDate`; csharp, go: `StartingDate`) 到 `ending_date` (java, php: `endingDate`; csharp, go: `EndingDate`) 的范围内没有聊天活动的项目。如果某个项目在该范围之外有聊天活动，使用更宽的范围可以返回其名称。范围最早可以从 2026 年 1 月 1 日开始。
+
+## `tags.claude_apps` 值为 `null`
+
+如果每一行都没有值，请检查请求是否按 `tags.claude_apps[<key>]` 分组，以及您的代码是否使用[标签键的存储形式](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/rules-and-limits#project-tag-keys-and-values)从 `claude_apps` 读取该值。还请检查该标签是否[允许用于聊天和会话](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags#before-you-begin)。
+
+没有值的行是预期的，即使该标签是必需的。它们包含以下用量和成本：
+
+* 在没有该标签值的项目中产生的用量，即使其聊天或会话在移入该项目之前有值
+* 在没有该标签值的聊天或会话中产生的用量，其中包括每个无痕聊天
+* 来自[成员无法设置标签的应用](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)的用量
+* 在项目中产生但未记录项目的用量
+* 已加标签的聊天或会话中的部分用量，因为应用未随其发送该标签
+* 每次 claude.ai Research 运行的部分成本，即使该聊天有标签
+
+## `tags.claude_apps` 值以 `anthropic:unknown` 开头
+
+要找出应向谁询问正确的值，请按该行显示的文本进行筛选，并按 `actor` 分组以代替该标签。当成员的 Claude 应用发送的值与该标签的任何值都不匹配时，就会显示此文本。

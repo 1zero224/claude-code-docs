@@ -88,8 +88,6 @@ Claude Code 还会在对话中途附加系统上下文，例如文件更改通�
 
 当您在终端运行 `/model` 时，Claude Code 会要求您确认切换，但仅限于缓存仍然温暖且新模型不是产生最后一个回复的模型时。缓存在 Claude Code 在此对话中最后一次发送请求或 Claude 最后一次回复后的一个[缓存 TTL](#cache-lifetime) 内保持温暖。一旦该时间过去，缓存就会过期，因此 Claude Code 会在不询问的情况下进行切换。
 
-在 v2.1.238 之前，Claude Code 不检查缓存 TTL，即使在缓存过期后也会询问。
-
 您也可以通过 [PreModelSwitch hook](https://code.claude.com/docs/zh-CN/hooks.md#premodelswitch-decision-control) 要求此确认或跳过它。
 
 [`opusplan` 模型设置](https://code.claude.com/docs/zh-CN/model-config#opusplan-model-setting)在计划模式下解析为 Opus，在执行期间解析为 Sonnet，因此每次切换计划模式都是一次模型切换并启动新的缓存。
@@ -105,8 +103,6 @@ Fable 模型、Opus 5.5、Sonnet 5.5 和 Opus 5 上的[自动模型回退](https
 在大多数模型上，在会话中途更改 [effort 级别](https://code.claude.com/docs/zh-CN/model-config.md#adjust-effort-level)意味着下一个请求会读取整个对话历史记录而没有缓存命中。当缓存仍然温暖时，Claude Code 会要求您先确认更改。
 
 在 Fable 5.1 及更高版本、Opus 5.5、Sonnet 5.5 和 Haiku 5.5 上使用 API 密钥或 Claude 订阅时，更改 effort 会保持缓存。Claude Code 会在不询问的情况下[应用新级别](https://code.claude.com/docs/zh-CN/model-config.md#when-a-new-effort-level-starts)。在 Amazon Bedrock、Google Cloud 的 Agent Platform 或 [Claude 应用网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)上，或者当您设置了 [`CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`](https://code.claude.com/docs/zh-CN/llm-gateway-protocol#disable-pre-release-capabilities) 或您的组织具有 HIPAA 配置时，其行为与大多数模型相同。
-
-在 v2.1.260 之前，在 Fable 5.1 上使用 API 密钥或 Claude 订阅更改 effort 也会使缓存失效。
 
 ### 启用快速模式
 
@@ -157,7 +153,7 @@ Claude Code 永远不会因插件的 skill、命令、Agent、hook、监视器�
 
 * 对于具有 `command` 源的插件，Claude Code [可以自行重新加载插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#when-a-command-source-re-runs)。
 * 当您[从 `/plugin` 界面安装插件](https://code.claude.com/docs/zh-CN/plugins/install#install-a-plugin)时，Claude Code 可以在安装期间激活它。安装摘要会告诉您是否已激活。
-* 当您在 v2.1.246 或更高版本上[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会在移动过程中应用新目录的设置所启用的插件，而不会出现会搁置 `/reload-plugins` 的完整重新读取警告。
+* 当您在 v2.1.246 或更高版本上[使用 `/cd` 移动会话](https://code.claude.com/docs/zh-CN/permissions#move-the-session-to-another-directory)时，Claude Code 会应用新目录的设置所启用的插件，[需要安装的插件](https://code.claude.com/docs/zh-CN/plugins/loading.md#enabled-in-project-settings-but-not-installed)除外。该更改是移动过程的一部分，不会出现会搁置 `/reload-plugins` 的完整重新读取警告。
 * 在交互式会话中，当您在使用 `--plugin-dir` 传入的[插件文件夹](https://code.claude.com/docs/zh-CN/plugins/create.md#load-a-directory-or-archive-for-one-session)中添加或移除插件时，更改会立即应用。如果应用它会触发完整重新读取，Claude Code 会搁置该更改，并显示一条通知提示运行 `/reload-plugins`。需要 Claude Code v2.1.265 或更高版本。
 
 当 `/reload-plugins` 运行且重新加载会触发完整重新读取时，Claude Code 会显示警告且不应用重新加载。运行 `/reload-plugins --force` 可强制应用。
@@ -240,8 +236,6 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 
 当您在会话中使用 [`/output-style`](https://code.claude.com/docs/zh-CN/output-styles#change-your-output-style)、`/config` 或 `outputStyle` 设置切换[输出样式](https://code.claude.com/docs/zh-CN/output-styles.md)时，Claude 从您的下一条消息开始使用新样式。Claude Code 将新样式的指令作为对话中的消息传递，所以该请求仍然从缓存中读取系统提示词和早期对话。
 
-在 v2.1.251 之前，中途样式切换保持缓存但直到您运行 `/clear` 或启动新会话时才应用。
-
 ### 调用 skill 和命令
 
 [Skills](https://code.claude.com/docs/zh-CN/skills.md) 和[命令](https://code.claude.com/docs/zh-CN/commands.md)在调用点将其指令作为用户消息注入。对话中早期的任何内容都不会改变。[`model` 值生效](https://code.claude.com/docs/zh-CN/skills#frontmatter-reference)的 skill 或命令可能构成该轮次的[模型切换](#switching-models)。
@@ -258,7 +252,7 @@ API 限制每个请求可以携带的图像和 PDF 数量。有关当前数值�
 
 ## 恢复会话
 
-当你[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，Claude Code 会重新发送整个对话，请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了哪些因素会改变每一层。
+当您[恢复会话](https://code.claude.com/docs/zh-CN/sessions.md#resume-a-session)时，下一个请求会从缓存中读取其前缀中未更改且仍在[缓存生命周期](#cache-lifetime)内的任何部分。本页顶部的层表说明了哪些因素会改变每一层。
 
 系统提示词会在[Claude Code 升级](#upgrading-claude-code)后或在恢复时使用不同的[`--append-system-prompt`](https://code.claude.com/docs/zh-CN/cli-reference#system-prompt-flags)文本时发生变化。默认情况下，恢复的对话会保持其启动时的系统提示词，因此其历史记录仍然位于相同的提示词后面，更改会在对话被压缩或在新对话中生效。[恢复的对话中的系统提示词标志](https://code.claude.com/docs/zh-CN/cli-reference.md#system-prompt-flags-in-resumed-conversations)涵盖了 Claude Code 改为在每个请求上重新构建系统提示词的情况。
 

@@ -552,6 +552,50 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
   puts message
   ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct GetWeather {
+      location: String,
+      unit: Option<Unit>,
+  }
+
+  #[derive(JsonSchema)]
+  #[serde(rename_all = "lowercase")]
+  enum Unit {
+      Celsius,
+      Fahrenheit,
+  }
+
+  #[derive(JsonSchema)]
+  struct SearchFiles {
+      query: String,
+      file_types: Option<Vec<String>>,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let tool_search = ToolSearchToolRegex20251119::new(
+      ToolSearchToolRegex20251119Type::ToolSearchToolRegex20251119,
+  );
+
+  let get_weather = Tool::for_type::<GetWeather>("get_weather")
+      .description("Get the weather at a specific location")
+      .defer_loading(true);
+
+  let search_files = Tool::for_type::<SearchFiles>("search_files")
+      .description("Search through files in the workspace")
+      .defer_loading(true);
+
+  let question = MessageParam::user("What is the weather in San Francisco?");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 2048)
+      .add_tool(tool_search)
+      .add_tool(get_weather)
+      .add_tool(search_files);
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 Claude 搜索目录，发现 `get_weather` 并调用它。响应以 `stop_reason: "tool_use"` 结束。按照[处理工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)中的方式运行发现的工具并返回 `tool_result`。[响应格式](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool#response-format)展示了您收到的块以及接下来要发送的内容。

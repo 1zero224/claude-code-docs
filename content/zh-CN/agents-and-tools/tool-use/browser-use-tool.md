@@ -208,6 +208,16 @@ featureMetadata:
 
   puts response
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let question = MessageParam::user("Open example.com/docs and tell me how to get started.");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 2048)
+      .add_tool(BrowserToolset20260801::new());
+  let response = client.messages().create(params).await?;
+  println!("{response:#?}");
+  ```
 </CodeGroup>
 
 Claude 的第一个响应以 `stop_reason: "tool_use"` 结束，并携带一个或多个成员 `tool_use` 块，每个块在 `name` 中指明一个成员工具，并携带 `"toolset_name": "browser"`：
@@ -737,6 +747,52 @@ Claude 现在持有可以据以执行操作的引用，因此它的下一轮可�
     end
   end
   ```
+
+  ```rust Rust
+  // 占位图像数据；真实的执行器会截取视口并返回 PNG 字节
+  const PLACEHOLDER_PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+  fn navigate(input: BrowserNavigateInput) -> String {
+      format!("navigated to {}", input.url)
+  }
+
+  fn read_page() -> &'static str {
+      "link \"Docs\" [ref_1]\nbutton \"Search\" [ref_2]"
+  }
+
+  fn click(input: BrowserLeftClickInput) -> anyhow::Result<String> {
+      // 目标可以是来自 read_page 或 find 的元素引用，也可以是视口坐标
+      match input.target {
+          BrowserClickTarget::Ref(target) => Ok(format!("clicked {}", target.element_ref)),
+          BrowserClickTarget::Coordinate(target) => {
+              Ok(format!("clicked at ({}, {})", target.x, target.y))
+          }
+          other => anyhow::bail!("Unknown target type: {}", other.kind()),
+      }
+  }
+
+  fn type_text(input: BrowserTypeInput) -> String {
+      format!("typed: {}", input.text)
+  }
+
+  fn capture_screenshot() -> Vec<ImageBlockParam> {
+      // screenshot 以图像块而非文本作答：返回结果内容列表
+      let image = ImageBlockParam::from_base64(PLACEHOLDER_PNG, Base64ImageSourceMediaType::Png);
+      vec![image]
+  }
+
+  fn handle_browser_action(call: &ToolUseBlock) -> anyhow::Result<ToolResultBlockParamContent> {
+      match call.name.as_str() {
+          "navigate" => Ok(navigate(call.parse_input()?).into()),
+          "read_page" => Ok(read_page().into()),
+          "left_click" => Ok(click(call.parse_input()?)?.into()),
+          "type" => Ok(type_text(call.parse_input()?).into()),
+          "screenshot" => Ok(capture_screenshot().into()),
+          // 根据需要处理其他操作
+          name => anyhow::bail!("Unknown or unimplemented member: {name}"),
+      }
+  }
+  ```
 </CodeGroup>
 
 第二部分按顺序运行一个批次，将每个块分派给这些处理程序，在每个结果上回显 `toolset_name`，并应用[批量操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool#batch-actions)中的中止规则，将处理程序错误转换为错误结果。调用它的采样循环就是[理解智能体循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#understanding-the-agentic-loop)中展示的那个循环，只是 `tools` 中放的是浏览器工具集。
@@ -1058,6 +1114,40 @@ Claude 现在持有可以据以执行操作的引用，因此它的下一轮可�
     end
     tool_results
   end
+  ```
+
+  ```rust Rust
+  const NOT_EXECUTED: &str = "Not executed: an earlier action in this turn failed.";
+
+  /// 按顺序执行 Claude 响应中的浏览器操作，并逐一返回
+  /// 结果。首次失败后跳过其余操作，因为 Claude 在规划
+  /// 这些操作时假定先前的操作均已成功。
+  fn process_tool_calls(response: &Message) -> Vec<ToolResultBlockParam> {
+      let mut tool_results = Vec::new();
+      let mut failed = false;
+      for call in response.tool_uses() {
+          // 仅声明了 browser 工具集；如添加其他工具，请在此处路由
+          if call.toolset_name.as_deref() != Some("browser") {
+              continue;
+          }
+          // result() 和 error_result() 会回显调用的 toolset_name
+          let result = if failed {
+              call.error_result(NOT_EXECUTED)
+          } else {
+              match handle_browser_action(call) {
+                  // 字符串或内容块列表；真实的执行器还会向导航和
+                  // 标签页管理结果添加 browser_state 块
+                  Ok(content) => call.result(content),
+                  Err(error) => {
+                      failed = true;
+                      call.error_result(format!("Error: {error}"))
+                  }
+              }
+          };
+          tool_results.push(result);
+      }
+      tool_results
+  }
   ```
 </CodeGroup>
 

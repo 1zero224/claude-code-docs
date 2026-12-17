@@ -385,6 +385,30 @@ API 在内部运行该工具。您可以在响应中看到调用及其结果，�
     puts response
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 带有网络搜索的初始请求
+  let question = MessageParam::user(
+      "Search for comprehensive information about quantum computing breakthroughs in 2025",
+  );
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebSearchTool20250305::new().max_uses(10));
+  let response = client.messages().create(&params).await?;
+
+  // 检查响应的停止原因是否为 pause_turn
+  if response.stop_reason == Some(StopReason::PauseTurn) {
+      // 使用暂停的内容继续对话
+      let params = params.add_message(response);
+
+      // 发送继续请求
+      let continuation = client.messages().create(params).await?;
+      println!("{continuation:#?}");
+  } else {
+      println!("{response:#?}");
+  }
+  ```
 </CodeGroup>
 
 处理 `pause_turn` 时：
@@ -1007,6 +1031,49 @@ API 会将您的结果附加到仍处于打开状态的助手轮次，运行被�
   else
     puts response
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic schemars --features anthropic/schemars
+  #[derive(JsonSchema)]
+  struct RunCommand {
+      /// The command to run
+      command: String,
+  }
+
+  let client = anthropic::Client::from_env()?;
+
+  let run_command = Tool::for_type::<RunCommand>("run_command")
+      .description("Run a shell command on this computer and return its output.");
+
+  let prompt = "Summarize https://example.com/article and run uname -a to tell me what system \
+      this is on.";
+  let question = MessageParam::user(prompt);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      .add_tool(WebFetchTool20250910::new().max_uses(5))
+      .add_tool(run_command);
+  let response = client.messages().create(&params).await?;
+
+  let tool_results: Vec<_> = response
+      .tool_uses()
+      // 在此运行您的工具。此示例返回一个固定字符串。
+      .map(|call| call.result("Linux demo-host 6.8.0-52-generic x86_64 GNU/Linux"))
+      .collect();
+
+  if response.stop_reason == Some(StopReason::ToolUse) && !tool_results.is_empty() {
+      // 若此响应中的 server_tool_use 块没有对应的结果块，则表示其尚未完成；
+      // 其结果将在后续响应中返回。
+      // 仅发回客户端 tool_result 块，并使用相同的工具。
+      let params = params
+          .add_message(response)
+          .add_message(MessageParam::user(tool_results));
+      let continuation = client.messages().create(params).await?;
+      // 如果 web_fetch 被延迟，它将在此请求中运行，且其
+      // web_fetch_tool_result 是 continuation.content 的第一个块。
+      println!("{continuation:#?}");
+  } else {
+      println!("{response:#?}");
+  }
   ```
 </CodeGroup>
 

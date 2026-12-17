@@ -173,6 +173,11 @@ Claude Opus 5.5 可在以下平台使用：
   model = Anthropic::Model::CLAUDE_OPUS_5 # Before
   model = Anthropic::Model::CLAUDE_OPUS_5_5 # After
   ```
+
+  ```rust Rust
+  let model = Model::ClaudeOpus5; // Before
+  let model = Model::ClaudeOpus5_5; // After
+  ```
 </CodeGroup>
 
 然后移除所有 `thinking: {"type": "disabled"}` 或 `thinking: {"type": "enabled", ...}` 设置，改为选择一个 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。将 `tool_choice` 类型 `any` 和 `tool` 替换为 `auto` 加上[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。如果您通过 `computer_20251124` 使用计算机使用功能，请[迁移到工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。如果您的界面会显示工具调用之间的文本，还需设置 `thinking.display`；请参阅[工具调用之间的文本以思考块返回](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#text-between-tool-calls)。有关从 Claude Opus 5 及更早模型迁移的分步说明以及完整检查清单，请参阅[Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。

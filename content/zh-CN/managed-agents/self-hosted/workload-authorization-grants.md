@@ -75,7 +75,7 @@ description: 让您的自托管 Claude Managed Agents 服务器为每个智能�
     针对以下情况检查每个条目：
 
     * **没有端口：** 它允许所有端口，因此请改为逐一指定正在使用的端口。
-    * **新的私有主机：** 如果您控制其 DNS 记录，也请将其名称列在 [`mcp.private_hostnames`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry) 下，且不带端口。
+    * **新的私有主机：** 如果您控制其 DNS 记录，也请将其名称列在 [`mcp.private_hostnames`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers#private-addresses) 下。不要带端口。
     * **设置了 `CMA_MCP__ALLOWED_HOSTNAMES`（即使为空）：** 它优先于该文件，因此也请[更改该变量](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#pass-a-credential-to-the-compose-stack)。
   </Step>
 
@@ -156,7 +156,7 @@ description: 让您的自托管 Claude Managed Agents 服务器为每个智能�
 
 [OAuth 凭据的验证端点](https://platform.claude.com/docs/zh-CN/api/beta/vaults/credentials/mcp_oauth_validate)无法测试 `wag` 凭据，因此会返回 `400` 错误。
 
-如果该凭据替换了另一个凭据，请在不再有任何东西使用之前的密钥后，在其签发处撤销该密钥，并删除其凭据。[归档可能会使密钥仍被存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-behave-differently)。
+如果该凭据替换了另一个凭据，请在不再有任何东西使用之前的密钥后，在其签发处撤销该密钥，并删除其凭据。[归档可能会使密钥仍被存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#vault-credentials)。
 
 ## 停止智能体的访问权限
 
@@ -182,11 +182,11 @@ description: 让您的自托管 Claude Managed Agents 服务器为每个智能�
 
 ### 如果您升级
 
-在[升级之前](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#before-you-upgrade)，请检查新版本的 `CHANGELOG.md` 中有关授权许可的更改，并将这些更改告知每个授权服务器的管理员。
+在[升级之前](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#before-you-upgrade)，请检查新版本的 `CHANGELOG.md` 中有关授权许可的更改。将这些更改告知每个授权服务器的管理员。
 
 ### 如果您回滚升级
 
-在[回滚升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#roll-back)之前，请保存 API 中每个有效 `wag` 凭据的记录。请使用可以读取所有 vault 的调用方，例如 `admin`。有关完整步骤，请参阅您要离开的版本的[归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)。0.17 或更早的版本不支持授权许可，如果设置了 `agent_identity.wag` 则无法启动。在该设置下不支持 `client_id` 的版本，如果设置了 `client_id` 则无法启动。
+在[回滚升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back)之前，请保存 API 中每个有效 `wag` 凭据的记录。请使用可以读取所有 vault 的调用方，例如 `admin`。有关完整步骤，请参阅您要离开的版本的[归档中的文档](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted#where-to-start)。0.17 或更早的版本不支持授权许可，如果设置了 `agent_identity.wag` 则无法启动。在该设置下不支持 `client_id` 的版本，如果设置了 `client_id` 则无法启动。
 
 <Warning>
   恢复操作可能会移除 `wag` 凭据。此后，会话将使用其他凭据或不使用凭据调用其 MCP 服务器。

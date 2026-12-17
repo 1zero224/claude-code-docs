@@ -31,12 +31,12 @@ marketplace 源是一个单独的对象，说明 Claude Code 从哪里获取 mar
 
 * **marketplace 文件**：[顶级字段](#top-level-fields) 和 [插件条目](#plugin-entries)
 * **条目的 `source`**：[插件源](#plugin-sources)
-* **设置中的 `source` 对象**：[Marketplace 源](#marketplace-sources)
+* **设置中的 `source` 对象**：[市场源](#marketplace-sources)
 * **来自 [`claude plugin validate <path>`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 的输出**：[验证消息](#validation-messages)
 
 ## Marketplace 文件
 
-将 marketplace 文件保存在 marketplace 目录中的 `.claude-plugin/marketplace.json`。如果你将文件保存在存储库中的其他位置，用户必须在 [`extraKnownMarketplaces`](https://code.claude.com/docs/zh-CN/settings-reference#extraknownmarketplaces) 中声明 marketplace，并在其源上设置 `path`，因为 `claude plugin marketplace add` 没有该选项。
+将市场文件保存在市场目录中的 `.claude-plugin/marketplace.json`。
 
 包含 `.claude-plugin/` 的目录称为 marketplace 根目录，每个相对插件源都从它解析，而不是从 `.claude-plugin/`。
 
@@ -48,7 +48,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 你不能给你的 marketplace 以下任何名称：
 
-* **官方 marketplace 名称**：`claude-code-marketplace`、`claude-code-plugins`、`claude-plugins-official`、`anthropic-marketplace`、`anthropic-plugins`、`agent-skills`、`anthropic-agent-skills`、`life-sciences`、`knowledge-work-plugins`、`claude-for-legal`、`claude-for-financial-services`、`financial-services-plugins`、`first-party-plugins` 和 `claude-tag-plugins`。除非 marketplace 来自 `github.com/anthropics/` 下的 `github` 或 `git` [marketplace 源](#marketplace-sources)，否则保留。
+* **官方 marketplace 名称**：`claude-code-marketplace`、`claude-code-plugins`、`claude-plugins-official`、`anthropic-marketplace`、`anthropic-plugins`、`agent-skills`、`anthropic-agent-skills`、`life-sciences`、`knowledge-work-plugins`、`claude-for-legal`、`claude-for-financial-services`、`financial-services-plugins`、`first-party-plugins` 和 `claude-tag-plugins`。除非 marketplace 来自 `github.com/anthropics/` 下的 `github` 或 `git` [市场源](#marketplace-sources)，否则保留。
 * **社区 marketplace 名称**：`claude-community`、`claude-plugins-community` 和 `healthcare`。保留规则与官方名称相同。
 * **插件目录名称**：`anthropic-plugin-directory` 和 `claude-plugin-directory`。保留规则与官方名称相同。
 * **冒充官方 marketplace 的名称**：名称如 `official-claude-plugins` 或 `claude-plugins-v2`，以及任何包含非 ASCII 字符的名称。错误是 `Marketplace name impersonates an official Anthropic/Claude marketplace`。名称中的控制或双向格式化字符也会报告 `Marketplace name cannot contain control or bidirectional-formatting characters`。已在这样的名称下注册的 marketplace 停止加载，连同其插件。
@@ -58,7 +58,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * **以 `claudeai-` 开头的名称**：为托管在 claude.ai 上的 marketplace 保留。`claude plugin marketplace add` 拒绝任何其他使用此类名称的 marketplace，错误为 `Cannot add marketplace "<name>": names starting with "claudeai-" are reserved for marketplaces hosted on claude.ai`。
 * **已注册 GitHub 市场的下载文件夹名称 `<owner>-<repo>`**：对于从 `github` 源（例如 `acme/x-tools`）添加的市场，无论该市场自身的 `name` 是什么，Claude Code 都会通过名为 `acme-x-tools` 的文件夹下载它。当该市场以 `acme-x-tools` 以外的名称注册时，`claude plugin marketplace add` 会在下载另一个名为 `acme-x-tools` 的市场后拒绝它，并报告 `Can't use the marketplace name "acme-x-tools"`。此检查需要 Claude Code v2.1.290 或更高版本。
 
-当已注册的市场因其名称模仿官方市场而停止加载时，`claude plugin list` 和 `/plugin` 会报告 `Claude Code refuses the marketplace name "<name>"`。该消息会提示您删除该市场。删除它也会卸载其插件，并删除这些插件的数据、选项和密钥。此命名拒绝消息需要 Claude Code v2.1.282 或更高版本。
+当已注册的市场因其名称模仿官方市场而停止加载时，`claude plugin list` 和 `/plugin` 会报告 `Claude Code refuses the marketplace name "<name>"`。该消息会提示您删除该市场。删除它也会卸载其插件，并[在可行的情况下](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-marketplace-remove)删除这些插件的数据、选项和密钥。此命名拒绝消息需要 Claude Code v2.1.282 或更高版本。
 
 如果某个设置文件以内联方式声明了该市场，该消息会提示您在删除旧名称之前先重命名其条目。有关步骤，请参阅 [Claude Code refuses the marketplace name](https://code.claude.com/docs/zh-CN/errors.md#claude-code-refuses-the-marketplace-name)。该消息在 Claude Code v2.1.292 或更高版本中会列出这些步骤。
 
@@ -76,7 +76,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `version` | string | Marketplace 清单版本 |
 | `metadata.description`、`metadata.version` | string | `description` 和 `version` 的备用位置 |
 | `metadata.pluginRoot` | string | 裸插件源名称解析所在的目录。请参阅 [相对路径插件源](#relative-path-plugin-source) |
-| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载。请参阅 [托管和维护 marketplace](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
+| `forceRemoveDeletedPlugins` | boolean | 当为 `true` 时，从 `plugins` 中删除的插件会在用户的机器上卸载，但存在例外情况。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 | `allowCrossMarketplaceDependenciesOn` | 字符串数组 | 其插件可作为依赖安装的市场名称。请参阅 [依赖另一个市场中的插件](https://code.claude.com/docs/zh-CN/plugins/dependencies.md#depend-on-a-plugin-from-another-marketplace) |
 | `renames` | object | 从插件以前的 `name` 映射到其当前名称；对于已删除的插件，则映射到 `null`。请参阅 [托管和维护市场](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md) |
 
@@ -84,7 +84,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 `marketplace.json` 的顶级 `plugins` 数组中的每个对象指明一个插件并说明从哪里获取它。`name` 和 `source` 是必需的。
 
-条目也接受除 [目录列表字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#directory-listing-fields) 以外的每个 [`plugin.json` 字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference)，如 `description`、`version`、`author`、`commands` 和 `hooks`。有关这些字段何时适用，请参阅 [条目如何与 plugin.json 结合](#entry-and-plugin-json)。
+除了[目录列表字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference.md#directory-listing-fields)之外，条目还接受所有 [`plugin.json` 字段](https://code.claude.com/docs/zh-CN/plugins/manifest-reference)，例如 `description`、`version`、`author`、`commands` 和 `hooks`。有关这些字段何时生效，请参阅[条目如何与 plugin.json 组合](#entry-and-plugin-json)。
 
 该表列出条目自己的字段，以及含义在条目中发生变化的清单字段。
 
@@ -103,7 +103,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `defaultEnabled` | boolean | 默认 `true`。当用户未在 [`enabledPlugins`](https://code.claude.com/docs/zh-CN/settings-reference#enabledplugins) 中设置时，插件是否启动时启用。条目值优先于 `plugin.json` |
 | `displayName` | string | 在 UI 中显示的人类可读名称。当条目和插件的 `plugin.json` 都未设置时，用户看到插件的 `name` |
 | `metadata` | object | 用于您自己字段的自由格式对象。Claude Code 不读取它 |
-| `headers` | object | Claude Code 在下载此条目的 [archive](#archive-plugin-source) 时发送的 HTTP 标头。此处设置的标头替换市场源的 [`headers`](#fields-by-type) 中同名的标头。需要 Claude Code v2.1.238 或更高版本 |
+| `headers` | object | Claude Code 在下载此条目的[存档](#archive-plugin-source)时发送的 HTTP 标头。此处设置的标头替换市场源的 [`headers`](#fields-by-type) 中同名的标头。需要 Claude Code v2.1.238 或更高版本 |
 | `headersHelper` | string | 打印此条目的 archive 下载标头的命令，作为一个 JSON 对象，用于会过期的凭据。条目还必须设置 [`"strict": false`](#strict-mode)。需要 Claude Code v2.1.238 或更高版本。请参阅 [验证 archive 下载](https://code.claude.com/docs/zh-CN/plugins/host-marketplace.md#authenticate-archive-downloads) |
 
 ### 条目如何与 plugin.json 结合
@@ -113,9 +113,9 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 * **没有 `plugin.json`**：条目是清单，无论 `strict` 如何。[`mcpServers`、`lspServers`、`userConfig` 和 `channels`](https://code.claude.com/docs/zh-CN/plugins/manifest-reference) 等条目字段适用。
 * **`plugin.json` 存在**：`plugin.json` 是清单。[严格模式](#strict-mode) 决定条目的六个组件字段 `commands`、`agents`、`skills`、`hooks`、`outputStyles` 和 `themes` 是与其结合还是作为冲突被拒绝。条目 `mcpServers`、`lspServers`、`userConfig` 和 `channels` 不适用。在 `plugin.json` 中声明它们。
 
-#### 条目中的 Hooks
+#### 条目中的 hook
 
-将条目的 `hooks` 字段写成内联对象，将 hook 事件名称映射到匹配器数组。如果您改为写文件路径或数组，Claude Code 会为插件报告错误，例如 `not yet supported in a marketplace entry`。`claude plugin validate` 命令仍会让该条目通过。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
+将条目的 `hooks` 字段写成内联对象，将 hook 事件名称映射到匹配器数组。如果您改为写文件路径或数组，Claude Code 会为插件报告错误，例如 `not yet supported in a marketplace entry`。将基于文件的 hook 放在插件自己的 [`hooks/hooks.json`](https://code.claude.com/docs/zh-CN/plugins/components) 或 `plugin.json` 中。
 
 #### 显示字段
 
@@ -153,7 +153,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 | `archive` | `url`, `sha256` | HTTPS 上的 Zip 存档 |
 | `command` | `command`, `timeout`, `mode` | 由 Claude Code 在用户机器上运行的命令打印的目录 |
 
-名称 `url` 和 `github` 也是[marketplace 源](#marketplace-sources)类型，其中 `url` 表示直接链接到 `marketplace.json` 文件而不是 git 仓库。`git` 仅作为 marketplace 源存在，`npm` 既作为 marketplace 源也作为插件源存在。`git-subdir`、`archive` 和 `command` 仅作为插件源存在。
+名称 `url` 和 `github` 也是[市场源](#marketplace-sources)类型，其中 `url` 表示直接链接到 `marketplace.json` 文件而不是 git 仓库。`git` 仅作为 marketplace 源存在，`npm` 既作为 marketplace 源也作为插件源存在。`git-subdir`、`archive` 和 `command` 仅作为插件源存在。
 
 对于 marketplace 仓库本身的子目录中的插件，使用相对路径。对于其他仓库的子目录，使用 `git-subdir`。
 
@@ -174,7 +174,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 { "name": "formatter", "source": "./plugins/formatter" }
 ```
 
-相对路径仅在 Claude Code 拥有 marketplace 文件时才能解析，所以检查 [marketplace 源](#marketplace-sources)类型：
+相对路径仅在 Claude Code 拥有 marketplace 文件时才能解析，所以检查[市场源](#marketplace-sources)类型：
 
 * **`github`、`git`、`file` 和 `directory`**：Claude Code 拥有 marketplace 的文件。
 * **`url`**：Claude Code 仅获取 `marketplace.json`，所以相对路径无法解析。给每个插件一个对象源，如 `github` 或 `git-subdir`。
@@ -253,7 +253,7 @@ Claude Code 忽略未知的顶级键或插件条目键，而不是拒绝它，�
 
 ### git-subdir 插件源
 
-`url` 接受完整的 git URL 或 GitHub `owner/repo` 简写。`path` 是保存插件的子目录，Claude Code 仅检出该子目录。通过 `https` 或 SSH URL 时，Claude Code 会向服务器请求部分克隆，因此从支持部分克隆的主机获取时，大型 monorepo 中的插件无需下载仓库的其余部分即可安装。
+`url` 字段接受完整的 git URL 或 GitHub `owner/repo` 简写。`path` 字段是包含插件的子目录，Claude Code 仅安装该子目录。使用 `https` 或 SSH URL 且主机支持[部分克隆](https://git-scm.com/docs/partial-clone)时，大型 monorepo 中的插件无需下载仓库中大部分其他文件即可安装。
 
 ```json theme={null}
 {
@@ -371,7 +371,7 @@ Claude Code 在获取任何内容之前会检查 `package` 值。被拒绝的值
 * **在目录内启动的会话**：在打印目录或其下方任何地方启动的会话不加载插件。
 * **不在 Windows 上**：Claude Code 拒绝在 Windows 上安装链接模式插件。在那里声明 `"mode": "copy"`。
 
-## Marketplace 源
+## 市场源
 
 marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在你添加 marketplace 时为你构建一个，你在设置中自己编写一个：
 
@@ -473,9 +473,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 `claude plugin validate <path>` 接受市场根目录或市场文件本身。若要让该文件[作为市场进行验证](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#validate-a-manifest-file)而不是作为插件 manifest 进行验证，请将其命名为 `marketplace.json`。有关退出码和 `--strict`，请参阅 [plugin validate](https://code.claude.com/docs/zh-CN/plugins/cli-reference.md#plugin-validate)。
 
-消息通过索引指明插件条目，写作 `plugins.1.source` 或 `plugins[1].source`。
-
-以条目索引和 `plugin.json →` 为前缀的消息，例如 `plugins[2] plugin.json →`，涉及该插件自己的文件。[`claude plugin validate` 报告错误](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-plugin-validate-reports-errors) 列出这些消息及其修复。
+消息通过索引指明插件条目，写作 `plugins.1.source` 或 `plugins[1].source`。以条目索引和 `plugin.json →` 为前缀的消息，例如 `plugins[2] plugin.json →`，涉及该插件自己的文件。有关其中部分消息的修复方法，请参阅 [`claude plugin validate` 报告错误](https://code.claude.com/docs/zh-CN/plugins/troubleshooting#claude-plugin-validate-reports-errors)。
 
 提及 Claude Desktop 的警告会标记 Claude Desktop 拒绝的名称。
 
@@ -505,8 +503,10 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 | `Plugin "x" sets headersHelper but is not "strict": false` | 错误 | `plugins[i].headersHelper`，在 `archive` 条目上 |
 | `chain does not resolve (<reason>) — target must be a name in plugins[], a key in renames, or null` | 错误 | `renames.<old>` |
 | `target "x" is not a valid plugin name (PluginIdSchema)` | 错误 | `renames.<old>` |
+| `<path> is a link. Claude Code may unpack the plugin's MCP bundles through it and write outside the plugin. Delete it.` | 错误 | `plugins[i].source`，当插件在 `.mcpb-cache` 文件夹处或其内部附带链接时 |
 | `Unknown field 'x'. Claude Code ignores it at load time.` | 警告 | 消息所指明的键，位于顶级、`metadata` 下、条目中或条目的 `relevance` 下 |
 | `'engines' must be an object such as { "claude-code": ">=2.1.0" }; got <type>. It will be ignored at load time.` | 警告 | `plugins[i].engines` |
+| `The file-path and array forms are not yet supported in a marketplace entry` | 警告；当消息指出插件将无法加载时为错误 | `plugins[i].hooks`。请参阅 [条目中的 hook](#hooks-in-an-entry) |
 | `Marketplace has no plugins defined` | 警告 | `plugins` 为空 |
 | `Plugin "x" sets headers/headersHelper, which only apply to "archive" sources; they have no effect on this entry.` | 警告 | `plugins[i].headers` 或 `plugins[i].headersHelper`，在 `source` 不是 `archive` 的条目上 |
 | `Plugin "x" fetches its archive with a headersHelper but sets no sha256 pin` | 警告 | `plugins[i].source.sha256` |
@@ -533,7 +533,7 @@ marketplace 源说明 Claude Code 从哪里获取 `marketplace.json`。CLI 在�
 
 ### 验证未捕获的失败
 
-`claude plugin validate` 不会报告每个失败。写作文件路径或数组的条目 `hooks` 通过验证，错误仅在插件加载时出现，如 [条目中的 hook](#hooks-in-an-entry) 所述。获取 `source` 的错误也仅在安装后出现，不在验证中出现。
+在 `claude plugin validate` 通过后，安装或加载插件时仍可能出现错误，例如获取其 `source` 失败。
 
 [`claude plugin list`](https://code.claude.com/docs/zh-CN/plugins/cli-reference) 显示加载失败的插件及其错误，[排查插件问题](https://code.claude.com/docs/zh-CN/plugins/troubleshooting.md) 涵盖加载时字符串。
 

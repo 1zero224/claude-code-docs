@@ -62,7 +62,7 @@ Before installing Claude Desktop, you can confirm that a device can run tasks by
 | Linux (Arm) | [Readiness check for Linux arm64](https://claude.ai/api/desktop/linux/arm64/cowork-readiness-check/latest/redirect) |
 | Linux (x64) | [Readiness check for Linux x64](https://claude.ai/api/desktop/linux/x64/cowork-readiness-check/latest/redirect) |
 
-Open the downloaded program to run the check. A ready device reports **This computer is ready for Cowork**.
+Open the downloaded program to run the check. A ready device reports **This computer is ready for Claude's workspace**. An earlier download reports **This computer is ready for Cowork**.
 
 On Linux, run the downloaded file in your terminal, from the folder that holds it and without `sudo`: `chmod +x cowork-readiness-check && ./cowork-readiness-check`. A ready device prints `Result: SUPPORTED`. Until the [QEMU and UEFI firmware packages](https://code.claude.com/docs/en/desktop-linux#cowork-requirements) are installed, the check prints `Result: NOT SUPPORTED`. `apt install claude-desktop` installs them by default.
 

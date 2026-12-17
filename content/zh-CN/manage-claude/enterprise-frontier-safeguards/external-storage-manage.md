@@ -5,7 +5,7 @@ description: 检查您存储桶的状态，在存储桶停止工作时修复它�
 ---
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 请在工作区将[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage)与 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) (EFS) 一起使用后使用本页面。本页面介绍如何检查您存储桶的状态、在存储桶停止工作时修复它，以及更改或停止使用它。
@@ -122,6 +122,18 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
   storage = client.beta.organization.external_storage.retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK")
 
   puts "status: #{storage.status.type}"
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage
+      .retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("status: {}", storage.status.kind());
   ```
 </CodeGroup>
 
@@ -452,6 +464,35 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 
   puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::{
+      AnthropicBeta,
+      organization::workspaces::{
+          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let storage = BetaStorageMemberParam::internal();
+  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
+  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+      .safeguards_storage(storage)
+      .human_review(review);
+  let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .inference_data_privacy(privacy)
+      .add_beta(AnthropicBeta::Efs2026_10_01);
+  let workspaces = client.beta().organization().workspaces();
+  let workspace = workspaces.update(params).await?;
+
+  if let Some(privacy) = workspace.inference_data_privacy
+      && let Some(storage) = privacy.safeguards_storage
+  {
+      println!("safeguards_storage: {}", storage.kind());
+  }
+  ```
 </CodeGroup>
 
 如果[您组织的策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)要求使用客户自有存储，或要求关闭 Anthropic Human Review，那么对于保留密封的安全数据的工作区，Anthropic 会以 `workspace_policy_violation` 拒绝此请求。请先更改该策略，然后再发送请求。
@@ -551,6 +592,17 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
   deleted = client.beta.organization.external_storage.delete("estrg_01SDCCSbTxrXDpWc1phhtcfK")
 
   puts "id: #{deleted.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let deleted = external_storage
+      .delete("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("id: {}", deleted.external_storage_id);
   ```
 </CodeGroup>
 

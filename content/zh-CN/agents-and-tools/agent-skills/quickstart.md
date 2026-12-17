@@ -39,7 +39,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -114,7 +114,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.20.0
+    VERSION=2.21.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -255,6 +255,15 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   skills.data.each do |skill|
     puts "#{skill.id}: #{skill.display_name}"
   end
+  ```
+
+  ```rust Rust
+  // 列出由 Anthropic 管理的 Skills
+  let params = SkillListParams::new().source("anthropic");
+  let mut skills = client.skills().list(params).auto_pager();
+  while let Some(skill) = skills.try_next().await? {
+      println!("{}: {}", skill.id, skill.display_name);
+  }
   ```
 </CodeGroup>
 
@@ -502,6 +511,23 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   )
 
   puts "stop_reason=#{response.stop_reason}, blocks=#{response.content.length}"
+  ```
+
+  ```rust Rust
+  // 使用 PowerPoint Skill 创建消息
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("pptx").version("latest"));
+  let question = MessageParam::user("Create a presentation about renewable energy with 5 slides");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new());
+  let response = client.messages().create(params).await?;
+
+  println!(
+      "stop_reason={:?}, blocks={}",
+      response.stop_reason,
+      response.content.len()
+  );
   ```
 </CodeGroup>
 
@@ -780,6 +806,29 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     puts "Presentation saved to #{output_path}"
   end
   ```
+
+  ```rust Rust
+  // 提取文件 ID。代码执行工具通过其 Bash 子工具运行该 Skill 的代码，
+  // 生成的文件以 bash_code_execution_output 项的形式出现在
+  // bash_code_execution_tool_result 块中。
+  let mut file_id = None;
+  for block in &response.content {
+      if let ContentBlock::BashCodeExecutionToolResult(block) = block
+          && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
+          && let Some(output) = result.content.last()
+      {
+          file_id = Some(&output.file_id);
+      }
+  }
+
+  if let Some(file_id) = file_id {
+      // 下载文件并保存
+      let output_path = std::env::temp_dir().join("renewable_energy.pptx");
+      let file_content = client.files().download(file_id).await?;
+      file_content.save_to(&output_path).await?;
+      println!("Presentation saved to {}", output_path.display());
+  }
+  ```
 </CodeGroup>
 
 <Note>
@@ -1002,6 +1051,17 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
   ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("xlsx").version("latest"));
+  let question =
+      MessageParam::user("Create a quarterly sales tracking spreadsheet with sample data");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new());
+  let response = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 创建 Word 文档
@@ -1216,6 +1276,16 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
   ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("docx").version("latest"));
+  let question = MessageParam::user("Write a 2-page report on the benefits of renewable energy");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new());
+  let response = client.messages().create(params).await?;
+  ```
 </CodeGroup>
 
 ### 生成 PDF
@@ -1423,6 +1493,16 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
     ],
     tools: [{type: "code_execution_20260521", name: "code_execution"}]
   )
+  ```
+
+  ```rust Rust
+  let container =
+      ContainerParams::new().add_skill(SkillParams::anthropic("pdf").version("latest"));
+  let question = MessageParam::user("Generate a PDF invoice template");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+      .container(container)
+      .add_tool(CodeExecutionTool20260521::new());
+  let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
 

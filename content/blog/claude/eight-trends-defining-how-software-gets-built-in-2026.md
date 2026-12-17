@@ -28,8 +28,9 @@ For organizations planning their 2026 priorities, four areas demand immediate at
 Organizations that treat agentic coding as a strategic priority will define what becomes possible.
 Read the full **2026 Agentic Coding Trends Report** [here](https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en).
 ‍
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 9, 2026
 ### The political economy of multi-agent governance
@@ -40,6 +41,7 @@ Article Dec 3, 2026
 ### Containing AI agents with honeytokens
 We show how honeytokens, combined with inference hooks, can detect and stop agents that exceed their scope or escape their sandboxes.
 Claude Enterprise
+
 (opens in new tab)](https://www.anthropic.com/research/honeytokens)[
 Article Dec 3, 2026
 ### Understanding the business value of Claude Code
@@ -50,4 +52,15 @@ Article Nov 25, 2026
 ### Migrating our Messages API to Rust
 How we used the existing Messages API to verify the new one, with teams of Claude agents tracking down and fixing differences between the Python and Rust versions.
 Claude Platform
-(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)
+
+(opens in new tab)](https://www.anthropic.com/research/migrating-api-to-rust)[
+Article Nov 13, 2026
+### Building strong safety evaluations
+Recommendations for designing, running, and reporting safety evaluations, based on our own experiences.
+
+(opens in new tab)](https://www.anthropic.com/research/building-strong-safety-evaluations)[
+Article Nov 9, 2026
+### Claude can design electronic prototypes from start to finish
+We asked Claude to design three electronic devices: a speakerphone, a voice-assistant hub, and a handheld virtual pet. The prototypes worked without any fixes to their circuitry.
+(opens in new tab)](https://www.anthropic.com/research/claude-electronics-design)
+View more

@@ -282,7 +282,7 @@ Pick the organization by the kind of assertion you're testing:
 
 [Add the connector for the organization](https://claude.com/docs/connectors/custom/add-unlisted.md#add-the-connector-for-the-organization). If your server is already in the [Connectors Directory](https://claude.com/docs/connectors/directory.md), use a different URL from your listing's, such as a staging deployment. A connector at your listing's URL shows the **Auto-connect** row only after Anthropic marks your listing as supporting Enterprise Managed Auth or enables it for your organization.
 
-To test at the URL of a published listing before it's marked, add the connector to the organization that owns the listing. Then open the listing in the [developer portal](https://claude.ai/directory/manage). On the **Managed authorization** card, click **Set up auto-connect** next to **Test in your organization** to open the setup.
+To test at the URL of a published listing before it's marked, add the connector to the organization that owns the listing. Then open the listing in the [developer portal](https://claude.ai/directory/manage). On the **Auto-connect** card, click **Set up auto-connect** next to **Test in your organization** to open the setup.
 
 To test there from another organization, add the custom connector at that URL in an organization that doesn't have your connector from the directory. Then email `mcp-review@anthropic.com` to have Enterprise Managed Auth enabled for it. Include your listing's name, whether you need a tenant ID, and the **Organization ID** from [**Organization settings > Organization and access**](https://claude.ai/admin-settings/organization).
 
@@ -333,7 +333,7 @@ Anthropic marks only Verified listings as supporting Enterprise Managed Auth, an
 
 Then declare support in the [developer portal](https://claude.ai/directory/manage):
 
-1. Open your listing, and click **Declare support** on the **Managed authorization** card
+1. Open your listing, and click **Declare support** on the **Auto-connect** card
 2. Select **My server accepts ID-JAG tokens (jwt-bearer grant)**, which checks your server's metadata
 3. Under **Identity sources your server accepts**, select **IdP-managed**, **Claude-issued**, or both
 4. Enter your setup documentation's URL in **Setup guide for admins**, and save

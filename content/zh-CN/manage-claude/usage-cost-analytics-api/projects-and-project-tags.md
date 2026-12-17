@@ -21,7 +21,7 @@ featureMetadata:
 在以下情况下，请使用其他方式：
 
 * 想在不编写代码的情况下获取总计或 CSV 文件：claude.ai 中的[按项目或标签查看支出](https://claude.ai/admin-settings/usage/projects)页面，适用于该页面提供的时间段
-* 想获取包含聊天和会话上的标签的总计（与支出页面的总计一样）：[成本端点参考](https://platform.claude.com/docs/zh-CN/api/beta/organization/analytics/cost/list)中的 `tags.claude_apps[<key>]` 分组值
+* 想获取包含聊天和会话上的标签的总计（与支出页面的总计一样）：[在报告中包含聊天和会话标签](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)
 * 想为每位成员设置支出限额：[支出限额 API](https://platform.claude.com/docs/zh-CN/manage-claude/spend-limits-api)
 
 这些报告仅适用于 Claude Enterprise 组织。在 Claude Console 组织中，请使用[用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api) 按工作区细分成本。

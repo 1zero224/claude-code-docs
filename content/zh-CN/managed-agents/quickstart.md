@@ -90,7 +90,7 @@ featureMetadata:
         对于 Linux 环境，请直接下载发布版二进制文件。
 
         ```bash
-        VERSION=2.20.0
+        VERSION=2.21.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -165,7 +165,7 @@ featureMetadata:
     对于 Linux 环境，请直接下载发布版二进制文件。
 
     ```bash
-    VERSION=2.20.0
+    VERSION=2.21.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -214,7 +214,7 @@ featureMetadata:
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
         ```
       </Tab>
 
@@ -223,7 +223,7 @@ featureMetadata:
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -251,6 +251,13 @@ featureMetadata:
   <Tab title="PHP">
     ```bash
     composer require "anthropic-ai/sdk" "guzzlehttp/guzzle:^7"
+    ```
+  </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic
+    cargo add tokio --features macros,rt-multi-thread
     ```
   </Tab>
 </Tabs>
@@ -572,6 +579,44 @@ featureMetadata:
       </CodeGroupItem>
 
       <CodeGroupItem>
+        ```rust Rust
+        use anthropic::types::beta::{
+            agents::{
+                AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params, BetaManagedAgentsModel,
+                BetaManagedAgentsWebFetchToolConfigParams, BetaManagedAgentsWebSearchToolConfigParams,
+            },
+            environments::{BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams},
+            sessions::{
+                SessionCreateParams,
+                events::{
+                    BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+                    BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+                },
+            },
+        };
+
+        #[tokio::main]
+        async fn main() -> anthropic::Result<()> {
+            let client = anthropic::Client::from_env()?;
+
+            let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+                .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+                .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+            let params = AgentCreateParams::builder()
+                .name("Coding Assistant")
+                .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+                .system("You are a helpful coding assistant. Write clean, well-documented code.")
+                .add_tool(toolset)
+                .build();
+            let agent = client.beta().agents().create(params).await?;
+
+            println!("Agent ID: {}, version: {}", agent.id, agent.version);
+        ```
+
+        保存返回的 `agent.id`。您创建的每个会话都会引用它。
+      </CodeGroupItem>
+
+      <CodeGroupItem>
         ```hcl Terraform
         terraform {
           required_providers {
@@ -803,6 +848,19 @@ featureMetadata:
       </CodeGroupItem>
 
       <CodeGroupItem>
+        ```rust Rust
+        let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+        let params = EnvironmentCreateParams::new("quickstart-env")
+            .config(BetaCloudConfigParams::new().networking(networking));
+        let environment = client.beta().environments().create(params).await?;
+
+        println!("Environment ID: {}", environment.id);
+        ```
+
+        同样保存返回的 `environment.id`。
+      </CodeGroupItem>
+
+      <CodeGroupItem>
         ```hcl Terraform
         resource "anthropic_beta_environment" "quickstart_env" {
           name = "quickstart-env"
@@ -944,6 +1002,17 @@ featureMetadata:
       )
 
       puts "Session ID: #{session.id}"
+      ```
+
+      ```rust Rust
+      let params = SessionCreateParams::builder()
+          .agent(&agent.id)
+          .environment_id(&environment.id)
+          .title("Quickstart session")
+          .build();
+      let session = client.beta().sessions().create(params).await?;
+
+      println!("Session ID: {}", session.id);
       ```
     </CodeGroup>
   </Step>
@@ -1201,6 +1270,39 @@ featureMetadata:
           # 忽略其他事件类型
         end
       end
+      ```
+
+      ```rust Rust
+      let events = client.beta().sessions().events();
+      let mut stream = events.stream(&session.id).await?;
+
+      // 在流打开后发送用户消息
+      let task = "Create a Python script that generates the first 20 Fibonacci numbers \
+                  and saves them to fibonacci.txt";
+      let params = EventSendParams::builder()
+          .session_id(&session.id)
+          .events([BetaManagedAgentsEventParams::user_message(task)])
+          .build();
+      events.send(params).await?;
+
+      // 处理流式传输事件
+      while let Some(event) = stream.try_next().await? {
+          match event {
+              Event::AgentMessage(event) => {
+                  for block in event.content {
+                      if let Block::Text(block) = block {
+                          print!("{}", block.text);
+                      }
+                  }
+              }
+              Event::AgentToolUse(event) => println!("\n[Using tool: {}]", event.name),
+              Event::SessionStatusIdle(_) => {
+                  println!("\n\nAgent finished.");
+                  break;
+              }
+              _ => {}
+          }
+      }
       ```
     </CodeGroup>
 

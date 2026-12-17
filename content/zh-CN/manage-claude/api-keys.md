@@ -111,7 +111,7 @@ content-type: application/json
 
   ```typescript TypeScript
   const client = new Anthropic(); // reads ANTHROPIC_API_KEY
-  // 或者传入从密钥管理器加载的密钥：
+  // 或者传入您从密钥管理器加载的密钥：
   // const client = new Anthropic({ apiKey: keyFromYourSecretsManager });
   ```
 
@@ -146,6 +146,13 @@ content-type: application/json
   client = Anthropic::Client.new # reads ANTHROPIC_API_KEY
   # 或者传入从密钥管理器加载的密钥：
   # client = Anthropic::Client.new(api_key: key_from_your_secrets_manager)
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?; // reads ANTHROPIC_API_KEY
+
+  // 或者传入从 secrets manager（密钥管理器）中加载的密钥：
+  // let client = anthropic::Client::new(key_from_your_secrets_manager)?;
   ```
 </CodeGroup>
 
@@ -365,6 +372,27 @@ content-type: application/json
   end
 
   workspace_client = Anthropic::Client.new(middleware: [workspace_middleware])
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?; // reads ANTHROPIC_API_KEY
+
+  let question = MessageParam::user("Hello, Claude");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+
+  // 对于作用域为组织的密钥，每个 Claude API 请求都必须包含此项。
+  // 对于作用域为单个工作区的密钥，请省略此标头。
+  let message = client
+      .messages()
+      .create(params)
+      .header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+      .await?;
+  println!("{:?}", message.content);
+
+  // 或者为此客户端的所有请求统一设置一次：
+  let workspace_client = anthropic::ClientBuilder::from_env()
+      .default_header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+      .build()?;
   ```
 </CodeGroup>
 

@@ -129,7 +129,7 @@ Follow the guide for your task:
 
 To write the configuration yourself, set `inferenceProvider` to `gateway`, and supply the base URL and credentials with these keys.
 
-To send additional HTTP headers on every inference request (tenant routing, org IDs, and similar), set [`inferenceCustomHeaders`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecustomheaders), which applies to all providers.
+To send additional HTTP headers on every inference request (tenant routing, org IDs, and similar), set [`inferenceCustomHeaders`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecustomheaders), which applies to all providers. To send a value that differs by chat, task, or Code session, such as a client's code, give a tag a [`header`](https://claude.com/docs/third-party/claude-desktop/usage-tags#see-cost-by-tag-at-your-gateway-or-provider).
 
 [Entry labels](https://claude.com/docs/third-party/claude-desktop/configuration.md#entry-labels) says what each label means.
 

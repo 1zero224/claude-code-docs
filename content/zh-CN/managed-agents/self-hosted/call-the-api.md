@@ -236,6 +236,28 @@ export ENVIRONMENT_ID=env_01595EKxaaTTGwwY3kyXdtbs
   )
   puts session.id
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::beta::sessions::{
+          BetaManagedAgentsSessionInitialEventParams, SessionCreateParams,
+      };
+
+      let client = anthropic::Client::from_env()?;
+
+      let task = "List the files in the working directory.";
+      let event = BetaManagedAgentsSessionInitialEventParams::user_message(task);
+      let params = SessionCreateParams::builder()
+          .agent(std::env::var("AGENT_ID")?)
+          .environment_id(std::env::var("ENVIRONMENT_ID")?)
+          .add_initial_event(event)
+          .build();
+      let session = client.beta().sessions().create(params).await?;
+      println!("{}", session.id);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 响应中包含会话的 ID，该 ID 以 `sesn_` 开头。智能体会立即开始工作。它的内置工具（例如 `bash`）在为该环境提供服务的 worker 上运行。
@@ -587,6 +609,55 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
     end
   end
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::beta::sessions::events::{
+          BetaManagedAgentsAgentMessageContentBlock, BetaManagedAgentsEventParams,
+          BetaManagedAgentsSessionStatusIdleEventStopReason, BetaManagedAgentsStreamSessionEvents,
+          EventSendParams,
+      };
+
+      let client = anthropic::Client::from_env()?;
+      let session_id = std::env::var("SESSION_ID")?;
+
+      let events = client.beta().sessions().events();
+      let mut stream = events.stream(&session_id).await?;
+
+      let task = "Summarize what you did in one sentence.";
+      let params = EventSendParams::builder()
+          .session_id(&session_id)
+          .add_event(BetaManagedAgentsEventParams::user_message(task))
+          .build();
+      events.send(params).await?;
+
+      while let Some(event) = stream.try_next().await? {
+          match event {
+              BetaManagedAgentsStreamSessionEvents::AgentMessage(event) => {
+                  for block in event.content {
+                      if let BetaManagedAgentsAgentMessageContentBlock::Text(block) = block {
+                          print!("{}", block.text);
+                      }
+                  }
+              }
+              BetaManagedAgentsStreamSessionEvents::SessionError(event) => {
+                  let message = event.error.message().unwrap_or("unknown");
+                  println!("\n[Error: {message}]");
+              }
+              BetaManagedAgentsStreamSessionEvents::SessionStatusIdle(event) => {
+                  match event.stop_reason {
+                      BetaManagedAgentsSessionStatusIdleEventStopReason::RequiresAction(_) => {}
+                      _ => break,
+                  }
+              }
+              BetaManagedAgentsStreamSessionEvents::SessionStatusTerminated(_) => break,
+              _ => {}
+          }
+      }
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 除了打印 `agent.message` 文本外，循环还会处理三种事件：
@@ -604,22 +675,7 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 
 ## 在会话中传入和传出数据
 
-数据通过 worker 的工作目录进入和离开会话。
-
-在快速入门栈上，每个会话的容器启动时，其 `/workspace` 目录中除了会话仓库的克隆之外不包含任何内容。默认情况下，在一轮结束大约一分钟后，容器会退出，Docker 会将其连同该目录一起删除。会话必须保留的任何内容都必须在此之前通过工具调用（例如上传或 `git push`）传出。
-
-容器在启动大约一小时后也会退出，即使正处于某一轮的中途。没有任何设置可以改变这一点。该轮次会在新容器中继续，通常在一两分钟之后，并且您的客户端不会收到关于此切换的任何事件。此切换有两项代价：
-
-* **命令：** 在旧容器中运行的所有内容都会停止。新容器会从头重新运行被中断的工具调用，但不会重新启动智能体留在后台运行的命令。
-* **文件：** 新容器的 `/workspace` 再次为空，只包含会话仓库的全新克隆。
-
-在较长的轮次中，请让智能体边工作边上传或推送其成果，并避免使用运行两次会造成危害的命令。
-
-在 Kubernetes 上，一个会话最多保留一个 pod 约一小时，并且该轮次会以相同的方式继续。有两点不同：新 pod 会在 `/workspace` 中找到会话的文件，并且它会在旧 pod 停止大约 6 分钟后启动。
-
-对于您自己启动的 worker，请在发送需要输入文件的消息之前，将这些文件放入工作目录。之后再从中读取输出文件。
-
-当您自己为每个会话启动容器时，请将包含会话输入文件的目录挂载为容器的工作目录。容器退出后，从中收集输出文件。请参阅[为会话准备文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-per-session#stage-files-for-a-session)。
+数据通过沙箱的工作目录或 Files API 进入和离开会话。[沙箱文件和时间限制](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/sandbox-files)介绍了如何移动文件以及文件的保留时长。
 
 ## 在托管服务指南中查找更多示例
 
@@ -629,17 +685,17 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 
 | 任务 | 托管服务指南 | 在您的服务器上 |
 | ----- | ----- | ----- |
-| 设置智能体的模型、系统提示和版本 | [定义您的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup) | 某些字段[取决于您的推理提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#differences-that-depend-on-your-inference-provider)。 |
-| 选择内置工具，或添加自定义工具 | [工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools) | 要使用 Web 工具，请先按照 [Web 工具需要服务器设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#web-tools-need-a-server-setting)中的说明启用它们。具体有哪些工具取决于您的推理提供商。 |
-| 连接 MCP 服务器并存储其令牌 | [MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)和[使用保管库进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 将 MCP 服务器的主机添加到 [MCP 服务器允许列表](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry)中。将令牌存储为 `static_bearer` 凭据。 |
-| 为智能体提供技能 | [技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills) | 将每个技能作为单独的文件上传，因为您的服务器会拒绝 zip 归档。该指南示例中的[预构建技能](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-arent-available)不可用。 |
+| 设置智能体的模型、系统提示和版本 | [定义您的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup) | 某些字段[取决于您的推理提供商](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider/feature-support)。 |
+| 选择内置工具或添加自定义工具 | [工具](https://platform.claude.com/docs/zh-CN/managed-agents/tools) | 要让智能体进行搜索或获取，请先[开启 Web 工具](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/web-tools#turn-on-web-tools)。具体有哪些工具取决于您的推理提供商。 |
+| 连接 MCP 服务器并存储其令牌 | [MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)和[使用 vault 进行身份验证](https://platform.claude.com/docs/zh-CN/managed-agents/vaults) | 将 MCP 服务器的主机添加到 [MCP 服务器允许列表](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers#allow-an-mcp-server)中。要[使用 OAuth 凭据](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers#oauth)，还需添加令牌端点的主机。 |
+| 为智能体提供技能 | [技能](https://platform.claude.com/docs/zh-CN/managed-agents/skills) | 将每个技能的文件保存在一个顶层文件夹中，例如 `my-skill/SKILL.md`。该指南示例中的[预构建技能](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-arent-available)不可用，因此请改为上传自定义技能。 |
 | 跨会话保留记忆 | [使用智能体记忆](https://platform.claude.com/docs/zh-CN/managed-agents/memory) | 如果您运行自己的 worker，请为它们提供一个可写的 `/mnt/memory` 目录，详见[自托管沙箱中的记忆存储](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted-sandboxes-memory)。 |
-| 将工作交给其他智能体 | [多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration) | 将该指南示例中的 `multiagent_20261001` 块替换为 [`coordinator` 块](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#features-that-behave-differently)。 |
-| 在 Git 仓库中工作 | [访问 GitHub](https://platform.claude.com/docs/zh-CN/managed-agents/github) | 按照 [Git 仓库需要允许列表条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#git-repositories-need-an-allowlist-entry)中的说明，在您服务器的设置中列出 Git 主机。该指南中的示例智能体还需要将 `api.githubcopilot.com` 加入 MCP 服务器允许列表。 |
-| 让评分器根据评分标准检查工作 | [定义结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes) | 以文本形式发送评分标准。Files API 不可用，因此请从工作目录中[收集输出文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#move-data-in-and-out-of-a-session)。 |
+| 将工作交给其他智能体 | [多智能体编排](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration) | 您服务器的设置可以限制或关闭[动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/dynamic-workflows)。 |
+| 在 Git 仓库中工作 | [访问 GitHub](https://platform.claude.com/docs/zh-CN/managed-agents/github) | 在您服务器的设置中[允许该 Git 主机](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/git-repositories#allow-a-git-host)。该指南中的示例智能体还需要将 `api.githubcopilot.com` 加入 MCP 服务器允许列表。 |
+| 让评分器根据评分标准检查工作 | [定义结果](https://platform.claude.com/docs/zh-CN/managed-agents/define-outcomes) | 结果功能不可用，`user.define_outcome` 事件会收到 `400` 错误。请改为在 `user.message` 事件中描述任务。 |
 | 跟踪会话并回答其工具调用 | [会话事件流](https://platform.claude.com/docs/zh-CN/managed-agents/events-and-streaming) | 该指南的第一个示例会在任何暂停时关闭事件流，因此请改为从[发送消息并读取回复](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#send-a-message-and-read-the-reply)中的循环开始。 |
 
-[与托管服务之间的差异](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences)列出了完整清单。在迁移现有应用程序之前，请先查看该页面。
+[与托管服务之间的差异](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences)介绍了更多功能。在迁移现有应用程序之前，请先查看该页面。
 
 ## 运行您自己的 worker
 

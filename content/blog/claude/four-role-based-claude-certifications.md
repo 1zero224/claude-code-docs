@@ -40,8 +40,9 @@ Our certification is gaining momentum inside the consulting and engineering firm
 ## How to find an exam or learn more about the Claude Partner Network
 Certification preparation courses for each credential are available in the Anthropic Partner Academy. Exams are available to members of the Claude Partner Network.
 Firms can join the Claude Partner Network and register practitioners at [http://claude.com/partners](http://claude.com/partners). Membership is free.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
@@ -57,7 +58,18 @@ Claude Managed Agents for Amazon Bedrock and Claude via AWS AI Factories give cu
 Claude Managed Agents
 ](https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws)[
 Article Nov 12, 2026
-### J. Crew brings its signature approach to styling to life with Claude
+### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
-](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)
+](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
+Article Nov 9, 2026
+### JPMorganChase expands Claude Code to more employees across the firm
+Claude Code
+](https://claude.com/resources/articles/jpmorganchase-expands-claude-code)[
+Article Oct 28, 2026
+### IDC brings Quanta into Claude and adopts Claude across the company
+IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
+Claude Cowork
+2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
+](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)
+View more

@@ -98,7 +98,7 @@ CLAUDE_CODE_NO_FLICKER=1 claude
 * **在提示输入中单击**以在您正在输入的文本中的任何位置放置光标。
 * **在 `/` 命令或 `@` 文件列表中单击建议**以接受它。悬停会突出显示光标下的行。
 * **在选择菜单中单击选项**以选择它，例如在 `/model` 或权限提示中。如果单击未能选中该选项，请再次单击或使用键盘。
-* **在多选菜单中单击选项**以切换它，然后单击提交按钮以确认您的选择。单击自由文本行（例如多选题中的 `Other` 行）会聚焦其输入字段，以便您可以输入答案。
+* **在多选菜单中单击选项**以切换它，然后单击提交按钮以确认您的选择。单击自由文本行以输入答案。
 * **单击 `/config` 面板中的设置值**以更改它，并使用鼠标滚轮滚动设置列表。需要 Claude Code v2.1.271 或更高版本。
 * **用鼠标滚轮滚动选择或多选菜单**当它显示的选项多于一次显示的选项时，例如短终端窗口中的 `/model` 列表。当指针悬停在其选项上时，滚轮会滚动列表。需要 Claude Code v2.1.280 或更高版本。
 * **用其滚动条滚动溢出的列表。** 在列表面板（例如 `/skills`、`/mcp` 和 `/plugin` 的 Installed 列表）中，当指针悬停在列表上时，滚动条会出现在有超过适应行数的列表旁边。单击轨道以跳转到该点，或拖动滑块。需要 Claude Code v2.1.281 或更高版本。
@@ -113,6 +113,8 @@ CLAUDE_CODE_NO_FLICKER=1 claude
   * 在 macOS 上的 Ghostty 或 Warp 中，当 Claude Code 能够在[对话旁边](#view-a-file-beside-the-conversation)显示文件时，按住 `Cmd` 并单击文件路径即可在那里打开它。
   * 在 VS Code 集成终端和类似的基于 xterm.js 的终端中，Claude Code 遵循终端自己的链接处理程序，该处理程序使用相同的手势。
 * **单击并拖动**以在对话中的任何位置选择文本。双击选择一个单词、文件路径或 URL。三击选择该行。
+  * 要在不拖动的情况下选择文本，请单击文本的起始位置，然后按住 `Shift` 并单击文本的结束位置。
+  * 如果按住 `Shift` 单击无法选择文本（在某些终端中会出现这种情况），请双击一个单词，然后使用 `Shift` 和箭头键扩展选择。然后按 `Ctrl+C` 复制所选内容。
 * **用鼠标滚轮滚动**以在对话中移动。
 
 选定的文本在鼠标释放时自动复制到您的剪贴板。要关闭此功能，请在 `/config` 中切换"Copy on select"。
@@ -303,7 +305,7 @@ claude
 CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT=1 claude
 ```
 
-在 Windows 上，Claude Code 已经为后台会话和 [agent view](https://code.claude.com/docs/zh-CN/agent-view.md) 自动启用了完整重绘，因此您只需要为直接启动的交互式全屏会话设置该变量。
+在 Windows 上，Claude Code 已经为后台会话和 [Agent 视图](https://code.claude.com/docs/zh-CN/agent-view.md)自动启用了完整重绘，因此您只需要为直接启动的交互式全屏会话设置该变量。
 
 ### 启动时出现 `Claude Code's fullscreen renderer didn't finish starting last time`
 

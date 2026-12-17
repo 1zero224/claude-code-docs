@@ -28,9 +28,19 @@ Claude Science is in beta and included in paid plans, with no change to pricing.
   - **Team and Enterprise plans:** An owner can turn it on in [organization settings (opens in new tab)](https://claude.ai/admin-settings/claude-science), and an admin may need to allow connections to your lab’s computers. Then, members can turn it on at [claude.ai/science (opens in new tab)](http://claude.ai/science). If it isn’t available to your organization yet, see [our FAQ (opens in new tab)](https://claude.com/docs/claude-science/migration-faq).
 **For life sciences research**
 Add the [life sciences plugins (opens in new tab)](https://claude.com/docs/claude-science-in-claude/connectors-and-skills) to connect Claude to databases like PubMed, UniProt, and GEO. Organizations that do biology research can also [apply (opens in new tab)](https://claude.com/form/life-sciences-verification-program) to our [Life Sciences Verification Program (opens in new tab)](https://www.anthropic.com/news/life-sciences-verification-program), which adjusts the safeguards Claude uses so their teams can do a wider range of work.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
@@ -38,7 +48,8 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
@@ -49,4 +60,6 @@ Article Dec 10, 2026
 ### Work has a new rhythm with Claude Duet
 Claude Duet is now out of research preview and available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. We're working to bring it to the EEA, the UK, and Switzerland next.
 Claude Duet
+![](https://assets.claude.com/9273e22b909074c1c2d42ca3514a239623f8af40.svg)
 ](https://claude.com/resources/articles/claude-duet-waitlist-lifted)
+View more

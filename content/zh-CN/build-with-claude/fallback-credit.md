@@ -528,6 +528,53 @@ featureMetadata:
 
   puts JSON.generate({stop_reason: response.stop_reason, model: response.model})
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+  let messages = client.beta().messages();
+
+  fn is_rejection(error: &ApiError) -> bool {
+      // 暂时性错误：在令牌的五分钟有效期内携带该令牌重试
+      let transient = "redemption temporarily unavailable";
+      error.status() == 400 && !error.message().is_some_and(|text| text.contains(transient))
+  }
+
+  let question = BetaMessageParam::user("Hello, Claude");
+  let request = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+      .add_beta(AnthropicBeta::FallbackCredit2026_07_01);
+  let mut response = messages.create(&request).await?;
+
+  if response.stop_reason == Some(BetaStopReason::Refusal)
+      && let Some(BetaStopDetails::Refusal(details)) = &response.stop_details
+      && let Some(token) = &details.fallback_credit_token
+  {
+      let request = request.model(Model::ClaudeOpus4_8);
+      let exact_body = request.clone().fallback_credit_token(token);
+      let mut attempt = exact_body.clone();
+      // 优先使用续写形式，除非该声明不成立
+      if details.fallback_has_prefill_claim != Some(false) {
+          let mut echoed = response.clone();
+          if let Some(BetaContentBlock::Text(block)) = echoed.content.last_mut() {
+              block.text.truncate(block.text.trim_end().len());
+          }
+          attempt = attempt.add_message(echoed);
+      }
+
+      let mut result = messages.create(attempt).await;
+      if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
+          // 回退到未修改的请求体，仍携带该令牌
+          result = messages.create(exact_body).await;
+      }
+      if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
+          // 令牌本身被拒绝：放弃该令牌并在不携带令牌的情况下重试。
+          result = messages.create(request).await;
+      }
+      response = result?;
+  }
+
+  println!("stop_reason: {:?}", response.stop_reason);
+  println!("model: {}", response.model);
+  ```
 </CodeGroup>
 
 ## 适用范围

@@ -52,6 +52,7 @@ This table below lists the beta and research preview features currently availabl
 | **[Track spend by cost code with project tags](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**                               | Enterprise admin  | Beta       |
 | **[Personal Finance](https://support.claude.com/en/articles/18185620-use-personal-finance-with-claude)**                                                         | Connectors        | Beta       |
 | **[File transfers with connectors](https://support.claude.com/en/articles/18534325)**                                                                            | Connectors        | Beta       |
+| **[Sign in to other apps with Claude](https://support.claude.com/en/articles/19079089)**                                                                         | Connectors        | Beta       |
 | **[Projects (new version)](https://support.claude.com/en/articles/18672918)**                                                                                    | Projects          | Beta       |
 | **[Claude Meetings](https://support.claude.com/en/articles/18325154-use-claude-meetings)**                                                                       | Meetings          | Beta       |
 

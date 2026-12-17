@@ -5,7 +5,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
 ---
 
 <Warning>
-  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如仅限内部使用条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。在测试期间，设置和行为可能会发生变化。
+  Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
 使用 Enterprise Frontier Safeguards（EFS）时，[客户自有存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-owned-storage)会将工作区的密封的安全数据保存在您自己云账户中的存储桶里。
@@ -156,6 +156,20 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
 
     当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
   </Tab>
+
+  <Tab title="Rust">
+    使用 `cargo add anthropic --features admin` 开启 SDK 的 Admin API 方法。
+
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+
+    在 Rust 中，错误的文本不包含响应正文，因此请改为在 API 错误上调用 `error_code()`。[按类型捕获错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#catch-errors-by-kind)展示了具体方法。
+  </Tab>
 </Tabs>
 
 ## 注册您的存储桶
@@ -177,7 +191,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
         "type": "aws",
         "account_id": "111122223333",
         "bucket_name": "acme-claude-retention",
-        "region": "us-east-2"
+        "region": "us-east-1"
       }
     }'
   ```
@@ -185,7 +199,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   ```bash CLI
   ant beta:organization:external-storage create \
     --display-name "Claude retention" \
-    --provider-config '{type: aws, account_id: "111122223333", bucket_name: acme-claude-retention, region: us-east-2}'
+    --provider-config '{type: aws, account_id: "111122223333", bucket_name: acme-claude-retention, region: us-east-1}'
   ```
 
   ```python Python
@@ -197,7 +211,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
           "type": "aws",
           "account_id": "111122223333",
           "bucket_name": "acme-claude-retention",
-          "region": "us-east-2",
+          "region": "us-east-1",
       },
   )
 
@@ -214,7 +228,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
       type: "aws",
       account_id: "111122223333",
       bucket_name: "acme-claude-retention",
-      region: "us-east-2"
+      region: "us-east-1"
     }
   });
 
@@ -234,7 +248,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
       {
           AccountID = "111122223333",
           BucketName = "acme-claude-retention",
-          Region = "us-east-2",
+          Region = "us-east-1",
       },
   });
 
@@ -253,7 +267,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   			OfAWS: &anthropic.BetaAWSExternalStorageConfigParam{
   				AccountID:  "111122223333",
   				BucketName: "acme-claude-retention",
-  				Region:     "us-east-2",
+  				Region:     "us-east-1",
   			},
   		},
   	},
@@ -278,7 +292,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
           .providerConfig(BetaAwsExternalStorageConfigParam.builder()
               .accountId("111122223333")
               .bucketName("acme-claude-retention")
-              .region("us-east-2")
+              .region("us-east-1")
               .build())
           .build();
       var storage = client.beta().organization().externalStorage().create(params);
@@ -297,7 +311,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
           'type' => 'aws',
           'accountID' => '111122223333',
           'bucketName' => 'acme-claude-retention',
-          'region' => 'us-east-2',
+          'region' => 'us-east-1',
       ],
   );
 
@@ -314,12 +328,32 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
       type: :aws,
       account_id: "111122223333",
       bucket_name: "acme-claude-retention",
-      region: "us-east-2"
+      region: "us-east-1"
     }
   )
 
   puts "id: #{storage.id}"
   puts "status: #{storage.status.type}"
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::external_storage::{
+      BetaAwsExternalStorageConfigParam, ExternalStorageCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let config = BetaAwsExternalStorageConfigParam::builder()
+      .account_id("111122223333")
+      .bucket_name("acme-claude-retention")
+      .region("us-east-1")
+      .build();
+  let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage.create(params).await?;
+
+  println!("id: {}", storage.id);
+  println!("status: {}", storage.status.kind());
   ```
 </CodeGroup>
 
@@ -341,7 +375,7 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
     "type": "aws",
     "account_id": "111122223333",
     "bucket_name": "acme-claude-retention",
-    "region": "us-east-2"
+    "region": "us-east-1"
   },
   "status": {
     "type": "pending_configuration"
@@ -420,9 +454,19 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 
 ### 2. 创建您的存储桶及其 KMS 密钥
 
-在此步骤中，您将创建存放您数据的存储桶及其 KMS 密钥。KMS 密钥是存储桶的默认加密密钥，因此它会加密 Anthropic 写入其中的内容。此密钥与您附加到工作区的[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)是分开的。
+在此步骤中，您将创建存放您数据的存储桶及其 KMS 密钥。请勿将同一个存储桶用于 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock)。KMS 密钥是存储桶的默认加密密钥，因此它会加密 Anthropic 写入其中的内容。此密钥与您附加到工作区的[客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)是分开的。
 
-请在以下 AWS 区域之一中创建您的存储桶及其 KMS 密钥：`us-east-2`、`us-east-1`、`us-west-2`、`eu-central-1`、`eu-west-1`、`ap-northeast-1` 或 `ap-southeast-2`。之后您无法更改存储桶的区域。存储桶的区域决定了您的云提供商在何处存储该存储桶的对象。它不会改变[模型推理的运行位置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#inference-geo)，也不会改变 Anthropic 处理您数据的位置。Anthropic 建议使用 `us-east-2`，因为 Anthropic 从 `us-east-2` 读取和写入您的存储桶。
+请在以下 AWS 区域之一中创建您的存储桶及其 KMS 密钥：
+
+* `us-east-1`（推荐）
+* `us-east-2`
+* `us-west-2`
+* `eu-central-1`
+* `eu-west-1`
+* `ap-northeast-1`
+* `ap-southeast-2`
+
+之后您无法更改存储桶的区域。存储桶的区域决定了您的云提供商在何处存储该存储桶的对象。它不会改变[模型推理的运行位置](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency#inference-geo)，也不会改变 Anthropic 处理您数据的位置。
 
 设置文件会使用以下设置创建密钥和存储桶：
 
@@ -461,7 +505,7 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 
 </Where>
 
-请在您于对话框中输入的区域创建所有内容，即使文件的标头指定了 `us-east-2`。对于新存储桶，请只运行对话框提供给您的文件，该文件会创建七个角色。如果您已经运行过会创建固定名称角色的较早文件，请参阅[故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)中的"Test setup 显示 Anthropic 无法代入 verify 角色"。
+请在您于对话框中输入的区域创建所有内容，即使文件的标头指定了另一个区域。对于新存储桶，请只运行对话框提供给您的文件，该文件会创建七个角色。如果您已经运行过会创建固定名称角色的较早文件，请参阅[客户自有存储的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#troubleshooting)中的"Test setup 显示 Anthropic 无法代入 verify 角色"。
 
 <Warning title="请勿在使用固定角色名称的设置上运行七角色文件">
   如果您有一个已通过 **Test setup** 且其角色使用固定名称（例如 `anthropic-efs-ingest`）的设置，请保持该设置及其存储目标原样。请勿在该设置的 Terraform 文件夹中应用会创建七个角色的文件，因为应用会删除这些固定名称的角色并切断 Anthropic 的访问。
@@ -523,7 +567,7 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
 | `maintenance` | 读取和写入 `slab/`、`media/` 和 `slab-manifest/` 下的对象，并为其添加删除标记。读取 `inventory/` 下的清单报告以及存储桶的配置。列出 `slab/`、`media/`、`slab-manifest/` 和 `inventory/`。可以列出存储桶中任意位置未完成的分段上传。它从不删除对象版本。 | `kms:GenerateDataKey` 和 `kms:Decrypt` |
 | `media-erasure` | 列出 `media/` 并永久删除其下的对象版本，除此之外不做任何操作。 | 无 |
 | `verify` | 在 `verify/` 下写入、读取和删除测试对象及其版本，并列出该处的对象版本。读取存储桶的配置。可以读取 `inventory/` 下的清单报告 manifest，并列出 `inventory/`。 | `kms:GenerateDataKey`、`kms:Decrypt` 和 `kms:DescribeKey` |
-| `transcripts` | 在 `transcripts/` 下写入对话记录。列出并永久删除其版本。它无法读取对话记录。 | `kms:GenerateDataKey` 和 `kms:Decrypt` |
+| `transcripts` | 在 `transcripts/` 下写入对话记录。可以列出并永久删除其版本。它无法读取对话记录。 | `kms:GenerateDataKey` 和 `kms:Decrypt` |
 | `review` | 在 `review-cases/` 下写入、读取和列出 Safety Case。在 `review-summaries/` 和 `review-notices/` 下写入摘要和 Safety Notices。读取并列出 `review-responses/` 下您团队的回复。可以永久删除案例、摘要和 Safety Notices。它无法读取对话记录，也无法写入、更改或删除回复。 | `kms:GenerateDataKey` 和 `kms:Decrypt` |
 
 每个角色都只信任 Anthropic 的 AWS 账户 `804820989669` 中名称以 `anthropic-storage-broker-` 开头的角色（对于 review 角色，则为 `anthropic-review-broker-`）。调用方必须属于 Anthropic 的 AWS 组织。每个角色还要求您的外部 ID，以及来自该角色允许集合中的源身份。您的设置文件包含每个角色的完整策略。
@@ -676,6 +720,17 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
   storage = client.beta.organization.external_storage.activate("estrg_01SDCCSbTxrXDpWc1phhtcfK")
 
   puts "status: #{storage.status.type}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage
+      .activate("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("status: {}", storage.status.kind());
   ```
 </CodeGroup>
 
@@ -914,6 +969,35 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   )
 
   puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
+  ```
+
+  ```rust Rust
+  use anthropic::types::beta::{
+      AnthropicBeta,
+      organization::workspaces::{
+          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
+  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+      .safeguards_storage(storage)
+      .human_review(review);
+  let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+      .inference_data_privacy(privacy)
+      .add_beta(AnthropicBeta::Efs2026_10_01);
+  let workspaces = client.beta().organization().workspaces();
+  let workspace = workspaces.update(params).await?;
+
+  if let Some(privacy) = workspace.inference_data_privacy
+      && let Some(storage) = privacy.safeguards_storage
+  {
+      println!("safeguards_storage: {}", storage.kind());
+  }
   ```
 </CodeGroup>
 
@@ -1284,6 +1368,20 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
     当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
   </Tab>
+
+  <Tab title="Rust">
+    使用 `cargo add anthropic --features admin` 启用 SDK 的 Admin API 方法。
+
+    本页面上的每个请求都使用同一个凭据。使用具有 `org:admin` 作用域的 [OAuth bearer 令牌](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api#oauth-bearer-token)。或者使用未限定于某个工作区的个人密钥或服务账户密钥（请参阅[密钥类型](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-types)）。无论使用哪种方式，该账户都必须具有管理员角色。请勿使用 Admin API 密钥：它无法附加或分离存储。
+
+    将 `ANTHROPIC_AUTH_TOKEN` 设置为该令牌，或将 `ANTHROPIC_API_KEY` 设置为该密钥。只设置其中一个：如果两者都已设置，SDK 会发送密钥。该令牌的有效期很短：如果请求返回 401 错误，请获取新的令牌。
+
+    SDK 会为您发送凭证和 `anthropic-version` 标头。在 External Storage 请求中，它还会发送 `anthropic-beta: efs-2026-10-01`。在设置了 `inference_data_privacy` 的工作区请求中它不会发送，因此请如附加和分离示例所示，自行将 `efs-2026-10-01` 传给 SDK。
+
+    当 API 拒绝某个请求时，SDK 调用会失败并返回错误，该错误的文本包含完整的响应正文。请在其中查找 `error.details.error_code`。
+
+    在 Rust 中，错误的文本不包含响应正文，因此请改为在 API 错误上调用 `error_code()`。[按类型捕获错误](https://platform.claude.com/docs/zh-CN/api/handle-errors#catch-errors-by-kind)展示了具体方法。
+  </Tab>
 </Tabs>
 
 </Where>
@@ -1521,6 +1619,26 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   puts "id: #{storage.id}"
   puts "status: #{storage.status.type}"
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::external_storage::{
+      BetaGcpExternalStorageConfigParam, ExternalStorageCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let config = BetaGcpExternalStorageConfigParam::builder()
+      .project_number("123456789012")
+      .bucket_name("acme-claude-retention")
+      .region("us-east5")
+      .build();
+  let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage.create(params).await?;
+
+  println!("id: {}", storage.id);
+  println!("status: {}", storage.status.kind());
+  ```
 </CodeGroup>
 
 在 `provider_config` 中设置以下字段：
@@ -1712,6 +1830,17 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 
   puts "status: #{storage.status.type}"
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage
+      .activate("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("status: {}", storage.status.kind());
+  ```
 </CodeGroup>
 
 如果每项检查都通过，状态会变为 `available`。Claude Console 中的 **Test setup** 会发送相同的请求。
@@ -1846,6 +1975,17 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
   deleted = client.beta.organization.external_storage.delete("estrg_01SDCCSbTxrXDpWc1phhtcfK")
 
   puts "id: #{deleted.id}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let deleted = external_storage
+      .delete("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("id: {}", deleted.external_storage_id);
   ```
 </CodeGroup>
 
@@ -2110,6 +2250,35 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 
   puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::{
+      AnthropicBeta,
+      organization::workspaces::{
+          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
+  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+      .safeguards_storage(storage)
+      .human_review(review);
+  let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+      .inference_data_privacy(privacy)
+      .add_beta(AnthropicBeta::Efs2026_10_01);
+  let workspaces = client.beta().organization().workspaces();
+  let workspace = workspaces.update(params).await?;
+
+  if let Some(privacy) = workspace.inference_data_privacy
+      && let Some(storage) = privacy.safeguards_storage
+  {
+      println!("safeguards_storage: {}", storage.kind());
+  }
+  ```
 </CodeGroup>
 
 您存储桶的状态会变为 `active`。示例还会将 `inference_data_privacy.human_review` 设置为 `disabled` 类型，因为仅靠附加操作不会关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。
@@ -2250,6 +2419,17 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
   storage = client.beta.organization.external_storage.retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK")
 
   puts "status: #{storage.status.type}"
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let external_storage = client.beta().organization().external_storage();
+  let storage = external_storage
+      .retrieve("estrg_01SDCCSbTxrXDpWc1phhtcfK")
+      .await?;
+
+  println!("status: {}", storage.status.kind());
   ```
 </CodeGroup>
 
@@ -2482,6 +2662,35 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
      )
 
      puts "safeguards_storage: #{workspace.inference_data_privacy&.safeguards_storage&.type}"
+     ```
+
+     ```rust Rust
+     use anthropic::types::beta::{
+         AnthropicBeta,
+         organization::workspaces::{
+             BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+             BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+         },
+     };
+
+     let client = anthropic::Client::from_env()?;
+
+     let storage = BetaStorageMemberParam::internal();
+     let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
+     let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+         .safeguards_storage(storage)
+         .human_review(review);
+     let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+         .inference_data_privacy(privacy)
+         .add_beta(AnthropicBeta::Efs2026_10_01);
+     let workspaces = client.beta().organization().workspaces();
+     let workspace = workspaces.update(params).await?;
+
+     if let Some(privacy) = workspace.inference_data_privacy
+         && let Some(storage) = privacy.safeguards_storage
+     {
+         println!("safeguards_storage: {}", storage.kind());
+     }
      ```
    </CodeGroup>
 

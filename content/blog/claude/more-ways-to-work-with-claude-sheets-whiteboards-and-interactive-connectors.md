@@ -13,7 +13,7 @@ ShareCopy link
 We've seen Claude Code change how developers work. Engineers went from manually coding line by line, to describing ideas and reviewing what Claude built. It reconnected them with the joy of building. Our goal is to bring that magic to every team, and today we're expanding what Claude makes possible. We're introducing new artifact types with **Claude Sheets,** **Claude Whiteboards**, and **Claude Data**. We're also making it easier to work in your most-used apps with an upgrade to **interactive connectors**. **Claude Meetings** is coming soon.
 ## All your connectors and context
 In Claude Code, the context Claude needs is already in the codebase. For other teams, context sprawls across emails, apps, and drives. Claude reaches it through connectors built on the [Model Context Protocol (opens in new tab)](https://www.anthropic.com/news/model-context-protocol) (MCP), the open standard we introduced for connecting AI to the tools you use. [Claude Marketplace](https://claude.com/resources/articles/claude-marketplace) lists more than 9,000 connectors and plugins, including community-built ones.
-[**Interactive connectors** (opens in new tab)](https://claude.com/resources/articles/interactive-connectors-full-tool) take this further. Starting today, partners can embed their apps directly in Claude, so you can work in Adobe, Atlassian, and others without switching tabs. Plugins from [Salesforce](https://claude.com/resources/articles/salesforce-in-claude) (beta), NetSuite, and Workday (beta) come with built-in skills, so sellers can prep for a call, accountants can analyze financial data, and HR teams can handle time off and expenses.
+[**Interactive connectors** (opens in new tab)](https://claude.com/resources/articles/interactive-connectors-full-tool) take this further. Starting today, partners can embed their apps directly in Claude, so you can work in Adobe, Atlassian, and others without switching tabs. Plugins from [Salesforce](https://claude.com/resources/articles/salesforce-in-claude), NetSuite, and Workday (beta) come with built-in skills, so sellers can prep for a call, accountants can analyze financial data, and HR teams can handle time off and expenses.
 ## Bring ideas to life faster, together
 Starting today, Claude can build spreadsheets, whiteboards, and dashboards with your team. These work with its existing abilities to create [documents, slide decks, and designs (opens in new tab)](https://www.youtube.com/watch?v=To5nrYqvR44), and with [Claude Motion (opens in new tab)](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion) (beta), which helps you turn content into short animations. In each one, Claude quickly picks up what you need, so your thinking sets the pace of work:
   - [**New artifact types** (opens in new tab)](https://claude.com/resources/articles/sheets-whiteboards-data):
@@ -69,9 +69,19 @@ Protecting sensitive business data is core to how we build, and we're continuing
   - In the new Claude experience on Enterprise, each cloud session runs in its own [isolated virtual machine (opens in new tab)](https://claude.com/resources/articles/unified-claude-enterprise), with connector credentials kept outside it.
 ## Work that keeps up with your ideas
 Modern work is set up around software, but Claude works around you. It knows your team's work through the tools you connect, helps you bring ideas to life in the formats you need, and runs within the controls your admins set. That leaves you more time to focus and make progress on big goals.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### Let users sign up and connect to your plugin with their Claude account
+Developers can now add Claude as a sign in option for their plugin. Available today in beta.
+Claude apps
+](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
+Article Dec 16, 2026
+### Advancing Claude for Microsoft 365
+Claude Enterprise
+](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
 Article Dec 15, 2026
 ### Making Claude Science easier to use and share
 Researchers can now use Claude Science alongside their other projects and tools in Claude.
@@ -84,10 +94,12 @@ Claude Enterprise
 ](https://claude.com/resources/articles/salesforce-in-claude)[
 Article Dec 14, 2026
 ### Introducing a model router for Claude Enterprise
-Claude Enterprise Claude apps
+Claude Enterprise
+1 more: Claude appsClaude apps
 ](https://claude.com/resources/articles/auto-model-router)[
 Article Dec 14, 2026
 ### Make your own phone widgets with Claude
 You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
 Claude apps
 ](https://claude.com/resources/articles/make-widgets)
+View more

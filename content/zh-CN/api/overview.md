@@ -198,7 +198,7 @@ Claude API 在全球[许多国家和地区](https://platform.claude.com/docs/zh-
   </Card>
 
   <Card title="客户端 SDK" icon="code" href="https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview">
-    Python、TypeScript、C#、Go、Java、PHP 和 Ruby
+    Python、TypeScript、C#、Go、Java、PHP、Ruby 和 Rust（beta 版）
   </Card>
 
   <Card title="速率限制" icon="gauge" href="https://platform.claude.com/docs/zh-CN/api/rate-limits">

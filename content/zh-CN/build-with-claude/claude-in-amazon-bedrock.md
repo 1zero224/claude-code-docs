@@ -10,7 +10,7 @@ description: 通过 Amazon Bedrock 的 bedrock-mantle 端点上的 Messages API 
   本页面介绍 Amazon Bedrock 中的 Claude，它通过 `bedrock-mantle` 端点上位于 `/anthropic/v1/messages` 的 Messages API 提供 Claude 服务。该端点运行在 AWS 托管的基础设施上。位于 `bedrock-runtime` 端点上的 `InvokeModel` 和 `Converse` API 的相关文档请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。如需在 AWS 上使用由 Anthropic 运营、通过 AWS Marketplace 计费的替代方案，请参阅 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)。
 </Note>
 
-如需在 Amazon Bedrock 上运行智能体，请参阅[面向 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
+如需在 Amazon Bedrock 上运行智能体，请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 ## 访问权限
 
@@ -135,8 +135,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.24.0")
         ```
       </Tab>
 
@@ -145,12 +145,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -169,13 +169,20 @@ Bearer 令牌有两种类型：
     bundle add aws-sdk-core
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features bedrock
+    cargo add tokio --features macros,rt-multi-thread
+    ```
+  </Tab>
 </Tabs>
 
 ## 发出您的第一个请求
 
 端点遵循 `https://bedrock-mantle.{region}.api.aws/anthropic/v1/messages` 模式。此端点使用标准 SSE “streaming”（流式传输），以及与 Claude API 相同的请求体结构。
 
-请在创建客户端时传递区域，或设置 `AWS_REGION` 环境变量。如果两者都未设置，Python、TypeScript、C#、Go、PHP 和 Ruby SDK 会尝试使用 `AWS_DEFAULT_REGION`。Java SDK 仅在您调用 `BedrockMantleBackend.fromEnv()` 时才读取环境，该方法使用[默认 AWS 区域提供程序链](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html)。该链还会检查您的 AWS 配置文件和 EC2 实例元数据。
+请在创建客户端时传递区域，或设置 `AWS_REGION` 环境变量。如果两者都未设置，除 Java 外的所有 SDK 都会尝试使用 `AWS_DEFAULT_REGION`。Java SDK 仅在您调用 `BedrockMantleBackend.fromEnv()` 时才读取环境，该方法使用[默认 AWS 区域提供程序链](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/region-selection.html)。该链还会检查您的 AWS 配置文件和 EC2 实例元数据。
 
 对于凭证，客户端使用您在创建时传递的凭证。否则，`AWS_BEARER_TOKEN_BEDROCK` 环境变量优先于客户端的 AWS 凭证链，该凭证链包括 `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY` 和 `AWS_SESSION_TOKEN` 环境变量。
 
@@ -368,10 +375,28 @@ Bearer 令牌有两种类型：
     puts text_block.text if text_block
     ```
   </Tab>
+
+  <Tab title="Rust">
+    ```rust
+    use anthropic::{
+        platforms::bedrock_mantle,
+        types::messages::{MessageCreateParams, MessageParam},
+    };
+
+    let client = bedrock_mantle::ClientBuilder::from_env()
+        .region("us-east-1")
+        .build()?;
+
+    let question = MessageParam::user("Hello, Claude");
+    let params = MessageCreateParams::new("anthropic.claude-opus-5-5", [question], 1024);
+    let message = client.messages().create(params).await?;
+    println!("{}", message.text());
+    ```
+  </Tab>
 </Tabs>
 
 <Tip>
-  您也可以使用 `Anthropic` (go: `anthropic.NewClient()`; java: `AnthropicOkHttpClient.builder()`; csharp: `AnthropicClient`; php: `Anthropic\Client`; ruby: `Anthropic::Client`) 创建标准客户端：将 `base_url` (typescript: `baseURL`; go: `option.WithBaseURL()`; java: `.baseUrl()`; csharp: `BaseUrl`; php: `baseUrl`) 设置为 `https://bedrock-mantle.{region}.api.aws/anthropic`，并将您的 bearer 令牌作为 `api_key` (typescript, php: `apiKey`; go: `option.WithAPIKey()`; java: `.apiKey()`; csharp: `ApiKey`) 传递。此方式仅支持 bearer 令牌身份验证。SigV4 签名需要使用 `AnthropicBedrockMantle` (csharp: `AnthropicBedrockMantleClient`; go: `bedrock.NewMantleClient()`; java: `BedrockMantleBackend`; php: `MantleClient`; ruby: `Anthropic::BedrockMantleClient`)。
+  使用 SDK 时，您也可以使用 `Anthropic` (go: `anthropic.NewClient()`; java: `AnthropicOkHttpClient.builder()`; csharp: `AnthropicClient`; php: `Anthropic\Client`; ruby: `Anthropic::Client`; rust: `Client::builder()`) 创建标准客户端：将 `base_url` (typescript: `baseURL`; go: `option.WithBaseURL()`; java: `.baseUrl()`; csharp: `BaseUrl`; php: `baseUrl`; rust: `.base_url()`) 设置为 `https://bedrock-mantle.{region}.api.aws/anthropic`，并将您的 bearer 令牌作为 `api_key` (typescript, php: `apiKey`; go: `option.WithAPIKey()`; java: `.apiKey()`; csharp: `ApiKey`; rust: `.api_key()`) 传递。此方式仅支持 bearer 令牌身份验证。如需使用 SigV4 签名，SDK 需要使用 `AnthropicBedrockMantle` (csharp: `AnthropicBedrockMantleClient`; go: `bedrock.NewMantleClient()`; java: `BedrockMantleBackend`; php: `MantleClient`; ruby: `Anthropic::BedrockMantleClient`; rust: `bedrock_mantle::Client`)。
 </Tip>
 
 ## 支持的模型
@@ -403,7 +428,7 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 
 ## 功能支持
 
-有关包含 Amazon Bedrock 可用性的完整功能列表，请参阅[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)。
+如需查看此处未列出的功能，请在[功能概览](https://platform.claude.com/docs/zh-CN/build-with-claude/overview)中找到该功能，并阅读其页面上的"可用性"部分。该部分将此端点称为 Amazon Bedrock。
 
 ### 支持的功能亮点
 
@@ -416,17 +441,21 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 
 ### Claude Managed Agents
 
-Claude Managed Agents 可在 Amazon Bedrock 上使用，并有自己的客户端和设置。有关这些内容及其权限策略默认值，请参阅[面向 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
+Claude Managed Agents 可在 Amazon Bedrock 上使用，并有自己的客户端和设置。有关这些内容及其权限策略默认值，请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 
 [区域](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#regions)下的表格涵盖 Messages API。同一部分还列出了 Claude Managed Agents 可用的 AWS 区域。
 
 ### 不支持的功能
 
+在 `bedrock-mantle` 上，以下功能不可用：
+
 * 输入源（图像和文档的 URL 源、Files API）
 * 服务器端工具（代码执行、网络搜索、网页获取、advisor）
-* 智能体基础设施（Agent Skills、MCP 连接器、程序化工具调用）
+* 智能体基础设施（[Agent Skills](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/overview)、[MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)、程序化工具调用）
 * API 端点（Message Batches、Models、Admin、Compliance、用量和成本）
 * 服务器端回退（[`fallbacks` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)；请改用[客户端回退模式](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)）
+
+此列表不涵盖 Claude Managed Agents，它有自己的端点。有关其中不可用的功能，请参阅 [Amazon Bedrock 上的 Claude Managed Agents 有哪些不同](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
 
 ## 区域
 

@@ -332,6 +332,19 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+  let question = MessageParam::user([
+      DocumentBlockParam::from_pdf_url(pdf_url).into(),
+      ContentBlockParam::text("What are the key findings in this document?"),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{:#?}", message.content);
+  ```
 </CodeGroup>
 
 响应会在 `content` 中以文本块的形式返回 Claude 的分析，并在 `usage` 中返回令牌消耗情况：
@@ -355,6 +368,8 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   }
 }
 ```
+
+组织管理员可以在 Claude Console 中[关闭通过 URL 引用 PDF 的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#turn-off-images-and-pdfs-by-url)。此后，通过 URL 引用 PDF 的请求将失败，并返回错误代码 `organization_media_urls_disabled`。请改为[以 base64 数据形式](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support#option-2-base64-encoded-pdf-document)或[通过 `file_id`](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support#option-3-files-api) 发送 PDF。
 
 #### 选项 2：Base64 编码的 PDF 文档
 
@@ -703,6 +718,30 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
 
   puts(message.content)
   ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 首先，加载 PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // 替代方法：从本地文件加载
+      // let pdf_data = tokio::fs::read("document.pdf").await?;
+
+      // 使用 base64 编码发送给 Claude
+      let question = MessageParam::user([
+          DocumentBlockParam::from_pdf_bytes(pdf_data).into(),
+          ContentBlockParam::text("What are the key findings in this document?"),
+      ]);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{:#?}", message.content);
+      Ok(())
+  }
+  ```
 </CodeGroup>
 
 #### 选项 3：Files API
@@ -1008,6 +1047,25 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   )
 
   puts(message.content)
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  // 上传 PDF 文件
+  let upload = Upload::from_path("/path/to/document.pdf")
+      .await?
+      .content_type("application/pdf");
+  let file = client.files().upload(upload).await?;
+
+  // 在消息中使用已上传的文件
+  let question = MessageParam::user([
+      DocumentBlockParam::from_file_id(&file.id).into(),
+      ContentBlockParam::text("What are the key findings in this document?"),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{:#?}", message.content);
   ```
 </CodeGroup>
 
@@ -1390,6 +1448,27 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   )
 
   puts(message.content)
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 首先，加载 PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // 使用已缓存的文档创建消息
+      let document =
+          DocumentBlockParam::from_pdf_bytes(pdf_data).cache_control(CacheControl::ephemeral());
+      let prompt = "Which model has the highest human preference win rates across each use-case?";
+      let question = MessageParam::user([document.into(), ContentBlockParam::text(prompt)]);
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let message = client.messages().create(params).await?;
+      println!("{:#?}", message.content);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1980,6 +2059,44 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   )
 
   puts(message_batch)
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = anthropic::Client::from_env()?;
+
+      // 首先，加载 PDF
+      let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
+      let pdf_data = reqwest::get(pdf_url).await?.bytes().await?;
+
+      // 创建一批使用该文档的请求
+      let prompts = [
+          (
+              "my-first-request",
+              "Which model has the highest human preference win rates across each use-case?",
+          ),
+          (
+              "my-second-request",
+              "Extract 5 key insights from this document.",
+          ),
+      ];
+      let requests = prompts.map(|(custom_id, prompt)| {
+          let question = MessageParam::user([
+              DocumentBlockParam::from_pdf_bytes(&pdf_data).into(),
+              ContentBlockParam::text(prompt),
+          ]);
+          let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024);
+          BatchCreateRequest::builder()
+              .custom_id(custom_id)
+              .params(params)
+              .build()
+      });
+
+      let message_batch = client.messages().batches().create(requests).await?;
+      println!("{message_batch:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 

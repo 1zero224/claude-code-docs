@@ -24,7 +24,15 @@ Anthropic 现在为 Claude API 提供三种数据处理安排：[“legacy zero 
 
 ## 旧版零数据保留（Legacy ZDR）
 
-在 Legacy ZDR 安排下，API 响应返回后，Anthropic 不会以静态方式存储客户的提示或响应。如需为您的组织申请 ZDR，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。ZDR 按组织启用；每个新组织都需要由您的客户团队单独启用 ZDR，且启用不会自动扩展到同一账户下的其他组织。
+在 Legacy ZDR 安排下，API 响应返回后，Anthropic 不会以静态方式存储客户的提示或响应，但为遵守法律或打击滥用行为所需的情况除外。有关在 ZDR 协议下 Anthropic 仍会保留的内容，请参阅 Anthropic 的[零数据保留文章](https://privacy.claude.com/en/articles/8956058-i-have-a-zero-data-retention-agreement-with-anthropic-what-products-does-it-apply-to)。
+
+申请 ZDR 时应联系谁取决于您使用的平台：
+
+* **Claude API：** 请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。
+* **Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS：** 请联系您的 Anthropic 客户代表。
+* **Microsoft Foundry 中的 Claude：** 请参阅 [Microsoft Foundry 中 Claude 的 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)，其中还说明了在何处启用 ZDR。
+
+在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，ZDR 按组织启用。您的 Anthropic 客户团队必须为每个新组织单独启用 ZDR。ZDR 不会自动扩展到同一账户下的其他组织。
 
 具有 ZDR 安排的组织无法直接从浏览器调用 Claude API：API 会拒绝其跨源（CORS）请求。要从 Web 应用程序调用 API，请从您自己的后端发送请求。请参阅[基于浏览器的应用程序](https://platform.claude.com/docs/zh-CN/manage-claude/authentication#browser-based-applications)。
 
@@ -32,8 +40,9 @@ Anthropic 现在为 Claude API 提供三种数据处理安排：[“legacy zero 
 
 * **Claude Messages 和令牌计数 API：** Legacy ZDR 适用于这些端点上[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中列出的符合资格的功能。使用 `/v1/messages` 但在表中标记为"否"的功能（例如代码执行）不在涵盖范围内。
 * **使用 API 密钥的 Claude Code：** 当 Claude Code 与来自商业组织（受 Anthropic 商业服务条款约束的组织，区别于消费者 Claude 账户）的 API 密钥一起使用时，Legacy ZDR 适用。如果在 Claude Code 中启用了指标日志记录，则使用统计等生产力数据不受 Legacy ZDR 约束，可能会被保留。Claude Enterprise 上的 Claude Code 不在此安排涵盖范围内，它有单独的 ZDR 方案；请参阅 [Legacy ZDR 不涵盖的范围](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#what-zdr-does-not-cover)。
-* **Claude Platform on AWS：** [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供；请联系您的 Anthropic 客户代表以启用。
-* **Claude Models on Google Cloud (Anthropic managed)：** [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供；请联系您的 Anthropic 客户代表以启用。
+* **Claude Platform on AWS：** [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供。
+* **Claude Models on Google Cloud (Anthropic managed)：** [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 遵循与第一方 Claude API 相同的数据保留政策。ZDR 可按需提供。
+* **Microsoft Foundry 中的 Claude：** [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 可为符合条件的客户按需提供 Legacy ZDR，但需经 Anthropic 批准。有关详细信息，请参阅 [Microsoft Foundry 中 Claude 的 Legacy ZDR](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#legacy-zero-data-retention)。
 
 ### Legacy ZDR 不涵盖的范围
 
@@ -63,7 +72,7 @@ Claude API 为处理 “protected health information”（受保护的健康信�
 * **Claude API：** HIPAA 就绪适用于 Claude API（`api.anthropic.com`）上[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)中列出的符合资格的功能。
 * **Claude Platform on AWS：** HIPAA 就绪适用于 Claude Platform on AWS 所支持的[符合资格的功能](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。有关要求和设置，请参阅 [Claude Platform on AWS 上的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#hipaa-readiness)。
 * **Claude Models on Google Cloud (Anthropic managed)：** HIPAA 就绪适用于 Claude Models on Google Cloud (Anthropic managed) 所支持的[符合资格的功能](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。有关要求和设置，请参阅 [Claude Models on Google Cloud (Anthropic managed) 上的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#hipaa-readiness)。
-* **Microsoft Foundry 中的 Claude：** 对于与 Anthropic 签署了 BAA 并在 Azure 订阅上启用了 HIPAA 配置的客户，[Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)（托管于 Anthropic 或托管于 Azure）是符合资格的服务。请通过您的 Anthropic 客户团队申请 HIPAA 配置。有关要求和涵盖的功能，请参阅 [HIPAA 实施指南](https://trust.anthropic.com/resources)。
+* **Microsoft Foundry 中的 Claude：** 当您满足 Microsoft Foundry 的 HIPAA 就绪要求时，[Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 在任一[托管选项](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)下均为符合资格的服务。有关这些要求、联系谁以及在何处查找涵盖的功能，请参阅 [Microsoft Foundry 中 Claude 的 HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/microsoft-foundry-data-handling#hipaa-readiness)。
 
 ### HIPAA 就绪不涵盖的范围
 
@@ -175,21 +184,33 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 ### 为工作区启用 30 天保留
 
-具有 Legacy ZDR 安排的组织可以仅为特定工作区启用 30 天保留，从而在该工作区中使用这些模型。组织中的其他工作区将继续保持 Legacy ZDR。默认工作区（Default Workspace）始终遵循组织的设置，因此请使用其他工作区。
+具有 Legacy ZDR 安排的组织可以为某个工作区启用 30 天保留，从而在该工作区中使用[受管控模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。该设置涵盖该工作区向所有模型发出的请求，而不仅限于向受管控模型发出的请求。组织中的其他工作区将继续保持 Legacy ZDR。
 
 <Steps>
   <Step title="打开工作区的数据保留设置">
     在 Claude Console 中，前往[数据保留](https://platform.claude.com/data-controls/retention)页面（`platform.claude.com/data-controls/retention`），然后从页面顶部的下拉菜单中选择该工作区。
+
+    在默认工作区中，30 天保留还可能涵盖[未选择工作区的用户发出的请求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#retention-in-the-default-workspace)。
   </Step>
 
   <Step title="开启 30 天数据保留">
+    <Warning>
+      如果您的 [Business Associate Agreement（业务伙伴协议，BAA）](https://support.claude.com/en/articles/15455031) 仅在您使用 ZDR 时才涵盖"protected health information"（受保护的健康信息），即 PHI，请勿通过保留期为 30 天的工作区发送 PHI。
+    </Warning>
+
     选择**标准数据保留**（30 天保留），然后点击**保存**。随后会出现一个确认对话框，要求您审阅并接受适用于该工作区数据保留的条款。只有在您接受这些条款后，该工作区才会开启数据保留。
   </Step>
 
   <Step title="验证">
-    现在，从该工作区向受管控模型发出的请求将会成功。没有覆盖设置的工作区将继续遵循组织的默认设置。
+    重新加载页面，并确认该工作区已选择**标准数据保留**。之后，从该工作区向受管控模型发出的请求将会成功。
   </Step>
 </Steps>
+
+#### 默认工作区中的保留
+
+某些应用允许用户使用 Claude Console 账户登录而无需选择工作区。这些用户的请求随后会回退到[默认工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#how-workspaces-work)。如果您在默认工作区中启用 30 天保留，该保留也会涵盖这些请求。为避免保留这些请求，请改为在其他工作区中启用 30 天保留。
+
+如果 Claude Console 显示默认工作区的保留由组织级别管理，请使用其他工作区。
 
 ## 功能资格
 
@@ -225,7 +246,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
 | [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode) | `/v1/messages` 使用 `speed: "fast"` | 是 | 是 | 使用相同的 Messages API 端点，推理速度更快。无论速度设置如何，ZDR 均适用。 |
 | [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files) | `/v1/files` | 否 | 否 | 文件会一直保留，直到被显式删除或达到其配置的过期时间。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/files#data-retention) |
 | [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector) | `/v1/messages` 使用 `mcp_servers` | 否 | 否 | 数据按标准政策保留。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#data-retention) |
-| [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview) | `/v1/tunnels` | 否 | 否 | 研究预览。MCP 隧道安全页面介绍了数据流边界和子处理方详情。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/security) |
+| [MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview) | `/v1/tunnels` | 否 | 否 | Research preview. The Security model section of the MCP tunnels on Claude Platform page describes the data-flow boundary and subprocessor details. |
 | [对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages) | `/v1/messages` 使用 `role: "system"` 消息 | 是 | 是 | Messages API 的请求结构功能；对话中途的系统消息经由标准推理路径处理，响应后服务器端不存储任何内容。 |
 | [PDF 支持](https://platform.claude.com/docs/zh-CN/build-with-claude/pdf-support) | `/v1/messages` | 是 | 是 | HIPAA 资格适用于通过 Messages API 内联发送的 PDF，不适用于通过 Files API 发送的 PDF。 |
 | [编程式工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling) | `/v1/messages` 使用 `code_execution` 工具 | 否 | 否 | 基于代码执行容器构建；数据最多保留 30 天。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling#data-retention) |
@@ -268,7 +289,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
 | 功能 | 端点 | 具备 ZDR 资格（Legacy 和 EFS） | 具备 HIPAA 资格 | 详细信息 |
 | ----- | ----- | ----- | ----- | ----- |
 | [1M 令牌上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows) | `/v1/messages` | 是 | 是 |  |
-| [OpenTelemetry 导出](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry) | `/v1/organizations/telemetry_destinations` | 是 | 否 | Beta。Span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。交付后，数据由您选择的服务持有，位于 Anthropic 之外，受该服务的保留和访问控制约束。 |
+| [OpenTelemetry 导出](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry) | `/v1/organizations/telemetry_destinations` | 是 | 否 | Span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。交付后，数据由您选择的服务持有，位于 Anthropic 之外，受该服务的保留和访问控制约束。 |
 | [用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles) | `/v1/user_profiles` | 否 | 否 | 配置文件是关于您的终端客户的元数据，不包含提示或输出。您发送的配置文件数据会按照标准政策保留，直到您删除该配置文件。已启用 HIPAA 的组织可以使用用户配置文件，但用户配置文件 API 不是符合 HIPAA 资格的服务，您发送的配置文件数据中不得包含 PHI。请参阅[配置文件包含的内容以及 Anthropic 如何使用它](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles#what-a-profile-contains-and-how-anthropic-uses-it)。 |
 
 ## 无论何种安排都适用的保留
@@ -295,7 +316,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
   </Accordion>
 
   <Accordion title="HIPAA 就绪与 ZDR 有何不同？">
-    ZDR 可防止在 API 响应返回后以静态方式存储客户数据。HIPAA 就绪则涉及一套更广泛的隐私和安全保护措施，在 PHI 的整个生命周期内对其进行保护，包括加密、访问控制和审计日志记录。在 HIPAA 就绪下，数据可以在这些保护措施到位的情况下被保留，而不是要求立即删除。这两种安排涵盖的功能集不同；请参阅[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。
+    ZDR 可防止在 API 响应返回后以静态方式存储客户的提示和响应，但为遵守法律或打击滥用行为所需的情况除外。在 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)下，数据可以被保留，并有保护 PHI 的保护措施。这两种安排涵盖的功能集不同。请参阅[功能资格表](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。
   </Accordion>
 
   <Accordion title="如果我已有 HIPAA 就绪，还需要 ZDR 吗？">
@@ -343,7 +364,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
   </Accordion>
 
   <Accordion title="如何申请 ZDR？">
-    如需申请 ZDR 安排，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。
+    在 Claude API 上，请联系 [Anthropic 销售团队](https://claude.com/contact-sales)。对于其他平台，请参阅[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#zero-data-retention-zdr-scope)。
   </Accordion>
 </AccordionGroup>
 

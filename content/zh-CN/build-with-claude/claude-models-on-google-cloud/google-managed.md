@@ -17,7 +17,7 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
 
 ### 安装 SDK
 
-[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`) 支持 Claude Models on Google Cloud (Google managed)。请安装提供它的软件包：
+[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview) 通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::Client`) 支持 Claude Models on Google Cloud (Google managed)。请安装提供它的软件包：
 
 <Tabs>
   <Tab title="Python">
@@ -49,8 +49,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.22.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.22.0")
+        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.24.0")
         ```
       </Tab>
 
@@ -59,12 +59,12 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.22.0</version>
+            <version>3.24.0</version>
         </dependency>
         ```
       </Tab>
@@ -81,6 +81,13 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     ```bash
     bundle add anthropic
     bundle add googleauth
+    ```
+  </Tab>
+
+  <Tab title="Rust">
+    ```bash
+    cargo add anthropic --features vertex
+    cargo add tokio --features macros,rt-multi-thread
     ```
   </Tab>
 </Tabs>
@@ -288,6 +295,23 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   message.content.grep(Anthropic::Models::TextBlock).each { |block| puts block.text }
   ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::vertex,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+
+  let client = vertex::ClientBuilder::from_env()
+      .region("global")
+      .project("MY_PROJECT_ID")
+      .build()?;
+
+  let question = MessageParam::user("Hey Claude!");
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 100);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
 ### API 模型 ID
@@ -456,6 +480,15 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
     project_id: "MY_PROJECT_ID"
   )
   ```
+
+  ```rust Rust
+  use anthropic::platforms::vertex;
+
+  let client = vertex::ClientBuilder::from_env()
+      .region("us") // Multi-region identifier: "us" or "eu"
+      .project("MY_PROJECT_ID")
+      .build()?;
+  ```
 </CodeGroup>
 
 ## 功能支持
@@ -560,7 +593,7 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
   </Step>
 
   <Step title="替换导入和客户端">
-    修改导入和创建客户端的代码。使用 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`) 代替 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`)。cURL 请求需要新的 URL、新的请求头和新的请求体。以下代码创建您目前使用的 Claude Models on Google Cloud (Anthropic managed) 客户端：
+    修改导入和创建客户端的代码。使用 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::Client`) 代替 `AnthropicGoogleCloud` (csharp: `AnthropicGoogleCloudClient`; go: `googlecloud.NewClient()`; java: `GoogleCloudBackend`; php: `Anthropic\GoogleCloud\Client`; ruby: `Anthropic::GoogleCloudClient`; rust: `google_cloud::Client`)。cURL 请求需要新的 URL、新的请求头和新的请求体。以下代码创建您目前使用的 Claude Models on Google Cloud (Anthropic managed) 客户端：
 
     <CodeGroup>
       ```bash cURL
@@ -640,6 +673,12 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
       require "anthropic"
 
       client = Anthropic::GoogleCloudClient.new
+      ```
+
+      ```rust Rust
+      use anthropic::platforms::google_cloud;
+
+      let client = google_cloud::Client::from_env()?;
       ```
     </CodeGroup>
 
@@ -743,6 +782,15 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
         region: "global",
         project_id: "MY_PROJECT_ID"
       )
+      ```
+
+      ```rust Rust
+      use anthropic::platforms::vertex;
+
+      let client = vertex::ClientBuilder::from_env()
+          .region("global")
+          .project("MY_PROJECT_ID")
+          .build()?;
       ```
     </CodeGroup>
 

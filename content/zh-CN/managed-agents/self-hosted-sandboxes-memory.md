@@ -292,6 +292,10 @@ worker 不按定时器进行同步。它会在每次调用在您的沙箱中运�
   <CodeGroupItem language="Ruby">
     Ruby SDK 没有 `EnvironmentWorker`。
   </CodeGroupItem>
+
+  <CodeGroupItem language="Rust">
+    Rust SDK 没有 `EnvironmentWorker`。
+  </CodeGroupItem>
 </CodeGroup>
 
 ## 只读存储和冲突

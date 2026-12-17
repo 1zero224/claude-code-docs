@@ -1,14 +1,16 @@
 ---
-title: MCP 隧道安全
+title: Claude Platform 上的 MCP 隧道安全
 url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/security
 description: MCP 隧道部署的加固指南、凭证轮换、入侵响应和拆除。
 ---
 
 <Note>
-  MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。
+  Claude Platform 上的 MCP 隧道目前处于研究预览版阶段。[申请访问权限](https://claude.com/form/mcp-tunnels)即可试用。有关 Claude Enterprise，请参阅 [Claude Enterprise 中的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/overview)。
 </Note>
 
 隧道架构提供了强大的默认设置（仅出站连接、端到端加密和 IP 验证），但您的[隧道栈](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components)的整体安全性还取决于您如何配置和运维它。本页介绍推荐的加固措施、入侵响应以及如何停用隧道。
+
+Claude Enterprise 对这些任务有其自己的步骤。请参阅[跟踪过期日期](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/maintain#track-expiry-dates)、[在 Claude Enterprise 中响应遭入侵的 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-compromise)或[在 Claude Enterprise 中移除 MCP 隧道](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-enterprise/remove-a-tunnel)。
 
 ## 最佳实践
 
@@ -18,7 +20,7 @@ description: MCP 隧道部署的加固指南、凭证轮换、入侵响应和拆
 * **监控日志。** 对来自隧道栈的警告、错误和异常流量模式设置告警。
 * **轮换凭证。** 定期轮换服务器证书和隧道令牌，如果怀疑遭到泄露，请立即轮换。
 * **保持镜像更新。** 跟踪新的代理版本，并通过 SHA-256 摘要固定镜像。
-* **限制网络可达范围。** 代理和 [cloudflared](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components) 应只能访问[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/overview#network-requirements)中列出的目标地址。使用 NetworkPolicy（Kubernetes）或主机防火墙规则（Compose）。
+* **限制网络可达范围。** 代理和 [cloudflared](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/concepts#components) 应只能访问[网络要求](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-platform/overview#network-requirements)中列出的目标地址。使用 NetworkPolicy（Kubernetes）或主机防火墙规则（Compose）。
 * **限制 MCP 服务器范围。** 每个服务器应仅暴露其用途所需的工具和数据。
 * **保护静态凭证。** 对私钥和隧道令牌应用您组织的密钥管理实践。
 

@@ -328,6 +328,20 @@ featureMetadata:
 
   puts message
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let image1_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
+
+  let question = MessageParam::user([
+      ImageBlockParam::from_base64(image1_data, Base64ImageSourceMediaType::Png).into(),
+      ContentBlockParam::text("Describe this image."),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
 ### 基于 URL 的图像示例
@@ -560,6 +574,19 @@ featureMetadata:
   )
 
   puts message
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let image_url = "https://platform.claude.com/docs/images/vision-example.jpg";
+  let question = MessageParam::user([
+      ImageBlockParam::from_url(image_url).into(),
+      ContentBlockParam::text("Describe this image."),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
   ```
 </CodeGroup>
 
@@ -897,6 +924,32 @@ featureMetadata:
   )
 
   puts message.content
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Upload,
+      types::messages::{
+          ContentBlockParam, ImageBlockParam, MessageCreateParams, MessageParam, Model,
+      },
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  // 上传图像文件
+  let upload = Upload::from_path("vision-example.jpg")
+      .await?
+      .content_type("image/jpeg");
+  let file = client.files().upload(upload).await?;
+
+  // 在消息中使用已上传的文件
+  let question = MessageParam::user([
+      ImageBlockParam::from_file_id(&file.id).into(),
+      ContentBlockParam::text("Describe this image."),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{:#?}", message.content);
   ```
 </CodeGroup>
 
@@ -1267,6 +1320,24 @@ featureMetadata:
 
   puts message
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let image1_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC";
+  let image2_data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC";
+
+  let question = MessageParam::user([
+      ContentBlockParam::text("Image 1:"),
+      ImageBlockParam::from_base64(image1_data, Base64ImageSourceMediaType::Png).into(),
+      ContentBlockParam::text("Image 2:"),
+      ImageBlockParam::from_base64(image2_data, Base64ImageSourceMediaType::Png).into(),
+      ContentBlockParam::text("How are these images different?"),
+  ]);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let message = client.messages().create(params).await?;
+  println!("{message:#?}");
+  ```
 </CodeGroup>
 
 在多轮对话中，以相同方式在后续的 `user` 轮次中添加新图像。Claude 可以访问之前轮次中的每一张图像，因此诸如"这些与前两张相似吗？"之类的后续问题无需在新轮次的内容中再次包含之前的图像即可正常工作。
@@ -1366,6 +1437,22 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
 
 ***
 
+## 关闭通过 URL 提供的图像和 PDF
+
+组织管理员可以在 Claude Console 的[**功能**](https://platform.claude.com/settings/capabilities)页面上关闭 **Allow images and PDFs by URL**。该设置默认处于开启状态，更改最多可能需要一小时才能生效。关闭该设置后：
+
+* 包含具有 `url` 来源的图像或 PDF 的 Messages API 请求会失败，并返回错误代码 `organization_media_urls_disabled`。
+* 在[消息批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)中，每个此类请求都会得到 `errored` 结果。
+* 在 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 会话中，智能体会在不使用任何具有 `url` 来源的图像或 PDF 的情况下继续运行，包括在关闭该设置之前发送的图像或 PDF。重新开启该设置后，智能体不会重新获得被丢弃的文件，因此请在新消息中再次发送。
+
+Base64 编码和 `file_id` 来源仍可正常使用。
+
+该设置仅在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上可用。
+
+**功能** 页面上还有针对[网络搜索](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)、[网络获取](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-fetch-tool)和 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#turn-off-the-mcp-connector-for-your-organization)的单独设置。
+
+***
+
 ## 常见问题
 
 <AccordionGroup>
@@ -1374,7 +1461,7 @@ Claude 以图块（patch）而非像素为单位处理图像。每个图块是�
   </Accordion>
 
   <Accordion title="Claude 能读取图像 URL 吗？">
-    可以。在 `image` 内容块中使用 `url` 来源类型代替 `base64`。请参阅[基于 URL 的图像示例](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#url-based-image-example)。
+    可以。在 `image` 内容块中使用 `url` 来源类型代替 `base64`。请参阅[基于 URL 的图像示例](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#url-based-image-example)。组织管理员可以[关闭通过 URL 提供的图像](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#turn-off-images-and-pdfs-by-url)。
   </Accordion>
 
   <Accordion title="我可以上传的图像文件大小有限制吗？">

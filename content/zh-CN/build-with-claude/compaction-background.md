@@ -433,7 +433,7 @@ featureMetadata:
           return;
       }
       IO.println("Swapped " + sent + " messages");
-      // 仅替换压缩请求中包含的那些消息。之后的轮次保留在该块之后。
+      // 准确替换压缩请求中包含的那些消息，不多也不少。之后的轮次保留在该块之后。
       history.subList(0, sent).clear();
       history.addFirst(summary.toParam());
   }
@@ -564,6 +564,83 @@ featureMetadata:
 
   # 在保存或继续对话之前，请先换入仍在生成中的摘要。
   history = swap_in(history, pending.value, sent) if pending
+  ```
+
+  ```rust Rust
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      use anthropic::types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaCompactionConfig, BetaMessage, BetaMessageParam, BetaStopReason,
+                  MessageCreateParams,
+              },
+          },
+          messages::Model,
+      };
+      use tokio::task::JoinHandle;
+
+      let client = anthropic::Client::from_env()?;
+
+      // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
+      const COMPACT_AT_TOKENS: i64 = 2500;
+      const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
+
+      let questions = [
+          "What are the main entities in the data model?",
+          "Which fields should Recipe have?",
+          "Which fields should Ingredient have?",
+          "Which fields should RecipeIngredient have?",
+          "Which fields should Step have?",
+          "Which indexes should these tables have?",
+          "Which fields should be required?",
+          "Which fields should have default values?",
+      ];
+
+      fn swap_in(history: &mut Vec<BetaMessageParam>, summary: BetaMessage, sent: usize) {
+          if summary.stop_reason == Some(BetaStopReason::Compaction) {
+              // 精确替换压缩请求中包含的那些消息。
+              // 后续轮次保留在该块之后。
+              history.splice(..sent, [summary.into()]);
+              println!("Swapped {sent} messages");
+          }
+      }
+
+      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
+          .system(SYSTEM)
+          .add_beta(AnthropicBeta::Compact2026_09_04);
+      let mut pending: Option<JoinHandle<Result<BetaMessage, _>>> = None;
+      let mut sent = 0;
+      for (turn, question) in (1..).zip(questions) {
+          if let Some(task) = pending.take_if(|task| task.is_finished()) {
+              swap_in(&mut params.messages, task.await??, sent);
+          }
+
+          params = params.add_message(BetaMessageParam::user(question));
+          let response = client.beta().messages().create(&params).await?;
+          // 下一个请求也会发送此回复，因此需将其计入。
+          let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
+          params = params.add_message(response);
+
+          if conversation_tokens > COMPACT_AT_TOKENS && turn < questions.len() && pending.is_none() {
+              sent = params.messages.len();
+              let summary_params = params
+                  .clone()
+                  .max_tokens(4096)
+                  .compaction(BetaCompactionConfig::summarize());
+              let call = client.beta().messages().create(summary_params);
+              pending = Some(tokio::spawn(call.send()));
+          }
+      }
+
+      // 在保存之前，换入仍在生成中的摘要
+      // 或继续对话。
+      if let Some(task) = pending {
+          swap_in(&mut params.messages, task.await??, sent);
+      }
+      Ok(())
+  }
   ```
 </CodeGroup>
 

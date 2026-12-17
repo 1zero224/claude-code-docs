@@ -28,7 +28,7 @@ From a connected machine, download the installer from [your platform's download 
 
 **2. Turn off automatic updates**
 
-Set [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) to `true`. The app cannot reach the update feed from an air-gapped network, and you update the fleet by distributing each new offline installer through your MDM.
+Set [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) to `true`. The app cannot reach the update feed from an air-gapped network, and you update the fleet by distributing each new offline installer through your MDM. In Claude Desktop 19.28495.1 or later, with `disableAutoUpdates` set to `true`, the app doesn't turn to `downloads.claude.ai` for a component that the offline installer includes.
 
 **3. Turn off or mirror the model catalog**
 
@@ -41,7 +41,7 @@ Bring the installer across your network boundary with your usual software-distri
 * **Windows devices without the app**: provision the package for all users, as described in [Deploy to Windows devices](https://claude.com/docs/third-party/claude-desktop/installation.md#deploy-to-windows-devices).
 * **Windows devices that already have the standard package**: follow [Replace the standard package with the offline package on Windows](#replace-the-standard-package-with-the-offline-package-on-windows).
 
-With updates and the catalog fetch handled this way, the only egress an air-gapped deployment needs is your inference provider; see [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths).
+With updates and the catalog fetch handled this way, the only egress an air-gapped deployment needs is your inference provider; see [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths). In Claude Desktop 19.28495.1 or later, the diagnostic report then doesn't test `downloads.claude.ai`.
 
 ### Offline installer download URLs
 

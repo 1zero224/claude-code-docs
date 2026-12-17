@@ -180,6 +180,8 @@ If your proxy performs TLS interception, it presents its own certificate authori
 
 On macOS, the app also configures the agent to trust the System keychain in addition to the bundled CA roots, so a corporate CA installed there normally works without extra setup.
 
+In Claude Desktop 19.28495.1 or later, the agent can refuse a private root or intermediate certificate that isn't marked as a certificate authority, or whose extended key usage leaves out server authentication. Sessions then fail with `Unable to connect to API (INVALID_PURPOSE)`, even if **Test connection** passes. Before devices update, check each private root and intermediate certificate in the chain. Put one certificate in a file and run `openssl x509 -in corp-ca.pem -noout -text`. The certificate keeps working if the output shows `CA:TRUE` and any extended key usage in it includes `TLS Web Server Authentication`. For any other certificate, update one device first. If sessions there fail with that message, install a reissued certificate everywhere that the old one is, on devices and on your proxy or gateway, and then remove the old copies.
+
 To clone a [git plugin marketplace](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-marketplaces-admin), the app runs the device's `git`, which reads git's system-level configuration, not the user's own.
 
 On macOS, if the agent's inference requests or remote MCP connections still fail certificate verification, give the agent your private CA certificates as a file. Requires Claude Desktop 4.16336.0 or later.

@@ -571,9 +571,10 @@ The setting does not stop the following:
 * A small set of usage events that can stay on after the add-in loads the
   organization's settings. These carry no conversation content, file contents,
   or file names.
-* The session records that Sentry keeps, which count sessions and crashes. They
-  can include the user's account ID, and the add-in sends each with the
-  browser's user agent string.
+* Session records sent to Sentry before the add-in has loaded the organization's
+  settings. These records count sessions and crashes. They can include the
+  user's account ID, and the add-in sends each with the browser's user agent
+  string.
 * Feature-flag requests, and the feature variants the add-in sends directly to
   Anthropic.
 * The identifiers on model requests.
@@ -604,7 +605,8 @@ are the best options:
   claude.ai**. The icon appears only when the add-in connects to claude.ai
   with a Claude account. In third-party platform deployments, including those
   managed from the Enterprise Admin Console, and in Claude for Government,
-  there is no cloud icon, so keep the original file of each skill you upload.
+  there is no cloud icon, so keep the original file of each skill you upload,
+  and copy the text of a drafted or edited skill from **Edit skill**.
 * Keep a record of any conversation you need with **⋮ > Download Transcript**.
   You can't load the file back into the add-in. For a long conversation, the
   file can hold summaries in place of some earlier messages.
@@ -617,10 +619,11 @@ are the best options:
 ### Restore the earlier store on Windows
 
 These steps are for IT administrators, run on the affected PC in a PowerShell
-session signed in as the user. They copy rather than move, and they leave the
-earlier store's own folders unchanged. They rename the current store's folders
-rather than replace them, so the swap can be undone. Undoing the swap deletes
-the copies and anything the user created in them, as the last step describes.
+session signed in as the user. They copy the earlier store and leave its own
+folders unchanged. They rename the current store's folders rather than replace
+them, so the swap can be undone. Undoing the swap takes the copies out of the
+add-in, with anything the user created in them, as
+[Undo the swap on Windows](#undo-the-swap-on-windows) describes.
 The add-in reads one store at a time, so while the earlier store is in
 place, chats created since the update don't appear.
 
@@ -660,7 +663,8 @@ of every other address that uses the profile.
 
 Close every Office app, including Outlook, and run the export script from
 [Export a user's data before a device is rebuilt](#export-a-user%E2%80%99s-data-before-a-device-is-rebuilt)
-with an output folder outside the Office folder. Then list every folder
+with an output folder outside the Office folder. Use a new one each time,
+because the script replaces an earlier export. Then list every folder
 under `%LOCALAPPDATA%\Microsoft\Office\16.0\Wef\webview2` whose name
 starts with `https_pivot.claude.ai_0`, with its size and most recent
 write:
@@ -678,10 +682,14 @@ Get-ChildItem -Recurse -Depth 8 -Directory -Force "$env:LOCALAPPDATA\Microsoft\O
 A store in the older format is a pair of folders whose names end in
 `.indexeddb.leveldb` and `.indexeddb.blob`. The WebView2 runtime may
 instead keep a store in the newer format: one folder named exactly
-`https_pivot.claude.ai_0` inside an `IndexedDB` folder. The export script
-copies only stores in the older format. Before you open any Office app,
-copy each folder of that exact name, with everything in it, into a new
-folder of its own inside the output folder.
+`https_pivot.claude.ai_0` inside an `IndexedDB` folder.
+
+The export script copies only stores in the older format, and it can skip
+one that it doesn't recognize. Before you open any Office app, also copy
+every listed folder, with everything in it, into the output folder. Use one
+new subfolder for each `IndexedDB` folder, and note the path it came from.
+
+[Treat the output folder as a secret](#sign-in-and-credentials).
 
 The listing also shows `.blob` folders, and names that end in `.bak` if
 these steps were run before. Compare the `.indexeddb.leveldb` folders and
@@ -740,17 +748,63 @@ While the swap is in place, the copied folders hold the earlier chats and
 skills and everything the user creates from then on, and the renamed
 folders hold the chats and skills created between the update and the swap.
 
-Undoing the swap permanently deletes the chats the user started or
-continued while the earlier store was in place, so have them download those
-transcripts first. It also takes the earlier skills out of the add-in
-again, except those saved to claude.ai. Where the menu doesn't offer
-**Save to claude.ai**, the user can upload each skill's original file again
-with **Upload skill**, unless your organization turns off skill uploads,
-such as with `skills.authoring` in
+### Undo the swap on Windows
+
+Undoing the swap takes the earlier chats and skills out of the add-in again,
+along with those the user created or changed while the earlier store was in
+place. You can't always put that work back, so first have the user download the
+transcripts they need and save each skill to claude.ai, where it stays.
+
+Where the menu doesn't offer **Save to claude.ai**, the user can upload each
+skill's original file again with **Upload skill**. A skill that Claude drafted
+or that the user edited has no up-to-date file, so have the user copy its text
+before the undo: in the **Skills** menu, hover over the skill and click the
+pencil icon, **Edit skill**.
+
+The menu offers none of these actions if your organization turns off skill
+authoring, such as with `skills.authoring` in
 [`disabled_features`](https://claude.com/docs/office-agents/third-party-platforms#admin-feature-controls)
-or on the Enterprise Admin Console's Office Agents page.
-To undo, close every Office app and delete the copied folders. Check that
-they are gone, then remove `.bak` from the renamed ones.
+or on the Enterprise Admin Console's Office Agents page. In that case, keep the
+folders that you move below.
+
+**1. Check for the renamed store**
+
+Close every Office app and go to the `Default\IndexedDB` folder where you
+renamed the folders. If it has neither
+`https_pivot.claude.ai_0.indexeddb.leveldb.bak` nor
+`https_pivot.claude.ai_0.bak`, stop, and don't move or rename anything.
+
+**2. Move the swapped-in store out**
+
+Create a folder on the same drive, outside the Office folder. Move into it
+every folder whose name starts with `https_pivot.claude.ai_0` and doesn't
+end in `.bak`, including any that appeared during the swap. If a move
+fails, try it again, and don't continue until none is left.
+
+**3. Rename the folders back**
+
+Remove `.bak` from the renamed folders. If a rename fails, try it again,
+and don't move any more folders. Check that no name ends in `.bak` before
+you open an Office app.
+
+The moved folders hold a copy of the earlier store and the only copy of what the
+user created during the swap. That includes chats, skills, connector tokens, and
+Claude's memory notes. In Outlook, it also includes the learned writing style,
+draft preferences, and scratchpad. A downloaded transcript isn't a backup of the
+memory notes or those Outlook items.
+
+[Treat the folders as a secret](#sign-in-and-credentials). Signing out doesn't
+delete anything in them. Delete them only after the user confirms that they no
+longer need anything in them.
+
+If the moved folders include a `.leveldb` folder, you can put that store back.
+Use that folder and any moved `.blob` folder as the earlier store, and follow
+every step under
+[Restore the earlier store on Windows](#restore-the-earlier-store-on-windows)
+again, because Office can change its folder after an update.
+
+A moved folder named exactly `https_pivot.claude.ai_0` holds a store in the
+newer format, which those steps can't restore. Don't copy it in.
 
 ## Export a user's data before a device is rebuilt
 
@@ -769,6 +823,41 @@ Export before any of the following:
   history along with the manifest.
 * Roaming-profile or FSLogix cleanup runs against the user's profile.
 * A browser policy such as `ClearBrowsingDataOnExit` is applied to the device.
+
+The export doesn't cover Office on the web, on either platform, or new Outlook
+on Windows. Have their users
+[save their skills, transcripts, Instructions, and Writing style text](#chat-history-and-skills-missing-after-a-microsoft-365-update-on-windows).
+
+On macOS, the script skips `claude-mail-style` and `claude-chat-history-second`.
+To keep them, close Office and also copy each app's storage folder, such as
+`~/Library/Containers/com.microsoft.Outlook/Data/Library/WebKit/WebsiteData`.
+
+On Windows, the script can miss a store and still finish without an error, and
+it replaces an earlier export in the same folder. Before any of these events on
+a Windows device, follow these steps.
+
+**1. Copy the stores in the Office folder**
+
+Follow the "Back up and list the stores" step under
+[Restore the earlier store on Windows](#restore-the-earlier-store-on-windows),
+which copies every store in Office's `Wef\webview2` folder.
+
+**2. Copy any folders that an undo moved out**
+
+[Undoing a swap](#undo-the-swap-on-windows) moves a store out of the Office
+folder. Search the drive for folder names that start with
+`https_pivot.claude.ai_0`, and skip the Office folder and the output folder.
+Copy each set you find into its own new subfolder of the output folder, and
+note the path it came from.
+
+On both Windows and macOS, keep the copies off the device and outside the user's
+profile, and [treat them as a secret](#sign-in-and-credentials).
+
+If the device is going to another person, confirm that the off-device copy holds
+every folder you copied. Then delete any folders that an undo moved out and, if
+it is on the device, the output folder. The add-in's own storage stays until you
+remove the user's operating system profile or wipe the device, and it
+[can hold credentials](#sign-in-and-credentials).
 
 ## Related
 

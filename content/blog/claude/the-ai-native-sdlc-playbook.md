@@ -685,9 +685,20 @@ The loop keeps running. Human judgement stays above it.
 The documentation below is what a platform team needs to set those controls up, in roughly the order you would roll them out.
 [Set up Claude Code for your organization — the admin decision map; start herecode.claude.com/docs/en/admin-setup](https://code.claude.com/docs/en/admin-setup)[Settings reference and precedence, including every managed-only keycode.claude.com/docs/en/settings](https://code.claude.com/docs/en/settings)[Server-managed settings from the Claude admin consolecode.claude.com/docs/en/server-managed-settings](https://code.claude.com/docs/en/server-managed-settings)[Permissionscode.claude.com/docs/en/permissions](https://code.claude.com/docs/en/permissions)[Sandboxing — OS-level filesystem and network isolationcode.claude.com/docs/en/sandboxing](https://code.claude.com/docs/en/sandboxing)[Hooks — guidecode.claude.com/docs/en/hooks-guide](https://code.claude.com/docs/en/hooks-guide)[Hooks — referencecode.claude.com/docs/en/hooks](https://code.claude.com/docs/en/hooks)[Skillscode.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills)[Plugins and private marketplaces — how skills and hooks are distributed organization-widecode.claude.com/docs/en/plugin-marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)[Managed MCP — central control of the agent's tool surfacecode.claude.com/docs/en/managed-mcp](https://code.claude.com/docs/en/managed-mcp)[Enterprise deployment overview — Bedrock, Vertex, Foundrycode.claude.com/docs/en/third-party-integrations](https://code.claude.com/docs/en/third-party-integrations)[Enterprise network configurationcode.claude.com/docs/en/network-config](https://code.claude.com/docs/en/network-config)[Monitoring (OpenTelemetry)code.claude.com/docs/en/monitoring-usage](https://code.claude.com/docs/en/monitoring-usage)[The analytics dashboardcode.claude.com/docs/en/analytics](https://code.claude.com/docs/en/analytics)[Compliance API — Enterprise activity feed, chat retrieval and deletionplatform.claude.com/docs/en/manage-claude/compliance-api](https://platform.claude.com/docs/en/manage-claude/compliance-api)[Security modelcode.claude.com/docs/en/security](https://code.claude.com/docs/en/security)
 Thanks to Jim Blackhurst, Will Steuk, and Jamal Arif for their contributions to this guide, which was inspired by and built on much of their previous work.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
@@ -702,9 +713,12 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+View more

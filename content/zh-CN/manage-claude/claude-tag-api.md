@@ -42,7 +42,7 @@ Claude Tag API 目前处于 **beta** 阶段，仅适用于 Claude Enterprise 组
 * 您的主所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中创建 Enterprise Admin API 密钥。该密钥需要 `read:claude_tag` 作用域、`write:claude_tag` 作用域或两者兼有。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。
 * 每个 cURL 请求都携带 `x-api-key`、`anthropic-version: 2026-10-21` 和 `anthropic-beta: experimental-claude-tag-2026-10-21` 标头。带有 JSON 正文的请求还携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
-在 Python、TypeScript、C#、Go、Java、PHP 和 Ruby 中，SDK 在 `client.beta.organization.claude_tag` (typescript: `client.beta.organization.claudeTag`; csharp, go: `client.Beta.Organization.ClaudeTag`; java: `client.beta().organization().claudeTag()`; php: `$client->beta->organization->claudeTag`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization:claude-tag` 下提供；它们会为您发送 `anthropic-version` 和 `anthropic-beta` 标头。本页示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#pagination)）。
+SDK 在 `client.beta.organization.claude_tag` (typescript: `client.beta.organization.claudeTag`; csharp, go: `client.Beta.Organization.ClaudeTag`; java: `client.beta().organization().claudeTag()`; php: `$client->beta->organization->claudeTag`; rust: `client.beta().organization().claude_tag()`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization:claude-tag` 下提供；它们会为您发送 `anthropic-version` 和 `anthropic-beta` 标头。本页示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是每页大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#pagination)）。
 
 API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些密钥，也不要将其提交到源代码管理中。
 
@@ -139,6 +139,25 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   page.auto_paging_each do |workspace|
     puts "#{workspace.id}: #{workspace.slack.workspace_id}"
   end
+  ```
+
+  ```rust Rust
+  // cargo add anthropic --features admin
+  let client = anthropic::Client::from_env()?;
+
+  let params = SlackWorkspaceListParams::new();
+  let mut workspaces = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_workspaces()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(workspace) = workspaces.try_next().await? {
+      println!("{}: {}", workspace.id, workspace.slack.workspace_id);
+  }
   ```
 </CodeGroup>
 
@@ -683,6 +702,27 @@ removed {
 
   puts channel.id
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let slack = BetaClaudeTagSlackChannelIdentifiers::builder()
+      .workspace_id("T01ABCD2EFG")
+      .channel_id("C05HJKL6MNP")
+      .build();
+  let settings =
+      BetaClaudeTagSettingsCreate::new().instructions("Answer in the language of the question.");
+  let params = SlackChannelCreateParams::new(slack).settings(settings);
+  let channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .create(params)
+      .await?;
+
+  println!("{}", channel.id);
+  ```
 </CodeGroup>
 
 ```json Response
@@ -832,6 +872,24 @@ removed {
     puts "#{channel.id}: #{channel.slack.channel_id}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = SlackChannelListParams::new("T01ABCD2EFG");
+  let mut channels = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(channel) = channels.try_next().await? {
+      println!("{}: {}", channel.id, channel.slack.channel_id);
+  }
+  ```
 </CodeGroup>
 
 响应为 `{"data": [...], "next_page": ...}`，其中每一项都是一个频道对象。指向您组织不拥有的工作区的 `slack_workspace_id` 会返回 `404`；指向您组织仅通过 Enterprise Grid 拥有的工作区的也会返回 `404`，直到该工作区被设置（请参阅[已设置的频道和工作区](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#set-up-channels-and-workspaces)）。
@@ -954,6 +1012,23 @@ removed {
     puts channel.id
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = SlackChannelListParams::new("T01ABCD2EFG").slack_channel_id("C05HJKL6MNP");
+  let page = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .list(params)
+      .await?;
+
+  for channel in page {
+      println!("{}", channel.id);
+  }
+  ```
 </CodeGroup>
 
 将 `slch_` ID 作为 `slack_channel_id` 传递会返回 `400`。
@@ -1046,6 +1121,20 @@ removed {
   channel = client.beta.organization.claude_tag.slack_channels.retrieve(channel_id)
 
   puts channel.settings.enabled
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .retrieve("slch_011CZkZmRt4vNq8sHbYw2KdX")
+      .await?;
+
+  println!("{:?}", channel.settings.enabled);
   ```
 </CodeGroup>
 
@@ -1151,6 +1240,22 @@ removed {
   channel = client.beta.organization.claude_tag.slack_channels.retrieve(channel_id, include_inherited: true)
 
   puts channel.settings.instructions
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params =
+      SlackChannelRetrieveParams::new("slch_011CZkZmRt4vNq8sHbYw2KdX").include_inherited(true);
+  let channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .retrieve(params)
+      .await?;
+
+  println!("{:?}", channel.settings.instructions);
   ```
 </CodeGroup>
 
@@ -1269,6 +1374,24 @@ removed {
 
   puts channel.settings.enabled
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = SlackChannelUpdateParams::builder()
+      .id("slch_011CZkZmRt4vNq8sHbYw2KdX")
+      .settings(BetaClaudeTagSettingsUpdate::new().enabled(false))
+      .build();
+  let channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .update(params)
+      .await?;
+
+  println!("{:?}", channel.settings.enabled);
+  ```
 </CodeGroup>
 
 清除频道的指令，使只有继承的指令生效：
@@ -1386,6 +1509,24 @@ removed {
 
   puts channel.settings.instructions
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = SlackChannelUpdateParams::builder()
+      .id("slch_011CZkZmRt4vNq8sHbYw2KdX")
+      .settings(BetaClaudeTagSettingsUpdate::new().instructions(Nullable::Null))
+      .build();
+  let channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .update(params)
+      .await?;
+
+  println!("{:?}", channel.settings.instructions);
+  ```
 </CodeGroup>
 
 ### 移除频道
@@ -1494,6 +1635,20 @@ removed {
   deleted_channel = client.beta.organization.claude_tag.slack_channels.delete(channel_id)
 
   puts deleted_channel.id
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let deleted_channel = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_channels()
+      .delete("slch_011CZkZmRt4vNq8sHbYw2KdX")
+      .await?;
+
+  println!("{}", deleted_channel.id);
   ```
 </CodeGroup>
 
@@ -1604,6 +1759,20 @@ removed {
   workspace = client.beta.organization.claude_tag.slack_workspaces.retrieve(workspace_id)
 
   puts workspace.settings.instructions
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let workspace = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_workspaces()
+      .retrieve("slws_011CZkZnWa7xPc3uJfZe5LgT")
+      .await?;
+
+  println!("{:?}", workspace.settings.instructions);
   ```
 </CodeGroup>
 
@@ -1725,6 +1894,31 @@ removed {
 
   puts workspace.settings.guest_policy&.type
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::claude_tag::{
+      BetaClaudeTagGuestPolicy, BetaClaudeTagSettingsUpdate,
+      slack_workspaces::SlackWorkspaceUpdateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let settings =
+      BetaClaudeTagSettingsUpdate::new().guest_policy(BetaClaudeTagGuestPolicy::restrict());
+  let params = SlackWorkspaceUpdateParams::builder()
+      .id("slws_011CZkZnWa7xPc3uJfZe5LgT")
+      .settings(settings)
+      .build();
+  let workspace = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .slack_workspaces()
+      .update(params)
+      .await?;
+
+  println!("{:?}", workspace.settings.guest_policy);
+  ```
 </CodeGroup>
 
 ## Bundle
@@ -1835,6 +2029,24 @@ Bundle 即 claude.ai 中所称的[访问包](https://claude.com/docs/claude-tag/
     puts "#{bundle.id}: #{bundle.display_name}"
   end
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = BundleListParams::new();
+  let mut bundles = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .list(params)
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(bundle) = bundles.try_next().await? {
+      println!("{}: {}", bundle.id, bundle.display_name);
+  }
+  ```
 </CodeGroup>
 
 ```json Response
@@ -1941,6 +2153,20 @@ Bundle 即 claude.ai 中所称的[访问包](https://claude.com/docs/claude-tag/
   bundle = client.beta.organization.claude_tag.bundles.retrieve(bundle_id)
 
   puts bundle.display_name
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let bundle = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .retrieve("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .await?;
+
+  println!("{}", bundle.display_name);
   ```
 </CodeGroup>
 
@@ -2067,6 +2293,24 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
   page.auto_paging_each do |target|
     puts "#{target.id}: #{target.type}"
   end
+  ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let mut targets = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .targets()
+      .list("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .auto_pager();
+
+  // 根据需要自动获取更多页面。
+  while let Some(target) = targets.try_next().await? {
+      println!("{:?}: {}", target.id(), target.kind());
+  }
   ```
 </CodeGroup>
 
@@ -2226,6 +2470,30 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
   puts target.id
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::claude_tag::bundles::targets::{
+      BetaClaudeTagBundleTargetCreate, TargetCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let channel = BetaClaudeTagBundleTargetCreate::slack_channel("slch_011CZkZmRt4vNq8sHbYw2KdX");
+  let params = TargetCreateParams::builder()
+      .bundle_id("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .target(channel)
+      .build();
+  let target = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .targets()
+      .create(params)
+      .await?;
+
+  println!("{:?}", target.id());
+  ```
 </CodeGroup>
 
 ```json Response
@@ -2367,6 +2635,31 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
   puts target.id
   ```
+
+  ```rust Rust
+  use anthropic::types::beta::organization::claude_tag::bundles::targets::{
+      BetaClaudeTagBundleTargetCreate, TargetCreateParams,
+  };
+
+  let client = anthropic::Client::from_env()?;
+
+  let workspace =
+      BetaClaudeTagBundleTargetCreate::slack_workspace("slws_011CZkZnWa7xPc3uJfZe5LgT");
+  let params = TargetCreateParams::builder()
+      .bundle_id("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .target(workspace)
+      .build();
+  let target = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .targets()
+      .create(params)
+      .await?;
+
+  println!("{:?}", target.id());
+  ```
 </CodeGroup>
 
 附加到频道的记录带有其生效条件，例如仅在频道中没有 Slack 访客时生效。条件在 claude.ai 中设置，不会在此处返回。通过此 API 附加时使用默认条件，而附加一个已附加的配对不会更改其条件。
@@ -2478,6 +2771,25 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
   puts target.type
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = TargetRetrieveParams::builder()
+      .bundle_id("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .target_id("btgt_011CZkZpBv9yQd6wKhAr8MnU1CZkZwPd5fSj8tMxUr3ZcH")
+      .build();
+  let target = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .targets()
+      .retrieve(params)
+      .await?;
+
+  println!("{}", target.kind());
+  ```
 </CodeGroup>
 
 ### 分离 Bundle
@@ -2587,6 +2899,25 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
   puts deleted_target.id
   ```
+
+  ```rust Rust
+  let client = anthropic::Client::from_env()?;
+
+  let params = TargetDeleteParams::builder()
+      .bundle_id("capp_011CZkZjLP1cWxj5EtMmdgbq")
+      .target_id("btgt_011CZkZpBv9yQd6wKhAr8MnU1CZkZwPd5fSj8tMxUr3ZcH")
+      .build();
+  let deleted_target = client
+      .beta()
+      .organization()
+      .claude_tag()
+      .bundles()
+      .targets()
+      .delete(params)
+      .await?;
+
+  println!("{}", deleted_target.id);
+  ```
 </CodeGroup>
 
 ```json Response
@@ -2613,7 +2944,7 @@ claude.ai 在值班（on-call）设置中附加的 Bundle 会被列出且可以�
 
 ## 分页
 
-列表端点使用**不透明游标**。第一个请求最多返回 `limit` 行以及一个 `next_page` 游标；在下一个请求中将该游标原样作为 `page` 参数传递，其他查询参数保持不变，并重复此过程直到 `next_page` 为 `null`。如果发送游标时使用的 `include_inherited` 值与返回该游标的请求不同，会返回 `400`。请将游标字符串视为不透明：不要自行解析、修改或构造它。[列出频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-channels)可能返回少于 `limit` 个频道甚至没有频道的页面，而 `next_page` 仍被设置，因此请持续请求页面直到 `next_page` 为 `null`。Python、TypeScript、C#、Go、Java 和 Ruby SDK 的列表迭代器以及 CLI（使用 `--format raw` 时除外）会为您完成此操作。在 PHP 和 curl 中，请自行请求每个页面，并将其 `next_page` 作为 `page` 传递。
+列表端点使用**不透明游标**。第一个请求最多返回 `limit` 行以及一个 `next_page` 游标；在下一个请求中将该游标原样作为 `page` 参数传递，其他查询参数保持不变，并重复此过程直到 `next_page` 为 `null`。游标仅适用于返回该游标的请求所使用的 `include_inherited` 值。如果使用另一个值，请求会返回 `400`。请将游标字符串视为不透明：不要自行解析、修改或构造它。[列出频道](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#list-channels)可能返回少于 `limit` 个频道甚至没有频道的页面，而 `next_page` 仍被设置，因此请持续请求页面直到 `next_page` 为 `null`。除 PHP 外，每个 SDK 的列表迭代器都会为您完成此操作。CLI 也是如此，但使用 `--format raw` 时除外。在 PHP 和 cURL 中，请自行请求每个页面，并将其 `next_page` 作为 `page` 传递。
 
 `limit` 默认为 20，最小为 1，最大为 100；超出该范围的值在每个列表上都会返回 `400`。每个列表都按 `created_at` 从新到旧排序，且不接受其他排序方式。
 

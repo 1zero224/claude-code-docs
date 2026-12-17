@@ -102,9 +102,20 @@ Most of the above advice assumes that your organization has a dedicated security
 TopicReferencePatch prioritization[CISA KEV Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [FIRST EPSS](https://www.first.org/epss/), [CISA BOD 22-01](https://www.cisa.gov/news-events/directives/bod-22-01-reducing-significant-risk-known-exploited-vulnerabilities)Baseline controls[ACSC Essential Eight](https://www.cyber.gov.au/business-government/asds-cyber-security-frameworks/essential-eight), [CISA CPGs](https://www.cisa.gov/cross-sector-cybersecurity-performance-goals), [CIS Controls v8](https://www.cisecurity.org/controls), [NCSC 10 Steps](https://www.ncsc.gov.uk/collection/10-steps)Secure development[NIST SSDF (SP 800-218)](https://csrc.nist.gov/Projects/ssdf), [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/), [OWASP SAMM](https://owaspsamm.org/), [CISA Secure by Design](https://www.cisa.gov/securebydesign)Memory safety[CISA/NSA Memory Safe Roadmaps](https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps)Supply chain & build integrity[SLSA](https://slsa.dev/), [OpenSSF Scorecards](https://securityscorecards.dev/), [CISA SBOM resources](https://www.cisa.gov/sbom), [NIST SP 800-161](https://csrc.nist.gov/pubs/sp/800/161/r1/final)Zero trust[CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model), [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final), [NCSC Zero Trust Principles](https://www.ncsc.gov.uk/collection/zero-trust-architecture)Detection & response[MITRE ATT&CK](https://attack.mitre.org/), [MITRE D3FEND](https://d3fend.mitre.org/)Program framework[NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework), [NCSC Cyber Assessment Framework](https://www.ncsc.gov.uk/collection/cyber-assessment-framework)
 ### **Acknowledgements**
 This article was written by members of Anthropic’s Security Engineering and Research teams, including Donny Greenberg, Jason Clinton, Michael Moore, Abel Ribbink, and Jackie Bow, with contributions from Jannet Park, Gabby Curtis, and Stuart Ritchie.
-## Related articles
+## Keep exploring
 Explore more product news and best practices for teams building with Claude.
+[Explore all resources](https://claude.com/resources)
 [
+Article Dec 16, 2026
+### How the Claude Code team uses Artifacts
+Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
+](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
+Article Dec 16, 2026
+### Rethinking Claude Code best practices
+Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Claude Code
+
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
 Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
@@ -119,9 +130,12 @@ Article Dec 8, 2026
 ### Our PRs doubled every 45 days. Here's how code review kept up.
 How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
 Claude Code
+
 (opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
 Article Dec 8, 2026
 ### Unhobbling agent harnesses
 Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform Claude Code
+Claude Platform
+1 more: Claude CodeClaude Code
 (opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+View more

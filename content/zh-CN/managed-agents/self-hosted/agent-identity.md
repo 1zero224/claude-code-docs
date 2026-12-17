@@ -53,7 +53,7 @@ description: 让您自托管的 Claude Managed Agents 服务器签发一个短�
      </Tab>
    </Tabs>
 
-5. **修改[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)。** 在 [`mcp.allowed_hostnames`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/differences#mcp-servers-need-an-allowlist-entry) 中列出接收方的主机名，并添加以下部分：
+5. **修改[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)。** 在 [`mcp.allowed_hostnames`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/mcp-servers#allow-an-mcp-server) 中列出接收方的主机名，并添加以下部分：
 
    ```yaml
    agent_identity:
@@ -77,7 +77,7 @@ description: 让您自托管的 Claude Managed Agents 服务器签发一个短�
 * **计划内的更换：** 发布新密钥，并等到每个接收方都已获取该密钥后，再让您的服务器使用它签名。在旧密钥的令牌过期之前，请保持旧密钥处于发布状态（请参阅 [`published_key_files`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#agent-identity)）。
 * **泄露：** 立即发布一个只包含新密钥的密钥集，清除您 Web 主机的缓存，并让[每台服务器使用新密钥重启](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。不要将泄露的密钥放入 `published_key_files`，并检查每台服务器是否将新密钥的 ID 记录为 `signing_key_id`。
 * **泄露后的接收方：** 在获取新密钥集之前，接收方会继续接受泄露的密钥，因此请让每个所有者立即获取或粘贴该密钥集。请让所有者确认每个实例都已弃用泄露的密钥，然后让该所有者撤销为您的令牌签发的每个会话或凭据。
-* **更换或泄露后的回滚：** 当您[回滚升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/upgrade#roll-back)时，旧版本会从其旧的 values 文件或 Compose 目录启动。如果这些文件包含或指向更早的密钥，请先将其替换为正在使用的密钥及其文件。在这种情况下，还需使 `published_key_files` 与正在使用的设置保持一致，因为旧列表可能会将泄露的密钥重新加入您的密钥集。
+* **更换或泄露后的回滚：** 当您[回滚升级](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/roll-back)时，旧版本会从其旧的 values 文件或 Compose 目录启动。如果这些文件包含或指向更早的密钥，请先将其替换为正在使用的密钥及其文件。在这种情况下，还需使 `published_key_files` 与正在使用的设置保持一致，因为旧列表可能会将泄露的密钥重新加入您的密钥集。
 
 使用[工作负载授权许可](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants)时，在计划内的密钥更换或泄露中，每个授权服务器都算作一个接收方。每个 [`client_id` 设置](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#workload-authorization-grant-settings)对应的客户端注册也是如此。请将您发布的每个密钥集发送给每个授权服务器的管理员。对于泄露情况，请参阅[如果签名密钥泄露](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/workload-authorization-grants#if-the-signing-key-leaks)。
 
@@ -317,6 +317,8 @@ docker compose up --build -d
 
 * **端口 9464，即指标端口：** 该策略会关闭此端口。如果 Prometheus 抓取该端口，请在 `cma-server-values.yaml` 中将 `server.telemetry.prometheus.scraper.namespace` 设置为 Prometheus 所运行的命名空间。
 * **端口 8400，即 API 的端口：** 该策略允许所有来源。如果您自己的某个策略限制了谁可以访问端口 8400，该限制将失效。网络策略是叠加生效的，因此只要任意一个策略允许某个连接，该连接即可通过。
+
+如果您的部署由 Argo CD 等工具管理，请关闭其自动同步，否则它可能会撤销您的更改，并重新启动您停止的内容。请保持关闭状态，直到所有内容重新运行，并且该工具的源与您部署的内容一致。
 
 <Steps>
   <Step title="构建并推送网关的镜像">

@@ -14,7 +14,7 @@ agent:
 
 > 比较 Claude Code 沙箱选项：内置沙箱化 Bash 工具、沙箱运行时、开发容器、Docker 和虚拟机。为您的威胁模型选择合适的隔离方案。
 
-隔离 Claude Code 会限制会话可以读取、写入和访问网络的内容。当您让 Claude 在较少权限提示的情况下工作或以无人值守方式运行它时，这一点最为重要。
+隔离 Claude Code 会限制会话可以更改哪些文件，以及可以访问网络上的哪些内容。当您让 Claude 在较少权限提示的情况下工作或以无人值守方式运行它时，这一点最为重要。
 
 Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙箱到完全独立的虚拟机。本页面比较了它们隔离的内容和所需条件，帮助您为威胁模型选择合适的方案，并展示如何在整个组织中强制实施该选择。
 
@@ -49,7 +49,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 | 您想要 | 开始使用 |
 | :- | :- |
-| 在您自己的机器上日常工作期间减少权限提示 | 处于自动允许模式的[沙箱化 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)，使用 `/sandbox` 进行配置 |
+| 在您自己的机器上减少[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md)之外的权限提示 | 处于自动允许模式的[沙箱化 Bash 工具](https://code.claude.com/docs/zh-CN/sandboxing.md)，使用 `/sandbox` 进行配置 |
 | 让 Claude 使用 `--dangerously-skip-permissions` 或自动模式无人值守工作 | 预配置的[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)、任何容器或虚拟机，或[沙箱运行时](#sandbox-runtime) |
 | 隔离 MCP 服务器和 hooks 以及 Bash，不使用 Docker | 沙箱运行时 |
 | 在团队中标准化沙箱环境 | 预配置的[开发容器](https://code.claude.com/docs/zh-CN/devcontainer.md)，复制到您的存储库中 |
@@ -77,11 +77,11 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 
 沙箱化 Bash 工具内置于 Claude Code 中。它使用操作系统原语来限制 Claude 运行的 Bash、PowerShell 和 Monitor 工具命令的文件系统和网络访问。
 
-运行 `/sandbox` 命令打开沙箱面板并选择一个模式。[沙箱隔离](https://code.claude.com/docs/zh-CN/sandboxing.md)指南涵盖批准模式、默认限制以及如何更改它们。
+运行 `/sandbox` 命令打开沙箱面板并选择一个模式。[设置 Bash 沙箱隔离](https://code.claude.com/docs/zh-CN/sandbox-setup.md)介绍了各沙箱模式，以及如何更改沙箱化命令可以访问的内容。
 
 按命令沙箱不涵盖会话中运行的所有内容：
 
-* 其他[内置工具](https://code.claude.com/docs/zh-CN/tools-reference.md)（如 Read、Edit 和 WebFetch）在 Claude Code 进程内运行，不会生成任意代码。它们改由针对路径或域的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)控制。
+* 其他[内置工具](https://code.claude.com/docs/zh-CN/tools-reference.md)（如 Read、Edit 和 WebFetch）在 Claude Code 进程内运行，不会启动任意代码。它们改由针对路径或域的[权限规则](https://code.claude.com/docs/zh-CN/permissions.md)控制。
 * [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 服务器、[命令 hook](https://code.claude.com/docs/zh-CN/hooks.md#command-hook-fields) 和[插件监视器](https://code.claude.com/docs/zh-CN/plugins/components.md#monitors)是在主机上无约束运行的单独进程。有关以这种方式运行的其他进程，请参阅[哪些内容在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)。
 
 要将内置工具、MCP 服务器和 hooks 都放在一个操作系统边界后面，请在[沙箱运行时](#sandbox-runtime)、[开发容器](#dev-containers)或[自定义容器](#custom-container)内运行整个 Claude Code 进程。
@@ -109,7 +109,7 @@ Claude Code 可以在多种隔离环境中运行，从轻量级的按命令沙�
 允许您的会话需要的网络域：
 
 * `api.anthropic.com`，或您配置的提供商的端点。在第三方提供商上，也保留 `api.anthropic.com`：WebFetch 域安全检查默认仍会调用它，除非您设置 `skipWebFetchPreflight: true`。
-* `claude.ai` 和 `platform.claude.com`，[OAuth 登录和令牌刷新](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)需要这些。使用 API 密钥进行身份验证的运行可以删除这两个。
+* `claude.ai` 和 `platform.claude.com`，[OAuth 登录和令牌刷新](https://code.claude.com/docs/zh-CN/network-config.md#network-access-requirements)需要这些。
 
 在 Linux 和 WSL2 上，运行时仅对已存在的路径应用写入授权。在全新环境中，在首次启动前创建 Claude Code 的配置路径：
 

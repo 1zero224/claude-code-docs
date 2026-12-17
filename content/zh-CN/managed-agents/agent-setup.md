@@ -178,6 +178,16 @@ featureMetadata:
   )
   ```
 
+  ```rust Rust
+  let params = AgentCreateParams::builder()
+      .name("Coding Assistant")
+      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .system("You are a helpful coding agent.")
+      .add_tool(BetaManagedAgentsAgentToolParams::agent_toolset_20260401())
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
@@ -366,6 +376,21 @@ featureMetadata:
   puts "Inference geo: #{agent.model.inference_geo}"
   ```
 
+  ```rust Rust
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .inference_geo("us");
+  let params = AgentCreateParams::builder()
+      .name("Geo-pinned assistant")
+      .model(model)
+      .system("You are a helpful assistant.")
+      .build();
+  let agent = client.beta().agents().create(params).await?;
+
+  if let Some(geo) = &agent.model.inference_geo {
+      println!("Inference geo: {geo}");
+  }
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "geo_pinned_assistant" {
     name = "Geo-pinned assistant"
@@ -503,6 +528,15 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
   puts "New version: #{updated_agent.version}"
   ```
 
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id)
+      .version(agent.version)
+      .system("You are a helpful coding agent. Always write tests.");
+  let updated_agent = client.beta().agents().update(params).await?;
+
+  println!("New version: {}", updated_agent.version);
+  ```
+
   ```hcl Terraform
   resource "anthropic_beta_agent" "coding_assistant" {
     name   = "Coding Assistant"
@@ -600,6 +634,13 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
   puts "New version: #{unconditional_agent.version}"
   ```
+
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id).description("Writes and reviews code.");
+  let unconditional_agent = client.beta().agents().update(params).await?;
+
+  println!("New version: {}", unconditional_agent.version);
+  ```
 </CodeGroup>
 
 ### 更新语义
@@ -608,16 +649,16 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
 * **省略的字段会被保留。** 您只需包含想要更改的字段。
 
-* **`model` (csharp, go: `Model`)、`system` (csharp, go: `System`; ruby: `system_`)、`name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)** 会被替换为新值。若要清除 `system` (csharp, go: `System`; ruby: `system_`) 或 `description` (csharp, go: `Description`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`)。每个智能体都需要 `model` (csharp, go: `Model`) 和 `name` (csharp, go: `Name`)，因此这两者无法清除。当您提供 `model` (csharp, go: `Model`) 时，它会整体替换存储的对象，因此您省略的 `model` (csharp, go: `Model`) 字段不会被保留。例如，提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除智能体的推理地理位置固定值。此规则的唯一例外是 `effort` (csharp, go: `Effort`)。如果模型 `id` (csharp, go: `ID`) 未变，省略 `effort` (csharp, go: `Effort`) 会保持存储的 effort 级别不变。如果您更改了模型 `id` (csharp, go: `ID`)，省略的 `effort` (csharp, go: `Effort`) 会重置为新模型的默认值。
+* **`model` (csharp, go: `Model`)、`system` (csharp, go: `System`; ruby: `system_`)、`name` (csharp, go: `Name`) 和 `description` (csharp, go: `Description`)** 会被替换为新值。若要清除 `system` (csharp, go: `System`; ruby: `system_`) 或 `description` (csharp, go: `Description`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.Null[string]()`; php: `requestOptions: ['extraBodyParams' => ['system' => null, 'description' => null]]`; rust: `Nullable::Null`)。每个智能体都需要 `model` (csharp, go: `Model`) 和 `name` (csharp, go: `Name`)，因此这两者无法清除。当您提供 `model` (csharp, go: `Model`) 时，它会整体替换存储的对象，因此您省略的 `model` (csharp, go: `Model`) 字段不会被保留。例如，提供不含 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 的 `model` (csharp, go: `Model`) 会清除智能体的推理地理位置固定值。此规则的唯一例外是 `effort` (csharp, go: `Effort`)。如果模型 `id` (csharp, go: `ID`) 未变，省略 `effort` (csharp, go: `Effort`) 会保持存储的 effort 级别不变。如果您更改了模型 `id` (csharp, go: `ID`)，省略的 `effort` (csharp, go: `Effort`) 会重置为新模型的默认值。
 
-* **数组字段**（`tools` (csharp, go: `Tools`)、`mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`)、`skills` (csharp, go: `Skills`)）会采用新数组，新数组会完全替换存储的数组。若要完全清除某个数组字段，请传递空数组或 null。例如，若要清除 `tools` (csharp, go: `Tools`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`)。更新智能体或会话时，请包含每个自定义工具的 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)，否则该策略会恢复为 `always_allow`。如果您将读取到的工具重新发送回去，请检查请求中是否仍包含该字段。
+* **数组字段**（`tools` (csharp, go: `Tools`)、`mcp_servers` (java, php: `mcpServers`; csharp: `McpServers`; go: `MCPServers`)、`skills` (csharp, go: `Skills`)）会采用新数组，新数组会完全替换存储的数组。若要完全清除某个数组字段，请传递空数组或 null。例如，若要清除 `tools` (csharp, go: `Tools`)，请传递 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `param.NullSlice[[]anthropic.BetaAgentUpdateParamsToolUnion]()`; php: `requestOptions: ['extraBodyParams' => ['tools' => null]]`; rust: `Nullable::Null`)。更新智能体或会话时，请包含每个自定义工具的 `permission_policy` (java, php: `permissionPolicy`; csharp, go: `PermissionPolicy`)，否则该策略会恢复为 `always_allow`。如果您将读取到的工具重新发送回去，请检查请求中是否仍包含该字段。
 
 * **`multiagent` (csharp, go: `Multiagent`)** 更新会根据类型进行合并或替换：
 
   * 当存储的块和更新都使用 `multiagent_20261001` 类型时，更新会合并到存储的块中。您省略的设置会保留其存储值，无论是在块的顶层还是在 `subagents` (csharp, go: `Subagents`) 或 `workflows` (csharp, go: `Workflows`) 内部。您发送的 `predefined_agents` (java, php: `predefinedAgents`; csharp, go: `PredefinedAgents`) 列表会替换存储的列表。您以新的 `type` 发送的设置（例如 `{"type": "disabled"}`）会替换存储的设置。其省略的字段将采用默认值。
   * 如果存储的块或更新使用 [`coordinator` 类型](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#move-from-the-coordinator-type)，则更新会整体替换存储的块。其省略的设置将采用默认值。
 
-  若要清除整个块，请传递 `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`)。若要将某个设置重置为其默认值，请在块内将其设置为 `null`。例如，将 `workflows` (csharp, go: `Workflows`) 设置为 `null` 会开启动态工作流，因为这是它的默认值。请参阅[开启动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)。
+  若要清除整个块，请传递 `"multiagent": null` (python: `multiagent=None`; typescript: `multiagent: null`; ruby: `multiagent: nil`; go: `Multiagent: param.NullStruct[anthropic.BetaManagedAgentsMultiagentParamsUnion]()`; java: `.multiagent(Optional.empty())`; csharp: `Multiagent = null`; php: `requestOptions: ['extraBodyParams' => ['multiagent' => null]]`; rust: `.multiagent(Nullable::Null)`)。若要将某个设置重置为其默认值，请在块内将其设置为 `null`。例如，将 `workflows` (csharp, go: `Workflows`) 设置为 `null` 会开启动态工作流，因为这是它的默认值。请参阅[开启动态工作流](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#turn-on-dynamic-workflows)。
 
 * **元数据**在键级别进行合并。您提供的键会被添加或更新。您省略的键会被保留。若要删除特定键，请将其值设置为 `null`。
 
@@ -763,6 +804,16 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
   puts "Description: #{cleared_agent.description.inspect}"
   ```
+
+  ```rust Rust
+  let params = AgentUpdateParams::new(&agent.id)
+      .description(Nullable::Null)
+      .metadata([("team", None)])
+      .multiagent(BetaManagedAgentsMultiagent20261001Params::new().workflows(Nullable::Null));
+  let cleared_agent = client.beta().agents().update(params).await?;
+
+  println!("Description: {:?}", cleared_agent.description);
+  ```
 </CodeGroup>
 
 ## 智能体生命周期
@@ -836,6 +887,18 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
     puts "Version #{agent_version.version}: #{agent_version.updated_at.iso8601}"
   end
   ```
+
+  ```rust Rust
+  let mut versions = client
+      .beta()
+      .agents()
+      .versions()
+      .list(&agent.id)
+      .auto_pager();
+  while let Some(version) = versions.try_next().await? {
+      println!("Version {}: {}", version.version, version.updated_at);
+  }
+  ```
 </CodeGroup>
 
 ### 归档智能体
@@ -892,6 +955,14 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
   ```ruby Ruby
   archived = client.beta.agents.archive(agent.id)
   puts "Archived at: #{archived.archived_at.iso8601}"
+  ```
+
+  ```rust Rust
+  let archived = client.beta().agents().archive(&agent.id).await?;
+
+  if let Some(archived_at) = archived.archived_at {
+      println!("Archived at: {archived_at}");
+  }
   ```
 </CodeGroup>
 
