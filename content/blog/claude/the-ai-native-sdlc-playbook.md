@@ -23,7 +23,7 @@ The software development lifecycle (SDLC) is the process that takes software fro
 The traditional software development lifecycle (SDLC) is process-heavy to ensure accountability and control at each step. However, the traditional SDLC was designed to maximize efficiency in an era where the most time-consuming and expensive stage was writing and implementing code, which is no longer the case. PRDs, estimation rituals, and product security reviews all existed to force alignment during what could be weeks, months, or quarters of development work.
 The traditional SDLC also features controls that assume every step is performed by humans. The organizations generating the most value have rebuilt their process around what agentic AI can now do, while ensuring that humans stay in the loop. In this guide, we walk through several of our Applied AI team's best practices for integrating Claude internally across each stage of the SDLC to accelerate development and make processes run faster, inspired by working with our customers.
 When code is no longer the bottleneck and the build phase runs faster than the traditional SDLC allows for, three things become true:
-  - The bottleneck moves to the steps to the left and right of the build phase. This is mainly plan, review/test, and deploy, which still run at human speed.
+  - [The bottleneck moves to the steps to the left and right of the build phase](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start). This is mainly plan, review/test, and deploy, which still run at human speed.
   - The controls stop matching reality and become intractable. Reviewing each line by hand made sense when a person had written it, but it can't keep up once agents write most of the diff.
   - Governance costs increase because exceptions still route through meetings and committees that meet weekly or monthly.
 ![](https://assets.claude.com/90fb4ed05417570c9d4ff95d33bef9502c765da4.png)Build is no longer the constraint — the human-speed steps around it are. Human-speed stages keep their length while build collapses to hours.
@@ -394,7 +394,7 @@ First-pass CI success rate for agent-written changes, which the CI system alread
 **Lagging indicator**
 Review time per PR (from the PR metadata), which should fall once the tests catch what reviewers used to catch, and the change failure rate from an incident tracker.
 ### Continuous evals in CI
-Evals are the AI-native equivalent of stage-gate QA. In practice that means a suite that runs whenever the agent's configuration changes. When a new model is swapped in or a prompt is rewritten, the eval suite says whether the agent still does the work to the same standard.
+Evals are the AI-native equivalent of stage-gate QA. In practice that means a suite that runs whenever the agent's configuration changes. [When a new model is swapped in](https://claude.com/resources/articles/how-teams-evaluate-new-models) or a prompt is rewritten, the eval suite says whether the agent still does the work to the same standard.
 The evals should be seen as a live suite. As models improve, cases that once discriminated stop doing so and new ones must be added that arise from ongoing monitoring.
 Depending on the use case, some teams may prefer to run these evals offline on a set cadence rather than on every change. The steps below are for continuous evaluations.
 Getting started
@@ -689,6 +689,20 @@ Thanks to Jim Blackhurst, Will Steuk, and Jamal Arif for their contributions to 
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### The path to an AI-native SDLC: where and how to start
+The prerequisites and three steps for getting started: agree on targets, find your biggest bottleneck, and fix it with one team.
+Claude Code
+](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start)[
 Article Dec 16, 2026
 ### How the Claude Code team uses Artifacts
 Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
@@ -703,22 +717,5 @@ Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
 Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
-Article Dec 11, 2026
-### Giving defenders the advantage in the AI transition
-Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
-Claude Enterprise
-](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
-Article Dec 8, 2026
-### Our PRs doubled every 45 days. Here's how code review kept up.
-How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
-Claude Code
-
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform
-1 more: Claude CodeClaude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
 View more

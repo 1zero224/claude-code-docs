@@ -43,8 +43,11 @@ Anthropic 的 Claude Managed Agents 服务不会在关闭了 Anthropic Human Rev
 
 使用 Enterprise Frontier Safeguards 或 Enterprise Data Controls 时，访问透明度会在以下平台上自动开启，并且您无法将其关闭：
 
-* **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 当您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时，它会为您的整个组织开启。
-* **Claude Platform on AWS：** 它一次为一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。除非为您的整个组织开启了访问透明度，否则您的其他工作区不会获得任何记录。
+* **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 它一次为一个工作区开启，即在您为该工作区开启 EFS、附加客户管理密钥或关闭 Anthropic Human Review 时开启。
+* **Claude Platform on AWS：** 它一次为一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。
+* **以上任一平台，如果您向客户提供 EFS：** [不同的访问透明度规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)仅适用于承载您客户流量的组织，并且仅在 Anthropic 设置该组织之后适用。
+
+除非为您的整个组织开启了访问透明度，否则您的其他工作区不会获得任何记录。
 
 开启后，它会在 2 小时内开始记录。
 

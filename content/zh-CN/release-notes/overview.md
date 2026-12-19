@@ -12,6 +12,16 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
   有关 Claude Code 的更新，请参阅 `claude-code` 仓库中的[完整 CHANGELOG.md](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)。
 </Tip>
 
+### 2026 年 12 月 18 日
+
+* 我们已为 MCP 连接器推出了来自 MCP 工具的图像功能（beta 版）。使用 `mcp-client-2026-11-21` beta 标头时，Claude 会接收工具返回的图像，并且响应会在 `mcp_tool_result` 块中包含这些图像。请参阅[从 MCP 工具获取图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-tool-images)。
+* Claude API、Claude Console 和 claude.ai 的 TLS 证书正在更改为 P-384 密钥。大多数客户端无需进行任何更改。如果您的客户端或代理使用不支持 P-384 的 TLS 1.2，请立即启用 TLS 1.3（推荐）或 P-384。Claude API 将来会要求使用 TLS 1.3。如果您固定了我们的证书，请检查您的证书固定配置。请参阅 [TLS 握手错误](https://platform.claude.com/docs/zh-CN/api/errors#tls-handshake-errors)。
+* 对组织拥有的插件进行的 Git 同步更新现在可能会等待其内容扫描完成，同时成员继续使用他们当前已有的版本。此变更将逐步推送至各组织。请更新任何将最新版本视为提供的版本的[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api) 代码。请参阅[版本和提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#versions-and-the-served-version)。
+
+### 2026 年 12 月 17 日
+
+* 经批准的公司现在可以向自己符合条件的客户提供 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS）。提供 EFS 的功能目前处于 beta 阶段。请参阅[向您的客户提供 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms)以及[提供该功能的平台](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms#feature-availability)。
+
 ### 2026 年 12 月 16 日
 
 * [OpenTelemetry 导出](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry)已结束 beta 阶段，遥测目标 API 不再需要 `telemetry-destinations-2026-08-11` beta 标头。请参阅[从 beta 版迁移](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/api#moving-from-the-beta)。
@@ -42,7 +52,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 ### 2026 年 12 月 10 日
 
 * 您现在可以使用 Admin API 管理用于对 Claude Enterprise 组织的用量和成本进行分类的 “project tags”（项目标签）。您可以列出您的 “tag keys”（标签键），向标签键的列表中添加值，并从您自己的系统中为 claude.ai 项目设置标签。用于项目标签的 Admin API 目前处于 beta 阶段。请参阅[使用项目标签对 Claude Enterprise 用量和成本进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/project-tags)。
-* API 在处理 [Message Batch](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中的请求时，会为这些请求发出 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch) span。大型批次可能会发送大量 span。使用 Full content 时，这些 span 包含请求的提示和回复。要为某个批次关闭这些 span，请在发送该批次的创建请求时附带一个 sampled 标志处于关闭状态的 `traceparent` 标头。
+* API 在处理 [Message Batch](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 中的请求时，会为这些请求发出 [`anthropic.messages.create`](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#anthropic-messages-create-in-a-message-batch) span。大型批次可能会发送大量 span。使用完整内容时，这些 span 包含请求的提示和回复。要为某个批次关闭这些 span，请在发送该批次的创建请求时附带一个 sampled 标志处于关闭状态的 `traceparent` 标头。
 * 您现在可以在用量和成本分析 API 中按 claude.ai 项目和"project tag"（项目标签）细分用量和成本。此功能目前处于 beta 阶段，面向可使用项目标签的 Claude Enterprise 组织。请参阅[按项目和项目标签报告用量和成本](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api/projects-and-project-tags)。
 
 ### 2026 年 12 月 9 日
@@ -86,6 +96,10 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 * 我们已移除 Claude Opus 4.8 的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。对 `claude-opus-4-8` 发出的带有 `speed: "fast"` 的请求现在会返回错误。Claude Opus 4.8 本身仍然可用。如需继续使用该模型，请从发往该模型的请求中移除 `speed`。如需继续使用快速模式，请迁移到 Claude Opus 5.5 并保留 `speed: "fast"`。请参阅[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)和[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
 * 在 Claude Managed Agents 中，请更新每个在 Claude Opus 4.8 上设置了 `speed: "fast"` 的智能体（请参阅[更新语义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#update-semantics)）。如需继续使用该模型，请发送一个省略 `speed` 并重复您希望保留的设置的 `model` 对象。此次更新会创建一个新的智能体版本。如需使用该版本，请进行与[当模型退役时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)一节中相同的更改。
 * 如果您的快速模式请求可能回退到 Claude Opus 4.8，请检查该模型的回退条目。[快速模式请求的回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#falling-back-from-fast-mode)说明了在使用服务端回退和 SDK 中间件时应如何设置 `speed`。
+
+### 2026 年 11 月 24 日
+
+* 我们新增了数据控制 API，目前处于 beta 阶段。它用于设置 Enterprise Frontier Safeguards 在 Google Cloud’s Agent Platform 上为您的项目使用的 Cloud Storage 存储桶和 Cloud KMS 密钥。设置密钥或存储桶需要获得 Anthropic 的批准。请参阅[设置项目的密钥和存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform#set-a-projects-keys-and-buckets)。
 
 ### 2026 年 11 月 23 日
 
@@ -173,7 +187,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 10 月 30 日
 
-* 我们已弃用 Claude Opus 4.8 的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，并将于 2026 年 11 月 30 日移除。移除后，对 `claude-opus-4-8` 发送的带有 `speed: "fast"` 的请求将返回错误。如需继续使用快速模式，请迁移到 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)。详情请参阅[快速模式的模型可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#supported-models)。
+* 我们已弃用 Claude Opus 4.8 的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，并将于 2026 年 11 月 30 日移除。移除后，对 `claude-opus-4-8` 发送的带有 `speed: "fast"` 的请求将返回错误。如需继续使用快速模式，请迁移到 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)。详情请参阅[快速模式的模型可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#supported-models)。
 
 ### 2026 年 10 月 29 日
 
@@ -268,7 +282,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 9 月 24 日
 
-* 对于 `stop_details.category` 为 `"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 且在任何输出之前发生的"refusals"（拒绝），我们将恢复计费，这些类别是我们测得误报量较低的类别。流式传输中途的拒绝此前已经计费。根据此变更计费的拒绝与任何其他请求一样收费，按运行该请求的模型的费率计算。其他类别中在任何输出之前发生的拒绝仍不计费，回退额度保持不变。此变更适用于所有平台。请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
+* 对于 `stop_details.category` 为 `"bio"`、`"frontier_llm"` 或 `"reasoning_extraction"` 且在任何输出之前发生的"refusals"（拒绝），我们将恢复计费，这些类别是我们测得误报量较低的类别。流式传输中途的拒绝此前已经计费。根据此变更计费的拒绝与任何其他请求一样收费，按运行该请求的模型的费率计算。其他类别中在任何输出之前发生的拒绝仍不计费，回退抵扣保持不变。此变更适用于所有平台。请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
 * [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 本地会话端点已针对 Excel、PowerPoint、Word 和 Outlook 中的 Claude for Microsoft 365 会话（`product_surface` 值以 `office_agents` 开头）结束 beta 阶段。请参阅[用户机器上的会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)。
 * [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的[活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)不再返回文件名、项目文档名称或 artifact 标题。文件、项目文档和 artifact 活动上的 `filename` 和 `title` 字段现在始终为空或被省略，包括在此变更之前记录的活动。要通过活动上的 ID 查找名称或标题，请使用具有 `read:compliance_user_data` 范围的 Compliance Access Key。请参阅[了解 Activity 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed#understand-the-activity-object)。
 
@@ -540,7 +554,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 5 月 12 日
 
-* [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)（研究预览版）现在支持 Claude Opus 4.7。设置 `speed: "fast"`，并配合使用 `model: "claude-opus-4-7"` 和 `fast-mode-2026-02-01` beta 标头，即可以溢价获得显著更快的输出令牌生成速度。其定价、速率限制和访问方式与 Opus 4.6 快速模式相同；感兴趣的客户请加入[候补名单](https://claude.com/fast-mode)。
+* [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)（研究预览版）现在支持 Claude Opus 4.7。设置 `speed: "fast"`，并配合使用 `model: "claude-opus-4-7"` 和 `fast-mode-2026-02-01` beta 标头，即可以溢价获得显著更快的输出令牌生成速度。其定价、速率限制和候补名单访问方式与 Claude Opus 4.6 快速模式相同。
 
 ### 2026 年 5 月 11 日
 
@@ -638,7 +652,7 @@ Claude Platform 发布说明列出了 Claude API、客户端 SDK 和 Claude Cons
 
 ### 2026 年 2 月 7 日
 
-* 我们为 Claude Opus 4.6 推出了研究预览版的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，通过 `speed` 参数显著加快输出令牌的生成速度。快速模式的速度最高可达 2.5 倍，采用溢价定价。感兴趣的客户请加入[快速模式候补名单](https://claude.com/fast-mode)。
+* 我们为 Claude Opus 4.6 推出了研究预览版的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，通过 `speed` 参数显著加快输出令牌的生成速度。快速模式的速度最高可达 2.5 倍，采用溢价定价。发布初期需通过候补名单获取访问权限。
 
 ### 2026 年 2 月 5 日
 

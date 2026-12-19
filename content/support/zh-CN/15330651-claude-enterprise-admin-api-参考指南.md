@@ -2,20 +2,20 @@
 
 本指南涵盖使用 Claude Enterprise Admin API 为您的 Claude Enterprise 组织设置的**支出限额**和**支出限额增加请求**。支出限额让您可以限制每个成员在循环周期内的使用额度支出，查看每个成员的限额来源，以及审查或处理成员的更高限额请求。
 
-有关按用户和按时间段的使用情况和成本报告，请参阅**[Analytics API 参考指南](https://platform.claude.com/docs/en/api/admin/analytics)**。要使用 Admin API 设置项目标签（测试版），请参阅**[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**。
+有关按用户和时间分段的使用情况和成本报告，请参阅**[Analytics API 参考指南](https://platform.claude.com/docs/en/api/admin/analytics)**。要使用 Admin API（测试版）设置项目标签，请参阅**[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**。
 
 Claude Enterprise Admin API 目前处于公开测试阶段，可供启用了使用额度的 Enterprise 计划组织使用。
 
 ## 概述
 
-共有八个端点跨越两个资源：
+共有八个端点分布在两个资源中：
 
-| **资源**       | **端点**                                                                                                                                                                                                                                                         | **用途**                           |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| **支出限额**     | `GET /v1/organizations/spend_limits/effective`<br>`GET /v1/organizations/spend_limits/{spend_limit_id}`<br>`POST /v1/organizations/spend_limits`<br>`DELETE /v1/organizations/spend_limits/{spend_limit_id}`                                                   | 读取每个成员的有效限额和周期至今的支出；设置或清除按用户的覆盖。 |
-| **支出限额增加请求** | `GET /v1/organizations/spend_limit_increase_requests`<br>`GET /v1/organizations/spend_limit_increase_requests/{id}`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/approve`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/deny` | 列出成员的更高限额请求及决策所需的上下文；批准或拒绝每个请求。  |
+| **资源**       | **端点**                                                                                                                                                                                                                                                         | **用途**                            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| **支出限额**     | `GET /v1/organizations/spend_limits/effective`<br>`GET /v1/organizations/spend_limits/{spend_limit_id}`<br>`POST /v1/organizations/spend_limits`<br>`DELETE /v1/organizations/spend_limits/{spend_limit_id}`                                                   | 读取每个成员的有效限额和周期至今的支出；设置或清除按用户的覆盖。  |
+| **支出限额增加请求** | `GET /v1/organizations/spend_limit_increase_requests`<br>`GET /v1/organizations/spend_limit_increase_requests/{id}`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/approve`<br>`POST /v1/organizations/spend_limit_increase_requests/{id}/deny` | 列出成员的更高限额请求及做出决定所需的上下文；批准或拒绝每个请求。 |
 
-使用**支出限额**端点回答“每个成员适用什么限额、它来自哪里以及他们离限额有多近？”并设置按用户的覆盖。使用**支出限额增加请求**端点处理成员提交的请求队列。
+使用**支出限额**端点来回答“每个成员适用什么限额、它来自哪里以及他们离限额有多近？”并设置按用户的覆盖。使用**支出限额增加请求**端点来处理成员提交的请求队列。
 
 ## 前置条件和身份验证
 
@@ -256,7 +256,7 @@ user_ids[]=user_01AbCdEfGh&user_ids[]=user_01JkLmNoPq
 GET /v1/organizations/spend_limits/effective
 ```
 
-返回组织的**每个当前成员**及其已解决的有效限额和期间至今的支出。没有按用户覆盖的成员显示 `source.type` 为 `seat_tier`、`rbac_group` 或 `organization`。不列出前成员。
+返回组织的**每个当前成员**及其已解决的有效限额和期间至今的支出。没有按用户覆盖的成员显示 `source.type` 为 `seat_tier`、`rbac_group` 或 `organization`。前成员不在列表中。
 
 需要作用域：`read:spend_limits.`
 
@@ -306,7 +306,7 @@ curl "https://api.anthropic.com/v1/organizations/spend_limits/effective?limit=20
 | **条件**                        | **状态** | **消息**                                                      |
 | ----------------------------- | ------ | ----------------------------------------------------------- |
 | `user_ids[]` 条目格式错误           | 400    | `user_ids[]: entry is not a valid user ID`                  |
-| `user_ids[]` 有超过 100 个条目      | 400    |                                                             |
+| `user_ids[]` 包含超过 100 个条目     | 400    |                                                             |
 | `limit` 超出 1–1000 范围          | 400    |                                                             |
 | `page` 游标无效                   | 400    | `page: invalid cursor`                                      |
 | `page` 游标与当前 `user_ids[]` 不匹配 | 400    | `page: cursor does not match current query parameters`      |
@@ -598,7 +598,7 @@ POST /v1/organizations/spend_limit_increase_requests/{spend_limit_increase_reque
 | **字段**                  | **类型** | **必需** | **默认值**     | **描述**                                     |
 | ----------------------- | ------ | ------ | ----------- | ------------------------------------------ |
 | `amount`                | 字符串    | 是      | —           | `period` 的新每用户限额，以最小单位表示，为非负整数十进制字符串。      |
-| `period`                | 字符串    | 否      | `"monthly"` | 请参阅“周期”部分。                                 |
+| `period`                | 字符串    | 否      | `"monthly"` | 请参阅 “Period” 部分。                           |
 | `suppress_notification` | 布尔值    | 否      | `false`     | 如果为 `true`，Anthropic 不会向成员发送电子邮件通知其请求已被批准。 |
 
 #### 响应

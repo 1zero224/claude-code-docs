@@ -1,26 +1,48 @@
 ---
 title: Claude Fable 5.2 和 Claude Mythos 5.2 迁移指南
 url: https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide
-description: 借助本迁移指南，从 Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5 或更早的 Claude Fable、Claude Mythos 或 Claude Opus 模型切换到 Claude Fable 5.2 和 Claude Mythos 5.2。启用 Claude Fable 5.2 和 Claude Mythos 5.2 的指南包括模型 ID、破坏性变更和迁移清单。
+description: 借助本迁移指南，从 Claude Fable 5.1、Claude Mythos 5.1 或其他 Claude Fable、Claude Mythos 或 Claude Opus 模型切换到 Claude Fable 5.2 和 Claude Mythos 5.2。启用 Claude Fable 5.2 和 Claude Mythos 5.2 的指南包括模型 ID、破坏性变更和迁移清单。
 ---
 
-<Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
-</Note>
+让 Claude 帮助您迁移代码
 
-让 Claude Code 为您迁移代码
+迁移现有项目:
 
 ```text
 /claude-api migrate 将此项目迁移到 claude-fable-5-2
 ```
 
+检查哪些内容会出问题:
+
+```text
+/claude-api 列出迁移到 claude-fable-5-2 时会出问题的内容。不要编辑代码。
+```
+
+Explain it:
+
+```text
+阅读 https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide 并解释迁移到 Claude Fable 5.2 会带来哪些变化
+```
+
+<Note>
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，请按照[将智能体迁移到新模型的步骤](https://platform.claude.com/docs/zh-CN/managed-agents/migration#prepare-for-the-new-model)进行操作。
+</Note>
+
 如果您的 Claude Managed Agents 智能体配有顾问，那么顾问的 `model` 是另一个需要更新的模型名称：在更改智能体的模型时，将其设置为 `claude-fable-5-2` 或 `claude-mythos-5-2`。请参阅 [Claude Fable 5.2 执行器需要 Claude Fable 5.2 或 Claude Mythos 5.2 顾问](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs)。如果智能体的 `model` 对象设置了 `speed: "fast"`，也请将该设置移除。
 
-以下各节介绍如何从 Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5 或更早的 Claude Fable、Claude Mythos 或 Claude Opus 模型迁移到 Claude Fable 5.2 或 Claude Mythos 5.2。有关变更本身，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关行为差异和特定于模型的提示模式，请参阅[为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)。
+请查看[基线设置](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#baseline-settings)，然后前往您当前所用模型对应的部分：
+
+* **Fable：**[从 Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-fable-5-1-to-claude-fable-5-2) 或[从 Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-fable-5-to-claude-fable-5-2) 迁移。
+* **Mythos：**[从 Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-1-to-claude-mythos-5-2) 或[从 Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-mythos-5-to-claude-mythos-5-2) 迁移。
+* **Opus：**[从 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-5-to-claude-fable-5-2)、[从 Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-5-to-claude-fable-5-2) 或[从 Claude Opus 4.8 或更早版本](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#migrating-from-claude-opus-4-8-to-claude-fable-5-2)迁移。
+
+有关此版本的概述，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关行为差异和特定于模型的提示模式，请参阅[为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)。
+
+## 可用性和基线设置
 
 Claude Fable 5.2 可在 Claude API、[Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上使用。[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 具有相同的能力，仅供通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织使用。
 
-`claude-fable-5-2` 和 `claude-mythos-5-2` 共有的基线设置：
+对 `claude-fable-5-2` 和 `claude-mythos-5-2` 的请求遵循相同的规则：
 
 * **思考：**[Adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（自适应思考）始终开启，与 Claude Fable 5.1 相同。模型会决定何时思考以及思考多少，而 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 参数控制思考的深度。`thinking: {type: "disabled"}` 和手动扩展思考（`thinking: {type: "enabled", budget_tokens: N}`）都会返回 400 错误。
 * **Effort：**&#x652F;持全部五个 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别，默认值为 `high`，与 Claude Fable 5.1 相同。请参阅 [Claude Fable 5.2 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-fable-5-2)。
@@ -28,17 +50,23 @@ Claude Fable 5.2 可在 Claude API、[Amazon Bedrock（`bedrock-runtime`）](htt
 * **采样参数：**&#x7701;略 `temperature`、`top_p` 和 `top_k`，与 Claude Fable 5.1 相同。有关会返回 400 错误的取值，请参阅[采样参数](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#sampling-parameters)。
 * **工具选择：**&#x652F;持 `{type: "auto"}`（默认值）和 `{type: "none"}`。使用 `{type: "any"}` 或 `{type: "tool", name: "..."}` 强制工具调用会返回 400 错误，与 Claude Fable 5.1 相同。
 * **结构化输出：**&#x5728;使用[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)（CMEK）的组织中，[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)对这两个模型均不可用，与 Claude Fable 5.1 相同。这包括严格工具使用和 JSON 输出。如果您的请求在此类组织中设置了 `strict: true` 或 `output_config.format`，请将其移除，并在您的代码中验证输出。
-* **跨模型保留思考：**&#x5728; Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 和 Claude Mythos 5.2 可以读取彼此的思考块，以及其他模型（包括 Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5）的思考块。没有任何其他模型能读取它们的思考块。完整列表请参阅[在 Claude API 上哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
+
+这两个模型处理思考块的方式相同：
+
+* **跨模型保留思考：**&#x67D0;些模型切换（例如切换回 Claude Fable 5.1）会在不报错的情况下丢弃对话的推理。在将对话迁移到这两个模型之一或从中迁出之前，请查看[哪些切换会保留推理](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#thinking-blocks-are-tied-to-the-model-that-produced-them)。
 * **绑定账户的思考：**&#x43;laude Fable 5.2 和 Claude Mythos 5.2 的思考块仅在生成它们的账户或与之关联的账户中有效。当其他账户发送这些思考块之一时，API 会在模型接收之前丢弃该块，请求仍会成功。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，如果使用 `thinking-binding-controls-2026-08-01` beta 标头，响应会在 `input_transformations` 中列出每个被丢弃的块，并附带 `reason: "organization_binding_mismatch"`。请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
+
+它们还具有以下共同点：
+
 * **上下文窗口和输出：**&#x9ED8;认提供 [1M 令牌上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)，每个请求最多可输出 128k 令牌。
 * **定价：**&#x6BCF;百万输入令牌 8 美元，每百万输出令牌 40 美元，而 Claude Fable 5.1 和 Claude Mythos 5.1 分别为 10 美元和 50 美元。提示缓存读取为每百万令牌 0.20 美元，而这些模型为 0.25 美元。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。
-* **数据保留：**&#x8FD9;两个模型都要求 30 天数据保留，除非获得 Anthropic 明确授权，否则在 “legacy zero data retention”（旧版零数据保留），即 Legacy ZDR 安排下不可用，并且被指定为 Covered Models，与 Claude Fable 5.1 和 Claude Mythos 5.1 相同。在 Claude API 上，来自未启用 30 天保留的组织或工作区的请求会返回 400 `invalid_request_error`。有 Legacy ZDR 安排的组织应联系其 Anthropic 客户团队，或为单个工作区配置保留。有关各平台的详细信息，请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+* **数据保留：**&#x8FD9;两个模型都被指定为[受管控模型（Covered Models）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，并要求 30 天数据保留，与 Claude Fable 5.1 和 Claude Mythos 5.1 相同。除非获得 Anthropic 明确授权，否则它们在 “legacy zero data retention”（旧版零数据保留），即 Legacy ZDR 安排下不可用。在 Claude API 上，来自未启用 30 天保留的组织或工作区的请求会失败。有 Legacy ZDR 安排的组织应联系其 Anthropic 客户团队，或为单个工作区配置保留。有关每个平台的详细信息，请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 * **Priority Tier：**&#x4E24;个模型均不支持 [Priority Tier](https://platform.claude.com/docs/zh-CN/api/service-tiers#supported-models)。
 * **快速模式：**&#x4E24;个模型均在 Messages API 请求中支持[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。有关每个模型支持的平台，请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
 
-两个模型的不同之处：
+这两个模型在可用性和速率限制方面有所不同：
 
-* **可用性：**&#x5728; Claude API 上，Claude Fable 5.2 无需访问审批。Claude Mythos 5.2 仅供通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织使用。如需申请访问权限，请申请适用于您用例的计划，或联系您的 Anthropic 客户团队。
+* **可用性：**&#x5728; Claude API 上，Claude Fable 5.2 无需访问审批。如需申请 Claude Mythos 5.2 的访问权限，请申请适用于您用例的验证计划，或联系您的 Anthropic 客户团队。
 * **速率限制：**&#x43;laude Fable 5.2 有自己的速率限制，独立于 Claude Fable 5.1 和 Claude Fable 5 共享的合并限制。Claude Mythos 5.2 与 Claude Mythos 5.1 和 Claude Mythos 5 共享一个合并限制。请参阅[速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#rate-limits)。
 
 ## 从 Claude Fable 5.1 迁移到 Claude Fable 5.2
@@ -70,9 +98,9 @@ model = "claude-fable-5-2"  # After
 
    您可以在 Claude Fable 5.2 上继续 Claude Fable 5.1 或 Claude Opus 5.5 的对话。如果您在其中更改过 `system`、`tools` 或早期消息，它可能会收到 400 错误：请参阅[绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)。
 
-2. **Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块：**&#x5728; Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取 Claude Fable 5.1 的思考块，因此从 `claude-fable-5-1` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。反方向则不行，Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块。
+2. **Claude Fable 5.1 无法读取 Claude Fable 5.2 的思考块：**&#x43;laude Fable 5.2 可以读取 Claude Fable 5.1 的思考块，因此从 `claude-fable-5-1` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。
 
-   如果路由器切换、客户端重试或[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)将对话从 Claude Fable 5.2 转移到其他模型（包括 Claude Fable 5.1），API 会丢弃该模型无法读取的块。请求会成功，并且您不会为被丢弃的输入令牌付费。随后模型会在没有该推理的情况下工作，这可能会增加切换后第一个轮次的成本和延迟。
+   如果路由切换、客户端重试或[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)将对话从 Claude Fable 5.2 转移到其他模型（包括 Claude Fable 5.1），API 会丢弃该模型无法读取的块。请求会成功，并且您不会为被丢弃的输入令牌付费。随后模型会在没有该推理的情况下工作，这可能会增加切换后第一个轮次的成本和延迟。
 
    如果使用 `thinking-binding-controls-2026-08-01` beta 标头，`input_transformations` 会列出每个被丢弃的块，并附带 `reason: "model_binding_mismatch"`。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
@@ -115,7 +143,7 @@ model = "claude-fable-5-2"  # After
 
 在 Claude Mythos 5.2 上，未通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)的请求会收到 400 错误。在 Amazon Bedrock 上，此错误是相对于 Claude Mythos 5.1 的破坏性变更。如果您的代码在请求之间更改 `system`、`tools` 或早期消息，请参阅[编辑较早的轮次会使思考块失效](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-edited-history)了解需要更改的内容和测试方法，并针对 `claude-mythos-5-2` 运行测试。
 
-在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Mythos 5.2 可以读取 Claude Mythos 5.1 的思考块，因此从 `claude-mythos-5-1` 切换到 `claude-mythos-5-2` 的对话会保留其早期推理。反方向则不行，Claude Mythos 5.1 无法读取 Claude Mythos 5.2 的思考块：API 会丢弃这些块，请求仍会成功。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
+Claude Mythos 5.2 可以读取 Claude Mythos 5.1 的思考块，因此从 `claude-mythos-5-1` 切换到 `claude-mythos-5-2` 的对话会保留其早期推理。反方向则不行，Claude Mythos 5.1 无法读取 Claude Mythos 5.2 的思考块：API 会丢弃这些块，请求仍会成功。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
 使用处于 beta 阶段的 [Advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)时，Claude Mythos 5.2 执行器只接受 Claude Mythos 5.2 或 Claude Fable 5.2 作为其顾问。Claude Mythos 5.1 或 Claude Fable 5.1 顾问会返回 400 错误。请参阅 [Claude Fable 5.2 执行器需要 Claude Fable 5.2 或 Claude Mythos 5.2 顾问](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs)。
 
@@ -159,7 +187,7 @@ model = "claude-fable-5-2"  # After
 
 2. **未通过前缀检查会返回 400 错误：**&#x5728; Claude Fable 5.2 上，每个请求都会进行[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。如果您在对话中途更改 `system`、`tools` 或早期消息，然后将思考块发回，就会未通过前缀检查。如果未通过前缀检查，请求会收到 400 错误。要在切换之前测试您的代码，请参阅[如何找出未通过前缀检查的请求](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-preserved-thinking)。
 
-3. **Claude Opus 5.5 无法读取 Claude Fable 5.2 的思考块：**&#x4ECE; Claude Fable 5.2 切换到 Claude Opus 5.5 的对话会保留其文本和工具调用，但切换后的轮次将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收之前丢弃这些块，请求会成功，被丢弃的块不会计费。预计切换后第一个轮次的成本和延迟会更高。反方向上，在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取 Claude Opus 5.5 的思考块，因此从 `claude-opus-5-5` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。
+3. **Claude Opus 5.5 无法读取 Claude Fable 5.2 的思考块：**&#x4ECE; Claude Fable 5.2 切换到 Claude Opus 5.5 的对话会保留其文本和工具调用，但切换后的轮次将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收之前丢弃这些块，请求会成功，被丢弃的块不会计费。预计切换后第一个轮次的成本和延迟会更高。反方向上，Claude Fable 5.2 可以读取 Claude Opus 5.5 的思考块，因此从 `claude-opus-5-5` 切换到 `claude-fable-5-2` 的对话会保留其早期推理。
 
 4. **安全分类器和回退：**&#x43;laude Fable 5.2 运行的安全分类器涵盖 Claude Fable 5.1 的所有 `stop_details` 类别。它还可能返回 `"cryptanalysis"`。请处理[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的每个类别，而不仅仅是您在 Claude Opus 5.5 上见过的类别。要在另一个模型上重新运行被拒绝的请求，请设置 `fallbacks: "default"`，它会在 Anthropic 针对该类别推荐的模型上重试，或者构建您自己的重试逻辑。该参数在 Claude API 和 Claude Models on Google Cloud (Anthropic managed) 上处于 beta 阶段，并且需要 `server-side-fallback-2026-07-01` beta 标头。有关 Claude Fable 5.2 允许的回退目标，请参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。使用 `fallbacks: "default"` 时，API 不会重试因 `"reasoning_extraction"` 而被拒绝的请求，而是将其返回给您。回退模型不会收到 Claude Fable 5.2 的思考块。请参阅[拒绝和回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 
@@ -223,7 +251,7 @@ model = "claude-fable-5-2"  # After
 
    若要在切换生产流量之前找出这些编辑，请针对 `claude-fable-5-2` 运行[测试您的代码是否存在未通过前缀检查的情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#how-to-tell-whether-your-integration-is-impacted)中的测试。在生产环境中，如果不匹配只可能意味着您的代码存在错误，请将 `prefix_mismatch_behavior` 保持为默认值 `"error"`。若要在修复编辑期间丢弃受影响的块并在没有该推理的情况下继续，请配合 `thinking-binding-controls-2026-08-01` beta 标头将其设置为 `"drop_block"`。请将其视为权宜之计，而非长期设置：[丢弃块可能会增加输出令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)。
 
-3. **Claude Fable 5 无法读取 Claude Fable 5.2 的思考块：** 在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取 Claude Fable 5 的块，因此从 `claude-fable-5` 迁移到 `claude-fable-5-2` 的对话会保留其先前的推理。反过来，Claude Fable 5 无法读取 Claude Fable 5.2 的块。
+3. **Claude Fable 5 无法读取 Claude Fable 5.2 的思考块：** Claude Fable 5.2 可以读取 Claude Fable 5 的块，因此从 `claude-fable-5` 迁移到 `claude-fable-5-2` 的对话会保留其先前的推理。
 
    如果路由切换、客户端重试或[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)将对话从 Claude Fable 5.2 转移到其他模型（包括 Claude Fable 5），API 会丢弃该模型无法读取的块。请求会成功，并且不会对被丢弃的输入令牌向您计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，`input_transformations` 会列出每个被丢弃的块，并附带 `reason: "model_binding_mismatch"`。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
@@ -266,7 +294,7 @@ model = "claude-fable-5-2"  # After
 * [使用 computer use 工具集代替 `computer_20251124`](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-computer-use)。
 * Claude Fable 5.2 或 Claude Mythos 5.2 执行器[需要这两个模型之一作为其顾问](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-advisor-pairs)。
 
-在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Mythos 5.2 可以读取 Claude Mythos 5 的思考块，因此从 `claude-mythos-5` 迁移到 `claude-mythos-5-2` 的对话会保留其先前的推理。反过来，Claude Mythos 5 无法读取 Claude Mythos 5.2 的块：API 会丢弃这些块，并且请求会成功。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
+Claude Mythos 5.2 可以读取 Claude Mythos 5 的思考块，因此从 `claude-mythos-5` 迁移到 `claude-mythos-5-2` 的对话会保留其先前的推理。反过来，Claude Mythos 5 无法读取 Claude Mythos 5.2 的块：API 会丢弃这些块，并且请求会成功。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
 Claude Mythos 5.2 的价格为每百万输入令牌 8 美元、每百万输出令牌 40 美元，而 Claude Mythos 5 分别为 10 美元和 50 美元。提示缓存读取为每百万令牌 0.20 美元，而此前为 1 美元。
 
@@ -309,7 +337,7 @@ model = "claude-fable-5-2"  # After
 
 3. **编辑较早的轮次会使思考块失效：** 如果您的代码在请求之间编辑较早的消息、重建 `system` 或 `tools`，或在客户端进行压缩，位于已更改内容之后的思考块将失效。之后将其中某个块发回 Claude Fable 5.2 的请求会收到 400 错误；如果将 `prefix_mismatch_behavior` 设置为 `"drop_block"`，API 则会丢弃该块。有关需要更改的内容以及测试方法，请参阅[编辑较早的轮次会使思考块失效](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-edited-history)。
 
-4. **Claude Opus 5 无法读取 Claude Fable 5.2 的思考块：** 在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取 Claude Opus 5 的块，因此从 `claude-opus-5` 迁移到 `claude-fable-5-2` 的对话会保留其先前的推理。
+4. **Claude Opus 5 无法读取 Claude Fable 5.2 的思考块：** Claude Fable 5.2 可以读取 Claude Opus 5 的块，因此从 `claude-opus-5` 迁移到 `claude-fable-5-2` 的对话会保留其先前的推理。
 
    反过来，Claude Opus 5 无法读取 Claude Fable 5.2 的块。从 Claude Fable 5.2 转移到 Claude Opus 5 的对话，在切换后的轮次中将在没有 Claude Fable 5.2 推理的情况下运行。API 会在模型接收这些块之前将其丢弃，请求会成功，并且被丢弃的块不会计费。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
 
@@ -374,7 +402,7 @@ Claude Opus 5 部分适用于 Claude Opus 4.8 上的代码，因为这两个模�
 
 ### 变更内容
 
-1. **省略思考的请求也会运行思考：** 在 Claude Opus 4.8 上，除非您请求，否则思考处于关闭状态。在 Claude Fable 5.2 上，没有 `thinking` 字段的请求会以自适应思考运行。响应可能会在 `text` 块之前携带 `thinking` 块，因此请按 `type` 选择内容块，而不是读取 `content[0].text`。在工具使用循环中，将 `thinking` 块（包括空块）与工具结果一起原样发回。思考令牌按输出令牌计费，并且 `max_tokens` 涵盖思考和响应文本。请重新审视 `max_tokens`，并在您希望减少思考的地方降低 `effort`。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 可以读取先前 Claude Opus 4.8 轮次中的思考块，因此迁移到 `claude-fable-5-2` 的对话会保留该推理。
+1. **省略思考的请求也会运行思考：** 在 Claude Opus 4.8 上，除非您请求，否则思考处于关闭状态。在 Claude Fable 5.2 上，没有 `thinking` 字段的请求会以自适应思考运行。响应可能会在 `text` 块之前携带 `thinking` 块，因此请按 `type` 选择内容块，而不是读取 `content[0].text`。在工具使用循环中，将 `thinking` 块（包括空块）与工具结果一起原样发回。思考令牌按输出令牌计费，并且 `max_tokens` 涵盖思考和响应文本。请重新审视 `max_tokens`，并在您希望减少思考的地方降低 `effort`。Claude Fable 5.2 可以读取先前 Claude Opus 4.8 轮次中的思考块，因此迁移到 `claude-fable-5-2` 的对话会保留该推理。
 
 2. **更低的提示缓存最小值：** Claude Fable 5.2 上的最小可缓存提示长度为 512 个令牌，低于 Claude Opus 4.8 上的 1,024 个令牌。以前因过短而无法缓存的提示现在可以创建缓存条目，无需更改代码。请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#cache-limitations)。
 

@@ -7,7 +7,7 @@ featureMetadata:
   betaHeader: advisor-tool-2026-03-01
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 顾问模型的输出在 API 响应中返回；响应后服务器端不存储任何内容。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 顾问模型的输出在 API 响应中返回；响应后服务器端不存储任何内容。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -37,14 +37,14 @@ featureMetadata:
 * **Messages API**：在请求的 `tools` 中添加 advisor 工具（类型为 `advisor_20260301`）。
 * **Managed Agents**：在智能体的 `multiagent` 块中设置 `advisor`；没有 `max_uses` 或 `max_tokens` 选项。
 
-Advisor 工具允许更快、成本更低的 **executor model**（执行器模型）在生成过程中咨询更高智能的 **advisor model**（顾问模型），以获取战略指导。顾问会阅读完整对话并生成计划或纠偏建议，然后执行器继续完成任务。
+Advisor 工具允许更快、成本更低的 **executor model**（执行器模型）在生成过程中咨询更高智能的 **advisor model**（顾问模型），以获取战略指导。顾问会阅读对话并生成计划或纠偏建议，然后执行器继续完成任务。
 
 这种模式适用于长周期的智能体工作负载（编码智能体、计算机使用、多步骤研究流水线），在这些场景中，大多数轮次都是机械性的，但拥有出色的计划至关重要。您可以获得接近顾问模型单独运行的质量，而大部分令牌生成都按执行器模型的费率计费。有关实测结果，包括随着执行器自身能力接近顾问能力而收益如何缩小，请参阅[针对成本和智能进行优化](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)。
 
 ```mermaid
 sequenceDiagram
   accTitle: How the executor model consults the advisor model
-  accDescr: Your application sends a request with the advisor tool to the executor model, which begins the task. The executor emits a server_tool_use block, and Anthropic runs the advisor model server-side. The advisor reads the full transcript and returns strategic guidance in an advisor_tool_result. The executor continues, informed by the advice, and returns the response to your application.
+  accDescr: Your application sends a request with the advisor tool to the executor model, which begins the task. The executor emits a server_tool_use block, and Anthropic runs the advisor model server-side. The advisor reads the transcript and returns strategic guidance in an advisor_tool_result. The executor continues, informed by the advice, and returns the response to your application.
   participant U as Your application
   participant E as Executor model
   participant A as Advisor model
@@ -52,7 +52,7 @@ sequenceDiagram
   U->>E: Request with advisor tool
   note over E: Executor begins the task
   E->>A: server_tool_use (server-side)
-  note over A: Reads the full transcript,<br/>returns strategic guidance
+  note over A: Reads the transcript,<br/>returns strategic guidance
   A-->>E: advisor_tool_result
   note over E: Executor continues,<br/>informed by the advice
   E-->>U: Response
@@ -74,6 +74,8 @@ sequenceDiagram
 <Note>
   Advisor 工具处于测试阶段。请在您的请求中包含测试版标头 `advisor-tool-2026-03-01`。
 </Note>
+
+以下请求将 Claude Sonnet 执行器与 Claude Opus 顾问配对：
 
 <CodeGroup>
   ```bash cURL
@@ -293,41 +295,54 @@ sequenceDiagram
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+          },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let question = BetaMessageParam::user(
-      "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
-  );
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 16000)
-      .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
-      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5));
-  let response = client.beta().messages().create(params).await?;
-  println!("{response:#?}");
+      let question = BetaMessageParam::user(
+          "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeSonnet5)
+          .max_tokens(16000)
+          .messages([question])
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
-响应的 `content` 包含一个承载顾问指导的 `advisor_tool_result` 块。如本快速开始所示，当使用最新的 Opus 模型作为顾问时，该块的 `content` 字段是 `advisor_redacted_result` 变体（已加密；执行器在服务器端读取它，但您的客户端无法读取）。若要在响应中直接查看建议文本，请改用 `claude-opus-4-8` 作为顾问模型，它会返回明文的 `advisor_result` 变体。请参阅[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)以并排查看两种结构以及哪些顾问模型返回哪种变体，并参阅[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)了解有效配对的完整列表。
+建议会出现在响应 `content` (csharp, go: `Content`) 中的 `advisor_tool_result` 块里。此顾问返回[加密建议](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)，执行器可以读取，但您的应用程序无法读取。若要自行读取建议，请使用 `claude-opus-4-8` 作为顾问。有关所有有效的模型配对，请参阅[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)。
 
 ## 工作原理
 
 当您将 Advisor 工具添加到 `tools` 数组时，执行器模型会像任何其他工具一样决定何时调用它。当执行器调用顾问时：
 
 1. 执行器发出一个 [`server_tool_use`](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools) 块，其 `name: "advisor"` 且 `input` 为空。执行器发出时机信号，服务器提供上下文。
-2. Anthropic 在服务器端对顾问模型运行单独的推理过程。顾问在其自己的 Anthropic 提供的系统提示下运行，并在其输入中接收执行器的完整记录作为引用上下文。该记录包括您的系统提示、工具定义、先前的回合和工具结果，以及执行器在本回合中迄今为止生成的文本。
+2. Anthropic 在服务器端以单独的推理过程运行顾问模型，并将执行器的记录作为引用上下文提供给它。
 3. 顾问的响应作为 `advisor_tool_result` 块返回给执行器。
 4. 执行器在建议的指导下继续生成。
 
 所有这些都发生在单个 `/v1/messages` 请求内，您这边无需额外的往返。例外情况是在调用中途暂停的回合，您可以通过后续请求恢复它（请参阅[恢复暂停的回合](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#resuming-a-paused-turn)）。
 
-顾问本身在没有工具和没有上下文管理的情况下运行。它的思考块在结果返回之前被丢弃。只有建议文本到达执行器。
+顾问读取的记录包括您的系统提示、工具定义、先前的回合和工具结果，以及执行器在本回合中迄今为止生成的文本。
+
+顾问在其自己的 Anthropic 提供的系统提示下运行，没有工具，也没有上下文管理。执行器只接收建议文本，而不接收顾问的思考内容。
 
 ## 工具参数
 
@@ -335,7 +350,7 @@ sequenceDiagram
 | ----- | ----- | ----- | ----- |
 | `type` | string | *必需* | 必须为 `"advisor_20260301"`。 |
 | `name` | string | *必需* | 必须为 `"advisor"`。 |
-| `model` | string | *必需* | 顾问模型 ID，例如 claude-opus-5-5。子推理按该模型的费率计费。 |
+| `model` | string | *必需* | 顾问模型 ID，例如 `claude-opus-5-5`。必须与执行器构成[有效配对](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)。顾问调用按该模型的费率计费。 |
 | `max_uses` | integer | 无限制 | 单个回合中允许的最大顾问调用次数。一旦执行器达到此上限，进一步的顾问调用将返回带有 `error_code: "max_uses_exceeded"` 的 `advisor_tool_result_error`，执行器将在没有进一步建议的情况下继续。有关对话级别的限制，请参阅[成本控制](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#cost-control)。 |
 | `max_tokens` | integer | 顾问模型的输出上限 | 限制每次调用顾问的总输出（思考加文本）。最小值为 1024。请参阅[限制顾问输出](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#capping-advisor-output)。 |
 | `caching` | object \| null | `null`（关闭） | 为顾问在对话内跨调用的自身记录启用[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。请参阅[顾问提示缓存](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#advisor-prompt-caching)。 |
@@ -350,7 +365,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
 ### 成功的顾问调用
 
-调用顾问时，助手内容中会出现一个 `server_tool_use` 块，后跟一个 `advisor_tool_result` 块。以下示例展示了 Claude Opus 4.8 顾问返回的明文 `advisor_result` 变体。[快速开始](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#quick-start)使用的是最新的 Opus 模型，它返回的是加密的 `advisor_redacted_result` 变体；请参阅[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)以并排查看两种结构。
+一次顾问调用会向助手内容添加两个块：先是 `server_tool_use`，然后是 `advisor_tool_result`。此示例展示了来自 Claude Opus 4.8 顾问的明文[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)：
 
 ```json
 {
@@ -382,24 +397,20 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 }
 ```
 
-`server_tool_use.input` 始终为空。服务器自动从完整记录构建顾问的视图。执行器放入 `input` 的任何内容都不会到达顾问。
+`server_tool_use.input` 字段始终为空，因此执行器无法通过它向顾问传递任何内容。服务器会根据记录构建顾问的视图。
 
 ### 结果变体
 
-`advisor_tool_result.content` 字段是一个可辨识联合类型。对于成功的调用，变体取决于顾问模型：
+成功的调用会返回明文建议或加密建议，具体取决于顾问模型。`advisor_tool_result` 块的 `content.type` 字段指明了变体：
 
-| 变体 | 字段 | 返回条件 |
+| 变体 | 建议 | 顾问模型 |
 | ----- | ----- | ----- |
-| `advisor_result` | `text`、`stop_reason` | 顾问模型返回明文（例如 Claude Opus 4.8）。 |
-| `advisor_redacted_result` | `encrypted_content`、`stop_reason` | 顾问模型返回加密输出。 |
+| `advisor_result` | 明文，位于 `text` 中 | Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5 和 Claude Sonnet 4.6 |
+| `advisor_redacted_result` | 加密，位于 `encrypted_content` 中 | 所有其他顾问模型 |
 
-<Note>
-  Claude Fable 5.2、Claude Mythos 5.2、Claude Sonnet 5.5、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Opus 5、Claude Fable 5、Claude Mythos 5 和 Claude Haiku 5.5 顾问返回加密的 `advisor_redacted_result`。[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)中的其他所有顾问模型都返回明文的 `advisor_result`。如需在您自己的响应中读取建议文本，请使用返回明文的顾问，例如 `claude-opus-4-8`，前提是[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)中为您的执行器列出了此类顾问。Claude Fable 5.2、Claude Mythos 5.2、Claude Sonnet 5.5、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Opus 5、Claude Fable 5 和 Claude Mythos 5 执行器只能与返回加密形式的顾问配对，因此在这些执行器上，响应中的建议文本不可读。
-</Note>
+若要自行读取建议，请选择[您的执行器接受](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)的明文顾问。某些执行器只接受返回加密建议的顾问。
 
-以下是同一请求发送两次的结果，两次请求除工具定义中的顾问 `model` 外完全相同，展示了两种变体。
-
-使用 `"model": "claude-opus-4-8"` 时，建议为明文：
+使用 `claude-opus-4-8` 作为顾问时，建议为明文：
 
 ```json
 {
@@ -412,7 +423,7 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 }
 ```
 
-使用 `"model": "claude-opus-5-5"` 时，建议为加密形式：
+使用 `claude-opus-5-5` 作为顾问时，建议为加密形式：
 
 ```json
 {
@@ -425,11 +436,11 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 }
 ```
 
+在后续请求中，请原样回传任一变体。服务器会为执行器解密加密的建议。
+
 当您在工具定义上设置 [`max_tokens`](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#capping-advisor-output) 时，两种结果变体都会带有 `stop_reason` 字段；未设置时则省略该字段。它保存顾问子调用的停止原因，通常为 `"end_turn"`，达到上限时为 `"max_tokens"`。这些值与顶层 Messages API 的 [`stop_reason`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons) 一致。
 
-对于 `advisor_result`，`text` 字段包含人类可读的建议。对于 `advisor_redacted_result`，`encrypted_content` 字段包含一个您无法读取的不透明数据块。在下一个请求中，服务器会将其解密，并将明文渲染到执行器的提示中。
-
-在这两种情况下，都请在后续请求中原样回传内容。如果您在对话中途切换顾问模型，请根据 `content.type` 进行分支处理，以同时处理两种结构。切换属于对 `tools` 的编辑，因此在包含思考块的对话中进行切换之前，请先阅读[多轮对话](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#multi-turn-conversations)。
+如果您在对话中途切换顾问模型，请同时处理两种变体。切换属于对 `tools` 的编辑，因此如果对话包含思考块，请先阅读[多轮对话](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#multi-turn-conversations)。
 
 ### 错误结果
 
@@ -773,32 +784,43 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{BetaAdvisorTool20260301, BetaMessageParam, MessageCreateParams},
+          },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let question = BetaMessageParam::user(
-      "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
-  );
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 16000)
-      .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
-      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5));
-  let response = client.beta().messages().create(&params).await?;
+      let question = BetaMessageParam::user(
+          "Build a concurrent worker pool in Go with graceful shutdown. Keep it brief.",
+      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeSonnet5)
+          .max_tokens(16000)
+          .messages([question])
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          .build();
+      let response = client.beta().messages().create(&params).await?;
 
-  let params = params
-      // 追加完整的响应内容，包括所有 advisor_tool_result 块
-      .add_message(response)
-      // 继续对话
-      .add_message(BetaMessageParam::user(
-          "Now add a max-in-flight limit of 10.",
-      ));
-  let response = client.beta().messages().create(params).await?;
+      let params = params
+          // 追加完整的响应内容，包括所有 advisor_tool_result 块
+          .add_message(response)
+          // 继续对话
+          .add_message(BetaMessageParam::user(
+              "Now add a max-in-flight limit of 10.",
+          ));
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -822,7 +844,11 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
 ### 针对调用不足的执行器的对话中途提醒
 
-如果 Haiku 执行器在其第一个助手回合中没有调用顾问，请在第二个助手回合之前追加一条简短的提醒作为额外的用户消息。在 Anthropic 针对 Claude Haiku 4.5 执行器的内部行为评估中，这使任务通过率提高了约 7 个百分点。在 Sonnet 执行器上，纯文本提醒在 Anthropic 的测试中没有可测量的效果。下文关于调用时机的考虑对 Sonnet 尤为相关。不要对 Opus 执行器使用提醒：在 Opus 上它会略微降低通过率。
+如果 Haiku 执行器在其第一个助手回合中没有调用顾问，请添加一条简短的提醒。在第二个助手回合之前将其作为另一条用户消息发送。在 Anthropic 的测试中，此提醒对任务通过率的影响取决于执行器：
+
+* **Claude Haiku 4.5：** 通过率提高了约 7 个百分点。
+* **Sonnet：** 通过率没有可测量的变化。如果您对 Sonnet 执行器使用提醒，请遵循本节后面的时机建议。
+* **Opus：** 通过率略有下降，因此不要对 Opus 执行器使用提醒。
 
 在默认 `NUDGE_TURN` 为 2 的情况下，提醒通常会在模型已经熟悉任务、但尚未确定方法之前到达。
 
@@ -1329,23 +1355,20 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaAdvisorTool20260301, BetaContentBlock, BetaMessage, BetaMessageParam,
-              BetaServerToolUseBlockName, BetaStopReason, BetaToolResultBlockParam,
-              MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaAdvisorTool20260301, BetaContentBlock, BetaMessage, BetaMessageParam,
+                  BetaServerToolUseBlockName, BetaStopReason, BetaToolResultBlockParam,
+                  MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
-
-  const NUDGE_TURN: u32 = 2; // inject before this assistant turn if no advisor call yet
-  const NUDGE_TEXT: &str = "You have not consulted the advisor yet. If the task has a \
-      non-obvious design decision or a failure mode you haven't ruled out, call advisor \
-      now before committing to an approach.";
-  const MAX_TURNS: u32 = 10; // agent loop cap
 
   // 替换为您自己的工具分发逻辑。为每个 tool_use 块返回一个 tool_result 块。
   fn run_your_tools(response: &BetaMessage) -> Vec<BetaToolResultBlockParam> {
@@ -1355,44 +1378,58 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
           .collect()
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      const NUDGE_TURN: u32 = 2; // inject before this assistant turn if no advisor call yet
+      const NUDGE_TEXT: &str = "You have not consulted the advisor yet. If the task has a \
+          non-obvious design decision or a failure mode you haven't ruled out, call advisor \
+          now before committing to an approach.";
+      const MAX_TURNS: u32 = 10; // agent loop cap
 
-  let task =
-      BetaMessageParam::user("Build a concurrent worker pool in Go with graceful shutdown.");
-  let mut params = MessageCreateParams::new(Model::ClaudeHaiku5_5, [task], 4096)
-      .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
-      // ……您的其他工具
-      .add_beta(AnthropicBeta::AdvisorTool2026_03_01);
-  let mut advisor_called = false;
+      let client = Client::from_env()?;
 
-  for turn in 1..=MAX_TURNS {
-      let response = client.beta().messages().create(&params).await?;
-      params = params.add_message(response.clone());
-      for block in &response.content {
-          if let BetaContentBlock::ServerToolUse(call) = block
-              && call.name == BetaServerToolUseBlockName::Advisor
-          {
-              advisor_called = true;
+      let task =
+          BetaMessageParam::user("Build a concurrent worker pool in Go with graceful shutdown.");
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeHaiku5_5)
+          .max_tokens(4096)
+          .messages([task])
+          .add_tool(BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5))
+          // ……您的其他工具
+          .add_beta(AnthropicBeta::AdvisorTool2026_03_01)
+          .build();
+      let mut advisor_called = false;
+
+      for turn in 1..=MAX_TURNS {
+          let response = client.beta().messages().create(&params).await?;
+          params = params.add_message(response.clone());
+          advisor_called |= response.content.iter().any(|block| {
+              matches!(
+                  block,
+                  BetaContentBlock::ServerToolUse(call)
+                      if call.name == BetaServerToolUseBlockName::Advisor
+              )
+          });
+
+          match response.stop_reason {
+              Some(BetaStopReason::ToolUse) => {}
+              // 服务器工具待处理；重新发送以让 API 完成它
+              Some(BetaStopReason::PauseTurn) => continue,
+              // end_turn，或需要处理的停止原因（如 max_tokens）
+              // （在此示例之后说明）
+              _ => break,
+          }
+
+          let results = run_your_tools(&response);
+          if !results.is_empty() {
+              params = params.add_message(BetaMessageParam::user(results));
+          }
+          // 如果您的系统提示已告知模型谨慎调用，可跳过此项。
+          if turn == NUDGE_TURN - 1 && !advisor_called {
+              params = params.add_message(BetaMessageParam::user(NUDGE_TEXT));
           }
       }
-
-      match response.stop_reason {
-          Some(BetaStopReason::ToolUse) => {}
-          // 服务器工具待处理；重新发送以让 API 完成它
-          Some(BetaStopReason::PauseTurn) => continue,
-          // end_turn，或需要处理的其他停止原因（如 max_tokens）
-          // （在此示例之后说明）
-          _ => break,
-      }
-
-      let results = run_your_tools(&response);
-      if !results.is_empty() {
-          params = params.add_message(BetaMessageParam::user(results));
-      }
-      // 如果您的系统提示已告知模型谨慎调用，则可跳过此步。
-      if turn == NUDGE_TURN - 1 && !advisor_called {
-          params = params.add_message(BetaMessageParam::user(NUDGE_TEXT));
-      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1403,9 +1440,22 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
 
 **权衡：** 提醒会提高调用率，这可能导致极其简单的任务进行不必要的咨询。如果您的工作负载混合了简单和复杂的任务，请考虑将 `NUDGE_TURN` 提高到 3，使两回合即可完成的任务在提醒触发前完成，或者根据您已经计算的任务复杂度信号来决定是否发送提醒。如果您的系统提示中已经包含克制性的措辞（"仅在确实不确定时才使用顾问"），请完全跳过提醒，因为这两条指令相互冲突。
 
-纯文本提醒在 Claude Haiku 4.5 和 Sonnet 执行器上非常显著：在 Anthropic 的测试中，74%（Sonnet）到 98%（Claude Haiku 4.5）的被提醒尝试会在第 2 回合立即调用顾问。如果这发生在执行器阅读问题或收集上下文之前，由此产生的顾问调用上下文不足，并可能取代一次时机更好的后续调用。在添加提醒之前，请先测量执行器首次调用的基线回合。如果执行器已能可靠地调用顾问，且其首次调用通常发生在第 N 回合，请将 `NUDGE_TURN` 设置为大于 N。在 Anthropic 的测试中，在基线首次调用为第 7 回合或更晚的工作负载上，第 2 回合的提醒与 3 到 4 个百分点的任务性能下降相关。在基线调用率为 86% 的浏览工作负载上，同样的提醒提高了参与度，且没有任务性能损失。
+**时机：** 提醒可能会在执行器阅读问题或收集上下文之前触发调用。该调用可能会取代一次时机更好的调用。在添加提醒之前，请先测量执行器首次调用顾问的时间。如果它已能可靠地调用，且通常从第 N 回合开始，请将 `NUDGE_TURN` 设置为大于 N。
 
-若要在特定请求上强制进行咨询而不是使用提醒，请将 `tool_choice` 设置为 `{"type": "tool", "name": "advisor"}`，但需遵守[强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)中的约束。强制工具使用不能与手动扩展思考（`thinking: {type: "enabled"}`）结合使用：如果同时启用两者，API 会返回 `400 invalid_request_error`。自适应思考支持强制工具使用。Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 Claude Mythos 5.1 执行器会拒绝 `tool` 和 `any` 类型的 `tool_choice`，因此在这些模型上请改用提示提醒。
+Anthropic 对第 2 回合提醒的测试得到了以下结果：
+
+* 大多数被提醒的尝试会立即调用顾问：Sonnet 上为 74%，Claude Haiku 4.5 上为 98%。
+* 在首次调用通常发生在第 7 回合或更晚的工作负载上，提醒与 3 到 4 个百分点的任务性能下降相关。
+* 在基线调用率为 86% 的浏览工作负载上，提醒提高了顾问使用率，且没有任务性能损失。
+
+### 强制调用顾问
+
+若要在请求上强制调用顾问，请将 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 设置为 `{"type": "tool", "name": "advisor"}`。在以下任一情况下，API 会返回 `400 invalid_request_error`：
+
+* 执行器是[拒绝强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)。
+* 请求使用手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`），而不是[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。
+
+如果无法强制调用，请通过提示促成调用。对于 Opus 执行器，请遵循[增加 Opus 执行器上的顾问调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#increasing-advisor-calls-on-opus-executors)。对于其他执行器，请使用[对话中途提醒](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#mid-conversation-nudge-for-under-calling-executors)。提示并不能保证调用，因此请测量您的执行器进行调用的频率。
 
 ## 流式传输
 
@@ -1569,9 +1619,13 @@ Advisor 工具还接受任何工具定义都可用的通用属性：`cache_contr
       messages::Model,
   };
 
-  let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5)
-      .caching(BetaCacheControlEphemeral::new().ttl(BetaCacheControlEphemeralTtl::FiveMinutes));
-  let tools = [advisor];
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let advisor = BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5)
+          .caching(BetaCacheControlEphemeral::new().ttl(BetaCacheControlEphemeralTtl::FiveMinutes));
+      let tools = [advisor];
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1754,9 +1808,7 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
   ```rust Rust
   // cargo add anthropic schemars --features anthropic/schemars
   use anthropic::types::{
-      beta::messages::{
-          BetaAdvisorTool20260301, BetaTool, BetaToolUnion, BetaWebSearchTool20250305,
-      },
+      beta::messages::{BetaAdvisorTool20260301, BetaTool, BetaToolUnion, BetaWebSearchTool20250305},
       messages::Model,
   };
   use schemars::JsonSchema;
@@ -1766,13 +1818,17 @@ Advisor 工具可以与其他服务器端和客户端工具组合使用。将它
       command: Option<String>,
   }
 
-  let run_bash = BetaTool::for_type::<RunBash>("run_bash").description("Run a bash command");
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let run_bash = BetaTool::for_type::<RunBash>("run_bash").description("Run a bash command");
 
-  let tools: Vec<BetaToolUnion> = vec![
-      BetaWebSearchTool20250305::new().max_uses(5).into(),
-      BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).into(),
-      run_bash.into(),
-  ];
+      let tools: Vec<BetaToolUnion> = vec![
+          BetaWebSearchTool20250305::new().max_uses(5).into(),
+          BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).into(),
+          run_bash.into(),
+      ];
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1834,7 +1890,7 @@ Claude Haiku 4.5 会保守地应用默认的顾问指导。这使其在研究和
 ```text wrap
 Consult a stronger reviewer who sees your full conversation transcript.
 
-No parameters. When you call advisor(), your entire history -- task, every tool call and result, your reasoning -- is automatically forwarded. The advisor sees exactly what you've done.
+No parameters. When you call advisor(), your entire history (task, every tool call and result) is automatically forwarded. The advisor sees exactly what you've done.
 
 Call advisor BEFORE substantive work -- before writing, before committing to an interpretation, before building on an assumption. If the task requires orientation first (finding files, fetching a source, seeing what's there), do that, then call advisor. Orientation is not substantive work. Writing, editing, and declaring an answer are.
 
@@ -1971,7 +2027,11 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
   ```rust Rust
   use anthropic::types::{beta::messages::BetaAdvisorTool20260301, messages::Model};
 
-  let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).max_tokens(2048)];
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let tools = [BetaAdvisorTool20260301::new(Model::ClaudeOpus5_5).max_tokens(2048)];
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -2009,7 +2069,7 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 
 ### 与 effort 设置配合使用
 
-对于编码任务，将中等 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 的 Sonnet 执行器与 Opus 顾问配对，可以以更低的成本实现与默认 effort 下的 Sonnet 相当的智能水平。若要获得最高智能，请将执行器保持在默认 effort。
+较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 可能会使执行器[更少地调用顾问](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#advisor-strategy-escalate-hard-decisions)。请在您自己的模型和工作负载上，比较使用和不使用顾问时的不同 effort 级别。
 
 ### 成本控制
 
@@ -2018,7 +2078,9 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 
 ## 模型兼容性
 
-执行器模型（顶层 `model` 字段）和顾问模型（工具定义内的 `model` 字段）必须构成有效的组合。顾问必须是 Claude Sonnet 4.6 或能力更强的模型，并且其能力必须至少与执行器相当。能力相当的模型（例如 Claude Opus 4.7 和 Claude Opus 4.8）可以互相担任顾问。
+执行器模型（顶层 `model` 字段）和顾问模型（工具定义内的 `model` 字段）必须构成有效的组合。否则，API 会返回 `400 invalid_request_error`，并指明该组合。
+
+通常，顾问的能力必须至少与执行器以及 Claude Sonnet 4.6 相当。查找您的执行器模型，即可确切了解它接受哪些顾问：
 
 **[Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) & [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)** — *For demanding reasoning and long-horizon agentic work*
 
@@ -2216,8 +2278,6 @@ Hard rule: your first write_file, edit_file, or state-changing bash call on a ta
 * [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) (claude-sonnet-4-6)
 * [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) (claude-haiku-5-5)
 
-如果您请求了无效的组合，API 会返回 `400 invalid_request_error`，并指明不受支持的组合。
-
 ### 平台可用性
 
 Advisor 工具以 beta 形式在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上提供。
@@ -2252,26 +2312,28 @@ Advisor 工具在部分模型上处于 beta 阶段，并具备零数据保留资
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在请求的 `tools` 中添加带有顾问模型的 advisor 工具（类型为 `advisor_20260301`）。它接受 `max_uses`、`max_tokens` 和缓存选项。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体的 `multiagent` 块中将 `advisor` 设置为 `{"type": "enabled", "model": …}`。没有 `max_uses`、`max_tokens` 或缓存选项，建议以线程事件的形式出现在会话的事件流上。
 
-* 可用性：可用
-* 用法：在请求的 `tools` 中添加带有顾问模型的 advisor 工具（类型为 `advisor_20260301`）。它接受 `max_uses`、`max_tokens` 和缓存选项。
+#### Claude API
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：可用
-* 用法：在智能体的 `multiagent` 块中将 `advisor` 设置为 `{"type": "enabled", "model": …}`。没有 `max_uses`、`max_tokens` 或缓存选项，建议以线程事件的形式出现在会话的事件流上。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
 
 ### 所需的 beta 请求头
 
@@ -2289,7 +2351,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | 顾问模型的输出在 API 响应中返回；响应后服务器端不存储任何内容。 | — |
 
 适用的端点：

@@ -912,14 +912,13 @@ featureMetadata:
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。
 
-* 可用性：始终开启
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

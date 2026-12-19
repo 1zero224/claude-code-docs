@@ -172,7 +172,7 @@ curl --fail-with-body -sS -G \
 
 ### 本地会话上的标签
 
-用户可以在不属于 claude.ai 项目的本地 Claude Code 或 Cowork 会话上设置标签，例如成本代码。标签功能目前以 beta 形式面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
+用户可以在不属于 claude.ai 项目的本地 Claude Code 或 Cowork 会话上设置标签，例如成本代码。标签功能目前面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
 
 所有三个本地会话端点都会在 `tags` 对象中返回会话的标签。该对象的格式与[聊天的 `tags` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)相同。如果 API 无法读取某个会话的标签，整个请求会返回 503 错误。请按照[本地会话暂时不可用](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#local-sessions-temporarily-unavailable)中的说明，使用退避策略重试。
 
@@ -425,7 +425,7 @@ Cowork 计划任务在云端的每次运行都发生在一个所有者与该任�
 
 ### 远程会话上的标签
 
-用户可以在自己拥有且不属于项目的会话上设置标签，例如成本代码。标签功能目前以 beta 形式面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
+用户可以在自己拥有且不属于项目的会话上设置标签，例如成本代码。标签功能目前面向[符合条件的 Claude Enterprise 组织](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)提供。
 
 两个远程会话端点都会在 `tags` 对象中返回会话的标签。该对象的格式与[聊天的 `tags` 对象](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-content-data#tags-on-a-chat)相同。如果 API 无法读取某个会话的标签，整个请求会返回 503 错误。请按照 [500 Internal Server Error](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-errors#500-internal-server-error) 中的说明，使用退避策略重试。
 

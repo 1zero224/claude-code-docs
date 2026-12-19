@@ -87,7 +87,7 @@ Claude Sonnet 5.5 专为范围明确的编码、智能体和企业工作负载�
 
 ## 须知
 
-* “Adaptive thinking”（自适应思考）默认开启。最低的思考设置是 `between_tools`，它会关闭预先思考。该设置适用于 `high` “effort”（努力程度）或更低级别。请参阅 [Claude Sonnet 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#turn-off-up-front-thinking)。
+* [Adaptive thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（自适应思考）默认开启。要[关闭预先思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)，请在 `high` “effort”（努力程度）或更低级别下发送最低设置 `thinking: {type: "between_tools"}`。`"disabled"` 类型会返回 400 错误。
 * 设置 `temperature`、`top_p` 或 `top_k` 会返回 400 错误。
 * 最小可缓存提示长度为 512 个令牌。请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#cache-limitations)。
 * 在 [Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#extended-output-beta) 上，Claude Sonnet 5.5 配合 `output-300k-2026-03-24` beta 标头最多支持 300k 个输出令牌。

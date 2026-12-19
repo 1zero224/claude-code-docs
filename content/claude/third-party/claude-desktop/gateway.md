@@ -459,16 +459,16 @@ integerRange: 300–1,800Since 1.44121.1
 
 booleanSince 4.16336.0
 
-**Server-side Auto mode checks.** Temporary setting: sends session details, such as folder paths and a user name, so your gateway’s provider checks risky Auto mode actions.
+**Server-side Auto mode checks.** Temporary setting: sends session details, such as folder paths and a user name, so your gateway’s provider checks risky actions.
 
 > [accordion] More detail
 >
-> While off, a built-in check reviews risky actions. If Anthropic has ended that check for your organization, Code asks users to approve those actions or refuses them, and scheduled tasks can't run them.
+> While off, a built-in check reviews risky actions, but not the Claude tab's Manual shell commands. If Anthropic has ended it for you, Code asks users about risky actions or refuses them, and scheduled tasks can't run them.
 >
-> Once this setting is gone, only turning off **Allow Auto mode** avoids the provider's check.
+> Once this setting is gone, only Code with **Allow Auto mode** off skips the provider's check.
 >
-> While on, Auto mode requests carry a `safeguards` field with session details such as rules, folder paths and a user name. They add one `anthropic-beta` value, which a session keeps sending after it leaves Auto mode.
+> While on, Auto and Claude tab Manual requests carry a `safeguards` field with session details such as rules, folder paths and a user name. They add one `anthropic-beta` value, which Code keeps after Auto.
 >
-> Your gateway must pass both on, and `safeguard_results` and tool-use IDs back, unchanged. If it drops the result or answers 400, 403, 422, 500 or 502, the built-in check takes over. Other errors or an unreadable result can break every turn: turn this off and have users restart the app.
+> Your gateway must pass both on, and `safeguard_results` and tool-use IDs back, unchanged. If it drops the result or answers 400, 403, 422, 500 or 502, Auto uses the built-in check. Other errors or an unreadable result can break every turn: turn this off and restart the app.
 
 ***

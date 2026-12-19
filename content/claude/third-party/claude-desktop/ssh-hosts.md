@@ -127,8 +127,8 @@ With `sshHostProgramsPreinstalled` set to `true`, Claude Desktop uploads neither
 
 Plan for these effects before you turn the key on:
 
-* **Refused hosts**: Claude Desktop refuses hosts that aren't Linux, and Linux hosts that lack the versions it needs. A remote server that already runs on a refused host keeps running, with the work under it, and a device with the key on can't connect to it.
-* **Exact versions**: each Claude Desktop release needs one version of each program, so [hold device updates until the hosts are ready](#install-new-versions-before-devices-update). Claude Desktop starts Claude Code with its background updates turned off.
+* **Refused hosts**: Claude Desktop refuses hosts that aren't Linux, and Linux hosts that have no version that it accepts. A remote server that already runs on a refused host keeps running, with the work under it, and a device with the key on can't connect to it.
+* **Versions**: Claude Desktop 19.39161.1 or later also [accepts older copies](#install-new-versions-before-devices-update). Earlier versions need exactly one version of each program. Claude Desktop starts Claude Code with its background updates turned off.
 * **Home directories**: the home directory must still be writable. It holds the remote server's [socket, token, and log](#files-on-the-host), uploaded files, and synced plugins with their programs. A `noexec` mount or an allowlist can stop the plugins' programs from running.
 * **Other code on the host**: the key doesn't restrict other code that runs under the SSH user's account, so it isn't a security boundary against that account.
 
@@ -245,7 +245,7 @@ Deliver the key through device management, starting with one pilot device. Claud
 
 **1. Prepare the device and its hosts**
 
-Check that the device runs [a version that supports the key](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts), because a version that doesn't recognize the key [can turn off other settings](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize). Then [hold the device's updates](#install-new-versions-before-devices-update), and install the programs for its version on the hosts.
+Check that the device runs [a version that supports the key](#preinstall-the-remote-server-and-claude-code-on-ssh-hosts), because a version that doesn't recognize the key [can turn off other settings](https://claude.com/docs/third-party/claude-desktop/mdm.md#keys-that-an-earlier-version-does-not-recognize). Then [decide whether to hold the device's updates](#install-new-versions-before-devices-update), and install the programs for its version on the hosts.
 
 **2. Set the key**
 
@@ -277,7 +277,22 @@ Look for that line on each device, not only on the pilot device. If Claude Deskt
 
 ### Install new versions before devices update
 
-You can't install a release's programs ahead of the release, so hold updates on your devices. A device that updates first can't connect to your hosts or reach work that already runs on them.
+With Claude Desktop 19.39161.1 or later, you can leave device updates on if you [install each release's programs](#install-the-remote-server-and-claude-code-on-a-host) on every host soon after the release. Don't skip a release, because a few releases together can put a host's copy of Claude Code too far behind the device's own. Install the programs beside the old versions, because devices that haven't updated yet still need those.
+
+Where a host lacks a device's own version of a program, Claude Desktop runs the newest older one that it accepts:
+
+* **Claude Code**: a version whose last number is up to ten below the device's own, but nothing before 2.1.347. For example, a device that needs 2.1.360 accepts 2.1.350 through 2.1.360
+* **The remote server**: one that shipped with a Claude Code version in that range
+
+A host needs an accepted version of both programs. Without it, the device can't connect to the host or reach work that already runs on it.
+
+> [!WARNING]
+>
+> Until you install the new programs, a host can lack fixes that your devices already have, security fixes included. A release with an urgent fix can stop accepting older copies, so install that release's programs at once.
+
+#### Hold device updates
+
+Hold updates if your hosts must run the same versions as your devices, or if devices run a version earlier than 19.39161.1. If a device updates before a host has programs that the new release accepts, the device can't connect to that host or reach work that already runs on it. You can't install a release's programs ahead of the release.
 
 To hold updates, set [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/configuration#disableautoupdates) to `true` and [distribute new releases yourself](https://claude.com/docs/third-party/claude-desktop/updates.md#disable-auto-update). Claude Desktop then fetches no updates, security fixes included, until you distribute them.
 

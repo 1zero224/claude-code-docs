@@ -95,7 +95,9 @@ Which credential kinds work on a remote host depends on the provider:
 | [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md) | API key, in-app Entra ID sign-in, credential helper | |
 | [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md) | Bearer token, identity provider sign-in, credential helper, [named profile](https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md#amazon-bedrock-with-a-named-profile) on a Linux or macOS host | In-app AWS sign-in (IAM Identity Center); named profile on a Windows host, or with `inferenceBedrockAwsDir` not below the user's home directory, or with no `inferenceBedrockProfile` where the folder is `~/.aws` |
 | [Amazon Bedrock Mantle](https://claude.com/docs/third-party/claude-desktop/mantle.md) | Bearer token, credential helper | |
+| [Claude Platform on AWS](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws.md) | API key, credential helper | AWS sign-in (IAM Identity Center), AWS profile |
 | [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md) | In-app Workforce Identity sign-in, credential helper | In-app Google sign-in, service-account key or credentials file, application default credentials on the device |
+| [Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md) | Credential helper | In-app Google sign-in, credentials file, gcloud sign-in on the device |
 
 When the configured credential is a refused kind, the session fails at session start unless a [launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) starts Claude Code. See [SSH sessions can't use your model provider settings](https://claude.com/docs/third-party/claude-desktop/ssh-troubleshooting.md#ssh-sessions-can%E2%80%99t-use-your-model-provider-settings).
 

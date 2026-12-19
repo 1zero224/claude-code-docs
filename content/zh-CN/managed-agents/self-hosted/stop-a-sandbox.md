@@ -183,7 +183,7 @@ description: 了解当暂停无法停止沙箱时，如何在自托管的 Claude
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let params = WorkStopParams::builder()
           .environment_id("env_local_01595EKxaaTTGwwY3kyXdtbs")

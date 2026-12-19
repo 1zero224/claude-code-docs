@@ -135,25 +135,13 @@ Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that
 
 “Prompt caching”（提示缓存）通过在 API 调用之间重用先前已处理的提示部分来降低成本和延迟。API 不必在每个请求中重新处理相同的大型系统提示、文档或对话历史记录，而是以标准输入价格的一小部分从缓存中读取。
 
-有两种方式可以启用提示缓存：
-
-* **自动缓存：** 在请求的顶层添加单个 `cache_control` 字段。系统会随着对话的增长自动管理缓存断点。这是大多数用例的推荐起点。
-* **显式缓存断点：** 将 `cache_control` 直接放在各个内容块上，以精细控制具体缓存哪些内容。
-
-提示缓存使用以下相对于基础输入令牌费率的定价乘数：
+您在内容首次存储时支付缓存写入费用，在后续请求检索该内容时支付缓存读取（命中）费用。每项均相对于模型的基础输入价格定价：
 
 | 缓存操作 | 乘数 | 持续时间 |
 | ----- | ----- | ----- |
 | 5 分钟缓存写入 | 基础输入价格的 1.25 倍 | 缓存有效期为 5 分钟 |
 | 1 小时缓存写入 | 基础输入价格的 2 倍 | 缓存有效期为 1 小时 |
-| 缓存读取（命中） | 大多数模型上为基础输入价格的 0.1 倍 | 与之前的写入持续时间相同 |
-
-缓存写入令牌在内容首次存储时收费。缓存读取令牌在后续请求检索缓存内容时收费。
-
-少量缓存读取后，缓存即可节省成本：
-
-* **5 分钟持续时间（1.25 倍写入）：** 一次缓存读取后
-* **1 小时持续时间（2 倍写入）：** 两次缓存读取后
+| 缓存读取（命中） | 基础输入价格的 0.025 倍至 0.1 倍 | 与之前的写入持续时间相同 |
 
 缓存命中的费用取决于模型：
 
@@ -165,9 +153,9 @@ Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer that
 | Claude Sonnet 5.5 | 0.05 倍 | 0.10 美元 |
 | 所有其他模型 | 0.1 倍 | 请参阅[模型定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#model-pricing) |
 
-这些乘数会与其他定价调整因素叠加，包括 Batch API 折扣和数据驻留。
+5 分钟缓存在一次读取后即可节省成本，1 小时缓存在两次读取后即可节省成本。缓存乘数会与其他定价调整因素叠加，包括 Batch API 折扣和数据驻留。
 
-有关实现细节、支持的模型和代码示例，请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。
+有关设置、支持的模型和代码示例，请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。
 
 ### 数据驻留定价
 
@@ -185,19 +173,7 @@ Claude 4.6 之前的模型不支持 `inference_geo` 参数，始终使用标准�
 
 ### 快速模式定价
 
-[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)以溢价定价提供最高 2.5 倍的每秒输出令牌数。它适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。Claude Opus 5 的快速模式处于研究预览阶段。
-
-快速模式定价适用于整个上下文窗口，包括超过 200k 输入令牌的请求。
-
-快速模式可在 Claude API（第一方）上使用。对于 Claude Opus 5.5，还可在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#billing) 以及 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上托管在 Azure 的部署中使用。
-
-Claude Fable 5.2 的快速模式还可在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#billing) 上使用。
-
-Claude Fable 5.2 的快速模式还可在 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 上使用。该平台上的价格由 Google Cloud 设定。请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
-
-Claude Fable 5.2 的快速模式还可在 Microsoft Foundry 中的 Claude 上托管在 Anthropic 的部署中使用。请参阅 [Claude in Microsoft Foundry 定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#claude-in-microsoft-foundry-pricing)。
-
-[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了 Claude Mythos 5.2 支持快速模式的所有平台。
+[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)以溢价定价提供最高 2.5 倍的每秒输出令牌数。以下价格适用于整个上下文窗口，包括超过 200k 输入令牌的请求：
 
 | 模型 | 输入 | 输出 |
 | ----- | ----- | ----- |
@@ -206,14 +182,11 @@ Claude Fable 5.2 的快速模式还可在 Microsoft Foundry 中的 Claude 上托
 | Claude Opus 5.5 | 8 美元 / MTok | 40 美元 / MTok |
 | Claude Opus 5 | 10 美元 / MTok | 50 美元 / MTok |
 
-快速模式定价会与其他定价调整因素叠加：
+[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型支持的平台。Claude Opus 5 的快速模式处于研究预览阶段。
 
-* [提示缓存乘数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)在快速模式定价的基础上应用。
-* [数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency)乘数在快速模式定价的基础上应用。
+[提示缓存乘数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)和[数据驻留乘数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#data-residency-pricing)在快速模式价格的基础上应用。快速模式不适用于 [Batch API](https://platform.claude.com/docs/zh-CN/about-claude/pricing#batch-processing)。
 
-快速模式不适用于 [Batch API](https://platform.claude.com/docs/zh-CN/about-claude/pricing#batch-processing)。
-
-有关更多信息，请参阅[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)。
+在 Claude Models on Google Cloud (Google managed) 上，快速模式价格由 Google Cloud 设定。有关这些价格以及其他云平台的计费方式，请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
 
 ### 批处理
 
@@ -298,9 +271,9 @@ Claude Haiku 5.5 按提示长度定价：提示超过 100,000 个令牌的请求
 
 这些令牌数会加到您正常的输入和输出令牌中，以计算请求的总费用。
 
-有关当前各模型的价格，请参阅[模型定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#model-pricing)部分。
+要估算请求的输入令牌（包括其工具），请参阅[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)。对于表中未列出的模型，计数同样适用。
 
-有关工具使用实现和最佳实践的更多信息，请参阅[使用 Claude 进行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
+有关各模型的令牌价格，请参阅[模型定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#model-pricing)。有关实现和最佳实践，请参阅[使用 Claude 进行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)。
 
 ### 特定工具定价
 
@@ -510,7 +483,7 @@ Claude Managed Agents 会话消耗的所有令牌均按[模型定价](https://pl
 
 使用 Claude 构建代理时：
 
-1. **使用合适的模型：** 大多数工作负载从 Claude Opus 5.5 开始。然后，尝试较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别、Claude Sonnet 5.5 或 Claude Haiku 5.5，并比较每个已完成任务的成本。请参阅[优化成本与智能](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)。
+1. **使用合适的模型：** 大多数工作负载从 Claude Opus 5.5 开始。然后，尝试较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别或成本较低的模型（Claude Sonnet 5.5 或 Claude Haiku 5.5）。按照[优化成本与智能](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence)中的说明，比较每个已完成任务的成本。
 2. **实施提示缓存：** 降低重复上下文的成本。
 3. **批量操作：** 对非时间敏感的任务使用 Batch API。
 4. **监控使用模式：** 跟踪令牌消耗以发现优化机会。

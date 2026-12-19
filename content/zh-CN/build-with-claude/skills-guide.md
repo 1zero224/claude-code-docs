@@ -1352,7 +1352,13 @@ Anthropic Skills 和自定义 Skills 的结构完全相同。指定必需的 `ty
 
 ### 长时间运行的操作
 
-Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停止原因：
+Skills 可能会执行需要多个请求的操作。响应中可能包含 `pause_turn` 停止原因，这表示 API 暂停了一个长时间运行的 Skill 操作。请在后续请求中按原样将该响应传回，[让 Claude 继续其轮次](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#the-server-side-loop-and-pause-turn)。
+
+<Note>
+  请在该请求中传回响应所给出的容器 ID，并将其放在与您的 Skills 相同的 `container` 对象中。如果未传回该 ID，请求将在新容器中运行，该轮次中先前生成的文件将会丢失。
+</Note>
+
+请处理 `pause_turn` 停止原因：
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -1767,10 +1773,6 @@ Skills 可能会执行需要多个轮次的操作。请处理 `pause_turn` 停�
   }
   ```
 </CodeGroup>
-
-<Note>
-  响应中可能包含 `pause_turn` 停止原因，这表示 API 暂停了一个长时间运行的 Skill 操作。您可以在后续请求中按原样将该响应传回，让 Claude 继续其轮次；如果您想中断对话并提供额外指导，也可以修改其内容。请像示例中那样，在该请求中传回响应所给出的容器 ID，并将其放在与您的 Skills 相同的 `container` 对象中。如果未传回该 ID，请求将在新容器中运行，该轮次中先前生成的文件将会丢失。
-</Note>
 
 ### 使用多个 Skills
 
@@ -4108,7 +4110,7 @@ Skills 在代码执行容器中运行，具有以下限制：
   ```
 
   ```go Go
-  // 开发过程中使用 latest 版本
+  // 活跃开发期间使用 latest 版本
   container := anthropic.MessageCreateParamsContainerUnion{
   	OfContainers: &anthropic.ContainerParams{
   		Skills: []anthropic.SkillParams{

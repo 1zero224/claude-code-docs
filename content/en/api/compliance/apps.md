@@ -2495,6 +2495,10 @@ forward-only via `next_page`; there is no reverse cursor.
 
     The product the session ran in: `cowork` (Cowork in Claude Desktop on the user's machine); `claude_code` (Claude Code); `claude_science` (Claude Science); `claude_in_chrome` (the Claude in Chrome browser extension's built-in chat); `office_agents/excel`, `office_agents/powerpoint`, `office_agents/word` or `office_agents/outlook` (Claude for Microsoft 365, by app); `office_agents/google_docs`, `office_agents/google_sheets` or `office_agents/google_slides` (the Claude add-ins for Google Docs, Google Sheets, and Google Slides, by app); or `office_agents` alone (Claude for Microsoft 365 or one of the Google add-ins, app not identified). New values appear as coverage expands; treat unrecognized values as opaque. `null` when the surface was not recorded.
 
+  - `tags: map[string]`
+
+    The tags that the session's latest retained inference call was sent with, as each tag key's text mapped to its value's text. A tag change shows after the session's next call. Empty when that call had no tags, such as one made in a project, or when the organization's tags aren't served.
+
   - `truncated: boolean`
 
     True when the session has more inference calls than the service can return for one session (100,000). The messages endpoint then returns only the session's earliest calls, up to that many, and ends before the session does; `updated_at` is a lower bound on the latest call and can differ between the list and retrieve endpoints. False for every session within that bound.
@@ -2605,6 +2609,10 @@ inference call has aged out returns 404.
 - `product_surface: string or null`
 
   The product the session ran in: `cowork` (Cowork in Claude Desktop on the user's machine); `claude_code` (Claude Code); `claude_science` (Claude Science); `claude_in_chrome` (the Claude in Chrome browser extension's built-in chat); `office_agents/excel`, `office_agents/powerpoint`, `office_agents/word` or `office_agents/outlook` (Claude for Microsoft 365, by app); `office_agents/google_docs`, `office_agents/google_sheets` or `office_agents/google_slides` (the Claude add-ins for Google Docs, Google Sheets, and Google Slides, by app); or `office_agents` alone (Claude for Microsoft 365 or one of the Google add-ins, app not identified). New values appear as coverage expands; treat unrecognized values as opaque. `null` when the surface was not recorded.
+
+- `tags: map[string]`
+
+  The tags that the session's latest retained inference call was sent with, as each tag key's text mapped to its value's text. A tag change shows after the session's next call. Empty when that call had no tags, such as one made in a project, or when the organization's tags aren't served.
 
 - `truncated: boolean`
 
@@ -2925,6 +2933,10 @@ response header.
 
     The product the session ran in: `cowork` (Cowork in Claude Desktop on the user's machine); `claude_code` (Claude Code); `claude_science` (Claude Science); `claude_in_chrome` (the Claude in Chrome browser extension's built-in chat); `office_agents/excel`, `office_agents/powerpoint`, `office_agents/word` or `office_agents/outlook` (Claude for Microsoft 365, by app); `office_agents/google_docs`, `office_agents/google_sheets` or `office_agents/google_slides` (the Claude add-ins for Google Docs, Google Sheets, and Google Slides, by app); or `office_agents` alone (Claude for Microsoft 365 or one of the Google add-ins, app not identified). New values appear as coverage expands; treat unrecognized values as opaque. `null` when the surface was not recorded.
 
+  - `tags: map[string]`
+
+    The tags that the session's latest retained inference call was sent with, as each tag key's text mapped to its value's text. A tag change shows after the session's next call. Empty when that call had no tags, such as one made in a project, or when the organization's tags aren't served.
+
   - `truncated: boolean`
 
     True when the session has more inference calls than the service can return for one session (100,000). The messages endpoint then returns only the session's earliest calls, up to that many, and ends before the session does; `updated_at` is a lower bound on the latest call and can differ between the list and retrieve endpoints. False for every session within that bound.
@@ -2988,6 +3000,9 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/local/$LOCAL_SESSION_
     "created_at": "2025-03-12T18:22:41.123456Z",
     "organization_uuid": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
     "product_surface": "cowork",
+    "tags": {
+      "foo": "string"
+    },
     "truncated": true,
     "type": "compliance_local_session",
     "updated_at": "2025-03-12T18:22:41.123456Z",
@@ -3150,7 +3165,7 @@ returned, and the error does not say which organization it is.
 
   - `product_surface: string or null`
 
-    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, `claude_in_slack_legacy`, for sessions of the earlier Claude in Slack app, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
 
   - `scheduled_task_id: string or null`
 
@@ -3199,6 +3214,10 @@ returned, and the error does not say which organization it is.
   - `status: string`
 
     Session lifecycle state. One of `active`, `paused`, `archived`, or `failed` — the lifecycle states the owning product surface exposes — plus `pending`, a brief transient state that resolves before any transcript content exists. The list endpoint includes `pending`; the messages endpoint returns 404 for it. Deleted sessions are not returned on either endpoint. Treat unrecognized values as an unknown state rather than an error.
+
+  - `tags: map[string]`
+
+    The tags set on the session itself, as each tag key's text mapped to its value's text. Empty when the session has no tags, while it is in a project, or when its tags aren't served. It can also be empty for a session stored under a customer-managed key, or if the organization's data is kept for a limited time, so empty doesn't always mean that the session has no tags.
 
   - `updated_at: string`
 
@@ -3463,13 +3482,26 @@ until those settings change.
     - `Control object`
 
       A control event in a remote session, such as a permission request for a tool
-      call or an answer to one. Carries identifiers and decisions only, not the tool's
-      input or output. More values may be added to `subtype`, `decided_by`, `scope`
-      and `reason`.
+      call, an answer to one, or a request about a tool call on the user's own computer.
+      Carries identifiers and decisions only, not the tool's input or output. More
+      values may be added to `subtype`, `decided_by`, `scope`, `reason`,
+      `approval_basis`, `caller_permission_mode` and `code`.
 
       - `type: "control"`
 
         default: control
+
+      - `approval_basis: string or null`
+
+        For `remote_tool_call`: how the request was allowed. `attested` (the server matched the call to an approval from the user's Claude app), `carried` (it was sent as allowed on another basis, which does not show whether a person approved the call) or `ask` (it was not sent as allowed, which includes a request to decline a call or to say what became of it). Null when the server sent the request as the session wrote it; `decision` and `caller_permission_mode` are then null too.
+
+      - `caller_permission_mode: string or null`
+
+        For `remote_tool_call`: the permission mode that the server sent with the request, e.g. `default`, `plan` or `acceptEdits`. It can differ from the session's own. A session that bypasses permissions shows `auto` or a stricter mode.
+
+      - `code: string or null`
+
+        For `remote_tool_result`: why the server refused the request. `no_approval` (it found no approval that matches), `policy_refused` (a policy, setting or limit does not allow it), `trusted_device_required` (it did not confirm that the session is on a trusted device), `unbound` (it did not confirm that the session has a linked computer), `tool_host_no_live_grant`, `bind_surface` or `not_served` (it could not send the request by this route, and the session can have another), `serving_disabled` (it was not sending requests at the time, or the request was canceled), or `invalid_request` or `unsupported_protocol` (it could not read the request).
 
       - `decided_by: "none" or "service" or "user" or null`
 
@@ -3483,11 +3515,19 @@ until those settings change.
 
       - `decision: "allow" or "deny" or null`
 
-        For `permission_response`: `allow` or `deny`. Null on a request, and when the server cannot tell what the answer decided.
+        For `permission_response`: `allow` or `deny`, or null when the server cannot tell what the answer decided. For `remote_tool_call`: `allow` when the request was sent as allowed, `deny` when the session reported that the call was declined, and otherwise null. Null on other events.
 
         - `"allow"`
 
         - `"deny"`
+
+      - `host: string or null`
+
+        For `remote_tool_call` and `remote_tool_result`: the name of the computer that the call was for, as the session reported it, or `unknown` on a `remote_tool_result` whose request named none.
+
+      - `input_sha256: string or null`
+
+        For `remote_tool_call`: a SHA-256 hash of the arguments sent with the request, in hexadecimal. Equal arguments have equal hashes. A request to say what became of a call may not have that call's arguments.
 
       - `reason: "error" or "expired" or "no_user_present" or 3 more or null`
 
@@ -3529,11 +3569,11 @@ until those settings change.
 
       - `subtype: string`
 
-        `permission_request` (a request for permission to call a tool) or `permission_response` (an answer to one). A block with another value can have further fields. Keep it rather than treating it as an error.
+        `permission_request` (a request for permission to call a tool), `permission_response` (an answer to one), `remote_tool_call` (the server sent the user's computer a request to make a tool call, to decline it, or to say what became of it) or `remote_tool_result` (the server refused such a request). A call can have several of the last two, and none shows whether the computer ran it. A block with another value can have further fields. Keep it rather than treating it as an error.
 
       - `tool_name: string or null`
 
-        Name of the tool the event concerns. Null when not known or withheld.
+        Name of the tool the event concerns. On a `remote_tool_call`, it is the name on the computer, which can differ from the `tool_use` block's `name`. Null when not known or withheld.
 
       - `tool_use_id: string or null`
 
@@ -3691,7 +3731,7 @@ until those settings change.
 
   - `role: "assistant" or "control" or "user"`
 
-    Entry role: `user`, `assistant`, or `control` for a control event, such as a permission request or an answer to one. A `control` entry can hold other blocks too.
+    Entry role: `user`, `assistant`, or `control` for a control event, such as a permission request, an answer to one, or a request about a tool call on the user's own computer. A `control` entry can hold other blocks too.
 
     - `"assistant"`
 
@@ -3735,7 +3775,7 @@ until those settings change.
 
   - `product_surface: string or null`
 
-    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
+    The Claude product the session was created from. Currently `cowork_remote`, for Cowork sessions started on claude.ai web or mobile, `claude_tag`, for Claude Tag sessions started in Slack, `claude_in_slack_legacy`, for sessions of the earlier Claude in Slack app, and `claude_projects`, for the sessions of a project whose `is_coordinated` is true. More values will appear as other surfaces launch, so treat any unrecognized value as an unclassified surface rather than an error. Null for sessions created before this field was recorded, for surfaces that do not stamp it, and for unrecognized tag values.
 
   - `scheduled_task_id: string or null`
 
@@ -3784,6 +3824,10 @@ until those settings change.
   - `status: string`
 
     Session lifecycle state. One of `active`, `paused`, `archived`, or `failed` — the lifecycle states the owning product surface exposes — plus `pending`, a brief transient state that resolves before any transcript content exists. The list endpoint includes `pending`; the messages endpoint returns 404 for it. Deleted sessions are not returned on either endpoint. Treat unrecognized values as an unknown state rather than an error.
+
+  - `tags: map[string]`
+
+    The tags set on the session itself, as each tag key's text mapped to its value's text. Empty when the session has no tags, while it is in a project, or when its tags aren't served. It can also be empty for a session stored under a customer-managed key, or if the organization's data is kept for a limited time, so empty doesn't always mean that the session has no tags.
 
   - `updated_at: string`
 
@@ -3862,6 +3906,9 @@ curl https://api.anthropic.com/v1/compliance/apps/sessions/remote/$CLAUDE_REMOTE
       "email_address": "email_address"
     },
     "status": "status",
+    "tags": {
+      "foo": "string"
+    },
     "updated_at": "2019-12-27T18:11:19.117Z",
     "user": {
       "id": "id",

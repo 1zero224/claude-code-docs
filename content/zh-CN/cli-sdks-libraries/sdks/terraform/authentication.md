@@ -213,7 +213,7 @@ provider 使用来自[默认 AWS 凭据提供程序链](https://platform.claude.
 
 ### Claude Models on Google Cloud (Anthropic managed)
 
-使用默认工作区（Default Workspace），或在 Claude Console 中[创建另一个工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#workspaces)。要查找工作区的 ID，请参阅[查找您的工作区 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)。
+使用默认工作区（Default Workspace），或[创建另一个工作区](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#workspaces)：可以在 Claude Console 中创建，也可以在单独的配置中使用 `anthropic_workspace` 创建。要查找工作区的 ID，请参阅[查找您的工作区 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#find-your-workspace-id)。
 
 以下所有参数都是必需的：
 
@@ -225,7 +225,7 @@ provider "anthropic" {
 }
 ```
 
-provider 使用 [Application Default Credentials](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)（应用默认凭据）进行身份验证。其背后的账户需要在项目上拥有 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)。`anthropic_external_key` 需要 `roles/claude.admin`。
+provider 使用 [Application Default Credentials](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication)（应用默认凭据）进行身份验证。其背后的账户需要在项目上拥有 [IAM 角色](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#iam-roles)。作用于整个组织的资源（例如 `anthropic_external_key` 和 `anthropic_workspace`）需要 `roles/claude.admin`。
 
 ### Claude Managed Agents on Amazon Bedrock
 

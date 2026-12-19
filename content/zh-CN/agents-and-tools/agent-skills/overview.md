@@ -450,26 +450,23 @@ Agent Skills在所有模型上可用。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在 `container.skills` 中列出每个技能的 `type` 和 `skill_id`，并包含代码执行工具，技能将在该工具的容器中运行。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体的 `skills` 数组中附加技能，或从挂载到会话的 GitHub 代码仓库中加载技能。
 
-* 可用性：可用
-* 用法：在 `container.skills` 中列出每个技能的 `type` 和 `skill_id`，并包含代码执行工具，技能将在该工具的容器中运行。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| 可用<sup>1</sup> | [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
+
+#### [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
 
 1. 仅限托管在 Anthropic 上的部署；Foundry 不支持技能版本下载端点（`GET /v1/skills/{skill_id}/versions/{version}/content`）。
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：可用
-* 用法：在智能体的 `skills` 数组中附加技能，或从挂载到会话的 GitHub 代码仓库中加载技能。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
 
 ### 数据处理
 

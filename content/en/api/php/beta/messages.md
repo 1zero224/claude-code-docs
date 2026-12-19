@@ -640,6 +640,14 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `BetaOrganizationMCPServersDisabledException` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `OrganizationMediaURLsDisabledException` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `UserProfileBillingNotAuthorizedException` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -671,6 +679,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `RampLimitExceededException` (HTTP status 429, error code `ramp_limit_exceeded`)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `SchemaCompilationRateLimitExceededException` (HTTP status 429, error code `schema_compilation_rate_limit_exceeded`)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `CMEKKeyUnreachableException` (HTTP status 503, error code `cmek_key_unreachable`)
 
@@ -1188,6 +1200,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ToolReferenceUnresolvedException` (HTTP status 400, error code `tool_reference_unresolved`)
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `BetaOrganizationMCPServersDisabledException` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `OrganizationMediaURLsDisabledException` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
 
 - `RequestBodyTooLargeAfterDecodingException` (HTTP status 413, error code `request_body_too_large_after_decoding`)
 
@@ -7292,6 +7312,82 @@ There's no PHP example for this platform. This method's HTTP page has a cURL one
   - `bool isError`
 
   - `string toolUseID`
+
+### Beta MCP Tool Result Content
+
+- `class BetaMCPToolResultContent`
+
+  - `class BetaTextBlock`
+
+    - `"text" type`
+
+    - `?list<BetaTextCitation> citations`
+
+      Citations supporting the text block.
+
+      The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+
+    - `string text`
+
+  - `class BetaMCPToolResultImageBlock`
+
+    - `"image" type`
+
+    - `BetaBase64ImageSource source`
+
+      The image's media type and base64 data.
+
+### Beta MCP Tool Result Content Param
+
+- `class BetaMCPToolResultContentParam`
+
+  - `class BetaTextBlockParam`
+
+    - `"text" type`
+
+    - `string text`
+
+    - `?BetaCacheControlEphemeral cacheControl`
+
+      Create a cache control breakpoint at this content block.
+
+    - `?list<BetaTextCitationParam> citations`
+
+  - `class BetaMCPToolResultImageBlockParam`
+
+    - `"image" type`
+
+    - `BetaBase64ImageSource source`
+
+      The image's media type and base64 data.
+
+    - `?BetaImageTransformationsParam transformations`
+
+      Configures the transformations the server applies to this image before the model observes it.
+
+### Beta MCP Tool Result Image Block
+
+- `class BetaMCPToolResultImageBlock`
+
+  - `"image" type`
+
+  - `BetaBase64ImageSource source`
+
+    The image's media type and base64 data.
+
+### Beta MCP Tool Result Image Block Param
+
+- `class BetaMCPToolResultImageBlockParam`
+
+  - `"image" type`
+
+  - `BetaBase64ImageSource source`
+
+    The image's media type and base64 data.
+
+  - `?BetaImageTransformationsParam transformations`
+
+    Configures the transformations the server applies to this image before the model observes it.
 
 ### Beta MCP Tool Use Block
 

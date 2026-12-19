@@ -247,7 +247,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             - `Source BetaImageBlockParamSourceUnion`
 
-              - `type BetaBase64ImageSourceParam`
+              - `type BetaBase64ImageSource`
 
                 - `Type Base64`
 
@@ -1138,19 +1138,25 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
               - `string`
 
-              - `[]BetaTextBlockParam`
+              - `[]BetaMCPToolResultContentParamUnion`
 
-                - `Type Text`
+                - `type BetaTextBlockParam`
 
-                - `Text string`
+                - `type BetaMCPToolResultImageBlockParam`
 
-                  minLength: 1
+                  An image from an MCP tool's result, sent back from an earlier response.
 
-                - `CacheControl BetaCacheControlEphemeralParam Optional`
+                  - `Type Image`
 
-                  Create a cache control breakpoint at this content block.
+                  - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-                - `Citations []BetaTextCitationParamUnion Optional`
+                    The image's media type and base64 data.
+
+                    - `type BetaBase64ImageSource`
+
+                  - `Transformations BetaImageTransformationsParam Optional`
+
+                    Configures the transformations the server applies to this image before the model observes it.
 
             - `IsError bool Optional`
 
@@ -1208,7 +1214,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
                 instead be a reference to a tool defined earlier in `messages`, or a
                 `tool_definition` object that carries an inline tool definition in
                 `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                 offered to the model from this point in the conversation onward.
 
                 - `Type ToolAddition`
@@ -1252,7 +1258,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                     A tool defined by value: `definition` is a `tools` entry (any kind
                     `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                    also requires the `mcp-client-2026-09-15` beta.
+                    also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                     - `Type ToolDefinition`
 
@@ -3328,7 +3334,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
           - `type BetaRequestToolRemovalBlockParam`
@@ -3449,7 +3455,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
           - `type BetaRequestToolRemovalBlockParam`
@@ -3977,49 +3983,11 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
 
@@ -4888,19 +4856,39 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         - `string`
 
-        - `[]BetaTextBlock`
+        - `[]BetaMCPToolResultContentUnion`
 
-          - `Type Text`
+          - `type BetaTextBlock`
 
-            default: text
+          - `type BetaMCPToolResultImageBlock`
 
-          - `Citations []BetaTextCitationUnion`
+            An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-            Citations supporting the text block.
+            - `Type Image`
 
-            The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+              default: image
 
-          - `Text string`
+            - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+              The image's media type and base64 data.
+
+              - `type BetaBase64ImageSource`
+
+                - `Type Base64`
+
+                - `Data string`
+
+                  format: byte
+
+                - `MediaType BetaBase64ImageSourceMediaType`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
       - `IsError bool`
 
@@ -8371,6 +8359,14 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `ErrorCodeBetaOrganizationMCPServersDisabled` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `ErrorCodeOrganizationMediaURLsDisabled` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `ErrorCodeUserProfileBillingNotAuthorized` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -8402,6 +8398,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `ErrorCodeRampLimitExceeded` (HTTP status 429, error code `ramp_limit_exceeded`)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `ErrorCodeSchemaCompilationRateLimitExceeded` (HTTP status 429, error code `schema_compilation_rate_limit_exceeded`)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `ErrorCodeCMEKKeyUnreachable` (HTTP status 503, error code `cmek_key_unreachable`)
 
@@ -8802,7 +8802,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
             - `Source BetaImageBlockParamSourceUnion`
 
-              - `type BetaBase64ImageSourceParam`
+              - `type BetaBase64ImageSource`
 
                 - `Type Base64`
 
@@ -9693,19 +9693,25 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
               - `string`
 
-              - `[]BetaTextBlockParam`
+              - `[]BetaMCPToolResultContentParamUnion`
 
-                - `Type Text`
+                - `type BetaTextBlockParam`
 
-                - `Text string`
+                - `type BetaMCPToolResultImageBlockParam`
 
-                  minLength: 1
+                  An image from an MCP tool's result, sent back from an earlier response.
 
-                - `CacheControl BetaCacheControlEphemeralParam Optional`
+                  - `Type Image`
 
-                  Create a cache control breakpoint at this content block.
+                  - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-                - `Citations []BetaTextCitationParamUnion Optional`
+                    The image's media type and base64 data.
+
+                    - `type BetaBase64ImageSource`
+
+                  - `Transformations BetaImageTransformationsParam Optional`
+
+                    Configures the transformations the server applies to this image before the model observes it.
 
             - `IsError bool Optional`
 
@@ -9763,7 +9769,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
                 instead be a reference to a tool defined earlier in `messages`, or a
                 `tool_definition` object that carries an inline tool definition in
                 `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                 offered to the model from this point in the conversation onward.
 
                 - `Type ToolAddition`
@@ -9807,7 +9813,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
                     A tool defined by value: `definition` is a `tools` entry (any kind
                     `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                    also requires the `mcp-client-2026-09-15` beta.
+                    also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                     - `Type ToolDefinition`
 
@@ -11883,7 +11889,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
           - `type BetaRequestToolRemovalBlockParam`
@@ -12004,7 +12010,7 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
           - `type BetaRequestToolRemovalBlockParam`
@@ -12405,49 +12411,11 @@ Learn more about token counting in our [user guide](https://platform.claude.com/
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
 
@@ -12556,6 +12524,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ErrorCodeToolReferenceUnresolved` (HTTP status 400, error code `tool_reference_unresolved`)
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `ErrorCodeBetaOrganizationMCPServersDisabled` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `ErrorCodeOrganizationMediaURLsDisabled` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
 
 - `ErrorCodeRequestBodyTooLargeAfterDecoding` (HTTP status 413, error code `request_body_too_large_after_decoding`)
 
@@ -13340,7 +13316,7 @@ func main() {
 
         - `Source BetaImageBlockParamSourceUnion`
 
-          - `type BetaBase64ImageSourceParam`
+          - `type BetaBase64ImageSource`
 
             - `Type Base64`
 
@@ -14231,19 +14207,25 @@ func main() {
 
           - `string`
 
-          - `[]BetaTextBlockParam`
+          - `[]BetaMCPToolResultContentParamUnion`
 
-            - `Type Text`
+            - `type BetaTextBlockParam`
 
-            - `Text string`
+            - `type BetaMCPToolResultImageBlockParam`
 
-              minLength: 1
+              An image from an MCP tool's result, sent back from an earlier response.
 
-            - `CacheControl BetaCacheControlEphemeralParam Optional`
+              - `Type Image`
 
-              Create a cache control breakpoint at this content block.
+              - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-            - `Citations []BetaTextCitationParamUnion Optional`
+                The image's media type and base64 data.
+
+                - `type BetaBase64ImageSource`
+
+              - `Transformations BetaImageTransformationsParam Optional`
+
+                Configures the transformations the server applies to this image before the model observes it.
 
         - `IsError bool Optional`
 
@@ -14301,7 +14283,7 @@ func main() {
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
             - `Type ToolAddition`
@@ -14345,7 +14327,7 @@ func main() {
 
                 A tool defined by value: `definition` is a `tools` entry (any kind
                 `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                also requires the `mcp-client-2026-09-15` beta.
+                also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                 - `Type ToolDefinition`
 
@@ -16421,7 +16403,7 @@ func main() {
         instead be a reference to a tool defined earlier in `messages`, or a
         `tool_definition` object that carries an inline tool definition in
         `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-        definition also requires the `mcp-client-2026-09-15` beta. The tool is
+        definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
         offered to the model from this point in the conversation onward.
 
       - `type BetaRequestToolRemovalBlockParam`
@@ -16511,7 +16493,7 @@ func main() {
 
 ### Beta Base64 Image Source
 
-- `type BetaBase64ImageSourceParam`
+- `type BetaBase64ImageSource`
 
   - `Type Base64`
 
@@ -26075,7 +26057,7 @@ func main() {
       instead be a reference to a tool defined earlier in `messages`, or a
       `tool_definition` object that carries an inline tool definition in
       `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-      definition also requires the `mcp-client-2026-09-15` beta. The tool is
+      definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
       offered to the model from this point in the conversation onward.
 
       - `Type ToolAddition`
@@ -26119,7 +26101,7 @@ func main() {
 
           A tool defined by value: `definition` is a `tools` entry (any kind
           `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-          also requires the `mcp-client-2026-09-15` beta.
+          also requires `mcp-client-2026-09-15` or a later MCP beta.
 
           - `Type ToolDefinition`
 
@@ -31656,19 +31638,39 @@ func main() {
 
       - `string`
 
-      - `[]BetaTextBlock`
+      - `[]BetaMCPToolResultContentUnion`
 
-        - `Type Text`
+        - `type BetaTextBlock`
 
-          default: text
+        - `type BetaMCPToolResultImageBlock`
 
-        - `Citations []BetaTextCitationUnion`
+          An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-          Citations supporting the text block.
+          - `Type Image`
 
-          The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+            default: image
 
-        - `Text string`
+          - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+            The image's media type and base64 data.
+
+            - `type BetaBase64ImageSource`
+
+              - `Type Base64`
+
+              - `Data string`
+
+                format: byte
+
+              - `MediaType BetaBase64ImageSourceMediaType`
+
+                - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
     - `IsError bool`
 
@@ -34108,7 +34110,7 @@ func main() {
 
     - `Source BetaImageBlockParamSourceUnion`
 
-      - `type BetaBase64ImageSourceParam`
+      - `type BetaBase64ImageSource`
 
         - `Type Base64`
 
@@ -34999,19 +35001,25 @@ func main() {
 
       - `string`
 
-      - `[]BetaTextBlockParam`
+      - `[]BetaMCPToolResultContentParamUnion`
 
-        - `Type Text`
+        - `type BetaTextBlockParam`
 
-        - `Text string`
+        - `type BetaMCPToolResultImageBlockParam`
 
-          minLength: 1
+          An image from an MCP tool's result, sent back from an earlier response.
 
-        - `CacheControl BetaCacheControlEphemeralParam Optional`
+          - `Type Image`
 
-          Create a cache control breakpoint at this content block.
+          - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-        - `Citations []BetaTextCitationParamUnion Optional`
+            The image's media type and base64 data.
+
+            - `type BetaBase64ImageSource`
+
+          - `Transformations BetaImageTransformationsParam Optional`
+
+            Configures the transformations the server applies to this image before the model observes it.
 
     - `IsError bool Optional`
 
@@ -35069,7 +35077,7 @@ func main() {
         instead be a reference to a tool defined earlier in `messages`, or a
         `tool_definition` object that carries an inline tool definition in
         `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-        definition also requires the `mcp-client-2026-09-15` beta. The tool is
+        definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
         offered to the model from this point in the conversation onward.
 
         - `Type ToolAddition`
@@ -35113,7 +35121,7 @@ func main() {
 
             A tool defined by value: `definition` is a `tools` entry (any kind
             `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-            also requires the `mcp-client-2026-09-15` beta.
+            also requires `mcp-client-2026-09-15` or a later MCP beta.
 
             - `Type ToolDefinition`
 
@@ -37189,7 +37197,7 @@ func main() {
     instead be a reference to a tool defined earlier in `messages`, or a
     `tool_definition` object that carries an inline tool definition in
     `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-    definition also requires the `mcp-client-2026-09-15` beta. The tool is
+    definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
     offered to the model from this point in the conversation onward.
 
   - `type BetaRequestToolRemovalBlockParam`
@@ -37444,7 +37452,7 @@ func main() {
 
         - `Source BetaImageBlockParamSourceUnion`
 
-          - `type BetaBase64ImageSourceParam`
+          - `type BetaBase64ImageSource`
 
             - `Type Base64`
 
@@ -37651,7 +37659,7 @@ func main() {
 
     - `Source BetaImageBlockParamSourceUnion`
 
-      - `type BetaBase64ImageSourceParam`
+      - `type BetaBase64ImageSource`
 
         - `Type Base64`
 
@@ -39342,7 +39350,7 @@ func main() {
 
   - `Source BetaImageBlockParamSourceUnion`
 
-    - `type BetaBase64ImageSourceParam`
+    - `type BetaBase64ImageSource`
 
       - `Type Base64`
 
@@ -39942,147 +39950,179 @@ func main() {
 
     - `string`
 
-    - `[]BetaTextBlock`
+    - `[]BetaMCPToolResultContentUnion`
 
-      - `Type Text`
+      - `type BetaTextBlock`
 
-        default: text
+        - `Type Text`
 
-      - `Citations []BetaTextCitationUnion`
+          default: text
 
-        Citations supporting the text block.
+        - `Citations []BetaTextCitationUnion`
 
-        The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+          Citations supporting the text block.
 
-        - `type BetaCitationCharLocation`
+          The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
 
-          - `Type CharLocation`
+          - `type BetaCitationCharLocation`
 
-            default: char_location
+            - `Type CharLocation`
 
-          - `CitedText string`
+              default: char_location
 
-          - `DocumentIndex int64`
+            - `CitedText string`
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-          - `EndCharIndex int64`
+            - `DocumentTitle string`
 
-          - `FileID string`
+            - `EndCharIndex int64`
 
-          - `StartCharIndex int64`
+            - `FileID string`
 
-            minimum: 0
+            - `StartCharIndex int64`
 
-        - `type BetaCitationPageLocation`
+              minimum: 0
 
-          - `Type PageLocation`
+          - `type BetaCitationPageLocation`
 
-            default: page_location
+            - `Type PageLocation`
 
-          - `CitedText string`
+              default: page_location
 
-          - `DocumentIndex int64`
+            - `CitedText string`
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-          - `EndPageNumber int64`
+            - `DocumentTitle string`
 
-          - `FileID string`
+            - `EndPageNumber int64`
 
-          - `StartPageNumber int64`
+            - `FileID string`
 
-            minimum: 1
+            - `StartPageNumber int64`
 
-        - `type BetaCitationContentBlockLocation`
+              minimum: 1
 
-          - `Type ContentBlockLocation`
+          - `type BetaCitationContentBlockLocation`
 
-            default: content_block_location
+            - `Type ContentBlockLocation`
 
-          - `CitedText string`
+              default: content_block_location
 
-            The full text of the cited block range, concatenated.
+            - `CitedText string`
 
-            Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+              The full text of the cited block range, concatenated.
 
-          - `DocumentIndex int64`
+              Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-          - `EndBlockIndex int64`
+            - `DocumentTitle string`
 
-            Exclusive 0-based end index of the cited block range in the source's `content` array.
+            - `EndBlockIndex int64`
 
-            Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+              Exclusive 0-based end index of the cited block range in the source's `content` array.
 
-          - `FileID string`
+              Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
 
-          - `StartBlockIndex int64`
+            - `FileID string`
 
-            0-based index of the first cited block in the source's `content` array.
+            - `StartBlockIndex int64`
 
-            minimum: 0
+              0-based index of the first cited block in the source's `content` array.
 
-        - `type BetaCitationsWebSearchResultLocation`
+              minimum: 0
 
-          - `Type WebSearchResultLocation`
+          - `type BetaCitationsWebSearchResultLocation`
 
-            default: web_search_result_location
+            - `Type WebSearchResultLocation`
 
-          - `CitedText string`
+              default: web_search_result_location
 
-          - `EncryptedIndex string`
+            - `CitedText string`
 
-          - `Title string`
+            - `EncryptedIndex string`
 
-            maxLength: 512
+            - `Title string`
 
-          - `URL string`
+              maxLength: 512
 
-        - `type BetaCitationSearchResultLocation`
+            - `URL string`
 
-          - `Type SearchResultLocation`
+          - `type BetaCitationSearchResultLocation`
 
-            default: search_result_location
+            - `Type SearchResultLocation`
 
-          - `CitedText string`
+              default: search_result_location
 
-            The full text of the cited block range, concatenated.
+            - `CitedText string`
 
-            Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+              The full text of the cited block range, concatenated.
 
-          - `EndBlockIndex int64`
+              Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
 
-            Exclusive 0-based end index of the cited block range in the source's `content` array.
+            - `EndBlockIndex int64`
 
-            Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+              Exclusive 0-based end index of the cited block range in the source's `content` array.
 
-          - `SearchResultIndex int64`
+              Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
 
-            0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
+            - `SearchResultIndex int64`
 
-            Counted separately from `document_index`; server-side web search results are not included in this count.
+              0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
 
-            minimum: 0
+              Counted separately from `document_index`; server-side web search results are not included in this count.
 
-          - `Source string`
+              minimum: 0
 
-          - `StartBlockIndex int64`
+            - `Source string`
 
-            0-based index of the first cited block in the source's `content` array.
+            - `StartBlockIndex int64`
 
-            minimum: 0
+              0-based index of the first cited block in the source's `content` array.
 
-          - `Title string`
+              minimum: 0
 
-      - `Text string`
+            - `Title string`
+
+        - `Text string`
+
+      - `type BetaMCPToolResultImageBlock`
+
+        An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
+
+        - `Type Image`
+
+          default: image
+
+        - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+          The image's media type and base64 data.
+
+          - `type BetaBase64ImageSource`
+
+            - `Type Base64`
+
+            - `Data string`
+
+              format: byte
+
+            - `MediaType BetaBase64ImageSourceMediaType`
+
+              - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+              - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+              - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+              - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
   - `IsError bool`
 
@@ -40091,6 +40131,451 @@ func main() {
   - `ToolUseID string`
 
     pattern: ^[a-zA-Z0-9_-]+$
+
+### Beta MCP Tool Result Content
+
+- `type BetaMCPToolResultContentUnion interface{…}`
+
+  - `type BetaTextBlock`
+
+    - `Type Text`
+
+      default: text
+
+    - `Citations []BetaTextCitationUnion`
+
+      Citations supporting the text block.
+
+      The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+
+      - `type BetaCitationCharLocation`
+
+        - `Type CharLocation`
+
+          default: char_location
+
+        - `CitedText string`
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+        - `EndCharIndex int64`
+
+        - `FileID string`
+
+        - `StartCharIndex int64`
+
+          minimum: 0
+
+      - `type BetaCitationPageLocation`
+
+        - `Type PageLocation`
+
+          default: page_location
+
+        - `CitedText string`
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+        - `EndPageNumber int64`
+
+        - `FileID string`
+
+        - `StartPageNumber int64`
+
+          minimum: 1
+
+      - `type BetaCitationContentBlockLocation`
+
+        - `Type ContentBlockLocation`
+
+          default: content_block_location
+
+        - `CitedText string`
+
+          The full text of the cited block range, concatenated.
+
+          Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+        - `EndBlockIndex int64`
+
+          Exclusive 0-based end index of the cited block range in the source's `content` array.
+
+          Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+
+        - `FileID string`
+
+        - `StartBlockIndex int64`
+
+          0-based index of the first cited block in the source's `content` array.
+
+          minimum: 0
+
+      - `type BetaCitationsWebSearchResultLocation`
+
+        - `Type WebSearchResultLocation`
+
+          default: web_search_result_location
+
+        - `CitedText string`
+
+        - `EncryptedIndex string`
+
+        - `Title string`
+
+          maxLength: 512
+
+        - `URL string`
+
+      - `type BetaCitationSearchResultLocation`
+
+        - `Type SearchResultLocation`
+
+          default: search_result_location
+
+        - `CitedText string`
+
+          The full text of the cited block range, concatenated.
+
+          Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+
+        - `EndBlockIndex int64`
+
+          Exclusive 0-based end index of the cited block range in the source's `content` array.
+
+          Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+
+        - `SearchResultIndex int64`
+
+          0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
+
+          Counted separately from `document_index`; server-side web search results are not included in this count.
+
+          minimum: 0
+
+        - `Source string`
+
+        - `StartBlockIndex int64`
+
+          0-based index of the first cited block in the source's `content` array.
+
+          minimum: 0
+
+        - `Title string`
+
+    - `Text string`
+
+  - `type BetaMCPToolResultImageBlock`
+
+    An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
+
+    - `Type Image`
+
+      default: image
+
+    - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+      The image's media type and base64 data.
+
+      - `type BetaBase64ImageSource`
+
+        - `Type Base64`
+
+        - `Data string`
+
+          format: byte
+
+        - `MediaType BetaBase64ImageSourceMediaType`
+
+          - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+          - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+          - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+          - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
+
+### Beta MCP Tool Result Content Param
+
+- `type BetaMCPToolResultContentParamUnion interface{…}`
+
+  - `type BetaTextBlockParam`
+
+    - `Type Text`
+
+    - `Text string`
+
+      minLength: 1
+
+    - `CacheControl BetaCacheControlEphemeralParam Optional`
+
+      Create a cache control breakpoint at this content block.
+
+      - `Type Ephemeral`
+
+      - `TTL BetaCacheControlEphemeralTTL Optional`
+
+        The time-to-live for the cache control breakpoint.
+
+        This may be one the following values:
+
+        - `5m`: 5 minutes
+        - `1h`: 1 hour
+
+        Defaults to `5m`. See [prompt caching pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching?sdk_languages=go) for details.
+
+        - `const BetaCacheControlEphemeralTTLTTL5m BetaCacheControlEphemeralTTL = "5m"`
+
+        - `const BetaCacheControlEphemeralTTLTTL1h BetaCacheControlEphemeralTTL = "1h"`
+
+    - `Citations []BetaTextCitationParamUnion Optional`
+
+      - `type BetaCitationCharLocationParam`
+
+        - `Type CharLocation`
+
+        - `CitedText string`
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+          minLength: 1, maxLength: 500
+
+        - `EndCharIndex int64`
+
+        - `StartCharIndex int64`
+
+          minimum: 0
+
+      - `type BetaCitationPageLocationParam`
+
+        - `Type PageLocation`
+
+        - `CitedText string`
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+          minLength: 1, maxLength: 500
+
+        - `EndPageNumber int64`
+
+        - `StartPageNumber int64`
+
+          minimum: 1
+
+      - `type BetaCitationContentBlockLocationParam`
+
+        - `Type ContentBlockLocation`
+
+        - `CitedText string`
+
+          The full text of the cited block range, concatenated.
+
+          Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+
+        - `DocumentIndex int64`
+
+          minimum: 0
+
+        - `DocumentTitle string`
+
+          minLength: 1, maxLength: 500
+
+        - `EndBlockIndex int64`
+
+          Exclusive 0-based end index of the cited block range in the source's `content` array.
+
+          Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+
+        - `StartBlockIndex int64`
+
+          0-based index of the first cited block in the source's `content` array.
+
+          minimum: 0
+
+      - `type BetaCitationWebSearchResultLocationParam`
+
+        - `Type WebSearchResultLocation`
+
+        - `CitedText string`
+
+        - `EncryptedIndex string`
+
+        - `Title string`
+
+          minLength: 1, maxLength: 512
+
+        - `URL string`
+
+          minLength: 1
+
+      - `type BetaCitationSearchResultLocationParam`
+
+        - `Type SearchResultLocation`
+
+        - `CitedText string`
+
+          The full text of the cited block range, concatenated.
+
+          Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+
+        - `EndBlockIndex int64`
+
+          Exclusive 0-based end index of the cited block range in the source's `content` array.
+
+          Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+
+        - `SearchResultIndex int64`
+
+          0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
+
+          Counted separately from `document_index`; server-side web search results are not included in this count.
+
+          minimum: 0
+
+        - `Source string`
+
+        - `StartBlockIndex int64`
+
+          0-based index of the first cited block in the source's `content` array.
+
+          minimum: 0
+
+        - `Title string`
+
+  - `type BetaMCPToolResultImageBlockParam`
+
+    An image from an MCP tool's result, sent back from an earlier response.
+
+    - `Type Image`
+
+    - `Source BetaMCPToolResultImageBlockParamSourceUnion`
+
+      The image's media type and base64 data.
+
+      - `type BetaBase64ImageSource`
+
+        - `Type Base64`
+
+        - `Data string`
+
+          format: byte
+
+        - `MediaType BetaBase64ImageSourceMediaType`
+
+          - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+          - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+          - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+          - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
+
+    - `Transformations BetaImageTransformationsParam Optional`
+
+      Configures the transformations the server applies to this image before the model observes it.
+
+      - `OversizedImage BetaImageTransformationsParamOversizedImage Optional`
+
+        What the server does when this image exceeds the model's maximum image size. `"downsize"` (the default) scales the image down to fit, which changes the dimensions the model observes without telling you. `"error"` instead rejects the request with a 400 error naming the image's dimensions and the largest dimensions that fit, so you can scale the image deliberately — your image is never silently scaled down.
+
+        - `const BetaImageTransformationsParamOversizedImageDownsize BetaImageTransformationsParamOversizedImage = "downsize"`
+
+        - `const BetaImageTransformationsParamOversizedImageError BetaImageTransformationsParamOversizedImage = "error"`
+
+### Beta MCP Tool Result Image Block
+
+- `type BetaMCPToolResultImageBlock`
+
+  An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
+
+  - `Type Image`
+
+    default: image
+
+  - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+    The image's media type and base64 data.
+
+    - `type BetaBase64ImageSource`
+
+      - `Type Base64`
+
+      - `Data string`
+
+        format: byte
+
+      - `MediaType BetaBase64ImageSourceMediaType`
+
+        - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+        - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+        - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+        - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
+
+### Beta MCP Tool Result Image Block Param
+
+- `type BetaMCPToolResultImageBlockParam`
+
+  An image from an MCP tool's result, sent back from an earlier response.
+
+  - `Type Image`
+
+  - `Source BetaMCPToolResultImageBlockParamSourceUnion`
+
+    The image's media type and base64 data.
+
+    - `type BetaBase64ImageSource`
+
+      - `Type Base64`
+
+      - `Data string`
+
+        format: byte
+
+      - `MediaType BetaBase64ImageSourceMediaType`
+
+        - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+        - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+        - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+        - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
+
+  - `Transformations BetaImageTransformationsParam Optional`
+
+    Configures the transformations the server applies to this image before the model observes it.
+
+    - `OversizedImage BetaImageTransformationsParamOversizedImage Optional`
+
+      What the server does when this image exceeds the model's maximum image size. `"downsize"` (the default) scales the image down to fit, which changes the dimensions the model observes without telling you. `"error"` instead rejects the request with a 400 error naming the image's dimensions and the largest dimensions that fit, so you can scale the image deliberately — your image is never silently scaled down.
+
+      - `const BetaImageTransformationsParamOversizedImageDownsize BetaImageTransformationsParamOversizedImage = "downsize"`
+
+      - `const BetaImageTransformationsParamOversizedImageError BetaImageTransformationsParamOversizedImage = "error"`
 
 ### Beta MCP Tool Use Block
 
@@ -41353,19 +41838,39 @@ func main() {
 
         - `string`
 
-        - `[]BetaTextBlock`
+        - `[]BetaMCPToolResultContentUnion`
 
-          - `Type Text`
+          - `type BetaTextBlock`
 
-            default: text
+          - `type BetaMCPToolResultImageBlock`
 
-          - `Citations []BetaTextCitationUnion`
+            An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-            Citations supporting the text block.
+            - `Type Image`
 
-            The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+              default: image
 
-          - `Text string`
+            - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+              The image's media type and base64 data.
+
+              - `type BetaBase64ImageSource`
+
+                - `Type Base64`
+
+                - `Data string`
+
+                  format: byte
+
+                - `MediaType BetaBase64ImageSourceMediaType`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
       - `IsError bool`
 
@@ -44563,7 +45068,7 @@ func main() {
 
       - `Source BetaImageBlockParamSourceUnion`
 
-        - `type BetaBase64ImageSourceParam`
+        - `type BetaBase64ImageSource`
 
           - `Type Base64`
 
@@ -45454,19 +45959,25 @@ func main() {
 
         - `string`
 
-        - `[]BetaTextBlockParam`
+        - `[]BetaMCPToolResultContentParamUnion`
 
-          - `Type Text`
+          - `type BetaTextBlockParam`
 
-          - `Text string`
+          - `type BetaMCPToolResultImageBlockParam`
 
-            minLength: 1
+            An image from an MCP tool's result, sent back from an earlier response.
 
-          - `CacheControl BetaCacheControlEphemeralParam Optional`
+            - `Type Image`
 
-            Create a cache control breakpoint at this content block.
+            - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-          - `Citations []BetaTextCitationParamUnion Optional`
+              The image's media type and base64 data.
+
+              - `type BetaBase64ImageSource`
+
+            - `Transformations BetaImageTransformationsParam Optional`
+
+              Configures the transformations the server applies to this image before the model observes it.
 
       - `IsError bool Optional`
 
@@ -45524,7 +46035,7 @@ func main() {
           instead be a reference to a tool defined earlier in `messages`, or a
           `tool_definition` object that carries an inline tool definition in
           `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-          definition also requires the `mcp-client-2026-09-15` beta. The tool is
+          definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
           offered to the model from this point in the conversation onward.
 
           - `Type ToolAddition`
@@ -45568,7 +46079,7 @@ func main() {
 
               A tool defined by value: `definition` is a `tools` entry (any kind
               `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-              also requires the `mcp-client-2026-09-15` beta.
+              also requires `mcp-client-2026-09-15` or a later MCP beta.
 
               - `Type ToolDefinition`
 
@@ -47644,7 +48155,7 @@ func main() {
       instead be a reference to a tool defined earlier in `messages`, or a
       `tool_definition` object that carries an inline tool definition in
       `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-      definition also requires the `mcp-client-2026-09-15` beta. The tool is
+      definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
       offered to the model from this point in the conversation onward.
 
     - `type BetaRequestToolRemovalBlockParam`
@@ -48446,7 +48957,7 @@ func main() {
 
           - `Source BetaImageBlockParamSourceUnion`
 
-            - `type BetaBase64ImageSourceParam`
+            - `type BetaBase64ImageSource`
 
               - `Type Base64`
 
@@ -49337,19 +49848,25 @@ func main() {
 
             - `string`
 
-            - `[]BetaTextBlockParam`
+            - `[]BetaMCPToolResultContentParamUnion`
 
-              - `Type Text`
+              - `type BetaTextBlockParam`
 
-              - `Text string`
+              - `type BetaMCPToolResultImageBlockParam`
 
-                minLength: 1
+                An image from an MCP tool's result, sent back from an earlier response.
 
-              - `CacheControl BetaCacheControlEphemeralParam Optional`
+                - `Type Image`
 
-                Create a cache control breakpoint at this content block.
+                - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-              - `Citations []BetaTextCitationParamUnion Optional`
+                  The image's media type and base64 data.
+
+                  - `type BetaBase64ImageSource`
+
+                - `Transformations BetaImageTransformationsParam Optional`
+
+                  Configures the transformations the server applies to this image before the model observes it.
 
           - `IsError bool Optional`
 
@@ -49407,7 +49924,7 @@ func main() {
               instead be a reference to a tool defined earlier in `messages`, or a
               `tool_definition` object that carries an inline tool definition in
               `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-              definition also requires the `mcp-client-2026-09-15` beta. The tool is
+              definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
               offered to the model from this point in the conversation onward.
 
               - `Type ToolAddition`
@@ -49451,7 +49968,7 @@ func main() {
 
                   A tool defined by value: `definition` is a `tools` entry (any kind
                   `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                  also requires the `mcp-client-2026-09-15` beta.
+                  also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                   - `Type ToolDefinition`
 
@@ -51527,7 +52044,7 @@ func main() {
           instead be a reference to a tool defined earlier in `messages`, or a
           `tool_definition` object that carries an inline tool definition in
           `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-          definition also requires the `mcp-client-2026-09-15` beta. The tool is
+          definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
           offered to the model from this point in the conversation onward.
 
         - `type BetaRequestToolRemovalBlockParam`
@@ -51648,7 +52165,7 @@ func main() {
           instead be a reference to a tool defined earlier in `messages`, or a
           `tool_definition` object that carries an inline tool definition in
           `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-          definition also requires the `mcp-client-2026-09-15` beta. The tool is
+          definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
           offered to the model from this point in the conversation onward.
 
         - `type BetaRequestToolRemovalBlockParam`
@@ -52975,19 +53492,39 @@ func main() {
 
         - `string`
 
-        - `[]BetaTextBlock`
+        - `[]BetaMCPToolResultContentUnion`
 
-          - `Type Text`
+          - `type BetaTextBlock`
 
-            default: text
+          - `type BetaMCPToolResultImageBlock`
 
-          - `Citations []BetaTextCitationUnion`
+            An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-            Citations supporting the text block.
+            - `Type Image`
 
-            The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+              default: image
 
-          - `Text string`
+            - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+              The image's media type and base64 data.
+
+              - `type BetaBase64ImageSource`
+
+                - `Type Base64`
+
+                - `Data string`
+
+                  format: byte
+
+                - `MediaType BetaBase64ImageSourceMediaType`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                  - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
       - `IsError bool`
 
@@ -56867,19 +57404,39 @@ func main() {
 
           - `string`
 
-          - `[]BetaTextBlock`
+          - `[]BetaMCPToolResultContentUnion`
 
-            - `Type Text`
+            - `type BetaTextBlock`
 
-              default: text
+            - `type BetaMCPToolResultImageBlock`
 
-            - `Citations []BetaTextCitationUnion`
+              An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-              Citations supporting the text block.
+              - `Type Image`
 
-              The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+                default: image
 
-            - `Text string`
+              - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+                The image's media type and base64 data.
+
+                - `type BetaBase64ImageSource`
+
+                  - `Type Base64`
+
+                  - `Data string`
+
+                    format: byte
+
+                  - `MediaType BetaBase64ImageSourceMediaType`
+
+                    - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                    - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                    - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                    - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
         - `IsError bool`
 
@@ -60781,19 +61338,39 @@ func main() {
 
             - `string`
 
-            - `[]BetaTextBlock`
+            - `[]BetaMCPToolResultContentUnion`
 
-              - `Type Text`
+              - `type BetaTextBlock`
 
-                default: text
+              - `type BetaMCPToolResultImageBlock`
 
-              - `Citations []BetaTextCitationUnion`
+                An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-                Citations supporting the text block.
+                - `Type Image`
 
-                The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+                  default: image
 
-              - `Text string`
+                - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+                  The image's media type and base64 data.
+
+                  - `type BetaBase64ImageSource`
+
+                    - `Type Base64`
+
+                    - `Data string`
+
+                      format: byte
+
+                    - `MediaType BetaBase64ImageSourceMediaType`
+
+                      - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                      - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                      - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                      - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
           - `IsError bool`
 
@@ -64430,7 +65007,7 @@ func main() {
 
             - `Source BetaImageBlockParamSourceUnion`
 
-              - `type BetaBase64ImageSourceParam`
+              - `type BetaBase64ImageSource`
 
                 - `Type Base64`
 
@@ -64565,139 +65142,181 @@ func main() {
 
     - `string`
 
-    - `[]BetaTextBlockParam`
+    - `[]BetaMCPToolResultContentParamUnion`
 
-      - `Type Text`
+      - `type BetaTextBlockParam`
 
-      - `Text string`
+        - `Type Text`
 
-        minLength: 1
+        - `Text string`
 
-      - `CacheControl BetaCacheControlEphemeralParam Optional`
+          minLength: 1
 
-        Create a cache control breakpoint at this content block.
+        - `CacheControl BetaCacheControlEphemeralParam Optional`
 
-      - `Citations []BetaTextCitationParamUnion Optional`
+          Create a cache control breakpoint at this content block.
 
-        - `type BetaCitationCharLocationParam`
+        - `Citations []BetaTextCitationParamUnion Optional`
 
-          - `Type CharLocation`
+          - `type BetaCitationCharLocationParam`
 
-          - `CitedText string`
+            - `Type CharLocation`
 
-          - `DocumentIndex int64`
+            - `CitedText string`
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-            minLength: 1, maxLength: 500
+            - `DocumentTitle string`
 
-          - `EndCharIndex int64`
+              minLength: 1, maxLength: 500
 
-          - `StartCharIndex int64`
+            - `EndCharIndex int64`
 
-            minimum: 0
+            - `StartCharIndex int64`
 
-        - `type BetaCitationPageLocationParam`
+              minimum: 0
 
-          - `Type PageLocation`
+          - `type BetaCitationPageLocationParam`
 
-          - `CitedText string`
+            - `Type PageLocation`
 
-          - `DocumentIndex int64`
+            - `CitedText string`
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-            minLength: 1, maxLength: 500
+            - `DocumentTitle string`
 
-          - `EndPageNumber int64`
+              minLength: 1, maxLength: 500
 
-          - `StartPageNumber int64`
+            - `EndPageNumber int64`
 
-            minimum: 1
+            - `StartPageNumber int64`
 
-        - `type BetaCitationContentBlockLocationParam`
+              minimum: 1
 
-          - `Type ContentBlockLocation`
+          - `type BetaCitationContentBlockLocationParam`
 
-          - `CitedText string`
+            - `Type ContentBlockLocation`
 
-            The full text of the cited block range, concatenated.
+            - `CitedText string`
 
-            Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+              The full text of the cited block range, concatenated.
 
-          - `DocumentIndex int64`
+              Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
 
-            minimum: 0
+            - `DocumentIndex int64`
 
-          - `DocumentTitle string`
+              minimum: 0
 
-            minLength: 1, maxLength: 500
+            - `DocumentTitle string`
 
-          - `EndBlockIndex int64`
+              minLength: 1, maxLength: 500
 
-            Exclusive 0-based end index of the cited block range in the source's `content` array.
+            - `EndBlockIndex int64`
 
-            Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+              Exclusive 0-based end index of the cited block range in the source's `content` array.
 
-          - `StartBlockIndex int64`
+              Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
 
-            0-based index of the first cited block in the source's `content` array.
+            - `StartBlockIndex int64`
 
-            minimum: 0
+              0-based index of the first cited block in the source's `content` array.
 
-        - `type BetaCitationWebSearchResultLocationParam`
+              minimum: 0
 
-          - `Type WebSearchResultLocation`
+          - `type BetaCitationWebSearchResultLocationParam`
 
-          - `CitedText string`
+            - `Type WebSearchResultLocation`
 
-          - `EncryptedIndex string`
+            - `CitedText string`
 
-          - `Title string`
+            - `EncryptedIndex string`
 
-            minLength: 1, maxLength: 512
+            - `Title string`
 
-          - `URL string`
+              minLength: 1, maxLength: 512
 
-            minLength: 1
+            - `URL string`
 
-        - `type BetaCitationSearchResultLocationParam`
+              minLength: 1
 
-          - `Type SearchResultLocation`
+          - `type BetaCitationSearchResultLocationParam`
 
-          - `CitedText string`
+            - `Type SearchResultLocation`
 
-            The full text of the cited block range, concatenated.
+            - `CitedText string`
 
-            Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
+              The full text of the cited block range, concatenated.
 
-          - `EndBlockIndex int64`
+              Always equals the contents of `content[start_block_index:end_block_index]` joined together. The text block is the minimal citable unit; this field is never a substring of a single block. Not counted toward output tokens, and not counted toward input tokens when sent back in subsequent turns.
 
-            Exclusive 0-based end index of the cited block range in the source's `content` array.
+            - `EndBlockIndex int64`
 
-            Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
+              Exclusive 0-based end index of the cited block range in the source's `content` array.
 
-          - `SearchResultIndex int64`
+              Always greater than `start_block_index`; a single-block citation has `end_block_index = start_block_index + 1`.
 
-            0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
+            - `SearchResultIndex int64`
 
-            Counted separately from `document_index`; server-side web search results are not included in this count.
+              0-based index of the cited search result among all `search_result` content blocks in the request, in the order they appear across messages and tool results.
 
-            minimum: 0
+              Counted separately from `document_index`; server-side web search results are not included in this count.
 
-          - `Source string`
+              minimum: 0
 
-          - `StartBlockIndex int64`
+            - `Source string`
 
-            0-based index of the first cited block in the source's `content` array.
+            - `StartBlockIndex int64`
 
-            minimum: 0
+              0-based index of the first cited block in the source's `content` array.
 
-          - `Title string`
+              minimum: 0
+
+            - `Title string`
+
+      - `type BetaMCPToolResultImageBlockParam`
+
+        An image from an MCP tool's result, sent back from an earlier response.
+
+        - `Type Image`
+
+        - `Source BetaMCPToolResultImageBlockParamSourceUnion`
+
+          The image's media type and base64 data.
+
+          - `type BetaBase64ImageSource`
+
+            - `Type Base64`
+
+            - `Data string`
+
+              format: byte
+
+            - `MediaType BetaBase64ImageSourceMediaType`
+
+              - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+              - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+              - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+              - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
+
+        - `Transformations BetaImageTransformationsParam Optional`
+
+          Configures the transformations the server applies to this image before the model observes it.
+
+          - `OversizedImage BetaImageTransformationsParamOversizedImage Optional`
+
+            What the server does when this image exceeds the model's maximum image size. `"downsize"` (the default) scales the image down to fit, which changes the dimensions the model observes without telling you. `"error"` instead rejects the request with a 400 error naming the image's dimensions and the largest dimensions that fit, so you can scale the image deliberately — your image is never silently scaled down.
+
+            - `const BetaImageTransformationsParamOversizedImageDownsize BetaImageTransformationsParamOversizedImage = "downsize"`
+
+            - `const BetaImageTransformationsParamOversizedImageError BetaImageTransformationsParamOversizedImage = "error"`
 
   - `IsError bool Optional`
 
@@ -64712,7 +65331,7 @@ func main() {
   instead be a reference to a tool defined earlier in `messages`, or a
   `tool_definition` object that carries an inline tool definition in
   `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-  definition also requires the `mcp-client-2026-09-15` beta. The tool is
+  definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
   offered to the model from this point in the conversation onward.
 
   - `Type ToolAddition`
@@ -64756,7 +65375,7 @@ func main() {
 
       A tool defined by value: `definition` is a `tools` entry (any kind
       `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-      also requires the `mcp-client-2026-09-15` beta.
+      also requires `mcp-client-2026-09-15` or a later MCP beta.
 
       - `Type ToolDefinition`
 
@@ -71829,7 +72448,7 @@ func main() {
         instead be a reference to a tool defined earlier in `messages`, or a
         `tool_definition` object that carries an inline tool definition in
         `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-        definition also requires the `mcp-client-2026-09-15` beta. The tool is
+        definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
         offered to the model from this point in the conversation onward.
 
         - `Type ToolAddition`
@@ -71873,7 +72492,7 @@ func main() {
 
             A tool defined by value: `definition` is a `tools` entry (any kind
             `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-            also requires the `mcp-client-2026-09-15` beta.
+            also requires `mcp-client-2026-09-15` or a later MCP beta.
 
             - `Type ToolDefinition`
 
@@ -77468,7 +78087,7 @@ func main() {
 
   A tool defined by value: `definition` is a `tools` entry (any kind
   `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-  also requires the `mcp-client-2026-09-15` beta.
+  also requires `mcp-client-2026-09-15` or a later MCP beta.
 
   - `Type ToolDefinition`
 
@@ -80076,7 +80695,7 @@ func main() {
 
         - `Source BetaImageBlockParamSourceUnion`
 
-          - `type BetaBase64ImageSourceParam`
+          - `type BetaBase64ImageSource`
 
             - `Type Base64`
 
@@ -85426,7 +86045,7 @@ func main() {
 
         - `Source BetaImageBlockParamSourceUnion`
 
-          - `type BetaBase64ImageSourceParam`
+          - `type BetaBase64ImageSource`
 
             - `Type Base64`
 
@@ -86317,19 +86936,25 @@ func main() {
 
           - `string`
 
-          - `[]BetaTextBlockParam`
+          - `[]BetaMCPToolResultContentParamUnion`
 
-            - `Type Text`
+            - `type BetaTextBlockParam`
 
-            - `Text string`
+            - `type BetaMCPToolResultImageBlockParam`
 
-              minLength: 1
+              An image from an MCP tool's result, sent back from an earlier response.
 
-            - `CacheControl BetaCacheControlEphemeralParam Optional`
+              - `Type Image`
 
-              Create a cache control breakpoint at this content block.
+              - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-            - `Citations []BetaTextCitationParamUnion Optional`
+                The image's media type and base64 data.
+
+                - `type BetaBase64ImageSource`
+
+              - `Transformations BetaImageTransformationsParam Optional`
+
+                Configures the transformations the server applies to this image before the model observes it.
 
         - `IsError bool Optional`
 
@@ -86387,7 +87012,7 @@ func main() {
             instead be a reference to a tool defined earlier in `messages`, or a
             `tool_definition` object that carries an inline tool definition in
             `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-            definition also requires the `mcp-client-2026-09-15` beta. The tool is
+            definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
             offered to the model from this point in the conversation onward.
 
             - `Type ToolAddition`
@@ -86431,7 +87056,7 @@ func main() {
 
                 A tool defined by value: `definition` is a `tools` entry (any kind
                 `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                also requires the `mcp-client-2026-09-15` beta.
+                also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                 - `Type ToolDefinition`
 
@@ -88507,7 +89132,7 @@ func main() {
         instead be a reference to a tool defined earlier in `messages`, or a
         `tool_definition` object that carries an inline tool definition in
         `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-        definition also requires the `mcp-client-2026-09-15` beta. The tool is
+        definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
         offered to the model from this point in the conversation onward.
 
       - `type BetaRequestToolRemovalBlockParam`
@@ -88898,7 +89523,7 @@ func main() {
 
               - `Source BetaImageBlockParamSourceUnion`
 
-                - `type BetaBase64ImageSourceParam`
+                - `type BetaBase64ImageSource`
 
                   - `Type Base64`
 
@@ -89999,7 +90624,7 @@ func main() {
 
                   - `Source BetaImageBlockParamSourceUnion`
 
-                    - `type BetaBase64ImageSourceParam`
+                    - `type BetaBase64ImageSource`
 
                       - `Type Base64`
 
@@ -91229,7 +91854,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `Source BetaImageBlockParamSourceUnion`
 
-                  - `type BetaBase64ImageSourceParam`
+                  - `type BetaBase64ImageSource`
 
                     - `Type Base64`
 
@@ -92120,19 +92745,25 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                   - `string`
 
-                  - `[]BetaTextBlockParam`
+                  - `[]BetaMCPToolResultContentParamUnion`
 
-                    - `Type Text`
+                    - `type BetaTextBlockParam`
 
-                    - `Text string`
+                    - `type BetaMCPToolResultImageBlockParam`
 
-                      minLength: 1
+                      An image from an MCP tool's result, sent back from an earlier response.
 
-                    - `CacheControl BetaCacheControlEphemeralParam Optional`
+                      - `Type Image`
 
-                      Create a cache control breakpoint at this content block.
+                      - `Source BetaMCPToolResultImageBlockParamSourceUnion`
 
-                    - `Citations []BetaTextCitationParamUnion Optional`
+                        The image's media type and base64 data.
+
+                        - `type BetaBase64ImageSource`
+
+                      - `Transformations BetaImageTransformationsParam Optional`
+
+                        Configures the transformations the server applies to this image before the model observes it.
 
                 - `IsError bool Optional`
 
@@ -92190,7 +92821,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                     instead be a reference to a tool defined earlier in `messages`, or a
                     `tool_definition` object that carries an inline tool definition in
                     `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                    definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                    definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                     offered to the model from this point in the conversation onward.
 
                     - `Type ToolAddition`
@@ -92234,7 +92865,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                         A tool defined by value: `definition` is a `tools` entry (any kind
                         `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                        also requires the `mcp-client-2026-09-15` beta.
+                        also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                         - `Type ToolDefinition`
 
@@ -94310,7 +94941,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 instead be a reference to a tool defined earlier in `messages`, or a
                 `tool_definition` object that carries an inline tool definition in
                 `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                 offered to the model from this point in the conversation onward.
 
               - `type BetaRequestToolRemovalBlockParam`
@@ -94431,7 +95062,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
                 instead be a reference to a tool defined earlier in `messages`, or a
                 `tool_definition` object that carries an inline tool definition in
                 `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-                definition also requires the `mcp-client-2026-09-15` beta. The tool is
+                definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
                 offered to the model from this point in the conversation onward.
 
               - `type BetaRequestToolRemovalBlockParam`
@@ -95329,49 +95960,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `UserProfileID param.Opt[string] Optional` (header parameter)
 
@@ -95712,49 +96305,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
 
@@ -96074,49 +96629,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
 
@@ -96429,49 +96946,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
 
@@ -96781,49 +97260,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
 
@@ -97032,49 +97473,11 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
     - `const AnthropicBetaGoogleManagedDataControls2026_09_01 AnthropicBeta = "google-managed-data-controls-2026-09-01"`
 
+    - `const AnthropicBetaMCPClient2026_11_21 AnthropicBeta = "mcp-client-2026-11-21"`
+
     - `const AnthropicBetaPlatformEFSAttestation2026_11_05 AnthropicBeta = "platform-efs-attestation-2026-11-05"`
 
     - `const AnthropicBetaUserProfilesBilling2026_10_01 AnthropicBeta = "user-profiles-billing-2026-10-01"`
-
-    - `const AnthropicBetaMessageBatches2024_09_24 AnthropicBeta = "message-batches-2024-09-24"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPromptCaching2024_07_31 AnthropicBeta = "prompt-caching-2024-07-31"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaPDFs2024_09_25 AnthropicBeta = "pdfs-2024-09-25"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenCounting2024_11_01 AnthropicBeta = "token-counting-2024-11-01"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaTokenEfficientTools2025_02_19 AnthropicBeta = "token-efficient-tools-2025-02-19"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaFilesAPI2025_04_14 AnthropicBeta = "files-api-2025-04-14"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-    - `const AnthropicBetaExtendedCacheTTL2025_04_11 AnthropicBeta = "extended-cache-ttl-2025-04-11"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaSkills2025_10_02 AnthropicBeta = "skills-2025-10-02"`
-
-      **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-    - `const AnthropicBetaCacheDiagnosis2026_04_07 AnthropicBeta = "cache-diagnosis-2026-04-07"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-    - `const AnthropicBetaCEUserManagement2026_07_13 AnthropicBeta = "ce-user-management-2026-07-13"`
-
-      **Deprecated**: This value is no longer needed. Remove it from your requests.
 
   - `WorkspaceID param.Opt[string] Optional` (header parameter)
 
@@ -97955,19 +98358,39 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
               - `string`
 
-              - `[]BetaTextBlock`
+              - `[]BetaMCPToolResultContentUnion`
 
-                - `Type Text`
+                - `type BetaTextBlock`
 
-                  default: text
+                - `type BetaMCPToolResultImageBlock`
 
-                - `Citations []BetaTextCitationUnion`
+                  An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-                  Citations supporting the text block.
+                  - `Type Image`
 
-                  The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+                    default: image
 
-                - `Text string`
+                  - `Source BetaMCPToolResultImageBlockSourceUnion`
+
+                    The image's media type and base64 data.
+
+                    - `type BetaBase64ImageSource`
+
+                      - `Type Base64`
+
+                      - `Data string`
+
+                        format: byte
+
+                      - `MediaType BetaBase64ImageSourceMediaType`
+
+                        - `const BetaBase64ImageSourceMediaTypeImageJPEG BetaBase64ImageSourceMediaType = "image/jpeg"`
+
+                        - `const BetaBase64ImageSourceMediaTypeImagePNG BetaBase64ImageSourceMediaType = "image/png"`
+
+                        - `const BetaBase64ImageSourceMediaTypeImageGIF BetaBase64ImageSourceMediaType = "image/gif"`
+
+                        - `const BetaBase64ImageSourceMediaTypeImageWebP BetaBase64ImageSourceMediaType = "image/webp"`
 
             - `IsError bool`
 

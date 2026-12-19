@@ -454,20 +454,29 @@ The `packages` (csharp, go: `Packages`) field installs packages into the sandbox
   ```
 
   ```rust Rust
-  use anthropic::types::beta::environments::{
-      BetaCloudConfigParams, BetaLimitedNetworkParams, BetaPackagesParams,
-      EnvironmentCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::environments::{
+          BetaCloudConfigParams, BetaLimitedNetworkParams, BetaPackagesParams,
+          EnvironmentCreateParams,
+      },
   };
 
-  let packages = BetaPackagesParams::new()
-      .pip(["pandas", "numpy", "scikit-learn"])
-      .npm(["express"]);
-  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
-  let config = BetaCloudConfigParams::new()
-      .packages(packages)
-      .networking(networking);
-  let params = EnvironmentCreateParams::new("data-analysis").config(config);
-  let environment = client.beta().environments().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let packages = BetaPackagesParams::new()
+          .pip(["pandas", "numpy", "scikit-learn"])
+          .npm(["express"]);
+      let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+      let config = BetaCloudConfigParams::new()
+          .packages(packages)
+          .networking(networking);
+      let params = EnvironmentCreateParams::new("data-analysis").config(config);
+      let environment = client.beta().environments().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -675,17 +684,26 @@ The following example creates an environment with `limited` networking:
   ```
 
   ```rust Rust
-  use anthropic::types::beta::environments::{
-      BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::environments::{
+          BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+      },
   };
 
-  let networking = BetaLimitedNetworkParams::new()
-      .allowed_hosts(["api.example.com"])
-      .allow_mcp_servers(true)
-      .allow_package_managers(true);
-  let config = BetaCloudConfigParams::new().networking(networking);
-  let params = EnvironmentCreateParams::new("api-access").config(config);
-  let environment = client.beta().environments().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let networking = BetaLimitedNetworkParams::new()
+          .allowed_hosts(["api.example.com"])
+          .allow_mcp_servers(true)
+          .allow_package_managers(true);
+      let config = BetaCloudConfigParams::new().networking(networking);
+      let params = EnvironmentCreateParams::new("api-access").config(config);
+      let environment = client.beta().environments().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -981,13 +999,11 @@ Cloud sandboxes are in beta on every model.
 
 ### API support
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* Availability: Available
-
-| Status | Cloud platforms | Models |
+| API | Status | Models |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | [All models](https://platform.claude.com/docs/en/models/overview) |
 
 ### Required beta headers
 

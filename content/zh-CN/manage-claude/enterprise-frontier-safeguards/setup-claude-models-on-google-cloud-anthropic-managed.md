@@ -30,7 +30,7 @@ description: 在 Claude Models on Google Cloud (Anthropic managed) 上为工作�
 
 对于包含 PHI 的工作负载，请使用一个已开启 HIPAA 就绪的单独组织。
 
-HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无法使用 EFS。在开启 HIPAA 就绪之前，请咨询您的 Anthropic 客户团队。
+HIPAA 就绪需要与 Anthropic 签订 BAA，这会[导致另外两个平台上无法使用 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#baa)。
 
 最后，请回答以下问题：
 
@@ -66,7 +66,7 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 ## 获取访问权限会带来哪些变化
 
-如果您的公司与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，则您的组织目前无法使用 EFS。
+仅签订 BAA 本身并不会妨碍您在此平台上使用 EFS。
 
 <Warning>
   接受条款会为您的组织以及关联到您 [Verification Portal](https://portal.anthropic.com) 配置文件的任何其他符合资格的组织开启 Compliance API。
@@ -74,18 +74,21 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 接受条款还会使组织管理员能够关闭 Anthropic Human Review。如果您的 Anthropic 客户团队已为您的组织提供了访问权限，请跳过本节。
 
-只有符合条件的组织才能获得 Enterprise Frontier Safeguards。如需申请 EFS 访问权限，请联系您的 Anthropic 客户团队。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。EFS 目前仅供您的组织内部使用。如果您的组织开启了 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)，则无法获得 EFS。EFS 无法与某些 Anthropic 访问计划结合使用，因此请告知您的 Anthropic 客户团队您的组织使用了哪些计划。
+只有符合条件的组织才能获得 Enterprise Frontier Safeguards。如果 Anthropic 尚未批准您的组织，请先[申请 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。以下限制适用：
 
-您可以将 EFS 与 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program) 结合使用。
+* EFS 仅供您组织内部使用，除非 Anthropic 批准您的公司[向您的客户提供 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms)。
+* 已开启 [HIPAA 就绪](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#hipaa-readiness)的组织无法获得 EFS。
+* EFS 无法与某些 Anthropic 访问计划结合使用，因此请告知您的 Anthropic 客户团队或 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)，您的组织使用了哪些计划。您可以将其与 [Cyber Verification Program](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/cyber-verification-program) 结合使用。
 
 接受条款所改变的不仅仅是您计划使用的工作区。请在接受之前阅读以下主要变化：
 
 <AccordionGroup>
   <Accordion title="访问透明度一旦开启，您将无法关闭它">
-    [Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)会记录 Anthropic 人员对[其所涵盖数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)的访问。它何时开启以及对哪些工作区开启，取决于您在何处使用 Claude：
+    [Access Transparency（访问透明度）](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)会记录 Anthropic 人员对[访问透明度所涵盖数据](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-covers)的访问。它何时开启取决于您在何处使用 Claude：
 
-    * **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 它会在您首次开始连接存储桶、附加客户管理密钥或关闭 Anthropic Human Review 时，对您的整个组织开启。
+    * **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 它每次针对一个工作区开启，即在您为该工作区开启 EFS、附加客户管理密钥或关闭 Anthropic Human Review 时开启。
     * **Claude Platform on AWS：** 它每次针对一个工作区开启，即在您为该工作区开启 EFS 或为其附加客户管理密钥时开启。
+    * **以上任一平台，如果您向客户提供 EFS：** [不同的访问透明度规则](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)仅适用于承载您客户流量的组织，并且仅在 Anthropic 设置好该组织之后适用。
 
     要了解您的哪些组织和工作区开启了访问透明度，请询问您的 Anthropic 客户团队。
   </Accordion>
@@ -105,11 +108,19 @@ HIPAA 就绪需要与 Anthropic 签订 BAA，而已签订 BAA 的公司目前无
 
 只有在您接受条款，并且 Anthropic 记录了您的组织不处理 PHI 之后，您才能获得 EFS 的访问权限。该记录会[排除您的组织的 HIPAA 就绪资格](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi)。
 
+如果您的公司同时与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，并且拥有"Legacy Zero Data Retention"（旧版零数据保留），即 ZDR，请[在新组织中使用 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#baa)。请不要确认您当前的组织不含 PHI，无论是在 Verification Portal 中，还是通过您的客户团队。
+
+在您接受条款之前，Verification Portal 可能会要求您确认[计划要求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#program-requirements)。
+
 要接受条款，请前往 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面，并在 **Enterprise Frontier Safeguards** 卡片上点击**接受条款**。如果您在那里看不到**接受条款**，请在同一页面上点击**打开验证门户**，然后在 Verification Portal 中点击**接受条款**。
 
 如果门户询问有关 PHI 的问题，请按照其提示操作。如果没有询问，请让您的 Anthropic 客户团队添加该记录。
 
-如果您无法打开 Verification Portal，或在那里也看不到**接受条款**，请向您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
+某些情况需要额外的步骤：
+
+* 如果门户的 **Enterprise Frontier Safeguards** 卡片显示**应用**，请前往[申请 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。
+* 如果卡片显示 **View**，说明您的公司已经提交过申请。如果申请页面显示 **Finish setup**，请点击它以进入条款页面。否则，请参阅[等待审核结果](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply#wait-for-the-decision)。
+* 如果您无法打开门户，或者以上情况都无法解释您为何没有访问权限，请联系您的 Anthropic 客户团队或[联系支持人员](https://support.claude.com/en/articles/9015913-how-to-get-support)。
 
 ## 1. 添加云资源
 

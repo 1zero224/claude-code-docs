@@ -90,7 +90,7 @@ Skills aren't a submission type on their own. Put them in a bundle.
 Anthropic checks every submission before it's listed, and checks a plugin bundle again with each new version.
 
 * **Plugin bundles**: every version gets automated validation and a security scan. The [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist.md) lists what validation checks
-* **MCP connectors**: every submission is scanned automatically for policy compliance and, by default, listed as a Community connector. Anthropic may escalate a listing to Verified review, in which a reviewer tests each tool against the [connector pre-submission checklist](https://claude.com/docs/connectors/building/review-criteria.md)
+* **MCP connectors**: every submission is scanned automatically for policy compliance and, by default, approved as a Community connector, which you then [publish](https://claude.com/docs/connectors/building/submission.md#after-you-submit). Anthropic may escalate a listing to Verified review, in which a reviewer tests each tool against the [connector pre-submission checklist](https://claude.com/docs/connectors/building/review-criteria.md)
 
 Every listing is subject to the [Anthropic Software Directory Terms](https://support.claude.com/en/articles/13145338-anthropic-software-directory-terms) and [Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy).
 

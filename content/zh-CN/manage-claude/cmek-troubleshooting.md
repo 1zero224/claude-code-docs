@@ -103,6 +103,7 @@ gcloud kms keys get-iam-policy <your-key-name> \
 | 原因 | 修复方法 |
 | ----- | ----- |
 | 组织标签错误 | 密钥的当前版本需要带有[组织标签](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#organization-tag)。 |
+| 不支持的密钥类型，或短于 256 位的 AES 密钥 | [创建](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#create-the-key-and-grant-access)一个[受支持类型](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#choose-a-key-type)的密钥，然后改为添加该密钥。 |
 | 角色分配尚未生效 | 新的角色分配可能需要几分钟才能生效。请稍候，然后重试。 |
 | 保管库的网络规则阻止了 Anthropic | 根据 [Anthropic 所需的保管库设置](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#check-your-vault-configuration)检查这些规则。 |
 

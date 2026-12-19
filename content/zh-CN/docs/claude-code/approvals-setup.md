@@ -57,7 +57,7 @@ rules:
     verdict: { claude: comments, seats: 2 }
     override:
       - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -80,7 +80,7 @@ rules:
     paths: ["**"]
     verdict: { claude: comments, seats: 2 }
     advisory: [claude/code_review]
-  - purpose: "A change to the review rules takes two people."
+  - purpose: "A change in a .claude folder takes two people."
     paths: ["**/.claude/**"]
     nested: inherit
     verdict: { claude: comments, seats: 2 }
@@ -135,6 +135,8 @@ rules:
 
 **3. 在 GitHub 中将 Claude Approvals 设为必需**
 
+仅在默认分支具有[根策略文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#where-to-put-a-policy-file)的仓库中，或与您的[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)中某条规则相匹配的仓库中，才将该检查设为必需。在其他仓库中，必需检查可能会阻止合并。
+
 对于默认分支以及您列出的每个分支，[要求状态检查通过](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)并添加 **Claude Approvals**。选择报告该检查的 Claude 应用作为其来源。
 
 **4. 确认 Approvals 会阻止合并**
@@ -149,7 +151,7 @@ Approvals 稍后会评估部分您未重新运行的 Pull Request，这可能会
 
 ## 控制 Approvals 的花费
 
-Approvals 会针对策略启动的模型运行扣除您组织的使用额度，且观察模式也会计费。[即使使用额度已关闭，计费也可能开始，并且会持续](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)。要阻止任何策略文件启动计费，Owner 可以为整个组织[关闭 Approvals](#turn-off-approvals)。
+Approvals 会针对策略启动的模型运行扣除您组织的使用额度，且观察模式也会计费。[即使使用额度已关闭，计费也可能开始，并且会持续](https://code.claude.com/docs/zh-CN/claude-ship.md#how-each-claude-ship-agent-is-billed)。要阻止任何策略文件启动计费，Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)可以为整个组织[关闭 Approvals](#turn-off-approvals)。
 
 您可以通过以下方式停止策略启动的计费运行：
 
@@ -202,9 +204,9 @@ Approvals 会针对策略启动的模型运行扣除您组织的使用额度，�
 
 | 作用域 | 如何关闭 Approvals |
 | :- | :- |
-| 单个仓库，无需 Owner | 从默认分支删除所有策略文件。如果您有[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)，还需在其配置仓库中，将 `"!org:<repository>/**"` 添加到其每条规则的 `paths` 中 |
-| 某个 GitHub 组织，或其 **Edit** 对话框显示 **Claude Approvals** 的仓库 | 具有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，点击其所在行的 **Edit**，然后关闭 **Claude Approvals** |
-| 整个 Claude 组织 | 具有 Owner 角色时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，在 **Approve** 行中点击 **Block globally**。要重新启用，请在同一行中点击 **Allow policy files** |
+| 单个仓库，无需 Owner 或 Claude Ship 管理员 | 从默认分支删除所有策略文件。如果您有[组织策略](https://code.claude.com/docs/zh-CN/approvals-policy.md#organization-policy)，还需在其配置仓库中，将 `"!org:<repository>/**"` 添加到其每条规则的 `paths` 中 |
+| 某个 GitHub 组织，或其 **Edit** 对话框显示 **Claude Approvals** 的仓库 | 具有 [Owner 角色](https://code.claude.com/docs/zh-CN/server-managed-settings.md#access-control)或 [Claude Ship Admin 权限](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，点击其所在行的 **Edit**，然后关闭 **Claude Approvals** |
+| 整个 Claude 组织 | 具有 Owner 角色或 Claude Ship Admin 权限时，前往 [**Organization settings > Claude Ship**](https://claude.ai/admin-settings/claude-ship)，在 **Approve** 行中点击 **Block globally**。要重新启用，请在同一行中点击 **Allow policy files** |
 
 为整个 Claude 组织关闭 Approvals 后，即使之后有策略文件合并，它仍保持关闭。如果您也要关闭 Code Review，请先关闭 Approvals，因为即使 Code Review 已关闭，策略仍可能启动计费的审查。
 

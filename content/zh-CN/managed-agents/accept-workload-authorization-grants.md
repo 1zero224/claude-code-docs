@@ -64,7 +64,7 @@ Anthropic 通过 [MCP 授权](https://modelcontextprotocol.io/specification/2025
 针对每个客户完成一次以下步骤：
 
 1. 告知客户应请求哪些 scope（作用域）。如果客户可能拥有多个账户，还需为每个账户提供一个标识符（例如 `acme-prod`），以设置为 `aud_tenant`。
-2. 通过您能够确认客户身份的渠道从客户处获取颁发者 URL。它以 `https://identity.anthropic.com/issuers/` 开头。
+2. 通过您能够确认客户身份的渠道从客户处获取颁发者 URL。检查它是否以 `https://identity.anthropic.com/issuers/` 开头。
 3. 将完整 URL 与该客户的一个或多个账户一起存储。
 4. 为客户提供一种方式，以决定允许其智能体执行哪些操作。让客户能够对其所有智能体应用同一策略，或按工作区或智能体 ID 缩小访问范围。
 
@@ -85,7 +85,7 @@ grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer
 
 在颁发令牌之前，请对[授权许可的标头和声明](https://platform.claude.com/docs/zh-CN/managed-agents/accept-workload-authorization-grants#grant-claims)执行以下所有检查：
 
-1. **颁发者：** 检查 `iss` 是否与您存储的某个客户颁发者完全匹配。
+1. **颁发者：** 检查 `iss` 是否与您存储的某个客户颁发者完全匹配。还可以考虑要求 `tenant` 声明与该客户匹配。Claude Managed Agents 为每个客户使用唯一的颁发者 URL，但其他一些颁发者为许多客户提供服务，并通过 `tenant` 区分它们。
 2. **签名：** 使用[由 `kid` 标识的颁发者密钥](https://platform.claude.com/docs/zh-CN/managed-agents/accept-workload-authorization-grants#how-to-get-the-signing-keys)验证签名。授权许可的 `alg` 必须等于该密钥的 `alg`（目前为 `ES256`）。切勿接受 `none` 或 HMAC 算法。
 3. **类型：** 检查 `typ` 标头是否为 `oauth-wag+jwt`。
 4. **受众：** 检查 `aud` 是否恰好为您的服务器的颁发者，可以是字符串形式，也可以是数组中的唯一项。

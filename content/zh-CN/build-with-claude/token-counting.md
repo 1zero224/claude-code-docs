@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在发送请求之前计算令牌数。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在发送请求之前计算令牌数。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -217,17 +217,24 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::messages::{MessageCountTokensParams, MessageParam, Model};
+  use anthropic::{
+      Client,
+      types::messages::{MessageCountTokensParams, MessageParam, Model},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = MessageCountTokensParams::builder()
-      .model(Model::ClaudeOpus5_5)
-      .system("You are a scientist")
-      .messages([MessageParam::user("Hello, Claude")])
-      .build();
-  let response = client.messages().count_tokens(params).await?;
-  println!("{response:?}");
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .system("You are a scientist")
+          .messages([MessageParam::user("Hello, Claude")])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -515,7 +522,10 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic schemars --features anthropic/schemars
-  use anthropic::types::messages::{MessageCountTokensParams, MessageParam, Model, Tool};
+  use anthropic::{
+      Client,
+      types::messages::{MessageCountTokensParams, MessageParam, Model, Tool},
+  };
   use schemars::JsonSchema;
 
   #[derive(JsonSchema)]
@@ -524,19 +534,23 @@ featureMetadata:
       location: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let tool = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let question = MessageParam::user("What's the weather like in San Francisco?");
-  let params = MessageCountTokensParams::builder()
-      .model(Model::ClaudeOpus5_5)
-      .add_tool(tool)
-      .messages([question])
-      .build();
-  let response = client.messages().count_tokens(params).await?;
-  println!("{response:?}");
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .add_tool(tool)
+          .messages([question])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -847,14 +861,17 @@ featureMetadata:
   ```
 
   ```rust Rust
-  #[tokio::main]
-  async fn main() -> anyhow::Result<()> {
-      use anthropic::types::messages::{
+  use anthropic::{
+      Client,
+      types::messages::{
           Base64ImageSourceMediaType, ContentBlockParam, ImageBlockParam, MessageCountTokensParams,
           MessageParam, Model,
-      };
+      },
+  };
 
-      let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
 
       let image_url = "https://platform.claude.com/docs/images/vision-example.jpg";
       let image_data = reqwest::get(image_url).await?.bytes().await?;
@@ -868,7 +885,7 @@ featureMetadata:
           .messages([question])
           .build();
       let response = client.messages().count_tokens(params).await?;
-      println!("{response:?}");
+      println!("{response:#?}");
       Ok(())
   }
   ```
@@ -1199,31 +1216,38 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::messages::{
-      ContentBlockParam, MessageCountTokensParams, MessageParam, Model, ThinkingBlockParam,
-      ThinkingConfigAdaptive,
+  use anthropic::{
+      Client,
+      types::messages::{
+          ContentBlockParam, MessageCountTokensParams, MessageParam, Model, ThinkingBlockParam,
+          ThinkingConfigAdaptive,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let thinking = ThinkingBlockParam::builder()
-      .thinking("This is a nice number theory question. Let's think about it step by step...")
-      .signature("EuYBCkQYAiJAgCs1le6/Pol5Z4/JMomVOouGrWdhYNsH3ukzUECbB6iWrSQtsQuRHJID6lWV...")
-      .build();
-  let answer = "Yes, there are infinitely many prime numbers p such that p mod 4 = 3...";
-  let messages = [
-      MessageParam::user("Are there an infinite number of prime numbers such that n mod 4 == 3?"),
-      MessageParam::assistant([thinking.into(), ContentBlockParam::text(answer)]),
-      MessageParam::user("Can you write a formal proof?"),
-  ];
+      let thinking = ThinkingBlockParam::builder()
+          .thinking("This is a nice number theory question. Let's think about it step by step...")
+          .signature("EuYBCkQYAiJAgCs1le6/Pol5Z4/JMomVOouGrWdhYNsH3ukzUECbB6iWrSQtsQuRHJID6lWV...")
+          .build();
+      let answer = "Yes, there are infinitely many prime numbers p such that p mod 4 = 3...";
+      let messages = [
+          MessageParam::user("Are there an infinite number of prime numbers such that n mod 4 == 3?"),
+          MessageParam::assistant([thinking.into(), ContentBlockParam::text(answer)]),
+          MessageParam::user("Can you write a formal proof?"),
+      ];
 
-  let params = MessageCountTokensParams::builder()
-      .model(Model::ClaudeOpus5_5)
-      .thinking(ThinkingConfigAdaptive::new())
-      .messages(messages)
-      .build();
-  let response = client.messages().count_tokens(params).await?;
-  println!("{response:?}");
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .thinking(ThinkingConfigAdaptive::new())
+          .messages(messages)
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1513,24 +1537,31 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::messages::{
-      ContentBlockParam, DocumentBlockParam, MessageCountTokensParams, MessageParam, Model,
+  use anthropic::{
+      Client,
+      types::messages::{
+          ContentBlockParam, DocumentBlockParam, MessageCountTokensParams, MessageParam, Model,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let pdf = tokio::fs::read("/path/to/document.pdf").await?;
+      let pdf = tokio::fs::read("/path/to/document.pdf").await?;
 
-  let question = MessageParam::user([
-      DocumentBlockParam::from_pdf_bytes(pdf).into(),
-      ContentBlockParam::text("Please summarize this document."),
-  ]);
-  let params = MessageCountTokensParams::builder()
-      .model(Model::ClaudeOpus5_5)
-      .messages([question])
-      .build();
-  let response = client.messages().count_tokens(params).await?;
-  println!("{response:?}");
+      let question = MessageParam::user([
+          DocumentBlockParam::from_pdf_bytes(pdf).into(),
+          ContentBlockParam::text("Please summarize this document."),
+      ]);
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .messages([question])
+          .build();
+      let response = client.messages().count_tokens(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1604,20 +1635,21 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
-| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
 
 1. 通过 Amazon Bedrock 的 `CountTokens` API 使用。
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：不可用
 
 ### 数据处理
 
@@ -1625,7 +1657,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 在发送请求之前计算令牌数。 | — |
 
 适用的端点：

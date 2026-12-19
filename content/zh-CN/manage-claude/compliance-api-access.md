@@ -90,7 +90,7 @@ Compliance API 使用两种密钥类型，您创建哪一种取决于您的组�
     | `delete:compliance_user_data` | 删除用户聊天、文件、项目和代码工件。 |
     | `read:compliance_org_data` | 读取组织元数据（名称、类型、角色和群组）以及父组织下各组织当前生效的设置。还可读取组织的 [Security posture](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-security-posture/results-reference)：其大多数安全控制项的当前结果，以及响应中包含的声明。用户列表和群组成员资格需要 `read:compliance_user_data`。 |
 
-    通过 Admin API，`read:compliance_org_data` 还可以读取您组织的插件和插件市场，包括成员的个人插件及其文件。它还可以读取您组织的连接器以及成员的连接器请求（beta 版）。这些读取可识别成员：它们包含用户 ID，部分还包含姓名和电子邮件地址。请参阅[读取插件和插件市场](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces)和[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
+    通过 Admin API，`read:compliance_org_data` 还可以读取您组织的插件和插件市场，包括成员的个人插件及其文件（请参阅[访问成员的插件文件](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#access-to-members-plugin-files)）。它还可以读取您组织的连接器以及成员的连接器请求（beta 版）。这些读取可识别成员：它们包含用户 ID，部分还包含姓名和电子邮件地址。请参阅[读取插件和插件市场](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-plugins-and-plugin-marketplaces)和[读取连接器和连接器请求](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests)。
 
     选择您的集成所需的最小范围集：
 
@@ -208,6 +208,7 @@ export ANTHROPIC_ADMIN_KEY=sk-ant-admin01-...
 | [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)事件 | 不会记录新活动。较早的事件不会被删除。 | 从该时间点起恢复记录。 |
 | [访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency)事件（如果您的组织已加入） | 事件会被记录，但您无法读取它们。 | 活动源会返回它们。 |
 | [本地会话](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-sessions#retrieve-local-sessions)转录内容（适用于 Claude Enterprise 组织） | 不会捕获转录内容。 | 从该时间点起恢复捕获。 |
+| 插件、连接器和连接器请求 | 密钥无法通过 Admin API 使用 `read:compliance_org_data` 读取它们。 | 密钥可以再次读取它们。 |
 
 具有 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 的 Claude Console 组织无法自行关闭 Compliance API，因为 Safety Cases 和访问透明度需要它。为父组织关闭它后，[具有 Enterprise Frontier Safeguards 的关联 Claude Console 组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#linked-organizations-with-efs)的 Compliance API 仍保持开启。
 

@@ -314,18 +314,18 @@ featureMetadata:
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: managed-agents-2026-04-01"
   # 将 next_page 作为 page 查询参数传回以获取下一页，
-  # 或传回 prev_page 以返回上一页。
+  # 或传 prev_page 返回上一页。
   ```
 
   ```bash CLI
-  # --format raw 返回一个包含 prev_page 和 next_page 游标的
-  # 分页封装。默认输出会自动分页且仅输出会话。
+  # --format raw 返回单个页面信封，包含 prev_page 和 next_page
+  # 游标。默认输出会自动分页且仅输出会话。
   ant beta:sessions list --agent-id "$AGENT_ID" --limit 1 --format raw
-  # 将 next_page 作为 --page 传回以获取下一页，或传回 prev_page 以返回上一页。
+  # 将 next_page 作为 --page 传回以获取下一页，或传 prev_page 返回上一页。
   ```
 
   ```python Python
-  # 将 `limit` 设得较低，使结果跨越多页。
+  # 将 `limit` 设低，使结果跨越多页。
   first_page = client.beta.sessions.list(limit=1, agent_id=agent.id)
   # 第一页的 `prev_page` 为 None；最后一页的 `next_page` 为 None。
   print(f"prev_page: {first_page.prev_page}")
@@ -344,12 +344,12 @@ featureMetadata:
   )
   for listed_session in previous_page.data:
       print(f"{listed_session.id}: {listed_session.status}")
-  # 对于仅向前的迭代，页面对象也可以直接迭代。
+  # 对于仅向前的迭代，页面对象本身也可直接迭代。
   ```
 
   ```typescript TypeScript
   const firstPage = await client.beta.sessions.list({ limit: 1, agent_id: agent.id });
-  // 第一页的 prev_page 为 null；当存在更多会话时会设置 next_page。
+  // 第一页的 prev_page 为 null；存在更多会话时会设置 next_page。
   console.log(`prev_page: ${firstPage.prev_page}`);
   console.log(`next_page: ${firstPage.next_page}`);
 
@@ -363,7 +363,7 @@ featureMetadata:
     console.log(`Page 2 has ${listedSession.id}: ${listedSession.status}`);
   }
 
-  // 传入第二页的 prev_page 游标以回退到第一页。
+  // 传入第二页的 prev_page 游标以返回第一页。
   const previousPage = await client.beta.sessions.list({
     limit: 1,
     agent_id: agent.id,
@@ -376,7 +376,7 @@ featureMetadata:
   ```
 
   ```csharp C#
-  // `List` 返回的 SessionListPage 公开了条目，但不公开
+  // `List` 返回的 SessionListPage 暴露了条目，但不暴露
   // 分页游标。要读取 `prev_page` / `next_page`，请改为将原始
   // 响应反序列化为 SessionListPageResponse。
   using var page1Response = await client.Beta.Sessions.WithRawResponse.List(
@@ -405,7 +405,7 @@ featureMetadata:
   {
       Console.WriteLine($"Back to page 1: {listedSession.ID}: {listedSession.Status.Raw()}");
   }
-  // 对于仅向前的迭代，(await client.Beta.Sessions.List(...)).Paginate() 会返回一个自动跟随 next_page 的 IAsyncEnumerable。
+  // 仅需向前迭代时，(await client.Beta.Sessions.List(...)).Paginate() 返回自动跟随 next_page 的 IAsyncEnumerable。
   ```
 
   ```go Go
@@ -445,7 +445,7 @@ featureMetadata:
   for _, listedSession := range previousPage.Data {
   	fmt.Printf("Back to page 1: %s: %s\n", listedSession.ID, listedSession.Status)
   }
-  // 如只需向前迭代，请使用 ListAutoPaging 自动跟随 next_page。
+  // 如仅需向前迭代，请使用 ListAutoPaging 自动跟随 next_page。
   ```
 
   ```java Java
@@ -457,28 +457,28 @@ featureMetadata:
   for (var listedSession : firstPage.data()) {
       IO.println(listedSession.id() + ": " + listedSession.status());
   }
-  // 在第一页上 prev_page 是空的 Optional；next_page 指向第 2 页。
+  // 在第一页时 prev_page 为空 Optional；next_page 指向第 2 页。
   IO.println("prev_page: " + firstPage.response().prevPage());
   IO.println("next_page: " + firstPage.response().nextPage());
 
-  // 通过将 next_page 作为页面游标传入来前进。
+  // 将 next_page 作为页游标传入以前进。
   var nextCursor = firstPage.response().nextPage().orElseThrow();
   var secondPage = client.beta().sessions().list(params.toBuilder()
       .page(nextCursor)
       .build());
 
-  // 通过将 prev_page 作为同一页面游标传入来后退。
+  // 将 prev_page 作为同一页游标传入以后退。
   var prevCursor = secondPage.response().prevPage().orElseThrow();
   var previousPage = client.beta().sessions().list(params.toBuilder()
       .page(prevCursor)
       .build());
   // 回到第一页，因此 prev_page 再次为空。
   IO.println("prev_page: " + previousPage.response().prevPage());
-  // 对于仅向前的迭代，page.autoPager() 返回一个自动跟随 next_page 的 Iterable。
+  // 仅需向前迭代时，page.autoPager() 返回自动跟随 next_page 的 Iterable。
   ```
 
   ```php PHP
-  // 第 1 页：prevPage 为 null，因为第一页之前没有任何内容。
+  // 第 1 页：prevPage 为 null，因为第一页之前没有内容。
   $firstPage = $client->beta->sessions->list(agentID: $agent->id, limit: 1);
   echo 'Page 1 prev_page: ' . ($firstPage->prevPage ?? 'null') . "\n";
   echo 'Page 1 next_page: ' . ($firstPage->nextPage ?? 'null') . "\n";
@@ -493,7 +493,7 @@ featureMetadata:
       echo "Page 2: {$listedSession->id}: {$listedSession->status}\n";
   }
 
-  // 后退：第 2 页的 prevPage 是其前一页的游标。
+  // 后退：第 2 页的 prevPage 即为其前一页的游标。
   $previousPage = $client->beta->sessions->list(
       agentID: $agent->id,
       limit: 1,
@@ -502,7 +502,7 @@ featureMetadata:
   foreach ($previousPage->getItems() as $listedSession) {
       echo "Back to page 1: {$listedSession->id}: {$listedSession->status}\n";
   }
-  // 若只需向前迭代，$page->pagingEachItem() 会逐页产出每个会话。
+  // 仅需向前迭代时，$page->pagingEachItem() 会跨页逐个产出所有会话。
   ```
 
   ```ruby Ruby
@@ -511,13 +511,13 @@ featureMetadata:
     puts "#{listed_session.id}: #{listed_session.status}"
   end
 
-  # 第一页上 `prev_page` 为 nil。下一页游标以
-  # `next_page_`（带尾部下划线）的形式暴露，因为普通的 `next_page` 是
+  # 第一页的 `prev_page` 为 nil。下一页游标以
+  # `next_page_`（带尾部下划线）暴露，因为普通的 `next_page` 是
   # 为您获取下一页对象的辅助方法。
   puts "prev_page: #{first_page.prev_page.inspect}"
   puts "next_page: #{first_page.next_page_.inspect}"
 
-  # 将任一游标作为 `page` 传回，即可在列表中双向移动。
+  # 将任一游标作为 `page` 传回，即可在列表中双向翻页。
   second_page = client.beta.sessions.list(
     agent_id: agent.id,
     limit: 1,
@@ -531,16 +531,16 @@ featureMetadata:
   back_to_first.data.each do |listed_session|
     puts "#{listed_session.id}: #{listed_session.status}"
   end
-  # 若只需向前迭代，page.auto_paging_each 会自动跟随 next_page。
+  # 如只需向前迭代，page.auto_paging_each 会自动跟随 next_page。
   ```
 
   ```rust Rust
   let sessions = client.beta().sessions();
 
-  // 将 `limit` 设置得较低，使结果跨越多个页面。
+  // 将 `limit` 设得较小，使结果跨越多个页面。
   let params = SessionListParams::new().limit(1).agent_id(&agent.id);
   let first_page = sessions.list(&params).await?;
-  // 在第一页上 `prev_cursor()` 为 None；在最后一页上 `next_cursor()` 为 None。
+  // 第一页的 `prev_cursor()` 为 None；最后一页的 `next_cursor()` 为 None。
   println!("prev_page: {:?}", first_page.prev_cursor());
   println!("next_page: {:?}", first_page.next_cursor());
 

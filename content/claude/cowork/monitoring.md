@@ -64,6 +64,8 @@ If the URL doesn't meet these requirements, Cowork sessions that run in the clou
 
 For cloud sessions, make your collector available on port 443, the port that an `https://` URL uses when it names no port. If the URL names another port, such as `:4318`, events from cloud sessions can fail to reach your collector. If your collector listens on another port, put a load balancer or reverse proxy that listens on port 443 in front of it. Then enter the URL of that load balancer or reverse proxy in the **OTLP endpoint** field in **Organization settings > Data and privacy**.
 
+If a firewall in front of your collector filters requests by IP address, allow all of [Anthropic's outbound IP addresses](https://platform.claude.com/docs/en/api/ip-addresses#outbound-ip-addresses).
+
 > [!WARNING]
 >
 > Because your collector is reachable from the public internet, configure it to require authentication. Use a credential that can only send events, and enter it as a header in the **OTLP headers** field in **Organization settings > Data and privacy**.

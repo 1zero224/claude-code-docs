@@ -80,7 +80,7 @@ provider "anthropic" {
 | `anthropic_federation_rule` | 永久归档该规则。 |
 | `anthropic_federation_rule_workspace` | 在该工作区中禁用该规则。`applies_to_all_workspaces` 设置为 `true` 的规则会在该工作区中保持启用状态，如[联合身份规则](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#federation-rules)中所述。 |
 | `anthropic_external_key` | 删除密钥配置，但前提是没有任何工作区（无论是否已归档）使用该密钥。将密钥附加到工作区是单向操作。要停止管理该密钥，请使用带有 `lifecycle { destroy = false }` 的 `removed` 块。 |
-| `anthropic_beta_telemetry_destination` | 删除该目标。 |
+| `anthropic_telemetry_destination` | 删除该目标。 |
 
 `anthropic_beta_claude_tag_*` 资源为 Claude Enterprise 组织管理 Slack 中的 Claude Tag。它们使用 Enterprise Admin API 密钥，而不是[各资源的凭据](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#credentials-for-each-resource)中列出的凭据。请为它们提供单独的配置或单独的提供程序块，并锁定到该 Claude Enterprise 组织。如果其他提供程序块共享该配置，请在每个块中设置 `profile`，以免它们从 `ANTHROPIC_API_KEY` 中获取该密钥（请参阅[多个身份](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/authentication#multiple-identities)）。请参阅[使用 Terraform 管理设置](https://platform.claude.com/docs/zh-CN/manage-claude/claude-tag-api#manage-settings-with-terraform)。
 
@@ -139,7 +139,7 @@ provider "anthropic" {
 
 * `anthropic_workspace`
 * `anthropic_external_key`
-* `anthropic_beta_telemetry_destination`
+* `anthropic_telemetry_destination`
 * `anthropic_beta_agent`
 * `anthropic_beta_environment`
 * `anthropic_beta_vault`
@@ -151,6 +151,7 @@ provider "anthropic" {
 您还可以使用以下内容：
 
 * `anthropic_beta_skill`
+* `anthropic_beta_telemetry_destination`
 * `anthropic_beta_workspace`
 * `anthropic_compliance_settings`
 * `anthropic_models` 数据源
@@ -159,7 +160,9 @@ provider "anthropic" {
 
 在[资源以及 `terraform destroy` 的作用](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform/behavior#resources-and-what-terraform-destroy-does)下的表格中，您可以在此平台上使用以下资源及其拥有的任何数据源：
 
+* `anthropic_workspace`
 * `anthropic_external_key`
+* `anthropic_telemetry_destination`
 * `anthropic_beta_agent`
 * `anthropic_beta_environment`
 * `anthropic_beta_vault`
@@ -172,11 +175,12 @@ provider "anthropic" {
 您还可以使用以下内容：
 
 * `anthropic_beta_skill`
+* `anthropic_beta_telemetry_destination`
+* `anthropic_beta_workspace`
 * `anthropic_compliance_settings`
 * `anthropic_models` 数据源
 * `anthropic_rate_limits` 数据源
 * `anthropic_workspace_rate_limits` 数据源
-* `anthropic_workspaces` 数据源
 
 ### Claude Managed Agents on Amazon Bedrock
 

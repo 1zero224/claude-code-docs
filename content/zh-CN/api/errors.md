@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/api/errors
 description: 了解 Claude API 返回的 HTTP 状态码、错误响应结构和请求 ID，并使用 SDK 的类型化异常处理错误。
 ---
 
-要查找某个 API 错误对应的 SDK 错误，请参阅 [SDK 错误类型](https://platform.claude.com/docs/zh-CN/api/errors#sdk-error-types)。要在代码中捕获它，请参阅[处理错误](https://platform.claude.com/docs/zh-CN/api/handle-errors)。
+要查找某个 API 错误对应的 SDK 错误，请参阅 [SDK 错误类型](https://platform.claude.com/docs/zh-CN/api/errors#sdk-error-types)。要在代码中捕获它，请参阅[处理错误](https://platform.claude.com/docs/zh-CN/api/handle-errors)。有关 TLS 失败，请参阅 [TLS 握手错误](https://platform.claude.com/docs/zh-CN/api/errors#tls-handshake-errors)。
 
 ## HTTP 错误
 
@@ -518,10 +518,14 @@ Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeSonnet5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client.messages().create(params).await?;
   println!("Request ID: {}", message.request_id().unwrap_or_default());
   ```
@@ -699,10 +703,14 @@ Python、TypeScript 和 Rust SDK 在顶层响应对象上以 `_request_id` (rust
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Write a detailed analysis...");
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5, [question], 128_000);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeSonnet5)
+      .max_tokens(128_000)
+      .messages([question])
+      .build();
   let stream = client.messages().create_stream(params).accumulate().await?;
   let message = stream.final_message().await?;
 
@@ -738,7 +746,7 @@ Claude 4.6 及更高版本的模型以及 [Claude Mythos Preview](https://anthro
 `thinking` or `redacted_thinking` blocks in the latest assistant message cannot be modified. These blocks must remain as they were in the original response.
 ```
 
-在工具使用中，请将助手轮次中的每个 `thinking` 和 `redacted_thinking` 块按收到时的原样传回，包括 `thinking` 字段为空的块。如果您的应用程序在重新发送之前按类型过滤内容块，请同时包含 `thinking` 和 `redacted_thinking`。这与[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)导致的失败不同，前缀检查的错误会指出某个块绑定到了其他对话。设置 `prefix_mismatch_behavior` 可能无法消除此错误。请参阅思考故障排除中的[已修改思考块的修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-blocks-modified)。
+在工具使用中，请将助手轮次中的每个 `thinking` 和 `redacted_thinking` 块按收到时的原样传回，包括 `thinking` 字段为空的块。如果您的应用程序在重新发送之前按类型过滤内容块，请同时包含 `thinking` 和 `redacted_thinking`。这与[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)导致的失败不同，前缀检查的错误会指出某个块绑定到了其他对话。设置 `prefix_mismatch_behavior` 可能无法消除此错误。请参阅思考功能故障排查中的[已修改思考块的修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-blocks-modified)。
 
 ### 不支持扩展思考
 
@@ -758,75 +766,89 @@ Claude 4.7 及更高版本的模型不支持扩展思考。向这些模型中的
 adaptive thinking is not supported on this model
 ```
 
-在这些模型上，请使用 `thinking: {"type": "enabled", "budget_tokens": N}`；有关配置，请参阅[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)，另请参阅思考故障排除中的[自适应思考错误的按症状修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-adaptive)。
+在这些模型上，请使用 `thinking: {"type": "enabled", "budget_tokens": N}`；有关配置，请参阅[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)，另请参阅思考功能故障排查中的[自适应思考错误的按症状修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-adaptive)。
 
 ### 无法禁用思考
 
-在 Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Opus 5.5 和 [Claude Mythos Preview](https://anthropic.com/glasswing) 上，思考始终处于开启状态。向这些模型中的任何一个发送 `thinking: {"type": "disabled"}` 都会返回 400 `invalid_request_error`。在除 Claude Mythos Preview 之外的所有这些模型上，消息内容为：
+向[思考始终开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)发送 `thinking: {"type": "disabled"}` 会返回 400 `invalid_request_error`：
 
 ```text wrap
-"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.
+"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and to minimize thinking, set "output_config.effort" to "low".
 ```
 
-在 Claude Mythos Preview（这些模型中唯一接受扩展思考的模型）上，消息内容为：
+省略 `thinking` (csharp, go: `Thinking`) 字段即可使用自适应思考。要降低成本或延迟，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）级别。如果您的目标是隐藏思考文本，思考始终开启的模型已经[默认省略它](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+
+在 [Claude Mythos Preview](https://anthropic.com/glasswing)（唯一接受扩展思考的思考始终开启模型）上，修复方法相同，但消息内容为：
 
 ```text wrap
 "thinking.type.disabled" is not supported for this model. Thinking defaults to adaptive mode when not specified; use "thinking.type.enabled" with "budget_tokens" for extended thinking.
 ```
 
-在 Claude Sonnet 5.5 上，思考不能设置为 `disabled`。请使用 `thinking: {"type": "between_tools"}` 作为最低的思考设置，它会关闭前置思考。发送 `thinking: {"type": "disabled"}` 会返回 400 `invalid_request_error`，消息如下：
+Claude Sonnet 5.5 也会拒绝 `"disabled"`，消息如下：
 
 ```text wrap
 To turn thinking off on this model, send "thinking": {"type": "between_tools"} instead of {"type": "disabled"}. The model does not think before responding. The short updates it writes between tool calls come back as thinking blocks.
 ```
 
-在 `xhigh` 或 `max` [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）下，使用 `between_tools` 的请求也会返回 400 `invalid_request_error`。错误消息表示思考已被禁用，因为 `between_tools` 没有前置思考：
+要在 Claude Sonnet 5.5 上关闭前置思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "between_tools"}`。
+
+### 思考关闭时不支持该 effort 级别
+
+当您使用 `"disabled"` 或 `"between_tools"` 关闭思考时，[某些模型会限制 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-thinking-disabled)。此时将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `xhigh` 或 `max` 会返回 400 `invalid_request_error`：
 
 ```text wrap
 output_config.effort 'xhigh' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.
 ```
 
-使用 `between_tools` 时，effort 不能在对话中途更改：如果某条消息的 `output_config.effort` 与当前生效的级别不同，将返回 400 错误。错误会指出设置新级别的消息的位置：
+在这些模型上，在思考关闭的情况下[在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-cannot-change) 也会返回 400 错误。错误会指出设置新级别的消息的位置：
 
 ```text wrap
 messages.N: output_config.effort 'low' differs from the 'high' in effect before it; effort cannot change when thinking is disabled on this model. Use effort 'high', or enable thinking.
 ```
 
-Claude Haiku 5.5 接受 `thinking: {"type": "disabled"}`，并对其施加与 `between_tools` 相同的两项 effort 限制：在 `xhigh` 或 `max` effort 下，或者某条消息的 `output_config.effort` 与当前生效的级别不同时，请求会返回 400 `invalid_request_error`，并附带前面所示的相应消息。
+这两种错误的修复方法相同：
 
-在这两条消息中，“enable thinking”（启用思考）指的是自适应思考：省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`。Claude Sonnet 5.5 和 Claude Haiku 5.5 也会以 400 错误拒绝 `"enabled"`。要在每个轮次中改变努力程度，请使用自适应思考。
+* **要保持思考关闭：** 保持在同一个 effort 级别，即 `high` 或更低。
+* **要使用更高的 effort 或在轮次之间更改它：** 省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {"type": "adaptive"}`。不要发送 `"enabled"`，这些模型会拒绝它。
 
-向 Claude Sonnet 5.5 以外的任何模型发送 `thinking: {"type": "between_tools"}` 都会返回 400 `invalid_request_error`：
+### 不支持 `between_tools`
+
+向 Claude Sonnet 5.5 以外的任何模型发送 `thinking: {"type": "between_tools"}` 都会返回 400 `invalid_request_error`，其消息开头为：
 
 ```text wrap
 "thinking.type.between_tools" is not supported for this model.
 ```
 
-有关修复方法，请参阅思考故障排除中的 [`between_tools` 和努力程度错误](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-between-tools)。
-
-省略 `thinking` 参数，请求将以自适应思考运行。要在不关闭思考的情况下让响应中不包含思考内容，请在思考配置中设置 `display: "omitted"`。请参阅思考故障排除中的[禁用思考错误的修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-disabled)。
+省略 `thinking` (csharp, go: `Thinking`) 字段，或发送[您的模型接受的值](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。要在思考始终开启的模型上尽量减少思考，请将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置为 `low`。
 
 ### 不支持强制工具使用
 
-Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview) 不支持强制工具使用。向这些模型中的任何一个发送 `tool_choice: {"type": "any"}` 或 `tool_choice: {"type": "tool", "name": "..."}`（包括在[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)上）都会返回 400 `invalid_request_error`：
+[不支持强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)会拒绝 `tool_choice: {"type": "any"}` 和 `tool_choice: {"type": "tool", "name": "..."}`，包括在[令牌计数端点](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)上。请求会返回 400 `invalid_request_error`：
 
 ```text wrap
 tool_choice: type "tool" and "any" are not supported for this model.
 ```
 
-`tool_choice: {"type": "auto"}`（默认值）和 `{"type": "none"}` 是被接受的。请将 `auto` 与[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)结合使用，以保持工具输入符合 schema；当您需要响应本身采用固定的 JSON 结构时，请使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。请参阅[强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)。
+这些模型接受 `auto`（默认值）和 `none`。要替代强制调用，请将 `auto` 与适合您目标的方法结合使用：
+
+* **要引导 Claude 使用某个工具：** 在 `user` 消息中要求使用该工具，并检查 Claude 是否调用了它。
+* **要保持工具输入符合 schema：** 使用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+* **要让响应本身采用固定的 JSON 结构：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 
 ### 不支持的计算机使用工具版本
 
-对于不接受的任何[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)工具版本，Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 都会返回 400 错误。在 Claude API 上，这包括带有其 beta 标头的 `computer_20251124`。它们在任何平台上都不接受 `computer_20250124`。Claude API 的 `invalid_request_error` 消息会指出被拒绝的类型，并在 `Did you mean one of` 之后列出模型接受的工具类型。对于 Claude Opus 5.5，消息开头为：
+发送模型不接受的[计算机使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)工具版本会返回 400 错误，即使附带该版本的 beta 标头也是如此。例如，在 Claude API 上使用 Claude Opus 5.5 时，`invalid_request_error` 消息开头为：
 
 ```text wrap
 'claude-opus-5-5' does not support tool types: computer_20251124.
 ```
 
-对于所请求模型不支持的任何 Anthropic 定义的工具类型，Claude API 都会返回相同的消息。Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使用。请在不带 beta 标头的情况下声明 `{"type": "computer_toolset_20260801"}`，并按照[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)中的说明更新您的智能体循环。要从 `computer_20250124` 迁移，请参阅 Claude Haiku 5.5 迁移指南中的[将计算机使用迁移到工具集](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#computer-use-toolset)。
+请发送您的模型接受的版本：
 
-在 Amazon Bedrock 上，Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 也接受带有 `computer-use-2025-11-24` beta 标头的 `computer_20251124` 工具。使用 Amazon Bedrock 的 InvokeModel API 时，请在请求正文的 `anthropic_beta` 数组中发送 `computer-use-2025-11-24`，而不是在标头中发送。有关该 API，请参阅 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。有关每个早期版本应搭配使用的模型，请参阅[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)。
+* **计算机使用工具集：** 在[支持它的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#feature-availability)上，将 `computer_20251124` 或 `computer_20250124` 替换为 `computer_toolset_20260801`。然后，按照[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)进行其他更改。
+* **较早的版本：** 如果存在，请使用为您的模型和平台列出的[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)。
+
+对于模型不支持的任何 Anthropic 定义的工具类型，Claude API 都会返回相同的消息。该消息会在 `Did you mean one of` 之后列出接受的类型。
 
 ### 绑定到不同对话的思考块
 
@@ -841,7 +863,7 @@ messages.{i}.content.{j}: Invalid `signature` in `thinking` block. The block is 
 * 发送 `thinking-binding-controls-2026-08-01` beta 标头，并将 `thinking.block_binding.prefix_mismatch_behavior` 设置为 `"drop_block"`，在重试以及该对话之后的每个请求中都要这样做。在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` 仅适用于 `thinking: {"type": "adaptive"}`。
 * 删除错误中指出的块及其之后的每个 `thinking` 和 `redacted_thinking` 块，包括该消息中以及之后每条消息中的此类块。然后重试，并在之后的请求中不再包含这些已删除的块。
 
-为防止新对话失败，请[保持历史记录仅追加（append-only）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-to-check)。请参阅思考故障排除中的[无效思考块签名的修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-block-signature)。
+为防止新对话失败，请[保持历史记录仅追加（append-only）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-to-check)。请参阅思考功能故障排查中的[无效思考块签名的修复方法](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-block-signature)。
 
 在不附带 `thinking-binding-controls-2026-08-01` [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)的情况下发送 `thinking.block_binding`，会返回 400 `invalid_request_error`，其消息结尾为：
 
@@ -855,10 +877,18 @@ block_binding: Extra inputs are not permitted
 
 如果对 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 的每个请求都返回 `"Outbound web identity federation is disabled for your account"`，请为每个 AWS 账户运行一次 `aws iam enable-outbound-web-identity-federation`。有关详细信息，请参阅[启用出站 Web 身份联合](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#enable-outbound-web-identity-federation)。
 
+## TLS 握手错误
+
+`api.anthropic.com`、`platform.claude.com` 和 `claude.ai` 的证书正在更换为 P-384 密钥。大多数客户端无需任何更改。请立即检查您的客户端或代理是否支持 P-384，并移除所有针对叶证书或中间证书的证书固定（pin）配置。
+
+### 测试 P-384 支持
+
+使用您用于 Claude 的相同客户端、代理和 TLS 设置，请求使用 P-384 的 `https://code.claude.com/docs`。如果握手失败并出现 `wrong curve` 等错误，请启用 TLS 1.3（推荐）或 P-384 曲线（`secp384r1`）。Claude API 将来会要求使用 TLS 1.3。
+
 ## 后续步骤
 
 <CardGroup cols={3}>
-  <Card title="思考故障排除" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting">
+  <Card title="思考功能故障排查" icon="wrench" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting">
     针对思考配置 400 错误、空思考块和 `max_tokens` 停止的以症状为先的修复方法。
   </Card>
 

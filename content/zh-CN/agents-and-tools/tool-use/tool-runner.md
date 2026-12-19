@@ -873,17 +873,20 @@ sequenceDiagram
     )
 
     for message in runner:
+        if message.stop_reason != "tool_use":
+            continue
+
         tool_response = runner.generate_tool_call_response()
         if tool_response is not None:
-            # append_messages() 会将状态标记为已修改，因此 runner 会跳过
-            # 本次迭代的自动追加。您需要自行追加助手消息和
+            # append_messages() 会将状态标记为已修改，因此 runner 会跳过本次迭代的
+            # 自动追加。请自行追加 assistant 消息和
             # 工具结果，以及任何后续内容。
             runner.append_messages(
                 message,
                 tool_response,
                 {"role": "user", "content": "Please be concise."},
             )
-        # 当没有工具调用时，保持状态不变，以便循环退出。
+        # 没有工具调用时，保持状态不变，以便循环退出。
     ```
 
     要在不接管消息历史的情况下更改 `max_tokens` 等请求参数，请使用 `set_messages_params()`。运行器仍会自动追加助手消息和工具结果。
@@ -935,7 +938,7 @@ sequenceDiagram
   </Tab>
 
   <Tab title="C#">
-    调用 `SetParams()` 或 `PushMessages()` 会将状态标记为已修改，这会导致运行器跳过该轮次的自动追加。C# 运行器仍会运行该轮次匹配的工具并丢弃其自动构建的结果，因此如果您在循环体内也自行运行某个工具，除非您加以处理，否则该工具会运行两次。当您接管时，请自行推送助手消息和工具结果。否则对话将无法向前推进。C# 运行器在响应不含工具调用时总是会退出，因此请将任何状态变更以存在 `tool_use` 块为条件。
+    调用 `SetParams()` 或 `PushMessages()` 会将状态标记为已修改，这会导致运行器跳过该轮次的自动追加。运行器不会运行该轮次的工具调用。当您接管时，请自行推送助手消息和工具结果。否则对话将无法向前推进。当停止原因不是 `tool_use`、`pause_turn` 或 `compaction` 时，C# 运行器都会退出，即使您更改了其状态也是如此。仅在停止原因为 `tool_use` 时更改状态。
 
     ```csharp
     var runner = client.Beta.Messages.ToolRunner(
@@ -955,9 +958,9 @@ sequenceDiagram
             .Content.Select(block => block.TryPickToolUse(out var toolUse) ? toolUse : null)
             .FirstOrDefault(toolUse => toolUse is not null);
 
-        if (toolUseBlock is null)
+        if (message.StopReason != "tool_use" || toolUseBlock is null)
         {
-            // 无工具调用：保持状态不变，以便循环正常退出。
+            // 没有要运行的工具调用：保持状态不变，使循环正常退出。
             continue;
         }
 
@@ -967,8 +970,8 @@ sequenceDiagram
             Content = await getWeatherTool.ExecuteAsync(toolUseBlock, default),
         };
 
-        // PushMessages() 将状态标记为已修改；运行器会跳过其自动追加。
-        // 自行提供助手回合和工具结果，然后添加后续消息。
+        // PushMessages() 将状态标记为已修改；runner 会跳过自动追加。
+        // 自行提供 assistant 轮次和工具结果，然后添加后续消息。
         runner.PushMessages(
             new BetaAssistantMessageParam
             {
@@ -1140,6 +1143,20 @@ sequenceDiagram
   </Tab>
 </Tabs>
 
+### 在循环中途更改请求
+
+在循环期间，您可以更改输出令牌限制。根据您使用的 SDK，您还可以[追加消息或重试某个轮次](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner#taking-over-message-history)，以及在工具结果首次发送之前[编辑工具结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner#modifying-tool-results)。要缩短历史，请[压缩对话](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner#automatic-context-management)。
+
+在支持[对话中途的系统消息与工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)的模型上，您还可以执行以下操作：
+
+* **更改指令：** [接管消息历史](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner#taking-over-message-history)，并在该轮次的工具结果之后[追加一条系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#new-instructions)。
+* **添加或移除工具：** 调用运行器的 `add_tools()` (typescript, php: `addTools()`; java: `addTool()`; csharp, go: `AddTools()`) 或 `remove_tools()` (typescript, php: `removeTools()`; java: `removeTool()`; csharp, go: `RemoveTools()`) 辅助方法。两者都需要使用 `inline-tools-2026-09-15` beta 创建的运行器，并且需要在[接受该 beta 的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)上使用。
+
+避免编辑运行器已经发送的内容。编辑可能因以下两个原因而失败：
+
+* **消息线程：** 在线程可用的情况下，运行器默认使用 “message thread”（[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)）。在线程上，您无法编辑系统提示、工具或[固定参数](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)。要解除此限制，请[不使用线程创建运行器](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#sdk-helper-more)。
+* **保留的思考：** 在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，编辑系统提示、工具或更早的消息会使其之后的思考块失效。即使您没有请求思考，下一个请求也可能收到 400 错误。
+
 ### 压缩长对话
 
 工具运行器支持两种 “compaction”（压缩）。[选择压缩方式](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction#choose-how-to-compact)对两者进行了比较。
@@ -1182,7 +1199,9 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     )
 
     for message in runner:
-        tool_response = runner.generate_tool_call_response()
+        tool_response = None
+        if message.stop_reason == "tool_use":
+            tool_response = runner.generate_tool_call_response()
 
         if tool_response is not None:
             # tool_response 是一个 dict：{"role": "user", "content": [...]}
@@ -1195,7 +1214,7 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
                     # 选项 2：记录日志并继续（交由 Claude 处理）
                     # logger.error(f"Tool error: {json.dumps(block['content'])}")
 
-        # 正常处理该消息
+        # 正常处理消息
         print(message.content)
     ```
 
@@ -1216,7 +1235,8 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     });
 
     for await (const message of runner) {
-      const toolResultMessage = await runner.generateToolResponse();
+      const toolResultMessage =
+        message.stop_reason === "tool_use" ? await runner.generateToolResponse() : null;
 
       if (toolResultMessage && typeof toolResultMessage.content !== "string") {
         // 检查是否有任何工具结果包含错误
@@ -1375,17 +1395,19 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     )
 
     for message in runner:
-        tool_response = runner.generate_tool_call_response()
+        tool_response = None
+        if message.stop_reason == "tool_use":
+            tool_response = runner.generate_tool_call_response()
 
         if tool_response is not None:
-            # tool_response 是一个字典：{"role": "user", "content": [...]}
+            # tool_response 是一个 dict：{"role": "user", "content": [...]}
             # 修改工具结果以添加缓存控制
             for block in tool_response["content"]:
                 if block["type"] == "tool_result":
                     # 添加 cache_control 以缓存此工具结果
                     block["cache_control"] = {"type": "ephemeral"}
 
-            # 追加修改后的响应（这可防止自动追加原始响应）
+            # 追加修改后的响应（这样可防止自动追加原始响应）
             runner.append_messages(message, tool_response)
 
         print(message.content)
@@ -1410,7 +1432,8 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
     });
 
     for await (const message of runner) {
-      const toolResultMessage = await runner.generateToolResponse();
+      const toolResultMessage =
+        message.stop_reason === "tool_use" ? await runner.generateToolResponse() : null;
 
       if (toolResultMessage && typeof toolResultMessage.content !== "string") {
         // 修改工具结果以添加缓存控制
@@ -1833,19 +1856,17 @@ Go、Ruby、C# 和 PHP SDK 不读取 `ANTHROPIC_LOG`。除 Python 外，没有 S
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：Python、TypeScript 和 Go SDK 提供会话工具运行器，可为会话的自定义工具调用运行您的工具。智能体循环由会话本身运行。
 
-* 可用性：可用
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：Python、TypeScript 和 Go SDK 提供会话工具运行器，可为会话的自定义工具调用运行您的工具。智能体循环由会话本身运行。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | 所有模型 |

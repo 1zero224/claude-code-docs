@@ -106,9 +106,22 @@ Think the problem through before you answer.
 
 在工具调用之间，Claude Sonnet 5.5 会写下面向用户的说明，介绍它刚刚发现了什么以及接下来要做什么。超过一两句话的说明会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的形式返回。较短的评论仍为 `text`。在默认的 `thinking.display` 下，进度更新块的文本为空，因此只渲染 `text` 块的客户端在长时间的智能体轮次中可能看起来没有任何输出。这在聊天界面以及用户实时跟踪模型工作的其他产品中最为重要。
 
-要显示这些说明，请设置 `display: "updates"`（beta，`thinking-display-updates-2026-08-18` 标头）。使用 `between_tools` 时，这些说明会连同其摘要文本一起返回，因此不需要 `display` 字段。`between_tools` 不接受任何其他字段：与其一起发送的 `display`、`budget_tokens` 或 `block_binding` 会返回 400 错误。迁移指南中关于[工具调用之间的文本](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)的部分展示了如何渲染这些说明。有时模型需要在长轮次中途向用户展示确切的文本，例如代码片段或它需要得到回答的问题。针对这种情况，请为它提供一个用于向用户发送消息的简单工具。告诉模型仅将该工具用于此类内容。请在会话的第一个请求中声明该工具，这样 `tools` 列表之后就不会发生变化。
+### 显示模型的说明
 
-接下来，删除诸如"将所有发现保留到最终响应中"之类的旧指令。如果您之后希望在可预测的节点获得更新，例如在第一次工具调用之前用一行说明模型将要做什么，并在结束时给出简短回顾，请在系统提示中说明。模型会遵循此类指令。在固定节点进行更新在人机协作（human-in-the-loop）工作中最有帮助。
+要向用户显示每条说明的摘要，请渲染每个包含文本的 `thinking` 块。获取该文本的方式取决于思考类型：
+
+* **自适应思考：** 将 `display` (ruby: `display_`; csharp, go: `Display`) 设置为 `"updates"`，并在 [`anthropic-beta` 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)中发送 `thinking-display-updates-2026-08-18` beta。
+* **[无预先思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking)（`between_tools`）：** 这些块已包含其摘要。不要发送 `display` (ruby: `display_`; csharp, go: `Display`)，因为使用 `between_tools` 时，除 `type` 之外的任何 `thinking` (csharp, go: `Thinking`) 字段都会返回 400 错误。
+
+### 通过工具发送确切文本
+
+有时模型需要在长轮次中途向用户展示确切的文本，例如代码片段或它需要得到回答的问题。针对这种情况，请为它提供一个用于向用户发送消息的工具。告诉模型仅将该工具用于此类内容。请在会话的第一个请求中声明该工具，这样 `tools` (csharp, go: `Tools`) 列表之后就不会发生变化。
+
+### 在固定节点请求更新
+
+删除任何阻止更新的指令，例如"将所有发现保留到最终响应中"。然后，如果您希望在固定节点获得更新，请在系统提示中说明。例如，要求模型在第一次工具调用之前用一行说明它将要做什么，并在结束时给出简短回顾。模型会遵循此类指令，这些更新在人机协作（human-in-the-loop）工作中最有帮助。
+
+### 在长时间沉默期间提醒模型
 
 如果长时间的工具调用轮次仍然比您期望的沉默得更久，您的框架可以提示模型进行更新。让框架统计连续未向用户发送任何文本或进度更新的工具调用步骤。在连续若干步（例如五步）之后，在最新的工具结果之后附加一条单轮提醒。将其作为[轮次范围的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)（beta）发送，文本类似如下：
 
@@ -116,7 +129,10 @@ Think the problem through before you answer.
 The user hasn't heard from you in a while: say in a few words what you're doing, then continue.
 ```
 
-如果该轮次仍然保持沉默，请在第二次或第三次提醒后停止发送提醒。在工具结果之后频繁出现框架文本可能导致模型将该文本视为可能的提示注入，如[轮次中途的用户消息](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#mid-turn-user-messages-and-task-budgets)中所述。在之后的请求中，请将每条提醒保留在 `messages` 中。由于提醒是追加的，而不是插入后再删除，提示缓存和[保留的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)都能保持完整。在 `high` effort 下，当有用于向用户发送消息的工具可用时，提醒会使模型更频繁地向用户更新，并缩短其最长的沉默时段，而任务质量没有可测量的变化。
+在 `high` effort 下，当模型有用于向用户发送消息的工具时，此提醒会带来更频繁的更新，并缩短最长的沉默时段，而任务质量没有可测量的变化。发送提醒时，请遵循以下规则：
+
+* **如果该轮次仍然保持沉默，请在两三次后停止。** 模型可能会将工具结果之后频繁出现的框架文本视为[可能的提示注入](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#mid-turn-user-messages-and-task-budgets)。
+* **在之后的请求中，将每条提醒保留在对话历史中。** 这样可以使提示缓存和[保留的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)保持完整。
 
 ## 聊天和知识工作中的工具使用
 
@@ -168,12 +184,12 @@ Claude Sonnet 5.5 运行的安全分类器可能会拒绝请求。拒绝以正�
 
 * `cyber`：该请求可能助长网络危害，例如恶意软件或漏洞利用开发。允许在源代码中查找漏洞。不允许高风险的两用网络安全工作。
 * `bio`：该请求可能助长生物危害，例如危险的实验室方法。日常健康和教育类问题不受影响。
-* `frontier_llm`：该请求可能有助于开发竞争性的 AI 模型。
+* `frontier_llm`：该请求可能涉及可能加速前沿 AI 开发的工作。
 * `reasoning_extraction`：该请求要求模型在响应文本中复现其内部推理。
 * `general_harms`：该请求属于其他使用政策领域。良性工作也可能触发此类别。
 
 如果 `cyber` 分类器阻止了您组织的合法安全工作，您可以申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。如果 `bio` 分类器阻止了您组织的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 
-如果您开启了[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（beta），它会在 Claude Sonnet 5 上重试 `cyber` 和 `frontier_llm` 拒绝。它不会重试 `bio`、`reasoning_extraction` 或 `general_harms` 拒绝。请参阅[拒绝、回退和计费](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#refusals-fallback-and-billing)。
+[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（beta）可以在另一个模型上重试被拒绝的请求。使用 `fallbacks: "default"` 时，API 会在 Claude Sonnet 5 上重试 `cyber` 和 `frontier_llm` 拒绝。它不会重试 `bio`、`reasoning_extraction` 或 `general_harms` 拒绝。有关被拒绝请求的费用，请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
 
 如果您的提示要求模型在响应中包含其推理，请删除这些指令，因为它们会招致 `reasoning_extraction` 拒绝。使用自适应思考时，请改为从[摘要思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)块中读取推理（`display: "summarized"`）。您仍然可以要求对答案进行简短解释或对所采取的操作进行总结；请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。

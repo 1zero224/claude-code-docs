@@ -4,15 +4,29 @@ url: https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide
 description: 通过本迁移指南从早期 Opus 模型或 Claude Sonnet 5 切换到 Claude Opus 5.5。启用 Claude Opus 5.5 的指导内容包括会返回错误的请求设置、每个响应中的思考块，以及针对每个起始模型的检查清单。
 ---
 
-<Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
-</Note>
+让 Claude 帮助您迁移代码
 
-让 Claude Code 为您迁移代码
+迁移现有项目:
 
 ```text
 /claude-api migrate 将此项目迁移到 claude-opus-5-5
 ```
+
+检查哪些内容会出问题:
+
+```text
+/claude-api 列出迁移到 claude-opus-5-5 时会出问题的内容。不要编辑代码。
+```
+
+Explain it:
+
+```text
+阅读 https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide 并解释迁移到 Claude Opus 5.5 会带来哪些变化
+```
+
+<Note>
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，请按照[将智能体迁移到新模型的步骤](https://platform.claude.com/docs/zh-CN/managed-agents/migration#prepare-for-the-new-model)进行操作。
+</Note>
 
 本页列出了从 [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-5)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-47)、[Claude Opus 4.6 及更早的 Opus 模型](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-46)或 [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-sonnet-5) 迁移到 Claude Opus 5.5 所需的代码更改。所有读者都需要阅读[每个发往 Claude Opus 5.5 的请求必须满足的要求](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#request-requirements)和[处理每个响应中的思考](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#thinking-in-every-response)。然后前往您当前模型对应的章节：该章节的第一句话会列出适用于您的其他章节。[迁移检查清单](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migration-checklist)按起始模型列出了所有更改。
 
@@ -210,13 +224,17 @@ Claude Opus 5.5 的费用低于 Claude Opus 5（每百万输入 / 输出令牌 $
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user(
       "Analyze the trade-offs between microservices and monolithic architectures",
   );
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .output_config(OutputConfig::new().effort(EffortLevel::Medium));
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .output_config(OutputConfig::new().effort(EffortLevel::Medium))
+      .build();
   let response = client.messages().create(params).await?;
 
   println!("{}", response.text());
@@ -609,7 +627,7 @@ model = "claude-opus-5-5"  # After
 
 #### 不支持强制工具使用
 
-`tool_choice` 类型 `any` 和 `tool` 会返回 400 错误（`tool_choice: type "tool" and "any" are not supported for this model.`），令牌计数端点也是如此。请使用 `auto` 配合[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，并在提示中说明何时应使用该工具。严格工具使用接受 JSON Schema 的一个子集，因此在添加 `strict: true` 之前，请检查每个工具的 `input_schema`。模式中的每个对象都必须设置 `additionalProperties: false`；请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。请参阅[不支持强制工具使用](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#forced-tool-use-is-not-supported)。
+`tool_choice` 类型 `any` 和 `tool` 会返回 400 错误（`tool_choice: type "tool" and "any" are not supported for this model.`），令牌计数端点也是如此。请使用 `auto` 配合[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，并在提示中说明何时应使用该工具。严格工具使用接受 JSON Schema 的一个子集，因此在添加 `strict: true` 之前，请检查每个工具的 `input_schema`。schema 中的每个对象都必须设置 `additionalProperties: false`；请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。请参阅[不支持强制工具使用](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#forced-tool-use-is-not-supported)。
 
 之前。Claude Opus 5 接受此请求，而 Claude Opus 5.5 会以 400 错误拒绝它：
 
@@ -804,7 +822,7 @@ model = "claude-opus-5-5"  # After
             description: The city and state, e.g. San Francisco, CA
         required: [location]
         additionalProperties: false
-      # 严格工具使用：每次调用都符合工具的 input_schema
+      # 严格工具使用：每次调用都与该工具的 input_schema 匹配
       strict: true
   tool_choice:
     type: auto
@@ -1447,6 +1465,8 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
      ```
 
      ```rust Rust
+     let client = Client::from_env()?;
+
      let params = MessageCreateParams::builder()
          .model(Model::ClaudeOpus4_6)
          .max_tokens(16_000)
@@ -1598,6 +1618,8 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
      ```
 
      ```rust Rust
+     let client = Client::from_env()?;
+
      let params = MessageCreateParams::builder()
          .model(Model::ClaudeOpus5_5)
          .max_tokens(16_000)
@@ -1611,7 +1633,7 @@ Claude Opus 5.5 可能会返回带有 `stop_details` 类别的 `stop_reason: "re
 
    自适应思考可以通过提示和 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)进行引导，effort 参数取代了思考预算，成为控制模型推理量的方式。请在您自己的评估上进行 effort 扫描测试，而不是直接换算 `budget_tokens` 值。[effort 级别表](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)说明了何时使用各个级别，[Claude Opus 5.5 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-opus-5-5)则介绍了此模型的情况。
 
-2. **采样参数已移除：** 请省略 `temperature`、`top_p` 和 `top_k`。 在 Claude Opus 5.5 上，推荐通过提示来引导模型行为。如果您之前使用 `temperature = 0` 来获得确定性，请注意，它在之前的模型上也从未保证输出完全相同。
+2. **采样参数已移除：** 请省略 `temperature`、`top_p` 和 `top_k`。在 Claude Opus 5.5 上，推荐通过提示来引导模型行为。如果您之前使用 `temperature = 0` 来获得确定性，请注意，它在之前的模型上也从未保证输出完全相同。
 
 3. **默认省略思考内容：** 在 Claude Opus 4.7 及更高版本的模型上，思考块仍会出现在响应流中，但除非您明确选择启用，否则其 `thinking` 字段为空。这是相对于 Claude Opus 4.6 的一项静默变更，在 Claude Opus 4.6 中，默认会返回摘要形式的思考文本。要恢复该行为，请参阅[处理每个响应中的思考](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#thinking-in-every-response)的第 4 项。
 

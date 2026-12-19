@@ -715,7 +715,8 @@ messages.0.content.0: image dimensions 1920x1080 exceed the maximum image size o
       // Claude 在缩放后的 A4 页面上返回的表格角点 (462, 653.5)
       // 映射回 1075x1520 原图的方式如下：
       let (rel_x, rel_y) = to_relative_coordinates(462.0, 653.5, 1075, 1520, 1568, 1568);
-      println!("{:?}", (rel_x * 1075.0, rel_y * 1520.0)); // (537.5, 760.0)
+      let original_point = (rel_x * 1075.0, rel_y * 1520.0);
+      println!("{original_point:?}"); // (537.5, 760.0)
   }
   ```
 </CodeGroup>

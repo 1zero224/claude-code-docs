@@ -47,7 +47,7 @@ description: 通过选择更快的模型（例如 Claude Haiku 5.5）、精简�
   ```
 
   ```bash CLI
-  # 对于时间敏感型应用，请使用低 effort 的 Claude Haiku 5.5
+  # 对于时间敏感型应用，请以低 effort 使用 Claude Haiku 5.5
   ant messages create \
     --model claude-haiku-5-5 \
     --max-tokens 1024 \
@@ -196,7 +196,7 @@ description: 通过选择更快的模型（例如 Claude Haiku 5.5）、精简�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 对于时间敏感的应用，请以低 effort 使用 Claude Haiku 5.5
   let prompt = "Summarize this customer feedback in 2 sentences: [feedback text]";

@@ -16,7 +16,7 @@ Customers across industries want to run the most capable AI models in their own 
 Claude via AWS AI Factories removes these barriers, so you can:
   - **Access Claude's latest models: **Build agents and applications with Claude Opus, Claude Sonnet, and Claude Haiku models. Access to Claude Fable models will vary by geography. New models will be available in your AI Factory when they launch in AWS Regions, with the same Bedrock capabilities and APIs.
   - **Keep sensitive data on premises: **Inference runs entirely on infrastructure in your data center, with prompts and outputs staying in your own environment. Anthropic’s [Enterprise Frontier Safeguards](https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards) (in public beta) will be available.
-  - **Let AWS handle the infrastructure: **AWS deploys and operates your data center, and you and AWS jointly agree on operator nationality and security clearance. Once live, your AI Factory connects to the AWS services, tools, and data pipelines you already use.
+  - **Let AWS handle the infrastructure: **AWS deploys and operates your AI infrastructure, and you and AWS jointly agree on operator nationality and security clearance. Once live, your AI Factory connects to the AWS services, tools, and data pipelines you already use.
 ![Akbank](https://assets.claude.com/59fbee8236ec66953257838db809f0162f179da0.svg)
 “At Akbank, we see significant potential for Claude running on AWS in our data centers to create value across our business by helping our teams resolve customer requests faster and better manage risk. Like other banks in Türkiye, Akbank operates under strict local regulations on where its systems and data must reside. We see AWS AI Factories as an important opportunity to build the sovereign infrastructure we need in Türkiye to help shape the future of AI-powered banking in our region.”
 Gökhan Gökçay, Executive Vice President
@@ -30,6 +30,15 @@ Claude via AWS AI Factories is available in approved geographies. Contact your A
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 17, 2026
+### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
+Claude Platform
+](https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards)[
+Article Dec 17, 2026
+### Talk instead of type with Claude in more apps and languages
+Dictate in almost any app on your computer, have Claude help you write, and translate conversations out loud.
+Claude apps
+](https://claude.com/resources/articles/talk-instead-of-type)[
 Article Dec 16, 2026
 ### Let users sign up and connect to your plugin with their Claude account
 Developers can now add Claude as a sign in option for their plugin. Available today in beta.
@@ -48,15 +57,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise
-1 more: Claude appsClaude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Make your own phone widgets with Claude
-You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
-Claude apps
-](https://claude.com/resources/articles/make-widgets)
+](https://claude.com/resources/articles/salesforce-in-claude)
 View more

@@ -154,6 +154,8 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 
 要调用某个模型，请传入其推理配置文件（inference profile）ID：由前缀、一个句点和基础模型 ID 组成。例如，global.anthropic.claude-opus-5-5 调用 Claude Opus 5.5。前缀决定 AWS 通过[跨区域推理](https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html)（CRIS）将请求路由到何处。要了解前缀如何影响路由和定价，请参阅[全局端点与区域端点](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#global-vs-regional-endpoints)。
 
+您也可以传入推理配置文件的完整 ARN 来代替推理配置文件 ID：`arn:aws:bedrock:{region}:{account-id}:inference-profile/{inference-profile-id}`。
+
 下表列出了每个模型的基础 ID 及其可用的前缀：
 
 | Model | Base Bedrock model ID | `global` | `us` | `eu` | `jp` | `au` |
@@ -177,17 +179,15 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
 | Claude Haiku 5.5 | `anthropic.claude-haiku-5-5` | Yes | Yes | Yes | Yes | Yes |
 | Claude Haiku 4.5 | `anthropic.claude-haiku-4-5-20251001-v1:0` | Yes | Yes | Yes | Yes | Yes |
 
-表中的 Claude Mythos 模型仅向通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织提供。
-
 在大多数 AWS 区域中，传入不带前缀的基础模型 ID 的请求会失败，并返回如下 HTTP 400 错误：
 
 ```text wrap
 Invocation of model ID anthropic.claude-opus-5 with on-demand throughput isn’t supported. Retry your request with the ID or ARN of an inference profile that contains this model.
 ```
 
-您也可以传入推理配置文件的完整 ARN 来代替推理配置文件 ID：`arn:aws:bedrock:{region}:{account-id}:inference-profile/{inference-profile-id}`。
+AWS 会在模型的生命周期内陆续添加前缀，因此该表可能与 AWS 的 [Anthropic 模型卡片](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-anthropic.html)有所不同。这些卡片列出了推理配置文件 ID 以及每个 ID 可用的区域。卡片还可能显示基础模型 ID 本身即可使用的区域。
 
-AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/userguide/model-cards-anthropic.html)列出了推理配置文件 ID 以及每个 ID 可用的区域。模型卡还可能显示基础模型 ID 可单独使用的区域。AWS 会在模型生命周期中陆续添加前缀，因此模型卡与该表可能存在差异。
+表中的 Claude Mythos 模型仅向通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织提供。
 
 生命周期术语（Deprecated（已弃用）、Retired（已退役））的定义请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。合作伙伴运营平台上的生命周期日期由合作伙伴设定，可能与 Claude API 的时间表不同。有关 Amazon Bedrock 上任何模型的当前退役日期，请参阅 [Amazon Bedrock 的模型生命周期页面](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html)。
 
@@ -557,19 +557,27 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
         types::messages::{MessageCreateParams, MessageParam},
     };
 
-    // 使用默认的 AWS 凭证提供程序，例如 ~/.aws/credentials 或
-    // AWS_ACCESS_KEY_ID 和 AWS_SECRET_ACCESS_KEY 环境变量。
-    let client = bedrock::ClientBuilder::from_env()
-        .region("us-west-2")
-        // 编号为 4.6 或更低的模型必需
-        .default_header("anthropic-version", "bedrock-2023-05-31")
-        .build()?;
+    #[tokio::main]
+    async fn main() -> anthropic::Result<()> {
+        // 使用默认的 AWS 凭证提供程序，例如 ~/.aws/credentials 或
+        // AWS_ACCESS_KEY_ID 和 AWS_SECRET_ACCESS_KEY 环境变量。
+        let client = bedrock::ClientBuilder::from_env()
+            .region("us-west-2")
+            // 编号为 4.6 或更低的模型必需
+            .default_header("anthropic-version", "bedrock-2023-05-31")
+            .build()?;
 
-    let model = "global.anthropic.claude-opus-4-6-v1";
-    let question = MessageParam::user("Hello, world");
-    let params = MessageCreateParams::new(model, [question], 256);
-    let message = client.messages().create(params).await?;
-    println!("{}", message.text());
+        let model = "global.anthropic.claude-opus-4-6-v1";
+        let question = MessageParam::user("Hello, world");
+        let params = MessageCreateParams::builder()
+            .model(model)
+            .max_tokens(256)
+            .messages([question])
+            .build();
+        let message = client.messages().create(params).await?;
+        println!("{}", message.text());
+        Ok(())
+    }
     ```
   </Tab>
 
@@ -587,7 +595,9 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
         }
     )
 
-    response = bedrock.invoke_model(body=body, modelId="global.anthropic.claude-opus-5-5")
+    response = bedrock.invoke_model(
+        body=body, modelId="global.anthropic.claude-opus-5-5"
+    )
 
     response_body = json.loads(response.get("body").read())
     print(response_body.get("content"))
@@ -595,15 +605,15 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
   </Tab>
 </Tabs>
 
-更多详情请参阅[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)以及 [Bedrock 官方文档](https://docs.aws.amazon.com/bedrock/)。
+更多详情请参阅 [SDK、CLI 和库](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview)以及 [Amazon Bedrock 文档](https://docs.aws.amazon.com/bedrock/)。
 
 ### Bearer 令牌身份验证
 
 您可以使用 bearer token（Bearer 令牌）而非 AWS 凭证向 Bedrock 进行身份验证。这在企业环境中非常有用，因为团队需要访问 Bedrock，但无需管理 AWS 凭证、IAM 角色或账户级权限。
 
-最简单的方法是设置 `AWS_BEARER_TOKEN_BEDROCK` 环境变量，SDK 在从环境中解析凭证时会自动检测该变量。
+将 `AWS_BEARER_TOKEN_BEDROCK` 环境变量设置为您的令牌。SDK 在从环境中解析凭证时会读取该变量。
 
-以编程方式提供令牌：
+您也可以将令牌传递给 SDK 客户端。以下示例使用 Bearer 令牌发送请求：
 
 <Tabs>
   <Tab title="cURL">
@@ -793,18 +803,26 @@ AWS 的 [Anthropic 模型卡](https://docs.aws.amazon.com/bedrock/latest/usergui
         types::messages::{MessageCreateParams, MessageParam},
     };
 
-    let client = bedrock::ClientBuilder::from_env()
-        .auth(bedrock::Auth::ApiKey("your-bearer-token".into()))
-        .region("us-west-2")
-        // 编号为 4.6 或更低的模型必需
-        .default_header("anthropic-version", "bedrock-2023-05-31")
-        .build()?;
+    #[tokio::main]
+    async fn main() -> anthropic::Result<()> {
+        let client = bedrock::ClientBuilder::from_env()
+            .auth(bedrock::Auth::ApiKey("your-bearer-token".into()))
+            .region("us-west-2")
+            // 编号为 4.6 或更低的模型必需
+            .default_header("anthropic-version", "bedrock-2023-05-31")
+            .build()?;
 
-    let model = "us.anthropic.claude-opus-4-6-v1";
-    let question = MessageParam::user("Hello!");
-    let params = MessageCreateParams::new(model, [question], 1024);
-    let message = client.messages().create(params).await?;
-    println!("{}", message.text());
+        let model = "us.anthropic.claude-opus-4-6-v1";
+        let question = MessageParam::user("Hello!");
+        let params = MessageCreateParams::builder()
+            .model(model)
+            .max_tokens(1024)
+            .messages([question])
+            .build();
+        let message = client.messages().create(params).await?;
+        println!("{}", message.text());
+        Ok(())
+    }
     ```
   </Tab>
 </Tabs>
@@ -832,7 +850,7 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 * [工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)，包括 [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool)、[计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool)、[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)和[文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool)
 * [引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations)
 * [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)
-* [用于终端客户归属的用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)，在[部分模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles#attribute-requests-on-amazon-bedrock-and-google-cloud)上通过 `InvokeModel` 使用，需将配置文件 ID 放在请求体中
+* [用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles)，在[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)上使用（需将 ID 放在[请求体](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#send-the-id-on-amazon-bedrock)中发送，而不是放在标头中）
 
 ### 不支持的功能
 
@@ -856,11 +874,18 @@ Anthropic 建议您至少以 30 天滚动周期记录您的活动，以便了解
 
 ### Bedrock 上的对话中系统消息
 
-[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)可通过 InvokeModel API 在部分模型上使用。有关模型列表，请参阅[对话中途系统消息的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)中 Amazon Bedrock（`bedrock-runtime`）的条目。此功能在 Claude Sonnet 5 上不可用，请改用顶层 `system` 字段。
-
-在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Opus 5.5 上，`role: "system"` 消息还可以设置 `output_config.effort` 以[在对话中更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)。此功能处于 beta 阶段：请将 `mid-conversation-output-config-2026-07-01` 添加到请求体中的 `anthropic_beta` 数组。如果未添加该 beta，或在 Claude Fable 5、Claude Opus 5 或 Claude Opus 4.8 上使用，请求将返回 400 错误：`messages.N.output_config: Extra inputs are not permitted`。错误中的 `N` 是该 `system` 消息在 `messages` 中的索引。
+[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)可通过 InvokeModel API 在部分模型上使用。有关模型列表，请参阅[对话中途系统消息的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)中 Amazon Bedrock（`bedrock-runtime`）的条目。此功能在 Claude Sonnet 5 上不可用。如果您的模型不支持此功能，请[迁移到受支持的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)，或改用顶层 `system` 字段。
 
 **对于 Converse API 用户：** Converse API 通过其顶层 [`system` 参数](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html)接受系统指令。如需在对话中添加系统指令，请使用 InvokeModel API。
+
+#### 按消息设置 effort
+
+在 InvokeModel 请求中，`role: "system"` 消息可以设置 `output_config.effort` 以[在对话中更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)。按消息设置 effort 处于 beta 阶段，请求需要同时满足以下两项：
+
+* 请求体的 `anthropic_beta` 数组中包含 `mid-conversation-output-config-2026-07-01` beta
+* 使用[按消息设置 effort 的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)中为 Amazon Bedrock（`bedrock-runtime`）列出的模型
+
+如果缺少任一项，请求可能会返回 400 错误 `messages.N.output_config: Extra inputs are not permitted`。`N` 是该 `system` 消息在 `messages` 中的索引。
 
 ### 上下文窗口
 
@@ -1056,23 +1081,31 @@ Bedrock 提供两种端点类型：
         types::messages::{MessageCreateParams, MessageParam},
     };
 
-    let client = bedrock::ClientBuilder::from_env()
-        .region("us-west-2")
-        // 编号为 4.6 或更低的模型必需
-        .default_header("anthropic-version", "bedrock-2023-05-31")
-        .build()?;
+    #[tokio::main]
+    async fn main() -> anthropic::Result<()> {
+        let client = bedrock::ClientBuilder::from_env()
+            .region("us-west-2")
+            // 编号为 4.6 或更低的模型必需
+            .default_header("anthropic-version", "bedrock-2023-05-31")
+            .build()?;
 
-    let model = "global.anthropic.claude-opus-4-6-v1";
-    let question = MessageParam::user("Hello, world");
-    let params = MessageCreateParams::new(model, [question], 256);
-    let message = client.messages().create(params).await?;
+        let model = "global.anthropic.claude-opus-4-6-v1";
+        let question = MessageParam::user("Hello, world");
+        let params = MessageCreateParams::builder()
+            .model(model)
+            .max_tokens(256)
+            .messages([question])
+            .build();
+        let message = client.messages().create(params).await?;
+        Ok(())
+    }
     ```
   </Tab>
 </Tabs>
 
 **使用区域端点（CRIS）：**
 
-要使用区域端点，请将 `global.` 前缀替换为区域前缀，例如 `us.`。将请求发送到该前缀覆盖的 AWS 区域，例如 `us.` 对应 `us-west-2`，`au.` 对应 `ap-southeast-2`：
+要使用区域端点，请将 `global.` 前缀替换为[您的模型支持的区域前缀](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)，例如 `us.`。将请求发送到该前缀覆盖的 AWS 区域，例如 `us.` 对应 `us-west-2`，`au.` 对应 `ap-southeast-2`：
 
 <Tabs>
   <Tab title="cURL">
@@ -1235,17 +1268,25 @@ Bedrock 提供两种端点类型：
         types::messages::{MessageCreateParams, MessageParam},
     };
 
-    let client = bedrock::ClientBuilder::from_env()
-        .region("us-west-2")
-        // 对于版本号为 4.6 或更低的模型，此项为必需
-        .default_header("anthropic-version", "bedrock-2023-05-31")
-        .build()?;
+    #[tokio::main]
+    async fn main() -> anthropic::Result<()> {
+        let client = bedrock::ClientBuilder::from_env()
+            .region("us-west-2")
+            // 编号为 4.6 或更低的模型必需
+            .default_header("anthropic-version", "bedrock-2023-05-31")
+            .build()?;
 
-    // 使用美国区域端点 (CRIS)
-    let model = "us.anthropic.claude-opus-4-6-v1"; // Regional prefix
-    let question = MessageParam::user("Hello, world");
-    let params = MessageCreateParams::new(model, [question], 256);
-    let message = client.messages().create(params).await?;
+        // 使用美国区域端点（CRIS）
+        let model = "us.anthropic.claude-opus-4-6-v1"; // Regional prefix
+        let question = MessageParam::user("Hello, world");
+        let params = MessageCreateParams::builder()
+            .model(model)
+            .max_tokens(256)
+            .messages([question])
+            .build();
+        let message = client.messages().create(params).await?;
+        Ok(())
+    }
     ```
   </Tab>
 </Tabs>

@@ -57,7 +57,7 @@ Each developer's computer has either:
 
 To make a computer with managed settings follow your console, do one of these:
 
-* **Remove its Claude Code managed settings**: first move the settings into the console, and then remove all of them. After that, you deploy no Claude Code settings to the computer.
+* **Remove its Claude Code managed settings**: first [move the settings into the console](#move-your-managed-settings-into-the-console), and then [remove all of them](#remove-the-managed-settings-from-the-computers). After that, you deploy no Claude Code settings to the computer.
 * **Keep them, and name your organization in them**: do this if you need a setting that the console can't set, or if you want to require the sign-in. See [Keep managed settings beside the console](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#keep-managed-settings-beside-the-console), which also covers [computers that need an API key](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference.md#name-your-organization-on-computers-that-need-an-api-key).
 
 ## Before you start
@@ -65,7 +65,7 @@ To make a computer with managed settings follow your console, do one of these:
 Ensure that:
 
 * You're an Owner or Primary Owner of the organization
-* You saved the **Connection** page under **Organization settings > Desktop 3P**
+* You saved the **Connection** page under **Organization settings > Desktop 3P**, with a provider other than Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed)
 * Your developers are members of your organization, like your Claude Desktop users
 * Your developers have Claude Code 2.1.336 or later, and the same version of the VS Code extension. Earlier versions ignore the console or follow only part of it. In-app Google, Workforce Identity, and Entra ID sign-in need a later version, so [prepare in-app sign-in](#prepare-in-app-sign-in-to-your-cloud-provider) before developers update.
 * Developers on Claude Code's [`stable` release channel](https://code.claude.com/docs/en/setup#configure-release-channel) switch to `latest`, unless `stable` has reached the version that you need. `stable` is about a week behind `latest`. Homebrew's `claude-code` cask and the apt, dnf, and apk install commands in Claude Code's docs use `stable`.
@@ -319,7 +319,7 @@ The sign-in lasts up to about a month. When Claude Code says that your organizat
 
 Developers may also see these, or ask you about them:
 
-* **`The organization's settings won't apply on this computer`**: the computer has Claude Code managed settings, so the computer ignores your console. To fix this, [move the managed settings into the console](#move-your-managed-settings-into-the-console) and then [remove them from the computer](#remove-the-managed-settings-from-the-computers). Or add your organization's ID to the computer's managed settings as [`forceLoginOrgUUID`](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#keep-managed-settings-beside-the-console). If developers need an API key, add the ID as [`allowedAdminConsoleOrgUUIDs`](https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#name-your-organization-on-computers-that-need-an-api-key) instead.
+* **`The organization's settings won't apply on this computer`**: the computer has Claude Code managed settings, so the computer ignores your console. For the ways to fix this, see [Which settings take priority](#which-settings-take-priority).
 * **Managed settings require approval**: in an interactive terminal session, Claude Code asks the developer to approve some of your settings before it uses them, such as your gateway's address or your provider's base URL. To approve, the developer selects **Yes, I trust these settings**. If they decline, Claude Code exits and asks again at the next start. `claude -p` and the VS Code extension don't ask, and they use the settings immediately.
 * **Select login method**: the developer selects **Your organization** if it's listed, and otherwise **Claude account with subscription**. Then they select your organization in the browser again.
 * **`Could not load AWS credentials`, or the same for Google Cloud or Azure**: the developer has no working credentials for your cloud provider

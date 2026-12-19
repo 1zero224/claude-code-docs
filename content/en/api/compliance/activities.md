@@ -29,7 +29,7 @@ so keep paging until `has_more` is `false`.
 
 ### Query parameters
 
-- `"activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 693 more`
+- `"activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 704 more`
 
   Filter activities by type. See the response `data` schema for the additional fields each type returns. Cannot be combined with `exclude_activity_types[]`.
 
@@ -436,6 +436,10 @@ so keep paging until `has_more` is `false`.
 
     A user viewed a Claude.ai chat conversation.
 
+  - `"claude_code_approvals_org_policy_updated"`
+
+    An admin changed the organization policy setting of Claude Approvals for one GitHub organization: whether its policy applies, or which repository holds it.
+
   - `"claude_code_approvals_org_settings_updated"`
 
     Claude Approvals was set to on or off for the whole Claude organization. When the actor is a person, that person set it in the organization's settings. With a `system_actor`, a policy file in one of the organization's repositories turned it on. With an `anthropic_actor`, Anthropic staff turned it off. These last two happen only where the organization had no saved value.
@@ -636,6 +640,10 @@ so keep paging until `has_more` is `false`.
 
     A file was exported from Claude to an external storage destination, or a person used a Claude app to download a file from the sandbox of a chat, their own or one shared with them. Downloading several files at once is one activity. A file downloaded by its file ID is recorded as `claude_file_viewed` instead.
 
+  - `"claude_file_imported"`
+
+    Claude downloaded a file, or part of one, from a connector.
+
   - `"claude_file_text_extracted"`
 
     Text was extracted from a file that a user added, and the file had a Microsoft Purview sensitivity label.
@@ -755,6 +763,10 @@ so keep paging until `has_more` is `false`.
   - `"claude_plugin_enabled"`
 
     User enabled a plugin for their account.
+
+  - `"claude_plugin_listed_web_request_sites_accepted"`
+
+    The new sites in a plugin version were accepted for the organization by an admin, so Claude can reach them.
 
   - `"claude_plugin_replaced"`
 
@@ -1010,7 +1022,7 @@ so keep paging until `has_more` is `false`.
 
   - `"claude_user_settings_updated"`
 
-    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
+    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `claude_code_pr_steward_enabled`, `claude_code_pr_steward_instructions`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
 
   - `"cli_plugin_exec_policy_updated"`
 
@@ -1368,6 +1380,14 @@ so keep paging until `has_more` is `false`.
 
     Admin deleted an organization marketplace.
 
+  - `"marketplace_manager_role_assigned"`
+
+    Admin allowed an RBAC custom role to manage an organization plugin marketplace.
+
+  - `"marketplace_manager_role_unassigned"`
+
+    Admin stopped an RBAC custom role from managing an organization plugin marketplace.
+
   - `"marketplace_updated"`
 
     Admin updated an organization marketplace.
@@ -1444,6 +1464,14 @@ so keep paging until `has_more` is `false`.
 
     The Claude Meetings assistant's notes of a meeting were distributed after the meeting, or could not be.
 
+  - `"meeting_trusted_guest_added"`
+
+    A member added an external guest to their list of trusted guests for meetings.
+
+  - `"meeting_trusted_guest_removed"`
+
+    A member removed an external guest from their list of trusted guests for meetings.
+
   - `"org_analytics_api_capability_updated"`
 
     Organization analytics_api capability was enabled or disabled.
@@ -1458,11 +1486,11 @@ so keep paging until `has_more` is `false`.
 
   - `"org_capability_grant_added"`
 
-    A capability grant was added to a workspace or role.
+    A capability grant was added to a workspace, a role, or a cloud account linked in the Verification Portal.
 
   - `"org_capability_grant_removed"`
 
-    A capability grant was removed from a workspace or role.
+    A capability grant was removed from a workspace, a role, or a cloud account linked in the Verification Portal.
 
   - `"org_chat_cowork_unified_disabled"`
 
@@ -1724,6 +1752,10 @@ so keep paging until `has_more` is `false`.
 
     The HIPAA configuration was applied to Claude Code (local mode) and Cowork (local mode) for the organization.
 
+  - `"org_hipaa_full_configuration_enabled"`
+
+    The unified HIPAA configuration, which extends the HIPAA configuration to unified Claude, Claude Code cloud sessions and other cloud features, was enabled for the organization.
+
   - `"org_hipaa_self_serve_enabled"`
 
     A primary owner accepted the Business Associate Agreement and enabled the HIPAA configuration for the organization through the self-serve flow.
@@ -1851,6 +1883,10 @@ so keep paging until `has_more` is `false`.
   - `"org_parent_search_performed"`
 
     Organization parent search was performed.
+
+  - `"org_product_data_deletion_requested"`
+
+    Deletion of a product's data for all members of the organization was requested.
 
   - `"org_purview_sensitivity_label_updated"`
 
@@ -2260,6 +2296,10 @@ so keep paging until `has_more` is `false`.
 
     A historical version of an agent memory document was redacted. Redaction scrubs the stored content of a specific version while preserving the version's existence in the history.
 
+  - `"platform_message_batch_deleted"`
+
+    A Message Batch, with its results, was deleted via DELETE /v1/messages/batches/{message_batch_id}.
+
   - `"platform_oauth_app_client_secret_created"`
 
     A client secret was created for an OAuth app, so the app can authenticate with it.
@@ -2403,6 +2443,10 @@ so keep paging until `has_more` is `false`.
   - `"platform_usage_report_messages_viewed"`
 
     The messages usage report was viewed.
+
+  - `"platform_user_profile_deleted"`
+
+    A user profile was deleted.
 
   - `"platform_user_profile_google_managed_data_controls_updated"`
 
@@ -2875,7 +2919,7 @@ so keep paging until `has_more` is `false`.
 
     format: date-time
 
-- `"exclude_activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 693 more`
+- `"exclude_activity_types[]": optional array of "abuse_decision_received" or "account_deleted" or "account_migration_completed" or 704 more`
 
   Exclude activities of these types. Cannot be combined with `activity_types[]`.
 
@@ -3282,6 +3326,10 @@ so keep paging until `has_more` is `false`.
 
     A user viewed a Claude.ai chat conversation.
 
+  - `"claude_code_approvals_org_policy_updated"`
+
+    An admin changed the organization policy setting of Claude Approvals for one GitHub organization: whether its policy applies, or which repository holds it.
+
   - `"claude_code_approvals_org_settings_updated"`
 
     Claude Approvals was set to on or off for the whole Claude organization. When the actor is a person, that person set it in the organization's settings. With a `system_actor`, a policy file in one of the organization's repositories turned it on. With an `anthropic_actor`, Anthropic staff turned it off. These last two happen only where the organization had no saved value.
@@ -3482,6 +3530,10 @@ so keep paging until `has_more` is `false`.
 
     A file was exported from Claude to an external storage destination, or a person used a Claude app to download a file from the sandbox of a chat, their own or one shared with them. Downloading several files at once is one activity. A file downloaded by its file ID is recorded as `claude_file_viewed` instead.
 
+  - `"claude_file_imported"`
+
+    Claude downloaded a file, or part of one, from a connector.
+
   - `"claude_file_text_extracted"`
 
     Text was extracted from a file that a user added, and the file had a Microsoft Purview sensitivity label.
@@ -3601,6 +3653,10 @@ so keep paging until `has_more` is `false`.
   - `"claude_plugin_enabled"`
 
     User enabled a plugin for their account.
+
+  - `"claude_plugin_listed_web_request_sites_accepted"`
+
+    The new sites in a plugin version were accepted for the organization by an admin, so Claude can reach them.
 
   - `"claude_plugin_replaced"`
 
@@ -3856,7 +3912,7 @@ so keep paging until `has_more` is `false`.
 
   - `"claude_user_settings_updated"`
 
-    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
+    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `claude_code_pr_steward_enabled`, `claude_code_pr_steward_instructions`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
 
   - `"cli_plugin_exec_policy_updated"`
 
@@ -4214,6 +4270,14 @@ so keep paging until `has_more` is `false`.
 
     Admin deleted an organization marketplace.
 
+  - `"marketplace_manager_role_assigned"`
+
+    Admin allowed an RBAC custom role to manage an organization plugin marketplace.
+
+  - `"marketplace_manager_role_unassigned"`
+
+    Admin stopped an RBAC custom role from managing an organization plugin marketplace.
+
   - `"marketplace_updated"`
 
     Admin updated an organization marketplace.
@@ -4290,6 +4354,14 @@ so keep paging until `has_more` is `false`.
 
     The Claude Meetings assistant's notes of a meeting were distributed after the meeting, or could not be.
 
+  - `"meeting_trusted_guest_added"`
+
+    A member added an external guest to their list of trusted guests for meetings.
+
+  - `"meeting_trusted_guest_removed"`
+
+    A member removed an external guest from their list of trusted guests for meetings.
+
   - `"org_analytics_api_capability_updated"`
 
     Organization analytics_api capability was enabled or disabled.
@@ -4304,11 +4376,11 @@ so keep paging until `has_more` is `false`.
 
   - `"org_capability_grant_added"`
 
-    A capability grant was added to a workspace or role.
+    A capability grant was added to a workspace, a role, or a cloud account linked in the Verification Portal.
 
   - `"org_capability_grant_removed"`
 
-    A capability grant was removed from a workspace or role.
+    A capability grant was removed from a workspace, a role, or a cloud account linked in the Verification Portal.
 
   - `"org_chat_cowork_unified_disabled"`
 
@@ -4570,6 +4642,10 @@ so keep paging until `has_more` is `false`.
 
     The HIPAA configuration was applied to Claude Code (local mode) and Cowork (local mode) for the organization.
 
+  - `"org_hipaa_full_configuration_enabled"`
+
+    The unified HIPAA configuration, which extends the HIPAA configuration to unified Claude, Claude Code cloud sessions and other cloud features, was enabled for the organization.
+
   - `"org_hipaa_self_serve_enabled"`
 
     A primary owner accepted the Business Associate Agreement and enabled the HIPAA configuration for the organization through the self-serve flow.
@@ -4697,6 +4773,10 @@ so keep paging until `has_more` is `false`.
   - `"org_parent_search_performed"`
 
     Organization parent search was performed.
+
+  - `"org_product_data_deletion_requested"`
+
+    Deletion of a product's data for all members of the organization was requested.
 
   - `"org_purview_sensitivity_label_updated"`
 
@@ -5106,6 +5186,10 @@ so keep paging until `has_more` is `false`.
 
     A historical version of an agent memory document was redacted. Redaction scrubs the stored content of a specific version while preserving the version's existence in the history.
 
+  - `"platform_message_batch_deleted"`
+
+    A Message Batch, with its results, was deleted via DELETE /v1/messages/batches/{message_batch_id}.
+
   - `"platform_oauth_app_client_secret_created"`
 
     A client secret was created for an OAuth app, so the app can authenticate with it.
@@ -5249,6 +5333,10 @@ so keep paging until `has_more` is `false`.
   - `"platform_usage_report_messages_viewed"`
 
     The messages usage report was viewed.
+
+  - `"platform_user_profile_deleted"`
+
+    A user profile was deleted.
 
   - `"platform_user_profile_google_managed_data_controls_updated"`
 
@@ -5719,7 +5807,7 @@ so keep paging until `has_more` is `false`.
 
 ### Returns
 
-- `data: optional array of AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 693 more`
+- `data: optional array of AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 704 more`
 
   List of activity records. Each element's `type` field identifies which activity it is and which additional fields are present.
 
@@ -31274,6 +31362,258 @@ so keep paging until `has_more` is `false`.
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `ClaudeCodeApprovalsOrgPolicyUpdated object`
+
+    An admin changed the organization policy setting of Claude Approvals for one GitHub organization: whether its policy applies, or which repository holds it.
+
+    - `type: optional "claude_code_approvals_org_policy_updated"`
+
+      default: claude_code_approvals_org_policy_updated
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `enabled: boolean`
+
+      Whether the policy applies after the update.
+
+    - `github_account_id: number`
+
+      Numeric GitHub ID of the GitHub organization that the policy applies to.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `ghe_configuration_id: optional number or null`
+
+      ID of the GitHub Enterprise Server configuration that the GitHub organization is on. Null for github.com.
+
+    - `github_repository_id: optional number or null`
+
+      Numeric GitHub ID of the repository that holds the policy after the update. Null for the GitHub organization's own `claude-config`.
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `repository_ghe_configuration_id: optional number or null`
+
+      ID of the GitHub Enterprise Server configuration that the repository is on. Null for github.com, and where `github_repository_id` is null.
+
   - `ClaudeCodeApprovalsOrgSettingsUpdated object`
 
     Claude Approvals was set to on or off for the whole Claude organization. When the actor is a person, that person set it in the organization's settings. With a `system_actor`, a policy file in one of the organization's repositories turned it on. With an `anthropic_actor`, Anthropic staff turned it off. These last two happen only where the organization had no saved value.
@@ -42870,6 +43210,258 @@ so keep paging until `has_more` is `false`.
 
       No longer populated. Where `claude_file_id` is present, resolve the name via the Compliance API files endpoint; sandbox and desktop exports carry no file id.
 
+  - `ClaudeFileImported object`
+
+    Claude downloaded a file, or part of one, from a connector.
+
+    - `type: optional "claude_file_imported"`
+
+      default: claude_file_imported
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `mcp_server_id: string`
+
+      ID of the connector (MCP server) that the file came from, e.g. "mcpsrv_01Ab...".
+
+    - `size_bytes: number`
+
+      Size of the whole file in bytes.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `claude_chat_id: optional string or null`
+
+      ID of the chat that the file was downloaded for, e.g. "claude_chat_01HX...". Null if it wasn't downloaded for a chat, or if the chat is incognito or couldn't be confirmed.
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `file_sha256: optional string or null`
+
+      SHA-256 digest of the file's contents, in lowercase hex. Null if the file was downloaded in parts, if the download didn't finish, or if the organization has a customer-managed key.
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `source_origin: optional string or null`
+
+      Scheme, host and port that the file came from, e.g. "https://files.example.com", without the path and query. A host that could contain a key or token appears as its match in the connector's host list, e.g. "*.example.com", or as "credential-redacted.invalid". Null if the organization has a customer-managed key.
+
   - `ClaudeFileTextExtracted object`
 
     Text was extracted from a file that a user added, and the file had a Microsoft Purview sensitivity label.
@@ -47345,6 +47937,258 @@ so keep paging until `has_more` is `false`.
       - `"unspecified"`
 
       - `"user_action"`
+
+  - `ClaudePluginListedWebRequestSitesAccepted object`
+
+    The new sites in a plugin version were accepted for the organization by an admin, so Claude can reach them.
+
+    - `type: optional "claude_plugin_listed_web_request_sites_accepted"`
+
+      default: claude_plugin_listed_web_request_sites_accepted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      The marketplace the plugin belongs to.
+
+    - `opened_site_count: number`
+
+      How many sites this change opened for the organization.
+
+    - `plugin_id: string`
+
+      The plugin whose new sites were accepted.
+
+    - `plugin_version_id: string`
+
+      The version whose sites were accepted.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `previous_plugin_version_id: optional string or null`
+
+      The version whose sites the organization had accepted before this change. Unset when there was none.
 
   - `ClaudePluginSecurityScanOverrideUpdated object`
 
@@ -61106,6 +61950,10 @@ so keep paging until `has_more` is `false`.
 
       format: date-time
 
+    - `omits_unsupported_files: optional boolean or null`
+
+      True when the member who started a migration of the whole organization chose to publish projects without the files a claude.ai artifact cannot hold, where those files were all that kept a project from being published whole. Otherwise absent, including on activities recorded before this field existed. A migration can leave files out in other ways that this field does not record.
+
     - `organization_id: optional string or null`
 
       Organization ID this activity is associated with
@@ -66340,7 +67188,7 @@ so keep paging until `has_more` is `false`.
 
       Tagged ID of the updated environment
 
-    - `updates: array of Name or Description or Visibility or 5 more`
+    - `updates: array of Name or Description or Visibility or 6 more`
 
       The field-level changes applied in this update
 
@@ -66547,6 +67395,18 @@ so keep paging until `has_more` is `false`.
         - `previous_num_packages: number`
 
           Number of distinct package specs to install before the change, counted across every package manager.
+
+      - `Products object`
+
+        The products that may start new sessions in the environment were set, or may have been where the outcome of a failed change is not known. The earlier list is not recorded.
+
+        - `type: optional "products"`
+
+          default: products
+
+        - `current_products: optional array of string`
+
+          Names of the products that may start new sessions in the environment after the change, such as `claude_tag`; empty when every product may.
 
     - `id: optional string`
 
@@ -80864,6 +81724,486 @@ so keep paging until `has_more` is `false`.
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `MarketplaceManagerRoleAssigned object`
+
+    Admin allowed an RBAC custom role to manage an organization plugin marketplace.
+
+    - `type: optional "marketplace_manager_role_assigned"`
+
+      default: marketplace_manager_role_assigned
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      Tagged ID of the marketplace the role may now manage
+
+    - `role_id: string`
+
+      Tagged ID of the role
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `MarketplaceManagerRoleUnassigned object`
+
+    Admin stopped an RBAC custom role from managing an organization plugin marketplace.
+
+    - `type: optional "marketplace_manager_role_unassigned"`
+
+      default: marketplace_manager_role_unassigned
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      Tagged ID of the marketplace the role no longer manages
+
+    - `role_id: string`
+
+      Tagged ID of the role
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `MarketplaceUpdated object`
 
     Admin updated an organization marketplace.
@@ -85778,6 +87118,478 @@ so keep paging until `has_more` is `false`.
 
       How many people the notes were sent to.
 
+  - `MeetingTrustedGuestAdded object`
+
+    A member added an external guest to their list of trusted guests for meetings.
+
+    - `type: optional "meeting_trusted_guest_added"`
+
+      default: meeting_trusted_guest_added
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `trusted_guest_id: string`
+
+      Tagged ID of the guest, e.g. "mttg_01HX...": the same for every record of the same guest in this organization.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `MeetingTrustedGuestRemoved object`
+
+    A member removed an external guest from their list of trusted guests for meetings.
+
+    - `type: optional "meeting_trusted_guest_removed"`
+
+      default: meeting_trusted_guest_removed
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `trusted_guest_id: string`
+
+      Tagged ID of the guest, as on meeting_trusted_guest_added.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `OrgAnalyticsAPICapabilityUpdated object`
 
     Organization analytics_api capability was enabled or disabled.
@@ -86484,7 +88296,7 @@ so keep paging until `has_more` is `false`.
 
   - `OrgCapabilityGrantAdded object`
 
-    A capability grant was added to a workspace or role.
+    A capability grant was added to a workspace, a role, or a cloud account linked in the Verification Portal.
 
     - `type: optional "org_capability_grant_added"`
 
@@ -86702,11 +88514,15 @@ so keep paging until `has_more` is `false`.
 
     - `principal_id: string`
 
-      Tagged ID of the principal the grant was added to.
+      The principal the grant was added to: the tagged ID of a workspace or role, an AWS account ID, or a Google Cloud project number.
 
-    - `principal_type: "rbac_role" or "unspecified" or "workspace"`
+    - `principal_type: "aws_account" or "google_cloud_project" or "rbac_role" or 2 more`
 
-      The kind of principal the grant was added to.
+      The kind of principal the grant was added to (values may be added over time).
+
+      - `"aws_account"`
+
+      - `"google_cloud_project"`
 
       - `"rbac_role"`
 
@@ -86734,7 +88550,7 @@ so keep paging until `has_more` is `false`.
 
   - `OrgCapabilityGrantRemoved object`
 
-    A capability grant was removed from a workspace or role.
+    A capability grant was removed from a workspace, a role, or a cloud account linked in the Verification Portal.
 
     - `type: optional "org_capability_grant_removed"`
 
@@ -86952,11 +88768,15 @@ so keep paging until `has_more` is `false`.
 
     - `principal_id: string`
 
-      Tagged ID of the principal the grant was removed from.
+      The principal the grant was removed from: the tagged ID of a workspace or role, an AWS account ID, or a Google Cloud project number.
 
-    - `principal_type: "rbac_role" or "unspecified" or "workspace"`
+    - `principal_type: "aws_account" or "google_cloud_project" or "rbac_role" or 2 more`
 
-      The kind of principal the grant was removed from.
+      The kind of principal the grant was removed from (values may be added over time).
+
+      - `"aws_account"`
+
+      - `"google_cloud_project"`
 
       - `"rbac_role"`
 
@@ -102596,6 +104416,260 @@ so keep paging until `has_more` is `false`.
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `OrgHipaaFullConfigurationEnabled object`
+
+    The unified HIPAA configuration, which extends the HIPAA configuration to unified Claude, Claude Code cloud sessions and other cloud features, was enabled for the organization.
+
+    - `type: optional "org_hipaa_full_configuration_enabled"`
+
+      default: org_hipaa_full_configuration_enabled
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `reason: "admin_opt_in" or "enabled_by_anthropic" or "unspecified"`
+
+      Why the unified HIPAA configuration was enabled: "admin_opt_in" when an administrator of the organization enabled it, "enabled_by_anthropic" when Anthropic enabled it for the organization.
+
+      - `"admin_opt_in"`
+
+      - `"enabled_by_anthropic"`
+
+      - `"unspecified"`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `acknowledgement_version_label: optional string or null`
+
+      Version label of the acknowledgement text that the administrator was shown and agreed to when enabling the unified HIPAA configuration; absent when Anthropic enabled the configuration.
+
+    - `baa_content_hash: optional string or null`
+
+      SHA-256 digest (hex) of the Business Associate Agreement that the administrator accepted when enabling the unified HIPAA configuration; absent when no agreement was accepted at that step, for example because Anthropic enabled the configuration.
+
+    - `baa_version_label: optional string or null`
+
+      Version label of the Business Associate Agreement that the administrator accepted when enabling the unified HIPAA configuration, e.g. "2026-05-06"; absent when no agreement was accepted at that step, for example because Anthropic enabled the configuration.
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `OrgHipaaSelfServeEnabled object`
 
     A primary owner accepted the Business Associate Agreement and enabled the HIPAA configuration for the organization through the self-serve flow.
@@ -107416,6 +109490,16 @@ so keep paging until `has_more` is `false`.
 
         - `user_agent: optional string or null`
 
+    - `audience: "groups" or "organization" or "unspecified"`
+
+      Who can see the published entry: the whole organization, or only the groups in installation_preference_group_ids. Unspecified on a denial, and on an accepted update to an existing library entry that kept that entry's audience.
+
+      - `"groups"`
+
+      - `"organization"`
+
+      - `"unspecified"`
+
     - `content_hash: string`
 
       SHA-256 digest (hex) of the submitted version's archive, as submitted. Set only on a record whose publish_completed is true, and may be empty even there. A digest of the content, never the content itself.
@@ -107475,6 +109559,10 @@ so keep paging until `has_more` is `false`.
     - `installation_preference: optional string or null`
 
       The installation preference the submission was accepted with: "available", "auto_install" or "required". Unset on a denial, and when an update to an existing library entry was accepted without one.
+
+    - `installation_preference_group_ids: optional array of string`
+
+      The groups chosen to receive the accepted entry at its installation_preference; when audience is "groups" they are the only members who can see it. Empty on a denial and when no groups were chosen.
 
     - `library_submission_id: optional string or null`
 
@@ -110445,6 +112533,246 @@ so keep paging until `has_more` is `false`.
         - `ip_address: optional string or null`
 
         - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `OrgProductDataDeletionRequested object`
+
+    Deletion of a product's data for all members of the organization was requested.
+
+    - `type: optional "org_product_data_deletion_requested"`
+
+      default: org_product_data_deletion_requested
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `product: "claude_duet" or "unspecified"`
+
+      The product whose data is to be deleted.
+
+      - `"claude_duet"`
+
+      - `"unspecified"`
 
     - `id: optional string`
 
@@ -119018,7 +121346,7 @@ so keep paging until `has_more` is `false`.
 
         - `user_agent: optional string or null`
 
-    - `updates: array of Name or Capabilities or RedactContent or 166 more`
+    - `updates: array of Name or Capabilities or RedactContent or 178 more`
 
       - `Name object`
 
@@ -119799,6 +122127,22 @@ so keep paging until `has_more` is `false`.
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
 
+      - `BrowserSignInCodeLookupEnabled object`
+
+        The setting that lets members have Claude find one-time sign-in codes and offer them for approval in its browsers was changed for the organization.
+
+        - `type: optional "browser_sign_in_code_lookup_enabled"`
+
+          default: browser_sign_in_code_lookup_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
       - `CodeExecutionNetworkEgressEnabled object`
 
         The code execution network egress setting was changed for the organization.
@@ -119997,7 +122341,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceEnabled object`
 
-        The setting that turns Claude Science on or off for the organization was changed.
+        The setting that turns the standalone Claude Science desktop app on or off for the organization was changed.
 
         - `type: optional "claude_science_enabled"`
 
@@ -120013,7 +122357,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceMemoryEnabled object`
 
-        The Claude Science memory setting was changed for the organization.
+        The memory setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_memory_enabled"`
 
@@ -120029,7 +122373,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceCustomConnectorsEnabled object`
 
-        The Claude Science custom connectors setting was changed for the organization.
+        The custom connectors setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_custom_connectors_enabled"`
 
@@ -120045,7 +122389,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceCustomSkillsEnabled object`
 
-        The Claude Science custom skills setting was changed for the organization.
+        The custom skills setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_custom_skills_enabled"`
 
@@ -120061,7 +122405,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceManagedNetworkAllowlistEnabled object`
 
-        The Claude Science setting that puts the network allowlist under the organization's management, instead of each member managing their own, was changed for the organization.
+        The setting that puts the network allowlist for the standalone Claude Science desktop app under the organization's management, instead of each member managing their own, was changed for the organization.
 
         - `type: optional "claude_science_managed_network_allowlist_enabled"`
 
@@ -120093,7 +122437,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceModalEnabled object`
 
-        The Claude Science setting that lets members connect Modal cloud compute was changed for the organization.
+        The setting that lets members connect Modal cloud compute in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_modal_enabled"`
 
@@ -120109,7 +122453,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceScientificModelEndpointsEnabled object`
 
-        The Claude Science scientific model endpoints setting was changed for the organization.
+        The scientific model endpoints setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_scientific_model_endpoints_enabled"`
 
@@ -120125,7 +122469,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceNetworkAllowlistChanged object`
 
-        The hostnames on the organization's Claude Science network allowlist, which applies to members while the organization manages the allowlist, were changed.
+        The hostnames on the organization's network allowlist for the standalone Claude Science desktop app were changed. The allowlist applies to members while the organization manages it.
 
         - `type: optional "claude_science_network_allowlist_changed"`
 
@@ -120141,7 +122485,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceModalWorkspaceAllowlistChanged object`
 
-        The Claude Science Modal cloud compute workspace allowlist setting was changed for the organization.
+        The Modal cloud compute workspace allowlist setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_modal_workspace_allowlist_changed"`
 
@@ -120669,7 +123013,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedConnectorsDefaultChanged object`
 
-        The organization-wide default for Claude Science featured connectors was changed for the organization.
+        The organization-wide default for featured connectors in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_default_changed"`
 
@@ -120685,7 +123029,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedConnectorsEnabledListChanged object`
 
-        The list of Claude Science featured connectors individually turned on for members was changed for the organization.
+        The list of featured connectors individually turned on for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_enabled_list_changed"`
 
@@ -120701,7 +123045,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedConnectorsDisabledListChanged object`
 
-        The list of Claude Science featured connectors individually turned off for members was changed for the organization.
+        The list of featured connectors individually turned off for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_disabled_list_changed"`
 
@@ -120717,7 +123061,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedSkillsDefaultChanged object`
 
-        The organization-wide default for Claude Science featured skills was changed for the organization.
+        The organization-wide default for featured skills in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_default_changed"`
 
@@ -120733,7 +123077,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedSkillsEnabledListChanged object`
 
-        The list of Claude Science featured skills individually turned on for members was changed for the organization.
+        The list of featured skills individually turned on for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_enabled_list_changed"`
 
@@ -120749,7 +123093,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceFeaturedSkillsDisabledListChanged object`
 
-        The list of Claude Science featured skills individually turned off for members was changed for the organization.
+        The list of featured skills individually turned off for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_disabled_list_changed"`
 
@@ -120826,6 +123170,22 @@ so keep paging until `has_more` is `false`.
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change
+
+      - `KeylessSignInEnabled object`
+
+        The setting that allows members to use the API without an API key, by signing in to an app, was changed for the organization.
+
+        - `type: optional "keyless_sign_in_enabled"`
+
+          default: keyless_sign_in_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so it was on.
 
       - `ClaudeAcademyInferenceEnabled object`
 
@@ -121101,7 +123461,7 @@ so keep paging until `has_more` is `false`.
 
       - `ClaudeScienceAutoModeEnabled object`
 
-        The Claude Science setting that lets members use auto mode, in which Claude approves its own actions instead of asking the member to approve each one, was changed for the organization.
+        The setting that lets members use auto mode in the standalone Claude Science desktop app was changed for the organization. In auto mode, Claude approves its own actions instead of asking the member to approve each one.
 
         - `type: optional "claude_science_auto_mode_enabled"`
 
@@ -121130,6 +123490,22 @@ so keep paging until `has_more` is `false`.
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the organization had never opted in or out.
+
+      - `ProductFeedbackEnabled object`
+
+        The setting that lets members share product feedback with Anthropic was changed for the organization.
+
+        - `type: optional "product_feedback_enabled"`
+
+          default: product_feedback_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization.
 
       - `ClaudeSecurityManageAllProjectsEnabled object`
 
@@ -121179,6 +123555,22 @@ so keep paging until `has_more` is `false`.
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
 
+      - `ClaudeDuetProactiveUsageCreditsEnabled object`
+
+        The setting that lets Claude Duet's scheduled morning briefs and check-ins use usage credits when a member is at a usage limit was changed.
+
+        - `type: optional "claude_duet_proactive_usage_credits_enabled"`
+
+          default: claude_duet_proactive_usage_credits_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the organization's default applied.
+
       - `ArtifactPublicBrowsingEnabled object`
 
         The setting that lets members browse public artifacts and their creators in Explore was changed for the organization.
@@ -121218,6 +123610,22 @@ so keep paging until `has_more` is `false`.
         - `type: optional "artifact_listed_by_default_enabled"`
 
           default: artifact_listed_by_default_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ArtifactBadgesEnabled object`
+
+        The Achievements setting, which shows members achievements and rankings for the artifacts shared across the organization, was changed for the organization.
+
+        - `type: optional "artifact_badges_enabled"`
+
+          default: artifact_badges_enabled
 
         - `current_value: optional boolean or null`
 
@@ -121883,6 +124291,22 @@ so keep paging until `has_more` is `false`.
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the default (off) applied.
 
+      - `MemberChatAPIKeysEnabled object`
+
+        The setting that lets members save their own API keys for the sites that plugins use in their chats was changed for the organization.
+
+        - `type: optional "member_chat_api_keys_enabled"`
+
+          default: member_chat_api_keys_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the organization's default applied.
+
       - `ClaudeCodeSelfHostedEnvironmentsEnabled object`
 
         The Claude Code self-hosted environments setting was changed for the organization.
@@ -121978,6 +124402,150 @@ so keep paging until `has_more` is `false`.
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so its default applied.
+
+      - `ClaudeMeetingsVoiceRequestsEnabled object`
+
+        The setting that lets members ask Claude out loud, in meetings, for what needs their connectors was changed for the organization.
+
+        - `type: optional "claude_meetings_voice_requests_enabled"`
+
+          default: claude_meetings_voice_requests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsTrustedGuestsEnabled object`
+
+        The setting that allows trusted guests, people from outside the organization whom a member trusts, was changed.
+
+        - `type: optional "claude_meetings_trusted_guests_enabled"`
+
+          default: claude_meetings_trusted_guests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsReplyLimitMembers object`
+
+        The limit on how replies from members' connectors post, in meetings with only members and trusted guests, was changed.
+
+        - `type: optional "claude_meetings_reply_limit_members"`
+
+          default: claude_meetings_reply_limit_members
+
+        - `current_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so members chose.
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+      - `ClaudeMeetingsReplyLimitGuests object`
+
+        The limit on how replies from members' connectors post, in meetings with other external guests, was changed.
+
+        - `type: optional "claude_meetings_reply_limit_guests"`
+
+          default: claude_meetings_reply_limit_guests
+
+        - `current_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+      - `ArtifactMotionRecordEnabled object`
+
+        The setting that lets members record their screen, camera and microphone and add the recording to a Motion piece was changed for the organization.
+
+        - `type: optional "artifact_motion_record_enabled"`
+
+          default: artifact_motion_record_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsGuestCallLimit object`
+
+        The most that Claude may do in meetings with other external guests was changed: answer, answer once a member approves it, or only transcribe.
+
+        - `type: optional "claude_meetings_guest_call_limit"`
+
+          default: claude_meetings_guest_call_limit
+
+        - `current_value: optional "answers" or "asks_first" or "only_transcribes" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"answers"`
+
+          - `"asks_first"`
+
+          - `"only_transcribes"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "answers" or "asks_first" or "only_transcribes" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
+          - `"answers"`
+
+          - `"asks_first"`
+
+          - `"only_transcribes"`
+
+          - `"unspecified"`
 
     - `id: optional string`
 
@@ -124513,7 +127081,7 @@ so keep paging until `has_more` is `false`.
 
       The parent organization whose settings were updated.
 
-    - `updates: array of Name or ClaudeForIntuneBrowserSSOEnabled or MicrosoftLoginDomains`
+    - `updates: array of Name or ClaudeForIntuneBrowserSSOEnabled or MicrosoftLoginDomains or ComplianceKeysDisabled`
 
       The setting changes applied in this update.
 
@@ -124564,6 +127132,22 @@ so keep paging until `has_more` is `false`.
         - `previous_value: optional array of string`
 
           The domains immediately before this change
+
+      - `ComplianceKeysDisabled object`
+
+        The parent organization setting that stops its owners and admins from creating API keys with compliance access was changed. Existing keys and the keys of its organizations aren't affected.
+
+        - `type: optional "compliance_keys_disabled"`
+
+          default: compliance_keys_disabled
+
+        - `current_value: optional boolean or null`
+
+          Whether the setting was on immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Whether the setting was on immediately before this change
 
     - `id: optional string`
 
@@ -138809,6 +141393,242 @@ so keep paging until `has_more` is `false`.
 
       Tagged ID of the workspace the request was scoped to, e.g. "wrkspc_01HX...". For organization-scoped credentials this is the organization's default workspace. May differ from the workspace the store was created in when the store is account-scoped.
 
+  - `PlatformMessageBatchDeleted object`
+
+    A Message Batch, with its results, was deleted via DELETE /v1/messages/batches/{message_batch_id}.
+
+    - `type: optional "platform_message_batch_deleted"`
+
+      default: platform_message_batch_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `message_batch_id: string`
+
+      The ID of the deleted Message Batch, e.g. "msgbatch_01HX...".
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `PlatformOAuthAppClientSecretCreated object`
 
     A client secret was created for an OAuth app, so the app can authenticate with it.
@@ -140013,7 +142833,7 @@ so keep paging until `has_more` is `false`.
 
       The field-level changes applied in this update
 
-      - `type: "apple_ios_attestation_environment" or "apple_ios_bundles" or "client_federation_rule_id" or 10 more`
+      - `type: "apple_ios_attestation_environment" or "apple_ios_bundles" or "client_federation_rule_id" or 11 more`
 
         The OAuth app field that changed
 
@@ -140042,6 +142862,8 @@ so keep paging until `has_more` is `false`.
         - `"unspecified"`
 
         - `"user_restrictions"`
+
+        - `"verification_status"`
 
       - `current_value: string`
 
@@ -147660,6 +150482,242 @@ so keep paging until `has_more` is `false`.
         - `ip_address: optional string or null`
 
         - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `PlatformUserProfileDeleted object`
+
+    A user profile was deleted.
+
+    - `type: optional "platform_user_profile_deleted"`
+
+      default: platform_user_profile_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `user_profile_id: string`
+
+      Tagged ID of the deleted user profile
 
     - `id: optional string`
 
@@ -176531,6 +179589,10 @@ so keep paging until `has_more` is `false`.
 
     - `token_name: optional string or null`
 
+    - `tunnel_id: optional string or null`
+
+      Id of the one tunnel that the token is limited to; absent for a token that is not limited to one tunnel
+
   - `TunnelTokenRevealed object`
 
     The Cloudflare connector secret for a tunnel was revealed to the caller.
@@ -178472,7 +181534,7 @@ so keep paging until `has_more` is `false`.
 
   - `ClaudeUserSettingsUpdated object`
 
-    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
+    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `claude_code_pr_steward_enabled`, `claude_code_pr_steward_instructions`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
 
     - `type: optional "claude_user_settings_updated"`
 
@@ -178684,7 +181746,7 @@ so keep paging until `has_more` is `false`.
 
         - `user_agent: optional string or null`
 
-    - `updates: array of FullName or DisplayName or ArtifactsEnabled or 21 more`
+    - `updates: array of FullName or DisplayName or ArtifactsEnabled or 23 more`
 
       - `FullName object`
 
@@ -179075,6 +182137,30 @@ so keep paging until `has_more` is `false`.
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change
+
+      - `ClaudeCodePrStewardEnabled object`
+
+        The user's own PR Steward setting, which lets Claude look after their pull requests, was changed.
+
+        - `type: optional "claude_code_pr_steward_enabled"`
+
+          default: claude_code_pr_steward_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change; missing or null means that the user had saved no setting, so the organization's applied.
+
+      - `ClaudeCodePrStewardInstructions object`
+
+        The user's own instructions for PR Steward were updated. Values omitted.
+
+        - `type: optional "claude_code_pr_steward_instructions"`
+
+          default: claude_code_pr_steward_instructions
 
     - `id: optional string`
 
@@ -181867,7 +184953,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
 ### Activity List Response
 
-- `ActivityListResponse = AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 693 more`
+- `ActivityListResponse = AbuseDecisionReceived or AccountDeleted or AccountMigrationCompleted or 704 more`
 
   - `AbuseDecisionReceived object`
 
@@ -207420,6 +210506,258 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `ClaudeCodeApprovalsOrgPolicyUpdated object`
+
+    An admin changed the organization policy setting of Claude Approvals for one GitHub organization: whether its policy applies, or which repository holds it.
+
+    - `type: optional "claude_code_approvals_org_policy_updated"`
+
+      default: claude_code_approvals_org_policy_updated
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `enabled: boolean`
+
+      Whether the policy applies after the update.
+
+    - `github_account_id: number`
+
+      Numeric GitHub ID of the GitHub organization that the policy applies to.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `ghe_configuration_id: optional number or null`
+
+      ID of the GitHub Enterprise Server configuration that the GitHub organization is on. Null for github.com.
+
+    - `github_repository_id: optional number or null`
+
+      Numeric GitHub ID of the repository that holds the policy after the update. Null for the GitHub organization's own `claude-config`.
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `repository_ghe_configuration_id: optional number or null`
+
+      ID of the GitHub Enterprise Server configuration that the repository is on. Null for github.com, and where `github_repository_id` is null.
+
   - `ClaudeCodeApprovalsOrgSettingsUpdated object`
 
     Claude Approvals was set to on or off for the whole Claude organization. When the actor is a person, that person set it in the organization's settings. With a `system_actor`, a policy file in one of the organization's repositories turned it on. With an `anthropic_actor`, Anthropic staff turned it off. These last two happen only where the organization had no saved value.
@@ -219016,6 +222354,258 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       No longer populated. Where `claude_file_id` is present, resolve the name via the Compliance API files endpoint; sandbox and desktop exports carry no file id.
 
+  - `ClaudeFileImported object`
+
+    Claude downloaded a file, or part of one, from a connector.
+
+    - `type: optional "claude_file_imported"`
+
+      default: claude_file_imported
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `mcp_server_id: string`
+
+      ID of the connector (MCP server) that the file came from, e.g. "mcpsrv_01Ab...".
+
+    - `size_bytes: number`
+
+      Size of the whole file in bytes.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `claude_chat_id: optional string or null`
+
+      ID of the chat that the file was downloaded for, e.g. "claude_chat_01HX...". Null if it wasn't downloaded for a chat, or if the chat is incognito or couldn't be confirmed.
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `file_sha256: optional string or null`
+
+      SHA-256 digest of the file's contents, in lowercase hex. Null if the file was downloaded in parts, if the download didn't finish, or if the organization has a customer-managed key.
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `source_origin: optional string or null`
+
+      Scheme, host and port that the file came from, e.g. "https://files.example.com", without the path and query. A host that could contain a key or token appears as its match in the connector's host list, e.g. "*.example.com", or as "credential-redacted.invalid". Null if the organization has a customer-managed key.
+
   - `ClaudeFileTextExtracted object`
 
     Text was extracted from a file that a user added, and the file had a Microsoft Purview sensitivity label.
@@ -223491,6 +227081,258 @@ curl https://api.anthropic.com/v1/compliance/activities \
       - `"unspecified"`
 
       - `"user_action"`
+
+  - `ClaudePluginListedWebRequestSitesAccepted object`
+
+    The new sites in a plugin version were accepted for the organization by an admin, so Claude can reach them.
+
+    - `type: optional "claude_plugin_listed_web_request_sites_accepted"`
+
+      default: claude_plugin_listed_web_request_sites_accepted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      The marketplace the plugin belongs to.
+
+    - `opened_site_count: number`
+
+      How many sites this change opened for the organization.
+
+    - `plugin_id: string`
+
+      The plugin whose new sites were accepted.
+
+    - `plugin_version_id: string`
+
+      The version whose sites were accepted.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+    - `previous_plugin_version_id: optional string or null`
+
+      The version whose sites the organization had accepted before this change. Unset when there was none.
 
   - `ClaudePluginSecurityScanOverrideUpdated object`
 
@@ -237252,6 +241094,10 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       format: date-time
 
+    - `omits_unsupported_files: optional boolean or null`
+
+      True when the member who started a migration of the whole organization chose to publish projects without the files a claude.ai artifact cannot hold, where those files were all that kept a project from being published whole. Otherwise absent, including on activities recorded before this field existed. A migration can leave files out in other ways that this field does not record.
+
     - `organization_id: optional string or null`
 
       Organization ID this activity is associated with
@@ -242486,7 +246332,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Tagged ID of the updated environment
 
-    - `updates: array of Name or Description or Visibility or 5 more`
+    - `updates: array of Name or Description or Visibility or 6 more`
 
       The field-level changes applied in this update
 
@@ -242693,6 +246539,18 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_num_packages: number`
 
           Number of distinct package specs to install before the change, counted across every package manager.
+
+      - `Products object`
+
+        The products that may start new sessions in the environment were set, or may have been where the outcome of a failed change is not known. The earlier list is not recorded.
+
+        - `type: optional "products"`
+
+          default: products
+
+        - `current_products: optional array of string`
+
+          Names of the products that may start new sessions in the environment after the change, such as `claude_tag`; empty when every product may.
 
     - `id: optional string`
 
@@ -257010,6 +260868,486 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `MarketplaceManagerRoleAssigned object`
+
+    Admin allowed an RBAC custom role to manage an organization plugin marketplace.
+
+    - `type: optional "marketplace_manager_role_assigned"`
+
+      default: marketplace_manager_role_assigned
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      Tagged ID of the marketplace the role may now manage
+
+    - `role_id: string`
+
+      Tagged ID of the role
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `MarketplaceManagerRoleUnassigned object`
+
+    Admin stopped an RBAC custom role from managing an organization plugin marketplace.
+
+    - `type: optional "marketplace_manager_role_unassigned"`
+
+      default: marketplace_manager_role_unassigned
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `marketplace_id: string`
+
+      Tagged ID of the marketplace the role no longer manages
+
+    - `role_id: string`
+
+      Tagged ID of the role
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `MarketplaceUpdated object`
 
     Admin updated an organization marketplace.
@@ -261924,6 +266262,478 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       How many people the notes were sent to.
 
+  - `MeetingTrustedGuestAdded object`
+
+    A member added an external guest to their list of trusted guests for meetings.
+
+    - `type: optional "meeting_trusted_guest_added"`
+
+      default: meeting_trusted_guest_added
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `trusted_guest_id: string`
+
+      Tagged ID of the guest, e.g. "mttg_01HX...": the same for every record of the same guest in this organization.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `MeetingTrustedGuestRemoved object`
+
+    A member removed an external guest from their list of trusted guests for meetings.
+
+    - `type: optional "meeting_trusted_guest_removed"`
+
+      default: meeting_trusted_guest_removed
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `trusted_guest_id: string`
+
+      Tagged ID of the guest, as on meeting_trusted_guest_added.
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `OrgAnalyticsAPICapabilityUpdated object`
 
     Organization analytics_api capability was enabled or disabled.
@@ -262630,7 +267440,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `OrgCapabilityGrantAdded object`
 
-    A capability grant was added to a workspace or role.
+    A capability grant was added to a workspace, a role, or a cloud account linked in the Verification Portal.
 
     - `type: optional "org_capability_grant_added"`
 
@@ -262848,11 +267658,15 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `principal_id: string`
 
-      Tagged ID of the principal the grant was added to.
+      The principal the grant was added to: the tagged ID of a workspace or role, an AWS account ID, or a Google Cloud project number.
 
-    - `principal_type: "rbac_role" or "unspecified" or "workspace"`
+    - `principal_type: "aws_account" or "google_cloud_project" or "rbac_role" or 2 more`
 
-      The kind of principal the grant was added to.
+      The kind of principal the grant was added to (values may be added over time).
+
+      - `"aws_account"`
+
+      - `"google_cloud_project"`
 
       - `"rbac_role"`
 
@@ -262880,7 +267694,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `OrgCapabilityGrantRemoved object`
 
-    A capability grant was removed from a workspace or role.
+    A capability grant was removed from a workspace, a role, or a cloud account linked in the Verification Portal.
 
     - `type: optional "org_capability_grant_removed"`
 
@@ -263098,11 +267912,15 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `principal_id: string`
 
-      Tagged ID of the principal the grant was removed from.
+      The principal the grant was removed from: the tagged ID of a workspace or role, an AWS account ID, or a Google Cloud project number.
 
-    - `principal_type: "rbac_role" or "unspecified" or "workspace"`
+    - `principal_type: "aws_account" or "google_cloud_project" or "rbac_role" or 2 more`
 
-      The kind of principal the grant was removed from.
+      The kind of principal the grant was removed from (values may be added over time).
+
+      - `"aws_account"`
+
+      - `"google_cloud_project"`
 
       - `"rbac_role"`
 
@@ -278742,6 +283560,260 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
 
+  - `OrgHipaaFullConfigurationEnabled object`
+
+    The unified HIPAA configuration, which extends the HIPAA configuration to unified Claude, Claude Code cloud sessions and other cloud features, was enabled for the organization.
+
+    - `type: optional "org_hipaa_full_configuration_enabled"`
+
+      default: org_hipaa_full_configuration_enabled
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `reason: "admin_opt_in" or "enabled_by_anthropic" or "unspecified"`
+
+      Why the unified HIPAA configuration was enabled: "admin_opt_in" when an administrator of the organization enabled it, "enabled_by_anthropic" when Anthropic enabled it for the organization.
+
+      - `"admin_opt_in"`
+
+      - `"enabled_by_anthropic"`
+
+      - `"unspecified"`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `acknowledgement_version_label: optional string or null`
+
+      Version label of the acknowledgement text that the administrator was shown and agreed to when enabling the unified HIPAA configuration; absent when Anthropic enabled the configuration.
+
+    - `baa_content_hash: optional string or null`
+
+      SHA-256 digest (hex) of the Business Associate Agreement that the administrator accepted when enabling the unified HIPAA configuration; absent when no agreement was accepted at that step, for example because Anthropic enabled the configuration.
+
+    - `baa_version_label: optional string or null`
+
+      Version label of the Business Associate Agreement that the administrator accepted when enabling the unified HIPAA configuration, e.g. "2026-05-06"; absent when no agreement was accepted at that step, for example because Anthropic enabled the configuration.
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `OrgHipaaSelfServeEnabled object`
 
     A primary owner accepted the Business Associate Agreement and enabled the HIPAA configuration for the organization through the self-serve flow.
@@ -283562,6 +288634,16 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         - `user_agent: optional string or null`
 
+    - `audience: "groups" or "organization" or "unspecified"`
+
+      Who can see the published entry: the whole organization, or only the groups in installation_preference_group_ids. Unspecified on a denial, and on an accepted update to an existing library entry that kept that entry's audience.
+
+      - `"groups"`
+
+      - `"organization"`
+
+      - `"unspecified"`
+
     - `content_hash: string`
 
       SHA-256 digest (hex) of the submitted version's archive, as submitted. Set only on a record whose publish_completed is true, and may be empty even there. A digest of the content, never the content itself.
@@ -283621,6 +288703,10 @@ curl https://api.anthropic.com/v1/compliance/activities \
     - `installation_preference: optional string or null`
 
       The installation preference the submission was accepted with: "available", "auto_install" or "required". Unset on a denial, and when an update to an existing library entry was accepted without one.
+
+    - `installation_preference_group_ids: optional array of string`
+
+      The groups chosen to receive the accepted entry at its installation_preference; when audience is "groups" they are the only members who can see it. Empty on a denial and when no groups were chosen.
 
     - `library_submission_id: optional string or null`
 
@@ -286591,6 +291677,246 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `ip_address: optional string or null`
 
         - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `OrgProductDataDeletionRequested object`
+
+    Deletion of a product's data for all members of the organization was requested.
+
+    - `type: optional "org_product_data_deletion_requested"`
+
+      default: org_product_data_deletion_requested
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `product: "claude_duet" or "unspecified"`
+
+      The product whose data is to be deleted.
+
+      - `"claude_duet"`
+
+      - `"unspecified"`
 
     - `id: optional string`
 
@@ -295164,7 +300490,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         - `user_agent: optional string or null`
 
-    - `updates: array of Name or Capabilities or RedactContent or 166 more`
+    - `updates: array of Name or Capabilities or RedactContent or 178 more`
 
       - `Name object`
 
@@ -295945,6 +301271,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
 
+      - `BrowserSignInCodeLookupEnabled object`
+
+        The setting that lets members have Claude find one-time sign-in codes and offer them for approval in its browsers was changed for the organization.
+
+        - `type: optional "browser_sign_in_code_lookup_enabled"`
+
+          default: browser_sign_in_code_lookup_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
       - `CodeExecutionNetworkEgressEnabled object`
 
         The code execution network egress setting was changed for the organization.
@@ -296143,7 +301485,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceEnabled object`
 
-        The setting that turns Claude Science on or off for the organization was changed.
+        The setting that turns the standalone Claude Science desktop app on or off for the organization was changed.
 
         - `type: optional "claude_science_enabled"`
 
@@ -296159,7 +301501,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceMemoryEnabled object`
 
-        The Claude Science memory setting was changed for the organization.
+        The memory setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_memory_enabled"`
 
@@ -296175,7 +301517,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceCustomConnectorsEnabled object`
 
-        The Claude Science custom connectors setting was changed for the organization.
+        The custom connectors setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_custom_connectors_enabled"`
 
@@ -296191,7 +301533,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceCustomSkillsEnabled object`
 
-        The Claude Science custom skills setting was changed for the organization.
+        The custom skills setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_custom_skills_enabled"`
 
@@ -296207,7 +301549,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceManagedNetworkAllowlistEnabled object`
 
-        The Claude Science setting that puts the network allowlist under the organization's management, instead of each member managing their own, was changed for the organization.
+        The setting that puts the network allowlist for the standalone Claude Science desktop app under the organization's management, instead of each member managing their own, was changed for the organization.
 
         - `type: optional "claude_science_managed_network_allowlist_enabled"`
 
@@ -296239,7 +301581,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceModalEnabled object`
 
-        The Claude Science setting that lets members connect Modal cloud compute was changed for the organization.
+        The setting that lets members connect Modal cloud compute in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_modal_enabled"`
 
@@ -296255,7 +301597,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceScientificModelEndpointsEnabled object`
 
-        The Claude Science scientific model endpoints setting was changed for the organization.
+        The scientific model endpoints setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_scientific_model_endpoints_enabled"`
 
@@ -296271,7 +301613,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceNetworkAllowlistChanged object`
 
-        The hostnames on the organization's Claude Science network allowlist, which applies to members while the organization manages the allowlist, were changed.
+        The hostnames on the organization's network allowlist for the standalone Claude Science desktop app were changed. The allowlist applies to members while the organization manages it.
 
         - `type: optional "claude_science_network_allowlist_changed"`
 
@@ -296287,7 +301629,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceModalWorkspaceAllowlistChanged object`
 
-        The Claude Science Modal cloud compute workspace allowlist setting was changed for the organization.
+        The Modal cloud compute workspace allowlist setting for the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_modal_workspace_allowlist_changed"`
 
@@ -296815,7 +302157,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedConnectorsDefaultChanged object`
 
-        The organization-wide default for Claude Science featured connectors was changed for the organization.
+        The organization-wide default for featured connectors in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_default_changed"`
 
@@ -296831,7 +302173,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedConnectorsEnabledListChanged object`
 
-        The list of Claude Science featured connectors individually turned on for members was changed for the organization.
+        The list of featured connectors individually turned on for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_enabled_list_changed"`
 
@@ -296847,7 +302189,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedConnectorsDisabledListChanged object`
 
-        The list of Claude Science featured connectors individually turned off for members was changed for the organization.
+        The list of featured connectors individually turned off for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_connectors_disabled_list_changed"`
 
@@ -296863,7 +302205,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedSkillsDefaultChanged object`
 
-        The organization-wide default for Claude Science featured skills was changed for the organization.
+        The organization-wide default for featured skills in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_default_changed"`
 
@@ -296879,7 +302221,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedSkillsEnabledListChanged object`
 
-        The list of Claude Science featured skills individually turned on for members was changed for the organization.
+        The list of featured skills individually turned on for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_enabled_list_changed"`
 
@@ -296895,7 +302237,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceFeaturedSkillsDisabledListChanged object`
 
-        The list of Claude Science featured skills individually turned off for members was changed for the organization.
+        The list of featured skills individually turned off for members in the standalone Claude Science desktop app was changed for the organization.
 
         - `type: optional "claude_science_featured_skills_disabled_list_changed"`
 
@@ -296972,6 +302314,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change
+
+      - `KeylessSignInEnabled object`
+
+        The setting that allows members to use the API without an API key, by signing in to an app, was changed for the organization.
+
+        - `type: optional "keyless_sign_in_enabled"`
+
+          default: keyless_sign_in_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so it was on.
 
       - `ClaudeAcademyInferenceEnabled object`
 
@@ -297247,7 +302605,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       - `ClaudeScienceAutoModeEnabled object`
 
-        The Claude Science setting that lets members use auto mode, in which Claude approves its own actions instead of asking the member to approve each one, was changed for the organization.
+        The setting that lets members use auto mode in the standalone Claude Science desktop app was changed for the organization. In auto mode, Claude approves its own actions instead of asking the member to approve each one.
 
         - `type: optional "claude_science_auto_mode_enabled"`
 
@@ -297276,6 +302634,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the organization had never opted in or out.
+
+      - `ProductFeedbackEnabled object`
+
+        The setting that lets members share product feedback with Anthropic was changed for the organization.
+
+        - `type: optional "product_feedback_enabled"`
+
+          default: product_feedback_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization.
 
       - `ClaudeSecurityManageAllProjectsEnabled object`
 
@@ -297325,6 +302699,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
 
+      - `ClaudeDuetProactiveUsageCreditsEnabled object`
+
+        The setting that lets Claude Duet's scheduled morning briefs and check-ins use usage credits when a member is at a usage limit was changed.
+
+        - `type: optional "claude_duet_proactive_usage_credits_enabled"`
+
+          default: claude_duet_proactive_usage_credits_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the organization's default applied.
+
       - `ArtifactPublicBrowsingEnabled object`
 
         The setting that lets members browse public artifacts and their creators in Explore was changed for the organization.
@@ -297364,6 +302754,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `type: optional "artifact_listed_by_default_enabled"`
 
           default: artifact_listed_by_default_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ArtifactBadgesEnabled object`
+
+        The Achievements setting, which shows members achievements and rankings for the artifacts shared across the organization, was changed for the organization.
+
+        - `type: optional "artifact_badges_enabled"`
+
+          default: artifact_badges_enabled
 
         - `current_value: optional boolean or null`
 
@@ -298029,6 +303435,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so the default (off) applied.
 
+      - `MemberChatAPIKeysEnabled object`
+
+        The setting that lets members save their own API keys for the sites that plugins use in their chats was changed for the organization.
+
+        - `type: optional "member_chat_api_keys_enabled"`
+
+          default: member_chat_api_keys_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the organization's default applied.
+
       - `ClaudeCodeSelfHostedEnvironmentsEnabled object`
 
         The Claude Code self-hosted environments setting was changed for the organization.
@@ -298124,6 +303546,150 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change. Null means the setting had not been set for the organization, so its default applied.
+
+      - `ClaudeMeetingsVoiceRequestsEnabled object`
+
+        The setting that lets members ask Claude out loud, in meetings, for what needs their connectors was changed for the organization.
+
+        - `type: optional "claude_meetings_voice_requests_enabled"`
+
+          default: claude_meetings_voice_requests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsTrustedGuestsEnabled object`
+
+        The setting that allows trusted guests, people from outside the organization whom a member trusts, was changed.
+
+        - `type: optional "claude_meetings_trusted_guests_enabled"`
+
+          default: claude_meetings_trusted_guests_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsReplyLimitMembers object`
+
+        The limit on how replies from members' connectors post, in meetings with only members and trusted guests, was changed.
+
+        - `type: optional "claude_meetings_reply_limit_members"`
+
+          default: claude_meetings_reply_limit_members
+
+        - `current_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so members chose.
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+      - `ClaudeMeetingsReplyLimitGuests object`
+
+        The limit on how replies from members' connectors post, in meetings with other external guests, was changed.
+
+        - `type: optional "claude_meetings_reply_limit_guests"`
+
+          default: claude_meetings_reply_limit_guests
+
+        - `current_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "members_choose" or "never_post" or "require_review" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
+          - `"members_choose"`
+
+          - `"never_post"`
+
+          - `"require_review"`
+
+          - `"unspecified"`
+
+      - `ArtifactMotionRecordEnabled object`
+
+        The setting that lets members record their screen, camera and microphone and add the recording to a Motion piece was changed for the organization.
+
+        - `type: optional "artifact_motion_record_enabled"`
+
+          default: artifact_motion_record_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the plan default applied.
+
+      - `ClaudeMeetingsGuestCallLimit object`
+
+        The most that Claude may do in meetings with other external guests was changed: answer, answer once a member approves it, or only transcribe.
+
+        - `type: optional "claude_meetings_guest_call_limit"`
+
+          default: claude_meetings_guest_call_limit
+
+        - `current_value: optional "answers" or "asks_first" or "only_transcribes" or "unspecified" or null`
+
+          Setting value immediately after this change
+
+          - `"answers"`
+
+          - `"asks_first"`
+
+          - `"only_transcribes"`
+
+          - `"unspecified"`
+
+        - `previous_value: optional "answers" or "asks_first" or "only_transcribes" or "unspecified" or null`
+
+          Setting value immediately before this change. Null means the setting had not been set for the organization, so the default applied.
+
+          - `"answers"`
+
+          - `"asks_first"`
+
+          - `"only_transcribes"`
+
+          - `"unspecified"`
 
     - `id: optional string`
 
@@ -300659,7 +306225,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       The parent organization whose settings were updated.
 
-    - `updates: array of Name or ClaudeForIntuneBrowserSSOEnabled or MicrosoftLoginDomains`
+    - `updates: array of Name or ClaudeForIntuneBrowserSSOEnabled or MicrosoftLoginDomains or ComplianceKeysDisabled`
 
       The setting changes applied in this update.
 
@@ -300710,6 +306276,22 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional array of string`
 
           The domains immediately before this change
+
+      - `ComplianceKeysDisabled object`
+
+        The parent organization setting that stops its owners and admins from creating API keys with compliance access was changed. Existing keys and the keys of its organizations aren't affected.
+
+        - `type: optional "compliance_keys_disabled"`
+
+          default: compliance_keys_disabled
+
+        - `current_value: optional boolean or null`
+
+          Whether the setting was on immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Whether the setting was on immediately before this change
 
     - `id: optional string`
 
@@ -314955,6 +320537,242 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       Tagged ID of the workspace the request was scoped to, e.g. "wrkspc_01HX...". For organization-scoped credentials this is the organization's default workspace. May differ from the workspace the store was created in when the store is account-scoped.
 
+  - `PlatformMessageBatchDeleted object`
+
+    A Message Batch, with its results, was deleted via DELETE /v1/messages/batches/{message_batch_id}.
+
+    - `type: optional "platform_message_batch_deleted"`
+
+      default: platform_message_batch_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `message_batch_id: string`
+
+      The ID of the deleted Message Batch, e.g. "msgbatch_01HX...".
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
   - `PlatformOAuthAppClientSecretCreated object`
 
     A client secret was created for an OAuth app, so the app can authenticate with it.
@@ -316159,7 +321977,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
       The field-level changes applied in this update
 
-      - `type: "apple_ios_attestation_environment" or "apple_ios_bundles" or "client_federation_rule_id" or 10 more`
+      - `type: "apple_ios_attestation_environment" or "apple_ios_bundles" or "client_federation_rule_id" or 11 more`
 
         The OAuth app field that changed
 
@@ -316188,6 +322006,8 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `"unspecified"`
 
         - `"user_restrictions"`
+
+        - `"verification_status"`
 
       - `current_value: string`
 
@@ -323806,6 +329626,242 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `ip_address: optional string or null`
 
         - `user_agent: optional string or null`
+
+    - `id: optional string`
+
+      Unique identifier for the activity e.g. 'activity_abcd1234'
+
+    - `created_at: optional string`
+
+      When this activity occurred.
+
+      format: date-time
+
+    - `organization_id: optional string or null`
+
+      Organization ID this activity is associated with
+
+    - `organization_uuid: optional string or null`
+
+      Organization UUID where the activity occurred. Null when the activity is not tied to an organization (for example, login and logout events or calls to the Compliance API).
+
+  - `PlatformUserProfileDeleted object`
+
+    A user profile was deleted.
+
+    - `type: optional "platform_user_profile_deleted"`
+
+      default: platform_user_profile_deleted
+
+    - `actor: APIActor or UserActor or UnauthenticatedUserActor or 8 more`
+
+      - `APIActor object`
+
+        - `type: optional "api_actor"`
+
+          default: api_actor
+
+        - `api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `UserActor object`
+
+        - `type: optional "user_actor"`
+
+          default: user_actor
+
+        - `email_address: string`
+
+          format: email
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `user_id: string`
+
+      - `UnauthenticatedUserActor object`
+
+        - `type: optional "unauthenticated_user_actor"`
+
+          default: unauthenticated_user_actor
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+        - `unauthenticated_email_address: optional string or null`
+
+          format: email
+
+      - `AnthropicActor object`
+
+        - `type: optional "anthropic_actor"`
+
+          default: anthropic_actor
+
+        - `email_address: optional string or null`
+
+          format: email
+
+      - `SystemActor object`
+
+        Automated background processing performed by Anthropic systems, acting
+        without a user or customer credential.
+
+        - `type: optional "system_actor"`
+
+          default: system_actor
+
+        - `service: optional string or null`
+
+          Name of the automated process that performed the action, when known.
+
+      - `AdminAPIKeyActor object`
+
+        - `type: optional "admin_api_key_actor"`
+
+          default: admin_api_key_actor
+
+        - `admin_api_key_id: string`
+
+        - `ip_address: string`
+
+        - `user_agent: string`
+
+      - `ServiceAccountActor object`
+
+        - `type: optional "service_account_actor"`
+
+          default: service_account_actor
+
+        - `ip_address: string`
+
+        - `service_account_id: string`
+
+        - `user_agent: string`
+
+      - `ScimDirectorySyncActor object`
+
+        - `type: optional "scim_directory_sync_actor"`
+
+          default: scim_directory_sync_actor
+
+        - `directory_id: string`
+
+        - `workos_event_id: string`
+
+        - `idp_connection_type: optional string or null`
+
+      - `FederatedIdentityActor object`
+
+        A federated external workload authenticated via a verified OIDC token.
+
+        Carries the verified issuer, subject, and audience claims from the
+        presented JWT.
+
+        - `type: optional "federated_identity_actor"`
+
+          default: federated_identity_actor
+
+        - `issuer: string`
+
+        - `subject: string`
+
+        - `audience: optional array of string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+      - `FederatedActor object`
+
+        An external identity asserted by a trusted provider — a cloud-provider
+        gateway or a customer-registered federation issuer — acting without an
+        Anthropic-provisioned account or service account.
+
+        - `type: optional "federated_actor"`
+
+          default: federated_actor
+
+        - `provider: Aws or Azure or Gcp or Oidc`
+
+          - `Aws object`
+
+            Asserting party: the AWS account the organization is bound to.
+
+            - `type: optional "aws"`
+
+              default: aws
+
+            - `account_id: string`
+
+            - `signed_principal: string`
+
+              The AWS-signed ARN of the IAM principal that requested the token.
+
+          - `Azure object`
+
+            Asserting party: the Azure subscription the organization is bound to.
+
+            - `type: optional "azure"`
+
+              default: azure
+
+            - `subscription_id: string`
+
+          - `Gcp object`
+
+            Asserting party: the GCP project the organization is bound to.
+
+            - `type: optional "gcp"`
+
+              default: gcp
+
+            - `project_number: string`
+
+          - `Oidc object`
+
+            Asserting party: a customer-registered OIDC federation issuer.
+
+            - `type: optional "oidc"`
+
+              default: oidc
+
+            - `issuer: optional string or null`
+
+              The federation issuer's URL. Null when the presented credential failed verification.
+
+        - `ip_address: optional string or null`
+
+        - `subject: optional string or null`
+
+          The provider's verified identifier for the caller; its form depends on the provider.
+
+        - `user_agent: optional string or null`
+
+      - `AttestedDeviceActor object`
+
+        An attested mobile device authenticated via Apple App Attest.
+
+        - `type: optional "attested_device_actor"`
+
+          default: attested_device_actor
+
+        - `external_client_id: string`
+
+        - `kid_hash: string`
+
+        - `ip_address: optional string or null`
+
+        - `user_agent: optional string or null`
+
+    - `user_profile_id: string`
+
+      Tagged ID of the deleted user profile
 
     - `id: optional string`
 
@@ -352677,6 +358733,10 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
     - `token_name: optional string or null`
 
+    - `tunnel_id: optional string or null`
+
+      Id of the one tunnel that the token is limited to; absent for a token that is not limited to one tunnel
+
   - `TunnelTokenRevealed object`
 
     The Cloudflare connector secret for a tunnel was revealed to the caller.
@@ -354618,7 +360678,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
   - `ClaudeUserSettingsUpdated object`
 
-    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
+    User updated their personal settings. Only changes to `account_advisor_memory_enabled`, `analysis_tool_enabled`, `artifacts_enabled`, `claude_code_pr_steward_enabled`, `claude_code_pr_steward_instructions`, `cli_op_permissions_enabled`, `conversation_preferences`, `cowork_global_instructions`, `enabled_saffron` (memory, when saved for one organization), `google_calendar_integration_enabled`, `mcp_tools_enabled`, `past_chat_search_enabled` (when saved for one organization) and `web_search_enabled` are recorded; older events may also list other settings. The `previous_value` and `current_value` of `mcp_tools_enabled` can be null or absent, and are always null when `organization_id` is null.
 
     - `type: optional "claude_user_settings_updated"`
 
@@ -354830,7 +360890,7 @@ curl https://api.anthropic.com/v1/compliance/activities \
 
         - `user_agent: optional string or null`
 
-    - `updates: array of FullName or DisplayName or ArtifactsEnabled or 21 more`
+    - `updates: array of FullName or DisplayName or ArtifactsEnabled or 23 more`
 
       - `FullName object`
 
@@ -355221,6 +361281,30 @@ curl https://api.anthropic.com/v1/compliance/activities \
         - `previous_value: optional boolean or null`
 
           Setting value immediately before this change
+
+      - `ClaudeCodePrStewardEnabled object`
+
+        The user's own PR Steward setting, which lets Claude look after their pull requests, was changed.
+
+        - `type: optional "claude_code_pr_steward_enabled"`
+
+          default: claude_code_pr_steward_enabled
+
+        - `current_value: optional boolean or null`
+
+          Setting value immediately after this change
+
+        - `previous_value: optional boolean or null`
+
+          Setting value immediately before this change; missing or null means that the user had saved no setting, so the organization's applied.
+
+      - `ClaudeCodePrStewardInstructions object`
+
+        The user's own instructions for PR Steward were updated. Values omitted.
+
+        - `type: optional "claude_code_pr_steward_instructions"`
+
+          default: claude_code_pr_steward_instructions
 
     - `id: optional string`
 

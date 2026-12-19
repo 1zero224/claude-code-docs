@@ -6,7 +6,7 @@ featureMetadata:
   betaHeader: fast-mode-2026-02-01
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 使用相同的 Messages API 端点，推理速度更快。无论速度设置如何，ZDR 均适用。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 使用相同的 Messages API 端点，推理速度更快。无论速度设置如何，ZDR 均适用。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -28,19 +28,21 @@ featureMetadata:
 * **Messages API**：在请求中设置 `speed: "fast"`。
 * **Managed Agents**：在智能体的模型对象上设置 `speed`，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
 
-“Fast mode”（快速模式）以溢价定价提供最高 2.5 倍的每秒输出令牌数。在请求中设置 `speed: "fast"` 即可选择启用。快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段。
+“Fast mode”（快速模式）以溢价定价提供最高 2.5 倍的每秒输出令牌数。在请求中设置 `speed: "fast"` 即可选择启用。
+
+快速模式可在 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 上使用。快速模式在 Claude Opus 5 上处于研究预览阶段。[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)列出了每个模型可用的平台。
 
 ## 快速模式的工作原理
 
 快速模式使用更快的推理配置运行同一模型。智能水平和能力不会发生任何变化。
 
 * 与标准速度相比，每秒输出令牌数最高可提升 2.5 倍
-* 速度优势集中在 “output tokens per second”（每秒输出令牌数），即 OTPS，而非 “time to first token”（首个令牌生成时间），即 TTFT
+* 速度优势适用于 “output tokens per second”（每秒输出令牌数），即 OTPS，而非 “time to first token”（首个令牌生成时间），即 TTFT
 * 与 “[streaming](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)”（流式传输）兼容，在流式传输中 OTPS 的提升最为明显
 
 ## 基本用法
 
-快速模式仅适用于受支持的模型。有关详细信息（包括哪些模型需要 beta 标头），请参阅[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
+选择[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)中为您的平台列出的模型，并在其中确认该模型是否需要 beta 标头。然后，在请求中设置速度：
 
 <CodeGroup>
   ```bash cURL
@@ -200,15 +202,21 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Refactor this module to use dependency injection");
-  let params =
-      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096).speed(Speed::Fast);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .speed(Speed::Fast)
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", response.text());
   ```
 </CodeGroup>
+
+### Microsoft Foundry 上的快速模式
 
 在 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上，快速模式有自己的模型 ID，速度由部署决定。请将快速模式请求发送到快速模式模型的部署，并省略 `speed`：
 
@@ -368,11 +376,15 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Hello");
-  let params =
-      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).speed(Speed::Fast);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .speed(Speed::Fast)
+      .build();
   let response = client.messages().create(params).await?;
 
   if let Some(speed) = response.usage.speed {
@@ -719,14 +731,10 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
           let call = client.messages().create(&params).max_retries(max_retries);
           match call.await {
               Ok(message) => return Ok(message),
-              Err(CallError::Api(error))
-                  if error.kind() == ApiErrorKind::RateLimit && is_fast =>
-              {
+              Err(CallError::Api(error)) if error.kind() == ApiErrorKind::RateLimit && is_fast => {
                   params.speed = Nullable::Unset;
               }
-              Err(CallError::Api(error))
-                  if error.status().is_server_error() && max_attempts > 1 =>
-              {
+              Err(CallError::Api(error)) if error.status().is_server_error() && max_attempts > 1 => {
                   max_attempts -= 1;
               }
               Err(CallError::Connection(_) | CallError::Timeout(_)) if max_attempts > 1 => {
@@ -737,12 +745,20 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
       }
   }
 
-  let client = Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let question = MessageParam::user("Hello");
-  let params =
-      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).speed(Speed::Fast);
-  let message = create_message_with_fast_fallback(&client, params, 3).await?;
+      let question = MessageParam::user("Hello");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .speed(Speed::Fast)
+          .build();
+      let message = create_message_with_fast_fallback(&client, params, 3).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -753,7 +769,7 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 ## 定价
 
-快速模式在整个 “context window”（上下文窗口）范围内按标准费率的倍数定价，包括输入令牌超过 200k 的请求。在 Claude Models on Google Cloud (Google managed) 上，快速模式价格由 Google Cloud 设定。请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
+快速模式在整个 “context window”（上下文窗口）范围内按标准费率的倍数定价，包括输入令牌超过 200k 的请求：
 
 | 模型 | 输入 | 输出 |
 | ----- | ----- | ----- |
@@ -762,12 +778,9 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 | Claude Opus 5.5 | $8 USD / MTok | $40 USD / MTok |
 | Claude Opus 5 | $10 USD / MTok | $50 USD / MTok |
 
-快速模式定价可与其他定价调整因素叠加：
+[提示缓存倍数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)和[数据驻留倍数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#data-residency-pricing)在快速模式价格的基础上叠加应用。有关完整的定价详情，请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#fast-mode-pricing)页面。
 
-* [提示缓存倍数](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)在快速模式定价的基础上叠加应用。
-* [数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency)倍数在快速模式定价的基础上叠加应用。
-
-有关完整的定价详情，请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#fast-mode-pricing)页面。
+在 Claude Models on Google Cloud (Google managed) 上，快速模式价格由 Google Cloud 设定。有关这些价格，请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。
 
 ## 可用性
 
@@ -775,34 +788,48 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 具有默认的快速�
 
 ### API 支持
 
-快速模式仅在以下模型上可用。如果您的模型不支持快速模式，您可以迁移到支持快速模式的模型，例如 Claude Opus 5.5。请参阅 [Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。
+要在 Claude Opus 5 上使用快速模式，请联系您的客户经理。
 
-要在 Claude Opus 5 上使用快速模式，请联系您的客户经理或[加入候补名单](https://claude.com/fast-mode)。
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在请求中设置 `speed: "fast"`。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体的模型对象上设置 `speed`，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-* 用法：在请求中设置 `speed: "fast"`。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) |
-| 可用<sup>1</sup> | [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| 可用<sup>1</sup> | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| 研究预览 | Claude API | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 研究预览 | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Opus 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 研究预览 | Claude Opus 5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Opus 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | Claude Opus 5.5 |
 
 1. 在 Microsoft Foundry 上，快速模式有自己的模型 ID，以 `-fast` 结尾。请将请求发送到快速模式模型的部署，并省略 `speed`。
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：在智能体的模型对象上设置 `speed`，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| 研究预览 | Claude API | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2 |
+
+1. 在 Microsoft Foundry 上，快速模式有自己的模型 ID，以 `-fast` 结尾。请将请求发送到快速模式模型的部署，并省略 `speed`。
 
 ### 所需的 beta 请求头
 
@@ -812,7 +839,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | API | 模型 |
 | ----- | ----- | ----- |
-| `fast-mode-2026-02-01` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview) |
+| `fast-mode-2026-02-01` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Claude Opus 5 |
 
 ### 数据处理
 
@@ -820,7 +847,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 使用相同的 Messages API 端点，推理速度更快。无论速度设置如何，ZDR 均适用。 | — |
 
 适用的端点：

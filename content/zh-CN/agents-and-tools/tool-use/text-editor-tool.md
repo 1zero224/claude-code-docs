@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在您的环境中运行的客户端工具。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在您的环境中运行的客户端工具。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -249,12 +249,16 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question =
       MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .add_tool(ToolTextEditor20250728::new().max_characters(10000));
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .add_tool(ToolTextEditor20250728::new().max_characters(10000))
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -597,12 +601,16 @@ Claude 可以使用 Anthropic 架构的文本编辑器工具来查看和修改�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question =
       MessageParam::user("There's a syntax error in my primes.py file. Can you help me fix it?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .add_tool(ToolTextEditor20250728::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .add_tool(ToolTextEditor20250728::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -1101,7 +1109,7 @@ Claude 首先使用文本编辑器工具查看文件：
 
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let reply = "I'll help you fix the syntax error in your primes.py file. First, let me take \
           a look at the file to identify the issue.";
@@ -1117,8 +1125,12 @@ Claude 首先使用文本编辑器工具查看文件：
           MessageParam::user([result]),
       ];
 
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-          .add_tool(ToolTextEditor20250728::new());
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_tool(ToolTextEditor20250728::new())
+          .build();
       let response = client.messages().create(params).await?;
       println!("{response:#?}");
       Ok(())
@@ -1576,7 +1588,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let reply = "I found the syntax error in your primes.py file. In the `get_primes` function, \
       there is a missing colon (:) at the end of the for loop line. Let me fix that for you.";
@@ -1601,8 +1613,12 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       MessageParam::user([result]),
   ];
 
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-      .add_tool(ToolTextEditor20250728::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages(messages)
+      .add_tool(ToolTextEditor20250728::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -1787,11 +1803,20 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       ```
 
       ```rust Rust
-      fn handle_editor_tool(call: &ToolUseBlock) -> Result<String, String> {
-          let command = call.input["command"].as_str().unwrap_or_default();
-          let file_path = call.input["path"].as_str().unwrap_or_default();
+      // cargo add serde --features derive
+      #[derive(Deserialize)]
+      struct EditorInput {
+          command: String,
+          path: String,
+      }
 
-          match command {
+      fn handle_editor_tool(call: &ToolUseBlock) -> Result<String, String> {
+          let EditorInput {
+              command,
+              path: file_path,
+          } = call.parse_input().map_err(|error| error.to_string())?;
+
+          match command.as_str() {
               "view" => todo!("Read and return file contents"),
               "str_replace" => todo!("Replace text in file"),
               "create" => todo!("Create new file"),
@@ -1925,17 +1950,19 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
       ```rust Rust
       // 处理 Claude 响应中的工具使用
-      let mut tool_results = Vec::new();
-      for call in response.tool_uses() {
-          // 根据命令运行工具
-          let result = handle_editor_tool(call);
+      let tool_results: Vec<_> = response
+          .tool_uses()
+          .map(|call| {
+              // 根据命令运行工具
+              let result = handle_editor_tool(call);
 
-          // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
-          tool_results.push(match result {
-              Ok(output) => call.result(output),
-              Err(error) => call.error_result(error),
-          });
-      }
+              // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
+              match result {
+                  Ok(output) => call.result(output),
+                  Err(error) => call.error_result(error),
+              }
+          })
+          .collect();
       ```
     </CodeGroup>
   </Step>
@@ -2143,6 +2170,8 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
       ```
 
       ```rust Rust
+      // cargo add uuid --features v4
+
       /// 在编辑文件前为其创建备份。
       fn backup_file(file_path: &Path, backup_dir: &Path) -> io::Result<Option<PathBuf>> {
           if !file_path.exists() {
@@ -2544,13 +2573,11 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -2558,7 +2585,7 @@ Claude 识别出语法错误，并使用 `str_replace` 命令进行修复：
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 在您的环境中运行的客户端工具。 | — |
 
 适用的端点：

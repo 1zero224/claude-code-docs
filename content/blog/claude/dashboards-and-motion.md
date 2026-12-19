@@ -10,7 +10,7 @@ Date October 8, 2026
 Reading time 6 min
   -
 ShareCopy link
-Starting today, Claude can turn your data into a dashboard that stays current, and your ideas into an animated explainer for your next presentation. Claude Dashboards connects to a data platform like BigQuery, Databricks or Snowflake, or a CRM tool like Salesforce, and is in beta on paid plans. Claude Motion is in beta on Team and Enterprise. Claude Docs, Slides, and Design are out of beta and available on every plan, including Free.
+Starting today, Claude can turn your data into a dashboard that stays current, and your ideas into an animated explainer for your next presentation. Claude Dashboards connects to a data platform like BigQuery, Databricks or Snowflake, or a CRM tool like Salesforce, and is in beta on paid plans. Claude Motion is generally available on Team and Enterprise. Claude Docs, Slides, and Design are out of beta and available on every plan, including Free.
 [Asking questions about company data](https://claude.com/resources/articles/how-anthropic-enables-self-service-data-analytics-with-claude) usually means filing a ticket or writing SQL. And ideas that would land better in motion usually end up as another static slide. So people wait, or skip it. Claude could already help with parts of this. Now you can ask for the dashboard or the animation itself, and see how Claude made it. Each chart shows the query behind it, and each animation is built as code you can edit. Claude makes the first version, and you decide what gets shared.
 ## Claude Dashboards: ask quick questions of your company’s data
 Connect your company’s data platform, such as Amazon Redshift, BigQuery, ClickHouse, Databricks, or Snowflake, and ask a question in plain language. Claude pulls answers from your data, builds the dashboard, and keeps it current as the data changes. It works with your other connectors too. For example, you can ask for a dashboard of your Salesforce opportunities. Dashboards work well for quick, exploratory questions, like how this week’s signups compare with last month’s. Click any number to see the query behind it, or ask Claude to explain it. Each chart shows when its data was last refreshed.
@@ -40,6 +40,15 @@ Open Claude and ask for what you need, like “Build a dashboard of this quarter
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 17, 2026
+### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
+Claude Platform
+](https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards)[
+Article Dec 17, 2026
+### Talk instead of type with Claude in more apps and languages
+Dictate in almost any app on your computer, have Claude help you write, and translate conversations out loud.
+Claude apps
+](https://claude.com/resources/articles/talk-instead-of-type)[
 Article Dec 16, 2026
 ### Let users sign up and connect to your plugin with their Claude account
 Developers can now add Claude as a sign in option for their plugin. Available today in beta.
@@ -58,15 +67,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise
-1 more: Claude appsClaude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Make your own phone widgets with Claude
-You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
-Claude apps
-](https://claude.com/resources/articles/make-widgets)
+](https://claude.com/resources/articles/salesforce-in-claude)
 View more

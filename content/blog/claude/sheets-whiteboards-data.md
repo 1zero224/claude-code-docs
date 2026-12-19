@@ -10,6 +10,7 @@ Date November 10, 2026
 Reading time 6 min
   -
 ShareCopy link
+***Update, December 17, 2026:** Claude Whiteboards and Claude Sheets are now generally available on all plans, including Free.*
 Today we’re launching Claude Whiteboards and Claude Sheets in beta, and [Claude Dashboards (opens in new tab)](https://claude.com/resources/articles/dashboards-and-motion) becomes generally available as Claude Data. Whiteboards is a shared board where your team brainstorms with Claude, Sheets is a spreadsheet Claude builds and edits with you, and Claude Data adds data stories, certified queries, and live sharing. These are available on all paid plans.
 Working with Claude on a project often meant moving the output over to another tool or program, where Claude didn’t have live access to follow progress and changes. Now, your documents, boards, sheets, and dashboards can stay in Claude, with access for your team to continue editing together. When ready, you can bring the outputs directly into tools from our partners and continue working there.
 ## Claude Whiteboards
@@ -18,7 +19,7 @@ Many people use Claude as a thought partner, but brainstorming with it has typic
 Claude can now generate spreadsheets with tabs, formulas, formatting, and drop-downs, often from just a prompt like asking for a campaign tracker or a hiring budget. It can edit in the cells, outlining each new edit so you can track changes. You can share sheets with your team, so you and Claude can work on them together.
 For now, sheets have simple spreadsheet functionality, but we are working on adding more. When you need the full functionality of Excel, you can export your file to .xlsx or CSV, or use [Claude for Excel (opens in new tab)](https://claude.com/claude-for-microsoft-365). You can also continue working in partner tools including Airtable, Asana, monday.com, and Smartsheet.
 ## Claude Data
-[Claude Dashboards (opens in new tab)](https://claude.com/resources/articles/dashboards-and-motion) launched in beta in October, enabling teams to ask quick questions of their company’s data in tools like Amazon Redshift, BigQuery, and ClickHouse. Starting today, it’s generally available as Claude Data. We changed the name because the way companies use their data is broader than dashboards, and the product now covers how they work more broadly. Certified queries and live sharing are in beta. Here are some ways teams can use Claude Data:
+[Claude Dashboards (opens in new tab)](https://claude.com/resources/articles/dashboards-and-motion) launched in beta in October, enabling teams to ask quick questions of their company’s data in tools like Amazon Redshift, BigQuery, and ClickHouse. Starting today, it’s generally available as Claude Data. We changed the name because the way companies use their data is broader than dashboards, and the product now covers how they work more broadly. Certified queries and live sharing are generally available. Here are some ways teams can use Claude Data:
   - **Create certified definitions of metrics. **Your data team can certify the queries everyone should use, so you don’t end up building or working on dashboards with conflicting data. Charts built on these metrics carry a "certified" badge showing they’re certified.
   - **Craft stories** **from data.** You can work with Claude in Claude Data to draft data stories or narrated videos from your metrics, for you to review before sharing.
   - **Share current numbers with** **everyone.** With live sharing, your colleagues can see up-to-date numbers when they open a shared dashboard, even if they don’t have access to the connectors that keep that data current. Viewers see the results of the queries you’ve approved, and can’t run others with your access.
@@ -35,6 +36,15 @@ Claude Whiteboards, Sheets, and Data work on web, desktop, and mobile. Claude Da
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 17, 2026
+### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
+Claude Platform
+](https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards)[
+Article Dec 17, 2026
+### Talk instead of type with Claude in more apps and languages
+Dictate in almost any app on your computer, have Claude help you write, and translate conversations out loud.
+Claude apps
+](https://claude.com/resources/articles/talk-instead-of-type)[
 Article Dec 16, 2026
 ### Let users sign up and connect to your plugin with their Claude account
 Developers can now add Claude as a sign in option for their plugin. Available today in beta.
@@ -53,15 +63,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise
-1 more: Claude appsClaude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Make your own phone widgets with Claude
-You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
-Claude apps
-](https://claude.com/resources/articles/make-widgets)
+](https://claude.com/resources/articles/salesforce-in-claude)
 View more

@@ -38,13 +38,13 @@
 
 - Sonnet 4.6，`claude-sonnet-4-6`
 
+  - 在模型列表中，Sonnet 4.6 仅在 Team 和 Enterprise 计划中可用。
+
 - Opus 4.6，`claude-opus-4-6`
 
 - Opus 4.5，`claude-opus-4-5-20251101`
 
 - Haiku 4.5，`claude-haiku-4-5-20251001`
-
-- Sonnet 4.5，`claude-sonnet-4-5-20250929`
 
 ## 仅为当前会话更改模型
 
@@ -74,15 +74,13 @@
 
   - **对于 Opus 4.7**：`claude --model claude-opus-4-7`
 
-  - **对于 Sonnet 4.6**：`claude --model claude-sonnet-4-6`
+  - **对于 Sonnet 4.6**：  `claude --model claude-sonnet-4-6`
 
-  - **对于 Opus 4.6**：`claude --model claude-opus-4-6`
+  - **对于 Opus 4.6**：  `claude --model claude-opus-4-6`
 
-  - **对于 Opus 4.5**：`claude --model claude-opus-4-5-20251101`
+  - **对于 Opus 4.5**：  `claude --model claude-opus-4-5-20251101`
 
   - **对于 Haiku 4.5：**`claude --model claude-haiku-4-5-20251001`
-
-  - **对于 Sonnet 4.5**：`claude --model claude-sonnet-4-5-20250929`
 
 ## 为所有未来会话更改默认模型
 
@@ -124,8 +122,6 @@
 
 - Haiku 4.5：`echo 'export ANTHROPIC_MODEL="claude-haiku-4-5-20251001"' >> ~/.zshrc`
 
-- Sonnet 4.5：`echo 'export ANTHROPIC_MODEL="claude-sonnet-4-5-20250929"' >> ~/.zshrc`
-
 ### 对于 BASH 用户 (Linux)
 
 - Fable 5.2：`echo 'export ANTHROPIC_MODEL="claude-fable-5-2"' >> ~/.bashrc`
@@ -155,8 +151,6 @@
 - Opus 4.5：`echo 'export ANTHROPIC_MODEL="claude-opus-4-5-20251101"' >> ~/.bashrc`
 
 - Haiku 4.5：`echo 'export ANTHROPIC_MODEL="claude-haiku-4-5-20251001"' >> ~/.bashrc`
-
-- Sonnet 4.5：`echo 'export ANTHROPIC_MODEL="claude-sonnet-4-5-20250929"' >> ~/.bashrc`
 
 **步骤 3）**应用更改：
 

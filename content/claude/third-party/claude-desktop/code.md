@@ -86,13 +86,15 @@ To have Claude Desktop's restrictions apply in addition to your Claude Code poli
 
 With `"merge"`, Claude Desktop's policy values are layered under your Claude Code policy. For how Claude Code combines the two policies, see [Let an embedding host add policy](https://code.claude.com/docs/en/managed-settings#let-an-embedding-host-add-policy) in the Claude Code documentation. Requires Claude Code v2.1.133 or later, which Claude Desktop on 3P includes.
 
-Where you set the key differs for [server-managed settings](#server-managed-settings-with-the-claude-api) and for [a Claude apps gateway's `code` settings](#code-settings-from-a-claude-apps-gateway). For several sources on one device, or a `policyHelper`, whose output Claude Code never merges with Claude Desktop's values, see [Apply your policy on the device](https://claude.com/docs/third-party/claude-desktop/code-policy-status.md#apply-your-policy-on-the-device).
+If `managedMcpServers` lists a server or `allowedPluginMcpServers` is set, `"merge"` also stops Code sessions from loading the MCP servers that users add to Claude Code. Before you deploy `"merge"`, check [which MCP servers load in Code sessions](https://claude.com/docs/third-party/claude-desktop/code-keys.md#mcp-servers-that-load-in-code-sessions).
+
+Where you set `parentSettingsBehavior` differs for [server-managed settings](#server-managed-settings-with-the-claude-api) and for [a Claude apps gateway's `code` settings](#code-settings-from-a-claude-apps-gateway). For several sources on one device, or a `policyHelper`, whose output Claude Code never merges with Claude Desktop's values, see [Apply your policy on the device](https://claude.com/docs/third-party/claude-desktop/code-policy-status.md#apply-your-policy-on-the-device).
 
 > [!WARNING]
 >
 > With `"merge"`, two Claude Code policy keys weaken [`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/code-sandbox#reads-outside-the-working-directories). Leave both out of your Claude Code policy if you rely on the block.
 >
-> * **`sandbox.filesystem.allowManagedReadPathsOnly`**: limits the block to Claude's file tools, so a shell command that Claude Code recognizes as reading outside the working directories asks for approval instead of failing
+> * **`sandbox.filesystem.allowManagedReadPathsOnly`**: limits the block to Claude's file tools, so a shell command that Claude Code recognizes as reading outside the working directories [needs approval](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#reads-outside-the-working-directories) instead of failing
 > * **`allowManagedPermissionRulesOnly`**: removes the session's read access to its plugin and attachment folders, so skills that read their own files stop working
 
 To check the result, see [Policy status on the device](https://claude.com/docs/third-party/claude-desktop/code-policy-status.md).
@@ -115,9 +117,7 @@ Remote sessions over SSH and the iOS Simulator are off by default.
 
 ### Remote sessions over SSH
 
-A Code session can run its Claude Code engine on a remote host over SSH while the session's interface stays in Claude Desktop on the user's device. In a 3P deployment this is off until you set [`sshHostAllowlist`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostallowlist) in Claude Desktop's configuration or in the device's [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#interaction-with-claude-code-managed-settings-on-the-device), because the app forwards the session's inference credential to the host.
-
-The app forwards no credential where [a launcher on the host](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) starts Claude Code, or with [Amazon Bedrock and a named profile](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#amazon-bedrock-with-a-named-profile). [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) lists the credential kinds that work on a remote host and which keys apply there.
+To let users run Code sessions on another machine, [set up SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md). They're off until you allow hosts, because a session can [send your inference credential to the host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#inference-credentials-on-the-remote-host).
 
 ### iOS Simulator
 
@@ -139,12 +139,23 @@ Users can turn it on where Claude Desktop connects directly to Amazon Bedrock, A
 
 To keep Code Mode off, add `REPL` to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools). On a device that gets its configuration from a bootstrap server or from a [managed source](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#where-claude-desktop-reads-configuration-on-a-device) such as an MDM profile, Code Mode also stays off while any of these is true:
 
-* [`coworkEgressAllowedHosts`](https://claude.com/docs/third-party/claude-desktop/configuration#coworkegressallowedhosts) doesn't contain `*`
+* [`coworkEgressAllowedHosts`](https://claude.com/docs/third-party/claude-desktop/configuration#coworkegressallowedhosts) doesn't contain `*`, unless you [allow Code Mode where you require the sandbox](#allow-code-mode-where-you-require-the-sandbox)
 * [`allowedWorkspaceFolders`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders) is set
 * `disabledBuiltinTools` removes a tool from Code sessions
 * [`builtinToolPolicy`](https://claude.com/docs/third-party/claude-desktop/configuration#builtintoolpolicy) sets a tool or a rule to `"ask"`
 
 Whichever of these settings you use, a session that already runs in Code Mode on an SSH host can stay in Code Mode until the user archives or deletes the session.
+
+#### Allow Code Mode where you require the sandbox
+
+In Claude Desktop 19.39161.0 or later, you can let users turn on Code Mode in sessions that use [the sandbox](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md). Code Mode still stays off under `allowedWorkspaceFolders` and the [limits on built-in tools](#code-mode).
+
+> [!WARNING]
+>
+> Claude's scripts run outside the sandbox. If a web page or a file misleads Claude, a script can act with the user's full access and reach hosts outside `coworkEgressAllowedHosts`.
+
+1. In Claude Desktop's configuration, set [`codeModeWithSandboxEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#codemodewithsandboxenabled) to `true`.
+2. If [Claude Code managed settings](https://code.claude.com/docs/en/managed-settings) on the device or on an SSH host also require the sandbox, set `sandbox.allowCodeMode` to `true` in each file or profile that requires it.
 
 ### Nested sessions
 
@@ -157,7 +168,7 @@ To stop Claude from starting nested sessions (separate sessions for a task), add
 
 To turn off Code, set [`isClaudeCodeForDesktopEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#isclaudecodefordesktopenabled) to `false` in your Claude Desktop on 3P configuration. Users can no longer open Code. The Claude tab is unaffected.
 
-If you set `desktopHome` to `off`, keep Code on. For what `desktopHome` does, see [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md).
+To give users only Code, set `desktopHome` to `off` and keep Code on. For what `desktopHome` does, see [Unified Claude](https://claude.com/docs/third-party/claude-desktop/unified-claude.md).
 
 Turning off Code doesn't delete Code sessions or their conversations on users' devices. The app still deletes them after a period without activity if you set [`codeSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/data-storage#automatic-deletion-of-idle-sessions).
 

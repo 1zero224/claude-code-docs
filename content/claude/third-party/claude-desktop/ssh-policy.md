@@ -28,7 +28,7 @@ These settings reach the host:
 * **Files and folders**: [`allowedWorkspaceFolders`](#workspace-folders-on-the-remote-host) and [`blockReadsOutsideWorkingDirectories`](#reads-outside-working-directories-on-the-remote-host), both evaluated on the host.
 * **Network access**: `coworkEgressAllowedHosts`, as Claude Code managed settings. The network and filesystem sandbox that this key and `allowedWorkspaceFolders` produce needs Claude Code's [sandbox dependencies](https://code.claude.com/docs/en/sandbox-setup#set-up-linux-and-wsl2) on the host. Without them, commands run unsandboxed, unless you [refuse such sessions](#refuse-sessions-on-a-host-without-a-working-sandbox).
 * **MCP servers**: `managedMcpServers`, as the Claude Code managed setting that keeps the session from loading MCP servers that users define in Claude Code's own configuration on the host. The managed servers themselves are [reached from the device](https://claude.com/docs/third-party/claude-desktop/ssh-plugins.md#where-mcp-servers-run-in-a-remote-session).
-* **Plugins**: Claude Desktop copies plugins from your [allowed marketplaces](https://claude.com/docs/third-party/claude-desktop/extensions.md) to the host. It copies their `hooks` directories too, within the [limits on plugin hooks](https://claude.com/docs/third-party/claude-desktop/ssh-plugins.md#plugin-hooks-on-the-remote-host). For a hook that has to run on every host, see [Run a hook for every user](https://claude.com/docs/third-party/claude-desktop/extensions.md#run-a-hook-for-every-user).
+* **Plugins**: Claude Desktop copies plugins from your [allowed marketplaces](https://claude.com/docs/third-party/claude-desktop/extensions.md) to the host. It copies their `hooks` directories too, within the [limits on plugin hooks](https://claude.com/docs/third-party/claude-desktop/ssh-plugins.md#plugin-hooks-on-the-remote-host). For a hook that has to run on every host, see [Run a hook for every user](https://claude.com/docs/third-party/claude-desktop/hooks.md#run-a-hook-for-every-user).
 
 ### Workspace folders on the remote host
 
@@ -76,7 +76,7 @@ Check your hosts and entries for these cases:
 
 ### Reads outside working directories on the remote host
 
-[`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories) needs the host's sandbox dependencies to hide files from shell commands. On a host without them, or a Windows host, the key still confines Claude's file tools. For shell commands there, the key can only ask the user to approve those that Claude Code recognizes as reading outside the working directories, or whose command lines it can't analyze.
+[`blockReadsOutsideWorkingDirectories`](https://claude.com/docs/third-party/claude-desktop/configuration#blockreadsoutsideworkingdirectories) needs the host's sandbox dependencies to hide files from shell commands. On a host without them, or a Windows host, the key still confines Claude's file tools. Shell commands on those hosts can read outside the working directories, and [only some commands need approval](https://claude.com/docs/third-party/claude-desktop/code-sandbox.md#reads-outside-the-working-directories).
 
 Files that a user attaches stay readable, except on a Windows host, where this key keeps the session's plugin files and attachments outside the file tools' reach.
 
@@ -156,9 +156,7 @@ Check your policy, devices, and hosts for these cases:
 
 * **Claude Code managed settings on the host replace your policy**: they do so unless `parentSettingsBehavior` there is `"merge"`, and settings from a policy helper do so either way. `refuse` then applies only if settings on the host turn a sandbox on.
 
-* **Server-managed or gateway settings replace your policy**: with the [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md) as the inference provider, any [server-managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings) of the organization that owns the credential replace your policy, unless `parentSettingsBehavior` in them is `"merge"`. They do so on every host, even one with no managed settings of its own.
-
-  While they apply, Claude Code by default ignores most keys in a file or profile on the host, including `"merge"`. A [Claude apps gateway's `code` settings](https://claude.com/docs/third-party/claude-desktop/code#interaction-with-claude-code%E2%80%99s-own-managed-settings) rank the same way, but merge unless they set `"first-wins"`.
+* **Server-managed or gateway settings replace your policy**: they can do so on every host, even one that has no managed settings or whose managed settings set `"merge"`. For when each one replaces your policy, see [Server-managed settings with the Claude API](https://claude.com/docs/third-party/claude-desktop/code.md#server-managed-settings-with-the-claude-api) and [Code settings from a Claude apps gateway](https://claude.com/docs/third-party/claude-desktop/code.md#code-settings-from-a-claude-apps-gateway).
 
 * **Managed settings loosen the sandbox**: even under `"merge"`, values in the host's managed settings, the server-managed settings, or a gateway's `code` settings take priority over your policy's values. Examples are `sandbox.enabled` or `sandbox.failIfUnavailable` set to `false`.
 

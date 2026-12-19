@@ -18,7 +18,7 @@ In [**Auto mode**](https://claude.com/docs/third-party/claude-desktop/configurat
 
 > [!NOTE]
 >
-> For who reviews actions on a gateway deployment, see [Auto mode checks](https://claude.com/docs/third-party/claude-desktop/gateway.md#auto-mode-checks).
+> For who reviews actions on a gateway deployment, see [Auto mode checks](https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode.md).
 
 ## Turn Auto mode on or off
 
@@ -59,6 +59,7 @@ For example, describe an internal service, add one allow rule, and add one block
 
 * **Start each list with `"$defaults"`** to keep the built-in rules. An `environment`, `allow`, or `hard_deny` list without it can [replace them](https://code.claude.com/docs/en/auto-mode-config#override-the-block-and-allow-rules).
 * **Use [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools) to block a tool for certain.** A model applies these rules, and an `allow` rule can overrule a `soft_deny` rule.
+* **Use `hard_deny` for what a user shouldn't allow after one block.** In Claude Desktop 19.39161.1 or later, after the classifier blocks a command in a Code session, Claude Code usually asks the user, who can allow it, also where your `soft_deny` rule blocked it. It doesn't ask about a command that your `hard_deny` rule blocked, except after [repeated blocks](https://code.claude.com/docs/en/permission-modes#repeated-block-thresholds), when it asks about any blocked call.
 * **A value that Claude Desktop can't read turns Auto mode off** until you correct it, for example one with a misspelled member or more than 16,384 characters of JSON.
 
 **2. Set the key**
@@ -77,7 +78,7 @@ You can also deploy Claude Code's [`autoMode` settings](https://code.claude.com/
 
 * **Tasks** read the managed settings on the device, and never read [server-managed settings](https://code.claude.com/docs/en/server-managed-settings).
 * **Local Code sessions** read the managed settings on the device too, unless server-managed settings or [a Claude apps gateway's `code` settings](https://code.claude.com/docs/en/claude-apps-gateway-config#apply-code-settings-in-the-code-tab) [take priority](https://code.claude.com/docs/en/managed-settings#how-claude-code-combines-managed-sources). They also read `autoMode` entries from the user's own `~/.claude/settings.json`, which tasks don't read. To draft those entries, the user can run `/auto-mode-setup` in a local Code session.
-* **For Code sessions on an SSH host**, see [Managed configuration on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#managed-configuration-on-the-remote-host).
+* **For Code sessions on an SSH host**, see [Managed configuration on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#managed-configuration-on-the-remote-host).
 
 **2. Write the settings**
 
@@ -115,7 +116,7 @@ On a device that has the Claude Code CLI, run `claude auto-mode config` in a ter
 
 ## Choose the Auto mode classifier model
 
-In **Auto mode**, sessions [ask your model provider for a review first](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review), except on a gateway where [server-side Auto mode checks](https://claude.com/docs/third-party/claude-desktop/gateway.md#auto-mode-checks) are off. When the provider doesn't review the session, Claude Code's built-in safety check does.
+In **Auto mode**, sessions [ask your model provider for a review first](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review), except on a gateway where [server-side Auto mode checks](https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode.md) are off. When the provider doesn't review the session, Claude Code's built-in safety check does.
 
 The built-in safety check uses Claude Sonnet 5 by default, and [some sessions use a different model](https://code.claude.com/docs/en/permission-modes#default-classifier-model). The check sends Claude Code's ID for Sonnet 5, such as `claude-sonnet-5` on a gateway or `us.anthropic.claude-sonnet-5` with your region's prefix on Amazon Bedrock.
 
@@ -166,7 +167,7 @@ Check where your devices also set [`CLAUDE_CODE_AUTO_MODE_MODEL`](https://code.c
 3. Have Claude call a connector tool. If Code shows a card with **Stop** and **Continue**, select **Continue**.
 4. Check your provider's or gateway's logs for requests to the model you set
 
-If these requests don't appear, open `cli-diagnostics-log.txt` in the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). A [`verdict` line](https://claude.com/docs/third-party/claude-desktop/gateway#auto-mode-check-results-in-the-diagnostic-report) from your test means that your provider reviewed the action, which is expected. Without one, see [When your model doesn't review](https://code.claude.com/docs/en/permission-modes#classifier-model-not-reviewing).
+If these requests don't appear, open `cli-diagnostics-log.txt` in the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation.md#verifying-the-deployment). A [`verdict` line](https://claude.com/docs/third-party/claude-desktop/gateway-auto-mode#auto-mode-check-results-in-the-diagnostic-report) from your test means that your provider reviewed the action, which is expected. Without one, see [When your model doesn't review](https://code.claude.com/docs/en/permission-modes#classifier-model-not-reviewing).
 
 ## Run vetted connector tools without classifier review
 

@@ -251,7 +251,7 @@ The calculation currently happens outside the product, but the CSV export makes 
 
 If you need a one-off detailed breakdown, you can export a per-user, per-model spend report as a CSV from the Analytics page: in the spend section ("How much is Claude costing?") on the Overview tab, click "Export spend report" and choose MTD, last month, last 90 days, or a custom range up to 90 days back.
 
-### Spend by tag (beta)
+### Spend by tag
 
 Eligible organizations can add tags, such as a WBS code or client-matter number, to see spend by tag in **Organization settings > Spend > Usage > Spend by tag**. Tags work on projects and, if an owner allows it, on chats and sessions outside them. Not every Claude product is covered. Tag names and values are visible to all users in your organization, and amounts may not match your invoice. Learn more about **[tracking spend by cost code with project tags](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**.
 
@@ -260,6 +260,12 @@ Eligible organizations can add tags, such as a WBS code or client-matter number,
 Analytics chat lets you ask questions about your org's usage in plain language. Type a question—"show me daily spend for the last 30 days," "who are our top spenders," "what's our seat utilization rate"—and Claude returns a chart and a short written summary of what it found. You can follow up to refine, drill in, or pivot without starting over.
 
 Use this when you have a specific question and don't want to navigate the dashboard, or when you're exploring trends and want fast back-and-forth. Results cover the last 30 days by default; specify a different range in your question if you need it. Data refreshes daily. **[Learn more](https://support.claude.com/en/articles/14729354-use-analytics-chat-to-ask-claude-about-usage)**.
+
+### Smart Reports MCP (beta)
+
+With Smart Reports MCP, owners, Admins, and people in custom roles with Analytics access can ask Claude how your organization uses Claude. Use it to see what people use Claude for and what it costs at list price. You can also compare usage with data from connected tools, such as deals closed in your CRM.
+
+It's off by default, and an owner turns it on and chooses a data sensitivity level. Learn more about **[Smart Reports MCP](https://support.claude.com/en/articles/19100238)**.
 
 ### Analytics API
 
@@ -277,7 +283,7 @@ This is useful for the same per-skill ROI questions above, just broken down by i
 
 For organizations managing limits across many groups, the **[Admin API](https://support.claude.com/en/articles/15330651-claude-enterprise-admin-api-reference-guide)** moves cost-control workflows into scripts — automating increase-request reviews, flagging members near their limits, and surfacing rapidly changing usage at scale. The API reads every member's effective limit and month-to-date spend and sets or clears per-user overrides. Group, seat-type, org-level limits, and pooled group budgets are still configured in Organization settings. The Admin API's user-management endpoints (currently in beta for Enterprise organizations) also let you create groups, add or remove members, and read your custom roles programmatically. See **[User management](https://platform.claude.com/docs/en/manage-claude/user-management)**.
 
-The Admin API can also list project tags (beta), add values to a tag's list, and set a project's tags. Learn more about **[tracking spend by cost code with project tags](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**.
+The Admin API can also list project tags, add values to a tag's list, and set a project's tags. These endpoints are in beta. Learn more about **[tracking spend by cost code with project tags](https://support.claude.com/en/articles/18251257-track-spend-by-project-with-tags)**.
 
 ### Spend-threshold alerts
 

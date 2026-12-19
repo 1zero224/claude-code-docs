@@ -18,9 +18,11 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
   </Accordion>
 
   <Accordion title="如何获得 EFS 的访问权限？">
-    1. 如果 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面已显示 **Enterprise Frontier Safeguards**，请直接跳至第 2 步。否则，请联系您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
+    1. 如果 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面未显示 **Enterprise Frontier Safeguards**，请[申请 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。
     2. Anthropic 确认您的组织符合条件后，由组织管理员在 Claude Console 的[计划](https://platform.claude.com/settings/programs)页面接受条款。
     3. 要设置 EFS，请按照[适用于您平台的 EFS 设置指南](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)进行操作。
+
+    在 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform) 上，您需要通过您的 Anthropic 客户团队获取访问权限。
 
     在 Amazon Bedrock 上，您通过 AWS 获取访问权限。请参阅 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock)。
   </Accordion>
@@ -34,11 +36,15 @@ description: 关于 Enterprise Frontier Safeguards 常见问题的简短解答�
   </Accordion>
 
   <Accordion title="我是否必须为整个组织开启 EFS？">
-    不需要。在 Claude Platform 上，您一次为一个工作区[开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。您的其他工作区（包括任何使用 **Legacy ZDR** 的工作区）不会改变。访问透明度是一个例外。它可能会对您的整个组织开启，并且您无法将其关闭。请参阅[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)。
+    不需要。在 Claude Platform 上，您一次为一个工作区[开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。您的其他工作区（包括任何使用 **Legacy ZDR** 的工作区）不会改变。
 
     如果您在 Claude Models on Google Cloud (Anthropic managed) 或 Claude Platform on AWS 上使用 Legacy ZDR，请创建一个新工作区，并在创建时选择 **Enterprise Frontier Safeguards**。
+  </Accordion>
 
-    从使用 **Legacy ZDR** 的工作区向[需要 30 天数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)的模型发送的请求会失败，并返回 400 错误，除非 Anthropic 已授权您的组织在 Legacy ZDR 下使用该模型。请改从使用 EFS 或 Anthropic 管理的存储的工作区发送这些请求。
+  <Accordion title="使用 Legacy ZDR 的工作区能否使用需要数据保留的模型？">
+    仅当 Anthropic 已授权您的组织在 Legacy ZDR 下使用该模型时才可以。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+
+    如果没有该授权，对该模型的请求会失败。请改从使用 EFS 的工作区发送这些请求。您也可以使用 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)上的工作区，在这种情况下，Anthropic 会存储您的提示和响应的加密副本。
   </Accordion>
 
   <Accordion title="EFS 涵盖哪些数据？">

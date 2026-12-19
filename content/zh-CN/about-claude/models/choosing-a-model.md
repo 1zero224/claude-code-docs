@@ -6,12 +6,13 @@ description: 选择 Claude 模型意味着在能力、速度和成本之间取�
 
 ## 确定关键标准
 
-在选择 Claude 模型时，建议首先评估以下因素：
+在选择 Claude 模型之前，请权衡以下因素：
 
-* **能力：** 您需要模型具备哪些特定功能或能力来满足您的需求？
+* **能力：** 您的应用程序需要哪些功能和能力？
 * **速度：** 在您的应用程序中，模型需要多快做出响应？[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)在[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#supported-models)上以溢价定价提供最高 2.5 倍的输出速度。
 * **成本：** 您在开发和生产使用方面的预算是多少？
-* **Effort（努力程度）：** 多个 Claude 模型支持 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)，可在单个模型内以智能换取更低的 “latency”（延迟）和成本。调整 effort 通常比切换模型更有效。在 Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5 和 Claude Sonnet 5.5 上，请从默认值（`high`）开始，并根据您的评估结果向上或向下调整。在 Claude Opus 5.5 和 Claude Haiku 5.5 上，默认值为 `medium`；请从该值开始并以同样的方式调整。在 Claude Opus 4.8 和 Claude Opus 4.7 上，介于 `high` 和 `max` 之间的 `xhigh` effort 级别是大多数编码和智能体用例的最佳设置。
+
+[多个 Claude 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#feature-availability)支持 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 参数，可以用智能换取速度和成本。调整 effort 通常比切换模型更有效。请从您所用模型的[推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)开始，然后根据您的评估结果进行调整。
 
 ***
 
@@ -37,12 +38,12 @@ description: 选择 Claude 模型意味着在能力、速度和成本之间取�
 
 ### 选项 2：能力优先
 
-对于智能和高级能力至关重要的复杂任务，您可能希望采用能力优先的方式：使用最适合您任务的最强起点进行实施，之后再优化为更高效的模型：
+对于智能最为重要的复杂任务，请从能力强大的模型开始，然后再针对效率进行优化：
 
 1. 使用 Claude Opus 5.5 进行实现。
-2. 针对该模型[优化您的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)。
+2. 按照 [为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) 中的指导优化您的提示。
 3. 评估性能是否满足您的要求。
-4. 随着工作流程的进一步优化，考虑通过降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 或逐步降级模型来提高效率。
+4. 随着您优化工作流程，尝试更低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别或更高效的模型。
 5. 如果在 `xhigh` 或 `max` effort 下，您的评估结果在高要求推理或长周期智能体工作方面仍然不足，请改用 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)。
 
 这种方法最适合：
@@ -53,11 +54,15 @@ description: 选择 Claude 模型意味着在能力、速度和成本之间取�
 * 准确性比成本考虑更重要的应用程序
 * 高级编码和高自主性智能体工作
 
-**Claude Opus 5.5**（`claude-opus-5-5`）专为长时间运行的智能体编码和知识工作而构建，并始终启用 [“adaptive thinking”（自适应思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。如果您的集成强制使用工具（`tool_choice` 类型为 `any` 或 `tool`）、关闭思考，或使用 `computer_20251124` 计算机使用工具，请在切换之前查看[破坏性变更](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#breaking-changes)。
+以下模型适合这种方法：
 
-**Claude Fable 5.2**（`claude-fable-5-2`）是 Anthropic 面向所有客户开放的能力最强的模型。它专为高要求推理和长周期智能体工作而构建。**Claude Mythos 5.2**（`claude-mythos-5-2`）提供相同的能力，但仅面向通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织。这两个模型都始终启用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。如果您的代码会更改对话中的 `system`、`tools` 或较早的消息、在模型之间迁移对话、使用 `computer_20251124` 计算机使用工具，或使用顾问工具，请在切换之前查看 [Claude Fable 5.2 破坏性变更](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#breaking-changes)。
+* **Claude Opus 5.5**（`claude-opus-5-5`）专为长时间运行的智能体编码和知识工作而构建。
+* **Claude Fable 5.2**（`claude-fable-5-2`）是 Anthropic 面向所有客户开放的能力最强的模型。它专为高要求推理和长周期智能体工作而构建。
+* **Claude Mythos 5.2**（`claude-mythos-5-2`）具有与 Claude Fable 5.2 相同的能力。它仅面向通过 Anthropic 验证计划（例如 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)）验证的组织提供。
 
-有关上下文窗口、输出限制和价格，请参阅[所有模型](https://platform.claude.com/docs/zh-CN/models/overview#all-models)表。
+这三个模型都始终启用 [“adaptive thinking”（自适应思考）](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。有关它们的上下文窗口、输出限制和价格，请参阅[所有模型](https://platform.claude.com/docs/zh-CN/models/overview#all-models)表。
+
+在将现有代码迁移到这些模型之一之前，请查看[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)了解其破坏性变更。
 
 ## 模型选择矩阵
 

@@ -16,7 +16,7 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 
 “Extended thinking”（扩展思考）（`thinking.type: "enabled"` 搭配 `budget_tokens`）在 Claude 4.6 模型上已被弃用（使用它的请求仍会成功）。Claude 4.7 及更高版本的模型不支持它，并会拒绝使用它的请求，返回 400 错误。在支持思考的 Claude 4.5 及更早版本的模型上，扩展思考是唯一可用的思考模式。Claude Mythos Preview 同时支持两种模式。在两种模式均可用的情况下，请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。
 
-下表列出了每个模型支持的内容、默认值，以及它会以 400 错误拒绝的 `thinking.type` 值；未列为被拒绝的值均可接受。只有 Claude Sonnet 5.5 接受 `"between_tools"`，并且它用该值代替 `"disabled"`。
+下表列出了每个模型的思考类型、默认值，以及它会以 400 错误拒绝的 `thinking.type` 值。除 Claude Sonnet 5.5 之外的所有模型也都会拒绝 `"between_tools"`。有关每个可接受值的作用，请参阅[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。
 
 | 模型 | 思考类型 | 默认值 | 以 400 拒绝 |
 | ----- | ----- | ----- | ----- |
@@ -31,7 +31,7 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 | Claude Opus 5 | 仅自适应 | 开启 | `"enabled"`、`"disabled"`<sup>2</sup> |
 | Claude Opus 4.8 | 仅自适应 | 关闭 | `"enabled"` |
 | Claude Opus 4.7 | 仅自适应 | 关闭 | `"enabled"` |
-| Claude Sonnet 5.5 | 自适应、`between_tools`<sup>3</sup> | 开启 | `"enabled"`、`"disabled"` |
+| Claude Sonnet 5.5 | 自适应、`between_tools`<sup>2</sup> | 开启 | `"enabled"`、`"disabled"` |
 | Claude Sonnet 5 | 仅自适应 | 开启 | `"enabled"` |
 | Claude Haiku 5.5 | 仅自适应 | 开启 | `"enabled"`、`"disabled"`<sup>2</sup> |
 | Claude Opus 4.6 | 自适应、扩展（已弃用）<sup>1</sup> | 关闭 | 无 |
@@ -41,12 +41,11 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 | Claude Sonnet 4.5 | 仅扩展 | 关闭 | `"adaptive"` |
 
 *<sup>1</sup> `enabled` 和 `budget_tokens` 在这些模型上仍然有效，但已弃用；请改用自适应思考。*\
-*<sup>2</sup> Claude Opus 5 和 Claude Haiku 5.5 在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或更低时接受 `"disabled"`；将其与 effort `xhigh` 或 `max` 组合使用会返回 400 错误。在 Claude Opus 5 上，此限制针对每个请求强制执行。在 Claude Haiku 5.5 上，与当前生效级别不同的按消息设置的 effort 也会返回 400 错误。*\
-*<sup>3</sup> Claude Sonnet 5.5 在 effort 为 `high` 或更低时接受 `"between_tools"`。将其与 effort `xhigh` 或 `max` 组合使用会返回 400 错误，与当前生效级别不同的按消息设置的 effort 也会返回 400 错误。*
+*<sup>2</sup> 该模型仅在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或更低时接受此值。在思考关闭时，[按消息更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-cannot-change) 可能会返回 400 错误。*
 
-标记为`始终开启`的模型无法关闭思考。标记为`开启`的模型默认进行思考。Claude Opus 5、Claude Sonnet 5 和 Claude Haiku 5.5 接受 `thinking: {type: "disabled"}`。在 Claude Sonnet 5.5 上，发送 `thinking: {type: "between_tools"}` 以关闭前置思考。
+在标记为"始终开启"的模型上无法关闭思考。要在标记为"开启"的模型上关闭思考，请发送 `thinking: {type: "disabled"}`。例外是 Claude Sonnet 5.5，它使用 `thinking: {type: "between_tools"}` 来关闭前置思考（即响应之前的思考）。
 
-较早的 Claude 4 模型（Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4）仅支持扩展思考。有关其可用性，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。除非获得 Anthropic 的明确授权，否则 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5 和 Claude Mythos 5 在[旧版零数据保留（Legacy ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)下不可用。
+Claude Opus 4.1 仅支持扩展思考。有关其可用性，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
 
 ## 400 错误提示不支持 `"thinking.type.enabled"`
 
@@ -62,75 +61,69 @@ description: 诊断并修复思考功能故障：配置导致的 400 错误、�
 
 ## 发送 `thinking: {type: "disabled"}` 后出现 400 错误
 
-请求失败并返回 400 错误。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5 和 Claude Opus 5.5 上，消息为：
+错误消息和修复方法取决于模型。
+
+**[思考始终开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)**（例如 Claude Opus 5.5）会返回此消息：
 
 ```text wrap
-"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.
+"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and to minimize thinking, set "output_config.effort" to "low".
 ```
 
-在 Claude Mythos Preview（这些模型中唯一接受扩展思考的模型）上，消息为：
+省略 `thinking` (csharp, go: `Thinking`) 字段。要降低成本或延迟，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。如果您的目标是隐藏思考文本，这些模型已经[默认省略它](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
+
+Claude Mythos Preview 适用相同的修复方法，但其消息为：
 
 ```text wrap
 "thinking.type.disabled" is not supported for this model. Thinking defaults to adaptive mode when not specified; use "thinking.type.enabled" with "budget_tokens" for extended thinking.
 ```
 
-出现此错误是因为所有这些模型的思考始终开启（请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)）。
-
-省略 `thinking` 参数；这些模型无需任何配置即可进行思考。如果您的目标是让响应中不包含思考文本，请使用 `display: "omitted"` 而不是禁用思考；请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
-
-`"disabled"` 导致的 400 错误也可能出现在 Claude Opus 5 和 Claude Haiku 5.5 上，它们仅在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或更低时接受 `thinking: {type: "disabled"}`：将其与 effort `xhigh` 或 `max` 组合使用会被拒绝。请降低 effort 级别，或将 `thinking` 设置为 `{"type": "adaptive"}`。
-
-在 Claude Sonnet 5.5 上，`thinking: {type: "disabled"}` 在任何 effort 级别下都会返回 400 错误。消息为：
+**Claude Sonnet 5.5** 在任何 effort 级别下都会返回此消息：
 
 ```text wrap
 To turn thinking off on this model, send "thinking": {"type": "between_tools"} instead of {"type": "disabled"}. The model does not think before responding. The short updates it writes between tool calls come back as thinking blocks.
 ```
 
-要在 Claude Sonnet 5.5 上关闭前置思考，请改为发送 `thinking: {type: "between_tools"}`，且 effort 为 `high` 或更低。
+要关闭前置思考，请在 effort 为 `high` 或更低时发送 `thinking: {type: "between_tools"}`。
+
+**Claude Opus 5 和 Claude Haiku 5.5** 在 `xhigh` 或 `max` 时会返回[关于 effort 级别的消息](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-thinking-disabled)。请将 effort 降低到 `high` 或更低，或发送 `thinking: {type: "adaptive"}`。
 
 ## 400 错误提示不支持 `"thinking.type.between_tools"`
 
-请求失败并返回 400 错误，消息内容如下：
+请求失败并返回 400 错误，其消息开头为：
 
 ```text wrap
 "thinking.type.between_tools" is not supported for this model.
 ```
 
-出现此错误是因为只有 Claude Sonnet 5.5 接受 `thinking: {type: "between_tools"}`（请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)）。
-
-请仅向 Claude Sonnet 5.5 发送 `between_tools`。在其他模型上，请省略 `thinking`，或使用表中未列为被拒绝的 `thinking.type` 值。
+省略 `thinking` (csharp, go: `Thinking`) 字段，或发送[您的模型接受的值](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。只有 Claude Sonnet 5.5 接受 `"between_tools"`。
 
 ## 400 错误提示禁用思考时不支持某个 effort 级别
 
-在 Claude Sonnet 5.5 上，effort 为 `xhigh` 或 `max` 且带有 `thinking: {type: "between_tools"}` 的请求会失败并返回 400 错误，其消息为：
+请求失败并返回 400 错误，其消息会指出您发送的 effort 级别：
 
 ```text wrap
 output_config.effort 'xhigh' is not supported when thinking is disabled on this model. Use effort 'high' or below, or enable thinking.
 ```
 
-出现此错误是因为 Claude Sonnet 5.5 仅在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或更低时接受 `between_tools`。错误消息中说思考已禁用，是因为 `between_tools` 没有前置思考，即使请求并未发送 `"disabled"`。消息会指出请求发送的级别。
+将 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 降低到 `high` 或更低。当您在 Claude Opus 5 和 Claude Haiku 5.5 上使用 `"disabled"`，或在 Claude Sonnet 5.5 上使用 `"between_tools"` 关闭思考时，此限制适用。
 
-将 effort 降低到 `high` 或更低。要以 `xhigh` 或 `max` 运行，请使用自适应思考：省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`。这就是消息中"enable thinking"的含义。Claude Sonnet 5.5 会以 400 错误拒绝 `"enabled"`。
-
-当请求在 effort 为 `xhigh` 或 `max` 时发送 `thinking: {type: "disabled"}`，Claude Haiku 5.5 会返回相同的消息。它仅在 `high` 或更低时接受 `"disabled"`。请降低 effort，或将 `thinking` 设置为 `{"type": "adaptive"}`。
+要以 `xhigh` 或 `max` 运行，请使用自适应思考：省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {type: "adaptive"}`。这就是错误中"enable thinking"的含义。不要发送 `"enabled"`，这些模型会拒绝它。
 
 ## 400 错误提示禁用思考时 effort 不能更改
 
-在 Claude Sonnet 5.5 上，带有 `thinking: {type: "between_tools"}` 且其[按消息设置的 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 更改了级别的请求会失败并返回 400 错误，其消息为：
+设置了[按消息设置的 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的请求会失败，并返回类似如下的 400 错误：
 
 ```text wrap
 messages.N: output_config.effort 'low' differs from the 'high' in effect before it; effort cannot change when thinking is disabled on this model. Use effort 'high', or enable thinking.
 ```
 
-错误消息称思考已禁用，是因为 `between_tools` 没有前置思考。使用 `between_tools` 时，effort 不能在对话中途更改：与当前生效级别不同的按消息设置的 `output_config.effort` 会返回 400 错误。`messages.N` 是设置新级别的消息所在的位置。
+移除 `messages` 中位置 `N` 处的按消息设置的 effort，或将其设置为当前生效的级别。当 `thinking.type` 为 `"disabled"` 或 `"between_tools"` 时，[某些模型无法在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#errors)。
 
-移除该按消息设置的 effort，或将其设置为当前生效的级别。要在每个轮次中改变 effort，请使用自适应思考：省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`。这就是消息中"enable thinking"的含义。
-
-当使用 `thinking: {type: "disabled"}` 的请求设置了与当前生效级别不同的按消息设置的 effort 时，Claude Haiku 5.5 会返回相同的消息。请移除该按消息设置的 effort，或将 `thinking` 设置为 `{"type": "adaptive"}` 以在每个轮次中改变 effort。
+要在每个轮次中改变 effort，请使用自适应思考：省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {type: "adaptive"}`。这就是错误中"enable thinking"的含义。
 
 ## 400 错误提示不支持自适应思考
 
-请求失败并返回 400 错误，其消息内容为：
+请求失败并返回 400 错误，消息内容如下：
 
 ```text wrap
 adaptive thinking is not supported on this model
@@ -138,7 +131,7 @@ adaptive thinking is not supported on this model
 
 出现此错误是因为该模型仅支持扩展思考（请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)）。
 
-请改用 `thinking: {type: "enabled", budget_tokens: N}`；有关配置，请参阅[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)。
+请改用 `thinking: {type: "enabled", budget_tokens: N}`。有关配置，请参阅[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)。要使用自适应思考，请[迁移到更新的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
 ## 400 错误提示思考块不能被修改
 
@@ -156,19 +149,18 @@ adaptive thinking is not supported on this model
 
 ## 400 错误提示思考块签名无效
 
-向 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 或 Claude Haiku 5.5 重放先前思考块的请求可能会失败，并返回 400 `invalid_request_error`，其消息内容为：
+向[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)重放思考块的请求可能会失败，并返回 400 `invalid_request_error`，其消息开头为：
 
 ```text wrap
 messages.{i}.content.{j}: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to "drop_block".
 ```
 
-如果请求未发送 `thinking-binding-controls-2026-08-01` beta 标头，错误消息会附加 ``That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header.``
+该块未通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)：其之前的 `system` 提示、`tools` 或消息在两次请求之间发生了变化。只要您存储的历史记录中包含该更改，即使修复了代码，该错误也会重复出现。要继续对话，请执行以下操作之一：
 
-错误消息可能以一句说明更改内容的句子结尾：`system` 提示、`tools` 列表、第一个不同的消息或块、缺失或新增的内容，或者缺失或顺序错乱的早期思考块。这句话是供人阅读和记录日志用的。其措辞可能会变化，因此不要在代码中对其进行匹配。
+* **让 API 丢弃无效的思考。** 在重试请求及之后的每个请求上，发送 `thinking-binding-controls-2026-08-01` beta 标头，并将 `thinking.block_binding.prefix_mismatch_behavior` 设置为 `"drop_block"`。这需要 `thinking: {type: "adaptive"}`，因此如需保持思考关闭，请使用下一个选项。
+* **自行移除无效的思考。** 删除错误中指明的块及其之后的所有 `thinking` 和 `redacted_thinking` 块，并在之后的请求中不再包含它们。对于某些历史记录，您需要[删除所有思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#remove-by-hand)。
 
-如果错误消息在 ``Invalid `signature` in `thinking` block`` 之后就结束了，说明签名本身未通过验证：它被截断、修改或以空值发送回来，此时 `prefix_mismatch_behavior` 不适用。
-
-重放的思考块只有在其之前的 `system` 提示、`tools` 和消息保持不变时，才能通过 “prefix check”（前缀检查）。请参阅[哪些内容必须保持不变，以及原因](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。该错误表示对话中较早的某些内容在两次请求之间发生了变化。原因包括以下几种：
+然后修复根本原因，以免新的对话再遇到该错误。错误消息的其余部分可能会[指出更改的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#prefix-mismatch-error-details)。原因包括以下几种：
 
 * 某个轮次被编辑、重新排序或删除
 * 某个按轮次注入的提醒后来被移除
@@ -178,36 +170,31 @@ messages.{i}.content.{j}: Invalid `signature` in `thinking` block. The block is 
 
 对于此类调用，错误来自您的编辑或移除，而不是来自压缩。在摘要之后，Claude 仍会同时收到当时正在运行的调用及其最新结果。请在 `messages` 中保持该调用和该结果原样不变。将该调用之后的结果放在新的块中发送。
 
-服务器端[在令牌阈值处压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)和[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)永远不会触发此错误。使用[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)时，如果某个[保留的思考的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)不成立，您在摘要之后保留的轮次中的思考内容就会触发此错误。对于未设置 `thinking.block_binding.prefix_mismatch_behavior` 的请求，请参阅[哪些模型会运行前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
+为避免这些更改，请保持历史记录仅追加。按照发送和接收时的原样传回之前的轮次，并使用[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)添加指令，而不是编辑 `system` 或 `tools`。要裁剪历史记录，请使用服务器端的[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)或[在令牌阈值处压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold)，它们永远不会导致此错误。如果您使用[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)，您保留的轮次必须满足[保留的思考的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)。
 
-重试相同的请求体并不能清除该错误。如果存储的历史记录中包含该编辑，修复您的代码也无法清除。要继续对话，请执行以下操作之一：
+有两个类似的问题并不属于前缀检查失败：
 
-* 发送 `thinking-binding-controls-2026-08-01` beta 标头，并在重试请求及之后的每个请求上将 `thinking.block_binding.prefix_mismatch_behavior` 设置为 `"drop_block"`。这样请求就会成功，且不包含已失效的推理。在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` 仅适用于 `thinking: {"type": "adaptive"}`。在这些模型上使用任何其他思考设置时，您无法发送 `block_binding`，因此请使用下一个选项。
-* 删除错误中指明的块以及之后的所有 `thinking` 和 `redacted_thinking` 块，保留每个轮次的其他块不变。然后重试，并在之后的请求中不再包含已删除的块。
-
-然后修复根本原因，以免新的对话再遇到该错误。保持历史记录 “append-only”（仅追加）：按照发送和接收时的原样传回之前的轮次，使用[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)添加指令，而不是编辑 `system` 或 `tools`，并让服务器端的[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)或[压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)来完成任何裁剪。
-
-来自目标模型无法读取的模型的块永远不会产生此错误：API 会在该请求中丢弃它，并在使用 beta 标头时在 `input_transformations` 中报告。
+* **签名损坏：** 如果错误消息在 ``Invalid `signature` in `thinking` block`` 之后就结束了，说明签名被截断、修改或以空值发送回来。请按接收时的原样发回签名。`"drop_block"` 设置无法清除此错误。
+* **模型无法读取的块：** 在[切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)之后，API 会丢弃此类块，而不会报错。
 
 ## 响应中的 thinking 字段为空
 
 响应包含 `thinking` 块，但其 `thinking` 字段为空字符串，只有 `signature` 字段有值。
 
-出现这种情况是因为在某些模型上 `display` 默认为 `"omitted"`（请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)），这会返回不含文本的思考块。
+这在 Claude 4.7 及更高版本的模型和 Claude Mythos Preview 上属于预期行为，这些模型的 [`display` 默认为 `"omitted"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。要接收文本，请在思考配置中将 `display` (ruby: `display_`; csharp, go: `Display`) 设置为以下值之一：
 
-在思考配置中设置 `display: "summarized"` 以接收摘要后的思考文本。有关各模型的默认值，请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。如果您只想要某些模型在工具调用之间写出的简短状态行，而不需要推理内容，请改为设置 `display: "updates"`（该设置处于 beta 阶段）。请参阅[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
+* `"summarized"` 返回 Claude 推理过程的摘要。
+* `"updates"` 处于 beta 阶段，仅返回某些模型在工具调用之间写出的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
 
-`thinking` 字段为空的块仍然是完整的：`signature` 中保存着推理内容。请像处理其他块一样，将其随轮次一起发回。请参阅[原样发回助手轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#append-assistant-turns-exactly-as-returned)。
+`thinking` (csharp, go: `Thinking`) 字段为空的块仍然是完整的：签名中保存着推理内容。当您[发回该轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#append-assistant-turns-exactly-as-returned)时，请像处理其他块一样包含该块。
 
 ## 某些轮次没有出现思考块
 
 即使已配置思考，某些响应也完全不包含 `thinking` 块。
 
-这在自适应模式下是正常的：Claude 会对它判断为足够简单、可以直接回答的请求跳过思考。
+这在自适应思考中是正常的：当 Claude 判断可以直接回答时，会跳过思考。如需更多思考，请提高 effort 级别或[通过提示进行引导](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
 
-如果您希望更频繁或更深入地进行思考，请提高 `effort` 或通过提示进行引导；请参阅[引导 Claude 的思考频率](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
-
-强制的 `tool_choice`（`{"type": "any"}` 或指定的工具）也不会返回 `thinking` 块：响应以工具调用开始。要让模型在调用工具之前进行思考，请使用 `tool_choice: {"type": "auto"}`，并在提示中说明何时使用该工具。
+在接受它的模型上，[强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)（工具选择为 `any` 或 `tool`）也会跳过思考。要让 Claude 先进行思考，请使用 `tool_choice: {"type": "auto"}`，并在提示中说明何时使用该工具。
 
 ## 文本输出中出现工具调用或 XML 标签
 

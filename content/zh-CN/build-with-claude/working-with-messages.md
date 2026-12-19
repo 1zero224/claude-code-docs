@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 用于生成 Claude 响应的标准 API 调用。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 用于生成 Claude 响应的标准 API 调用。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -379,11 +379,12 @@ Anthropic 提供两种使用 Claude 进行构建的方式，每种方式适用�
 
 ### 消息中的 system 角色
 
-如需在对话中途添加新的系统指令，请在用户轮次之后紧接着包含一条 `"role": "system"` 的消息。该消息不能作为 `messages` 中的第一个条目。此功能适用于 Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Haiku 5.5。请参阅完整的[放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)。
+系统指令的放置位置取决于它应从何时开始生效：
 
-对话中途的系统消息与顶层 `system` 字段具有相同的权威性，但由于它被追加到消息历史的末尾，因此不会使其之前的任何已缓存前缀失效。对于应从第一轮就开始适用的指令，请使用顶层 `system` 字段；对于仅在之后才变得相关的指令，请使用对话中途的系统消息。
+* **从第一轮开始：** 使用顶层 `system` (ruby: `system_`; csharp, go: `System`) 字段。
+* **在对话中途：** 在[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)上，在用户轮次之后紧接着添加一条 `"role": "system"` 的消息（请参阅[放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)）。在之后的请求中保留该消息。
 
-有关完整指南，包括如何将其与[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)结合使用，请参阅[对话中途的系统消息与工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
+[对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)与顶层字段具有相同的权威性。添加此类消息不会使其之前内容的[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)失效。
 
 ## 预填充 Claude 的响应
 
@@ -590,16 +591,14 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以一条 `user` 消息结束 `messages`，以代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。如果 schema 中包含 `enum`，它还会将某个值限制为固定选项，但不限制其大小写（请参阅该页面的[无效输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#invalid-outputs)部分）。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。如果 schema 中包含 `enum`，它还会将某个值限制为固定选项，但[枚举值的大小写不同](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#enum-value-casing)的情况除外。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述该格式。
 * **无开场白：** 在系统提示中要求直接回答。
 * **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面中的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
 
 与预填充不同，系统提示指令并不能保证响应的开头方式，因此请在您的代码中检查响应的文本。
 
-以下示例针对预填充示例中的多项选择题，在系统提示中设置输出格式。它没有 `assistant` 消息，其系统提示要求只给出答案的字母。
-
-即使请求中没有 `thinking` 字段，此示例所用的模型也会开启思考。由于思考令牌计入 `max_tokens`，此示例将 `max_tokens` 设置为 `1024`，而不是 `1`。
+以下示例在没有 `assistant` 消息的情况下提出预填充示例中的多项选择题。为了让回复中不包含任何解释，系统提示要求 Claude 在其[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)中得出答案，并只给出字母。思考令牌计入 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)，因此此示例将该限制设置为 `1024`，而不是 `1`。
 
 <CodeGroup>
   ```bash cURL
@@ -610,7 +609,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
     -d '{
       "model": "claude-opus-5-5",
       "max_tokens": 1024,
-      "system": "Answer with only the letter of the correct option.",
+      "system": "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       "messages": [
         {"role": "user", "content": "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}
       ]
@@ -621,7 +620,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   ant messages create \
     --model claude-opus-5-5 \
     --max-tokens 1024 \
-    --system "Answer with only the letter of the correct option." \
+    --system "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer." \
     --message '{role: user, content: "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae"}'
   ```
 
@@ -629,7 +628,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   message = anthropic.Anthropic().messages.create(
       model="claude-opus-5-5",
       max_tokens=1024,
-      system="Answer with only the letter of the correct option.",
+      system="Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       messages=[
           {
               "role": "user",
@@ -651,7 +650,8 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   const message = await anthropic.messages.create({
     model: "claude-opus-5-5",
     max_tokens: 1024,
-    system: "Answer with only the letter of the correct option.",
+    system:
+      "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
     messages: [
       {
         role: "user",
@@ -673,7 +673,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   {
       Model = Model.ClaudeOpus5_5,
       MaxTokens = 1024,
-      System = "Answer with only the letter of the correct option.",
+      System = "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
       Messages = [
           new UserMessageParam { Content = "What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae" }
       ]
@@ -703,7 +703,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   	Model:     anthropic.ModelClaudeOpus5_5,
   	MaxTokens: 1024,
   	System: []anthropic.TextBlockParam{
-  		{Text: "Answer with only the letter of the correct option."},
+  		{Text: "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer."},
   	},
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae")),
@@ -731,7 +731,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   MessageCreateParams params = MessageCreateParams.builder()
       .model(Model.CLAUDE_OPUS_5_5)
       .maxTokens(1024L)
-      .system("Answer with only the letter of the correct option.")
+      .system("Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.")
       .addUserMessage("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae")
       .build();
 
@@ -756,7 +756,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
           ['role' => 'user', 'content' => 'What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae'],
       ],
       model: Model::CLAUDE_OPUS_5_5,
-      system: 'Answer with only the letter of the correct option.',
+      system: 'Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.',
   );
   $answer = null;
   foreach ($message->content as $block) {
@@ -777,7 +777,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   message = client.messages.create(
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
     max_tokens: 1024,
-    system: "Answer with only the letter of the correct option.",
+    system_: "Answer with only the letter of the correct option. Work it out in your thinking first. The reply is plain text with no Markdown and holds nothing but the answer.",
     messages: [
       {
         role: "user",
@@ -798,8 +798,14 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
       let question =
           MessageParam::user("What is Latin for ant? (A) Apoidea, (B) Rhopalocera, (C) Formicidae");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-          .system("Answer with only the letter of the correct option.");
+      let system = "Answer with only the letter of the correct option. Work it out in your thinking \
+          first. The reply is plain text with no Markdown and holds nothing but the answer.";
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .system(system)
+          .build();
       let message = client.messages().create(params).await?;
 
       match message.text().trim() {
@@ -811,7 +817,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
   ```
 </CodeGroup>
 
-API 返回以下响应。使用 SDK 时，该示例只打印答案 `C`。
+API 返回类似以下的响应。使用 SDK 时，该示例只打印答案 `C`。
 
 ```json Output
 {
@@ -833,23 +839,23 @@ API 返回以下响应。使用 SDK 时，该示例只打印答案 `C`。
   "stop_reason": "end_turn",
   "stop_sequence": null,
   "usage": {
-    "input_tokens": 60,
-    "output_tokens": 32
+    "input_tokens": 95,
+    "output_tokens": 31
   }
 }
 ```
 
-在此响应中，`thinking` 块位于 `text` 块之前，这种情况可能[在开启思考时](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)发生。除非请求要求提供摘要，否则该块的 `thinking` 字段为空（请参阅"思考"页面中的[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)部分）。
+`thinking` 字段为空，因为请求没有[要求提供思考摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。思考仍按输出计费，因此对于单个字母的答案，此响应计为 31 个输出令牌。要使用更少的令牌，请设置较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。
 
-思考令牌按输出令牌计费，因此对于单个字母的答案，`output_tokens` 为 `32`。要使用更少的令牌，请设置较低的 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。
-
-要读取答案，请按 `type` 而不是按位置查找 `text` 块。然后，去除文本首尾的空白字符，并检查它是否为 `A`、`B` 或 `C`。使用 SDK 时，该示例会同时执行这两项操作。
+对于如此简单的问题，Claude 可能会跳过思考，只返回 `text` 块。请按 `type` 而不是按位置查找该块。然后，去除文本首尾的空白字符，并检查它是否为 `A`、`B` 或 `C`。
 
 检查失败时的处理方式取决于响应的 `stop_reason`：
 
 * **`max_tokens`：** 响应中可能没有 `text` 块。请提高 `max_tokens` 并重新发送请求。
 * **`refusal`：** Claude 拒绝作出响应。要在其他模型上重试，请参阅[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。
 * **任何其他值：** 请重新发送请求或报告失败。
+
+此示例所用的模型默认开启思考。要在[默认关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)的 Claude 4.6 或更高版本模型上使用思考，请发送 `thinking: {"type": "adaptive"}`。
 
 ## 视觉
 
@@ -1447,7 +1453,11 @@ Messages API在所有模型上可用，并具备零数据保留和HIPAA 就绪�
 
 ### API 支持
 
-可用
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| 状态 | 模型 |
+| ----- | ----- |
+| 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -1455,7 +1465,7 @@ Messages API在所有模型上可用，并具备零数据保留和HIPAA 就绪�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 用于生成 Claude 响应的标准 API 调用。 | — |
 
 适用的端点：

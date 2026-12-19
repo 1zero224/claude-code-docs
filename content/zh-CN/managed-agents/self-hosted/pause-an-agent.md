@@ -205,13 +205,13 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/pause" 
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let agents = client.beta().agents();
   let agent = agents
       .retrieve("agent_local_011CYm1BLqPXpQRk5khsSXrs")
       .await?;
-  println!("{}", agent.field("status").unwrap_or_default());
+  println!("{}", serde_json::to_value(&agent)?["status"]);
 
   let params = SessionListParams::new()
       .agent_id(&agent.id)
@@ -220,7 +220,7 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/pause" 
   // unvalidated() 会接受 status 不是字符串的会话。
   let mut sessions = call.unvalidated().auto_pager();
   while let Some(session) = sessions.try_next().await? {
-      let status = session.field("status").unwrap_or_default();
+      let status = serde_json::to_value(&session)?["status"].take();
       println!("{} {} {status}", session.id()?, session.environment_id()?);
   }
   ```
@@ -449,17 +449,26 @@ curl "$ANTHROPIC_BASE_URL/v1/agents/agent_local_011CYm1BLqPXpQRk5khsSXrs/unpause
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  use anthropic::{
+      Client,
+      types::beta::sessions::{BetaManagedAgentsSessionStatus, SessionListParams},
+  };
 
-  let sessions = client.beta().sessions();
-  let params = SessionListParams::new()
-      .agent_id("agent_local_011CYm1BLqPXpQRk5khsSXrs")
-      .add_status(BetaManagedAgentsSessionStatus::Idle);
-  // unvalidated() 会接受 status 不是字符串的会话。
-  let mut idle = sessions.list(params).unvalidated().auto_pager();
-  while let Some(session) = idle.try_next().await? {
-      let updated = sessions.update(session.id()?).unvalidated().await?;
-      println!("{} {}", updated.id()?, updated.updated_at()?);
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let sessions = client.beta().sessions();
+      let params = SessionListParams::new()
+          .agent_id("agent_local_011CYm1BLqPXpQRk5khsSXrs")
+          .add_status(BetaManagedAgentsSessionStatus::Idle);
+      // unvalidated() 会接受 status 不是字符串的会话。
+      let mut idle = sessions.list(params).unvalidated().auto_pager();
+      while let Some(session) = idle.try_next().await? {
+          let updated = sessions.update(session.id()?).unvalidated().await?;
+          println!("{} {}", updated.id()?, updated.updated_at()?);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>

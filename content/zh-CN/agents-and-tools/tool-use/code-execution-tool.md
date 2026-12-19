@@ -228,13 +228,17 @@ Claude 可以直接在 API 对话中分析数据、创建可视化图表、执�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let prompt = "Use the code execution tool to calculate the mean and standard deviation of \
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]";
   let question = MessageParam::user(prompt);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(CodeExecutionTool20250825::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(CodeExecutionTool20250825::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", serde_json::to_string_pretty(&response)?);
   ```
@@ -334,10 +338,10 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   ```
 
   ```bash CLI
-  # 首先，上传一个文件
+  # 首先，上传文件
   ant files upload --file ./data.csv
 
-  # 然后在代码执行中使用该文件：FILE_ID 是上传响应中返回的 ID
+  # 然后将该文件用于代码执行：FILE_ID 是上传响应中返回的 ID
   ant messages create <<YAML
   model: claude-opus-5-5
   max_tokens: 4096
@@ -569,7 +573,7 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 上传文件
   let upload = Upload::from_path("data.csv").await?;
@@ -580,8 +584,12 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
       ContentBlockParam::text("Analyze this CSV data"),
       ContentBlockParam::container_upload(file.id),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(CodeExecutionTool20250825::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(CodeExecutionTool20250825::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", serde_json::to_string_pretty(&response)?);
   ```
@@ -925,24 +933,34 @@ Python 环境可以处理通过 Files API 上传的各种文件类型，包括�
 
   ```rust Rust
   // 初始化客户端
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 请求执行会创建文件的代码
   let question =
       MessageParam::user("Create a matplotlib visualization and save it as output.png");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(CodeExecutionTool20250825::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(CodeExecutionTool20250825::new())
+      .build();
   let response = client.messages().create(params).await?;
 
   // 从响应中提取文件 ID
-  let mut file_ids = Vec::new();
-  for block in &response.content {
-      if let ContentBlock::BashCodeExecutionToolResult(block) = block
-          && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
-      {
-          file_ids.extend(result.content.iter().map(|output| &output.file_id));
-      }
-  }
+  let file_ids: Vec<_> = response
+      .content
+      .iter()
+      .filter_map(|block| match block {
+          ContentBlock::BashCodeExecutionToolResult(block)
+              if let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content =>
+          {
+              Some(&result.content)
+          }
+          _ => None,
+      })
+      .flatten()
+      .map(|output| &output.file_id)
+      .collect();
 
   // 下载已创建的文件
   for file_id in file_ids {
@@ -1148,7 +1166,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
 
 ### `pause_turn` 停止原因
 
-响应可能包含 `pause_turn` 停止原因，这表示 API 暂停了一个长时间运行的轮次。您可以 在后续请求中按原样提供该响应，让 Claude 继续其轮次；如果您想中断对话，也可以 修改内容。
+响应可能包含 `pause_turn` 停止原因，这表示 API 暂停了一个长时间运行的轮次。请在后续请求中按原样传回该响应，[让 Claude 继续其轮次](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#the-server-side-loop-and-pause-turn)。
 
 请在该请求中发回响应的容器 ID（请参阅[容器复用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool#container-reuse)）。如果不发回，该请求将在新容器中运行，本轮早先产生的文件将会丢失。
 
@@ -1249,7 +1267,7 @@ Bash 命令结果（`bash_code_execution_result`）包括：
     --message '{role: user, content: Write a file with a random number and save it to "/tmp/number.txt"}' \
     --tool '{type: code_execution_20250825, name: code_execution}'
 
-  # 第二个请求：复用容器来读取该文件
+  # 第二个请求：复用容器以读取该文件
   # CONTAINER_ID 是第一个响应中的 container.id
   ant messages create \
     --container "$CONTAINER_ID" \
@@ -1487,13 +1505,17 @@ Bash 命令结果（`bash_code_execution_result`）包括：
   ```rust Rust
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       // 第一个请求：在新容器中创建一个包含随机数的文件
       let question =
           MessageParam::user("Write a file with a random number and save it to '/tmp/number.txt'");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-          .add_tool(CodeExecutionTool20250825::new());
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_tool(CodeExecutionTool20250825::new())
+          .build();
       let response = client.messages().create(params).await?;
       let container = response
           .container
@@ -1502,9 +1524,13 @@ Bash 命令结果（`bash_code_execution_result`）包括：
       // 第二个请求：传回容器 ID，以便 Claude 复用同一个容器
       let question =
           MessageParam::user("Read the number from '/tmp/number.txt' and calculate its square");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
           .container(container.id)
-          .add_tool(CodeExecutionTool20250825::new());
+          .add_tool(CodeExecutionTool20250825::new())
+          .build();
       let response = client.messages().create(params).await?;
       println!("{}", serde_json::to_string_pretty(&response)?);
       Ok(())
@@ -1642,13 +1668,11 @@ data: {"type": "content_block_start", "index": 2, "content_block": {"type": "bas
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 

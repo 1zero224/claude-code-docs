@@ -37,7 +37,7 @@ export ANTHROPIC_API_KEY=$(grep '^CMA_SERVER__API_KEY=' .env | cut -d= -f2)
 
 会话需要一个智能体的 ID 和一个环境的 ID：
 
-* **智能体：** 按照[创建智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#create-an-agent)中的说明创建一个，并将您的客户端指向您的服务器。如果您发送原始 HTTP 请求，请将 URL 中的 `https://api.anthropic.com` 替换为 `$ANTHROPIC_BASE_URL`。
+* **智能体：** 按照[创建智能体](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#create-an-agent)中的说明创建一个，并将您的客户端指向您的服务器。如果您发送原始 HTTP 请求，请将 URL 中的 `https://api.anthropic.com` 替换为 `$ANTHROPIC_BASE_URL`。如果您的服务器拒绝该模型，请参阅[使用更新的模型](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#use-a-newer-model)。
 * **环境：** 快速入门栈会创建一个名为 `compose-sandbox` 的环境，Helm chart 会创建一个名为 `default` 的环境。`ant beta:environments list` 会打印每个环境的名称和 ID。对于您自己的 worker，该 ID 是管理 CLI 在[运行您自己的 worker](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/call-the-api#point-a-worker-at-your-server)中打印的 ID。
 
 将您的两个 ID 放入您的 shell，替换这些示例 ID：
@@ -238,13 +238,14 @@ export ENVIRONMENT_ID=env_01595EKxaaTTGwwY3kyXdtbs
   ```
 
   ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::{BetaManagedAgentsSessionInitialEventParams, SessionCreateParams},
+  };
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      use anthropic::types::beta::sessions::{
-          BetaManagedAgentsSessionInitialEventParams, SessionCreateParams,
-      };
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let task = "List the files in the working directory.";
       let event = BetaManagedAgentsSessionInitialEventParams::user_message(task);
@@ -611,15 +612,18 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
   ```
 
   ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::events::{
+          BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+          BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+          BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+      },
+  };
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      use anthropic::types::beta::sessions::events::{
-          BetaManagedAgentsAgentMessageContentBlock, BetaManagedAgentsEventParams,
-          BetaManagedAgentsSessionStatusIdleEventStopReason, BetaManagedAgentsStreamSessionEvents,
-          EventSendParams,
-      };
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
       let session_id = std::env::var("SESSION_ID")?;
 
       let events = client.beta().sessions().events();
@@ -634,24 +638,20 @@ export SESSION_ID=sesn_011CZkZAtmR3yMPDzynEDxu7
 
       while let Some(event) = stream.try_next().await? {
           match event {
-              BetaManagedAgentsStreamSessionEvents::AgentMessage(event) => {
+              Event::AgentMessage(event) => {
                   for block in event.content {
-                      if let BetaManagedAgentsAgentMessageContentBlock::Text(block) = block {
+                      if let Block::Text(block) = block {
                           print!("{}", block.text);
                       }
                   }
               }
-              BetaManagedAgentsStreamSessionEvents::SessionError(event) => {
+              Event::SessionError(event) => {
                   let message = event.error.message().unwrap_or("unknown");
                   println!("\n[Error: {message}]");
               }
-              BetaManagedAgentsStreamSessionEvents::SessionStatusIdle(event) => {
-                  match event.stop_reason {
-                      BetaManagedAgentsSessionStatusIdleEventStopReason::RequiresAction(_) => {}
-                      _ => break,
-                  }
-              }
-              BetaManagedAgentsStreamSessionEvents::SessionStatusTerminated(_) => break,
+              Event::SessionStatusIdle(idle)
+                  if let StopReason::RequiresAction(_) = idle.stop_reason => {}
+              Event::SessionStatusIdle(_) | Event::SessionStatusTerminated(_) => break,
               _ => {}
           }
       }

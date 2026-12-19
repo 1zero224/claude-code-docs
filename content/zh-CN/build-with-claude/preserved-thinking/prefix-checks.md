@@ -32,7 +32,7 @@ featureMetadata:
 
 * 由 Claude Code、claude.ai 或 Claude Managed Agents 管理您的对话历史。
 * 由 Claude Agent SDK 管理历史，且您提供给 SDK 的系统提示保持不变。
-* 您的代码遵循[仅追加集成的三个习惯](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，并且在传输途中没有任何东西改写其请求。
+* 您的代码遵循[仅追加集成的三个习惯](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，并且在传输途中没有任何东西改写其请求。使用 MCP 连接器时，您的代码还必须[固定每个服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)。
 * 您没有调用任何[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)。
 
 如果您的请求会经过某个库、代理或网关，请[将它发送的内容与您发送的内容进行比较](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#find-the-change-details)。如果您运行着这样的组件，请参阅[库、代理和网关](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#libraries-proxies-gateways)，了解应当原样传递哪些内容。
@@ -112,7 +112,7 @@ featureMetadata:
 
 ## 未通过前缀检查时各模型的行为
 
-在 Claude API 和[部分云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#feature-availability)上，在未设置 [`prefix_mismatch_behavior`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) 的情况下，未通过前缀检查的结果取决于模型：
+以下模型具有保留思考。它们在 Claude API 和[部分云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#feature-availability)上运行前缀检查。除非您通过 `prefix_mismatch_behavior` (java, php: `prefixMismatchBehavior`; csharp, go: `PrefixMismatchBehavior`) [选择一种行为](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls)，否则检查失败的结果取决于您将请求发送到的模型：
 
 | 具有保留思考的模型 | 结果 |
 | ----- | ----- |
@@ -124,22 +124,27 @@ featureMetadata:
 | Claude Sonnet 5.5 | [可能出现 400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
 | Claude Haiku 5.5 | [可能出现 400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#possible-400-error) |
 
-在表中显示"可能出现 400 错误"的地方，存在两种情况：未通过前缀检查的请求可能收到 400 错误，也可能不返回错误。当不返回错误时，未通过前缀检查的块会到达模型。Claude 会像读取其他任何输入一样读取它们，您需要为它们付费，而 Claude 会基于针对已发生更改的内容所做的推理来工作。
-
-在这些模型上，您可以[检查请求会遇到哪种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#check-which-case)，但仍应[处理两种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome)。
-
-在两个平台上，这些模型是否返回 400 错误取决于该账户或项目首次在该平台上使用任何 Claude 模型的时间：
-
-* **Amazon Bedrock：**&#x9002;用于在 2026 年 8 月 31 日或之后首次在 Bedrock 上使用 Claude 的 AWS 账户
-* **Claude Models on Google Cloud (Google managed)：**&#x9002;用于在 2026 年 8 月 31 日或之后首次在该平台上使用 Claude 的 Google Cloud 项目
-
-在这些模型上，于该日期之前首次在这些平台上使用 Claude 的账户和项目可能遇到任一种情况。
+Message Batches API 是一个例外。未设置 `prefix_mismatch_behavior` (java, php: `prefixMismatchBehavior`; csharp, go: `PrefixMismatchBehavior`) 的[批处理条目](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#batches)不会收到错误，并且 API 可能会丢弃未通过前缀检查的块。
 
 <Tip>
   遵循[仅追加集成的三个习惯](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)的代码不会导致请求未通过前缀检查。
 </Tip>
 
-未设置 `prefix_mismatch_behavior` 的 [Message Batches 条目](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#batches)不会收到错误，并且 API 可能会丢弃未通过前缀检查的块。
+### 可能出现 400 错误的模型
+
+在标记为"可能出现 400 错误"的模型上，未通过前缀检查的请求存在两种情况：
+
+* **400 错误：**&#x41;PI 拒绝该请求。
+* **不返回错误：**&#x672A;通过前缀检查的块会像其他任何输入一样到达模型，您需要为它们付费。Claude 会基于针对已发生更改的内容所做的推理来工作。
+
+您可以[检查请求会遇到哪种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#check-which-case)，但应编写代码来[处理两种情况](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#handle-either-outcome)。
+
+在两个平台上，这些模型是否返回 400 错误取决于您的账户或项目首次在该平台上使用任何 Claude 模型的时间：
+
+* **Amazon Bedrock：**&#x8BE5;错误适用于在 2026 年 8 月 31 日或之后首次在 Bedrock 上使用 Claude 的 AWS 账户。
+* **Claude Models on Google Cloud (Google managed)：**&#x8BE5;错误适用于在 2026 年 8 月 31 日或之后首次在该平台上使用 Claude 的 Google Cloud 项目。
+
+于该日期之前首次在这些平台上使用 Claude 的账户和项目可能遇到任一种情况。
 
 ## 处理两种情况
 
@@ -444,30 +449,41 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaMessageParam, BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
-              BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMessageParam, BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
+                  BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let binding = BetaThinkingBlockBinding::new()
-      .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
-  let question = BetaMessageParam::user("What is the greatest common divisor of 1071 and 462?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
-      .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01);
-  let response = client.beta().messages().create(params).await?;
-  println!("{}", response.text());
+      let binding = BetaThinkingBlockBinding::new()
+          .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
+      let question = BetaMessageParam::user("What is the greatest common divisor of 1071 and 462?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
+          .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{}", response.text());
 
-  let transformations = response.input_transformations.unwrap_or_default();
-  println!("Input transformations: {}", transformations.len());
+      let transformations = response.input_transformations.unwrap_or_default();
+      println!("Input transformations: {}", transformations.len());
+      Ok(())
+  }
   ```
 </CodeGroup>
 

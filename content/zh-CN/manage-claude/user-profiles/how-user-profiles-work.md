@@ -59,3 +59,5 @@ Anthropic 根据[隐私政策](https://www.anthropic.com/legal/privacy)处理用
 如果 Anthropic 尚未告知您的平台需要用户配置文件，或者您不确定产品的某个部分是否需要，请咨询您的客户团队。如果您没有客户团队，请咨询 [Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
 
 终端用户是指您公司以外使用您的产品或服务的人员。如果您的终端用户无法引导模型或向模型发送提示，请在创建任何用户配置文件之前咨询您的客户团队。
+
+如果您向终端客户提供 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)，或在[某些模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)上向他们提供零数据保留，请先[对每项服务进行分类](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/promptable-offerings#classify-an-offering)。该分类决定了您需要多少个用户配置文件。

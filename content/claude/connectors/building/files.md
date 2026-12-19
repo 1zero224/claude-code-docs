@@ -16,13 +16,14 @@ agent:
 
 File transfers let a tool on your MCP server receive a user's file from Claude (an upload) or return a file to Claude (a download). For example, when a user asks Claude to save a PDF to a folder in your product, your tool receives the PDF. When a user asks for an export from your product, your tool returns the export.
 
-This page is for developers whose remote MCP server already works as a connector in Claude. File transfers are in beta and use an experimental MCP extension, [File Uploads and Downloads](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md) (`io.modelcontextprotocol/files`). Expect breaking changes to the extension.
+This page is for developers whose remote MCP server already works as a connector in Claude. File transfers use an experimental MCP extension, [File Uploads and Downloads](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md) (`io.modelcontextprotocol/files`). Expect breaking changes to the extension.
 
 > [!NOTE]
 >
 > These cases are covered on other pages:
 >
 > * **Saving a file from an MCP App's view to the user's device**: see [Download files from your MCP App](https://claude.com/docs/connectors/building/mcp-apps/download-files.md)
+> * **Which Claude apps, plans, and organizations have file transfers**: see [Send files to connected apps and save files from them](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them)
 > * **Building your first MCP server**: see [Build your first MCP server for Claude](https://claude.com/docs/connectors/building/quickstart.md)
 
 First, [check the requirements](#requirements-for-file-transfers) and [advertise the extension](#advertise-the-extension). Then build uploads, downloads, or both:
@@ -108,7 +109,9 @@ In your response to `server/discover`, list `io.modelcontextprotocol/files` unde
 }
 ```
 
-Answer `server/discover` well within two seconds, in the same way for every user and on every instance of your server. A `401` for a missing or expired token has no effect on the extension. If any instance responds with another error, such as `-32601`, Claude can stop using the extension with your server for about a day after the last error.
+Answer `server/discover` well within two seconds, in the same way on every instance of your server. Give every account the same response, unless you turn on revision 2026-07-28 account by account. In that case, respond to the accounts that don't have it with [error `-32022`](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning), as a JSON body with HTTP status `400`. In `data.supported`, list the revisions that they can use.
+
+Neither that error nor a `401` for a missing or expired token stops file transfers for other accounts. If any instance responds with another error, such as `-32601`, Claude can stop using the extension with your server, even for other accounts, for about a day after the last error.
 
 ### Check what each call declares
 
@@ -638,7 +641,7 @@ After an upload, the file is in your product. After a download, your storage has
 Read the tool result in Claude Code first, because it can say why a transfer failed. Your server isn't told when Claude refuses its response. If the result gives no reason, check which requests reached your server and your storage, and find that symptom in this list:
 
 * **No file moves, and Claude shows no error**: check the [requirements](#requirements-for-file-transfers) and each step of the [test in Claude Code](#test-in-claude-code). Then check for these causes:
-  * Your server responded to `server/discover` with an error in the last day. Wait a day, and start a new session.
+  * Your server responded to `server/discover` with [an error that stops file transfers](#advertise-the-extension) in the last day. Wait a day, and start a new session.
   * `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set. Claude Code doesn't transfer files in that session, so unset all of them.
   * You run Claude Code in print mode (`claude -p`). Start an interactive session instead.
   * You're signed in to another organization. Run `/status` at the Claude Code prompt, and sign in with the account that you added the connector to.

@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -329,7 +329,7 @@ Claude 在回答有关文档的问题时可以提供详细的 “citations”（
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let document = DocumentBlockParam::from_text("The grass is green. The sky is blue.")
       .title("My Document")
@@ -339,7 +339,11 @@ Claude 在回答有关文档的问题时可以提供详细的 “citations”（
       document.into(),
       ContentBlockParam::text("What color is the grass and sky?"),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -795,7 +799,7 @@ Answer with one line per field in the form "field: value", and cite the document
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 长文档内容（例如技术文档）
   let padding = " ... ".repeat(1000); // Minimum cacheable length
@@ -808,7 +812,11 @@ Answer with one line per field in the form "field: value", and cite the document
       document.into(),
       ContentBlockParam::text("What does this document say about API features?"),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -1100,7 +1108,11 @@ Answer with one line per field in the form "field: value", and cite the document
           document.into(),
           ContentBlockParam::text("Summarize this document."),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let cited_response = client.messages().create(params).await?;
       println!("{cited_response:#?}");
       ```
@@ -1432,7 +1444,7 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let pdf = tokio::fs::read("/path/to/document.pdf").await?;
 
@@ -1444,7 +1456,11 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
           document.into(),
           ContentBlockParam::text("Summarize this document."),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let response = client.messages().create(params).await?;
       println!("{response:#?}");
       ```
@@ -1725,7 +1741,7 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
       let document = DocumentBlockParam::from_pdf_url(url)
@@ -1736,7 +1752,11 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
           document.into(),
           ContentBlockParam::text("Summarize this document."),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let response = client.messages().create(params).await?;
       println!("{response:#?}");
       ```
@@ -1983,7 +2003,11 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
           document.into(),
           ContentBlockParam::text("Summarize this document."),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let cited_response = client.messages().create(params).await?;
       println!("{cited_response:#?}");
       ```
@@ -2318,7 +2342,7 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let source = ContentBlockSource::new(["First chunk", "Second chunk"]);
   let document = DocumentBlockParam::new(source)
@@ -2329,7 +2353,11 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
       document.into(),
       ContentBlockParam::text("Summarize this document."),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -2489,17 +2517,13 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：不可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -2507,7 +2531,7 @@ Claude 无法引用图像，因此无法引用作为文档扫描件且不包含�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 
 适用的端点：
 

@@ -263,21 +263,19 @@ featureMetadata:
   ```
 
   ```rust Rust
+  // cargo add anthropic --features admin
+  use anthropic::{
+      ClientBuilder, Timestamp,
+      types::beta::compliance::review::{
+          BetaComplianceReviewOrder,
+          cases::{BetaComplianceReviewCaseOrderBy, CaseListParams},
+      },
+  };
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      // cargo add anthropic --features admin
-      use anthropic::{
-          Timestamp,
-          types::beta::compliance::review::{
-              BetaComplianceReviewOrder,
-              cases::{BetaComplianceReviewCaseOrderBy, CaseListParams},
-          },
-      };
-
       let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
-      let client = anthropic::ClientBuilder::from_env()
-          .api_key(admin_key)
-          .build()?;
+      let client = ClientBuilder::from_env().api_key(admin_key).build()?;
 
       let review = client.beta().compliance().review();
       let params = CaseListParams::new()
@@ -485,9 +483,7 @@ Anthropic 还可以将 Safety Case 以 [Safety Case 文件](https://platform.cla
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
       let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
-      let client = anthropic::ClientBuilder::from_env()
-          .api_key(admin_key)
-          .build()?;
+      let client = ClientBuilder::from_env().api_key(admin_key).build()?;
 
       let items = client.beta().compliance().review().items();
       let item = items.retrieve("msg_01XFDUDYJgAACzvnptvVoYEL").await?;
@@ -753,17 +749,18 @@ Anthropic 在 `actor` 中为每条消息最多记录一个发送者。如果 Ant
   ```
 
   ```rust Rust
-  #[tokio::main]
-  async fn main() -> anyhow::Result<()> {
-      use anthropic::types::beta::compliance::review::cases::{
+  use anthropic::{
+      ClientBuilder,
+      types::beta::compliance::review::cases::{
           BetaComplianceReviewDetermination, BetaComplianceReviewViolatedPolicyCategory,
           CaseRespondParams,
-      };
+      },
+  };
 
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
       let admin_key = std::env::var("ANTHROPIC_ADMIN_KEY")?;
-      let client = anthropic::ClientBuilder::from_env()
-          .api_key(admin_key)
-          .build()?;
+      let client = ClientBuilder::from_env().api_key(admin_key).build()?;
 
       let review = client.beta().compliance().review();
       let params = CaseRespondParams::builder()
@@ -802,10 +799,8 @@ Safety Cases API在所有模型上处于 beta 阶段。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |

@@ -14,13 +14,13 @@
 
 ### 需要了解的关键事项
 
-- **配置 SSO 之前需要进行域验证。**域在父组织级别进行验证。域验证后，其他父组织无法声称拥有该域。
+- **配置 SSO 之前需要进行域验证。**域在父组织级别进行验证。一旦域被验证，其他父组织就无法声明它。
 
 - **多个组织可以链接到同一父组织**以共享域验证和 SSO 配置。如果您同时拥有 Claude（团队/企业计划）和 Console 组织，这会很有用。
 
 - **每个父组织只能链接到一个身份提供商**，除非它已注册集中管理并拥有 Claude 企业组织或符合条件的 Claude 平台组织。否则，链接到单个父组织的每个组织都必须通过同一 IdP 进行管理。
 
-- **启用组映射**允许您控制哪些用户被预配到父组织下的哪些组织，以及使用哪些角色。有关详情，请参阅**[在您的 IdP 中配置组并分配用户](https://support.claude.com/en/articles/13133195-setting-up-jit-or-scim-provisioning#h_0178209cfa)**。
+- **启用组映射**允许您控制哪些用户被预配到父组织下的哪些组织，以及使用哪些角色。有关详细信息，请参阅**[在您的 IdP 中配置组并分配用户](https://support.claude.com/en/articles/13133195-setting-up-jit-or-scim-provisioning#h_0178209cfa)**。
 
 - **父组织仅管理身份和访问**——具体来说，是域验证、SSO 配置和用户预配。计费、发票和使用情况跟踪在单个组织级别处理，不受父组织关系的影响。
 
@@ -28,17 +28,17 @@
 
 您需要根据您的计划检查父组织动态：
 
-- **如果您拥有团队或企业计划：**您可以直接进行**[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-setting-up-single-sign-on-sso)** 指南。您的父组织已就位（或者对于团队计划，将在您首次开始域设置时创建）。
+- **如果您拥有团队或企业计划：**您可以直接进行**[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-setting-up-single-sign-on-sso)** 指南。您的父组织已经就位（或者对于团队计划，将在您首次开始域设置时创建）。
 
-- **如果您拥有 Claude Console 组织和现有的团队或企业计划：**您的 Console 组织可能已链接到您的团队或企业父组织。检查您是否可以访问**[platform.claude.com/settings/identity](https://platform.claude.com/settings/identity)**。如果可以，这表示该组织已链接到父组织且 SSO 已配置。如果不能，您的团队或企业计划的所有者可以启动合并以将您的 Console 组织（请参阅下面的**[合并组织](#h_3bad8701c8)**）链接到他们的父组织和现有 SSO 配置。
+- **如果您拥有 Claude Console 组织和现有的团队或企业计划：**您的 Console 组织可能已链接到您的团队或企业父组织。如果未链接，您的团队或企业计划的所有者可以启动合并以将您的 Console 组织（请参阅下面的**[合并组织](#h_3bad8701c8)**）链接到其父组织和现有的 SSO 配置。
 
-- **如果您拥有没有团队或企业计划的 Claude Console 组织：****[联系我们的销售团队](https://claude.com/contact-sales)**为您的 Console 账户请求父组织。一旦我们创建您的父组织，您将在 Claude Console 中看到身份设置页面，并可以继续进行 SSO 设置。
+- **如果您拥有 Claude Console 组织但没有团队或企业计划：****[联系我们的销售团队](https://claude.com/contact-sales)**为您的 Console 账户请求父组织。一旦我们为您创建父组织，您将在 Claude Console 中看到身份设置页面，并可以继续进行 SSO 设置。
 
 ---
 
 ## 合并组织
 
-团队或企业组织可以邀请其他组织加入现有父组织并共享 SSO 配置。
+团队或企业组织可以邀请其他组织加入现有的父组织并共享 SSO 配置。
 
 **重要：****合并组织**选项仅在 Claude (claude.ai) 上可用。Console 组织无法启动合并；它们必须由团队或企业组织邀请。
 
@@ -68,7 +68,7 @@
 
 3. 搜索并选择您想邀请的组织，然后点击“下一步”。
 
-4. 查看成员数并点击“邀请”。
+4. 查看成员数量并点击“邀请”。
 
 5. 合并提议将发送给被邀请组织的管理员/所有者，电子邮件主题为“父组织更新：提议新成员组织”，必须在 14 天内批准。
 
@@ -78,11 +78,11 @@
 
 批准合并需要两个步骤，每一方各一个，仅在两个步骤都完成后才完成：
 
-1. **被邀请的组织：**组织所有者或主要所有者需要转到**[claude.ai/settings/join-proposal](https://claude.ai/settings/join-proposal)**以接受。
+1. **被邀请的组织：**组织所有者或主要所有者需要转到**[claude.ai/settings/join-proposal](https://claude.ai/settings/join-proposal)** 以接受。
 
 2. **父组织：**已在父组织下的组织的所有者或管理员从组织设置 > 组织和访问 > 待处理组织批准，或从“父组织更新：提议新成员组织”电子邮件中的链接批准。
 
-Console 组织合并后，它将获得对**[身份和访问页面](https://platform.claude.com/settings/identity)**的访问权限，在组织设置中，以配置 SSO 和预配设置。
+一旦 Console 组织被合并，其管理员可以在 Console 中的**[安全页面](https://platform.claude.com/settings/security)**上配置 SSO 和预配设置。
 
 ---
 
@@ -94,7 +94,7 @@ Console 组织合并后，它将获得对**[身份和访问页面](https://platf
 
 ## 限制新组织创建
 
-组织的域验证后，所有者将在组织和访问页面的**安全**下看到**限制组织创建**切换。打开此选项可防止用户使用任何已验证域创建新的 Claude 或 Console 组织（包括个人账户）。
+一旦您的组织域被验证，所有者将在“组织和访问”页面的**安全**下看到**限制组织创建**切换。打开此选项可防止用户使用任何已验证域创建新的 Claude 或 Console 组织（包括个人账户）。
 
 ---
 
@@ -116,15 +116,15 @@ Console 组织合并后，它将获得对**[身份和访问页面](https://platf
 
 ## 启用 SSO 时现有用户会发生什么
 
-为您的组织启用 SSO 后，对于拥有与您的已验证公司域关联的个人账户的用户，需要考虑两种不同的情况：
+为您的组织启用 SSO 后，对于拥有与您已验证公司域关联的个人账户的用户，需要考虑两种不同的情况：
 
-### 拥有现有免费/专业/团队/Max/Ultra 账户且已添加到您的 SSO 应用的用户
+### 拥有现有免费/专业/团队/Max/Ultra 账户且被添加到您的 SSO 应用的用户
 
 这些用户保留对其现有免费/专业/团队/Max/Ultra 账户的访问权限。他们可以通过点击左下角带有其首字母的个人资料图标在团队或企业计划账户和之前的账户之间切换。他们也可以关闭个人账户并转移可以转移的内容。在**[将您的个人 Claude 账户转移到团队或企业组织](https://support.claude.com/en/articles/9267400-move-your-personal-claude-account-to-a-team-or-enterprise-organization)**中了解更多信息。
 
-在企业计划上，关闭您域上的每个个人账户。在**[声称并迁移您域上的账户](https://support.claude.com/en/articles/14625619-claim-and-migrate-accounts-on-your-domain)**中了解更多信息。
+在企业计划上，关闭您域上的每个个人账户。在**[声明并迁移您域上的账户](https://support.claude.com/en/articles/14625619-claim-and-migrate-accounts-on-your-domain)**中了解更多信息。
 
-### 拥有现有免费/专业/团队/Max/Ultra 账户但未添加到您的 SSO 应用的用户
+### 拥有现有免费/专业/团队/Max/Ultra 账户但未被添加到您的 SSO 应用的用户
 
 - **如果“需要 Claude SSO”未启用：**这些用户仍然可以使用“使用电子邮件继续”选项访问其现有账户。
 
@@ -132,15 +132,15 @@ Console 组织合并后，它将获得对**[身份和访问页面](https://platf
 
 ---
 
-## 如何查看与您的已验证域关联的现有 Claude/Console 账户
+## 如何查看与您已验证域关联的现有 Claude/Console 账户
 
-要查看或下载有关您的已验证域及其在 Claude 组织中的使用情况的信息：
+要查看或下载有关您已验证域及其在 Claude 组织中的使用情况的信息：
 
-1. 导航到 Claude 中的**组织和访问**部分（**[claude.ai/admin-settings/organization](https://claude.ai/admin-settings/organization)**）或 Console 中的**身份和访问**部分（**[platform.claude.com/settings/identity](https://platform.claude.com/settings/identity)**）。
+1. 导航到 Claude 中的**组织和访问**部分（**[claude.ai/admin-settings/organization](https://claude.ai/admin-settings/organization)**）或 Console 中的**安全**部分（**[platform.claude.com/settings/security](https://platform.claude.com/settings/security)**）。
 
 2. 在**域**部分中点击“域成员”。
 
-3. 查看信息或以 CSV 或 JSON 格式下载详情。
+3. 查看信息或以 CSV 或 JSON 格式下载详细信息。
 
 ---
 
@@ -170,4 +170,4 @@ Console 组织合并后，它将获得对**[身份和访问页面](https://platf
 
 ## 后续步骤
 
-一旦您查看了这些注意事项并完成了任何必要的先决条件步骤（例如合并组织），请进行**[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso)**以获取详细的实施说明。
+一旦您审查了这些注意事项并完成了任何必要的先决条件步骤（例如合并组织），请进行**[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso)** 以获取详细的实施说明。

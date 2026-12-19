@@ -50,15 +50,14 @@ tool_choice: type "tool" and "any" are not supported for this model.
 
 每个思考块都会记录生成它的模型。切换模型的对话只有在切换后的目标模型能够读取先前模型的思考块时，才会保留其先前的推理内容：
 
-| 切换 | 是否保留推理内容 |
-| ----- | ----- |
-| 从 Claude Sonnet 5 或更早模型、Claude Opus 4.8 或更早模型，或 Claude Haiku 4.5 或更早模型切换到 Claude Sonnet 5.5 | 是 |
-| 从 Claude Haiku 5.5 切换到 Claude Sonnet 5.5 | 是，但仅限 Claude API 和 Claude Models on Google Cloud (Google managed) |
-| 从任何其他模型切换到 Claude Sonnet 5.5 | 否 |
-| 从 Claude Sonnet 5.5 切换到 Claude Opus 5.5、Claude Fable 5.2 或 Claude Mythos 5.2 | 是，但仅限 Claude API 和 Claude Models on Google Cloud (Google managed) |
-| 从 Claude Sonnet 5.5 切换到任何其他模型 | 否 |
+| 源 Claude 模型 | 目标 Claude 模型 | 是否保留推理内容 |
+| ----- | ----- | ----- |
+| Sonnet 5 或更早模型、Opus 4.8 或更早模型，或 Haiku 5.5 或更早模型 | Sonnet 5.5 | 是 |
+| 任何其他模型 | Sonnet 5.5 | 否 |
+| Sonnet 5.5 | Opus 5.5、Fable 5.2 或 Mythos 5.2 | 是 |
+| Sonnet 5.5 | 任何其他模型 | 否 |
 
-当请求携带目标模型无法读取的块时，API 会在模型接收它之前将其丢弃。请求会成功，且被丢弃的块不计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，API 会在顶层 `input_transformations` 数组中报告丢弃情况。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。对于不涉及 Claude Sonnet 5.5 的切换，请参阅[在 Claude API 上哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
+当请求携带目标模型无法读取的块时，API 会在模型接收它之前将其丢弃。请求会成功，且被丢弃的块不计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，API 会在顶层 `input_transformations` 数组中报告丢弃情况。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。对于不涉及 Claude Sonnet 5.5 的切换，请参阅[哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
 
 API 还会检查 Claude Sonnet 5.5 思考块之前的任何内容自模型生成该块以来是否发生了更改。这项 “prefix check”（前缀检查）涵盖 `system` 提示、`tools` 以及每条更早的消息。请保持对话仅追加（append-only）：使用[对话中途系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)来更改指令或工具，而不是进行编辑。
 
@@ -126,7 +125,7 @@ Claude Sonnet 5.5 生成的思考块仅在生成它们的账户或与其关联�
 
 * **努力程度已重新校准。** 同一[努力程度](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)级别产生的思考量与在 Claude Sonnet 5 上不同。请重新测试各个努力程度，而不是沿用原有设置。除非您的工作负载属于智能体类型或对延迟敏感，否则请从 `high` 开始。对于智能体编码和多步骤工具使用，明确定义的任务可从 `medium` 开始，更难或更长的任务再调整为 `high`。对于聊天和其他对延迟敏感的工作，请从 `medium` 或 `low` 开始。
 * **工具调用之间的文本以思考块返回。** 在工具调用之间，长于一两句话的笔记会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)返回。较短的评论仍为 `text`。在默认的 `display: "omitted"` 下，进度更新块的文本为空。将这些笔记流式传输给用户的应用程序将不再显示它们，且不会报错。要接收这些笔记的摘要，请参阅迁移指南中的[工具调用之间的文本在思考块中返回](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#text-between-tool-calls)。
-* **安全防护类别。** 模型的安全防护措施可能会以五种 [`stop_details` 类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)拒绝请求。`"cyber"` 表示该请求可能导致网络危害。`"bio"` 表示它可能导致生物危害。`"frontier_llm"` 表示它可能有助于开发竞争性 AI 模型。`"reasoning_extraction"` 表示它要求模型在响应文本中复现其内部推理。`"general_harms"` 表示它属于其他使用政策领域。请参阅[拒绝、回退和计费](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#refusals-fallback-and-billing)。
+* **安全防护类别。** 模型的安全防护措施可能会以五种 [`stop_details` 类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)拒绝请求。`"cyber"` 表示该请求可能导致网络危害。`"bio"` 表示它可能导致生物危害。`"frontier_llm"` 表示它可能涉及可能加速前沿 AI 开发的工作。`"reasoning_extraction"` 表示它要求模型在响应文本中复现其内部推理。`"general_harms"` 表示它属于其他使用政策领域。请参阅[拒绝、回退和计费](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#refusals-fallback-and-billing)。
 
 ## 拒绝、回退和计费
 

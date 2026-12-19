@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在您的环境中运行的客户端工具。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 在您的环境中运行的客户端工具。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -207,11 +207,15 @@ Bash 工具是一种 [client tool（客户端工具）](https://platform.claude.
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("List all Python files in the current directory.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .add_tool(ToolBash20250124::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .add_tool(ToolBash20250124::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -743,6 +747,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       ```
 
       ```rust Rust
+      // cargo add nix uuid tokio --features nix/signal,uuid/v4,tokio/full
       use std::{io, process::Stdio};
 
       use nix::{
@@ -973,18 +978,29 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       ```
 
       ```rust Rust
-      let mut tool_results = Vec::new();
-      for call in response.tool_uses().filter(|call| call.name == "bash") {
-          let result = if call.input["restart"] == true {
-              bash_session.restart().await?;
-              "Bash session restarted".to_string()
-          } else {
-              let command = call.input["command"].as_str().unwrap_or_default();
-              bash_session.execute_command(command).await?
-          };
+      #[derive(Deserialize)]
+      struct BashInput {
+          command: Option<String>,
+          #[serde(default)]
+          restart: bool,
+      }
 
-          // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
-          tool_results.push(call.result(result));
+      async fn process(response: &Message, bash_session: &mut BashSession) -> anyhow::Result<()> {
+          let mut tool_results = Vec::new();
+          for call in response.tool_uses().filter(|call| call.name == "bash") {
+              let BashInput { command, restart } = call.parse_input()?;
+              let result = if restart {
+                  bash_session.restart().await?;
+                  "Bash session restarted".to_string()
+              } else {
+                  let command = command.context("missing command")?;
+                  bash_session.execute_command(&command).await?
+              };
+
+              // 每个 tool_use 块对应一个 tool_result，全部在下一条用户消息中返回
+              tool_results.push(call.result(result));
+          }
+          Ok(())
       }
       ```
     </CodeGroup>
@@ -1344,7 +1360,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let call = ToolUseBlockParam::builder()
           .id("toolu_01A09q90qw90lq917835lq9")
@@ -1358,8 +1374,12 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
           MessageParam::user([result]),
       ];
 
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-          .add_tool(ToolBash20250124::new());
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_tool(ToolBash20250124::new())
+          .build();
       let response = client.messages().create(params).await?;
       println!("{:#?}", response.content);
       ```
@@ -1614,6 +1634,7 @@ Claude 决定运行哪条命令。其他一切都由您的应用程序负责：s
       const ALLOWED_COMMANDS: &[&str] = &[
           "ls", "cat", "echo", "pwd", "grep", "find", "wc", "head", "tail",
       ];
+
       const SHELL_OPERATORS: &[&str] = &["&&", "||", "|", ";", "&", ">", "<", ">>"];
 
       fn validate_command(command: &str) -> Result<(), String> {
@@ -2248,13 +2269,11 @@ Bash 工具在所有模型上可用，并具备零数据保留和HIPAA 就绪资
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -2262,7 +2281,7 @@ Bash 工具在所有模型上可用，并具备零数据保留和HIPAA 就绪资
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 在您的环境中运行的客户端工具。 | — |
 
 适用的端点：

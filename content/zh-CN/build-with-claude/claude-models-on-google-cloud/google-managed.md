@@ -11,9 +11,15 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
 要使用 Claude Models on Google Cloud (Google managed)，您需要：
 
 1. 一个可以使用 Agent Platform 的 Google Cloud 项目。有关设置步骤，请参阅 Google Cloud 的 [Agent Platform 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude)页面。
+
 2. 已安装 [gcloud CLI](https://cloud.google.com/sdk/docs/install)，用于本地开发。
-3. 对于发起调用的身份，需要一个包含 `aiplatform.endpoints.predict` 权限的 IAM 角色，例如 Agent Platform User（`roles/aiplatform.user`）。有关详细信息，请参阅 Google Cloud 的 [Agent Platform 合作伙伴模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models)页面。
-4. 该身份的 Google Cloud 凭据。要让 SDK 向 Google Cloud 进行身份验证，您可能需要运行 `gcloud auth application-default login`。发往 Claude Models on Google Cloud (Google managed) 的 cURL 请求可以通过 `gcloud auth print-access-token` 获取令牌。该命令使用 gcloud CLI 自身的登录，而不是 Application Default Credentials，因此请在使用它之前先运行 `gcloud auth login` 或 `gcloud init`。
+
+3. 对于发起调用的身份，需要一个包含 `aiplatform.endpoints.predict` 权限的 IAM 角色，例如 Agent Platform User（`roles/aiplatform.user`）。有关详细信息，请参阅 Google Cloud 文档中的[启用合作伙伴模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/enable-partner-models)。
+
+4. 该身份的 Google Cloud 凭据：
+
+   * **SDK：** 客户端使用 Application Default Credentials。要进行设置，您可能需要运行 `gcloud auth application-default login`。
+   * **cURL：** 您可以通过 `gcloud auth print-access-token` 获取令牌。该命令使用 gcloud CLI 自身的登录，因此请先运行 `gcloud auth login` 或 `gcloud init`。
 
 ### 安装 SDK
 
@@ -49,8 +55,8 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-vertex:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-vertex:3.25.0")
         ```
       </Tab>
 
@@ -59,12 +65,12 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-vertex</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -105,9 +111,7 @@ description: 设置 Claude Models on Google Cloud (Google managed)（由 Google 
 
 SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并将 `anthropic_version` 设置为它与 Claude API 配合使用的 API 版本。有关要传递的模型 ID，请参阅 [API 模型 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#api-model-ids)。
 
-在以下示例中，SDK 客户端使用 Application Default Credentials 进行身份验证。要设置 Application Default Credentials，请参阅[进行 API 调用之前](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#before-making-api-calls)。
-
-以下示例使用全局端点。有关其他端点类型，请参阅[全局、多区域和区域端点](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#global-multi-region-and-regional-endpoints)。
+以下示例使用[全局端点](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#global-multi-region-and-regional-endpoints)，SDK 客户端使用 [Application Default Credentials](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#before-making-api-calls) 进行身份验证：
 
 <CodeGroup exclude="shell:CLI">
   ```bash cURL
@@ -117,7 +121,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
     -d '{
       "anthropic_version": "2026-10-21",
       "messages": [{"role": "user", "content": "Hey Claude!"}],
-      "max_tokens": 100
+      "max_tokens": 1024
     }'
   ```
 
@@ -135,7 +139,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   message = client.messages.create(
       model="claude-opus-5-5",
-      max_tokens=100,
+      max_tokens=1024,
       messages=[
           {
               "role": "user",
@@ -152,7 +156,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   const projectId = "MY_PROJECT_ID";
   const region = "global";
 
-  // 走标准的 `google-auth-library` 认证流程。
+  // 走标准的 `google-auth-library` 流程。
   const client = new AnthropicVertex({
     projectId,
     region
@@ -160,7 +164,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   const result = await client.messages.create({
     model: "claude-opus-5-5",
-    max_tokens: 100,
+    max_tokens: 1024,
     messages: [
       {
         role: "user",
@@ -183,7 +187,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   var parameters = new MessageCreateParams
   {
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 100,
+      MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hey Claude!" }]
   };
 
@@ -201,14 +205,14 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   )
 
   func main() {
-  	// 使用 Application Default Credentials（应用默认凭据）。参数：context、区域、项目 ID。
+  	// 使用 Application Default Credentials（应用默认凭据）。参数：context、region、项目 ID。
   	client := anthropic.NewClient(
   		vertex.WithGoogleAuth(context.Background(), "global", "MY_PROJECT_ID"),
   	)
 
   	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
   		Model:     anthropic.ModelClaudeOpus5_5,
-  		MaxTokens: 100,
+  		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hey Claude!")),
   		},
@@ -245,7 +249,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
           .create(
               MessageCreateParams.builder()
                   .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(100)
+                  .maxTokens(1024)
                   .addUserMessage("Hey Claude!")
                   .build()
           );
@@ -265,7 +269,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
   );
 
   $message = $client->messages->create(
-      maxTokens: 100,
+      maxTokens: 1024,
       messages: [
           ['role' => 'user', 'content' => 'Hey Claude!']
       ],
@@ -289,7 +293,7 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
 
   message = client.messages.create(
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 100,
+    max_tokens: 1024,
     messages: [{ role: "user", content: "Hey Claude!" }]
   )
 
@@ -308,7 +312,11 @@ SDK 会为您处理这两点区别。它会将您的 `model` 值移入 URL，并
       .build()?;
 
   let question = MessageParam::user("Hey Claude!");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 100);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client.messages().create(params).await?;
   println!("{message:#?}");
   ```
@@ -369,26 +377,24 @@ Claude Models on Google Cloud (Google managed) 提供三种端点类型。您可
 * **多区域：** 请求会发送到美国（`"us"`）或欧盟（`"eu"`）内的任何区域。当您需要在较大地理范围内实现数据驻留，并且需要比单一区域更高的可用性时，请使用此类型。
 * **区域：** 请求仅发送到您指定的区域，例如 `"us-east5"` 或 `"europe-west1"`。当您需要单一区域的数据驻留或必须满足严格的合规要求时，请使用此类型。
 
-多区域和区域端点的费用比全球端点高 10%。三种端点类型都支持按需付费流量，而预配吞吐量需要使用区域端点。
-
 区域端点仅提供 Claude Sonnet 4.6 及更早的模型。对于更新的模型，请使用全局或多区域端点。
 
-<Note>
-  多区域和区域端点的溢价仅适用于 Claude 4.5 及更高版本的模型（请参阅[云平台定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)）。对于区域端点，溢价反映了专用区域容量的基础设施成本。
-</Note>
+对于 Claude 4.5 及更高版本的模型，多区域和区域端点的[费用比全局端点高 10%](https://platform.claude.com/docs/zh-CN/about-claude/pricing#cloud-platform-pricing)。对于区域端点，溢价反映了专用区域容量的基础设施成本。
+
+所有三种端点类型都接受按用量付费的流量。要查看哪些端点类型为某个模型提供"provisioned throughput"（预配吞吐量），请从 [Google Cloud 上的 Anthropic Claude 模型](https://docs.cloud.google.com/gemini/platform/models/partner-models/claude)中打开该模型的页面。
 
 以下示例使用 `us` 多区域端点。高亮的行用于设置区域。有关在全局端点上的完整请求，请参阅[发起请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#accessing-vertex-ai)。
 
 <CodeGroup exclude="shell:CLI">
   ```bash cURL
-  # 多区域标识符（"us" 或 "eu"）同时出现在主机名和路径中
+  # 多区域标识符（"us" 或 "eu"）会出现在主机名和路径中
   curl https://aiplatform.us.rep.googleapis.com/v1/projects/MY_PROJECT_ID/locations/us/publishers/anthropic/models/claude-opus-5-5:rawPredict \
     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
     -H "Content-Type: application/json" \
     -d '{
       "anthropic_version": "2026-10-21",
       "messages": [{"role": "user", "content": "Hey Claude!"}],
-      "max_tokens": 100
+      "max_tokens": 1024
     }'
   ```
 
@@ -533,25 +539,7 @@ Claude Models on Google Cloud (Google managed) 不支持以下功能：
 
 ### 上下文窗口
 
-Claude Models on Google Cloud (Google managed) 为以下模型提供 [1M 令牌的"context window"（上下文窗口）](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)：
-
-* Claude Fable 5.2
-* Claude Mythos 5.2
-* Claude Fable 5.1
-* Claude Mythos 5.1
-* Claude Fable 5
-* Claude Mythos 5
-* Claude Opus 5.5
-* Claude Opus 5
-* Claude Opus 4.8
-* Claude Opus 4.7
-* Claude Opus 4.6
-* Claude Sonnet 5.5
-* Claude Sonnet 5
-* Claude Sonnet 4.6
-* Claude Haiku 5.5
-
-其他 Claude 模型的上下文窗口为 200k 令牌。
+在 Claude Models on Google Cloud (Google managed) 上，Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 提供 [1M 令牌的"context window"（上下文窗口）](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows)。其他 Claude 模型的上下文窗口为 200k 令牌。
 
 Agent Platform 将请求负载限制为 30 MB。当您发送大型文档或大量图像时，可能会在达到令牌限制之前先达到此限制。
 
@@ -692,7 +680,7 @@ Anthropic 建议您至少保留最近 30 天的日志。这些日志有助于您
         -d '{
           "anthropic_version": "2026-10-21",
           "messages": [{"role": "user", "content": "Hey Claude!"}],
-          "max_tokens": 100
+          "max_tokens": 1024
         }'
       ```
 

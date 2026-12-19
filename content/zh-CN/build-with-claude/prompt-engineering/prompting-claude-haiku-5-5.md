@@ -33,12 +33,13 @@ description: Claude Haiku 5.5 特有的提示模式：effort、搜索、结合�
 * `high` 适用于知识型工作、较长的智能体任务以及严格的指令遵循。
 * `xhigh` 和 `max` 适用于在您的评估中质量提升足以证明成本合理的工作。在这些级别下，思考和回复会变得长得多，因此也请在 Claude Sonnet 5.5 上运行您的评估，并比较性能、成本和速度。
 
-思考的工作方式如下：
+在调整 effort 时，请遵循以下建议：
 
-* 思考默认开启，并计入 `max_tokens`，该值最高可达 128,000。如果 `max_tokens` 值是按照未启用思考的 Claude Haiku 4.5 请求来设定的，可能会导致回复被截断，因此请为思考预留空间。
-* 要减少思考，请降低 effort（努力程度）级别。在 Anthropic 的测试中，在提示中告诉模型直接回答并不能阻止其进行思考。您也可以使用 `thinking: {"type": "disabled"}` 关闭思考。此方式仅在 `low`、`medium` 和 `high` 级别下有效。在 `xhigh` 和 `max` 级别下，请求会返回 400 错误。
-* 在多轮对话中使用 `xhigh` effort 时，模型有时会将整个回答写在思考内容中，并在没有可见文本的情况下结束该轮次。如果您遇到这种行为，请检查每个响应是否为空回复。
-* 在请求之间更改顶层 `output_config.effort` 值会使对话消息的 “prompt cache”（提示缓存）失效。在[受支持的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上，您可以通过[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)在对话中途更改级别，这种方式会保留缓存。一次更改会对之后的每一轮生效，直到被另一次更改替代。它需要 `mid-conversation-output-config-2026-07-01` beta 请求头以及自适应思考（即默认的思考模式）。在关闭思考的情况下，按消息更改 effort 会返回 400 错误。
+* **为思考预留空间。** 思考默认开启，并计入 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)，该值最高可达 128,000。按照未启用思考的 Claude Haiku 4.5 请求设定的限制可能会导致回复被截断。
+* **要减少思考，请降低 effort 级别。** 在 Anthropic 的测试中，在提示中告诉模型直接回答并不能阻止其进行思考。在 `high` 或更低的 effort 级别下，您也可以使用 `thinking: {"type": "disabled"}` 关闭思考。在 `xhigh` 和 `max` 级别下，该设置会返回 400 错误。
+* **注意 `xhigh` 下的空回复。** 在此级别的多轮对话中，模型有时会将整个回答写在思考内容中，并在没有可见文本的情况下结束该轮次。如果您遇到这种行为，请让您的代码检查每个响应是否为空回复。
+
+在请求之间更改顶层 `output_config.effort` (java, php: `outputConfig.effort`; csharp, go: `OutputConfig.Effort`) 值会使对话消息的 “prompt cache”（提示缓存）失效。在[受支持的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上，您可以通过[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)在对话中途更改级别，这种方式会保留缓存。一次更改会对之后的每一轮生效，直到被另一次更改替代。它需要自适应思考（即默认设置）以及 [`anthropic-beta` 请求头](https://platform.claude.com/docs/zh-CN/api/beta-headers)中的 `mid-conversation-output-config-2026-07-01` beta。在关闭思考的情况下，按消息更改 effort 会返回 400 错误。
 
 ## 准确的搜索结果
 
@@ -128,7 +129,7 @@ Claude Haiku 5.5 有时会在用户看到的回复中写出类似推理的文本
 Claude Haiku 5.5 运行的安全分类器可能会拒绝请求。被拒绝的请求会返回带有 `stop_reason: "refusal"` 的响应，并且 `stop_details.category` 会指明[拒绝类别](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)：
 
 * `cyber`：该请求可能导致网络危害，例如恶意软件或漏洞利用开发。允许在源代码中查找漏洞。不允许高风险的军民两用网络安全工作。良性的网络安全工作也可能触发此类别。如果 `cyber` 分类器阻止了您组织的合法安全工作，您可以申请加入 [Cyber Verification Program](https://support.claude.com/en/articles/14604842)。
-* `frontier_llm`：该请求可能有助于开发与之竞争的 AI 模型。
+* `frontier_llm`：该请求可能涉及可能加速前沿 AI 开发的工作。
 * `bio`：该请求可能导致生物危害，例如危险的实验室方法。日常健康和教育类问题不受影响。如果 `bio` 分类器阻止了您组织的生命科学工作，您可以申请加入[生命科学验证计划](https://www.anthropic.com/news/life-sciences-verification-program)。
 * `reasoning_extraction`：该请求要求模型在回复文本中复现其内部推理过程。
 * `general_harms`：该请求属于其他使用政策领域。良性工作也可能触发此类别。

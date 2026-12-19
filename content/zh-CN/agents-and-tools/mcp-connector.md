@@ -4,7 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector
 description: 无需 MCP 客户端，直接从 Messages API 连接到远程 MCP 服务器，并对单个工具进行允许列表、拒绝列表或配置。
 featureMetadata:
   status: beta
-  betaHeader: mcp-client-2025-11-20
+  betaHeader: mcp-client-2026-11-21
   zdr:
     eligibility: not-eligible
     note: 数据按标准政策保留。
@@ -53,6 +53,7 @@ Claude 的 “Model Context Protocol”，即 MCP 连接器功能使您无需单
 * **按工具配置：** 使用自定义设置配置单个工具
 * **OAuth 身份验证：** 支持用于已认证服务器的 OAuth Bearer 令牌
 * **多服务器：** 在单个请求中连接到多个 MCP 服务器
+* **图像：** [从 MCP 工具获取图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-tool-images)，例如图表和屏幕截图
 
 ## Claude 何时使用 MCP 工具
 
@@ -330,31 +331,42 @@ MCP 连接器使用两个组件：
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaMcpToolset, BetaMessageParam, BetaRequestMcpServerUrlDefinition,
-              MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMcpToolset, BetaMessageParam, BetaRequestMcpServerUrlDefinition,
+                  MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let server = BetaRequestMcpServerUrlDefinition::builder()
-      .name("example-mcp")
-      .url("https://example-server.modelcontextprotocol.io/sse")
-      .authorization_token("YOUR_TOKEN")
-      .build();
-  let question = BetaMessageParam::user("What tools do you have available?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1000)
-      .add_mcp_server(server)
-      .add_tool(BetaMcpToolset::new("example-mcp"))
-      .add_beta(AnthropicBeta::McpClient2025_11_20);
-  let response = client.beta().messages().create(params).await?;
-  println!("{response:#?}");
+      let server = BetaRequestMcpServerUrlDefinition::builder()
+          .name("example-mcp")
+          .url("https://example-server.modelcontextprotocol.io/sse")
+          .authorization_token("YOUR_TOKEN")
+          .build();
+      let question = BetaMessageParam::user("What tools do you have available?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1000)
+          .messages([question])
+          .add_mcp_server(server)
+          .add_tool(BetaMcpToolset::new("example-mcp"))
+          .add_beta(AnthropicBeta::McpClient2025_11_20)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -377,7 +389,7 @@ MCP 连接器使用两个组件：
 | ----- | ----- | ----- | ----- |
 | `type` | string | 是 | 目前仅支持 `url`。 |
 | `url` | string | 是 | MCP 服务器的 URL。必须以 `https://` 开头。 |
-| `name` | string | 是 | 此 MCP 服务器的唯一标识符。必须被 `tools` 数组中恰好一个 MCPToolset 引用。 |
+| `name` | string | 是 | 此 MCP 服务器的唯一标识符。必须被 `tools` 数组中恰好一个 [MCP 工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-toolset-configuration)引用。请参阅[验证规则](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#validation-rules)。 |
 | `authorization_token` | string | 否 | MCP 服务器要求时使用的 OAuth 授权令牌。有关如何获取令牌，请参阅[身份验证](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#authentication)。 |
 
 ## MCP 工具集配置
@@ -412,8 +424,7 @@ MCPToolset 位于 `tools` 数组中，用于配置启用 MCP 服务器中的哪�
 | `default_config` | object | 否 | 应用于此工具集中所有工具的默认配置。`configs` 中的单个工具配置会覆盖这些默认值。 |
 | `configs` | object | 否 | 按工具的配置覆盖。键为工具名称；值为配置对象。 |
 | `cache_control` | object | 否 | 此工具集的[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)缓存断点配置。 |
-
-使用 `mcp-client-2026-09-15` beta 标头时，MCPToolset 还接受 `tools`，即服务器工具列表的固定副本。请参阅[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)。
+| `tools` | array | 否 | 服务器工具列表的固定副本。有关其格式及所需的 beta 标头，请参阅[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)。 |
 
 ### 工具配置选项
 
@@ -460,7 +471,7 @@ MCPToolset 位于 `tools` 数组中，用于配置启用 MCP 服务器中的哪�
 
 ### 以默认配置启用所有工具
 
-最简单的模式：启用服务器中的所有工具：
+此工具集启用服务器中的所有工具：
 
 ```json
 {
@@ -545,13 +556,12 @@ MCPToolset 位于 `tools` 数组中，用于配置启用 MCP 服务器中的哪�
 API 强制执行以下验证规则：
 
 * **服务器必须存在：** MCPToolset 中的 `mcp_server_name` 必须与 `mcp_servers` 数组中定义的服务器匹配。
-* **服务器必须被使用：** `mcp_servers` 中定义的每个 MCP 服务器都必须被恰好一个 MCPToolset 引用。
-* **每个服务器对应唯一的工具集：** 每个 MCP 服务器只能被一个 MCPToolset 引用。
-* **未知的工具名称：** 如果 `configs` 中的工具名称在 MCP 服务器上不存在，后端会记录一条警告，但不会返回错误（MCP 服务器的可用工具可能是动态变化的）。
+* **服务器必须有一个工具集：** `mcp_servers` 中定义的每个 MCP 服务器都必须被恰好一个 MCPToolset 引用。
+* **允许未知的工具名称：** 如果 `configs` 中的工具名称在 MCP 服务器上不存在，API 仍会接受，因为服务器的工具可能会发生变化。
 
 ## 响应内容类型
 
-当 Claude 使用 MCP 工具时，响应中会包含两种新的内容块类型：
+当 Claude 使用 MCP 工具时，响应中会包含以下内容块类型：
 
 ### MCP 工具使用块
 
@@ -581,11 +591,27 @@ API 强制执行以下验证规则：
 }
 ```
 
+该块的 `content` 包含 `text` 块，以及在您[从 MCP 工具获取图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-tool-images)时的 `image` 块。
+
+## 选择 MCP beta 标头
+
+您可以通过 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)启用 beta 功能：在请求的 `anthropic-beta` HTTP 标头中发送该 beta 的名称。要在一个请求中使用多个 beta 功能，请用逗号分隔它们的名称。
+
+MCP 连接器的 beta 标头以 `mcp-client` 开头，每个标头启用连接器的不同版本。请选择一个[您的平台接受](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)的 MCP beta 标头，并将其与其他功能所需的任何 beta 标头一起发送：
+
+| Beta 标头 | [固定的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list) | [来自工具的图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-tool-images) |
+| ----- | ----- | ----- |
+| `mcp-client-2026-11-21` | 是 | 是，但 [API 省略的图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#handle-images-that-the-api-leaves-out)除外 |
+| `mcp-client-2026-09-15` | 是 | 否 |
+| `mcp-client-2025-11-20` | 否 | 否 |
+
+将 `mcp-client-2026-11-21` 与其他 `mcp-client` 标头组合使用的请求会返回 400 错误。
+
 ## 固定 MCP 服务器的工具列表（beta）
 
-MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta 标头时，API 会记录每个服务器返回的工具列表，您可以将该列表固定。这样，即使服务器的工具发生更改，也不会在对话进行到一半时改变 Claude 接收到的内容。
+MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` 或 `mcp-client-2026-11-21` beta 标头时，API 会记录每个服务器返回的工具列表，您可以将该列表固定。这样，即使服务器的工具发生更改，也不会在对话进行到一半时改变 Claude 接收到的内容。如果未固定的列表发生更改，下一个请求可能无法通过[思考块的前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks)，并返回 400 错误。
 
-此标头包含 `mcp-client-2025-11-20` 的全部功能。在[接受此标头的平台](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)上，请用它代替该标头发送。
+请只发送一个您的平台接受的 [MCP beta 标头](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-beta-headers)。
 
 当 API 在生成响应的过程中向 MCP 服务器请求其工具时，响应会以该服务器的 `mcp_tool_listing` 块开头，API 请求过的每个服务器各对应一个块：
 
@@ -607,7 +633,9 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
 }
 ```
 
-如果您的代码读取 `content[0]`，请跳过这些块。将助手消息原样发回（包括 `mcp_tool_listing` 块），并在每个携带此类块的请求中持续发送 `mcp-client-2026-09-15`。之后的请求将使用为该服务器记录的列表，而不会再次向服务器请求。
+读取响应时，请检查每个块的 `type`，而不是读取 `content[0]`。
+
+要继续对话，请将助手消息原样发回，并持续发送相同的 beta 标头。之后 API 将使用记录的列表，而不会再次向服务器请求。
 
 要自行固定列表，请将某个块的 `tools` 复制到该服务器 MCPToolset 的 `tools` 字段中。这样 API 就不会向服务器请求其工具，工具集的工具将恰好是这些条目，并应用 `default_config` 和 `configs`：
 
@@ -713,7 +741,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
   ```
 
   ```bash CLI
-  # 第一个请求：工具集未固定，因此 API 会向服务器请求
+  # 第一次请求：工具集未固定，因此 API 会向服务器请求
   # 其工具列表，响应以 mcp_tool_listing 块开头。
   ant beta:messages create --beta mcp-client-2026-09-15 <<'YAML'
   model: claude-opus-5-5
@@ -732,7 +760,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
   YAML
 
   # 固定列表：用该块中的工具替换此工具集中的工具。
-  # API 将严格使用这些条目，不会再次向服务器请求其工具，
+  # API 将仅使用这些条目，不会再次向服务器请求其工具，
   # 因此响应中不包含 mcp_tool_listing 块。
   ant beta:messages create --beta mcp-client-2026-09-15 <<'YAML'
   model: claude-opus-5-5
@@ -1190,9 +1218,9 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
   ```
 
   ```rust Rust
-  #[tokio::main]
-  async fn main() -> anyhow::Result<()> {
-      use anthropic::types::{
+  use anthropic::{
+      Client,
+      types::{
           beta::{
               AnthropicBeta,
               messages::{
@@ -1201,9 +1229,12 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
               },
           },
           messages::Model,
-      };
+      },
+  };
 
-      let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
 
       let server = BetaRequestMcpServerUrlDefinition::builder()
           .name("example-mcp")
@@ -1211,10 +1242,14 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
           .authorization_token("YOUR_TOKEN")
           .build();
       let question = BetaMessageParam::user("What tools do you have available?");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
           .add_beta(AnthropicBeta::McpClient2026_09_15)
           .add_mcp_server(server)
-          .add_tool(BetaMcpToolset::new("example-mcp"));
+          .add_tool(BetaMcpToolset::new("example-mcp"))
+          .build();
 
       // 第一次请求：工具集未固定，因此 API 会向服务器请求
       // 其工具列表，响应以 mcp_tool_listing 块开头。
@@ -1245,6 +1280,356 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
 </CodeGroup>
 
 如果同时使用 `inline-tools-2026-09-15` beta 标头，您还可以在对话进行中添加 MCP 服务器。请参阅[在对话中途添加 MCP 服务器](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#add-an-mcp-server-mid-conversation-beta)。
+
+## 从 MCP 工具获取图像（beta）
+
+某些 MCP 工具会返回图像，例如图表或屏幕截图。要获取这些图像，请将 `mcp-client-2026-11-21` 作为您唯一的 [MCP beta 标头](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-beta-headers)发送。Claude 会接收每张图像，响应中也会包含它，除非 [API 将其省略](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#handle-images-that-the-api-leaves-out)。
+
+<Warning>
+  来自 MCP 服务器的图像会在您的代码能够检查之前到达 Claude，并且其中可能包含意在操纵 Claude 的文本。请仅连接您信任的服务器，并参阅[间接提示注入](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks#indirect-prompt-injection)。
+</Warning>
+
+此请求要求生成一张图表。请将 URL 和令牌替换为能够绘制图表的 MCP 服务器的 URL 和令牌：
+
+<CodeGroup>
+  ```bash cURL
+  curl https://api.anthropic.com/v1/messages \
+    -H "Content-Type: application/json" \
+    -H "X-API-Key: $ANTHROPIC_API_KEY" \
+    -H "anthropic-version: 2026-10-21" \
+    -H "anthropic-beta: mcp-client-2026-11-21" \
+    -d @- <<'JSON'
+  {
+    "model": "claude-opus-5-5",
+    "max_tokens": 4096,
+    "messages": [{"role": "user", "content": "Chart our revenue by quarter."}],
+    "mcp_servers": [
+      {
+        "type": "url",
+        "url": "https://example-server.modelcontextprotocol.io/sse",
+        "name": "example-mcp",
+        "authorization_token": "YOUR_TOKEN"
+      }
+    ],
+    "tools": [
+      {
+        "type": "mcp_toolset",
+        "mcp_server_name": "example-mcp"
+      }
+    ]
+  }
+  JSON
+  ```
+
+  ```bash CLI
+  ant beta:messages create --beta mcp-client-2026-11-21 <<'YAML'
+  model: claude-opus-5-5
+  max_tokens: 4096
+  messages:
+    - role: user
+      content: Chart our revenue by quarter.
+  mcp_servers:
+    - type: url
+      url: https://example-server.modelcontextprotocol.io/sse
+      name: example-mcp
+      authorization_token: YOUR_TOKEN
+  tools:
+    - type: mcp_toolset
+      mcp_server_name: example-mcp
+  YAML
+  ```
+
+  ```python Python
+  client = anthropic.Anthropic()
+
+  response = client.beta.messages.create(
+      model="claude-opus-5-5",
+      max_tokens=4096,
+      messages=[{"role": "user", "content": "Chart our revenue by quarter."}],
+      mcp_servers=[
+          {
+              "type": "url",
+              "url": "https://example-server.modelcontextprotocol.io/sse",
+              "name": "example-mcp",
+              "authorization_token": "YOUR_TOKEN",
+          }
+      ],
+      tools=[{"type": "mcp_toolset", "mcp_server_name": "example-mcp"}],
+      betas=["mcp-client-2026-11-21"],
+  )
+
+  print(response)
+  ```
+
+  ```typescript TypeScript
+  const client = new Anthropic();
+
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 4096,
+    messages: [
+      {
+        role: "user",
+        content: "Chart our revenue by quarter."
+      }
+    ],
+    mcp_servers: [
+      {
+        type: "url",
+        url: "https://example-server.modelcontextprotocol.io/sse",
+        name: "example-mcp",
+        authorization_token: "YOUR_TOKEN"
+      }
+    ],
+    tools: [
+      {
+        type: "mcp_toolset",
+        mcp_server_name: "example-mcp"
+      }
+    ],
+    betas: ["mcp-client-2026-11-21"]
+  });
+
+  console.log(JSON.stringify(response, null, 2));
+  ```
+
+  ```csharp C#
+  using Anthropic.Models.Beta;
+  using Anthropic.Models.Beta.Messages;
+  using Messages = Anthropic.Models.Messages;
+
+  AnthropicClient client = new();
+
+  var response = await client.Beta.Messages.Create(new MessageCreateParams
+  {
+      Model = Messages::Model.ClaudeOpus5_5,
+      MaxTokens = 4096,
+      Messages = [new BetaUserMessageParam { Content = "Chart our revenue by quarter." }],
+      McpServers =
+      [
+          new()
+          {
+              Url = "https://example-server.modelcontextprotocol.io/sse",
+              Name = "example-mcp",
+              AuthorizationToken = "YOUR_TOKEN",
+          },
+      ],
+      Tools = [new BetaMcpToolset("example-mcp")],
+      Betas = [AnthropicBeta.McpClient2026_11_21],
+  });
+
+  Console.WriteLine(response);
+  ```
+
+  ```go Go
+  client := anthropic.NewClient()
+
+  response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
+  	Model:     anthropic.ModelClaudeOpus5_5,
+  	MaxTokens: 4096,
+  	Messages: []anthropic.BetaMessageParam{
+  		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Chart our revenue by quarter.")),
+  	},
+  	MCPServers: []anthropic.BetaRequestMCPServerURLDefinitionParam{
+  		{
+  			URL:                "https://example-server.modelcontextprotocol.io/sse",
+  			Name:               "example-mcp",
+  			AuthorizationToken: anthropic.String("YOUR_TOKEN"),
+  		},
+  	},
+  	Tools: []anthropic.BetaToolUnionParam{
+  		{OfMCPToolset: &anthropic.BetaMCPToolsetParam{
+  			MCPServerName: "example-mcp",
+  		}},
+  	},
+  	Betas: []anthropic.AnthropicBeta{anthropic.AnthropicBetaMCPClient2026_11_21},
+  })
+  if err != nil {
+  	log.Fatal(err)
+  }
+  fmt.Println(response.RawJSON())
+  ```
+
+  ```java Java
+  import com.anthropic.models.beta.AnthropicBeta;
+  import com.anthropic.models.beta.messages.BetaMcpToolset;
+  // ...
+  import com.anthropic.models.beta.messages.BetaRequestMcpServerUrlDefinition;
+  // ...
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.fromEnv();
+
+      MessageCreateParams params = MessageCreateParams.builder()
+          .model(Model.CLAUDE_OPUS_5_5)
+          .maxTokens(4096)
+          .addUserMessage("Chart our revenue by quarter.")
+          .addMcpServer(BetaRequestMcpServerUrlDefinition.builder()
+              .url("https://example-server.modelcontextprotocol.io/sse")
+              .name("example-mcp")
+              .authorizationToken("YOUR_TOKEN")
+              .build())
+          .addTool(BetaMcpToolset.builder()
+              .mcpServerName("example-mcp")
+              .build())
+          .addBeta(AnthropicBeta.MCP_CLIENT_2026_11_21)
+          .build();
+
+      BetaMessage response = client.beta().messages().create(params);
+      IO.println(response);
+  }
+  ```
+
+  ```php PHP
+  use Anthropic\Beta\AnthropicBeta;
+  // ...
+
+  $client = new Client();
+
+  $response = $client->beta->messages->create(
+      maxTokens: 4096,
+      messages: [
+          ['role' => 'user', 'content' => 'Chart our revenue by quarter.']
+      ],
+      model: Model::CLAUDE_OPUS_5_5,
+      mcpServers: [
+          [
+              'type' => 'url',
+              'url' => 'https://example-server.modelcontextprotocol.io/sse',
+              'name' => 'example-mcp',
+              'authorization_token' => 'YOUR_TOKEN',
+          ],
+      ],
+      tools: [
+          [
+              'type' => 'mcp_toolset',
+              'mcp_server_name' => 'example-mcp',
+          ],
+      ],
+      betas: [AnthropicBeta::MCP_CLIENT_2026_11_21],
+  );
+
+  echo $response;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::Client.new
+
+  response = client.beta.messages.create(
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
+    max_tokens: 4096,
+    messages: [
+      { role: "user", content: "Chart our revenue by quarter." }
+    ],
+    mcp_servers: [
+      {
+        type: "url",
+        url: "https://example-server.modelcontextprotocol.io/sse",
+        name: "example-mcp",
+        authorization_token: "YOUR_TOKEN"
+      }
+    ],
+    tools: [
+      {
+        type: "mcp_toolset",
+        mcp_server_name: "example-mcp"
+      }
+    ],
+    betas: [Anthropic::AnthropicBeta::MCP_CLIENT_2026_11_21]
+  )
+
+  puts response
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMcpToolset, BetaMessageParam, BetaRequestMcpServerUrlDefinition,
+                  MessageCreateParams,
+              },
+          },
+          messages::Model,
+      },
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let server = BetaRequestMcpServerUrlDefinition::builder()
+          .name("example-mcp")
+          .url("https://example-server.modelcontextprotocol.io/sse")
+          .authorization_token("YOUR_TOKEN")
+          .build();
+      let question = BetaMessageParam::user("Chart our revenue by quarter.");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_mcp_server(server)
+          .add_tool(BetaMcpToolset::new("example-mcp"))
+          .add_beta(AnthropicBeta::McpClient2026_11_21)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
+  ```
+</CodeGroup>
+
+响应可能以 [`mcp_tool_listing` 块](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)开头，因此请按 `type` 查找 `mcp_tool_result` 块。其 `content` 中的每张图像都是一个 base64 `image` 块：
+
+```json
+{
+  "type": "mcp_tool_result",
+  "tool_use_id": "mcptoolu_014Q35RayjACSWkSj4X2yov1",
+  "is_error": false,
+  "content": [
+    {
+      "type": "text",
+      "text": "Revenue by quarter"
+    },
+    {
+      "type": "image",
+      "source": {
+        "type": "base64",
+        "media_type": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAA..."
+      }
+    }
+  ]
+}
+```
+
+### 继续包含图像的对话
+
+将助手消息原样发回，并持续发送 `mcp-client-2026-11-21`。如果使用任何其他 `mcp-client` 标头，在 `mcp_tool_result` 块中包含图像的请求会返回 400 错误。
+
+您发回的图像会计入请求的[图像限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#image-limits-and-costs)。
+
+### 处理 API 省略的图像
+
+当 API 省略某张图像时，您和 Claude 会在其位置收到一个 `text` 块，并且响应会继续。该块会说明有一张图像被省略，但其措辞可能会变化。在将每个块作为图像读取之前，请先检查其 `type`。
+
+在以下情况下，API 始终会省略图像：
+
+* 请求未发送 `mcp-client-2026-11-21`。
+* 工具报告了错误。
+* 您使用的是 Claude Mythos Preview 或 Claude 4.7 及更早的模型。
+* 您使用的是[托管在 Azure 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 Microsoft Foundry 部署。
+
+在以下等情况下，API 也可能省略图像：
+
+* 图像是动画、非常小，或采用 JPEG、PNG、GIF 或 WebP 以外的格式。
+* 图像过大或数量过多。
+* 工具在[后备模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)接管之后返回图像。
+* 请求启用了[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#tool-result-clearing)。
+* 请求包含 API 识别为健康或金融服务的工具或 MCP 服务器。
+* 您的组织或工作区使用了[客户管理的加密密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek)、[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency) 或[零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。
 
 ## 多个 MCP 服务器
 
@@ -1294,7 +1679,7 @@ MCP 服务器可以随时更改其工具。使用 `mcp-client-2026-09-15` beta �
 
 ## 身份验证
 
-对于需要 OAuth 身份验证的 MCP 服务器，您需要获取访问令牌。MCP 连接器测试版支持在 MCP 服务器定义中传递 `authorization_token` 参数。 API 使用者应在发起 API 调用之前自行处理 OAuth 流程并获取访问令牌，并根据需要刷新令牌。
+对于需要 OAuth 身份验证的 MCP 服务器，您需要一个访问令牌。MCP 连接器测试版支持在 MCP 服务器定义中传递 `authorization_token` 参数。 请在调用 API 之前完成 OAuth 流程以获取令牌，并根据需要刷新令牌。
 
 ### 获取用于测试的访问令牌
 
@@ -1389,8 +1774,8 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-mcp:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-mcp:3.25.0")
         ```
       </Tab>
 
@@ -1399,12 +1784,12 @@ MCP inspector 可以引导您完成获取测试用访问令牌的过程。
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-mcp</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -2135,7 +2520,7 @@ MCP 连接器不在 ZDR 安排的覆盖范围内。与 MCP 服务器交换的数
 
 ## 迁移指南
 
-如果您正在使用已弃用的 `mcp-client-2025-04-04` 测试版标头，请按照本指南迁移到新版本。
+如果您正在使用已弃用的 `mcp-client-2025-04-04` 测试版标头，请按照本指南迁移到 `mcp-client-2025-11-20`。
 
 ### 主要变更
 
@@ -2253,23 +2638,21 @@ MCP 连接器在所有模型上处于 beta 阶段。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在每个请求中传入 `mcp_servers` 以及 `tools` 中对应的 `mcp_toolset`。对于 OAuth 服务器，您需要自行获取和刷新访问令牌，并将其作为 `authorization_token` 传入。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体上声明 MCP 服务器。每个会话通过引用保管库提供凭据，使密钥不出现在智能体定义中。
 
-* 可用性：可用
-* 用法：在每个请求中传入 `mcp_servers` 以及 `tools` 中对应的 `mcp_toolset`。对于 OAuth 服务器，您需要自行获取和刷新访问令牌，并将其作为 `authorization_token` 传入。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：在智能体上声明 MCP 服务器。每个会话通过引用保管库提供凭据，使密钥不出现在智能体定义中。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | 所有模型 |
 
 ### 所需的 beta 请求头
 
@@ -2279,8 +2662,8 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | API | 云平台 |
 | ----- | ----- | ----- |
-| `mcp-client-2026-09-15`或`mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| `mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| `mcp-client-2026-11-21`或`mcp-client-2026-09-15`或`mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Claude API、Claude Models on Google Cloud (Anthropic managed) |
+| `mcp-client-2026-11-21`或`mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Claude Platform on AWS、Microsoft Foundry |
 
 ### 数据处理
 

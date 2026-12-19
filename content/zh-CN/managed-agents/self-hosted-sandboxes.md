@@ -196,16 +196,21 @@ featureMetadata:
       ```
 
       ```rust Rust
-      use anthropic::types::beta::environments::{
-          BetaSelfHostedConfigParams, EnvironmentCreateParams,
+      use anthropic::{
+          Client,
+          types::beta::environments::{BetaSelfHostedConfigParams, EnvironmentCreateParams},
       };
 
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
 
-      let config = BetaSelfHostedConfigParams::new();
-      let params = EnvironmentCreateParams::new("self-hosted").config(config);
-      let environment = client.beta().environments().create(params).await?;
-      println!("{}", environment.id);
+          let config = BetaSelfHostedConfigParams::new();
+          let params = EnvironmentCreateParams::new("self-hosted").config(config);
+          let environment = client.beta().environments().create(params).await?;
+          println!("{}", environment.id);
+          Ok(())
+      }
       ```
 
       ```hcl Terraform
@@ -234,27 +239,16 @@ featureMetadata:
     在 worker 主机上运行以下命令。
 
     <Tabs noDeepLinks>
+      <Tab title="curl (macOS, Linux, WSL)">
+        ```bash
+        curl -fsSL https://platform.claude.com/install/ant.sh | sh
+        ```
+      </Tab>
+
       <Tab title="Homebrew (macOS)">
         ```bash
         brew install anthropics/tap/ant
         ```
-      </Tab>
-
-      <Tab title="curl (Linux/WSL)">
-        对于 Linux 环境，请直接下载发布版二进制文件。
-
-        ```bash
-        VERSION=2.21.0
-        OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-        case $(uname -m) in
-          x86_64) ARCH=amd64 ;;
-          aarch64) ARCH=arm64 ;;
-        esac
-        curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-          | sudo tar -xz -C /usr/local/bin ant
-        ```
-
-        您可以在 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)上找到所有发布版本。
       </Tab>
 
       <Tab title="go install">
@@ -272,7 +266,7 @@ featureMetadata:
       </Tab>
     </Tabs>
 
-    在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
+    在 Windows 上，您可以使用 curl 命令在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
 
     检查安装情况：
 
@@ -729,14 +723,17 @@ Environment env_... is a self-hosted environment. `resources` are not supported 
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
-| Beta<sup>1</sup> | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | 所有模型 |
 
 1. 您需要自行编写 worker，由其调用 环境工作端点。
 

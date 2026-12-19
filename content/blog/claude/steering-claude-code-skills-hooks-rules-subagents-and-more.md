@@ -28,7 +28,7 @@ There are two types, and they load differently:
   - **On-demand: **CLAUDE.md files in subdirectories below the folder where you initialized the session. For example, `app/api/CLAUDE.md` loads when Claude reads a file under `app/api`, not at session start. It shares the compaction behavior of path-scoped rules: gone until that subdirectory is touched again.
 ![](https://assets.claude.com/4c7332ac6ff372a6a4ca25f246f8955d31fe969c.png)All subdirectory CLAUDE.md files below the cwd load when Claude reads a file within that directory.
 In a shared repository, CLAUDE.md grows the way any unowned config file does: every team appends its own instructions and nothing gets deleted. The cost compounds at scale.
-Every line loads into every session for every engineer working in the repo, whether it's relevant to their task or not. This consumes tokens and dilutes adherence to the instructions that actually matter. As the file grows, push team-specific conventions into path-scoped rules and procedures into skills, where they load only when relevant.
+Every line loads into every session for every engineer working in the repo, whether it's relevant to their task or not. This consumes tokens and [dilutes adherence to the instructions that actually matter](https://claude.dev/blog/rethinking-claude-code-best-practices/). As the file grows, push team-specific conventions into path-scoped rules and procedures into skills, where they load only when relevant.
 **Tip:** Keep CLAUDE.md under 200 lines, give it an owner, and review changes to it like code. The content itself should follow the same rules as any prompt: [writing effective prompts](https://claude.com/resources/articles/best-practices-for-prompt-engineering) means being explicit, explaining the why behind constraints, and showing examples.
 Think of this file as giving Claude an overview of your codebase, or as an index pointing to other files where Claude can find more information as needed.
 In monorepos, give each team's directory its own subdirectory CLAUDE.md so teams only load their own conventions, and developers can use the claudeMdExcludes setting to skip files from teams whose code they never touch.
@@ -108,6 +108,20 @@ Once you have a few of these working, you can bundle many of them (skills, subag
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### The path to an AI-native SDLC: where and how to start
+The prerequisites and three steps for getting started: agree on targets, find your biggest bottleneck, and fix it with one team.
+Claude Code
+](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start)[
 Article Dec 16, 2026
 ### How the Claude Code team uses Artifacts
 Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
@@ -122,22 +136,5 @@ Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
 Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
-Article Dec 11, 2026
-### Giving defenders the advantage in the AI transition
-Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
-Claude Enterprise
-](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
-Article Dec 8, 2026
-### Our PRs doubled every 45 days. Here's how code review kept up.
-How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
-Claude Code
-
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform
-1 more: Claude CodeClaude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
 View more

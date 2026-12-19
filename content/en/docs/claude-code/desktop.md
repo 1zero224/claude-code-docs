@@ -127,7 +127,7 @@ A mode you pick in a local session is remembered per folder and outranks a `defa
 | **Accept edits** | `acceptEdits` | Claude auto-accepts file edits and common filesystem commands like `mkdir`, `touch`, and `mv`, but outside a cloud session still asks before running other terminal commands that aren't read-only. Use this when you trust file changes and want faster iteration. |
 | **Plan** | `plan` | Claude reads files and runs commands to explore, then proposes a plan before starting the work. Good for complex tasks where you want to review the approach first. |
 | **Auto** | `auto` | Claude runs without routine permission prompts; before actions such as most shell commands and network requests run, a background classifier checks that they align with your request. If the **Auto** option is grayed out or missing in the mode selector, see [Auto mode availability](#auto-mode-availability). |
-| **Bypass permissions** | `bypassPermissions` | Claude runs without permission prompts, except for the [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves), safety classifiers when Claude [acts on external sites](#browse-external-sites), or desktop actions such as deleting a session, though not [archiving one](#work-across-sessions). Equivalent to `--dangerously-skip-permissions` in the CLI. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**. On Team and Enterprise plans there is no Settings toggle, and organization policy controls it instead. Only use this in sandboxed containers or VMs. |
+| **Bypass permissions** | `bypassPermissions` | Claude skips most permission prompts. Checks can still stop [actions no mode auto-approves](https://code.claude.com/docs/en/permission-modes.md#actions-no-mode-auto-approves) and desktop actions such as deleting a session, though [archiving one](#work-across-sessions) runs. Equivalent to `--dangerously-skip-permissions`. On Pro, Max, and Ultra plans, enable "Allow bypass permissions mode" in **Settings > Code** or **Settings > Claude Code**. On Team and Enterprise plans, organization policy controls it. Only use this in sandboxed containers or VMs. |
 
 The mode selector lists [`dontAsk` mode](https://code.claude.com/docs/en/permission-modes#allow-only-pre-approved-tools-with-dontask-mode) for a new local, SSH, or WSL session when you set the `permissions.defaultMode` key to `dontAsk` in one of these places:
 
@@ -220,7 +220,7 @@ The first time you click an external link in the chat, a dialog asks whether lin
 
 Claude can read and interact with external pages using the same tools it uses to [verify your app](#preview-your-app), with two additional safety checks:
 
-* When [auto mode is available](#auto-mode-availability) for the session, its safety classifiers review Claude's write actions on external pages, such as typing, in every permission mode. A flagged action is blocked, or prompts you after [repeated blocks](https://code.claude.com/docs/en/permission-modes.md#when-auto-mode-falls-back).
+* When [auto mode is available](#auto-mode-availability) for the session, its safety classifiers review Claude's write actions on external pages, such as typing. The review applies in every permission mode, though Claude Code v2.1.345 or later [can skip it in Bypass permissions mode](https://code.claude.com/docs/en/permission-modes.md#skip-all-checks-with-bypasspermissions-mode). A flagged action is blocked, or needs your approval after [repeated blocks](https://code.claude.com/docs/en/permission-modes.md#when-auto-mode-falls-back).
 * In permission modes other than Auto and Bypass permissions, a domain allowlist check also applies before Claude navigates to a new site.
 
 #### Approve Claude's actions on a site
@@ -338,7 +338,7 @@ To get the full pane back, click **Expand** in the minimized pane's header. To c
 
 ### Run commands in the terminal
 
-The integrated terminal lets you run commands alongside your session without switching to another app. To open it, [select **Terminal**](#arrange-your-workspace) or press **Ctrl+\`** on macOS or Windows. The terminal opens in your session's working directory and shares the same environment as Claude, so commands like `npm test` or `git status` see the same files Claude is editing.
+The integrated terminal lets you run commands alongside your session without switching to another app. To open it, [select **Terminal**](#arrange-your-workspace) or press **Ctrl+\`** on macOS or Windows. The terminal opens in your session's working directory, so commands like `npm test` or `git status` see the same files that Claude is editing.
 
 To open a second terminal tab, click **+** above the terminal, then select **Terminal** if a menu opens.
 
@@ -668,6 +668,15 @@ To continue a session somewhere else, open the **⋯** menu after the session ti
 
 * Select **Continue in cloud** to start a [cloud session](https://code.claude.com/docs/en/claude-code-on-the-web.md) with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can't move a session that runs over [SSH](#ssh-sessions) or in [WSL](https://code.claude.com/docs/en/desktop-wsl.md) this way.
 * Select **Open in**, then an installed editor or your file manager, to open the session's folder in that app
+
+### Move a chat to Claude Code
+
+To continue a claude.ai chat in the **Code** tab, move it to a new [local session](#start-a-session) or add it to a local session's prompt with `@`. Both options are rolling out gradually.
+
+* **Move the chat**: right-click it in the sidebar's list of chats and select **Move to Claude Code**. If the move succeeds, a new session opens and the original chat is archived. To restore it, select **Move back to Chat** in the [session menu](#continue-in-another-surface). If you move the chat back, the Code session remains.
+* **Add the chat**: type `@` in a local session's prompt box and pick the chat. The original chat stays where it is.
+
+Claude Code saves a copy of the chat on your computer, which later sessions can read. Deleting the chat leaves the copy. To remove the copy, delete the session, on [claude.ai/code](https://claude.ai/code) too if it's listed there. Other copies may remain. Anthropic also keeps a copy of the session: see [Data usage](https://code.claude.com/docs/en/data-usage.md) for how it's used and [how to delete it](https://code.claude.com/docs/en/data-usage.md#data-retention).
 
 ### Control which sessions appear on your other devices
 
@@ -1170,6 +1179,7 @@ Managed settings override project and user settings and apply to Claude Code ses
 | `model` | set a [starting model ID for new local sessions](#set-the-model-that-new-sessions-start-on) |
 | `browserExternalPageTools` | set to `"disabled"` to prevent Claude from using tools to read or act on external pages in the [Browser pane](#browse-external-sites). Users can still go to external sites themselves, and local dev server previews in the Code tab are unaffected. In [Cowork and chat](#external-browsing-settings-also-apply-to-cowork-and-chat), Claude can't use its tools on pages in the built-in browser, including localhost pages. |
 | `disableMobileSimulatorTools` | set to `true` to block Claude's tools for controlling and capturing devices in the [iOS Simulator pane](https://code.claude.com/docs/en/desktop-ios-simulator.md#turn-off-simulator-access). The pane stays usable for the user's own taps; only Claude's access is removed. The value must be the JSON boolean `true`; the string `"true"` is ignored. |
+| `allowMobileSimulatorToolsOutsideSandbox` | set to the JSON boolean `true` to keep Claude's iOS Simulator tools on where you require the sandbox in managed settings. [Set it wherever you require the sandbox](https://code.claude.com/docs/en/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox). Requires Claude Desktop v5.1231.0 or later. |
 | `disableBrowserExternalNavigation` | set to `true` to block external sites for users and Claude in the [Browser pane](#browse-external-sites). Code tab localhost previews still load. In [Cowork and chat](#external-browsing-settings-also-apply-to-cowork-and-chat), it turns off the built-in browser. HTML files that users open in Desktop's SSH and WSL sessions [don't run scripts](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization). For the file pane, that requires Claude Desktop v7.37095.0 or later. The value must be the JSON boolean `true`; the string `"true"` is ignored. |
 | `disableRemotePreviewScripts` | set to `true` to [turn off scripts in HTML files](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization) that users open in Desktop's SSH and WSL sessions, without turning off external browsing. Desktop doesn't read it from the remote machine or the WSL distribution. The value must be the JSON boolean `true`; the string `"true"` is ignored. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. |
 | `sshConfigs` | pre-configure [SSH connections](https://code.claude.com/docs/en/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team) that appear in the environment selector. Users can't delete managed connections or edit anything but their own **Worktree folder**. |

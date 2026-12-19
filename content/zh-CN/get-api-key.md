@@ -26,7 +26,7 @@ description: 在 Claude Console 中为 Claude API 创建开发者 API 密钥，�
   </Step>
 
   <Step title="创建密钥">
-    点击**创建密钥**。如果对话框首先提供了其他连接方式，请点击**其他位置**或**使用 API 密钥继续**。然后，为密钥命名并选择其设置：
+    点击**创建密钥**。如果对话框首先提供了其他连接方式，请点击**其他位置**。然后，为密钥命名并选择其设置：
 
     * **到期时间：**&#x5BC6;钥的有效期。之后无法更改（请参阅开发者 API 密钥页面上的[密钥过期](https://platform.claude.com/docs/zh-CN/manage-claude/api-keys#key-expiration)）。
 

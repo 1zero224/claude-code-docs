@@ -4,10 +4,10 @@ url: https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-tunnels/claude-
 description: 从 Claude Managed Agents 或 Messages API 调用您的私有 MCP 服务器。
 featureMetadata:
   status: research-preview
-  betaHeader: mcp-client-2026-09-15
+  betaHeader: mcp-client-2026-11-21
   zdr:
     eligibility: not-eligible
-    note: Research preview. The Security model section of the MCP tunnels on Claude Platform page describes the data-flow boundary and subprocessor details.
+    note: 研究预览。“Claude Platform 上的 MCP 隧道”页面中的“安全模型”部分介绍了数据流边界和子处理方详情。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -459,21 +459,12 @@ MCP 隧道在所有模型上处于研究预览阶段。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 研究预览 | Claude API |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 研究预览 | Claude API |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 研究预览 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 研究预览 | 所有模型 |
 
 ### 所需的 beta 请求头
 
@@ -483,7 +474,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | API |
 | ----- | ----- |
-| `mcp-client-2026-09-15`或`mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) |
+| `mcp-client-2026-11-21`或`mcp-client-2026-09-15`或`mcp-client-2025-11-20` | [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) |
 
 ### 数据处理
 
@@ -492,7 +483,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
 | 状态 | 不具备资格 | 不具备资格 |
-| 详细信息 | Research preview. The Security model section of the MCP tunnels on Claude Platform page describes the data-flow boundary and subprocessor details. | — |
+| 详细信息 | 研究预览。“Claude Platform 上的 MCP 隧道”页面中的“安全模型”部分介绍了数据流边界和子处理方详情。 | — |
 
 适用的端点：
 

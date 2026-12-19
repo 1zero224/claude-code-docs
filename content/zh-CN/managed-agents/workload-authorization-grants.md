@@ -289,13 +289,11 @@ MCP 服务器 URL 不能指向 [MCP 隧道](https://platform.claude.com/docs/zh-
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

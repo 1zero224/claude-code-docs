@@ -45,6 +45,7 @@ featureMetadata:
 | 400 | 以 `Requests sent from a sandbox with restricted network access are not allowed to use this endpoint.` 开头 | 其他列为 400 的调用 |
 | 403 | 以 `The organization that sent this request is not allowed from this sandbox.` 开头 | 因密钥属于其他组织而失败的 vault 或 vault 凭据请求 |
 | 403 | 以 `Requests sent from a sandbox with restricted network access are not allowed to set` 开头 | 因在 `auth` (csharp, go: `Auth`) 中设置的内容而失败的 vault 凭据请求 |
+| 403 | 以 `Requests sent from a sandbox with restricted network access are not allowed to use this endpoint.` 开头 | 创建或更新 vault 或 vault 凭据的请求 |
 | 403 | 以 `This credential's organization is not allowed from this sandbox or network.` 开头 | 因密钥属于其他组织而失败的记忆存储、记忆或记忆版本请求 |
 | 403 | 以 `Requests sent from a sandbox with restricted network access are not allowed to create, change or delete memory stores or memories.` 开头 | 其他进行更改的记忆存储、记忆或记忆版本请求 |
 | 403 | `Access restricted by network policy. Contact IT Administrator.` | 其他列为 403 的调用 |

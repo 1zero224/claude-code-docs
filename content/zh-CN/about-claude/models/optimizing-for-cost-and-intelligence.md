@@ -21,6 +21,8 @@ description: 在 Claude Platform 上平衡成本与智能，附有提示缓存�
 
 每个杠杆都附有实测结果以及何时值得使用的规则。在 Anthropic 的测量中，提示缓存通常是最大的杠杆。多模型杠杆的适用范围较窄；第二个模型以两种形态进行了测量：顾问（advisor）和编排器（orchestrator）。
 
+按成本和能力从低到高，此处测量的最新模型依次为 Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Fable 5.2（前沿模型）。比这些更新的模型可能会提高或降低您的每任务成本，因此请在切换之前[测试升级](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model)。
+
 ## 从这里开始
 
 将您的情况与某一行对应。
@@ -30,7 +32,7 @@ description: 在 Claude Platform 上平衡成本与智能，附有提示缓存�
 | 任何工作负载、任何模型 | 开启提示缓存并精简不需要的令牌；两者都是免费的 | [缓存重复的上下文](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#cache-repeated-context) · [精简令牌](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#trim-input-and-context-tokens) |
 | 轮次之间有人在等待 | 统计请求之间的间隔，然后根据该部分的表格选择缓存时长 | [选择缓存时长](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#pick-the-cache-duration) |
 | 成本过高；质量尚可 | 在您当前使用的模型上尝试更低的努力程度 | [调整努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort) |
-| 您没有使用最新模型 | 升级；在该部分的编码基准测试中，每个较新的模型解决的任务至少与前一个模型一样多，且每个已解决任务的成本通常更低 | [升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model) |
+| 您的模型有更新的版本 | 在您自己的任务上测试升级：在 Anthropic 的编码测试中，大多数升级每个已解决任务的成本更低 | [升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model) |
 | 您正在选择或切换模型 | 按每个已完成任务的成本进行比较，而不是按每个令牌 | [比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task) |
 | 输出可检查的大批量工作 | 先尝试 Claude Haiku 5.5 | [比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task) |
 | 质量不够好 | 如果您降低了努力程度，请恢复它；否则尝试以默认努力程度使用更高一级的模型 | [调整努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort) · [比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task) |
@@ -54,7 +56,7 @@ description: 在 Claude Platform 上平衡成本与智能，附有提示缓存�
 在使用任何其他杠杆之前先开启[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)，因为默认情况下，智能体任务的每个轮次都会重新发送整个不断增长的对话：系统提示、工具定义以及之前的每个轮次。
 
 * 一个 40 轮的任务会将其第一轮发送 40 次，因此任务成本大致随轮次数的平方增长。
-* 缓存并不会停止重新发送，但每次重新发送的成本约为原来的十分之一（在 Claude Opus 5.5 和 Claude Sonnet 5.5 上为二十分之一，在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1 上为四十分之一），并且处理速度更快。
+* 缓存并不会停止重新发送，但每次重新发送的成本为原来的十分之一或更低，并且处理速度更快。
 * 前缀按[缓存读取费率](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#pricing)而非输入价格计费，每个轮次只需为新增内容支付 1.25 倍的缓存写入费率。
 
 处于 beta 阶段的[消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)会在线程存续期间停止重新发送。它们降低的是首个令牌时间，而不是成本：模型仍会读取整个对话，因此请在每个请求上保留 `cache_control`。线程不支持按需压缩，也不支持大多数上下文编辑。在 Claude API、Claude Platform on AWS 和 Microsoft Foundry 中的 Claude 上，它们接受一种形式的阈值压缩（参见[线程不支持的功能](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#unsupported)）。
@@ -147,7 +149,7 @@ Anthropic 测量了一个对错误报告进行分诊的小型智能体（[精简
 **需要了解的内容。**
 
 * "每 20 个中 1 个"的规则相对于约每 30 个轮次中 1 个的盈亏平衡点留有余量。在每 20 个轮次中 1 个时，5 分钟和 1 小时设置在 Claude Sonnet 5.5 上的成本大致相同，处于运行间差异范围内；在每 10 个轮次中 1 个时，5 分钟设置的成本高出 54%（参考文献 16）。
-* 在 Claude Sonnet 5.5 和 Claude Opus 5.5 以外的模型上，价格使盈亏平衡点处于相同范围：所有当前模型都使用相同的缓存写入倍数，并且除 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5 和 Claude Sonnet 5.5 之外的所有模型都使用相同的读取价格。
+* 在 Claude Sonnet 5.5 和 Claude Opus 5.5 以外的模型上，价格使盈亏平衡点处于相同范围。所有当前模型都使用相同的缓存写入倍数，并且[缓存读取](https://platform.claude.com/docs/zh-CN/about-claude/pricing#prompt-caching)的成本最多为输入价格的十分之一。
 * Claude Opus 5.5 和 Claude Sonnet 5.5 的保活数据来自以 `max_tokens: 1` 发送的请求。在 Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`max_tokens: 0` 请求也刷新了现有缓存条目（参考文献 16）。
 
 要保持缓存预热：
@@ -267,7 +269,7 @@ Anthropic 在一个早期模型上、针对[精简输入和上下文令牌](http
   ![按运行长度划分的柱状图：上下文编辑在短运行上增加 73% 成本；在长运行上压缩节省 32%，修剪节省 39%](https://platform.claude.com/docs/zh-CN/images/cost-intel/hygiene.svg)
 </Frame>
 
-Anthropic 在一个早期模型上测量了这些杠杆<sup>[28](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>：
+Anthropic 在一个不具备[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的早期模型上测量了这些杠杆<sup>[28](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>：
 
 * 在这些运行中，修剪是问题分诊智能体自身代码中的一个简短函数：在每个任务边界处，它将每个超过 2,000 个字符的搜索结果替换为一行摘要。
 * 在 20 个问题的运行中，这些杠杆几乎没有节省，而上下文编辑使运行成本更高。
@@ -275,8 +277,14 @@ Anthropic 在一个早期模型上测量了这些杠杆<sup>[28](https://platfor
 * 如果您使用上下文编辑，请[分几次大批量清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#context-editing-and-prompt-caching)，因为每次清除都会产生一次缓存写入的费用。
 
 <Note>
-  不要在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 或 Claude Haiku 5.5 上使用修剪。在这些模型上，如果您的应用程序重写较早的工具结果，会使历史中该结果之后已有的所有思考块失效（参见[哪些内容必须保持不变，以及原因](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)），并且请求可能会失败（参见[未通过前缀检查时各模型的行为](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)）。该修剪是在一个不具备[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的早期模型上测量的。请改用[压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)：在同一测试中，它也降低了长运行的成本。压缩和[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)都在服务器端运行，因此两者都不会使思考块失效。[原样发回助手轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#append-assistant-turns-exactly-as-returned)：丢弃其中的思考块会在每个轮次中消耗输出令牌，因为 Claude 会[重新生成推理过程](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)。
+  不要在[具备保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上使用修剪，这些模型包括此处测量的最新模型。在这些模型上，如果您的应用程序编辑较早的轮次（例如工具结果），其后已有的思考块就会失效。随后请求可能会收到 [400 错误](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)。
 </Note>
+
+在具备保留思考的模型上：
+
+* 请改用[服务器端压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction)而不是修剪。与服务器端[上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing)一样，它不算作重写工具结果。
+* [原样发回助手轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#append-assistant-turns-exactly-as-returned)：丢弃其中的思考块可能导致请求失败，或[消耗更多输出令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)。
+* 在压缩摘要之后保留的轮次遵循其自身的规则，请求仍可能失败。[压缩与保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks)说明了何时应发回其思考内容、何时应将其删除。
 
 ### 批处理可以等待的工作
 
@@ -353,11 +361,11 @@ Anthropic 在一个客服台评估<sup>[14](https://platform.claude.com/docs/zh-
 
 ## 在成本与智能之间权衡
 
-这些杠杆决定了单个模型在成本与智能之间所处的位置：模型选择、努力程度、以更高设置重新运行失败项、模型工作时所受的预算和上限，以及它能否看到已经过去了多少时间。如果您落后一两个模型版本，请先升级（[升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model)）；否则，请从在当前模型上进行努力程度扫描开始（[调整努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort)）。按成本和能力从低到高，当前模型依次为 Claude Haiku 5.5、Claude Sonnet 5.5、Claude Opus 5.5 和 Claude Fable 5.2（前沿模型）；[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)列出了完整的模型阵容和价格。
+这些杠杆决定了单个模型在成本与智能之间所处的位置。它们是模型选择、努力程度、以更高设置重新运行失败项、预算和上限，以及已用时间计时。如果您的模型有更新的版本，请先测试升级（[升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model)）。否则，请从在当前模型上进行努力程度扫描开始（[调整努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort)）。[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)列出了完整的模型阵容和价格。
 
 ### 按每任务成本比较模型
 
-请按每个已完成任务的成本来比较模型，而不是按每个令牌的成本，因为您是为已完成的任务付费。对于大多数智能体工作负载，请从默认努力程度（`medium`）下的 Claude Opus 5.5 开始。
+请按每个已完成任务的成本来比较模型，而不是按每个令牌的成本，因为失败的尝试您同样需要付费。某些模型（例如 Claude Fable 5.2）有[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，因此在试用某个模型之前，请先检查其要求。对于大多数智能体工作负载，请从默认努力程度下的[最新 Claude Opus 模型](https://platform.claude.com/docs/zh-CN/models/overview#latest-models-comparison)开始，并[在您自己的工作负载上进行测量](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#measure-on-your-own-workload)。
 
 能力更强的模型可以用更少的工作量完成任务，这可以抵消其每令牌溢价的很大一部分。Anthropic 在 SWE-bench Pro<sup>[3](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 子集上测量了这一点（其分数与公开排行榜不可比），并按客户实际计费方式定价：
 
@@ -382,9 +390,9 @@ Anthropic 在一个客服台评估<sup>[14](https://platform.claude.com/docs/zh-
 
 **应该怎么做。**
 
-* 从默认努力程度下的 Claude Opus 5.5 开始：在 SWE-bench Pro 子集上，它与默认设置下的 Claude Fable 5.1 表现相当（在运行间噪声范围内），而每个已解决任务的成本约为其五分之一。Opus 5.5 和 Fable 5.1 在 SWE-bench Pro 子集上都已基本饱和。对于要求严苛的推理和长周期智能体工作，或者当您在更高努力程度下对 Claude Opus 5.5 的评估仍然不达标时，请使用 Claude Fable 5.2。
+* 对于要求严苛的推理和长周期智能体工作，或者当您在更高努力程度下对最新 Opus 的评估仍然不达标时，请使用 Claude Fable 5.2。在 SWE-bench Pro 子集上，在各自默认设置下，Claude Opus 5.5 每个已解决任务的成本约为 Claude Fable 5.1 的五分之一。两者的得分相当（在运行间噪声范围内），并且在该子集上都已基本饱和。
 * 在另一端，Claude Haiku 5.5 适合输出可检验的大批量和延迟敏感型工作。
-* 在您自己的流量上，以每个已完成任务的成本为每个候选方案定价，包括默认努力程度下的 Claude Opus 5.5 以及降低努力程度的前沿模型。Claude Opus 5.5 的每项令牌价格（包括缓存读取）都是 Claude Sonnet 5.5 的两倍，但在 SWE-bench Pro 子集上，`low` 下的 Opus 5.5 解决的任务比例与默认设置下的 Sonnet 5.5 大致相同（在运行间噪声范围内），每个已解决任务的成本约高 7%。
+* 在您自己的流量上，以每个已完成任务的成本为每个候选方案定价，包括较低努力程度下的更强模型。Claude Opus 5.5 的每项令牌价格（包括缓存读取）都是 Claude Sonnet 5.5 的两倍。然而在 SWE-bench Pro 子集上，`low` 下的 Opus 5.5 每个已解决任务的成本比默认设置下的 Sonnet 5.5 高约 7%。它解决的任务比例大致相同（在运行间噪声范围内）。
 * 请在您自己的工作负载上测量更昂贵的模型能换来什么。在为每个模型都评了分的 44 个 DeepResearch Bench II<sup>[7](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 任务上，在 Messages API 的默认努力程度下，Claude Opus 5.5 的得分比 Claude Sonnet 5.5 高 2.4 分，每任务成本为其 1.5 倍。Claude Fable 5.2 的成本是 Claude Sonnet 5.5 的 4.3 倍，而得分没有可测量的提升；是 Claude Opus 5.5 的 2.9 倍，而得分低 1.9 分。与 Claude Fable 5.1 相比，它在每个努力程度下的成本低 20% 到 61%，得分低 4.7 到 7.0 分。在全部 50 个任务上，Claude Opus 5.5 没有可测量地领先于 Claude Sonnet 5.5：在 Claude Sonnet 5.5 作答的四个生物学任务上，安全防护几乎总是中止它，而被中止的尝试计为失败。
 * 为工作负载的尾部定价，而不是中位数：在最难的十分之一任务上比较模型，而不是在典型任务上。
 
@@ -398,11 +406,23 @@ Anthropic 在一个客服台评估<sup>[14](https://platform.claude.com/docs/zh-
 
 ### 升级模型
 
-如果您落后一两个模型版本，最便宜的杠杆就是模型字符串。在本部分以及[比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task)中的编码基准测试上，每个较新的模型解决的任务至少与前一个模型一样多；大多数模型每个已解决任务的成本更低，而 `high` 下的 Claude Fable 5.2 成本高于 Claude Fable 5.1。在一个研究基准测试上，Claude Fable 5.2 的情况正好相反：它在每个努力程度下的每任务成本都低于 Claude Fable 5.1，得分也更低（[比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task)）。图表绘制了近期 Claude 模型在两个基准测试上的表现，在这两个基准中，智能体单独处理一项书面任务，并由测试检查结果：SWE-bench Pro<sup>[3](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 子集（每个模型都通过相同的测试设置运行）和 Terminal-Bench 3<sup>[20](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>。表格列出了每次升级带来的变化：
+如果您的模型有更新的版本，请在切换之前测试最新版本：
+
+1. 检查它是否有[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+2. 按照[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)中对应的指南逐步操作：仅更改模型 ID 可能会导致错误。
+3. 针对它[审计您的提示](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#audit-prompts-against-the-current-model)。
+4. 在它上面[扫描努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort)：默认级别以及模型在每个级别下的思考量可能有所不同。
+5. 将其得分和[每个已完成任务的成本](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#measure-on-your-own-workload)与您当前模型进行比较。
+
+在本部分以及[比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task)中的编码基准测试上，同一系列内没有任何一次升级解决的任务更少。大多数升级每个已解决任务的成本更低。在 SWE-bench Pro 问题上，有两次升级每个已解决任务的成本更高，解决的任务也更多：Claude Opus 5 相对于 Claude Opus 4.8<sup>[3](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>，以及 `high` 下的 Claude Fable 5.2 相对于 Claude Fable 5.1。在一个研究基准测试上，Claude Fable 5.2 在每个努力程度下的每任务成本都低于 Claude Fable 5.1，得分也更低。这两项 Fable 结果均见于比较模型。
+
+在 SWE-bench Pro<sup>[3](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 子集和 Terminal-Bench 3<sup>[20](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 上，智能体单独处理一项书面任务，并由测试检查结果。
 
 <Frame>
   ![图表：在 SWE-bench Pro 上，Opus 5.5 和 Sonnet 5.5 对每个已解决任务成本的削减最大；在 Terminal-Bench 3 上，Opus 降至 $28 USD](https://platform.claude.com/docs/zh-CN/images/cost-intel/upgrade-ladder-sonnet-5-5.svg)
 </Frame>
+
+下表列出了部分升级：
 
 | 基准测试 | 升级 | 努力程度 | 分数 | 成本 |
 | ----- | ----- | ----- | ----- | ----- |
@@ -423,9 +443,11 @@ Anthropic 在一个客服台评估<sup>[14](https://platform.claude.com/docs/zh-
 
 ### 调整努力程度
 
-在添加第二个模型之前，先在您自己的工作负载上扫描努力程度。较低的努力程度成本更低，往往也更快，而它会牺牲多少准确率取决于任务：在长周期编码中，努力程度换来了准确率；在研究任务中，它在一次测量中换来了很多，在另一次测量中则只换来了一点。[`effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 参数控制模型进行多少思考、工具调用和自我验证；在 Messages API 上，大多数模型的默认值为 `high`，Claude Opus 5.5 和 Claude Haiku 5.5 的默认值为 `medium`。
+在添加第二个模型之前，先在您自己的工作负载上扫描努力程度。较低的努力程度通常每任务成本更低，往往也更快。它会牺牲多少准确率取决于任务和模型。
 
-下表列出了 Anthropic 使用当前模型在两个基准测试上的测量结果；两个基准测试之间的分数和成本不可比。成本按每个任务计算，而不是像[按每任务成本比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task)中那样按每个已解决任务计算。除非单元格另有说明，每个分数在 SWE-bench Pro 上汇总了两次运行，在 DeepResearch Bench II 上汇总了三次运行：
+[effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)控制模型进行多少思考、工具调用和自我验证。它在 Messages API 上的默认值因模型而异（请参阅 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)）。
+
+下表列出了 Anthropic 在两个基准测试上的测量结果；两个基准测试之间的分数和成本不可比。成本按每个任务计算，而不是像[按每任务成本比较模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#compare-models-on-cost-per-task)中那样按每个已解决任务计算。除非单元格另有说明，每个分数在 SWE-bench Pro 上汇总了两次运行，在 DeepResearch Bench II 上汇总了三次运行：
 
 | 基准测试 | 模型 | 努力程度 | 分数 | 每任务成本 |
 | ----- | ----- | ----- | ----- | ----- |
@@ -451,7 +473,7 @@ Anthropic 在一个客服台评估<sup>[14](https://platform.claude.com/docs/zh-
 
 **应该怎么做。**
 
-* 在您自己流量的样本上扫描两到三个努力程度级别，每个级别在单独的会话中进行：在会话中途更改顶层努力程度会[使缓存失效](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#cache-repeated-context)并扭曲比较结果。这条曲线是任何多模型策略都必须超越的基线（[在您自己的工作负载上测量的第 2 步](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#measure-on-your-own-workload)）。
+* 在您自己流量的样本上扫描两到三个努力程度级别，每个级别在单独的会话中进行。在会话中途更改顶层努力程度会[使缓存失效](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#what-breaks-the-cache)并扭曲比较结果。这条曲线是任何多模型策略都必须超越的基线（[在您自己的工作负载上测量的第 2 步](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#measure-on-your-own-workload)）。
 * 在长周期编码中，努力程度是一种真实的权衡，而[以更高的努力程度重新运行失败的任务](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#re-run-failures-at-higher-effort)可以将其重新转化为节省。在 `medium` 下，Claude Sonnet 5.5 在 SWE-bench Pro<sup>[3](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 子集上的得分比其默认值 `high` 低约 7 分，每任务成本约为其 59%（各运行 2 次）；在内部智能体编码基准测试<sup>[11](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>上得分为 62.7%，而默认值下为 77.8%（每个任务 1 次尝试）。
 * 在 `xhigh` 和 `max` 下，Claude Sonnet 5.5 可能会在完成任务后自行开始多轮审查，这会花费更多时间和令牌。为了让这些工作聚焦于任务，请将[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#steer-initiative-and-scope)中"`xhigh` 和 `max` effort 下的彻底性"下的提示添加到您的系统提示中。
 * 在研究任务上，请测量您实际部署的模型。Claude Fable 5.2 在 DeepResearch Bench II 上 `high` 的得分比 `low` 高 3.3 分，成本为其 3.2 倍，而 `medium` 下的得分并没有可测量地高于 `low`；Claude Opus 5.5 在 DRACO<sup>[21](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup> 上 `low` 的得分比 `medium` 低 13.3 分。这两个结果来自不同基准测试上的不同模型，因此它们表明答案会变化，但不能说明原因。
@@ -489,7 +511,7 @@ Anthropic 根据[调整努力程度](https://platform.claude.com/docs/zh-CN/abou
 * 达到上限或略微超过上限时，会话会以 `stop_reason: budget_reached` 暂停；提高预算即可恢复。它由平台强制执行，适用于任何有标价的模型。部署会对其启动的每个会话应用相同的预算。
 * **`max_tokens`** 限制单次响应，且对模型不可见，因此降低它并不会让模型节省。需要更多空间的轮次会被丢弃，但仍会计费。重试被截断的尝试很少有帮助：在相同上限下，大多数会再次失败；在更高上限下，您还要为浪费的尝试付费。
 * 对于智能体工作，将 `max_tokens` 设置为 64,000；当单次被截断的尝试代价高昂时，设置为最大值 128,000。对如此大的响应使用[流式传输](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)，将 [`stop_reason: max_tokens`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#max-tokens) 视为失败，并通过模型可见的努力程度来节省成本。
-* 在 Claude Haiku 5.5 上，请调高较小的 `max_tokens` 或降低努力程度：思考默认开启并计入上限，因此响应可能在输出任何文本之前就结束（请参阅 [Claude Haiku 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#configure-thinking)）。
+* 在 `max_tokens` 中为思考留出空间，即使只需要一个单词的回答也是如此。思考计入上限，而且[许多模型默认进行思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)，因此响应可能在输出任何文本之前就结束（请参阅[思考功能故障排查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#stopped-at-max-tokens)）。您为生成的令牌付费，而不是为上限付费，而较低的努力程度通常生成的令牌更少。
 
 下表显示了在一个内部代码仓库任务基准测试<sup>[12](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#refs)</sup>上，每个模型在每个上限下解决了多少任务以及每个已解决任务的成本，每个任务一次尝试，每个模型使用其在 Messages API 上的默认努力程度。16,384 的行是两次运行的平均值，其他行各为一次运行：
 
@@ -824,14 +846,18 @@ Anthropic 根据[调整努力程度](https://platform.claude.com/docs/zh-CN/abou
   const CACHE_READ_PER_MTOK: f64 = 0.20;
   const OUTPUT_PER_MTOK: f64 = 20.00;
 
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let usage = client.messages().create(params).await?.usage;
 
   let cache_writes = usage.cache_creation.as_ref();
-  let writes_1h = cache_writes.map_or(0, |writes| writes.ephemeral_1h_input_tokens);
-  let writes_5m = cache_writes.map_or(0, |writes| writes.ephemeral_5m_input_tokens);
+  let writes_1h = cache_writes.map_or_default(|writes| writes.ephemeral_1h_input_tokens);
+  let writes_5m = cache_writes.map_or_default(|writes| writes.ephemeral_5m_input_tokens);
   // 1 小时缓存写入按输入价格的 2 倍计费，5 分钟缓存写入按 1.25 倍计费；
   // 读取按缓存读取价格计费。
   let cost = (usage.input_tokens as f64 * INPUT_PER_MTOK
@@ -860,7 +886,7 @@ Anthropic 根据[调整努力程度](https://platform.claude.com/docs/zh-CN/abou
 | 通过代码执行处理数据文件 | 在一个包含 25 个问题的数据任务上节省 92%（关闭提示缓存） | 有提升：25 题全对，而非 7 题 | 更快 | [精简输入和上下文令牌](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#trim-input-and-context-tokens) |
 | Batch API | 50% | 无 | 24 小时内返回结果 | [批处理可以等待的工作](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#batch-work-that-can-wait) |
 | 针对当前模型审计提示 | 在测试的两次模型升级中均节省 14% | 无；其中一次有提升 | 更快（工具调用轮次更少） | [针对当前模型审计提示](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#audit-prompts-against-the-current-model) |
-| 升级模型 | 通常更低：在典型工作负载上最多降低 40%，在一个编码基准上每个已解决任务的成本最多降低 87% | 在编码上无代价，大多数情况下有提升；在一个研究基准上，Claude Fable 5.2 的得分更低 | 无影响 | [升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model) |
+| 升级模型 | 在本页的升级中，典型工作负载上最多降低 40%，在一个编码基准上每个已解决任务的成本最多降低 87%；有两次升级在某些测试中成本更高 | 在 SWE-bench Pro 或 Terminal-Bench 3 上无代价，大多数情况下有提升；在一个研究基准上，Claude Fable 5.2 的得分更低 | 无影响 | [升级模型](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#upgrade-the-model) |
 | 降低努力程度 | 在长编码任务上，`medium` 的成本比 `high` 低约 30% 到 52%，`low` 则低约三分之二 | 视任务和模型而定，最多低 34 分；在一个研究智能体上低 3.3 分 | 更快 | [调整努力程度](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#tune-effort) |
 | 重新运行失败任务 | 比全部以 `high` 运行低约 40%，通过率相同或略高 | 无 | 对失败的任务进行第二次尝试 | [以更高的努力程度重新运行失败的任务](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#re-run-failures-at-higher-effort) |
 | 要求更简短的回答 | 输出令牌减少 39%，成本降低约 13% | 无 | 更快 | [设置预算和输出上限](https://platform.claude.com/docs/zh-CN/about-claude/models/optimizing-for-cost-and-intelligence#set-budgets-and-output-caps) |
@@ -1077,7 +1103,7 @@ Anthropic 在 tau2-bench retail<sup>[24](https://platform.claude.com/docs/zh-CN/
     * **时间：** 两次搜索于 2026 年 9 月 6 日运行，由 Claude API skill 的 `hillclimb` 命令驱动。缓存前后对比于 2026 年 9 月 8 日运行。
     * **评分方式：** 在搜索中，起点和确认的配置为三次保留集运行的平均值，保留的步骤基于两次运行判断，其他候选基于一到两次运行评分。缓存对比：在全部 114 个任务上各运行三次，仅切换评估框架的缓存断点，所用配置是 `cost-optimize` 命令在较早一次运行中生成的配置。保留集数据基于搜索从未读取过的 57 个任务。
     * **定价方式：** 每任务成本按标价对智能体和模拟用户的令牌数定价（Claude Opus 5 每百万输入和输出令牌 $5 USD 和 $25 USD，Claude Sonnet 5 为 $2 USD 和 $10 USD，缓存读取和写入按其公布费率），不包括评判模型；百分比变化来自未经四舍五入的成本；月度数据仅为智能体的令牌，每任务 $0.135 USD 和 $0.047 USD，乘以 10,000。按每月 10,000 次对话计算，第一次搜索前约为 $1,350 USD，之后为 $470 USD。
-    * **注意事项：** 这些测量在上一代 Claude Opus 和 Claude Sonnet 模型上运行：缓存对比在 Claude Sonnet 5 上运行，第二次搜索从 Claude Sonnet 5 开始，第一次搜索从 Claude Opus 5 转到 Claude Sonnet 5。
+    * **注意事项：** 这些测量在较早的 Claude Opus 和 Claude Sonnet 模型上运行。缓存对比在 Claude Sonnet 5 上运行，第二次搜索也从该模型开始。第一次搜索从 Claude Opus 5 转到 Claude Sonnet 5。
     * **缓存对比：** 该对比在默认努力程度下的 Claude Sonnet 5 上运行。公开评估框架按原样在每一轮都以未缓存方式发送整个对话。缓存配置在系统提示上设置一个断点，在最新消息上设置一个断点。两次搜索都在开启该缓存的情况下运行。每任务成本从未缓存的 $0.223 USD 降至缓存后的 $0.062 USD，节省 72%，通过率从 79.2% 变为 76.0%。该配置的相同缓存运行在不同日期的结果为 114 个中的 85 到 93 个。每次缓存运行的得分都等于或低于每次未缓存运行，但不到 4 个任务的差距处于相同缓存运行的波动范围之内，因此在此样本量下，准确率变化太小，无法测量。
     * **搜索的运行方式。** `hillclimb` 命令会提出四个问题，给出一个计划，并在花费任何费用之前等待批准。在第一次搜索中，该计划保持用户模拟器、评分器、缓存、温度和任务不变。四个问题中的最后一个以如下内容开头：`One pass over the full set is 114 cases x 1 rep on claude-opus-5, roughly 22 minutes.` 每一轮，搜索提出一项变更并运行完整集合。只有当数值发生变化且预测的机制在使用数据中得到体现时，它才保留该变更。当连续三轮没有任何收获时，它停止，然后在新的运行上确认胜出者。
     * **第一次搜索，结果。** 该搜索将每任务成本降低了 61%，同时将通过率保持在搜索前设定的 2 分区间内：从默认努力程度下的 Claude Opus 5（每任务 $0.142 USD，通过 76.0%）到 `low` 下带有一项成本中性提示编辑的 Claude Sonnet 5（$0.055 USD，74.3%）。该搜索在评估运行上花费 $179 USD，在其自身令牌上花费 $228 USD。

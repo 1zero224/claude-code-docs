@@ -78,8 +78,8 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-foundry:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-foundry:3.25.0")
         ```
       </Tab>
 
@@ -88,12 +88,12 @@ Anthropic 的[客户端 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-lib
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-foundry</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -143,11 +143,13 @@ Foundry 使用两级层次结构：**资源**包含您的安全和计费配置�
 
 ### 创建 Foundry 部署
 
-创建资源后，部署 Claude 模型以使其可用于 API 调用。以下步骤描述的是新版 Foundry 门户（**New Foundry** 开关处于开启状态）：
+创建资源后，部署 Claude 模型以使其可用于 API 调用。
+
+要在新版 Foundry 门户（**New Foundry** 开关处于开启状态）中部署模型，请按照以下步骤操作：
 
 1. 登录 Foundry 门户。在门户主页上，选择右上方导航中的 **Discover**，然后选择左侧窗格中的 **Models** 以打开模型目录。
 
-2. 搜索并选择一个 Claude 模型（例如 claude-opus-5-5）。无论模型支持多少种托管选项，每个模型在目录中只出现一次。
+2. 搜索并选择一个 Claude 模型（例如 `claude-opus-5-5`）。无论模型支持多少种托管选项，每个模型在目录中只出现一次。
 
 3. 在模型卡片上，选择 **Deploy**，然后选择 **Custom settings** 以打开部署设置窗格。如果您改为选择 **Default settings**，对于同时提供两种托管选项的模型，部署将自动配置为托管于 Azure。
 
@@ -192,7 +194,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   `resource` 和 `base_url` 参数是互斥的。请提供资源名称（SDK 使用它将 URL 构造为 `https://{resource}.services.ai.azure.com/anthropic/`）或直接提供完整的基础 URL。
 </Note>
 
-**使用 API 密钥的示例：**
+以下示例使用 API 密钥进行身份验证。请将所有 `{resource}` 或 `example-resource` 替换为您的资源名称。如果您选择了自定义部署名称，请使用该名称代替模型 ID。
 
 <CodeGroup>
   ```bash cURL
@@ -210,7 +212,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   ```
 
   ```bash CLI
-  # ant 读取 ANTHROPIC_API_KEY
+  # ant 会读取 ANTHROPIC_API_KEY
   export ANTHROPIC_API_KEY="YOUR_AZURE_API_KEY"
 
   ant messages create \
@@ -322,7 +324,7 @@ SDK 的 Foundry 客户端需要 API 密钥以及资源名称或基础 URL，如�
   import com.anthropic.models.messages.MessageCreateParams;
 
   void main() {
-      // 需要设置环境变量：ANTHROPIC_FOUNDRY_API_KEY、ANTHROPIC_FOUNDRY_RESOURCE
+      // 需要环境变量：ANTHROPIC_FOUNDRY_API_KEY、ANTHROPIC_FOUNDRY_RESOURCE
       AnthropicClient client = AnthropicOkHttpClient.builder()
           .backend(FoundryBackend.fromEnv())
           .build();
@@ -404,11 +406,11 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 2. 从 Entra ID 获取访问令牌。
 3. 在 `Authorization: Bearer {TOKEN}` 标头中使用该令牌。
 
-**使用 Entra ID 的示例：**
+以下示例使用 Entra ID 令牌进行身份验证。请将所有 `{resource}` 或 `example-resource` 替换为您的资源名称。如果您选择了自定义部署名称，请使用该名称代替模型 ID。
 
 <CodeGroup>
   ```bash cURL
-  # 使用 Microsoft Entra ID 令牌发出请求。请将 {resource} 替换为您的资源名称
+  # 使用 Microsoft Entra ID 令牌发起请求。将 {resource} 替换为您的资源名称
   curl https://{resource}.services.ai.azure.com/anthropic/v1/messages \
     -H "content-type: application/json" \
     -H "Authorization: Bearer $(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)" \
@@ -424,7 +426,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   ```bash CLI
   # 使用 Microsoft Entra ID 令牌发出请求。请将 {resource} 替换为您的资源名称
-  # env -u 会取消设置 ANTHROPIC_API_KEY，否则 CLI 会发送它而非令牌
+  # env -u 会取消设置 ANTHROPIC_API_KEY，否则 CLI 会发送该变量而不是令牌
   env -u ANTHROPIC_API_KEY \
     ANTHROPIC_AUTH_TOKEN="$(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)" \
     ant messages create \
@@ -443,7 +445,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
       DefaultAzureCredential(), "https://ai.azure.com/.default"
   )
 
-  # 创建使用 Entra ID 身份验证的客户端
+  # 使用 Entra ID 身份验证创建客户端
   client = AnthropicFoundry(
       resource="example-resource",  # your resource name
       azure_ad_token_provider=token_provider,  # Use token provider for Entra ID auth
@@ -617,7 +619,7 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
 
   # 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端在每次请求和重试时
   # 都会调用此 lambda，因此在生产环境中，请缓存该令牌，
-  # 直到其即将过期。
+  # 直到其接近过期时再刷新。
   token_provider = lambda do
     `az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv`
   end
@@ -646,8 +648,8 @@ Entra ID 身份验证让您可以使用 Azure RBAC 管理访问权限、与组�
       use azure_core::credentials::TokenCredential;
       use azure_identity::DeveloperToolsCredential;
 
-      // 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端会在每次请求和重试时
-      // 调用此提供程序，因此在生产环境中，请使用会缓存令牌的凭据，
+      // 从 Azure CLI 获取 Microsoft Entra ID 令牌。客户端会在每次请求和重试时调用此
+      // 提供程序，因此在生产环境中，请使用会缓存令牌的凭据，
       // 例如 ManagedIdentityCredential。
       let credential = DeveloperToolsCredential::new(None)?;
       let token_provider = Auth::token_provider(|| async move {
@@ -707,6 +709,8 @@ Microsoft Foundry 中的 Claude 支持大多数 Claude 功能。[功能概述](h
 * [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files)
 
 针对托管在 Azure 上的部署使用这些功能的请求按设计返回 `400 Bad Request` 错误。Claude Code 会检测托管在 Azure 上的部署并自动调整其功能集。
+
+托管在 Azure 上的部署还会将[来自 MCP 工具的图像](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-tool-images)替换为文本，且不会返回错误。
 
 ## 旧版零数据保留和 HIPAA 就绪
 
@@ -821,12 +825,12 @@ Foundry 在响应中不包含 Anthropic 的标准速率限制标头（`anthropic
 
 **错误：** `Model not found` 或 `Deployment not found`
 
-* **解决方案：** 验证您使用的部署名称是否正确。如果您尚未创建自定义部署，请使用默认模型 ID（例如 claude-opus-5-5）。
-* **解决方案：** 确保该模型/部署在您的 Azure 区域中可用。
+* **解决方案：** 检查您是否已[部署该模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#creating-foundry-deployments)，以及 `model` (csharp, go: `Model`) 是否为您的部署名称。默认名称为模型 ID（例如 `claude-opus-5-5`）。
+* **解决方案：** 检查该模型或部署在您的 Azure 区域中是否可用。
 
 **错误：** `Invalid model parameter`
 
-* **解决方案：** `model` 参数应包含您的部署名称，该名称可以在 Foundry 门户中自定义。请验证该部署存在且配置正确。
+* **解决方案：** 将 `model` (csharp, go: `Model`) 设置为您的部署名称。在 Foundry 门户中，检查该部署是否存在且配置正确。
 
 ## 后续步骤
 

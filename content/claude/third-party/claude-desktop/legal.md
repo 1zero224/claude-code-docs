@@ -22,11 +22,11 @@ Your use of the Claude Desktop application, including in Claude Desktop on third
 
 ### Commercial agreements
 
-Claude Desktop on 3P routes model inference through the provider you configure (Google Cloud's Agent Platform, Amazon Bedrock, Microsoft Foundry, a compatible gateway, or the Anthropic API directly). Inference usage is billed by, and subject to your agreement with, that provider. When you configure the Anthropic API as your provider, inference billing and data terms fall under your Anthropic agreement. Your existing commercial agreement with Anthropic continues to apply to your use of the Claude Desktop application, unless we've mutually agreed otherwise.
+Claude Desktop on 3P routes model inference through the provider you configure (Google Cloud's Agent Platform, Amazon Bedrock, Microsoft Foundry, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), a compatible gateway, or the Anthropic API directly). Inference usage is billed by, and subject to your agreement with, that provider. When you configure the Anthropic API as your provider, inference billing and data terms fall under your Anthropic agreement. When you configure Claude Platform on AWS, AWS bills the usage, and Anthropic's Commercial Terms of Service govern the conversations. When you configure Claude Models on Google Cloud (Anthropic managed), Google Cloud bills the usage, and Anthropic's Commercial Terms of Service govern the conversations. Your existing commercial agreement with Anthropic continues to apply to your use of the Claude Desktop application, unless we've mutually agreed otherwise.
 
 ### Enterprise Admin Console for Desktop 3P
 
-If your organization manages Claude Desktop on 3P from the [Enterprise Admin Console for Desktop 3P](https://claude.com/docs/third-party/claude-desktop/admin-console.md) (**Organization settings** on claude.ai), rather than authoring the configuration in MDM or hosting your own bootstrap server, Anthropic hosts that console. Your use of the Enterprise Admin Console for Desktop 3P is subject to Anthropic's [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms). When you access Claude through a third-party provider (Google Cloud's Agent Platform, Amazon Bedrock, Microsoft Foundry, or a compatible gateway), the Commercial Terms apply only to your use of the Enterprise Admin Console, unless we've mutually agreed otherwise.
+If your organization manages Claude Desktop on 3P from the [Enterprise Admin Console for Desktop 3P](https://claude.com/docs/third-party/claude-desktop/admin-console.md) (**Organization settings** on claude.ai), rather than authoring the configuration in MDM or hosting your own bootstrap server, Anthropic hosts that console. Your use of the Enterprise Admin Console for Desktop 3P is subject to Anthropic's [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms). When you access Claude through a third-party provider (Google Cloud's Agent Platform, Amazon Bedrock, Microsoft Foundry, or a compatible gateway), the Commercial Terms apply only to your use of the Enterprise Admin Console, unless we've mutually agreed otherwise. When you use Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed), the Commercial Terms also govern your users' conversations.
 
 ## Compliance
 
@@ -40,6 +40,8 @@ Microsoft Foundry offers Claude models in two hosting options, Hosted on Azure a
 * Deployments hosted on Anthropic send prompts and completions to Anthropic's own infrastructure for inference.
 
 See [hosting options for Claude in Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options) for details.
+
+When using Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed), conversations are sent to Anthropic and governed by Anthropic's [Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms).
 
 See the [Overview](https://claude.com/docs/third-party/claude-desktop/overview.md) for the architecture and [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider) for each provider's data path.
 

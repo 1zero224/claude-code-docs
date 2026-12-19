@@ -59,6 +59,15 @@ Mapping `attribute.org` from `assertion.tenant` is optional. The `tenant` claim 
 
 Choose one of the two forms. The console step "Name the service account, or leave the field empty" depends on your choice.
 
+> [!WARNING]
+>
+> In either form, don't grant the federated identity or the service account any permission that lets Claude run its own code as a service account, for example on a virtual machine. That code could obtain a Google credential that works outside Claude. Check the roles you grant for permissions such as these:
+>
+> * **`iam.serviceAccounts.actAs`**: lets Claude attach a service account to a workload it can create. The **Service Account User** role (`roles/iam.serviceAccountUser`) includes this permission. The [form with a service account](#with-a-service-account) works without it.
+> * **`aiplatform.customJobs.create`**: lets Claude run a custom training job, even without `iam.serviceAccounts.actAs`. The **Agent Platform User** role (`roles/aiplatform.user`) includes this permission and others that run code. To let Claude call models, grant a custom role with `aiplatform.endpoints.predict` instead.
+>
+> Google Cloud's basic roles **Owner**, **Editor**, **Admin**, and **Writer** include both permissions.
+
 ### Without a service account
 
 Grant IAM roles on each resource directly to the federated identity. To grant a role to one agent, use the agent's full subject, unescaped, for example `principal://iam.googleapis.com/projects/123456789/locations/global/workloadIdentityPools/claude/subject/wimse://identity.anthropic.com/org/<your organization ID>/agent/<agent ID>`.
@@ -179,7 +188,7 @@ Two messages come up while connecting:
 
 For other dialog messages, see [Troubleshoot federated agent access](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting.md).
 
-If Claude reports HTTP 403 with a reason that starts with [`request blocked: federated connections work only in agent sessions (such as a Slack channel), not in personal sessions (such as a direct message)`](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting#request-blocked-federated-connections-work-only-in-agent-sessions-such-as-a-slack-channel--not-in-personal-sessions-such-as-a-direct-message), the request came from a personal session, such as a direct message with `@Claude`. A personal session runs under a person's own account. [Federated connections](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#where-federated-connections-work) work only in agent sessions, so test again from a new thread in a Slack channel where the connection [applies](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#how-scopes-inherit).
+If Claude reports HTTP 403 with a reason that starts with [`request blocked: federated connections work only in agent sessions`](https://claude.com/docs/claude-tag/admins/federated-access/troubleshooting#request-blocked-federated-connections-work-only-in-agent-sessions), the request came from a personal session, such as a direct message with `@Claude`. A personal session runs under a person's own account. [Federated connections](https://claude.com/docs/claude-tag/admins/federated-access/limits.md#where-federated-connections-work) work only in agent sessions, so test again from a new thread in a Slack channel where the connection [applies](https://claude.com/docs/claude-tag/admins/attach-to-scope.md#how-scopes-inherit).
 
 ## Related resources
 

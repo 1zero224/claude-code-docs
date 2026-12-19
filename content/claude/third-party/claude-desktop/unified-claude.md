@@ -30,12 +30,12 @@ When a current version of Claude Desktop starts, it reads an unset [`desktopHome
 
 > [!WARNING]
 >
-> The default can turn on chats and tasks even if you turned them off:
+> The default turns on chats and tasks even if [`chatTabEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#chattabenabled), [`chatAdvancedFileAnalysisEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#chatadvancedfileanalysisenabled), or [`coworkTabEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#coworktabenabled) is `false`. Since December 17, 2026, this includes a configuration that used those keys to leave only Code on.
 >
-> * **Your configuration leaves chats or tasks on**: users get Unified Claude even if [`chatTabEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#chattabenabled), [`chatAdvancedFileAnalysisEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#chatadvancedfileanalysisenabled), or [`coworkTabEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#coworktabenabled) is `false`.
-> * **Your configuration leaves only Code on** (`coworkTabEnabled` is `false` and `chatTabEnabled` isn't `true`): Claude Desktop 5.1231.0 or later reads an unset `desktopHome` as `off` until December 17, 2026. To keep only Code after that date or on an earlier version, set `desktopHome` to `off`.
->   * **Enterprise Admin Console**: The [console](https://claude.com/docs/third-party/claude-desktop/admin-console.md#unified-claude-in-the-admin-console) does this for you.
->   * **A bootstrap server**: Set `desktopHome` in your [bootstrap response](https://claude.com/docs/third-party/claude-desktop/bootstrap.md). Once Claude Desktop gets a bootstrap response, it ignores `desktopHome` in your [MDM profile](https://claude.com/docs/third-party/claude-desktop/mdm.md), even if the response leaves the key out.
+> To keep only Code, set `desktopHome` to `off`.
+>
+> * **Enterprise Admin Console**: If your settings left only Code on, the [console](https://claude.com/docs/third-party/claude-desktop/admin-console.md#unified-claude-in-the-admin-console) does this for you.
+> * **A bootstrap server**: Set `desktopHome` in your [bootstrap response](https://claude.com/docs/third-party/claude-desktop/bootstrap.md). Once Claude Desktop gets a bootstrap response, it ignores `desktopHome` in your [MDM profile](https://claude.com/docs/third-party/claude-desktop/mdm.md), even if the response leaves the key out.
 
 If you use [`chatSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#chatsessionretentiondays), set [`coworkSessionRetentionDays`](https://claude.com/docs/third-party/claude-desktop/configuration#coworksessionretentiondays) as well. `coworkSessionRetentionDays` covers every task, including new conversations that start as tasks, as described under [Automatic deletion of idle sessions](https://claude.com/docs/third-party/claude-desktop/data-storage.md#automatic-deletion-of-idle-sessions).
 

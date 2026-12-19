@@ -175,6 +175,20 @@ HTTP status 403, error code `ip_not_in_allowed_range`
 
     - `error_code: "ip_not_in_allowed_range"`
 
+### BetaOrganizationMCPServersDisabledError
+
+HTTP status 403, error code `organization_mcp_servers_disabled`
+
+- `class BetaOrganizationMCPServersDisabledError extends PermissionDeniedError`
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+  - `errorCode: "organization_mcp_servers_disabled"`
+
+  - `details: BetaOrganizationMCPServersDisabledErrorDetails`
+
+    - `error_code: "organization_mcp_servers_disabled"`
+
 ### BetaRemoteSessionsNotEnabledError
 
 HTTP status 403, error code `remote_sessions_not_enabled`
@@ -430,82 +444,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 ```ts
 /** Beta names you can send in the `anthropic-beta` header. See [Beta headers](https://platform.claude.com/docs/en/api/beta-headers?sdk_languages=typescript) for how to send them and where to find the name a feature needs. */
-type AnthropicBeta =
-  | (string & {})
-  | "computer-use-2024-10-22"
-  | "computer-use-2025-01-24"
-  | "output-128k-2025-02-19"
-  | "mcp-client-2025-04-04"
-  | "mcp-client-2025-11-20"
-  | "dev-full-thinking-2025-05-14"
-  | "interleaved-thinking-2025-05-14"
-  | "code-execution-2025-05-22"
-  | "context-1m-2025-08-07"
-  | "context-management-2025-06-27"
-  | "model-context-window-exceeded-2025-08-26"
-  | "fast-mode-2026-02-01"
-  | "output-300k-2026-03-24"
-  | "user-profiles-2026-03-24"
-  | "user-profiles-2026-08-18"
-  | "user-profiles-2026-09-04"
-  | "advisor-tool-2026-03-01"
-  | "managed-agents-2026-04-01"
-  | "dreaming-2026-04-21"
-  | "thinking-token-count-2026-05-13"
-  | "server-side-fallback-2026-06-01"
-  | "server-side-fallback-2026-07-01"
-  | "fallback-credit-2026-06-01"
-  | "fallback-credit-2026-07-01"
-  | "agent-memory-2026-07-22"
-  | "mid-conversation-tool-changes-2026-07-01"
-  | "compact-2026-01-12"
-  | "computer-use-2025-11-24"
-  | "mcp-tunnels-2026-06-22"
-  | "structured-outputs-2025-11-13"
-  | "task-budgets-2026-03-13"
-  | "thinking-display-updates-2026-08-18"
-  | "mid-conversation-output-config-2026-07-01"
-  | "thinking-binding-controls-2026-08-01"
-  | "mid-conversation-system-clear-at-2026-08-21"
-  | "compact-2026-09-04"
-  | "inline-tools-2026-09-15"
-  | "mcp-client-2026-09-15"
-  | "ce-plugins-2026-09-01"
-  | "spend-limit-reads-2026-09-26"
-  | "telemetry-destinations-2026-08-11"
-  | "webhooks-2026-10-07"
-  | "admin-user-sign-out-2026-10-08"
-  | "message-threads-2026-08-12"
-  | "analytics-usage-cost-2026-08-24"
-  | "experimental-claude-tag-2026-10-21"
-  | "admin-ip-allowlist-2026-10-22"
-  | "ce-claude-code-managed-settings-2026-10-06"
-  | "ce-connectors-2026-09-16"
-  | "ce-project-tags-2026-10-09"
-  | "efs-2026-10-01"
-  | "google-managed-data-controls-2026-09-01"
-  | "platform-efs-attestation-2026-11-05"
-  | "user-profiles-billing-2026-10-01"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "message-batches-2024-09-24"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "prompt-caching-2024-07-31"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "pdfs-2024-09-25"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "token-counting-2024-11-01"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "token-efficient-tools-2025-02-19"
-  /** @deprecated Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14 */
-  | "files-api-2025-04-14"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "extended-cache-ttl-2025-04-11"
-  /** @deprecated Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02 */
-  | "skills-2025-10-02"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "cache-diagnosis-2026-04-07"
-  /** @deprecated This value is no longer needed. Remove it from your requests. */
-  | "ce-user-management-2026-07-13";
+type AnthropicBeta = (string & {}) | "computer-use-2024-10-22" | "computer-use-2025-01-24" | "output-128k-2025-02-19" | "mcp-client-2025-04-04" | "mcp-client-2025-11-20" | "dev-full-thinking-2025-05-14" | "interleaved-thinking-2025-05-14" | "code-execution-2025-05-22" | "context-1m-2025-08-07" | "context-management-2025-06-27" | "model-context-window-exceeded-2025-08-26" | "fast-mode-2026-02-01" | "output-300k-2026-03-24" | "user-profiles-2026-03-24" | "user-profiles-2026-08-18" | "user-profiles-2026-09-04" | "advisor-tool-2026-03-01" | "managed-agents-2026-04-01" | "dreaming-2026-04-21" | "thinking-token-count-2026-05-13" | "server-side-fallback-2026-06-01" | "server-side-fallback-2026-07-01" | "fallback-credit-2026-06-01" | "fallback-credit-2026-07-01" | "agent-memory-2026-07-22" | "mid-conversation-tool-changes-2026-07-01" | "compact-2026-01-12" | "computer-use-2025-11-24" | "mcp-tunnels-2026-06-22" | "structured-outputs-2025-11-13" | "task-budgets-2026-03-13" | "thinking-display-updates-2026-08-18" | "mid-conversation-output-config-2026-07-01" | "thinking-binding-controls-2026-08-01" | "mid-conversation-system-clear-at-2026-08-21" | "compact-2026-09-04" | "inline-tools-2026-09-15" | "mcp-client-2026-09-15" | "ce-plugins-2026-09-01" | "spend-limit-reads-2026-09-26" | "telemetry-destinations-2026-08-11" | "webhooks-2026-10-07" | "admin-user-sign-out-2026-10-08" | "message-threads-2026-08-12" | "analytics-usage-cost-2026-08-24" | "experimental-claude-tag-2026-10-21" | "admin-ip-allowlist-2026-10-22" | "ce-claude-code-managed-settings-2026-10-06" | "ce-connectors-2026-09-16" | "ce-project-tags-2026-10-09" | "efs-2026-10-01" | "google-managed-data-controls-2026-09-01" | "mcp-client-2026-11-21" | "platform-efs-attestation-2026-11-05" | "user-profiles-billing-2026-10-01";
 
 interface BetaModelCapabilities {
   /** Whether the model accepts async tools: the `wait_20261101` tool, a `tool_result` whose `status` is `running`, and later results for the same tool call. When `supported` is false, a request that uses any of them gets a 400 from this model. */
@@ -963,7 +902,7 @@ interface MessageCreateParams {
   /** Specifies the geographic region for inference processing. If not specified, the workspace's `default_inference_geo` is used. */
   inference_geo?: string | null;
   /** MCP servers to be utilized in this request */
-  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   /** An object describing metadata about the request. */
   metadata?: BetaMetadata;
   /** Configuration options for the model's output, such as the output format. */
@@ -1279,6 +1218,14 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `BetaOrganizationMCPServersDisabledError` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `OrganizationMediaURLsDisabledError` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `UserProfileBillingNotAuthorizedError` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -1310,6 +1257,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `RampLimitExceededError` (HTTP status 429, error code `ramp_limit_exceeded`)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `SchemaCompilationRateLimitExceededError` (HTTP status 429, error code `schema_compilation_rate_limit_exceeded`)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `CMEKKeyUnreachableError` (HTTP status 503, error code `cmek_key_unreachable`)
 
@@ -1496,7 +1447,7 @@ type BetaToolUnion =
   | BetaAdvisorTool20260301 // beta header: advisor-tool-2026-03-01
   | BetaToolSearchToolBm25_20251119
   | BetaToolSearchToolRegex20251119
-  | BetaMCPToolset // beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15
+  | BetaMCPToolset // beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   | BetaWaitTool20261101;
 
 interface BetaJSONOutputFormat {
@@ -1527,12 +1478,12 @@ type BetaContentBlock =
   | BetaBashCodeExecutionToolResultBlock
   | BetaTextEditorCodeExecutionToolResultBlock
   | BetaToolSearchToolResultBlock
-  | BetaMCPToolUseBlock // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
-  | BetaMCPToolResultBlock // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+  | BetaMCPToolUseBlock // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
+  | BetaMCPToolResultBlock // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   | BetaContainerUploadBlock
   | BetaCompactionBlock // beta header: compact-2026-01-12 or compact-2026-09-04
   | BetaFallbackBlock // beta header: server-side-fallback-2026-06-01 or server-side-fallback-2026-07-01
-  | BetaMCPToolListingBlock; // beta header: mcp-client-2026-09-15
+  | BetaMCPToolListingBlock; // beta header: mcp-client-2026-09-15 or mcp-client-2026-11-21
 
 interface BetaContextManagementResponse {
   /**
@@ -1633,11 +1584,11 @@ interface BetaRawContentBlockStartEvent {
   type: "content_block_start";
   /**
    * - `BetaAdvisorToolResultBlock`: beta header: advisor-tool-2026-03-01
-   * - `BetaMCPToolUseBlock`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
-   * - `BetaMCPToolResultBlock`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+   * - `BetaMCPToolUseBlock`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
+   * - `BetaMCPToolResultBlock`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
    * - `BetaCompactionBlock`: beta header: compact-2026-01-12 or compact-2026-09-04
    * - `BetaFallbackBlock`: beta header: server-side-fallback-2026-06-01 or server-side-fallback-2026-07-01
-   * - `BetaMCPToolListingBlock`: beta header: mcp-client-2026-09-15
+   * - `BetaMCPToolListingBlock`: beta header: mcp-client-2026-09-15 or mcp-client-2026-11-21
    */
   content_block: BetaTextBlock | BetaThinkingBlock | BetaRedactedThinkingBlock | BetaToolUseBlock | BetaServerToolUseBlock | BetaWebSearchToolResultBlock | BetaWebFetchToolResultBlock | BetaAdvisorToolResultBlock | BetaCodeExecutionToolResultBlock | BetaBashCodeExecutionToolResultBlock | BetaTextEditorCodeExecutionToolResultBlock | BetaToolSearchToolResultBlock | BetaMCPToolUseBlock | BetaMCPToolResultBlock | BetaContainerUploadBlock | BetaCompactionBlock | BetaFallbackBlock | BetaMCPToolListingBlock;
   index: number;
@@ -1701,13 +1652,13 @@ type BetaContentBlockParam =
   | BetaBashCodeExecutionToolResultBlockParam
   | BetaTextEditorCodeExecutionToolResultBlockParam
   | BetaToolSearchToolResultBlockParam
-  | BetaMCPToolUseBlockParam // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
-  | BetaRequestMCPToolResultBlockParam // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+  | BetaMCPToolUseBlockParam // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
+  | BetaRequestMCPToolResultBlockParam // beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   | BetaContainerUploadBlockParam
   | BetaCompactionBlockParam // beta header: compact-2026-01-12 or compact-2026-09-04
   | BetaRequestToolAdditionBlock // beta header: mid-conversation-tool-changes-2026-07-01 or inline-tools-2026-09-15
   | BetaRequestToolRemovalBlock // beta header: mid-conversation-tool-changes-2026-07-01 or inline-tools-2026-09-15
-  | BetaMCPToolListingBlockParam // beta header: mcp-client-2026-09-15
+  | BetaMCPToolListingBlockParam // beta header: mcp-client-2026-09-15 or mcp-client-2026-11-21
   | BetaFallbackBlockParam; // beta header: server-side-fallback-2026-06-01 or server-side-fallback-2026-07-01
 
 interface BetaImageBlockParam {
@@ -1863,7 +1814,7 @@ interface BetaRequestMCPToolResultBlockParam {
   tool_use_id: string; // pattern: ^[a-zA-Z0-9_-]+$
   /** Create a cache control breakpoint at this content block. */
   cache_control?: BetaCacheControlEphemeral | null;
-  content?: string | Array<BetaTextBlockParam>;
+  content?: string | Array<BetaMCPToolResultContentParam>;
   is_error?: boolean;
 }
 
@@ -1890,12 +1841,12 @@ interface BetaCompactionBlockParam {
   tool_changes?: Array<BetaRequestToolAdditionBlock | BetaRequestToolRemovalBlock> | null; // beta header: inline-tools-2026-09-15
 }
 
-/** Mid-conversation directive to make a tool available. `tool` is a reference to a tool (or MCP toolset) declared in the request's `tools`. Under the `inline-tools-2026-09-15` beta it may instead be a reference to a tool defined earlier in `messages`, or a `tool_definition` object that carries an inline tool definition in `definition` (the same object a `tools` entry holds). An `mcp_toolset` definition also requires the `mcp-client-2026-09-15` beta. The tool is offered to the model from this point in the conversation onward. */
+/** Mid-conversation directive to make a tool available. `tool` is a reference to a tool (or MCP toolset) declared in the request's `tools`. Under the `inline-tools-2026-09-15` beta it may instead be a reference to a tool defined earlier in `messages`, or a `tool_definition` object that carries an inline tool definition in `definition` (the same object a `tools` entry holds). An `mcp_toolset` definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is offered to the model from this point in the conversation onward. */
 interface BetaRequestToolAdditionBlock {
   type: "tool_addition";
   /**
-   * - `BetaToolChangeMCPToolReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
-   * - `BetaToolChangeMCPToolsetReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+   * - `BetaToolChangeMCPToolReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
+   * - `BetaToolChangeMCPToolsetReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
    * - `BetaToolChangeToolDefinitionParam`: beta header: inline-tools-2026-09-15
    */
   tool: BetaToolChangeToolReference | BetaToolChangeMCPToolReference | BetaToolChangeMCPToolsetReference | BetaToolChangeToolDefinitionParam;
@@ -1907,8 +1858,8 @@ interface BetaRequestToolAdditionBlock {
 interface BetaRequestToolRemovalBlock {
   type: "tool_removal";
   /**
-   * - `BetaToolChangeMCPToolReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
-   * - `BetaToolChangeMCPToolsetReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+   * - `BetaToolChangeMCPToolReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
+   * - `BetaToolChangeMCPToolsetReference`: beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
    */
   tool: BetaToolChangeToolReference | BetaToolChangeMCPToolReference | BetaToolChangeMCPToolsetReference;
   /** Create a cache control breakpoint at this content block. */
@@ -2145,6 +2096,19 @@ interface BetaToolSearchToolSearchResultBlockParam {
   tool_references: Array<BetaToolReferenceBlockParam>;
 }
 
+type BetaMCPToolResultContentParam =
+  | BetaTextBlockParam
+  | BetaMCPToolResultImageBlockParam; // beta header: mcp-client-2026-11-21
+
+/** An image from an MCP tool's result, sent back from an earlier response. */
+interface BetaMCPToolResultImageBlockParam {
+  type: "image";
+  /** The image's media type and base64 data. */
+  source: BetaBase64ImageSource;
+  /** Configures the transformations the server applies to this image before the model observes it. */
+  transformations?: BetaImageTransformationsParam | null;
+}
+
 /** Reference to a single tool, by the name the model uses to call it: a tool declared in `tools` or defined by an earlier `tool_addition` block. Does not accept the composed `{server}_{name}` form the server assigns to MCP-resolved tools; use `mcp_tool_reference` or `mcp_toolset_reference` for those. */
 interface BetaToolChangeToolReference {
   type: "tool_reference";
@@ -2164,7 +2128,7 @@ interface BetaToolChangeMCPToolsetReference {
   server_name: string;
 }
 
-/** A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts, an MCP toolset included). An `mcp_toolset` given here also requires the `mcp-client-2026-09-15` beta. */
+/** A tool defined by value: `definition` is a `tools` entry (any kind `tools` accepts, an MCP toolset included). An `mcp_toolset` given here also requires `mcp-client-2026-09-15` or a later MCP beta. */
 interface BetaToolChangeToolDefinitionParam {
   type: "tool_definition";
   definition: BetaToolUnion;
@@ -2603,7 +2567,7 @@ interface BetaMCPToolUseBlock {
 
 interface BetaMCPToolResultBlock {
   type: "mcp_tool_result";
-  content: string | Array<BetaTextBlock>;
+  content: string | Array<BetaMCPToolResultContent>;
   is_error: boolean; // default: false
   tool_use_id: string; // pattern: ^[a-zA-Z0-9_-]+$
 }
@@ -2799,6 +2763,17 @@ interface BetaToolReferenceBlock {
   tool_name: string; // minLength: 1, maxLength: 256, pattern: ^[a-zA-Z0-9_-]{1,256}$
 }
 
+type BetaMCPToolResultContent =
+  | BetaTextBlock
+  | BetaMCPToolResultImageBlock; // beta header: mcp-client-2026-11-21
+
+/** An image that an MCP tool returned. A `text` block takes the place of an image that is left out. */
+interface BetaMCPToolResultImageBlock {
+  type: "image";
+  /** The image's media type and base64 data. */
+  source: BetaBase64ImageSource;
+}
+
 /** An entry of a `compaction` block's `tool_changes`: a tool the compacted range made available, as a reference to a `tools` entry or MCP toolset, or as the tool definition in effect at the end of the range, by value. Send it back unchanged. */
 interface BetaResponseToolAdditionBlock {
   type: "tool_addition";
@@ -2866,7 +2841,7 @@ type BetaResponseToolUnion =
   | BetaAdvisorTool20260301 // beta header: advisor-tool-2026-03-01
   | BetaToolSearchToolBm25_20251119
   | BetaToolSearchToolRegex20251119
-  | BetaMCPToolset // beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15
+  | BetaMCPToolset // beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   | BetaWaitTool20261101;
 
 /** A custom tool definition, as sent. */
@@ -3733,7 +3708,7 @@ interface BetaMCPToolset {
   /** Default configuration applied to all tools from this server */
   default_config?: BetaMCPToolDefaultConfig;
   /** The server's tool listing, pinned: when present, the server is not asked for its tools before sampling and exactly these entries, with `default_config` and `configs` applied, are the toolset's tools. Copy it from the `mcp_tool_listing` block of an earlier response. */
-  tools?: Array<BetaMCPToolParam> | null; // beta header: mcp-client-2026-09-15
+  tools?: Array<BetaMCPToolParam> | null; // beta header: mcp-client-2026-09-15 or mcp-client-2026-11-21
 }
 
 /** The tool that the model calls when it has nothing to do until a running tool call has a result. Declare it from the first request of a conversation, so that `tools` does not change midway. A request must declare it once `messages` holds a `tool_result` whose `status` is `running`, or a later result for the same call. The API does not wait. After a `wait` call, send your next request when a result is ready, or when any `timeout_seconds` in the `wait` call's input or your `max_wait_seconds` has passed. In that request, answer the `wait` call with a `tool_result` of its own, and send each ready result as a `tool_result` with the `tool_use_id` of the call that it belongs to. */
@@ -4371,7 +4346,7 @@ interface MessageCountTokensParams {
   /** Context management configuration. This allows you to control how Claude manages context across multiple requests, such as whether to clear function results or not. */
   context_management?: BetaContextManagementConfig | null; // beta header: context-management-2025-06-27 or compact-2026-01-12
   /** MCP servers to be utilized in this request */
-  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   /** Configuration options for the model's output, such as the output format. */
   output_config?: BetaOutputConfig;
   /** The inference speed mode for this request. `"fast"` enables high output-tokens-per-second inference. Some models require the `fast-mode-2026-02-01` beta header when `speed` is `"fast"`. See [fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode?sdk_languages=typescript) for which models. */
@@ -4450,7 +4425,7 @@ interface MessageCountTokensParams {
    * - `BetaToolTextEditor20241022`: beta header: computer-use-2024-10-22
    * - `BetaToolComputerUse20251124`: beta header: computer-use-2025-11-24
    * - `BetaAdvisorTool20260301`: beta header: advisor-tool-2026-03-01
-   * - `BetaMCPToolset`: beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15
+   * - `BetaMCPToolset`: beta header: mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
    */
   tools?: Array<BetaTool | BetaToolBash20241022 | BetaToolBash20250124 | BetaCodeExecutionTool20250522 | BetaCodeExecutionTool20250825 | BetaCodeExecutionTool20260120 | BetaCodeExecutionTool20260521 | BetaBrowserToolset20260801 | BetaToolComputerUse20241022 | BetaMemoryTool20250818 | BetaToolComputerUse20250124 | BetaToolTextEditor20241022 | BetaToolComputerUse20251124 | BetaComputerToolset20260801 | BetaToolTextEditor20250124 | BetaToolTextEditor20250429 | BetaToolTextEditor20250728 | BetaWebSearchTool20250305 | BetaWebFetchTool20250910 | BetaWebSearchTool20260209 | BetaWebFetchTool20260209 | BetaWebFetchTool20260309 | BetaWebSearchTool20260318 | BetaWebFetchTool20260318 | BetaAdvisorTool20260301 | BetaToolSearchToolBm25_20251119 | BetaToolSearchToolRegex20251119 | BetaMCPToolset | BetaWaitTool20261101>;
   /** Optional header to specify the beta version(s) you want to use. */
@@ -4553,6 +4528,14 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ToolReferenceUnresolvedError` (HTTP status 400, error code `tool_reference_unresolved`)
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `BetaOrganizationMCPServersDisabledError` (HTTP status 403, error code `organization_mcp_servers_disabled`)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `OrganizationMediaURLsDisabledError` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
 
 - `RequestBodyTooLargeAfterDecodingError` (HTTP status 413, error code `request_body_too_large_after_decoding`)
 
@@ -4804,7 +4787,7 @@ interface MessageCreateParamsNonStreaming {
   /** Specifies the geographic region for inference processing. If not specified, the workspace's `default_inference_geo` is used. */
   inference_geo?: string | null;
   /** MCP servers to be utilized in this request */
-  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15
+  mcp_servers?: Array<BetaRequestMCPServerURLDefinition>; // maxItems: 20, beta header: mcp-client-2025-04-04 or mcp-client-2025-11-20 or mcp-client-2026-09-15 or mcp-client-2026-11-21
   /** An object describing metadata about the request. */
   metadata?: BetaMetadata;
   /** Configuration options for the model's output, such as the output format. */
@@ -24917,7 +24900,7 @@ interface BetaDataResidency {
 interface BetaInferenceDataPrivacy {
   /** The Workspace's human review setting. Human review is off only while this is `disabled` and Anthropic's approval stands. */
   human_review?: BetaAnthropicHumanReview;
-  /** Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. A recent change may not have taken effect yet. */
+  /** Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. `none` means that the organization's zero data retention applies. A recent change may not have taken effect yet. */
   safeguards_storage?: BetaStorageMember;
   /** Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings about those transcripts) go. `external` sends them to the External Storage that `external_storage_id` names. `internal` means no External Storage, so no copies are made. A recent change may not have taken effect yet. */
   transcripts_storage?: BetaStorageMember;
@@ -24929,7 +24912,7 @@ interface BetaAnthropicHumanReview {
   type: "disabled" | "enabled";
 }
 
-type BetaStorageMember = BetaInternalStorage | BetaExternalStorageMember;
+type BetaStorageMember = BetaInternalStorage | BetaExternalStorageMember | BetaNoStorage;
 
 /** No External Storage for this purpose. */
 interface BetaInternalStorage {
@@ -24941,6 +24924,11 @@ interface BetaExternalStorageMember {
   type: "external";
   /** The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage whose `provider_config.type` is `aws` has its bucket ARN as its ID instead: `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the bucket's region. */
   external_storage_id: string;
+}
+
+/** The organization's zero data retention applies. For `safeguards_storage` only. */
+interface BetaNoStorage {
+  type: "none";
 }
 ```
 
@@ -25013,7 +25001,7 @@ interface WorkspaceCreateParams {
   display_color?: string | null; // maxLength: 7, pattern: ^#[0-9A-Fa-f]{6}$
   /** ID of the customer-managed encryption key (CMEK) configuration to use for this Workspace. Setting this field requires CMEK to be enabled for your organization. When set, data stored for this Workspace is encrypted with the referenced key. Create key configurations with the External Keys API. On Claude Platform on AWS the value for an AWS KMS key is the key's ARN, and your organization's own key must be a single-Region key in the same Region as the Workspace. If that key is outside the Workspace's AWS account, it can be attached only by updating an active Workspace. On that platform the key is validated against this Workspace when it is attached, so a key-policy problem is reported as an error on this request. This field is write-once: once a key is attached to a Workspace it cannot be detached or replaced. To rotate key material, rotate the underlying key on your cloud KMS; the `external_key_id` stays the same. */
   external_key_id?: string | null;
-  /** Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires the `efs-2026-10-01` `anthropic-beta` value. When omitted, `safeguards_storage` and `transcripts_storage` are `internal` and `human_review` is `enabled`. Cannot be null. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token. */
+  /** Where the Workspace's retained inference data and transcript copies go, and whether Anthropic's human review applies. Requires `efs-2026-10-01` in the `anthropic-beta` header. The field can't be null. If you omit it, `human_review` defaults to `enabled`, and both `safeguards_storage` and `transcripts_storage` default to `internal`. With zero data retention, `safeguards_storage` defaults to `none` instead. An Admin API key can't set this field, because it doesn't belong to a user or a service account. Use an API key that belongs to one, or an OAuth token. */
   inference_data_privacy?: BetaInferenceDataPrivacyCreateParam | null; // beta header: efs-2026-10-01
   /** User-defined tags as string key-value pairs. Keys may not begin with `anthropic`. */
   tags?: Record<string, string> | null;
@@ -25090,7 +25078,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `BetaTranscriptsStorageRequiredError` (HTTP status 400, error code `transcripts_storage_required`)
 
-  In an organization managed through AWS or Google Cloud, the request would leave the Workspace with `inference_data_privacy.human_review` disabled and `inference_data_privacy.transcripts_storage` not set to External Storage. With human review disabled, the organization reviews its own flagged requests, and it receives them only in that storage.
+  The request would leave the Workspace with `inference_data_privacy.human_review` disabled and `inference_data_privacy.transcripts_storage` not set to External Storage. With human review disabled, the organization reviews its own flagged requests, and for this Workspace it can receive them only in that storage.
 
 - `UserProfileNotFoundError` (HTTP status 400, error code `user_profile_not_found`)
 
@@ -25131,7 +25119,7 @@ interface BetaDataResidencyCreateConfig {
 interface BetaInferenceDataPrivacyCreateParam {
   /** Whether Anthropic's human review applies to the Workspace. `disabled` needs Anthropic's approval. When omitted, `enabled`. Cannot be null. */
   human_review?: BetaAnthropicHumanReviewParam;
-  /** Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it, once the attach takes effect, to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. When omitted, `internal`. Cannot be null. */
+  /** Where the data Anthropic's safeguards systems retain for the Workspace goes. `external` sends it, once the attach takes effect, to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. Organizations with zero data retention must use the Console to change to `internal`. For these organizations, `none` turns retention off and detaches this field's External Storage, while changing to `external` turns retention on. If an existing Workspace can't change to `external`, create a new one with that storage. When omitted, `internal`, or `none` with zero data retention. Cannot be null. */
   safeguards_storage?: BetaStorageMemberParam;
   /** Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings about those transcripts) go. `external` sends them, once the attach takes effect, to the External Storage that `external_storage_id` names. `internal` means no External Storage, so no copies are made. When omitted, `internal`. Cannot be null. */
   transcripts_storage?: BetaStorageMemberParam;
@@ -25141,7 +25129,7 @@ interface BetaAnthropicHumanReviewParam {
   type: "disabled" | "enabled";
 }
 
-type BetaStorageMemberParam = BetaInternalStorageParam | BetaExternalStorageMemberParam;
+type BetaStorageMemberParam = BetaInternalStorageParam | BetaExternalStorageMemberParam | BetaNoStorageParam;
 
 /** No External Storage for this purpose. */
 interface BetaInternalStorageParam {
@@ -25153,6 +25141,11 @@ interface BetaExternalStorageMemberParam {
   type: "external";
   /** The External Storage ID, which starts with `estrg_`. Through Claude Platform on AWS, storage whose `provider_config.type` is `aws` has its bucket ARN as its ID instead: `arn:<partition>:s3:::<bucket_name>`, where `<partition>` is the partition of the bucket's region. */
   external_storage_id: string;
+}
+
+/** The organization's zero data retention applies. For `safeguards_storage` only. */
+interface BetaNoStorageParam {
+  type: "none";
 }
 ```
 
@@ -25377,7 +25370,7 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 
 - `BetaTranscriptsStorageRequiredError` (HTTP status 400, error code `transcripts_storage_required`)
 
-  In an organization managed through AWS or Google Cloud, the request would leave the Workspace with `inference_data_privacy.human_review` disabled and `inference_data_privacy.transcripts_storage` not set to External Storage. With human review disabled, the organization reviews its own flagged requests, and it receives them only in that storage.
+  The request would leave the Workspace with `inference_data_privacy.human_review` disabled and `inference_data_privacy.transcripts_storage` not set to External Storage. With human review disabled, the organization reviews its own flagged requests, and for this Workspace it can receive them only in that storage.
 
 - `UserProfileClearedError` (HTTP status 400, error code `user_profile_cleared`)
 
@@ -25428,7 +25421,7 @@ interface BetaDataResidencyUpdateConfig {
 interface BetaInferenceDataPrivacyUpdateParam {
   /** Whether Anthropic's human review applies to the Workspace from now on. `disabled` needs Anthropic's approval. When omitted, unchanged. Cannot be null. */
   human_review?: BetaAnthropicHumanReviewParam;
-  /** Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. When omitted, unchanged. Cannot be null. */
+  /** Where the data Anthropic's safeguards systems retain for the Workspace goes once the change takes effect. `external` sends it to the External Storage that `external_storage_id` names. `internal` means no External Storage: it goes to Anthropic's storage or, on a cloud provider's platform, to that provider's storage. Organizations with zero data retention must use the Console to change to `internal`. For these organizations, `none` turns retention off and detaches this field's External Storage, while changing to `external` turns retention on. If an existing Workspace can't change to `external`, create a new one with that storage. When omitted, unchanged. Cannot be null. */
   safeguards_storage?: BetaStorageMemberParam;
   /** Where copies of the Workspace's transcripts and its cases (Anthropic's safety findings about those transcripts) go once the change takes effect. `external` sends them to the External Storage that `external_storage_id` names. `internal` means no External Storage, so no more copies are made. When omitted, unchanged. Cannot be null. */
   transcripts_storage?: BetaStorageMemberParam;
@@ -27178,6 +27171,7 @@ for await (const betaAnalyticsUserActivity of client.beta.organization.analytics
         "shared_conversations_viewed_count": 0,
         "thinking_message_count": 0
       },
+      "claude_apps_tagged_request_count": 0,
       "claude_code_metrics": {
         "core_metrics": {
           "artifacts_created_count": 0,
@@ -27208,6 +27202,8 @@ for await (const betaAnalyticsUserActivity of client.beta.organization.analytics
           }
         }
       },
+      "connector_file_download_count": 0,
+      "connector_file_upload_count": 0,
       "cowork_metrics": {
         "action_count": 0,
         "artifacts_created_count": 0,
@@ -27361,8 +27357,14 @@ interface UserListParams {
 interface BetaAnalyticsUserActivity {
   /** Claude.ai activity metrics for a single user on a given day. */
   chat_metrics: BetaAnalyticsChatMetrics;
+  /** Number of the user's requests to Claude models that ran under a tag, across all products. A request in a project counts if the project has a tag. Any other request counts if its chat or session has one. A recent day's count can still grow. Null if tags aren't available to the organization, the date range is over 31 days, rows are grouped, the request filters by `rbac_group_id` or `project_id`, or the counts can't be read. */
+  claude_apps_tagged_request_count: number | null;
   /** Claude Code activity metrics for a single user on a given day. */
   claude_code_metrics: BetaAnalyticsClaudeCodeMetrics;
+  /** Number of completed connector file downloads by the user, into any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since. */
+  connector_file_download_count: number | null;
+  /** Number of completed connector file uploads by the user, from any product. File content that a connector takes or returns inside a tool call does not count, which leaves out the Google Drive, Gmail and Microsoft 365 connectors. A transfer on a day when the user had no other activity is not reported. Null if the organization has a customer-managed encryption key, on a row filtered by project, when no covered day was measured, and when the value cannot be read for the request. Counted from 2026-12-14; a date range that starts earlier covers only the days since. */
+  connector_file_upload_count: number | null;
   /** Cowork activity metrics for a single user on a given day. */
   cowork_metrics: BetaAnalyticsCoworkMetrics;
   /** Claude Design activity metrics for a single user on a given day. */
@@ -28799,7 +28801,7 @@ type BetaAnalyticsUsageCostSortOrder = "asc" | "desc";
 
 type BetaAnalyticsUsageOrderBy = "output_tokens" | "requests" | "time" | "total_tokens" | "uncached_input_tokens";
 
-type BetaAnalyticsUsageCostProductFilter = "chat" | "chat_cowork_unified" | "claude_code" | "claude_console" | "claude_design" | "claude_in_chrome" | "claude_meetings" | "claude_tag" | "cowork" | "managed_agents_api" | "message_batches_api" | "messages_api" | "office_agent";
+type BetaAnalyticsUsageCostProductFilter = "chat" | "chat_cowork_unified" | "claude_code" | "claude_console" | "claude_design" | "claude_in_chrome" | "claude_meetings" | "claude_tag" | "cowork" | "managed_agents_api" | "message_batches_api" | "messages_api" | "office_agent" | "science";
 
 type BetaAnalyticsServiceTier = "batch" | "flex" | "flex_discount" | "priority" | "priority_on_demand" | "standard";
 
@@ -28839,7 +28841,7 @@ interface BetaAnalyticsUsageGroup {
   model: string | null;
   /** UUID of the child organization the usage belongs to, on a parent organization's report across its children. Null unless `organization_id` is in `group_by[]`. */
   organization_id: string | null; // beta header: analytics-usage-cost-2026-08-24
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, and `claude_meetings`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -29184,7 +29186,7 @@ interface BetaAnalyticsCostGroup {
   model: string | null;
   /** UUID of the child organization the usage belongs to, on a parent organization's report across its children. Null unless `organization_id` is in `group_by[]`. */
   organization_id: string | null; // beta header: analytics-usage-cost-2026-08-24
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, and `claude_meetings`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude_tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude_tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -29337,7 +29339,7 @@ interface BetaAnalyticsUsageReportTimeBucket {
 #### Types
 
 ```ts
-type BetaAnalyticsProductFilter = "chat" | "chat_cowork_unified" | "claude-tag" | "claude_code" | "claude_design" | "claude_in_chrome" | "claude_meetings" | "cowork" | "office_agent";
+type BetaAnalyticsProductFilter = "chat" | "chat_cowork_unified" | "claude-tag" | "claude_code" | "claude_design" | "claude_in_chrome" | "claude_meetings" | "cowork" | "office_agent" | "science";
 
 interface BetaAnalyticsUsageBucketedResult {
   /** The number of input tokens for cache creation. */
@@ -29356,7 +29358,7 @@ interface BetaAnalyticsUsageBucketedResult {
   model: string | null;
   /** The number of output tokens generated. */
   output_tokens: number;
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -29517,7 +29519,7 @@ interface BetaAnalyticsUsageUsersItem {
   model: string | null;
   /** The number of output tokens generated. */
   output_tokens: number;
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -29695,7 +29697,7 @@ interface BetaAnalyticsCostBucketedResult {
   list_amount: string;
   /** Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees. */
   model: string | null;
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -29852,7 +29854,7 @@ interface BetaAnalyticsCostUsersItem {
   list_amount: string;
   /** Model that produced the usage or cost, as a model name in the form the `models[]` filter accepts (for example, `claude-opus-5-5`). Null unless `model` is in `group_by[]`; it can also be null on grouped rows whose usage or cost is not attributed to a specific model, such as code execution or some flat fees. */
   model: string | null;
-  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, and `claude_meetings`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
+  /** Product surface that produced the usage or cost. Null unless product is in `group_by[]`; it can also be null on grouped rows whose usage cannot be attributed to a known surface. Values include `chat`, `claude_code`, `cowork`, `office_agent`, `claude_in_chrome`, `claude_design`, `claude-tag`, `chat_cowork_unified`, `claude_meetings`, and `science`. `claude-tag` is Claude Tag, the Claude product in Slack. `chat_cowork_unified` is Chat and Cowork unified, Cowork's features inside claude.ai chat: chat and Cowork usage by a member who has it turned on is reported under this value instead of `chat` or `cowork`. It is accepted as a filter only where Chat and Cowork unified is available. `claude_meetings` is work that Claude Meetings runs for the organization rather than for a user account. Some of that work is reported under `claude_code` instead, including work from before the organization's reports began to show `claude_meetings`. Other Claude Meetings usage, such as Claude using a member's connectors in a meeting, is reported as a member's own usage and not under `claude_meetings`. `science` is Claude Science. Use of the Claude Science plugin in chat and Cowork can be reported under `chat`, `cowork`, or `chat_cowork_unified` instead. `cc_security_autopatch` is work that Claude Security runs for the organization. Some unattributed usage is reported as "other". */
   product: string | null;
   /** RBAC group (team) the usage is attributed to, in the public tagged `rbac_group_...` spelling — the same spelling the activity resources use for this key, so the same team has one id across resources and it round-trips as an `rbac_group_ids[]` filter value. Populated only when `rbac_group_id` is in `group_by[]`. Any-membership semantics: a user in several groups contributes their full usage to each of those groups' rows, so the named-group rows overlap and their sum can exceed the org total. A null value is the single unassigned row: users in no group on that (UTC) day. For the true org total, run the same query without `group_by[]`. */
   rbac_group_id: string | null;
@@ -38278,6 +38280,7 @@ console.log(betaClaudeTagDeletedSlackChannel.id);
 ```json
 {
   "id": "id",
+  "slack_channel_id": "slack_channel_id",
   "type": "slack_channel_deleted"
 }
 ```
@@ -38300,7 +38303,12 @@ interface SlackChannelDeleteParams {
 /** Confirms that a Slack channel was removed from Claude Tag. */
 interface BetaClaudeTagDeletedSlackChannel {
   type: "slack_channel_deleted";
-  /** The removed channel's identifier. */
+  /** The removed channel's identifier, starting with `slch_`. */
+  slack_channel_id: string;
+  /**
+   * The removed channel's identifier.
+   * @deprecated Use `slack_channel_id` instead. It always has the same value as `id`.
+   */
   id: string;
 }
 ```
@@ -39676,6 +39684,7 @@ console.log(betaClaudeTagDeletedBundleTarget.id);
 ```json
 {
   "id": "id",
+  "bundle_target_id": "bundle_target_id",
   "type": "bundle_target_deleted"
 }
 ```
@@ -39701,6 +39710,11 @@ interface TargetDeleteParams {
 interface BetaClaudeTagDeletedBundleTarget {
   type: "bundle_target_deleted";
   /** The identifier the Bundle Target had. */
+  bundle_target_id: string;
+  /**
+   * The identifier the Bundle Target had.
+   * @deprecated Use `bundle_target_id` instead. It always has the same value as `id`.
+   */
   id: string;
 }
 ```
@@ -39965,7 +39979,7 @@ interface BetaManagedAgentsSandboxPathSkillParams {
   path: string; // minLength: 1, maxLength: 1024, pattern: ^/[\x20-\x7E]*$
 }
 
-/** An S3 folder that contains skills. It is mounted read-only at `mount_path` each time the session's sandbox starts. S3 folders and files must be turned on for your account (ask your AWS contact), or any request that names this entry fails with a 400 error. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled. The runtime's execution role must be able to list and read the folder. That role is not the one in `execution_identity`. */
+/** An S3 folder that contains skills. It is mounted read-only at `mount_path` each time the session's sandbox starts. If S3 folders and files are not turned on for your account, any request that names this entry fails with a 400 error: ask your AWS contact. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled. The sandbox's execution role must be able to list and read the folder. That role is not the one in `execution_identity`. */
 interface BetaManagedAgentsS3MountSkillParams {
   type: "s3_mount";
   /** Where the folder is mounted in the sandbox: a path under `/mnt/` of letters, digits, `.`, `_`, `-` and `/`, with no empty, "." or ".." segment and no trailing `/`. Up to 1024 characters, and up to 255 characters in each segment. A segment is the text between two `/`, or the text after the last `/`. Not `/mnt/workspace`, `/mnt/memory`, or anything under either. */
@@ -40578,7 +40592,7 @@ To set up the client, see [Claude Managed Agents for Amazon Bedrock](https://pla
 - Endpoint: `POST /anthropic/v1/sessions`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
 
-Creates a session. In a session that has an `s3_mount` or `s3_object` resource, `initial_events` start the sandbox, and the request does not wait for it: if the sandbox does not start, the session is still created. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. Messages the session accepted in `initial_events` are kept if the sandbox does not start, so do not send them again. In a session with no S3 resource and no S3 skills folder, a request with `initial_events` can wait for the sandbox and fail if it does not start.
+Creates a session. In a session that has an `s3_mount` or `s3_object` resource, a request with `initial_events` tries to start the sandbox and does not wait for it: if the sandbox does not start, the session is still created. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. Messages the session accepted in `initial_events` are kept if the sandbox does not start, so do not send them again. In a session with no S3 resource and no S3 skills folder, a request with `initial_events` can wait for the sandbox and fail if it does not start.
 
 #### Example request
 
@@ -40859,7 +40873,7 @@ interface BetaManagedAgentsBedrockDocumentBlock {
 
 type BetaManagedAgentsBedrockDocumentSource = BetaManagedAgentsBase64DocumentSource | BetaManagedAgentsPlainTextDocumentSource;
 
-/** An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox starts. S3 folders and files must be turned on for your account (ask your AWS contact), or the create-session request fails with a 400 error. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled. */
+/** An S3 folder to mount into the session's sandbox. It is mounted each time the sandbox starts. If S3 folders and files are not turned on for your account, the create-session request fails with a 400 error: ask your AWS contact. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_mount_error`. The session's agent must have the `read` tool enabled. */
 interface BetaManagedAgentsS3MountResourceParams {
   type: "s3_mount";
   /** The mode the folder is mounted in each time the sandbox starts. Required, so no folder starts writable unless you ask for it. In a `read_write` folder a tool can create, replace and delete files, but cannot append to or rename them. A save that appends, renames or changes a file in place fails and can leave the file empty, so a tool should build the file elsewhere and copy it in. This is only the starting mode. Code in the sandbox may be able to mount the folder again in the other mode, and can call S3 directly as the execution role of the sandbox that `environment_id` names. That role is not the one in `execution_identity`. To keep a folder read-only, give the sandbox's execution role no write access to it. In either mode, the sandbox's execution role must be able to list and read the folder. A folder that it can write but not read can mount while it is empty, and then fail at every start with `s3_access_denied_error` once it holds a file. */
@@ -40878,14 +40892,14 @@ interface BetaManagedAgentsS3MountResourceParams {
   is_output?: boolean | null;
 }
 
-/** One S3 object to copy into the session's sandbox. It is copied when the sandbox first starts, and again at a later start only if the copy is gone. To keep a changed file, have the agent save it in an `s3_mount` folder mounted `read_write`. An object can be up to 100 MB, and the objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. S3 folders and files must be turned on for your account (ask your AWS contact), or the create-session request fails with a 400 error. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must be able to mount S3 folders (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_copy_error`. The session's agent must have the `read` tool enabled. The runtime's execution role must be able to read the object. That role is not the one in `execution_identity`. */
+/** One S3 object to copy into the session's sandbox. It is copied when the sandbox first starts, and again at a later start only if the copy is gone. To keep a changed file, have the agent save it in an `s3_mount` folder mounted `read_write`. An object can be up to 100 MB, and the objects of one session up to 250 MB in all, where 1 MB is 1,000,000 bytes. If S3 folders and files are not turned on for your account, the create-session request fails with a 400 error: ask your AWS contact. The session's `environment_id` must name an AgentCore Runtime on platform version V2, or an endpoint of one, and that runtime's image must support S3 folders and files (the Claude Managed Agents for Amazon Bedrock guide shows how to build one). Otherwise the create-session request fails with a 400 error, or every start of the sandbox fails with `s3_copy_error`. The session's agent must have the `read` tool enabled. The sandbox's execution role must be able to read the object. That role is not the one in `execution_identity`. */
 interface BetaManagedAgentsS3ObjectResourceParams {
   type: "s3_object";
   /** Full path of the copied file, its name included: a path under `/mnt/` of letters, digits, `.`, `_`, `-` and `/`, with no empty, "." or ".." segment and no trailing `/`. Up to 1024 characters, and up to 255 characters in each segment. A segment is the text between two `/`, or the text after the last `/`. Not `/mnt/workspace` itself; a path under it is accepted. The copy fails with `s3_copy_error` if the session's tools cannot write there, so use a path they can write to, such as one under `/mnt/workspace`. It fails with `mount_path_conflict_error` if the path is on storage shared between sessions. */
   mount_path: string; // maxLength: 1024, pattern: ^/mnt(/[A-Za-z0-9._-]+)+$
   /** AWS Region of the bucket, such as `us-east-1`. */
   region: string; // minLength: 1, maxLength: 32, pattern: ^[a-z]{2}(-[a-z]+)+-[0-9]+$
-  /** The S3 object, as `s3://bucket/name` or `s3://bucket/folder/name`, with no trailing `/`. Up to 1024 bytes in total, with any `{session_id}` filled in, and up to 255 bytes in each name after the bucket. The bucket must be a general purpose bucket. Use the bucket's name, not an access point alias. Each folder name must begin with an ASCII letter or digit and hold only ASCII letters, digits, `.`, `_` and `-`. The object's own name can hold spaces and letters of any script, as in `Q3 report.xlsx`. It cannot hold a control character, a double quote, a backtick, a backslash, braces, square or angle brackets, or any of `#`, `$`, `%`, `*`, `?`, `^`, `|` and `~`. It cannot begin with `-`, begin or end with a space, or be `.` or `..`. Some invisible or unassigned characters also fail with a 400 error. Write the name as S3 stores it: a space stays a space, not `%20`. If the service does not support spaces or other such characters in the object's name, the request fails with a 400 error, and a retry does not help. Copy the object to a name that begins with an ASCII letter or digit and holds only ASCII letters, digits, `.`, `_` and `-`, and send that name. Any name after the bucket can be exactly the template variable `{session_id}`, with no other text in that name. Send those characters as written: the service replaces them with the session's ID when the session is created. */
+  /** The S3 object, as `s3://bucket/name` or `s3://bucket/folder/name`, with no trailing `/`. Up to 1024 bytes in total, with any `{session_id}` filled in, and up to 255 bytes in each name after the bucket. The bucket must be a general purpose bucket. Use the bucket's name, not an access point alias. Each folder name must begin with an ASCII letter or digit and hold only ASCII letters, digits, `.`, `_` and `-`. The object's own name is accepted if it follows the same rule. Other names can fail with a 400 error, as `Q3 report.xlsx` does, and a retry does not help. Copy the object to a name that follows the rule, and send that name. For more on object names, see the Claude Managed Agents for Amazon Bedrock guide. Any name after the bucket can instead be exactly the template variable `{session_id}`, with no other text in that name. Send those characters as written: the service replaces them with the session's ID when the session is created. */
   s3_uri: string; // maxLength: 1024, pattern: ^s3://[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]/((\{session_id\}|[A-Za-z0-9][A-Za-z0-9._-]{0,254})/)*(\{session_id\}|[^\x00-\x20\x22-\x25\x2A\x2D\x2F\x3C\x3E\x3F\x5B-\x5E\x60\x7B-\x9F][^\x00-\x1F\x22-\x25\x2A\x2F\x3C\x3E\x3F\x5B-\x5E\x60\x7B-\x9F]{0,254})$
   /** What the file holds. Given to the model as context. Up to 1024 characters. */
   description?: string | null; // maxLength: 1024
@@ -41658,6 +41672,8 @@ interface BedrockSessionArchiveParams {
 - Endpoint: `GET /anthropic/v1/sessions/{session_id}/events`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
 
+Lists the session's events. The result of a built-in tool call can be a `user.tool_result` event or an `agent.tool_result` event, so handle both.
+
 #### Example request
 
 ```ts
@@ -41850,7 +41866,7 @@ interface BetaManagedAgentsBedrockAgentMCPToolResultEvent {
   processed_at: string | null; // format: date-time
 }
 
-/** Event representing the result of an agent tool execution. */
+/** The result of a tool call that the service ran or ended itself, such as a memory tool call, or a built-in tool call that was interrupted or denied. A call that goes to the sandbox normally gets a `user.tool_result` event instead, even when the sandbox does not start or stops answering. Clients cannot send either event. */
 interface BetaManagedAgentsBedrockAgentToolResultEvent {
   type: "agent.tool_result";
   /** Unique identifier for this event. */
@@ -41982,7 +41998,7 @@ interface BetaManagedAgentsS3MountErrorObject {
   message: string;
   /** The `mount_path` of the entry that failed. Null when it could not be identified. */
   path: string | null;
-  /** What the client should do next. Always `exhausted`. Fix the cause, if there is one, before trying again. This error can end a running turn with the stop reason `retries_exhausted`. To retry, send a new message, which tries the mounts and copies again. Messages the session already accepted are kept, so do not send them again. If the session is already idle, it keeps its stop reason, and no `session.status_idle` event follows. */
+  /** What the client should do next. Always `exhausted`. Fix the cause, if there is one, before trying again. This error can end a running turn with the stop reason `retries_exhausted`. To retry, send a new message, which tries the mounts and copies again. Messages the session already accepted are kept, so do not send them again. If the session is already idle, it keeps its stop reason, and no `session.status_idle` event follows. If the sandbox stopped while a tool call was running and the retry fails too, create a new session. */
   retry_status: BetaManagedAgentsRetryStatusRetrying | BetaManagedAgentsRetryStatusExhausted | BetaManagedAgentsRetryStatusTerminal;
 }
 
@@ -42026,7 +42042,7 @@ interface BetaManagedAgentsWorkingDirectoryErrorObject {
 - Endpoint: `POST /anthropic/v1/sessions/{session_id}/events`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
 
-Sends events to the session. Unless it holds only `user.interrupt` events, the request starts the session's sandbox if none is running. In a session that has an `s3_mount` or `s3_object` resource, the request does not wait for the sandbox: if the sandbox does not start, the request still succeeds. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. Messages the session accepted are kept if the sandbox does not start, so do not send them again. In a session with no S3 resource and no S3 skills folder, the request can wait for the sandbox and fail if it does not start.
+Sends events to the session. Unless it holds only `user.interrupt` events, the request tries to start the session's sandbox if none is running. In a session that has an `s3_mount` or `s3_object` resource, the request does not wait for the sandbox: if the sandbox does not start, the request still succeeds. In such a session, `session.error` events report a failed mount or copy, or a `working_directory` that cannot be created, and can report other causes. Messages the session accepted are kept if the sandbox does not start, so do not send them again. In a session with no S3 resource and no S3 skills folder, the request can wait for the sandbox and fail if it does not start.
 
 #### Example request
 
@@ -42118,6 +42134,8 @@ interface BetaManagedAgentsBedrockUserMCPElicitationResponseEventParams {
 - Signature: `client.beta.sessions.events.stream(sessionID: string, params?: BedrockEventStreamParams, options?: RequestOptions): Stream<BetaManagedAgentsStreamBedrockSessionEvents>`
 - Endpoint: `GET /anthropic/v1/sessions/{session_id}/events/stream`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
+
+Streams the session's events. The result of a built-in tool call can be a `user.tool_result` event or an `agent.tool_result` event, so handle both.
 
 #### Example request
 
@@ -42535,6 +42553,8 @@ interface BedrockThreadArchiveParams {
 - Endpoint: `GET /anthropic/v1/sessions/{session_id}/threads/{thread_id}/events`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
 
+Lists the thread's events. The result of a built-in tool call can be a `user.tool_result` event or an `agent.tool_result` event, so handle both.
+
 #### Example request
 
 ```ts
@@ -42600,6 +42620,8 @@ interface BedrockEventListParams {
 - Signature: `client.beta.sessions.threads.events.stream(threadID: string, params: BedrockEventStreamParams, options?: RequestOptions): Stream<BetaManagedAgentsStreamBedrockSessionThreadEvents>`
 - Endpoint: `GET /anthropic/v1/sessions/{session_id}/threads/{thread_id}/stream`
 - Beta header: `anthropic-beta: managed-agents-2026-04-01`
+
+Streams the thread's events. The result of a built-in tool call can be a `user.tool_result` event or an `agent.tool_result` event, so handle both.
 
 #### Example request
 
@@ -43650,6 +43672,11 @@ interface BetaIPNotInAllowedRangeErrorDetails {
 /** The model does not accept the name of an MCP server that the request names, in `mcp_servers` or in an `mcp_tool_use` block. Rename the server everywhere the request names it, then retry. */
 interface BetaMCPServerNameInvalidErrorDetails {
   error_code: "mcp_server_name_invalid";
+}
+
+/** An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`. */
+interface BetaOrganizationMCPServersDisabledErrorDetails {
+  error_code: "organization_mcp_servers_disabled";
 }
 
 /** The beta that the endpoint requires is not enabled for the organization. The message names the beta value. */

@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -334,14 +334,18 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
   let question = MessageParam::user([
       DocumentBlockParam::from_pdf_url(pdf_url).into(),
       ContentBlockParam::text("What are the key findings in this document?"),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client.messages().create(params).await?;
   println!("{:#?}", message.content);
   ```
@@ -722,7 +726,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```rust Rust
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       // 首先，加载 PDF
       let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
@@ -736,7 +740,11 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
           DocumentBlockParam::from_pdf_bytes(pdf_data).into(),
           ContentBlockParam::text("What are the key findings in this document?"),
       ]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let message = client.messages().create(params).await?;
       println!("{:#?}", message.content);
       Ok(())
@@ -1050,7 +1058,7 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 上传 PDF 文件
   let upload = Upload::from_path("/path/to/document.pdf")
@@ -1063,7 +1071,11 @@ Claude 可处理任何标准 PDF。请确保您的请求大小满足以下要求
       DocumentBlockParam::from_file_id(&file.id).into(),
       ContentBlockParam::text("What are the key findings in this document?"),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client.messages().create(params).await?;
   println!("{:#?}", message.content);
   ```
@@ -1175,7 +1187,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   import base64
   import httpx2
 
-  # 首先，加载 PDF 并对其进行编码
+  # 首先，加载 PDF 并进行编码
   pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
   pdf_data = base64.standard_b64encode(
       httpx2.get(pdf_url, follow_redirects=True).content
@@ -1282,7 +1294,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```
 
   ```go Go
-  // 首先，加载 PDF 并对其进行编码
+  // 首先，加载 PDF 并进行编码
   pdfURL := "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
   resp, err := http.Get(pdfURL)
   if err != nil {
@@ -1453,7 +1465,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```rust Rust
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       // 首先，加载 PDF
       let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
@@ -1464,7 +1476,11 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
           DocumentBlockParam::from_pdf_bytes(pdf_data).cache_control(CacheControl::ephemeral());
       let prompt = "Which model has the highest human preference win rates across each use-case?";
       let question = MessageParam::user([document.into(), ContentBlockParam::text(prompt)]);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let message = client.messages().create(params).await?;
       println!("{:#?}", message.content);
       Ok(())
@@ -1576,7 +1592,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   import base64
   import httpx2
 
-  # 首先，加载 PDF 并对其进行编码
+  # 首先，加载 PDF 并进行编码
   pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
   pdf_data = base64.standard_b64encode(
       httpx2.get(pdf_url, follow_redirects=True).content
@@ -1645,7 +1661,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```
 
   ```typescript TypeScript
-  // 首先，加载 PDF 并进行编码
+  // 首先，加载 PDF 并对其进行编码
   const pdfURL =
     "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
   const pdfResponse = await fetch(pdfURL);
@@ -1779,7 +1795,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```
 
   ```go Go
-  // 首先，加载 PDF 并对其进行编码
+  // 首先，加载 PDF 并进行编码
   pdfURL := "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf"
   resp, err := http.Get(pdfURL)
   if err != nil {
@@ -2064,7 +2080,7 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
   ```rust Rust
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       // 首先，加载 PDF
       let pdf_url = "https://assets.anthropic.com/m/1cd9d098ac3e6467/original/Claude-3-Model-Card-October-Addendum.pdf";
@@ -2086,7 +2102,11 @@ PDF 文件的令牌数取决于从文档中提取的文本总量和页数：
               DocumentBlockParam::from_pdf_bytes(&pdf_data).into(),
               ContentBlockParam::text(prompt),
           ]);
-          let params = BatchCreateRequestParams::new(Model::ClaudeOpus5_5, [question], 1024);
+          let params = BatchCreateRequestParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(1024)
+              .messages([question])
+              .build();
           BatchCreateRequest::builder()
               .custom_id(custom_id)
               .params(params)
@@ -2124,30 +2144,40 @@ PDF 支持在所有模型上可用，并具备零数据保留和HIPAA 就绪资�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：始终开启。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。
 
-* 可用性：始终开启
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| 可用<sup>1</sup> | [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>2</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) |
-| 可用<sup>2</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-1. `file_id` 源需要托管在 Anthropic 上的部署。
-2. 仅支持 Base64 源。
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：始终开启
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| 可用<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用<sup>1</sup> | 所有模型 |
 
 1. 仅支持 Base64 源。
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
+
+1. 仅支持 Base64 源。
+
+#### [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
+
+1. `file_id` 源需要托管在 Anthropic 上的部署。
 
 ### 数据处理
 
@@ -2155,7 +2185,7 @@ PDF 支持在所有模型上可用，并具备零数据保留和HIPAA 就绪资�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | — | HIPAA 资格适用于通过 Messages API 内联发送的 PDF，不适用于通过 Files API 发送的 PDF。 |
 
 适用的端点：

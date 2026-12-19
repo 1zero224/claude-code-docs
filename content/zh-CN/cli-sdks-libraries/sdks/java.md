@@ -15,7 +15,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.24.0")
+    implementation("com.anthropic:anthropic-java:3.25.0")
     ```
   </Tab>
 
@@ -24,7 +24,7 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.24.0</version>
+        <version>3.25.0</version>
     </dependency>
     ```
   </Tab>
@@ -37,8 +37,8 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
 <Tabs>
   <Tab title="Gradle">
     ```kotlin
-    implementation("com.anthropic:anthropic-java:3.24.0")
-    implementation("com.anthropic:anthropic-java-mcp:3.24.0")
+    implementation("com.anthropic:anthropic-java:3.25.0")
+    implementation("com.anthropic:anthropic-java-mcp:3.25.0")
     ```
   </Tab>
 
@@ -47,12 +47,12 @@ Anthropic Java SDK 为使用 Java 编写的应用程序提供了便捷的 Claude
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java</artifactId>
-        <version>3.24.0</version>
+        <version>3.25.0</version>
     </dependency>
     <dependency>
         <groupId>com.anthropic</groupId>
         <artifactId>anthropic-java-mcp</artifactId>
-        <version>3.24.0</version>
+        <version>3.25.0</version>
     </dependency>
     ```
   </Tab>
@@ -388,7 +388,7 @@ Message message = messageAccumulator.message();
 
 ## 结构化输出
 
-有关包含 Java 示例的完整结构化输出文档，请参阅[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
+有关入门示例，请参阅[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。有关更多选项，请参阅 [Java SDK 辅助工具](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/sdk-helpers#java)。
 
 ## 工具使用
 
@@ -527,7 +527,7 @@ private static Object callTool(BetaToolUseBlock toolUseBlock) {
 
 ### 本地工具 JSON schema 验证
 
-beta 版 `MessageCreateParams` 类的构建器有一个接受工具类的 `addTool()` 方法。默认情况下，它会检查 SDK 从该类推导出的 JSON schema。对于检查不允许的任何内容（例如 `minimum` 或 `Map` 字段），它会抛出 `IllegalArgumentException`。该检查与 API [支持的 JSON Schema 子集](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)相近，但并不相同。例如，它会拒绝 `pattern` 和 `default`。要针对某个工具将检查交给 API 处理，请同时传递 `JsonSchemaLocalValidation.NO`：
+beta 版 `MessageCreateParams` 类的构建器有一个接受工具类的 `addTool()` 方法。默认情况下，它会检查 SDK 从该类推导出的 JSON schema。对于检查不允许的任何内容（例如 `minimum` 或 `Map` 字段），它会抛出 `IllegalArgumentException`。该检查与 API [支持的 JSON Schema 子集](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)相近，但并不相同。例如，它会拒绝 `pattern` 和 `default`。要针对某个工具将检查交给 API 处理，请同时传递 `JsonSchemaLocalValidation.NO`：
 
 ```java
 import com.anthropic.core.JsonSchemaLocalValidation;

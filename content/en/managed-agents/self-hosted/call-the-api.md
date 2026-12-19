@@ -37,7 +37,7 @@ In that terminal, every `ant` command, such as `ant beta:agents list`, reaches y
 
 A session needs the ID of an agent and the ID of an environment:
 
-* **Agent:** Create one as [Create an agent](https://platform.claude.com/docs/en/managed-agents/agent-setup#create-an-agent) shows, with your client pointed at your server. If you send raw HTTP requests, replace `https://api.anthropic.com` in the URL with `$ANTHROPIC_BASE_URL`.
+* **Agent:** Create one as [Create an agent](https://platform.claude.com/docs/en/managed-agents/agent-setup#create-an-agent) shows, with your client pointed at your server. If you send raw HTTP requests, replace `https://api.anthropic.com` in the URL with `$ANTHROPIC_BASE_URL`. If your server refuses the model, see [Use a newer model](https://platform.claude.com/docs/en/managed-agents/self-hosted/inference-provider#use-a-newer-model).
 * **Environment:** The quickstart stack creates one named `compose-sandbox`, and the Helm charts create one named `default`. `ant beta:environments list` prints each environment’s name and ID. For your own workers, it’s the ID that the admin CLI printed in [Run your own workers](https://platform.claude.com/docs/en/managed-agents/self-hosted/call-the-api#point-a-worker-at-your-server).
 
 Put your two IDs in your shell, in place of these example IDs:
@@ -238,13 +238,14 @@ The following example creates a session and sends its first message in the same 
   ```
 
   ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::{BetaManagedAgentsSessionInitialEventParams, SessionCreateParams},
+  };
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      use anthropic::types::beta::sessions::{
-          BetaManagedAgentsSessionInitialEventParams, SessionCreateParams,
-      };
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let task = "List the files in the working directory.";
       let event = BetaManagedAgentsSessionInitialEventParams::user_message(task);
@@ -611,15 +612,18 @@ The following example sends a message and prints the agent’s reply. It opens t
   ```
 
   ```rust Rust
+  use anthropic::{
+      Client,
+      types::beta::sessions::events::{
+          BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+          BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+          BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+      },
+  };
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      use anthropic::types::beta::sessions::events::{
-          BetaManagedAgentsAgentMessageContentBlock, BetaManagedAgentsEventParams,
-          BetaManagedAgentsSessionStatusIdleEventStopReason, BetaManagedAgentsStreamSessionEvents,
-          EventSendParams,
-      };
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
       let session_id = std::env::var("SESSION_ID")?;
 
       let events = client.beta().sessions().events();
@@ -634,24 +638,20 @@ The following example sends a message and prints the agent’s reply. It opens t
 
       while let Some(event) = stream.try_next().await? {
           match event {
-              BetaManagedAgentsStreamSessionEvents::AgentMessage(event) => {
+              Event::AgentMessage(event) => {
                   for block in event.content {
-                      if let BetaManagedAgentsAgentMessageContentBlock::Text(block) = block {
+                      if let Block::Text(block) = block {
                           print!("{}", block.text);
                       }
                   }
               }
-              BetaManagedAgentsStreamSessionEvents::SessionError(event) => {
+              Event::SessionError(event) => {
                   let message = event.error.message().unwrap_or("unknown");
                   println!("\n[Error: {message}]");
               }
-              BetaManagedAgentsStreamSessionEvents::SessionStatusIdle(event) => {
-                  match event.stop_reason {
-                      BetaManagedAgentsSessionStatusIdleEventStopReason::RequiresAction(_) => {}
-                      _ => break,
-                  }
-              }
-              BetaManagedAgentsStreamSessionEvents::SessionStatusTerminated(_) => break,
+              Event::SessionStatusIdle(idle)
+                  if let StopReason::RequiresAction(_) = idle.stop_reason => {}
+              Event::SessionStatusIdle(_) | Event::SessionStatusTerminated(_) => break,
               _ => {}
           }
       }

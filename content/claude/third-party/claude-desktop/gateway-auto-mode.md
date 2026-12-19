@@ -22,7 +22,7 @@ In [**Auto mode**](https://claude.com/docs/third-party/claude-desktop/configurat
 
 ## Keep Auto mode working after the built-in safety check ends
 
-Claude Code's built-in safety check ends for all organizations, in Code sessions, tasks, and scheduled tasks. After the check ends, Auto mode relies on the provider's review, and sessions that get the provider's verdicts work as before. An action that needs a review and doesn't get one [waits for a user's approval or doesn't run](#what-users-see-after-the-built-in-safety-check-ends).
+Claude Code's built-in safety check ends on February 16, 2027, at 10 AM Pacific Time (18:00 UTC), for all organizations, in Code sessions, tasks, and scheduled tasks. After the check ends, Auto mode relies on the provider's review, and sessions that get the provider's verdicts work as before. An action that needs a review and doesn't get one [waits for a user's approval or doesn't run](#what-users-see-after-the-built-in-safety-check-ends).
 
 In announcements about this change, "client-side checks" means the built-in safety check, and "server-side checks" means the provider's review. Do the following before the check ends:
 
@@ -42,18 +42,18 @@ Once the test passes, set `inferenceGatewayAutoModeServerChecks` to `true` [wher
 
 **4. Update Claude Desktop on every device**
 
-Update to 19.9903.1 or later. After the check ends, turns in Auto mode can fail on earlier versions, with an error such as `Auto mode needs a newer version of Claude Code`. If you install Claude Code on SSH hosts yourself, [update those hosts first](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#install-new-versions-before-devices-update).
+Update to 19.9903.1 or later. After the check ends, turns in Auto mode can fail on earlier versions, with an error such as `Auto mode needs a newer version of Claude Code`. If you install Claude Code on SSH hosts yourself, [update those hosts first](https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md#install-new-versions-before-devices-update).
 
 If your gateway or provider can't return verdicts by the time the built-in safety check ends, turn off **Allow Auto mode** ([`autoModeEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#automodeenabled)), which removes Auto mode from both tabs. If turns in the Claude tab still fail in **Manual** mode after that, also [turn off **Server-side Auto mode checks**](#turn-off-server-side-auto-mode-checks). Each change takes effect once each user [quits and reopens Claude Desktop](https://claude.com/docs/third-party/claude-desktop/configuration-format.md#when-a-configuration-change-on-a-device-takes-effect).
 
-The end of the check also [lets browser actions in bypass permissions mode run without a review](https://claude.com/docs/third-party/claude-desktop/browser.md#built-in-browser).
+The end of the check also [lets browser actions in bypass permissions mode run without a review](https://claude.com/docs/third-party/claude-desktop/browser.md#site-approvals-and-protections-in-the-built-in-browser).
 
 ## Who reviews actions in Auto mode
 
 One of these does the review:
 
 * **The model provider behind your gateway (the default)**: the session asks for the review in its normal request, and the provider returns its verdicts with the response. The request describes the session to the provider, with [details such as folder paths and a user name](#gateway-requirements-for-auto-mode-checks). The session sends no separate request for an action that gets a verdict.
-* **Claude Code's built-in safety check**: until it ends, it reviews actions on devices where the provider's review is off, and it can take over when no verdict arrives. It sends its own requests through your gateway, and you pay for them like the rest of your usage. See [what your gateway must accept](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) for this check, and how to [choose its model](https://claude.com/docs/third-party/claude-desktop/code.md#choose-the-auto-mode-classifier-model).
+* **Claude Code's built-in safety check**: until it ends, it reviews actions on devices where the provider's review is off, and it can take over when no verdict arrives. It sends its own requests through your gateway, and you pay for them like the rest of your usage. See [what your gateway must accept](https://claude.com/docs/third-party/claude-desktop/configuration.md#automodeenabled) for this check, and how to [choose its model](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#choose-the-auto-mode-classifier-model).
 
 ![Diagram of the provider's Auto mode review. A session in Claude Desktop sends a request through your gateway to the model provider, with the beta value and the safeguards field. The provider returns its verdicts through your gateway, in the safeguard\_results field, along with the tool\_use IDs. Your gateway passes these parts through. If no verdict arrives, Claude Code's built-in safety check can take over until that check ends, and it sends its own requests through your gateway.](https://mintcdn.com/claude-ai/Qee3oBM33zKlZUxY/images/third-party/diagrams/gateway-auto-mode-review.svg?fit=max\&auto=format\&n=Qee3oBM33zKlZUxY\&q=85\&s=a626bdc113b081b3ab8a7490d7679de6)
 
@@ -76,7 +76,7 @@ Have your gateway accept unknown keys anywhere in the `safeguards` field and pas
 >
 > The `safeguards` field describes the session so that the provider can judge each action. A gateway that logs request bodies logs this field too. The field includes details such as the following:
 >
-> * [Auto mode rules](https://claude.com/docs/third-party/claude-desktop/code.md#tune-the-auto-mode-classifier), including any that your organization or, in Code sessions, the user added
+> * [Auto mode rules](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#tune-the-auto-mode-classifier), including any that your organization or, in Code sessions, the user added
 > * Permission rules and folder paths, including the user's home folder
 > * A user name, such as the login name on the device or the part of the user's Git email address before the `@`
 > * Git state such as the branch, the remotes, and the number of changed files
@@ -159,6 +159,10 @@ Set [`inferenceGatewayAutoModeServerChecks`](https://claude.com/docs/third-party
 
 Claude Desktop's setting takes priority over Claude Code's [`CLAUDE_CODE_AUTO_MODE_SERVER`](https://code.claude.com/docs/en/permission-modes#server-side-classifier-review) variable, so set the key even where that variable is already `0`.
 
+> [!NOTE]
+>
+> From January 6, 2027, Claude Desktop 19.9903.1 or later shows users a warning where `inferenceGatewayAutoModeServerChecks` is `false` and Auto mode is allowed. To clear the warning, remove the key once [the test passes](#test-auto-mode-checks-on-one-device), or turn off **Allow Auto mode**. To hide it until 24 hours before the check ends, set [`disableConfigDeprecationWarnings`](https://claude.com/docs/third-party/claude-desktop/configuration#disableconfigdeprecationwarnings) to `true`.
+
 ### Where to change the server-side checks setting
 
 Set `inferenceGatewayAutoModeServerChecks` to `false` or `true` in whichever of these holds the device's gateway settings:
@@ -214,10 +218,10 @@ After a user selects **Continue**, the card stays hidden for 24 hours in that us
 
 No setting brings Claude Code's built-in safety check back after it ends. After the check ends for all organizations, Claude Desktop 19.9903.1 or later does the following when a session would have [switched to the built-in safety check with a card or notice](#what-users-see-when-no-auto-mode-verdict-arrives):
 
-* **In a Code session, including one on an SSH host**: Code shows a notice that begins `Auto mode can't check actions in this session`. From then on, Code asks the user to approve actions that need a review, and each action waits for the answer. Where [Auto mode block rules](https://claude.com/docs/third-party/claude-desktop/code.md#tune-the-auto-mode-classifier) are set, Code refuses these actions instead, because only a safety check can apply the rules.
+* **In a Code session, including one on an SSH host**: Code shows a notice that begins `Auto mode can't check actions in this session`. From then on, Code asks the user to approve actions that need a review, and each action waits for the answer. Where [Auto mode block rules](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#tune-the-auto-mode-classifier) are set, Code refuses these actions instead, because only a safety check can apply the rules.
 * **In a task, and in a [scheduled task](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md) in either tab**: Claude Desktop refuses actions that need a review, and it doesn't ask anyone for approval. In a task, the refused actions include every shell command in Auto mode. If Claude keeps trying actions that need a review, the task's turn or the scheduled task's run stops.
 
-Users can also see these approval requests and refusals on devices where [**Server-side Auto mode checks** is off](#turn-off-server-side-auto-mode-checks). After the built-in safety check ends for all organizations, sessions on those devices ask your provider for the review too.
+Users can also see these approval requests and refusals on devices where [**Server-side Auto mode checks** is off](#turn-off-server-side-auto-mode-checks).
 
 ### Early end of the built-in safety check
 

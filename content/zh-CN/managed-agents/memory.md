@@ -1529,21 +1529,37 @@ featureMetadata:
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta<sup>1</sup> | Claude API |
-| Beta<sup>2</sup> | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
-| Beta<sup>3</sup> | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| Beta<sup>4</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 1. 在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
-2. 在 Claude Platform on AWS 上，自托管环境中的会话无法附加记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
-3. 在 Claude Models on Google Cloud (Anthropic managed) 上，自托管环境中的会话不支持记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
-4. 在 Amazon Bedrock 上，记忆存储请求使用 `managed-agents-2026-04-01` beta 标头，而不是 `agent-memory-2026-07-22`。智能体通过由服务运行的记忆工具访问存储，而不是通过挂载在沙箱中的目录。如需进行设置，请按照 AWS 的文档操作。
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | 所有模型 |
+
+1. 在 Amazon Bedrock 上，记忆存储请求使用 `managed-agents-2026-04-01` beta 标头，而不是 `agent-memory-2026-07-22`。智能体通过由服务运行的记忆工具访问存储，而不是通过挂载在沙箱中的目录。如需进行设置，请按照 AWS 的文档操作。
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | 所有模型 |
+
+1. 在 Claude Platform on AWS 上，自托管环境中的会话无法附加记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | 所有模型 |
+
+1. 在 Claude Models on Google Cloud (Anthropic managed) 上，自托管环境中的会话不支持记忆存储。在记忆存储调用中同时发送 `managed-agents-2026-04-01` 和 `agent-memory-2026-07-22` 会返回 400 错误。
 
 ### 所需的 beta 请求头
 
@@ -1553,8 +1569,8 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | 云平台 |
 | ----- | ----- |
-| `agent-memory-2026-07-22` | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-| `managed-agents-2026-04-01` | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+| `agent-memory-2026-07-22` | Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) |
+| `managed-agents-2026-04-01` | Amazon Bedrock |
 
 ### 数据处理
 

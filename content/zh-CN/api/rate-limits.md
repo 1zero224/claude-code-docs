@@ -28,10 +28,6 @@ API 在组织级别强制执行服务配置的限制，但您也可以为组织�
 
 ## 支出限制
 
-<Note>
-  **[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)：** 同样的每月支出上限适用，请求在达到上限时也会以同样的方式停止。计费和层级提升的运作方式不同；请参阅 [Claude Platform on AWS 上的支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)。
-</Note>
-
 Start、Build 和 Scale 层级各自设有每月支出上限。该上限即您的组织每个日历月在 API 上可支出的最高金额。您可以在 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）下查看组织的每月支出上限并设置您自己的限制。
 
 | 使用层级 | 每月支出上限 |
@@ -42,11 +38,16 @@ Start、Build 和 Scale 层级各自设有每月支出上限。该上限即您�
 
 Custom（自定义）层级的组织没有每月支出上限；其限制由客户团队协商安排。
 
+表中的上限也适用于以下平台，尽管 Claude Console 在这些平台上对每个组织都显示**自定义层级**。有关不同之处，例如支出的计算方式以及如何提高上限，请参阅您所用平台的相应部分：
+
+* [Claude Platform on AWS 上的支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits)
+* [Claude Models on Google Cloud (Anthropic managed) 上的支出限制](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#spend-limits)
+
 ### 达到支出上限
 
 一旦达到您所在层级的支出上限，API 使用将暂停，直到下个月第一天的 UTC 时间 00:00，除非您提前申请更高的限制。在使用暂停期间，API 请求会返回 HTTP 429：
 
-```json
+```json wrap
 {
   "type": "error",
   "error": {
@@ -92,6 +93,8 @@ Messages API 的速率限制按每个模型类别的每分钟请求数（RPM）�
   使用量急剧增加也可能导致 429 错误。请参阅[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)。
 </Note>
 
+OTPM 限制实时生效，仅计算模型生成的令牌。设置较高的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 值不会对速率限制产生不利影响。
+
 ### 缓存感知的 ITPM
 
 **API 的默认 ITPM 速率限制只计算未缓存的输入令牌。**&#x8FD9;使得速率限制实际上比最初看起来更高。
@@ -120,13 +123,9 @@ ITPM 速率限制在每个请求开始时进行估算，并在请求过程中调
 
 要在速率限制内获得最高吞吐量，请缓存重复的内容，例如系统指令和提示、大型上下文文档、工具定义以及对话历史；有关指导，请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。通过有效的缓存，您可以在不提高速率限制的情况下大幅提高实际吞吐量。请在 Claude Console 的[用量](https://platform.claude.com/spending/api-usage)页面上监控您的缓存命中率，以调整缓存策略。
 
-OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的令牌。`max_tokens` 参数不参与 OTPM 速率限制的计算，因此设置较高的 `max_tokens` 值不会对速率限制产生不利影响。
+### 按模型和层级划分的限制
 
-下表中的每一行都有各自的 RPM、ITPM 和 OTPM 限制。有些行涵盖共享同一限制的多个模型；请参阅表格后面的说明。 您可以在 Claude Console 的[速率限制](https://platform.claude.com/spending/rate-limits)页面上查看您当前的速率限制及其行为，也可以使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api) 读取已配置的限制并以编程方式设置工作区限制。
-
-<Note>
-  速率限制在所有 `inference_geo` 值之间共享。使用 `inference_geo: "us"` 和 `inference_geo: "global"` 的请求从同一个速率限制池中消耗额度。
-</Note>
+下表中的每一行都有各自的 RPM、ITPM 和 OTPM 限制。同一行中的模型共享这些限制，包括任何[限制提升](https://platform.claude.com/docs/zh-CN/api/rate-limits#requesting-higher-limits)或[工作区速率限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-lower-limits-for-workspaces)。每个模型都有自己的[爬坡限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#ramp-limits)，因此请逐步在模型之间迁移大量流量。
 
 <Tabs>
   <Tab title="Start 层级">
@@ -179,9 +178,13 @@ OTPM 速率限制在生成输出令牌时实时评估，仅计算实际生成的
   </Tab>
 </Tabs>
 
-*<sup>1 Fable 速率限制是一个总限制，适用于 Claude Fable 5.1 和 Claude Fable 5 的合并流量。Claude Fable 5.2 有单独的速率限制，不属于此合并额度。Claude Mythos 5.2、Claude Mythos 5.1 和 Claude Mythos 5 共享另一个单独的合并限制。</sup>*
+*<sup>1 Claude Fable 各行不包括 Claude Mythos 5.2、Claude Mythos 5.1 或 Claude Mythos 5，它们共享另一组单独的限制。</sup>*
 
-*<sup>2 Opus 速率限制是一个总限制，适用于 Claude Opus 4.8、Opus 4.7、Opus 4.6 和 Opus 4.5 的合并流量。Claude Opus 4.5 在 Claude API 上已弃用。有关其他平台，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。Claude Opus 5.5 和 Claude Opus 5 各自有单独的速率限制，不属于此合并额度。</sup>*
+*<sup>2 Claude Opus 4.x 涵盖 Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6 和 Claude Opus 4.5（[在 Claude API 上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)）。</sup>*
+
+速率限制在所有 `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) 值之间共享。使用 `inference_geo: "us"` 和 `inference_geo: "global"` 的请求从同一个速率限制池中消耗额度。
+
+要查看您当前的限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。要在代码中读取您的限制或设置工作区限制，请使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)。
 
 ### 爬坡限制
 
@@ -246,13 +249,11 @@ Message Batches API 有自己的一组速率限制，在所有模型之间共享
 
 ### 快速模式速率限制
 
-通过 `speed: "fast"` 使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)时，将适用专用速率限制。这些限制独立于标准速率限制。它们适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。快速模式在 Claude Opus 5 上处于研究预览阶段。
+[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)请求（`speed: "fast"`）有其自己的速率限制，独立于标准速率限制。这些限制适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5 和 Claude Opus 5。快速模式在 Claude Opus 5 上处于研究预览阶段。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 429 错误。
 
 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模式速率限制。该默认限制适用于 Start、Build 和 Scale 层级。您无需为这些模型申请快速模式访问权限。处于评估层级的组织在升级到 Start、Build 或 Scale 层级后，即可在这些模型上使用快速模式。
 
-要查看您的快速模式速率限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。当超出快速模式速率限制时，API 会返回带有 `retry-after` 标头的 `429` 错误。
-
-响应中包含 `anthropic-fast-*` 标头，用于指示您的快速模式速率限制状态。有关这些标头的详情，请参阅[快速模式速率限制](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#rate-limits)。
+要查看您的限制，请前往 Claude Console 中的[速率限制](https://platform.claude.com/spending/rate-limits)页面。要跟踪您相对于这些限制的使用情况，请读取 [`anthropic-fast-*` 响应标头](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#rate-limits)。
 
 ### 在 Console 中监控您的速率限制
 
@@ -283,19 +284,17 @@ Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5 有默认的快速模�
 
 ## 为工作区设置更低的限制
 
-有关工作区的更多信息，请参阅[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)。
+为了保护组织中的工作区免受过度使用，您可以为每个[工作区](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces)设置支出和速率限制。
 
-为了保护组织中的工作区免受潜在的过度使用，您可以为每个工作区设置自定义的支出和速率限制。
+假设您组织对某个模型的限制为每分钟 2,000,000 个输入令牌，而您将某个工作区限制为 1,500,000。这样，您组织的限制中就有 500,000 留给其他工作区，再加上该工作区未用完的部分：
 
-示例：如果您组织的限制为每分钟 40,000 个输入令牌和每分钟 8,000 个输出令牌，您可以将某个工作区限制为每分钟 30,000 个输入令牌。这可以保护其他工作区免受潜在的过度使用，并使资源在您的组织内更均衡地分配。其余每分钟 10,000 个输入令牌，加上该工作区未用完的 30,000 个中的任何部分，仍可供其他工作区使用。
+| 受限工作区的使用量 | 留给其他工作区的量 |
+| ----- | ----- |
+| 1,500,000（其限制） | 500,000 |
+| 1,000,000 | 1,000,000 |
+| 0 | 2,000,000 |
 
-注意：
-
-* 在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，无法为默认工作区设置支出限制。
-* 默认工作区中的某些使用量可能不会计入该工作区的支出限制，也可能不会被该限制阻止。这包括来自 Claude Console 的使用量（例如 playground）以及来自 Claude Managed Agents 会话的使用量。它还包括成员使用 Claude Console 账户登录并使用默认工作区时产生的 Claude Code 或 Claude Desktop 使用量。您组织的[支出限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-your-own-spend-limit)适用于所有这些使用量。
-* 如果未设置，工作区限制与组织的限制一致。
-* 工作区限制是按每种限制器类型设置的（例如每分钟请求数、每分钟输入令牌数或每分钟输出令牌数）。
-* 组织范围的限制始终适用，即使各工作区限制之和更高。
+工作区限制无法提高您组织的限制。有关规则和步骤，请参阅[设置工作区限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)。在 Claude Models on Google Cloud (Anthropic managed) 和 Claude Platform on AWS 上，无法为默认工作区设置支出限制。
 
 要以编程方式读取您当前的组织和工作区速率限制或设置工作区速率限制，请使用[速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)。
 

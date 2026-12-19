@@ -22,7 +22,7 @@ The app does, by default, send a small amount of operational telemetry (crash re
 
 The diagram shows a deployment on Google Cloud's Agent Platform or Amazon Bedrock that doesn't use the [Enterprise Admin Console](#connections-to-anthropic-that-remain). The diagram leaves out some connections, such as sign-in, artifact previews, MCP App widgets, [optional features](#connections-that-optional-features-add), and third-party hosts.
 
-Data handling at the inference endpoint depends on the provider. For Google Cloud's Agent Platform and Amazon Bedrock, data handling is governed by the cloud provider. For Microsoft Foundry, Anthropic operates the Claude models and handles conversation data as an independent processor for Microsoft. See [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider) for each provider's data path.
+Data handling at the inference endpoint depends on the provider. For Google Cloud's Agent Platform and Amazon Bedrock, data handling is governed by the cloud provider. For Microsoft Foundry, Anthropic operates the Claude models and handles conversation data as an independent processor for Microsoft. On Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed), conversations are sent to Anthropic. See [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider) for each provider's data path.
 
 > [!NOTE]
 >
@@ -46,7 +46,7 @@ Each of these connections has a managed-configuration key that turns it off, exc
 
 > [!WARNING]
 >
-> These settings control only the application's telemetry, update, and non-essential service connections. They do not change how your inference provider handles conversation content at the endpoint. On Microsoft Foundry, the Claude models behind your inference endpoint run in an Anthropic-operated service, so conversation content reaches Anthropic-operated infrastructure regardless of these settings.
+> These settings control only the application's telemetry, update, and non-essential service connections. They do not change how your inference provider handles conversation content at the endpoint. On Microsoft Foundry, the Claude models behind your inference endpoint run in an Anthropic-operated service, so conversation content reaches Anthropic-operated infrastructure regardless of these settings. The same is true on Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed).
 
 ### Where the telemetry keys apply
 
@@ -58,7 +58,7 @@ Check where your devices get their configuration and where their sessions run:
 
 ### Connections to Anthropic that remain
 
-With Microsoft Foundry or the Claude API as your provider, conversation content reaches Anthropic-operated infrastructure whichever connections you turn off.
+With Microsoft Foundry or the Claude API as your provider, conversation content reaches Anthropic-operated infrastructure whichever connections you turn off. The same is true on Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed).
 
 With all six connections turned off, on a device that doesn't use the Enterprise Admin Console or the [optional features](#connections-that-optional-features-add), what remains depends on the installer:
 
@@ -101,7 +101,7 @@ On Claude Desktop 2.7032.0 and later, the [**Keep only your organization ID and 
 
 ### Non-essential telemetry
 
-Non-essential telemetry is product-usage analytics: feature adoption, session counts, and UI interactions. It's used to understand how Claude Desktop is used in aggregate, and it contains no prompt or response content.
+Non-essential telemetry is product-usage analytics: feature adoption, session counts, and UI interactions. It's used to understand how Claude Desktop is used in aggregate, and it contains no prompt or response content. On Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed), Anthropic can link usage metrics to your organization's workspace.
 
 With `disableNonessentialTelemetry` set to `true`, no product analytics leave the device. The default is `false` (`true` with a bootstrap server).
 
@@ -114,7 +114,7 @@ Claude Code's usage telemetry is part of non-essential telemetry and goes to `ap
 Claude Code's usage telemetry includes these names:
 
 * **Skills, slash commands, and plugins**: Claude Code sends their names.
-* **Marketplaces**: Claude Code sends the name of a marketplace that is in the device's [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings). In Code sessions, Claude Code also sends the name of a marketplace that the user adds or that a project's Claude Code settings list. For plugins from [`allowedPluginMarketplaces`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedpluginmarketplaces) or the [`org-plugins/` directory](https://claude.com/docs/third-party/claude-desktop/extensions#organization-plugins-admin), Claude Code sends the word `inline` instead of a marketplace name.
+* **Marketplaces**: Claude Code sends the name of a marketplace that is in the device's [Claude Code managed settings](https://claude.com/docs/third-party/claude-desktop/code.md#interaction-with-claude-code%E2%80%99s-own-managed-settings). In Code sessions, Claude Code also sends the name of a marketplace that the user adds or that a project's Claude Code settings list. For plugins from [`allowedPluginMarketplaces`](https://claude.com/docs/third-party/claude-desktop/configuration#allowedpluginmarketplaces) or the [`org-plugins/` directory](https://claude.com/docs/third-party/claude-desktop/organization-plugins), Claude Code sends the word `inline` instead of a marketplace name.
 * **Connectors and their tools**: Claude Code sends a hash of each connector's name, each connector's address, and each tool's name. Someone who guesses a name or an address can match the guess to its hash. Claude Code can send the names without hashing when Anthropic lists the connector publicly, or when a user runs a slash command that the connector provides.
 * **Models**: Claude Code sends the model ID as you entered it, but masks the AWS account ID in an Amazon Bedrock ARN. On a gateway or the Claude API, Claude Code sends a placeholder word for an ID that doesn't name a Claude model.
 
@@ -156,7 +156,7 @@ Claude can draw charts, diagrams, and question forms in a conversation, without 
 
 > [!WARNING]
 >
-> When the user clicks in a drawing, the drawing can open a web link without asking the user, and the link's address can carry text from the conversation to that site. Claude Desktop still asks the user first if there was no click, and for some links, such as an address of about 150 characters or more. Before Claude Desktop 19.28495.1, Claude Desktop asks about every link in a drawing, except in a [project chat](https://claude.com/docs/third-party/claude-desktop/data-storage.md#access-between-tasks).
+> When the user clicks in a drawing, the drawing can open a web link without asking the user, and the link's address can carry text from the conversation to that site. Claude Desktop still asks the user first if there was no click, and for some links, such as an address of about 150 characters or more. Before Claude Desktop 19.28495.1, Claude Desktop asks about every link in a drawing, except in a [project chat](https://claude.com/docs/third-party/claude-desktop/data-storage.md#project-chats).
 
 * **Turn drawings off**: add `mcp__visualize__show_widget` to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools)
 * **Turn Claude Code's charts off**: in Claude Desktop 19.28495.1 or later, in a Code session on a macOS or Linux device, or over SSH on a macOS or Linux host, Claude can also draw charts with Claude Code's own chart tool. A session on Windows or in WSL has no such charts. To turn those charts off, add `mcp__easel__chart` to `disabledBuiltinTools`.

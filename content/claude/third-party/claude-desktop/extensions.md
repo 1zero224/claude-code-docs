@@ -36,7 +36,7 @@ Managed MCP servers take precedence over your organization's plugins, and both t
 Unless you [restrict them](#controlling-user-extensions), users can add these extensions in the app:
 
 * **Plugins**: users install or upload plugins on the **Plugins** page. A plugin can bundle skills, hooks, slash commands, sub-agents, and [MCP servers](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md).
-* **Skills**: users create or upload skills, or ask Claude to save one
+* **Skills**: users create or upload skills, or ask Claude to save one. In Claude Desktop 19.39161.1 or later, they do so with **Create a plugin** and **Upload plugin** in the **Plugins** page's **Add** menu, which has no separate items for skills.
 * **Local MCP servers**: users go to **Settings > Developer**. If that page is missing, they go to **Settings > Desktop app**, click **Manage** next to **Extensions**, and scroll to **Local MCP servers**.
 
 Users can't add remote MCP servers from the app's settings or install desktop extension files (`.mcpb`). A plugin that a user installs [can still include remote servers](#restrict-mcp-servers). A Code session can also load the servers that a user defines in Claude Code's own configuration (`~/.claude.json`, a project's `.mcp.json`, or `claude mcp add`).
@@ -56,7 +56,7 @@ To restrict what users add, set any of these keys to `false` in your managed con
 
 * **[`isLocalDevMcpEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#islocaldevmcpenabled)**: users can't add [local MCP servers](#restrict-mcp-servers) in Settings
 * **[`skillCreationEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#skillcreationenabled)**: users can't create or upload skills in the app, and Claude doesn't offer to create or update them. Existing skills keep working.
-* **[`userPluginUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#userpluginuploadsenabled)**: users can't upload plugins or create them with Claude, and the app hides its options for adding a plugin of their own. Your organization's plugins and earlier uploads stay in place.
+* **[`userPluginUploadsEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#userpluginuploadsenabled)**: users can't upload plugins or create them with Claude. Your organization's plugins and earlier uploads stay in place. In Claude Desktop 19.39161.0 or later, users still see **Upload plugin** and **Create a plugin**, because they add skills with these menu items. To hide both items, also set `skillCreationEnabled` to `false`.
 * **[`userPluginMarketplacesEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#userpluginmarketplacesenabled)**: users can't add or use [their own marketplaces](#restrict-plugin-marketplaces) in the app
 
 Installed desktop extensions (`.mcpb`) don't load while [`isDesktopExtensionEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#isdesktopextensionenabled) is `false`, its default. For a complete example, see the [Locked down profile](https://claude.com/docs/third-party/claude-desktop/configuration.md#recommended-security-profiles).

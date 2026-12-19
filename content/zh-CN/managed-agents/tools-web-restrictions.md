@@ -397,38 +397,45 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::beta::agents::{
-      AgentCreateParams, BetaManagedAgentsAgentTool, BetaManagedAgentsAgentToolset20260401Params,
-      BetaManagedAgentsModel, BetaManagedAgentsUserLocation,
-      BetaManagedAgentsWebFetchToolConfigParams, BetaManagedAgentsWebSearchToolConfigParams,
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsAgentTool, BetaManagedAgentsAgentToolset20260401Params,
+          BetaManagedAgentsModel, BetaManagedAgentsUserLocation,
+          BetaManagedAgentsWebFetchToolConfigParams, BetaManagedAgentsWebSearchToolConfigParams,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let location = BetaManagedAgentsUserLocation::new()
-      .country("US")
-      .timezone("America/Los_Angeles");
-  let web_search = BetaManagedAgentsWebSearchToolConfigParams::new()
-      .allowed_domains(["docs.example.com", "arxiv.org"])
-      .user_location(location);
-  let web_fetch = BetaManagedAgentsWebFetchToolConfigParams::new()
-      .blocked_domains(["ads.example.com"])
-      .max_content_tokens(50_000);
-  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
-      .add_config(web_search)
-      .add_config(web_fetch);
+      let location = BetaManagedAgentsUserLocation::new()
+          .country("US")
+          .timezone("America/Los_Angeles");
+      let web_search = BetaManagedAgentsWebSearchToolConfigParams::new()
+          .allowed_domains(["docs.example.com", "arxiv.org"])
+          .user_location(location);
+      let web_fetch = BetaManagedAgentsWebFetchToolConfigParams::new()
+          .blocked_domains(["ads.example.com"])
+          .max_content_tokens(50_000);
+      let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+          .add_config(web_search)
+          .add_config(web_fetch);
 
-  let params = AgentCreateParams::builder()
-      .name("Research Agent")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
-      .add_tool(toolset)
-      .build();
-  let agent = client.beta().agents().create(params).await?;
+      let params = AgentCreateParams::builder()
+          .name("Research Agent")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .add_tool(toolset)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
 
-  for tool in &agent.tools {
-      if let BetaManagedAgentsAgentTool::AgentToolset20260401(toolset) = tool {
-          println!("{}", serde_json::to_string_pretty(&toolset.configs)?);
+      for tool in &agent.tools {
+          if let BetaManagedAgentsAgentTool::AgentToolset20260401(toolset) = tool {
+              println!("{}", serde_json::to_string_pretty(&toolset.configs)?);
+          }
       }
+      Ok(())
   }
   ```
 
@@ -622,23 +629,21 @@ API 会拒绝格式和限制违规，并返回 400 `invalid_request_error`：
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在请求中的 `web_search` 或 `web_fetch` 工具上设置 `allowed_domains` 或 `blocked_domains`。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体工具集的 `web_search` 和 `web_fetch` 条目上设置相同的字段。与 Messages API 不同，每个列表最多包含 64 个 ASCII 域名，且 `web_fetch` 域名不能包含路径。
 
-* 可用性：可用
-* 用法：在请求中的 `web_search` 或 `web_fetch` 工具上设置 `allowed_domains` 或 `blocked_domains`。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：可用
-* 用法：在智能体工具集的 `web_search` 和 `web_fetch` 条目上设置相同的字段。与 Messages API 不同，每个列表最多包含 64 个 ASCII 域名，且 `web_fetch` 域名不能包含路径。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 所需的 beta 请求头
 

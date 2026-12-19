@@ -37,7 +37,7 @@ featureMetadata:
 
 ## 再次压缩而不破坏较早的思考
 
-您可以[再次压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-again)并保留一些轮次：新块涵盖旧摘要以及压缩请求中其后的每条消息，而您未纳入该请求的任何轮次都是新块保留的轮次。
+您可以[再次压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-again)并保留一些轮次。新块涵盖旧摘要以及压缩请求中其后的每条消息。您未纳入该请求的任何轮次都是新块保留的轮次。
 
 要使某个轮次的思考在两次压缩后仍保持有效，这两次压缩都必须在具有保留思考的模型上运行。
 
@@ -105,11 +105,11 @@ featureMetadata:
 
   client = anthropic.Anthropic()
 
-  # Claude Fable 5.1 是首个会将回传的思考内容与对话进行核对的模型。
+  # Claude Fable 5.1 是首个会将回传的思考内容与对话内容进行核对的模型。
   MODEL = "claude-fable-5-1"
   BETAS = ["compact-2026-09-04", "thinking-binding-controls-2026-08-01"]
   SYSTEM = "You help plan a recipe app's release. Keep answers short."
-  # 设置为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
+  # 设为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
   THINKING: BetaThinkingConfigParam = {
       "type": "adaptive",
       "block_binding": {"prefix_mismatch_behavior": "error"},
@@ -146,10 +146,10 @@ featureMetadata:
   thinking_blocks = sum(block.type == "thinking" for block in second.content)
   print(f"Thinking blocks in the kept turn: {thinking_blocks}")
 
-  # 2. 总结第一轮。第二轮不包含在请求中。
+  # 2. 总结第一轮对话。第二轮不包含在请求中。
   summary = client.beta.messages.create(
       model=MODEL,
-      max_tokens=4096,
+      max_tokens=16000,
       system=SYSTEM,
       betas=BETAS,
       thinking=THINKING,
@@ -174,14 +174,14 @@ featureMetadata:
       messages=history,
   )
 
-  # 4. 返回 200 且没有被丢弃的块，说明保留的思考保持有效。
+  # 4. 返回 200 且没有被丢弃的块，说明保留的思考内容有效。
   print(f"Dropped thinking blocks: {len(third.input_transformations or [])}")
   ```
 
   ```typescript TypeScript
   const client = new Anthropic();
 
-  // Claude Fable 5.1 是首个会将回传的思考与对话进行比对检查的模型。
+  // Claude Fable 5.1 是首个会将回传的思考内容与对话进行核对的模型。
   const model: Anthropic.Model = "claude-fable-5-1";
   const betas: Anthropic.Beta.AnthropicBeta[] = [
     "compact-2026-09-04",
@@ -226,10 +226,10 @@ featureMetadata:
   const thinkingBlocks = second.content.filter((block) => block.type === "thinking").length;
   console.log(`Thinking blocks in the kept turn: ${thinkingBlocks}`);
 
-  // 2. 总结第一轮。第二轮不包含在请求中。
+  // 2. 总结第一轮对话。第二轮不包含在请求中。
   const summary = await client.beta.messages.create({
     model,
-    max_tokens: 4096,
+    max_tokens: 16000,
     system: systemPrompt,
     betas,
     thinking,
@@ -255,7 +255,7 @@ featureMetadata:
     messages: history
   });
 
-  // 4. 返回 200 且没有被丢弃的块，说明保留的思考保持有效。
+  // 4. 返回 200 且没有被丢弃的块，即表示保留的思考内容有效。
   console.log(`Dropped thinking blocks: ${third.input_transformations?.length ?? 0}`);
   ```
 
@@ -266,17 +266,17 @@ featureMetadata:
 
   AnthropicClient client = new();
 
-  // Claude Fable 5.1 是首个会根据对话检查回传思考的模型。
+  // Claude Fable 5.1 是首个会将回传的思考内容与对话进行核对的模型。
   const Model ModelId = Model.ClaudeFable5_1;
   AnthropicBeta[] betas = [AnthropicBeta.Compact2026_09_04, AnthropicBeta.ThinkingBindingControls2026_08_01];
   const string SystemPrompt = "You help plan a recipe app's release. Keep answers short.";
-  // 设置为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
+  // 设为 "error" 时，未通过前缀检查的思考块会使请求失败并返回 400。
   BetaThinkingConfigAdaptive thinking = new()
   {
       BlockBinding = new() { PrefixMismatchBehavior = BetaThinkingPrefixMismatchBehavior.Error },
   };
 
-  // 1. 在启用思考的情况下进行一段简短对话。
+  // 1. 在开启思考的情况下进行一段简短对话。
   List<BetaMessageParam> history =
   [
       new BetaUserMessageParam { Content = "What are the main entities in the app's data model?" },
@@ -317,11 +317,11 @@ featureMetadata:
   var thinkingBlocks = second.Content.Count(block => block.TryPickThinking(out _));
   Console.WriteLine($"Thinking blocks in the kept turn: {thinkingBlocks}");
 
-  // 2. 总结第一轮对话。第二轮不放入请求中。
+  // 2. 总结第一轮对话。第二轮对话不包含在请求中。
   var summary = await client.Beta.Messages.Create(new MessageCreateParams
   {
       Model = ModelId,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       System = SystemPrompt,
       Betas = [.. betas],
       Thinking = thinking,
@@ -353,7 +353,7 @@ featureMetadata:
       Messages = history,
   });
 
-  // 4. 返回 200 且没有块被丢弃，说明保留的思考保持有效。
+  // 4. 返回 200 且没有被丢弃的块，即表示保留的思考内容有效。
   Console.WriteLine($"Dropped thinking blocks: {third.InputTransformations?.Count ?? 0}");
   ```
 
@@ -361,7 +361,7 @@ featureMetadata:
   ctx := context.Background()
   client := anthropic.NewClient()
 
-  // Claude Fable 5.1 是首个会将回传的思考与对话进行比对检查的模型。
+  // Claude Fable 5.1 是首个会根据对话内容校验回传思考内容的模型。
   const model = anthropic.ModelClaudeFable5_1
   betas := []anthropic.AnthropicBeta{
   	anthropic.AnthropicBetaCompact2026_09_04,
@@ -377,7 +377,7 @@ featureMetadata:
   	},
   }
 
-  // 1. 开启思考，进行一段简短的对话。
+  // 1. 在开启思考的情况下进行一段简短对话。
   history := []anthropic.BetaMessageParam{
   	anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("What are the main entities in the app's data model?")),
   }
@@ -416,10 +416,10 @@ featureMetadata:
   }
   fmt.Printf("Thinking blocks in the kept turn: %d\n", thinkingBlocks)
 
-  // 2. 对第一轮进行摘要。第二轮不包含在请求中。
+  // 2. 总结第一轮对话。第二轮不包含在请求中。
   summary, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
   	Model:     model,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	System:    system,
   	Betas:     betas,
   	Thinking:  thinking,
@@ -453,7 +453,7 @@ featureMetadata:
   	log.Fatal(err)
   }
 
-  // 4. 返回 200 且没有块被丢弃，说明保留的思考保持有效。
+  // 4. 返回 200 且没有被丢弃的块，表示保留的思考内容有效。
   fmt.Printf("Dropped thinking blocks: %d\n", len(third.InputTransformations))
   ```
 
@@ -468,14 +468,14 @@ featureMetadata:
   import com.anthropic.models.beta.messages.BetaThinkingPrefixMismatchBehavior;
   import com.anthropic.models.beta.messages.MessageCreateParams;
 
-  // Claude Fable 5.1 是首个会将回传的思考与对话进行比对检查的模型。
+  // Claude Fable 5.1 是首个会将回传的思考内容与对话进行核对的模型。
   static final Model MODEL = Model.CLAUDE_FABLE_5_1;
   static final List<AnthropicBeta> BETAS = List.of(
       AnthropicBeta.COMPACT_2026_09_04,
       AnthropicBeta.THINKING_BINDING_CONTROLS_2026_08_01
   );
   static final String SYSTEM = "You help plan a recipe app's release. Keep answers short.";
-  // 设为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
+  // 设置为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
   static final BetaThinkingConfigAdaptive THINKING = BetaThinkingConfigAdaptive.builder()
       .blockBinding(BetaThinkingBlockBinding.builder()
           .prefixMismatchBehavior(BetaThinkingPrefixMismatchBehavior.ERROR)
@@ -517,7 +517,7 @@ featureMetadata:
       var firstTurn = history.subList(0, 2);
       var summaryParams = MessageCreateParams.builder()
           .model(MODEL)
-          .maxTokens(4096)
+          .maxTokens(16000)
           .system(SYSTEM)
           .betas(BETAS)
           .thinking(THINKING)
@@ -543,7 +543,7 @@ featureMetadata:
           .build();
       var third = client.beta().messages().create(thirdParams);
 
-      // 4. 返回 200 且没有被丢弃的块，说明保留的思考保持有效。
+      // 4. 返回 200 且没有被丢弃的块，即表示保留的思考内容有效。
       IO.println("Dropped thinking blocks: " + third.inputTransformations().map(List::size).orElse(0));
   }
   ```
@@ -561,18 +561,18 @@ featureMetadata:
 
   $client = new Client();
 
-  // Claude Fable 5.1 是首个根据对话检查发回的思考内容的模型。
+  // Claude Fable 5.1 是首个将回传的思考内容与对话内容进行核对的模型。
   const MODEL = Model::CLAUDE_FABLE_5_1;
   const BETAS = [AnthropicBeta::COMPACT_2026_09_04, AnthropicBeta::THINKING_BINDING_CONTROLS_2026_08_01];
   const SYSTEM = "You help plan a recipe app's release. Keep answers short.";
-  // 使用 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
+  // 设为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
   $thinking = BetaThinkingConfigAdaptive::with(
       blockBinding: BetaThinkingBlockBinding::with(
           prefixMismatchBehavior: BetaThinkingPrefixMismatchBehavior::ERROR,
       ),
   );
 
-  // 1. 在开启思考的情况下进行一段简短对话。
+  // 1. 开启思考进行一段简短对话。
   $history = [
       BetaMessageParam::with(role: Role::USER, content: "What are the main entities in the app's data model?"),
   ];
@@ -601,10 +601,10 @@ featureMetadata:
   $thinkingBlocks = count(array_filter($second->content, fn ($block) => $block instanceof BetaThinkingBlock));
   printf("Thinking blocks in the kept turn: %d\n", $thinkingBlocks);
 
-  // 2. 总结第一个轮次。第二个轮次不包含在请求中。
+  // 2. 总结第一轮对话。第二轮不包含在请求中。
   $summary = $client->beta->messages->create(
       model: MODEL,
-      maxTokens: 4096,
+      maxTokens: 16000,
       system: SYSTEM,
       betas: BETAS,
       thinking: $thinking,
@@ -630,21 +630,21 @@ featureMetadata:
       messages: $history,
   );
 
-  // 4. 返回 200 且没有被丢弃的块，说明保留的思考仍然有效。
+  // 4. 返回 200 且没有被丢弃的块，说明保留的思考内容有效。
   printf("Dropped thinking blocks: %d\n", count($third->inputTransformations ?? []));
   ```
 
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  # Claude Fable 5.1 是首个会根据对话检查发回的思考内容的模型。
+  # Claude Fable 5.1 是首个会将回传的思考内容与对话进行核对的模型。
   MODEL = Anthropic::Model::CLAUDE_FABLE_5_1
   BETAS = [
     Anthropic::AnthropicBeta::COMPACT_2026_09_04,
     Anthropic::AnthropicBeta::THINKING_BINDING_CONTROLS_2026_08_01
   ]
   SYSTEM = "You help plan a recipe app's release. Keep answers short."
-  # 使用 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
+  # 设为 "error" 时，未通过前缀检查的思考块会导致请求失败并返回 400。
   THINKING = Anthropic::Beta::BetaThinkingConfigAdaptive.new(
     block_binding: Anthropic::Beta::BetaThinkingBlockBinding.new(
       prefix_mismatch_behavior: Anthropic::Beta::BetaThinkingPrefixMismatchBehavior::ERROR
@@ -680,10 +680,10 @@ featureMetadata:
   thinking_blocks = second.content.count { it.is_a?(Anthropic::Beta::BetaThinkingBlock) }
   puts "Thinking blocks in the kept turn: #{thinking_blocks}"
 
-  # 2. 总结第一个轮次。第二个轮次不包含在请求中。
+  # 2. 总结第一轮对话。第二轮对话不包含在请求中。
   summary = client.beta.messages.create(
     model: MODEL,
-    max_tokens: 4096,
+    max_tokens: 16000,
     system_: SYSTEM,
     betas: BETAS,
     thinking: THINKING,
@@ -707,14 +707,14 @@ featureMetadata:
     messages: history
   )
 
-  # 4. 返回 200 且没有被丢弃的块，说明保留的思考仍然有效。
+  # 4. 若返回 200 且没有被丢弃的块，则说明保留的思考内容有效。
   puts "Dropped thinking blocks: #{(third.input_transformations || []).length}"
   ```
 
   ```rust Rust
-  #[tokio::main]
-  async fn main() -> anyhow::Result<()> {
-      use anthropic::types::{
+  use anthropic::{
+      Client,
+      types::{
           beta::{
               AnthropicBeta,
               messages::{
@@ -724,21 +724,29 @@ featureMetadata:
               },
           },
           messages::Model,
-      };
+      },
+  };
+  use anyhow::{Context, ensure};
 
-      let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
 
-      // 使用 Error 时，未通过前缀检查的 thinking 块会导致请求失败并返回 400。
+      // 使用 Error 时，未通过前缀检查的思考块会导致请求失败并返回 400。
       let binding = BetaThinkingBlockBinding::new()
           .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::Error);
-      // Claude Fable 5.1 是首个将回传的 thinking 与对话进行比对检查的模型。
-      let mut params = MessageCreateParams::new(Model::ClaudeFable5_1, [], 8192)
+      // Claude Fable 5.1 是首个将回传的思考内容与对话进行校验的模型。
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeFable5_1)
+          .max_tokens(8192)
+          .messages([])
           .system("You help plan a recipe app's release. Keep answers short.")
           .add_beta(AnthropicBeta::Compact2026_09_04)
           .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01)
-          .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding));
+          .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
+          .build();
 
-      // 1. 在开启 thinking 的情况下进行一段简短对话。
+      // 1. 在开启思考的情况下进行一段简短对话。
       let question = BetaMessageParam::user("What are the main entities in the app's data model?");
       params = params.add_message(question);
       let first = client.beta().messages().create(&params).await?;
@@ -756,16 +764,18 @@ featureMetadata:
       println!("Thinking blocks in the kept turn: {thinking_blocks}");
       params = params.add_message(second);
 
-      // 2. 总结第一轮对话。第二轮对话不包含在请求中。
+      // 2. 总结第一轮对话。第二轮不包含在请求中。
       let summary_params = params
           .clone()
-          .max_tokens(4096)
+          .max_tokens(16_000)
           .messages(params.messages[..2].to_vec())
           .compaction(BetaCompactionConfig::summarize());
       let summary = client.beta().messages().create(summary_params).await?;
-      if summary.stop_reason != Some(BetaStopReason::Compaction) {
-          anyhow::bail!("No summary: {:?}", summary.stop_reason);
-      }
+      let reason = summary.stop_reason.as_ref().context("No stop reason")?;
+      ensure!(
+          *reason == BetaStopReason::Compaction,
+          "No summary: {reason}"
+      );
 
       // 3. 将该块放在保留的轮次之前，然后提出下一个问题。
       params.messages.splice(..2, [summary.into()]);
@@ -773,7 +783,7 @@ featureMetadata:
       params = params.add_message(question);
       let third = client.beta().messages().create(params).await?;
 
-      // 4. 返回 200 且没有被丢弃的块，即表示保留的 thinking 有效。
+      // 4. 返回 200 且没有被丢弃的块，表示保留的思考内容有效。
       let dropped = third.input_transformations.unwrap_or_default();
       println!("Dropped thinking blocks: {}", dropped.len());
       Ok(())
@@ -786,7 +796,9 @@ Thinking blocks in the kept turn: 1
 Dropped thinking blocks: 0
 ```
 
-在生产环境中，当某个条件不成立时，`"drop_block"` 可确保请求依然成功，并且响应会在 `input_transformations` 中列出每个被丢弃的块，并附带 `reason: "prefix_binding_mismatch"`。如果某个条目的 `path` 位于保留的轮次中，则表示该轮次的思考未满足某个条件。关于如何针对这些条目设置告警，请参阅[监控生产环境，并找出无错误丢失的推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#monitor)。在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` 仅适用于 `thinking: {"type": "adaptive"}`。在这些模型上使用任何其他思考设置时，请确保所有条件均成立，或从保留的轮次中移除 `thinking` 和 `redacted_thinking` 块。
+在生产环境中，您可以将 `prefix_mismatch_behavior` (java, php: `prefixMismatchBehavior`; csharp, go: `PrefixMismatchBehavior`) 设置为 `"drop_block"`，以便在某个条件不成立时请求依然成功。响应会在 `input_transformations` (java, php: `inputTransformations`; csharp, go: `InputTransformations`) 中列出每个被丢弃的块，并附带 `reason: "prefix_binding_mismatch"`。如果某个条目的 `path` 位于保留的轮次中，则表示该轮次的思考未满足某个条件。关于如何针对这些条目设置告警，请参阅[监控生产环境，并找出无错误丢失的推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#monitor)。
+
+在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` (java, php: `blockBinding`; csharp, go: `BlockBinding`) 仅适用于 `thinking: {"type": "adaptive"}`。在这些模型上使用任何其他思考设置时，请确保所有条件均成立，或从保留的轮次中移除 `thinking` 和 `redacted_thinking` 块。
 
 ## 可用性
 
@@ -794,16 +806,29 @@ Dropped thinking blocks: 0
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

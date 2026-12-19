@@ -20,6 +20,8 @@ The Compliance API provides access to different data depending on the product:
 
   - **Activity feed events** covering user logins, admin actions, and configuration changes
 
+  - **Session content from Claude Duet**, in beta. Includes users' messages, Claude's replies, and tool calls, such as a search in a connected app. Some content isn't included, and some tool calls show only the tool's name.
+
 - **Claude Platform:**
 
   - **Activity feed events**, including admin and system events (such as member and workspace changes, API key creation, and account settings) and resource events (such as file creation, downloads, and skill changes)

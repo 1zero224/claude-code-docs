@@ -91,7 +91,7 @@ Send a message that needs the service, such as "What's on my calendar tomorrow a
 
 Claude can ask for your approval before it uses one of the connector's tools. Select **Allow once** to continue, or **Always allow** to skip the prompt for that tool from now on. You can change this later under the connector's [tool permissions](#manage-or-disconnect-a-connector).
 
-To stop Claude from using a connector in a conversation, turn its toggle off in the same **+** menu. The connector stays connected: Claude is still signed in to the service on your account, and you can turn the toggle back on in any conversation. To sign Claude out of the service entirely, [disconnect the connector](#manage-or-disconnect-a-connector).
+To stop Claude from using a connector in a conversation, select **+** in the message box and turn off the connector's toggle. Outside a project, turning the toggle off also turns the connector off in your new chats until you turn it back on. The connector stays connected: Claude is still signed in to the service on your account, and you can turn the toggle back on later. To sign Claude out of the service entirely, [disconnect the connector](#manage-or-disconnect-a-connector).
 
 ## Choose when Claude loads connector tools
 

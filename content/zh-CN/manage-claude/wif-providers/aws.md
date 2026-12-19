@@ -456,33 +456,33 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
   ```
 
   ```rust Rust
+  use std::env;
+
+  use anthropic::{
+      ClientBuilder,
+      credentials::{IdentityToken, WorkloadIdentity},
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
+  use anyhow::Context;
+  use aws_config::BehaviorVersion;
+
+  async fn get_sts_web_identity_token() -> anyhow::Result<String> {
+      let config = aws_config::defaults(BehaviorVersion::latest())
+          .region("us-east-1")
+          .load()
+          .await;
+      let response = aws_sdk_sts::Client::new(&config)
+          .get_web_identity_token()
+          .audience("https://api.anthropic.com")
+          .signing_algorithm("RS256")
+          .duration_seconds(900)
+          .send()
+          .await?;
+      response.web_identity_token.context("STS returned no token")
+  }
+
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      use std::env;
-
-      use anthropic::{
-          ClientBuilder,
-          credentials::{IdentityToken, WorkloadIdentity},
-          types::messages::{MessageCreateParams, MessageParam, Model},
-      };
-      use anyhow::Context;
-      use aws_config::BehaviorVersion;
-
-      async fn get_sts_web_identity_token() -> anyhow::Result<String> {
-          let config = aws_config::defaults(BehaviorVersion::latest())
-              .region("us-east-1")
-              .load()
-              .await;
-          let response = aws_sdk_sts::Client::new(&config)
-              .get_web_identity_token()
-              .audience("https://api.anthropic.com")
-              .signing_algorithm("RS256")
-              .duration_seconds(900)
-              .send()
-              .await?;
-          response.web_identity_token.context("STS returned no token")
-      }
-
       let workload = WorkloadIdentity::builder()
           .identity_token(IdentityToken::from_fn(get_sts_web_identity_token))
           .federation_rule_id(env::var("ANTHROPIC_FEDERATION_RULE_ID")?)
@@ -493,7 +493,11 @@ AWS STS `GetWebIdentityToken` API 返回一个由 AWS 签名的 OIDC 令牌，�
       let client = ClientBuilder::from_env().credentials(workload).build()?;
 
       let question = MessageParam::user("Hello from AWS");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let message = client.messages().create(params).await?;
       println!("{}", message.text());
       Ok(())
@@ -872,7 +876,11 @@ JSON
       let client = ClientBuilder::from_env().credentials(workload).build()?;
 
       let question = MessageParam::user("Hello from EKS");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
       let message = client.messages().create(params).await?;
       println!("{}", message.text());
       Ok(())

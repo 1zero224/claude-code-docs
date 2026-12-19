@@ -192,7 +192,7 @@ Pro tip
 The sandbox runs on macOS, Linux, and WSL2. It isn’t available on native Windows, so with `failIfUnavailable` on, Claude Code won’t start there. Run it inside WSL2, or try the [alpha Windows support](https://github.com/anthropics/sandbox-runtime) in the open source sandbox runtime, which can restrict file and network access.
 #### Cloud sessions
 [**Claude Code cloud sessions**](https://claude.dev/blog/claude-code-in-the-cloud/) run on an Anthropic managed environment with each task getting its own VM. Not only does this contain where Claude can execute, it also keeps GitHub credentials outside the VM.
-Cloud sessions suit work that reads untrusted content or runs unattended. That’s because they are isolated from the developer’s machine and internal networks by default, and VMs can be discarded at any time.
+Cloud sessions suit work that reads untrusted content or [runs unattended](https://claude.dev/blog/rethinking-claude-code-best-practices/). That’s because they are isolated from the developer’s machine and internal networks by default, and VMs can be discarded at any time.
 ![Anatomy of a Claude Code cloud session: each session runs in a fresh VM with a clone of the repository, while a GitHub proxy and a security proxy sit outside the VM.](https://assets.claude.com/44050228876da8e6828dcf77a83330fc9966e677.png)Anatomy of a cloud session: each one runs in a fresh VM, and GitHub credentials stay outside the VM.
 When a developer creates a new cloud environment, Claude starts with a limited set of [pre-installed tools and allowed domains](https://code.claude.com/docs/en/cloud-environments#default-allowed-domains), although developers can add exceptions. Developers must select what repos will be cloned over every session.
 ![Illustrative settings dialog for a cloud environment, with network access, network secrets, setup script, and environment variables.](https://assets.claude.com/eaa627f67288a6d195be2c3f194138f6766064d9.png)Illustrative example of the settings for a cloud environment.
@@ -201,7 +201,7 @@ Developers can still create new environments and modify those environment settin
 Customer example
 ### How Stripe contains its coding agents
 Stripe’s engineers work in isolated, disposable VMs called dev boxes, one per feature or branch. Its agents get a fresh one for every task and run Claude Code inside it. “The boxes don’t have access to any kind of production data, or indeed production services at all,” says co-founder and CEO Patrick Collison. “Even if you have a little catastrophic explosion, it’s fully contained.”
-[Watch: Patrick Collison on Claude Code at Stripe](https://www.youtube.com/watch?v=S_lzYIvtEaQ)
+[Watch: Patrick Collison on Claude Code at Stripe (opens in new tab)](https://www.youtube.com/watch?v=S_lzYIvtEaQ)
 Keep in mind, cloud sessions aren’t available to organizations that use zero data retention, the HIPAA configuration, or customer-managed encryption keys.
 Pro tip
 Give a session the keys it needs as [network secrets](https://code.claude.com/docs/en/cloud-environments#add-network-secrets), which stay outside the VM and are added only to requests for the sites you name.
@@ -237,6 +237,20 @@ Done right, this secure framework will accelerate rather than slow your team’s
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### The path to an AI-native SDLC: where and how to start
+The prerequisites and three steps for getting started: agree on targets, find your biggest bottleneck, and fix it with one team.
+Claude Code
+](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start)[
 Article Dec 16, 2026
 ### How the Claude Code team uses Artifacts
 Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
@@ -251,22 +265,5 @@ Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
 Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
-Article Dec 11, 2026
-### Giving defenders the advantage in the AI transition
-Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
-Claude Enterprise
-](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
-Article Dec 8, 2026
-### Our PRs doubled every 45 days. Here's how code review kept up.
-How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
-Claude Code
-
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform
-1 more: Claude CodeClaude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
 View more

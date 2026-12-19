@@ -25,6 +25,15 @@ Over the past year, JPMorganChase’s use of Claude has grown from software engi
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Morgan Stanley works with Claude to investigate financial differences and help fund administration
+Morgan Stanley worked with Anthropic to create agents that trace information and investigate exceptions, giving finance and fund specialists more time for work that requires their judgment.
+](https://claude.com/resources/articles/morgan-stanley-works-with-claude)[
+Article Dec 17, 2026
+### How T-Mobile uses Claude to reimagine the customer experience
+From launching new wireless experiences to tackling complex engineering challenges in minutes, T-Mobile is using Claude to improve how it builds technology and delivers better customer experiences.
+Claude Code
+](https://claude.com/resources/articles/how-t-mobile-uses-claude)[
 Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
@@ -42,15 +51,5 @@ Article Nov 12, 2026
 ### J.Crew brings its signature approach to styling to life with Claude
 J.Crew's new Style Advisor uses Claude to offer a more personalized way to shop online, with complete looks instead of individual products.
 Claude Code
-](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)[
-Article Oct 28, 2026
-### IDC brings Quanta into Claude and adopts Claude across the company
-IDC integrated Claude as part of its Quanta platform, and it has rolled Claude out across its own business
-Claude Cowork
-2 more: Claude Code and Claude EnterpriseClaude CodeClaude Enterprise
-](https://claude.com/resources/articles/idc-brings-quanta-into-claude-and-adopts-claude-across-the-company)[
-Article Oct 21, 2026
-### HCLTech joins the Claude Partner Network as a Global Premier partner
-HCLTech will bring Claude into the solutions it provides for banks, hospitals, telecom companies, and manufacturers.
-](https://claude.com/resources/articles/hcltech-joins-claude-partner-network)
+](https://claude.com/resources/articles/j-crew-style-advisor-with-claude)
 View more

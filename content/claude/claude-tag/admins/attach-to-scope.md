@@ -155,12 +155,16 @@ When a [block](https://claude.com/docs/claude-tag/admins/add-connections.md#bloc
 
 | Where the domain is blocked | Where it's allowed | Result |
 | :- | :- | :- |
-| A channel, its workspace, or **Slack** | The same scope, by a domain entry or a connector | Claude can't reach it |
-| A narrower scope, such as the channel | A wider scope, such as **Slack** | Claude can't reach it |
-| A wider scope, such as **Slack** | A narrower scope, such as the channel, by a domain entry or a connector | Claude can make the requests that the narrower scope allows |
-| A channel, its workspace, or **Slack** | Only the [environment's network access setting](https://claude.com/docs/claude-tag/admins/add-connections.md#broad-web-access-through-the-environment) | Claude can't reach it |
+| A channel, its workspace, or **Slack** | The same scope, by a domain entry or a connector | [Agent Proxy](https://claude.com/docs/claude-tag/concepts/agent-identity.md#agent-proxy) blocks the requests it receives that the block covers |
+| A narrower scope, such as the channel | A wider scope, such as **Slack** | Agent Proxy blocks the requests it receives that the block covers |
+| A wider scope, such as **Slack** | A narrower scope, such as the channel, by a domain entry or a connector | Agent Proxy forwards the requests that the narrower scope allows |
+| A channel, its workspace, or **Slack** | Only the [environment's network access setting](https://claude.com/docs/claude-tag/admins/add-connections.md#broad-web-access-through-the-environment) | Agent Proxy blocks the requests it receives that the block covers |
 
 To keep a domain blocked across Slack, also check that no workspace or channel allows it. A `*` domain entry there allows it too, and so does a connector whose [allowed websites](https://claude.com/docs/claude-tag/admins/add-connections.md#set-allowed-websites) include it.
+
+In an Anthropic-hosted environment, pages Claude opens with its built-in [fetch tool](https://claude.com/docs/claude-tag/concepts/agent-identity.md#web-search-vs-network-requests) follow the [environment's network access setting](https://claude.com/docs/claude-tag/admins/add-connections.md#broad-web-access-through-the-environment), and a block doesn't apply to them. To keep that tool from opening a blocked host, see [Block a domain](https://claude.com/docs/claude-tag/admins/add-connections.md#block-a-domain).
+
+For how a [self-hosted Agent Proxy](https://claude.com/docs/claude-tag/concepts/security-and-data.md#what-a-self-hosted-agent-proxy-sends-to-anthropic) handles a request, see [Path of a session's request through the self-hosted Agent Proxy](https://code.claude.com/docs/en/self-hosted-agent-proxy#path-of-a-session%E2%80%99s-request-through-the-agent-proxy).
 
 ### Repositories and plugins
 

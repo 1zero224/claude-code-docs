@@ -18,7 +18,7 @@ These agents are in production, and enterprise customers have seen larger carts 
 This post is for the engineers and engineering leaders building these (or other consumer facing) agents. Part 1 covers the architecture, which you decide once. Part 2 covers latency and cost. Part 3 covers production: memory, safety, evals, and scaling the work across an organization.
 Reference implementation
 We've also provided a **blueprint** to help build commerce agents on Claude. It contains the harnesses, patterns, and guardrails an engineering team needs to get a commerce agent running in days, with reference implementations of a shopping agent and a merchant agent for retail, travel, telecom, and ticketing platforms.
-[anthropics/commerce-agents](https://github.com/anthropics/commerce-agents)
+[anthropics/commerce-agents (opens in new tab)](https://github.com/anthropics/commerce-agents)
 - [02Making it fast and affordable](https://claude.com/resources/articles/the-anatomy-of-effective-commerce-agents#chapter-2)
 - [03Running it in production](https://claude.com/resources/articles/the-anatomy-of-effective-commerce-agents#chapter-3)
 - [04What's next for agentic commerce?](https://claude.com/resources/articles/the-anatomy-of-effective-commerce-agents#chapter-4)
@@ -206,6 +206,24 @@ Commerce has always rewarded making the buying process as smooth as possible. Ag
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Salesforce’s Meir Amiel on why safeguards belong in architecture
+Salesforce's Chief Trust and Infrastructure Officer on protecting more than two decades of customer trust, and the questions security leaders should ask before running frontier AI.
+](https://claude.com/resources/articles/salesforce-meir-amiel-on-why-safeguards-belong-in-architecture)[
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### The path to an AI-native SDLC: where and how to start
+The prerequisites and three steps for getting started: agree on targets, find your biggest bottleneck, and fix it with one team.
+Claude Code
+](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start)[
 Article Dec 16, 2026
 ### How the Claude Code team uses Artifacts
 Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
@@ -215,27 +233,5 @@ Article Dec 16, 2026
 Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
 Claude Code
 
-(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
-Article Dec 14, 2026
-### Don't let infrastructure slow down your agent build
-Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
-Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
-Article Dec 11, 2026
-### Giving defenders the advantage in the AI transition
-Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
-Claude Enterprise
-](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
-Article Dec 8, 2026
-### Our PRs doubled every 45 days. Here's how code review kept up.
-How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
-Claude Code
-
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform
-1 more: Claude CodeClaude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)
 View more

@@ -1,7 +1,7 @@
 ---
 title: 拒绝与回退
 url: https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback
-description: Claude Fable 模型、Claude Opus 模型、Claude Sonnet 5.5 和 Claude Haiku 5.5 如何返回分类器拒绝，以及如何在回退模型上重试被拒绝的请求。
+description: 识别来自 Claude 安全分类器的拒绝，并在回退模型上重试该请求。
 featureMetadata:
   supportedModels:
     - claude-fable-5-2
@@ -24,18 +24,9 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 和 Claude Haiku 5.5 包含可能拒绝请求的 “safety classifier”（安全分类器）。发生这种情况时，您会收到一个正常的响应（而不是错误），其中包含 `stop_reason: "refusal"`。其 `stop_details.category` 指明了相关的策略领域（请参阅[拒绝是什么样的](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)）。通常，您仍然可以通过将同一请求发送到另一个 Claude 模型来获得答案。本页介绍如何识别 “refusal”（拒绝），以及如何设置这种重试。
+[部分 Claude 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)包含可能拒绝请求的 “safety classifier”（安全分类器）。发生这种情况时，您会收到一个正常的响应（而不是错误），其中包含 `stop_reason: "refusal"`。其 `stop_details.category` (java, php: `stopDetails.category`; csharp, go: `StopDetails.Category`) 指明了相关的策略领域（请参阅[拒绝的样子](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)）。通常，您仍然可以通过将同一请求发送到另一个 Claude 模型来获得答案。
 
-当您基于这些模型中的任何一个进行构建，并希望被拒绝的请求自动转交给另一个模型时，请阅读本页。如果您在响应中看到了 `"refusal"` 并想知道接下来该怎么做，本页同样适用。
-
-相关页面：
-
-* [停止原因与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons)：`stop_reason` 值的完整列表
-* [回退额度](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)：在您自行构建重试时，如何避免两次支付提示缓存费用
-* [SDK 中间件](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/middleware)：封装了所有这些功能的 SDK 辅助工具
-* [回退与计费示例](https://platform.claude.com/cookbook/fable-5-fallback-billing-guide)：一个完整的端到端示例
-
-最简单的设置在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。将 `fallbacks` 设置为 `"default"`，API 就会在 Anthropic 针对该拒绝类别推荐的回退模型上重试被拒绝的请求。对于没有推荐回退模型的类别，拒绝将保持不变。如果您无权访问推荐的模型，拒绝也将保持不变。Claude Haiku 5.5 没有服务器端回退，因此对于该模型，请使用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[自行编写重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+要在一次请求内重试，请使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，该功能在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。将 `fallbacks` (csharp, go: `Fallbacks`) 设置为 `"default"`，API 就会在 Anthropic 针对该拒绝类别推荐的模型上重试被拒绝的请求：
 
 <CodeGroup>
   ```bash cURL
@@ -166,18 +157,24 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = BetaMessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeFable5)
+      .max_tokens(1024)
+      .messages([question])
       .fallbacks(BetaFallbacksParam::Default)
-      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01)
+      .build();
   let response = client.beta().messages().create(params).await?;
   println!("{}", response.model);
   ```
 </CodeGroup>
 
-以下各节介绍拒绝响应包含的内容、何时使用服务端或客户端回退，以及各自的计费方式。
+如果该类别没有推荐的模型，拒绝将保持不变。如果您无权访问推荐的模型，拒绝也将保持不变。Claude Mythos 5 和 Claude Haiku 5.5 没有服务端回退，因此对于这些模型，请使用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[自行编写重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)。
+
+有关端到端示例，请参阅[回退与计费示例](https://platform.claude.com/cookbook/fable-5-fallback-billing-guide)。
 
 ## 拒绝的样子
 
@@ -203,28 +200,30 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 }
 ```
 
+拒绝可能在任何输出之前到达，也可能在流式传输中途到达。应将任何部分输出视为不完整，并将其丢弃，除非某次重试会继续该输出。
+
 `stop_details` 对象解释了拒绝的原因：
 
 * **`category`：** 指明触发分类器的策略领域。
-* **`explanation`：** 人类可读的描述。该文本并不稳定，因此请直接显示它而不要解析它。
-* **`recommended_model`：** 仅在设置了 `fallbacks`（[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，beta）的请求中出现。当 API 跳过了回退尝试时（例如，回退模型受到速率限制），它会指明一个可直接重试的模型，否则为 `null`。它是一个提示，而非保证。
-* 当拒绝未映射到某个命名类别时，`category` 和 `explanation` 均为 `null`。该 `null` 是一个正常的、永久的值，而不是占位符。
-* 对于除 `refusal` 之外的所有停止原因，`stop_details` 本身为 `null`。
+* **`explanation`：** 人类可读的描述，或为 `null`。该文本并不稳定，因此请直接显示它而不要解析它。
+* **`recommended_model`：** 仅在使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（目前处于 beta 阶段）的请求中出现。如果回退模型受到速率限制或过载，此字段可以指明一个可直接重试的模型。否则为 `null`。它是一个提示，而非保证。
+
+对于除 `refusal` 之外的所有停止原因，`stop_details` 本身为 `null`。
+
+下表列出了各个具名类别。当拒绝未映射到其中任何一个时，`category` 为 `null`。该 `null` 是一个正常的、永久的值，而不是占位符。
 
 | `category` | 含义 | 在产生任何输出之前即计费 |
 | ----- | ----- | ----- |
-| `"cyber"` | 该请求可能助长网络危害，例如恶意软件或漏洞利用开发。良性的网络安全工作也可能触发此类别。<br /><br />对于 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5，此类别还可能涵盖旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。良性的数学工作也可能触发它。[Cyber Verification Program](https://support.claude.com/en/articles/14604842) 不会解除这些与密码技术相关的拒绝。 | 否 |
-| `"cryptanalysis"` | 该请求可能有助于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。此类别还涵盖旨在解决该密码技术所依赖的数学问题的研究。良性的数学和网络安全工作也可能触发此类别。这些拒绝也可能改为带有 `"cyber"` 类别，因此请同时处理这两个值。Cyber Verification Program 不会解除这些拒绝。 | 否 |
+| `"cyber"` | 该请求可能助长网络危害，例如恶意软件或漏洞利用开发。良性的网络安全工作也可能触发此类别。 | 否 |
+| `"cryptanalysis"` | 该请求可能有助于旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。此类别还涵盖旨在解决该密码技术所依赖的数学问题的研究。良性的数学和网络安全工作也可能触发此类别。[Cyber Verification Program](https://support.claude.com/en/articles/14604842) 不会解除这些拒绝。<br /><br />此类别适用于 Claude Fable 5.2、Claude Mythos 5.2 和 Claude Opus 5.5。 | 否 |
 | `"bio"` | 该请求可能助长生物危害，例如危险的实验室方法。有益的生命科学工作也可能触发此类别。 | 是 |
-| `"frontier_llm"` | 该请求可能有助于开发竞争性 AI 模型，这受到 [Anthropic 商业条款](https://www.anthropic.com/legal/commercial-terms)的限制。良性的机器学习工作也可能触发此类别。 | 是 |
+| `"frontier_llm"` | 该请求可能涉及可能加速前沿 AI 开发的工作。相关的 AI 研究工作也可能触发此类别。 | 是 |
 | `"reasoning_extraction"` | 该请求要求模型在响应文本中复现其内部推理。若要以结构化形式获取推理，请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)。请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。 | 是 |
 | `"general_harms"` | 该请求属于其他具名类别之外的使用政策领域。良性工作也可能触发此类别。 | 否 |
 
-拒绝可能在任何输出之前到达，也可能在部分输出之后于流式传输中途到达。无论哪种情况，都应将任何部分输出视为不完整并丢弃。
-
 ### 将推理保留在思考块中
 
-`reasoning_extraction` 拒绝通常源于要求模型将其思考或推理放入输出中的提示，无论是逐字输出还是以固定格式输出。常见示例：
+任何[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)都可能返回 `reasoning_extraction` 拒绝。通常的原因是提示要求模型将其思考或推理放入输出中，无论是逐字输出还是以固定格式输出。常见示例如下：
 
 * 模型在回答之前填写的 `<thinking>`、`<reasoning>` 或草稿区部分
 * JSON 输出或工具输入中的 `reasoning`、`thinking` 或 `trace` 字段
@@ -233,15 +232,12 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
 这类措辞可能出现在系统提示、skill 或工具描述中，因此也请检查这些内容。之前的助手轮次以及提示中在标签（例如 `<thinking>`）内展示推理过程的示例，也可能触发此类拒绝。
 
-可能返回此类别的模型如下：
+此类别没有推荐的回退模型，因此请修改提示，而不是重试请求。您仍然可以获得解释或摘要：
 
-* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
-* Claude Mythos 5.2、Claude Mythos 5.1 和 Claude Mythos 5
-* Claude Opus 5.5 和 Claude Opus 5
-* Claude Sonnet 5.5
-* Claude Haiku 5.5
+* **要让 Claude 解释其答案：** 可以要求提供简短的解释、结果背后的依据，或其所采取操作的摘要。
+* **要查看 Claude 推理过程的摘要：** 请设置 `thinking: {"type": "adaptive", "display": "summarized"}` 并阅读 [`thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
 
-您仍然可以要求 Claude 解释其答案。可以要求提供简短的解释、结果背后的依据，或其所采取操作的摘要。要查看模型推理过程的摘要，请设置 `thinking: {"type": "adaptive", "display": "summarized"}` 并阅读 [`thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。此类别没有推荐的回退模型，因此请修改提示，而不是重试请求。如果改写后的请求仍被拒绝，请[联系支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)并附上[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。
+如果改写后的请求仍被拒绝，请[联系支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)并附上[请求 ID](https://platform.claude.com/docs/zh-CN/api/errors#request-id)。
 
 ## 拒绝如何计费
 
@@ -251,9 +247,9 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
 **流式传输中途的拒绝：** 流式传输中途的拒绝会按正常费率对输入令牌和已流式传输的输出计费。
 
-**回退：** 使用回退时，如果触发回退的拒绝是在流式传输中途到达的，或属于计费类别之一，则除回退请求外，该拒绝也会被计费。[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会补偿回退请求的提示缓存未命中，因此您无需为缓存对话支付两次费用。Claude Haiku 5.5 的拒绝不附带回退抵扣，因此在其之后进行的回退需要支付写入回退模型提示缓存的全部费用。关于服务端回退如何报告每次尝试，请参阅[计费与速率限制](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#billing-and-rate-limits)。
+**回退：** 使用回退时，如果触发回退的拒绝是在流式传输中途到达的，或属于计费类别之一，则除回退请求外，该拒绝也会被计费。[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会补偿回退请求的提示缓存未命中，因此您无需为缓存对话支付两次费用。Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不附带回退抵扣，因此在其之后进行的回退需要支付写入回退模型提示缓存的全部费用。关于服务端回退如何报告每次尝试，请参阅[计费与速率限制](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#billing-and-rate-limits)。
 
-随着 Anthropic 持续测量并改进其安全防护措施的误报率，计费类别可能会发生变化。[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的**在产生任何输出之前是否计费**一列列出了计费类别。
+随着 Anthropic 持续测量并改进其安全防护措施的误报率，计费类别可能会发生变化。[拒绝类别表](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)中的**在产生任何输出之前即计费**一列列出了计费类别。
 
 ## 选择回退方式
 
@@ -261,25 +257,25 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
 
 | 您的情况 | 使用 | 原因 |
 | ----- | ----- | ----- |
-| Claude API 或 Claude Models on Google Cloud (Anthropic managed)，最简单的设置 | [服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback) | 一次请求，一个响应。由 API 处理重试。 |
+| Claude API 或 Claude Models on Google Cloud (Anthropic managed)，最简单的设置 | [服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback) | 一次请求，一个响应。由 API 处理重试。 |
 | 任何平台，使用 Anthropic SDK | [借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback) | 在客户端上配置一次。重试自动进行。 |
 | 原始 HTTP 或自定义重试逻辑 | [手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)并配合[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit) | 完全控制。回退抵扣可降低成本。 |
 
-服务端回退和 SDK 中间件会为您应用回退抵扣。只有在您自行构建重试时，才需要参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)页面。Claude Haiku 5.5 既没有服务端回退，也没有回退抵扣，因此请使用 SDK 中间件或手动重试。
+服务端回退和 SDK 中间件会为您应用回退抵扣。只有在您自行构建重试时，才需要参阅[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)页面。Claude Mythos 5 和 Claude Haiku 5.5 既没有服务端回退，也没有回退抵扣，因此请使用 SDK 中间件或手动重试。
 
 ## 服务端回退
 
 服务端回退在单次 API 调用内重试被拒绝的请求。在默认模式下，当主模型拒绝且该拒绝类别有您有权访问的推荐的回退时，API 会在 Anthropic 针对该类别推荐的模型上运行同一请求。您也可以改为[自行指定最多三个回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#naming-your-own-fallback-models)。无论哪种方式，您都会收到一个指明作答模型的响应，因此您的用户在一次往返中即可获得答案。
 
 <Note>
-  服务器端回退在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。在不支持服务器端回退的平台上，请改用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)。[Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 不支持 `fallbacks` 参数（包含该参数的批处理项会以错误结果返回）。Claude Haiku 5.5 没有服务器端回退：使用 `fallbacks: "default"` 时，被拒绝的请求仍保持拒绝，而指定回退模型列表会返回 400 错误。
+  服务端回退在 Claude API 和 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上处于 beta 阶段。在不支持服务端回退的平台上，请改用[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)。
 </Note>
+
+[Message Batches API](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 不支持 `fallbacks` 参数。Claude Mythos 5 和 Claude Haiku 5.5 没有服务端回退：使用 `fallbacks: "default"` 时，被拒绝的请求仍保持拒绝，而指定回退模型列表会返回 400 错误。
 
 ### 发起请求
 
-将 `fallbacks` 参数设置为字符串 `"default"`，并发送 `server-side-fallback-2026-07-01` beta 标头。然后，API 会应用所请求模型的服务端定义的默认路由，该路由根据分类器报告的拒绝类别选择推荐的回退模型，因此被拒绝的请求可以得到处理，而无需您在推荐发生变化时维护模型列表。
-
-默认路由绝不会因您未选择的模型而引发预先的[超大图像拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#oversized-image-error)：如果某个路由模型会对标记为 `"oversized_image": "error"` 的图像进行缩放，则该模型会从路由中被剔除，因此被标记的图像绝不会以缩放后的形式被处理。
+将 `fallbacks` (csharp, go: `Fallbacks`) 参数设置为字符串 `"default"`，并发送 `server-side-fallback-2026-07-01` beta 标头。此默认路由会根据您的模型和拒绝类别选择推荐的回退模型。您无需在推荐发生变化时维护模型列表。
 
 <CodeGroup>
   ```bash cURL
@@ -510,23 +506,29 @@ Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude 
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = BetaMessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeFable5)
+      .max_tokens(1024)
+      .messages([question])
       .fallbacks(BetaFallbacksParam::Default)
-      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01)
+      .build();
   let response = client.beta().messages().create(params).await?;
 
-  // usage.iterations 中的 fallback_message 条目表示运行了备用模型；
-  // 请结合 stop_reason 确认该响应确实由备用模型提供。
+  // usage.iterations 中出现 fallback_message 条目表示已运行了回退模型；
+  // 请结合 stop_reason 确认响应确实由回退模型提供。
   let iterations = response.usage.iterations.unwrap_or_default();
   let fallback_ran = iterations
       .iter()
       .any(|iteration| matches!(iteration, BetaIterationsUsageItem::FallbackMessage(_)));
   let served_by_fallback = fallback_ran && response.stop_reason != Some(BetaStopReason::Refusal);
 
-  println!("stop_reason: {:?}", response.stop_reason);
+  if let Some(stop_reason) = &response.stop_reason {
+      println!("stop_reason: {stop_reason}");
+  }
   println!("model: {}", response.model);
   println!("served_by_fallback: {served_by_fallback}");
   ```
@@ -536,7 +538,10 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
 
 该路由在服务器端应用，不会在 [Models API](https://platform.claude.com/docs/zh-CN/api/models/list) 上按模型公布。要查看哪个模型处理了被拒绝的请求，请检查响应的顶层 `model` 字段，并在 `usage.iterations` 中查找 `fallback_message` 条目，正如本页示例所示。
 
-只有安全分类器的拒绝才会触发回退。所请求模型上的速率限制、过载或服务器错误会原样返回给您。
+请牢记以下限制：
+
+* **错误：** 只有安全分类器的拒绝才会触发回退。所请求模型上的速率限制、过载或服务器错误会由 API 原样返回。
+* **超大图像：** 默认路由会跳过会对标记为 `"oversized_image": "error"` 的图像进行缩放的回退模型。您不会因为未选择的模型而收到预先的[超大图像拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#oversized-image-error)。
 
 <Note>
   beta 标头必须精确携带日期 `2026-07-01`（同时支持 `"default"` 和显式列表形式）或 `2026-06-01`（仅接受显式列表形式）。在任何其他 `server-side-fallback-*` 值下，`fallbacks` 参数会被拒绝并返回 400 错误。如果您是基于此功能的早期预览版构建的，请将 beta 标头以及请求和响应结构一并更新为本页所示的形式。
@@ -544,7 +549,7 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
 
 ### 指定您自己的回退模型
 
-除了默认路由，您还可以将 `fallbacks` 设置为最多包含三个模型的列表。当所请求的模型拒绝时，API 会在同一请求上运行链中的下一个模型。当您希望精确控制由哪些模型处理被拒绝的请求时（例如固定使用您的应用程序已验证过的模型），请使用此形式。
+除了默认路由，您还可以将 `fallbacks` (csharp, go: `Fallbacks`) 设置为最多包含三个模型的列表。当所请求的模型拒绝时，API 会在同一请求上运行链中的下一个模型。当您希望精确控制由哪些模型处理被拒绝的请求时（例如固定使用您的应用程序已验证过的模型），请使用此形式。
 
 指定的回退模型会计入[超大图像检查](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#oversized-image-error)。如果请求的图像块设置了 `"oversized_image": "error"`，则会预先针对所请求的模型和每个指定的回退模型进行检查。如果其中任何一个会调整该图像的大小，请求就会被拒绝，并且拒绝中报告的缩放目标适用于所有这些模型。
 
@@ -683,12 +688,16 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = BetaMessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeFable5)
+      .max_tokens(1024)
+      .messages([question])
       .fallbacks([BetaFallbackParam::new(Model::ClaudeOpus4_8)])
-      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01);
+      .add_beta(AnthropicBeta::ServerSideFallback2026_07_01)
+      .build();
   let response = client.beta().messages().create(params).await?;
   println!("{}", response.model);
   ```
@@ -805,9 +814,16 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
 
 在非流式请求中，输出中途的拒绝表现不同：响应会省略被拒绝模型的部分输出，回退模型在没有该输出作为上下文的情况下作答。结果看起来像是在产生任何输出之前的拒绝，`fallback` 块位于最前。被拒绝的尝试及其输出令牌仍会出现在 `usage.iterations` 中。
 
-<Note>
-  **工具使用期间的拒绝：** 已完成的工具工作不会阻止回退。当拒绝在服务器工具（例如网页搜索或代码执行）已在请求内执行完毕之后触发时，回退尝试会继续进行：已完成的工具结果会被带过去，回退模型可以继续调用服务器工具。唯一不会重试的情况是：流式传输中的拒绝在任何类型的工具使用块（客户端工具、服务器工具或 MCP 工具调用）仍在流上打开时触发：该拒绝会直接返回，并且如果设置了 `fallback-credit-2026-07-01` 标头，它仍会携带一个可通过继续部分响应来兑换的抵扣令牌。非流式传输请求不受影响；API 会清除部分工作并在响应前重试。
-</Note>
+### 工具使用期间的拒绝
+
+在以下情况下，您会收到该拒绝，且不会再进行回退尝试：
+
+* 模型调用了服务器工具（例如网页搜索或代码执行）或 MCP 工具，并在该工具于同一请求内运行之后拒绝。无论是否使用流式传输，此规则均适用。
+* 在流上，模型在客户端、服务器或 MCP 工具使用块仍处于打开状态时拒绝。
+
+该拒绝通常会携带一个[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)令牌，供您自行发送的重试使用。
+
+来自较早请求的工具调用不会阻止回退。在其他情况下，非流式传输请求即使在拒绝截断了工具调用时也会回退。API 会清除部分工作并在响应前重试。
 
 ### 计费与速率限制
 
@@ -827,9 +843,9 @@ Anthropic 根据模型的能力，为每个模型和每个策略类别分别设�
 
 粘性路由同时适用于流式传输和非流式传输请求。在流式传输请求中，路由决策在流打开之前做出，因此 `message_start` 事件的 `model` 字段已经携带回退模型的 ID。
 
-## 配合 SDK 中间件的客户端回退
+## 借助 SDK 中间件的客户端回退
 
-SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模型列表配置一次。之后，通过 `client.beta.messages` (csharp, go: `client.Beta.Messages`; java: `client.beta().messages()`; php: `$client->beta->messages`) 进行的调用会在任何平台上自动重试被拒绝的请求。该中间件还会在其处理的每个请求上发送 `fallback-credit-2026-07-01` beta 标头，因此重试会被重新定价，无需逐个请求进行设置。Claude Haiku 5.5 的拒绝不附带回退抵扣，因此在其之后进行的重试需要支付写入回退模型提示缓存的全部费用。
+Python、TypeScript、C#、Go、Java、PHP 和 Ruby SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模型列表配置一次。之后，通过 `client.beta.messages` (csharp, go: `client.Beta.Messages`; java: `client.beta().messages()`; php: `$client->beta->messages`) 进行的调用会在任何平台上自动重试被拒绝的请求。该中间件还会在其处理的每个请求上发送 `fallback-credit-2026-07-01` beta 标头，因此重试会被重新定价，无需逐个请求进行设置。Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不附带回退抵扣，因此在其之后进行的重试需要支付写入回退模型提示缓存的全部费用。
 
 ### 设置
 
@@ -1187,9 +1203,9 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 ### 行为方式
 
 * 重试会按顺序遍历您的回退列表。如果某个回退模型本身也拒绝，请求会被传递给下一个条目。
-* 当列表中的每个模型都拒绝后，中间件会返回最终的拒绝（最后一个模型的拒绝响应），而不是抛出错误。
-* 来自 Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 或 Claude Fable 5 的思考块会原样传递。每次重试都会重新发送您的原始请求体，中间件在后续请求中从对话历史中移除的唯一块是它自己添加的 `fallback` 边界块。除 Claude Mythos 5.2 之外，没有其他模型能读取 Claude Fable 5.2 的块。Claude Fable 5.1 和 Claude Mythos 5.1 [能读取 Claude Fable 5.1 的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)，Claude API 和 Claude Models on Google Cloud (Google managed) 上的 Claude Fable 5.2 和 Claude Mythos 5.2 也能读取。其他模型均无法读取这些块。对于回退模型无法读取的任何 Claude Fable 5.2 或 Claude Fable 5.1 块，API 都会将其丢弃。对于回退模型无法读取的任何 Claude Opus 5.5 或 Claude Sonnet 5.5 块，API 也会将其丢弃（请参阅[在对话中途切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Haiku 5.5 的块。对于无法读取这些块的回退模型，API 会丢弃它们。
-* 通过中间件处理的响应会在每个模型边界处包含一个 `fallback` 内容块，与服务器端回退的响应相同。中间件会在后续请求中为您管理这些块。
+* 当列表中的每个模型都拒绝后，中间件会返回最后一个模型的拒绝，而不是抛出错误。
+* 每次重试都会原样发送您请求中的思考块。API 会丢弃任何[回退模型无法读取的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
+* 响应会在每个模型边界处包含一个 `fallback` 内容块，与服务端回退的响应相同。在后续请求中，中间件会为您从对话历史中移除这些块。
 * 接受请求的模型会记录在 `BetaFallbackState` (go: `betafallback.BetaFallbackState`) 中，因此共享该状态的后续请求会固定使用该模型，而不会重新询问曾拒绝的模型。
 
 <Note>
@@ -1198,7 +1214,9 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 
 ## 自行编写重试
 
-通过原始 HTTP 或使用自定义重试逻辑时，请实现中间件所封装的模式：
+手动重试会完整写入回退模型的提示缓存，这比读取现有缓存的费用更高。[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会退还该费用，因此请在原始请求中选择启用它，并在重试时兑换该抵扣。
+
+要通过原始 HTTP 或使用自定义逻辑重试被拒绝的请求，请按以下步骤操作：
 
 <Steps>
   <Step title="检测拒绝">
@@ -1206,12 +1224,9 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   </Step>
 
   <Step title="在回退模型上重新发送">
-    发送同一请求，并将 `model` 设置为回退模型，例如 Claude Opus 4.8。如果被拒绝的请求发送了 `thinking: {"type": "between_tools"}`，请先修改 `thinking`：只有 Claude Sonnet 5.5 接受该值，因此请省略 `thinking` 或设置回退模型接受的值。在 `2026-07-01` 标头下，[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)在回退到 Claude Sonnet 5 时会为您进行此修改。被 Claude Fable 5.2、Claude Fable 5.1 或 Claude Fable 5 拒绝的请求通常可以由另一个模型处理。如何处理对话历史取决于您是否兑换[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)：
+    发送同一请求，并将 `model` 设置为回退模型。要兑换抵扣，请[添加该拒绝的抵扣令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#the-basic-flow)，并使用被拒绝模型的某个[允许的回退目标](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#permitted-fallback-targets)。只修改[兑换规则](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#reference)所允许修改的内容。
 
-    * **不兑换额度：** 您可以保留之前的 `thinking` 和 `redacted_thinking` 块，也可以将其移除以节省输入令牌。无论哪种方式，回退模型通常都无法使用它们。除 Claude Mythos 5.2 之外，没有其他模型能读取 Claude Fable 5.2 的块。Claude Fable 5.1 和 Claude Mythos 5.1 [能读取 Claude Fable 5.1 的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)，Claude API 和 Claude Models on Google Cloud (Google managed) 上的 Claude Fable 5.2 和 Claude Mythos 5.2 也能读取。其他模型均无法读取这些块。只有这四个模型以及 Claude Fable 5 和 Claude Mythos 5 能读取 Claude Fable 5 的块。对于回退模型无法读取的任何此类块，API 都会将其丢弃。对于回退模型无法读取的任何 Claude Opus 5.5 或 Claude Sonnet 5.5 块，API 也会将其丢弃（请参阅[在对话中途切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。Claude Haiku 5.5 拒绝后的重试始终属于这种情况。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Haiku 5.5 的块，因此在这些平台上回退到这些模型之一时，请保留这些块。对于无法读取这些块的回退模型，API 会丢弃它们且不对其计费。
-    * **兑换额度：** 只修改[必须与被拒绝请求匹配的字段](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#reference)所允许修改的内容，因为兑换时会比较这两个请求。删除 `speed` 仍会保留额度。在兑换时，服务器会处理之前模型的思考块，因此请勿移除它们。
-
-    如果 `speed` 为 `"fast"`，请将其删除，如[使用手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-a-manual-retry)中所述。
+    请保留之前的 `thinking` 和 `redacted_thinking` 块。API 会丢弃任何[回退模型无法读取的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)且不对其计费。
   </Step>
 
   <Step title="继续使用回退模型">
@@ -1219,13 +1234,17 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
   </Step>
 </Steps>
 
-手动重试会完整写入回退模型的提示缓存，这比读取现有缓存的费用更高。[回退额度](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)会退还该费用；请在您自行构建的每次重试中兑换它。Claude Haiku 5.5 的拒绝不附带回退额度，因此在其之后进行的重试需要支付写入回退模型提示缓存的全部费用。
+如果被拒绝的请求使用了以下任一项，重试方式会有所不同：
+
+* **快速模式：** [删除 `speed` 以标准速度重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#with-a-manual-retry)。您仍可保留该抵扣。
+* **`between_tools` 思考类型：** 只有 Claude Sonnet 5.5 接受此类型，因此请省略 `thinking` 或设置回退模型接受的值。除非您[丢弃抵扣令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)，否则该修改可能导致 400 错误。
+* **Claude Mythos 5 或 Claude Haiku 5.5：** 它们的拒绝不附带抵扣，因此您需要支付缓存写入的全部费用。
 
 ## 快速模式请求的回退
 
 回退以何种速度运行，以及您为 [`speed`](https://platform.claude.com/docs/zh-CN/api/beta/messages/create#create.speed) 设置什么值，取决于您的回退方式。
 
-### 使用服务器端回退
+### 使用服务端回退
 
 当快速模式请求回退时，如果您[在某次尝试所用的模型上拥有快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)，该尝试会以快速速度运行并按快速速度计费。否则，或者如果已达到该模型的快速模式速率限制，则会以标准速度进行尝试。
 
@@ -1381,10 +1400,10 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 
 [消息批次](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)中被拒绝的请求会以 `result.type: "succeeded"` 和 `stop_reason: "refusal"` 返回。批处理结果携带与同步响应相同的 `stop_details` 对象，因此您可以通过 `stop_reason` 或 `stop_details.type` 检测拒绝。一个区别是：批处理拒绝不会生成回退抵扣，因此批处理结果上的 `stop_details` 绝不会包含 `fallback_credit_token`。
 
-服务端回退不适用于批处理（包含 `fallbacks` 的批处理请求会产生逐项的出错结果）。要重试被拒绝的批处理项：
+服务端回退不适用于批处理。要重试被拒绝的批处理项：
 
 1. 从结果中收集被拒绝的项。
-2. 保留多轮历史中的思考块，或将其移除以节省输入令牌。对于无法读取这些块的回退模型，API 会将其丢弃且不计费，与[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)中相同。
+2. 保留多轮历史中的思考块，与[手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#manual-retry)中相同。
 3. 如果被拒绝的项发送了 `thinking: {"type": "between_tools"}`，请省略 `thinking` 或设置回退模型接受的值。只有 Claude Sonnet 5.5 接受 `between_tools`。
 4. 在回退模型上将它们作为新批处理或直接请求重新提交。
 
@@ -1424,18 +1443,43 @@ SDK 包含一个拒绝回退中间件。您只需在客户端上使用回退模�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：始终开启。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。
 
-* 可用性：始终开启
+#### Claude API
 
-| 状态 | 模型 |
-| ----- | ----- |
-| 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：始终开启
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |

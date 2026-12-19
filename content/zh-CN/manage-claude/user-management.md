@@ -165,7 +165,7 @@ Admin API 是位于 `https://api.anthropic.com/v1/organizations/` 下的一组�
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = UserListParams::new().limit(20);
   let mut users = client.organization().users().list(params).auto_pager();
@@ -341,7 +341,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = UserListParams::new().email("jane@example.com");
   let mut users = client.organization().users().list(params).auto_pager();
@@ -446,7 +446,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let user = client
       .organization()
@@ -577,18 +577,25 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::users::{UserUpdateParams, UserUpdateRole};
+  use anthropic::{
+      Client,
+      types::organization::users::{UserUpdateParams, UserUpdateRole},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UserUpdateParams::builder()
-      .user_id("user_01AbCdEfGhIjKlMnOpQrSt")
-      .role(UserUpdateRole::Managed)
-      .build();
-  let user = client.organization().users().update(params).await?;
+      let params = UserUpdateParams::builder()
+          .user_id("user_01AbCdEfGhIjKlMnOpQrSt")
+          .role(UserUpdateRole::Managed)
+          .build();
+      let user = client.organization().users().update(params).await?;
 
-  println!("id: {}", user.id);
-  println!("role: {}", user.role);
+      println!("id: {}", user.id);
+      println!("role: {}", user.role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -673,7 +680,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let removed_user = client
       .organization()
@@ -785,7 +792,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let user = client
       .beta()
@@ -1032,21 +1039,28 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::invites::{InviteCreateParams, InviteCreateRole};
+  use anthropic::{
+      Client,
+      types::organization::invites::{InviteCreateParams, InviteCreateRole},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = InviteCreateParams::builder()
-      .email("newhire@example.com")
-      .role(InviteCreateRole::Managed)
-      .rbac_group_ids(["rbac_group_01UvWxYzAbCdEfGhIjKlMn"])
-      .build();
-  let invite = client.organization().invites().create(params).await?;
+      let params = InviteCreateParams::builder()
+          .email("newhire@example.com")
+          .role(InviteCreateRole::Managed)
+          .rbac_group_ids(["rbac_group_01UvWxYzAbCdEfGhIjKlMn"])
+          .build();
+      let invite = client.organization().invites().create(params).await?;
 
-  println!("id: {}", invite.id);
-  println!("email: {}", invite.email);
-  println!("status: {}", invite.status);
-  println!("expires_at: {}", invite.expires_at);
+      println!("id: {}", invite.id);
+      println!("email: {}", invite.email);
+      println!("status: {}", invite.status);
+      println!("expires_at: {}", invite.expires_at);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1165,7 +1179,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = InviteListParams::new().limit(20);
   let mut invites = client.organization().invites().list(params).auto_pager();
@@ -1270,7 +1284,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let invite = client
       .organization()
@@ -1367,7 +1381,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let deleted_invite = client
       .organization()
@@ -1484,7 +1498,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RbacGroupListParams::new().limit(20);
   let mut groups = client
@@ -1618,7 +1632,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let group = client
       .beta()
@@ -1733,7 +1747,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RbacGroupCreateParams::new("Engineering");
   let group = client
@@ -1874,7 +1888,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RbacGroupUpdateParams::new("rbac_group_01UvWxYzAbCdEfGhIjKlMn")
       .name("Platform Engineering");
@@ -1978,7 +1992,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let deleted_group = client
       .beta()
@@ -2118,7 +2132,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberListParams::new("rbac_group_01UvWxYzAbCdEfGhIjKlMn").limit(100);
   let mut members = client
@@ -2268,7 +2282,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberAddParams::builder()
       .rbac_group_id("rbac_group_01UvWxYzAbCdEfGhIjKlMn")
@@ -2405,7 +2419,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberRemoveParams::builder()
       .rbac_group_id("rbac_group_01UvWxYzAbCdEfGhIjKlMn")
@@ -2538,7 +2552,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RbacRoleListParams::new().limit(20);
   let mut roles = client
@@ -2661,7 +2675,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let role = client
       .beta()
@@ -2797,7 +2811,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = PermissionListParams::new("rbac_role_01CdEfGhIjKlMnOpQrStUv").limit(20);
   let mut permissions = client
@@ -2941,7 +2955,7 @@ Admin API 端点共享每个组织**每分钟 100 个请求**的限制；邀请�
      ```
 
      ```rust Rust
-     let client = anthropic::Client::from_env()?;
+     let client = Client::from_env()?;
 
      let params = UserListParams::new().email("departing@example.com");
      let mut users = client.organization().users().list(params).auto_pager();

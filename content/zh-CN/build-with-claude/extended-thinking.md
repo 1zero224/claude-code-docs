@@ -377,13 +377,15 @@ Third response usage: { cache_creation_input_tokens: 1370, cache_read_input_toke
 在以下情况下，您需要从 `type: "enabled"` 迁移：
 
 * 您使用的是 Claude Opus 4.6 或 Claude Sonnet 4.6，这些模型上的 `budget_tokens` 已弃用。
-* 您使用版本号为 4.7 或更高的模型，在这些模型上 `type: "enabled"` 会返回 400 错误。例如 Claude Opus 5.5、Claude Sonnet 5、Claude Sonnet 5.5、Claude Fable 5.2、Claude Fable 5.1 和 Claude Haiku 5.5。
+* 您使用的是 Claude 4.7 或更高版本的模型，在这些模型上 `type: "enabled"` 会返回 400 错误。
 
-Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5、Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4 仅支持扩展思考。在这些模型上，`type: "adaptive"` [会返回 400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-adaptive)。在迁移到支持自适应思考的模型之前，请保留 `budget_tokens`。
+要迁移请求：
 
-Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上退役。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
+1. 设置 `thinking: {type: "adaptive"}` 并移除 `budget_tokens`。
+2. 设置 `output_config.effort` 以控制推理深度。[默认值因模型而异](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-default-to-medium)，因此请显式[选择一个级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)。
+3. 可选：移除 `interleaved-thinking-2025-05-14` beta 标头。自适应思考会自动交错。
 
-要进行迁移，请移除 `budget_tokens`，设置 `thinking: {type: "adaptive"}`，并使用 `output_config: {effort: ...}` 而非令牌预算来控制推理深度。
+例如，以下请求使用令牌预算：
 
 ```json
 {
@@ -396,7 +398,7 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 }
 ```
 
-变为：
+迁移后的请求使用 `high` effort，这是 Claude Sonnet 4.6 上的默认值：
 
 ```json
 {
@@ -411,15 +413,15 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 }
 ```
 
-`effort: "high"` 是 Claude Sonnet 4.6 上的默认值，因此在此处省略它会产生相同的行为；这里写出它只是为了展示自适应模式下深度控制的位置。Claude Opus 5.5 和 Claude Haiku 5.5 默认为 `"medium"`，其他支持 effort 的模型默认为 `"high"`（请参阅 [Effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)）。
+迁移后，请预期以下变化：
 
-请预期行为上的差异，而不仅仅是语法上的变化。使用固定预算时，Claude 会在每个您未预填充的助手轮次开始时进行思考。使用自适应思考时，Claude 会决定每个请求是否思考以及思考多少。在较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置下，对于简单输入可能会完全跳过思考。
+* **Claude 可能会跳过思考。** 使用固定预算时，Claude 会在每个您未预填充的助手轮次开始时进行思考。使用自适应思考时，Claude 会决定每个请求是否思考以及思考多少。在较低的 effort 级别下，对于简单输入可能会跳过思考。
+* **第一个请求可能无法命中提示缓存。** 切换思考模式会[使缓存断点失效](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#extended-thinking-with-prompt-caching)。
+* **较新的模型可能会在上下文中保留更多思考内容。** Claude Opus 4.5 以及 Claude 4.6 及更高版本的模型会[保留先前轮次的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)并将其作为输入计费。Claude Sonnet 4.5、Claude Haiku 4.5 以及更早的模型会将其剥离。
 
-迁移后，您还可以移除 `interleaved-thinking-2025-05-14` beta 标头，因为自适应思考会自动交错。
+如果您的模型仅支持扩展思考，`type: "adaptive"` [会返回 400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-thinking-type-adaptive)。这适用于 Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 以及 Claude Opus 4.1。要使用自适应思考，请[迁移到更新的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。在此之前，请保留 `budget_tokens`。
 
-如果您同时更换模型，思考块保留方式可能会变化。Claude Opus 4.5 以及 Claude 4.6 及更高版本的模型会在上下文中保留先前轮次的思考块并将其作为输入计费。Claude Sonnet 4.5、Claude Haiku 4.5 以及更早的模型会将其剥离。请参阅[按模型划分的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。
-
-切换模式属于思考配置更改，因此切换后的第一个请求会使缓存断点失效，如[手动模式下的提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#extended-thinking-with-prompt-caching)中所述。
+Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Sonnet 4.5 已在相同平台上退役。有关退役日期和推荐的替代模型，请参阅模型弃用页面上的[弃用历史](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#deprecation-history)。[合作伙伴运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)会自行制定退役时间表。
 
 有关完整指南，请参阅[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)、[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 以及[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
@@ -445,16 +447,24 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。在 Claude 4.5 模型上，Managed Agents 会自行以您无法更改的固定预算开启手动思考。在更新的模型上，它使用自适应思考。 请改用[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。
 
-* 可用性：可用
+#### Claude API
 
-| 状态 | 模型 |
-| ----- | ----- |
-| 可用 | Claude Mythos Preview, [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-| 已弃用 | [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Mythos Preview、[Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 已弃用 | [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：不可用
-* 用法：在 Claude 4.5 模型上，Managed Agents 会自行以您无法更改的固定预算开启手动思考。在更新的模型上，它使用自适应思考。 请改用[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)。
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Haiku 4.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 已弃用 | Claude Opus 4.6、Claude Sonnet 4.6 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 4.5、Claude Haiku 4.5 |

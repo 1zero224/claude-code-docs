@@ -43,7 +43,7 @@ This example runs a program before Claude uses its Write, Edit, or NotebookEdit 
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/local/bin/license-scan",
+            "command": "/opt/corp/bin/license-scan",
             "args": ["--stdin"],
             "onFailure": "block"
           }

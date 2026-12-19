@@ -26,7 +26,7 @@ description: 一个开源的 Agent Skill，为 Claude 提供最新的 API 参考
 * **流式传输模式：** 构建聊天 UI 和处理增量显示的实现细节
 * **批处理：** 以 50% 成本进行离线批处理
 * **提示缓存：** 前缀稳定性设计、断点放置以及静默失效因素审查
-* **模型迁移：** 迁移到更新 Claude 模型的分步指导（包括 [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-5)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-claude-sonnet-5)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide) 和 [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide) 上的破坏性变更和行为变化）
+* **模型迁移：** [迁移到较新的 Claude 模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/agent-skills/claude-api-skill#migrating-to-a-newer-claude-model)的分步指导，包括破坏性变更和行为变化，可通过 `/claude-api migrate` 子命令使用
 * **保留思考迁移：** 查找、衡量并修复导致 `thinking` 块失效的历史编辑，可通过 `/claude-api preserved-thinking-migration` 子命令使用
 * **用户配置文件设置：** 修改您的代码，为通过您的产品使用 Claude 的终端客户[创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)，可通过最新版本 Claude Code 捆绑技能的 `/claude-api user-profiles` 子命令使用
 * **客户 ZDR 资格：** 编写代码以[检查哪些终端客户符合](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)"zero data retention"（零数据保留），即 ZDR 的资格，可通过 `/claude-api customer-zdr-eligibility` 子命令使用
@@ -115,7 +115,7 @@ npx skills add https://github.com/anthropics/skills --skill claude-api
 
 ## 迁移到较新的 Claude 模型
 
-Claude API 技能可以在整个代码库中执行 Claude 模型迁移。使用 `migrate` 子命令直接调用它：
+要将代码库迁移到较新的 Claude 模型，请运行该技能的 `migrate` 子命令：
 
 让 Claude Code 为您迁移代码
 
@@ -123,23 +123,25 @@ Claude API 技能可以在整个代码库中执行 Claude 模型迁移。使用 
 /claude-api migrate 将此项目迁移到最新的 Claude Opus 模型
 ```
 
-您也可以预先传入特定范围，以跳过范围确认问题：
+要迁移项目的一部分，请在提示中指明范围：
 
-让 Claude Code 为您迁移代码
+迁移一个目录
 
 ```text
 /claude-api migrate 将 src/ 下的所有内容迁移到最新的 Claude Opus 模型
 ```
 
-让 Claude Code 为您迁移代码
+迁移特定文件
 
 ```text
 /claude-api migrate 将 apps/api.py 和 apps/worker.py 迁移到最新的 Claude Opus 模型
 ```
 
-当范围不明确时（例如，单独的 `/claude-api migrate to claude-opus-5-5`），该技能会在编辑任何文件之前要求您在整个工作目录、特定子目录或明确的文件列表之间进行选择。这同时适用于 Messages API 和 Managed Agents 的调用方。
+如果范围不明确，例如您只指明了目标模型，该技能会在编辑之前进行询问。请选择整个工作目录、某个子目录或文件列表。对于 Messages API 和 Managed Agents 代码，该问题是相同的。
 
-该技能处理以下内容：
+在编辑过程中，该技能会解释它更改了什么以及原因。完成后，它会提供一份需要您自行验证的事项清单，通常包括集成测试、控制长度的提示，以及新的成本和速率限制基准。
+
+迁移涵盖以下内容：
 
 * **模型 ID 替换**，包括所有支持语言中的类型化 SDK 常量（`Model.CLAUDE_OPUS_4_8` → `Model.CLAUDE_OPUS_5_5`），并在编辑前将每个文件分类为调用方、模型定义方或不透明字符串引用
 
@@ -157,21 +159,15 @@ Claude API 技能可以在整个代码库中执行 Claude 模型迁移。使用 
 
 * **静默默认值处理**，当在 Claude Opus 4.8 和 Claude Opus 4.7 上向用户展示推理过程时，重新启用思考摘要（`thinking.display: "summarized"`）
 
-* **拒绝回退配置**，包括三个部分：
+* **拒绝处理**，在读取响应内容之前添加对 `stop_reason: "refusal"` 的检查，并更新针对早期预览版结构编写的回退代码
 
-  * 在读取响应内容之前添加 `stop_reason: "refusal"` 处理。
+* **回退设置**，为以下目标模型添加代码，使用[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)（通常为 `fallbacks: "default"`）、[SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)或[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)重试被拒绝的请求：
 
-  * 更新针对早期预览版结构编写的回退代码。
+  * Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
+  * Claude Opus 5.5 和 Claude Opus 5
+  * Claude Sonnet 5.5
 
-  * 为六个目标模型设置[回退重试路径](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)。它们是 Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5 和 Claude Sonnet 5.5。该路径使用以下方式之一：
-
-    * [服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)：`fallbacks` 参数，通常使用其 `"default"` 模式。
-    * [使用 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)。
-    * 兑换[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)的重试。
-
-在编辑过程中，该技能会以内联方式解释每项更改及其动机。完成后，它会生成一份需要手动验证的事项清单（通常包括集成测试、长度控制提示调优，以及成本/速率限制的重新基准测定）。
-
-有关该技能所应用的特定模型更改的完整列表，请参阅[从 Claude Opus 5 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-5)、[从 Claude Opus 4.8 迁移到 Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-4-8)、[从 Claude Sonnet 5 迁移到 Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-claude-sonnet-5)、[Claude Haiku 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide)以及 [Claude Fable 5.2 和 Claude Mythos 5.2 迁移指南](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide)。
+有关每个最新模型所需更改的完整列表，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
 ## 检查集成的保留思考
 

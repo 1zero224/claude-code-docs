@@ -32,7 +32,7 @@ featureMetadata:
 
 提示缓存是按模型划分的。当某个模型拒绝请求而您在另一个模型上重试时，已为第一个模型缓存的对话前缀必须完整写入新模型的缓存。缓存写入的费用高于缓存读取。“Fallback credit”（回退抵扣）可以消除这笔额外费用。拒绝响应会携带一个抵扣令牌，您在重试时回传该令牌，重试就会按照对话从一开始就在新模型上进行的方式计费。
 
-只有当您自行构建重试时（通过原始 HTTP 或使用自定义重试逻辑），才需要阅读本页。[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)和[配合 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)会自动应用回退抵扣。如果您使用其中任一方式，请跳过本页。
+只有当您自行构建重试时（通过原始 HTTP 或使用自定义重试逻辑），才需要阅读本页。[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)和[借助 SDK 中间件的客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback)会自动应用回退抵扣。如果您使用其中任一方式，请跳过本页。
 
 [拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)介绍了如何检测拒绝以及如何选择回退方式。如果您对缓存读取和缓存写入这些术语不熟悉，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)对其进行了解释。
 
@@ -47,7 +47,7 @@ featureMetadata:
     发生拒绝时，`stop_details` 包含两个字段：
 
     * **`fallback_credit_token`：** 表示该抵扣的不透明字符串
-    * **`fallback_has_prefill_claim`：** 一个布尔值，告诉您应使用哪种重试请求体形式
+    * **`fallback_has_prefill_claim`：** 一个布尔值，告诉您应使用哪种重试请求体形态
 
     当该拒绝没有可用抵扣时，两者均为 `null`。
   </Step>
@@ -70,7 +70,7 @@ featureMetadata:
 
 ## 示例
 
-以下示例发出一个可能被拒绝的请求，并在针对 Claude Opus 4.8 的重试中兑换抵扣令牌。当某次重试尝试被拒绝时，示例会沿着拒绝阶梯逐级降级：即[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中介绍的、逐步简化的一系列重试形式。
+以下示例发出一个可能被拒绝的请求，并在针对 Claude Opus 4.8 的重试中兑换抵扣令牌。当某次重试尝试被拒绝时，示例会沿着拒绝阶梯逐级降级：即[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中介绍的、逐步简化的一系列重试形态。
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -530,50 +530,60 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
-  let messages = client.beta().messages();
-
   fn is_rejection(error: &ApiError) -> bool {
-      // 暂时性错误：在令牌的五分钟有效期内携带该令牌重试
+      // 临时错误：在令牌的五分钟有效窗口内使用该令牌重试
       let transient = "redemption temporarily unavailable";
       error.status() == 400 && !error.message().is_some_and(|text| text.contains(transient))
   }
 
-  let question = BetaMessageParam::user("Hello, Claude");
-  let request = MessageCreateParams::new(Model::ClaudeFable5, [question], 1024)
-      .add_beta(AnthropicBeta::FallbackCredit2026_07_01);
-  let mut response = messages.create(&request).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+      let messages = client.beta().messages();
 
-  if response.stop_reason == Some(BetaStopReason::Refusal)
-      && let Some(BetaStopDetails::Refusal(details)) = &response.stop_details
-      && let Some(token) = &details.fallback_credit_token
-  {
-      let request = request.model(Model::ClaudeOpus4_8);
-      let exact_body = request.clone().fallback_credit_token(token);
-      let mut attempt = exact_body.clone();
-      // 优先使用续写形式，除非该声明不成立
-      if details.fallback_has_prefill_claim != Some(false) {
-          let mut echoed = response.clone();
-          if let Some(BetaContentBlock::Text(block)) = echoed.content.last_mut() {
-              block.text.truncate(block.text.trim_end().len());
+      let question = BetaMessageParam::user("Hello, Claude");
+      let request = MessageCreateParams::builder()
+          .model(Model::ClaudeFable5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_beta(AnthropicBeta::FallbackCredit2026_07_01)
+          .build();
+      let mut response = messages.create(&request).await?;
+
+      if response.stop_reason == Some(BetaStopReason::Refusal)
+          && let Some(BetaStopDetails::Refusal(details)) = &response.stop_details
+          && let Some(token) = &details.fallback_credit_token
+      {
+          let request = request.model(Model::ClaudeOpus4_8);
+          let exact_body = request.clone().fallback_credit_token(token);
+          let mut attempt = exact_body.clone();
+          // 优先使用续接形式，除非该声明为 false
+          if details.fallback_has_prefill_claim != Some(false) {
+              let mut echoed = response.clone();
+              if let Some(BetaContentBlock::Text(block)) = echoed.content.last_mut() {
+                  block.text.truncate(block.text.trim_end().len());
+              }
+              attempt = attempt.add_message(echoed);
           }
-          attempt = attempt.add_message(echoed);
+
+          let mut result = messages.create(attempt).await;
+          if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
+              // 回退到未更改的请求体，仍附带该令牌
+              result = messages.create(exact_body).await;
+          }
+          if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
+              // 令牌本身被拒绝：放弃该令牌并在不带令牌的情况下重试。
+              result = messages.create(request).await;
+          }
+          response = result?;
       }
 
-      let mut result = messages.create(attempt).await;
-      if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
-          // 回退到未修改的请求体，仍携带该令牌
-          result = messages.create(exact_body).await;
+      if let Some(stop_reason) = &response.stop_reason {
+          println!("stop_reason: {stop_reason}");
       }
-      if matches!(&result, Err(CallError::Api(error)) if is_rejection(error)) {
-          // 令牌本身被拒绝：放弃该令牌并在不携带令牌的情况下重试。
-          result = messages.create(request).await;
-      }
-      response = result?;
+      println!("model: {}", response.model);
+      Ok(())
   }
-
-  println!("stop_reason: {:?}", response.stop_reason);
-  println!("model: {}", response.model);
   ```
 </CodeGroup>
 
@@ -581,11 +591,23 @@ featureMetadata:
 
 回退抵扣目前在 Claude API 和部分云平台上处于 beta 阶段。有关各平台上的模型，请参阅[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#feature-availability)。
 
-Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需要支付写入回退模型提示缓存的全部费用。
+Claude Mythos 5 或 Claude Haiku 5.5 的拒绝不携带回退抵扣。在其之后的重试需要支付写入回退模型提示缓存的全部费用。
 
 [批处理](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)中的拒绝不携带抵扣令牌。批处理请求也无法兑换令牌：只有直接的 Messages API 请求才能兑换。API 会接受批处理请求中的令牌，但会将其忽略。
 
-重试模型必须是被拒绝模型允许的回退目标之一。对于 Claude Fable 5.1、Claude Fable 5 和 Claude Opus 5.5，回退目标为 Claude Opus 4.8（`claude-opus-4-8`）和 Claude Opus 5（`claude-opus-5`）。对于 Claude Fable 5.2，回退目标为 Claude Fable 5.1（`claude-fable-5-1`）、Claude Opus 5 和 Claude Opus 4.8。对于 Claude Opus 5，回退目标为 Claude Opus 4.8。对于 Claude Sonnet 5.5，回退目标为 Claude Sonnet 5（`claude-sonnet-5`）。在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，Claude Fable 5.1 仅接受来自 `"cryptanalysis"` 拒绝的抵扣。
+### 允许的回退目标
+
+要兑换抵扣，请在被拒绝模型允许的回退目标之一上重试：
+
+| 被拒绝的模型 | 允许的回退目标 |
+| ----- | ----- |
+| Claude Fable 5.2 | Claude Fable 5.1（`claude-fable-5-1`）<br />Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
+| Claude Fable 5.1、Claude Fable 5 | Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
+| Claude Opus 5.5 | Claude Opus 5（`claude-opus-5`）<br />Claude Opus 4.8（`claude-opus-4-8`） |
+| Claude Opus 5 | Claude Opus 4.8（`claude-opus-4-8`） |
+| Claude Sonnet 5.5 | Claude Sonnet 5（`claude-sonnet-5`） |
+
+在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，在 Claude Fable 5.1 上的重试只能兑换来自 [`"cryptanalysis"` 拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)的抵扣。
 
 <Accordion title="以编程方式查询允许的回退目标">
   在 Claude API、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，[Models API](https://platform.claude.com/docs/zh-CN/api/beta/models/list) 会在 `allowed_fallback_models` 字段中列出每个模型允许的回退目标。要获取此字段，请在 Models API 请求中发送 `server-side-fallback-2026-07-01` beta 标头。仅使用 `fallback-credit-*` 标头时，响应中不包含该字段。
@@ -614,7 +636,7 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 </Note>
 
 <Accordion title="如果错误提示 ‘redemption temporarily unavailable’">
-  这种拒绝是暂时性的，并不是对您的重试形式的判定。请在令牌的 5 分钟有效期内，使用相同的令牌重试相同的请求。不要进入阶梯的下一步。
+  这种拒绝是暂时性的，并不是对您的重试形态的判定。请在令牌的 5 分钟有效期内，使用相同的令牌重试相同的请求。不要进入阶梯的下一步。
 </Accordion>
 
 ## 参考
@@ -632,7 +654,7 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 
   接续形态（`fallback_has_prefill_claim: true`）是 `messages` 匹配规则的唯一例外：它在 `messages` 末尾恰好添加一条 assistant 消息。
 
-  不要在重试时从较早的轮次中剥离 `thinking` 或 `redacted_thinking` 块，即使不带令牌的普通重试通常会剥离它们。请求体必须与被拒绝的请求匹配，服务器会自行处理这些块。
+  不要在重试时从较早的轮次中剥离 `thinking` 或 `redacted_thinking` 块。请求体必须与被拒绝的请求匹配，服务器会自行处理这些块。
 </Accordion>
 
 <Accordion title="Beta 标头也必须匹配">
@@ -645,12 +667,12 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
   * **`fast-mode-2026-02-01`：** 在 Claude API 上，重试可以添加或去掉此标头。在 Claude Models on Google Cloud (Google managed) 上，重试必须省略它。
 
   <Note>
-    对于默认包含 1M 令牌上下文窗口的模型，例如 Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Sonnet 5，`context-1m-2025-08-07` beta 标头不起作用。为了保持两个请求一致，请在两个请求上都省略该标头，而不是只在其中一个上发送。
+    对于标准[上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows#context-window-sizes-by-model)为 1M 令牌的模型，`context-1m-2025-08-07` beta 标头不起作用。为了保持两个请求一致，请在两个请求上都省略该标头，而不是只在其中一个上发送。
   </Note>
 </Accordion>
 
 <Accordion title="当 fallback_has_prefill_claim 缺失时">
-  只有当令牌也没有值时，该字段才没有值，因此当您持有令牌时，该字段会有值；但 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 除外，在这些平台对该字段的支持逐步推出期间，该字段仍可能缺失。在这种情况下，请将重试形态视为未知，而不是视为 `false` (python: `False`)。先尝试追加 assistant 消息的形态，并依赖[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中的拒绝处理，它会回退到未修改的请求体。
+  只有当令牌也没有值时，该字段才没有值，因此当您持有令牌时，该字段会有值；但 Amazon Bedrock、Claude Models on Google Cloud (Google managed) 和 Microsoft Foundry 除外，在这些平台对该字段的支持逐步推出期间，该字段仍可能缺失。在这种情况下，请将重试形态视为未知，而不是视为 `false` (python: `False`)。先尝试追加 assistant 消息的形态，并依赖[当重试被拒绝时](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#when-a-retry-is-rejected)中的拒绝处理，它会回退到未更改的请求体。
 </Accordion>
 
 <Accordion title="回传被拒绝响应的 content">
@@ -671,12 +693,12 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 </Accordion>
 
 <Accordion title="当令牌无法通过任一形态兑换时">
-  当拒绝发生在请求中服务器工具已经运行之后时，令牌只能通过续写部分响应来兑换。正是这一限制防止了已完成的工具调用再次运行并再次计费。
+  当拒绝发生在请求中服务器工具已经运行之后时，令牌只能通过接续部分响应来兑换。正是这一限制防止了已完成的工具调用再次运行并再次计费。
 
   因此，当以下两个条件同时成立时，有一种组合会使令牌无法通过任一形态兑换：
 
   * 请求使用了 `output_config.format` 或强制工具使用的 `tool_choice`。其中任一项都会排除追加 assistant 消息的形态。
-  * 拒绝发生在服务器工具运行之后。这会排除未修改的请求体形式。
+  * 拒绝发生在服务器工具运行之后。这会排除未更改的请求体形态。
 
   如果未更改请求体的重试被 400 错误拒绝，且错误提示令牌必须通过接续部分响应来兑换，请丢弃该令牌。不带令牌的重试可以成功，但它会重新运行已完成的服务端工具并重新计费。请将费用或错误呈现给您的调用方，而不是静默重试。
 </Accordion>
@@ -707,26 +729,50 @@ Claude Haiku 5.5 的拒绝不携带回退抵扣，因此在其之后的重试需
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：仅在您自行编写重试时需要：发送 `fallback-credit-2026-07-01` beta 标头，并在重试中附上拒绝响应的 `fallback_credit_token`。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
-* 用法：仅在您自行编写重试时需要：发送 `fallback-credit-2026-07-01` beta 标头，并在重试中附上拒绝响应的 `fallback_credit_token`。
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
-| Beta<sup>1</sup> | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
-| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
-| Beta<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
 
 1. 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，该令牌绑定到您的调用方身份（没有工作区）。
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
 
-* 可用性：不可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2 |
+
+1. 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，该令牌绑定到您的调用方身份（没有工作区）。
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
+
+1. 在 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 上，该令牌绑定到您的调用方身份（没有工作区）。
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 |
 
 ### 所需的 beta 请求头
 
@@ -736,5 +782,5 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | 云平台 |
 | ----- | ----- |
-| `fallback-credit-2026-07-01`或`server-side-fallback-2026-07-01`或`fallback-credit-2026-06-01` | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-| `fallback-credit-2026-07-01`或`fallback-credit-2026-06-01` | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) |
+| `fallback-credit-2026-07-01`或`server-side-fallback-2026-07-01`或`fallback-credit-2026-06-01` | Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| `fallback-credit-2026-07-01`或`fallback-credit-2026-06-01` | Amazon Bedrock、Amazon Bedrock (bedrock-runtime)、Claude Models on Google Cloud (Google managed) |

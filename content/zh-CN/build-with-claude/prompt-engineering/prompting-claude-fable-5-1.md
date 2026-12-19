@@ -781,7 +781,8 @@ First privately list what you need next; then request every item that doesn't de
   version = "0.1.0"
   description = "Demo project for the batching example"
   "#;
-  const README: &str = "# demo
+  const README: &str = "\
+  # demo
 
   A small demo project. Run `demo --help` for usage.
   ";
@@ -792,11 +793,11 @@ First privately list what you need next; then request every item that doesn't de
   }
 
   fn read_file(call: &BetaToolUseBlock) -> BetaToolResultBlockParam {
-      let input = match call.parse_input::<ReadFile>() {
+      let ReadFile { path } = match call.parse_input::<ReadFile>() {
           Ok(input) => input,
           Err(error) => return call.error_result(error.to_string()),
       };
-      match input.path.as_str() {
+      match path.as_str() {
           "pyproject.toml" => call.result(PYPROJECT),
           "README.md" => call.result(README),
           path => call.error_result(format!("File not found: {path}")),
@@ -810,9 +811,13 @@ First privately list what you need next; then request every item that doesn't de
       let tool = BetaTool::for_type::<ReadFile>("read_file")
           .description("Read a UTF-8 text file from the working directory.");
       let question = BetaMessageParam::user("Summarize pyproject.toml and README.md.");
-      let mut params = MessageCreateParams::new(Model::ClaudeFable5_1, [question], 16_000)
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeFable5_1)
+          .max_tokens(16_000)
+          .messages([question])
           .add_beta(AnthropicBeta::MidConversationSystemClearAt2026_08_21)
-          .add_tool(tool);
+          .add_tool(tool)
+          .build();
 
       let mut response = client.beta().messages().create(&params).await?;
       while response.stop_reason == Some(BetaStopReason::ToolUse) {

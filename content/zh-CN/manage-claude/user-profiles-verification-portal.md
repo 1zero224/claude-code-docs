@@ -10,6 +10,8 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 如果您的终端客户都不需要通过您的平台使用 Anthropic 计划，则可以跳过创建注册链接这一步。如果您的组织未启用创建注册链接的功能，也可以跳过这一步。
 
+如果 Anthropic 告知您，您的终端客户需通过此链接申请零数据保留（ZDR），请从[让终端客户申请零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/end-customer-applications)开始。ZDR 有其自己的条件和状态字段。
+
 ## 创建链接
 
 要为某个用户配置文件创建注册链接，请调用 [`POST /v1/user_profiles/{id}/action_urls`](https://platform.claude.com/docs/zh-CN/api/user_profiles/action_urls/create)，并在路径中提供该用户配置文件的 ID。在请求正文中，将 `action.type` 设置为 `enroll_end_user`。
@@ -123,17 +125,24 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
   ```
 
   ```rust Rust
-  use anthropic::types::user_profiles::action_urls::{ActionUrlCreateParams, UserProfileAction};
+  use anthropic::{
+      Client,
+      types::user_profiles::action_urls::{ActionUrlCreateParams, UserProfileAction},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = ActionUrlCreateParams::builder()
-      .user_profile_id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
-      .action(UserProfileAction::enroll_end_user())
-      .build();
-  let action_url = client.user_profiles().action_urls().create(params).await?;
+      let params = ActionUrlCreateParams::builder()
+          .user_profile_id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+          .action(UserProfileAction::enroll_end_user())
+          .build();
+      let action_url = client.user_profiles().action_urls().create(params).await?;
 
-  println!("{}", action_url.url);
+      println!("{}", action_url.url);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -208,20 +217,21 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
 
 ## 关联 AWS 账户或 Google Cloud 项目
 
-如果您向 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 发送用户配置文件 ID，您也必须关联您的云账户。如果某个账户或项目未关联，Anthropic 就无法将来自该账户或项目的请求中的用户配置文件 ID 与您的用户配置文件对应起来。[适用于用户配置文件的计划](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#after-the-end-customer-links-the-profile)不会对这些请求生效。需要关联的内容取决于平台：
+如果您向 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 发送用户配置文件 ID，您也必须关联您的云账户。如果某个账户或项目未关联，Anthropic 就无法将来自该账户或项目的请求中的用户配置文件 ID 与您的用户配置文件对应起来。[适用于用户配置文件的计划](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#after-the-end-customer-links-the-profile)不会对这些请求生效。
 
-* **Claude Models on Google Cloud (Google managed)：** 关联向该平台发送带有用户配置文件 ID 的请求的每个 Google Cloud 项目。仅用于您自己的使用量的项目无需关联。
-* **Amazon Bedrock：** 关联向该平台发送带有用户配置文件 ID 的请求的每个 AWS 账户。仅用于您自己的使用量的账户无需关联。
+关联每个发送带有用户配置文件 ID 的请求的账户或项目。请将您自己的使用量放在单独的账户或项目中，该账户或项目无需关联。
 
 <Warning>
-  您无法自行取消关联账户或项目，因此在将任何内容关联到某个组织之前，请谨慎选择该组织。
+  您无法自行取消关联账户或项目。关联还可能终止 Anthropic 已授予该账户或项目的访问权限，例如数据保留豁免。
 </Warning>
+
+请仅关联到用于创建您的用户配置文件的组织。如果该账户或项目本身已拥有访问权限，请在关联之前咨询您的 Anthropic 客户团队。如果您希望为某个 AWS 账户启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 ZDR，请始终改为从 AWS 开始关联该账户，并向您的客户团队咨询具体方法。
 
 关联账户或项目包括以下步骤：
 
 <Steps>
   <Step title="开始关联">
-    请您用于创建用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。他们在此处开始关联该账户或项目。
+    请让用于创建您的用户配置文件的组织的管理员或所有者前往 Anthropic 位于 `portal.anthropic.com` 的 Verification Portal 中的 **Linked accounts（已关联账户）**。如果该组织使用的是 Claude Platform on AWS，他们需从 Claude Console 中的 [计划](https://platform.claude.com/settings/programs) 页面打开门户。然后，他们开始关联该账户或项目。
   </Step>
 
   <Step title="按照门户的说明操作">
@@ -229,9 +239,7 @@ Anthropic 运营着一些计划，为获得批准的组织提供更多访问权�
   </Step>
 
   <Step title="完成验证">
-    请同一组织的管理员或所有者在门户中完成验证。
-
-    门户可能会询问该账户或项目的用途，之后若要更改答案，您可能需要联系 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。请将您自己的使用量放在单独的账户或项目中，并为每个服务于终端客户的账户或项目选择 **Customer use（客户使用）**。
+    请开始关联的人员返回门户。门户可能会询问该账户或项目的用途。之后若要更改答案，可能需要联系 [Anthropic 支持](https://support.claude.com/en/articles/9015913-how-to-get-support)。如果该账户或项目服务于终端客户，他们应选择 **Customer use（客户使用）**。
   </Step>
 
   <Step title="检查关联">

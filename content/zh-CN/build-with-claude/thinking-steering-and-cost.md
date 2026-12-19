@@ -45,21 +45,19 @@ Claude 在某一轮次是否思考是可以通过提示来影响的。Effort 设
 
 ### 努力级别
 
-Effort 是思考的主要引导手段。每个级别为 Claude 思考的频率和深度设定不同的默认值：
+Effort 是思考的主要引导手段。每个级别会改变 Claude 思考的频率和深度：
 
 | Effort 级别 | 思考行为 |
 | ----- | ----- |
 | `max` | Claude 最容易进行思考，且思考深度最大，思考长度不受限制。 |
 | `xhigh` | 与 `high` 相比，Claude 更容易进行思考且思考更深入，适合深入探索。 |
-| `high`（大多数模型的默认值） | Claude 会在大多数能从思考中受益的请求上进行思考。在复杂任务上提供深度推理。 |
-| `medium`（Claude Opus 5.5 和 Claude Haiku 5.5 的默认值） | Claude 进行适度思考。对于简单查询可能会跳过思考。 |
+| `high` | Claude 会在大多数能从思考中受益的请求上进行思考。在复杂任务上提供深度推理。 |
+| `medium` | Claude 进行适度思考。对于简单查询可能会跳过思考。 |
 | `low` | Claude 尽量减少思考。对于速度最重要的简单任务会跳过思考。 |
 
-在每个级别上，Claude 都会针对每个请求判断是否思考。在工具使用循环中，新用户输入之后的第一个请求通常承载了大部分推理，而仅处理工具结果的后续请求可以跳过思考，即使在 `xhigh` 和 `max` 级别也是如此。随着对话变长，每个请求的思考量也往往会减少。没有任何级别能保证每个请求都有思考块。
+您选择的模型决定了[默认值是 `high` 还是 `medium`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-default-to-medium)，以及[您能否使用 `max` 和 `xhigh`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-support-max-and-xhigh)。要选择级别，请参阅[推荐的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)。
 
-此表描述了每个级别如何改变思考行为。有关针对特定工作负载应选择哪个级别的指导（包括按模型的建议），请参阅 effort 页面上的[何时调整 effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#when-to-adjust-the-effort-parameter)。
-
-Effort 在 `output_config.effort` 中设置，而不是在 `thinking` 对象内部；有关各语言的完整示例，请参阅[设置 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#basic-usage)。
+在 `output_config.effort` 中[设置 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#basic-usage)，而不是在 `thinking` 对象内部：
 
 ```json
 {
@@ -70,7 +68,7 @@ Effort 在 `output_config.effort` 中设置，而不是在 `thinking` 对象内�
 }
 ```
 
-级别可用性因模型而异；effort 页面上的 [effort 可用性表](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)是各模型支持哪些级别的权威来源。
+没有任何级别能保证每个请求都有思考块。在工具使用循环中，新用户输入之后的第一个请求通常承载了大部分推理。仅处理工具结果的请求可以跳过思考，即使在 `xhigh` 和 `max` 级别也是如此。随着对话变长，每个请求的思考量也往往会减少。
 
 ### 系统提示指导
 
@@ -92,11 +90,14 @@ This task involves multistep reasoning. Think carefully before responding.
 
 ### 逐消息引导
 
-您还可以在用户轮次中逐消息引导思考，独立于系统提示。在用户消息后附加 `"Please think hard before responding."` 会鼓励 Claude 在该轮次进行思考；附加 `"Answer directly without deliberating."` 则会抑制思考。
+要针对单个轮次引导思考，请在该轮次的用户消息后附加一句话：
 
-当对话中只有部分请求需要深入推理时，逐消息引导非常有用。例如，智能体框架可以在规划步骤中附加鼓励性措辞，在例行确认中附加抑制性措辞，而无需修改系统提示或在轮次之间更改任何请求参数。
+* **鼓励思考：** `"Please think hard before responding."`
+* **抑制思考：** `"Answer directly without deliberating."`
 
-在 Claude Haiku 5.5 和 Claude Fable 5.2 上，劝阻性措辞并不能可靠地减少思考。在 Anthropic 的测试中，它并不能阻止 Claude Fable 5.2 在 `medium` 及以上 effort 级别进行思考。在您的平台支持的情况下，请改用[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 更改，以较少的思考在这些模型上运行常规轮次。这项 beta 功能还能保留提示缓存。
+例如，智能体框架可以在规划步骤中鼓励思考，在例行确认中抑制思考，而无需更改系统提示或任何请求参数。在后续请求中请将附加的每句话保留在其消息中，因为删除它可能导致[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)失败。
+
+抑制性措辞并不适用于所有模型。在 Claude Haiku 5.5 和 Claude Fable 5.2 上，它并不能可靠地减少思考。请改为在[支持该功能的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上降低[按消息设置的 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)。这项 beta 功能会保留提示缓存。
 
 ### 在您的工作负载上验证引导效果
 
@@ -832,7 +833,7 @@ This task involves multistep reasoning. Think carefully before responding.
     ```rust Rust
     #[tokio::main]
     async fn main() -> anyhow::Result<()> {
-        let client = anthropic::Client::from_env()?;
+        let client = Client::from_env()?;
 
         // 获取文章内容
         let book_url = "https://www.gutenberg.org/cache/epub/1342/pg1342.txt";
@@ -842,10 +843,10 @@ This task involves multistep reasoning. Think carefully before responding.
             .map(str::trim)
             .filter(|line| !line.is_empty())
             .collect();
-        // 仅使用足以触发缓存的文本（前几章）
+        // 仅使用足够用于缓存的文本（前几章）
         let large_text: String = lines.join("\n").chars().take(10_000).collect();
 
-        // 不使用系统提示：改为在 messages 中缓存
+        // 不使用系统提示：改为在 messages 中进行缓存
         let question = MessageParam::user([
             TextBlockParam::new(large_text).cache_control(CacheControl::ephemeral()),
             TextBlockParam::new("Analyze the tone of this passage."),
@@ -853,17 +854,21 @@ This task involves multistep reasoning. Think carefully before responding.
 
         // 第一次请求：建立缓存
         println!("First request - establishing cache");
-        let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-            .thinking(ThinkingConfigAdaptive::new());
+        let params = MessageCreateParams::builder()
+            .model(Model::ClaudeOpus5_5)
+            .max_tokens(16_000)
+            .messages([question])
+            .thinking(ThinkingConfigAdaptive::new())
+            .build();
         let response1 = client.messages().create(&params).await?;
-        println!("First response usage: {:?}", response1.usage);
+        println!("First response usage: {:#?}", response1.usage);
 
         // 第二次请求：相同配置（预期缓存命中）
         println!("\nSecond request - same configuration (cache hit expected)");
         let question = MessageParam::user("Analyze the characters in this passage.");
         let params = params.add_message(response1).add_message(question);
         let response2 = client.messages().create(&params).await?;
-        println!("Second response usage: {:?}", response2.usage);
+        println!("Second response usage: {:#?}", response2.usage);
 
         // 第三次请求：不同的 effort 级别（预期缓存未命中）
         println!("\nThird request - different effort level (cache miss expected)");
@@ -873,7 +878,7 @@ This task involves multistep reasoning. Think carefully before responding.
             .add_message(question)
             .output_config(OutputConfig::new().effort(EffortLevel::Low));
         let response3 = client.messages().create(params).await?;
-        println!("Third response usage: {:?}", response3.usage);
+        println!("Third response usage: {:#?}", response3.usage);
         Ok(())
     }
     ```

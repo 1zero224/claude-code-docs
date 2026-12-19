@@ -115,7 +115,7 @@ Claude Tag 是在 Slack 中作为团队成员工作的 Claude。“Access bundle
   * 每个插件 API `GET` 端点
   * 每个[连接器 API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-org-data#read-connectors-and-connector-requests) `GET` 端点（beta）
 
-有关这些作用域涵盖的端点，请参阅 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。
+有关这些作用域涵盖的端点，请参阅 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api)。这些作用域仅在 Compliance API 启用时有效。
 
 ### 跨多个 API
 

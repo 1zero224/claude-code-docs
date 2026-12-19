@@ -9,7 +9,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -241,25 +241,32 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic --features admin
-  use anthropic::types::beta::organization::telemetry_destinations::{
-      BetaTelemetryDestinationContentMode, BetaTelemetryDestinationTracesParams,
-      BetaTelemetryDestinationWorkspacesParams, TelemetryDestinationCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::organization::telemetry_destinations::{
+          BetaTelemetryDestinationContentMode, BetaTelemetryDestinationTracesParams,
+          BetaTelemetryDestinationWorkspacesParams, TelemetryDestinationCreateParams,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let traces = BetaTelemetryDestinationTracesParams::new()
-      .content_mode(BetaTelemetryDestinationContentMode::MetadataOnly);
-  let params = TelemetryDestinationCreateParams::builder()
-      .endpoint_url("https://gateway.example.com/otlp")
-      .headers([("authorization", "Bearer YOUR_OBSERVABILITY_API_KEY")])
-      .traces(traces)
-      .workspaces(BetaTelemetryDestinationWorkspacesParams::all())
-      .build();
-  let destinations = client.beta().organization().telemetry_destinations();
-  let destination = destinations.create(params).await?;
+      let traces = BetaTelemetryDestinationTracesParams::new()
+          .content_mode(BetaTelemetryDestinationContentMode::MetadataOnly);
+      let params = TelemetryDestinationCreateParams::builder()
+          .endpoint_url("https://gateway.example.com/otlp")
+          .headers([("authorization", "Bearer YOUR_OBSERVABILITY_API_KEY")])
+          .traces(traces)
+          .workspaces(BetaTelemetryDestinationWorkspacesParams::all())
+          .build();
+      let destinations = client.beta().organization().telemetry_destinations();
+      let destination = destinations.create(params).await?;
 
-  println!("{}", destination.id);
+      println!("{}", destination.id);
+      Ok(())
+  }
   ```
 
   <CodeGroupItem>
@@ -442,23 +449,31 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
       ```
 
       ```rust Rust
-      use anthropic::types::beta::sessions::events::{
-          BetaManagedAgentsEventParams, BetaManagedAgentsTextBlock, EventSendParams,
+      use anthropic::{
+          Client,
+          types::beta::sessions::events::{
+              BetaManagedAgentsEventParams, BetaManagedAgentsTextBlock, EventSendParams,
+          },
       };
       use opentelemetry::{
           Context, global,
           trace::{FutureExt, TraceContextExt, Tracer},
       };
 
-      let text = BetaManagedAgentsTextBlock::new("Summarize the open issues");
-      let params = EventSendParams::builder()
-          .session_id(&session.id)
-          .events([BetaManagedAgentsEventParams::user_message([text])])
-          .build();
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          // ...
+          let text = BetaManagedAgentsTextBlock::new("Summarize the open issues");
+          let params = EventSendParams::builder()
+              .session_id(&session.id)
+              .events([BetaManagedAgentsEventParams::user_message([text])])
+              .build();
 
-      let span = global::tracer("my-service").start("summarize_issues");
-      let send = async { client.beta().sessions().events().send(params).await };
-      send.with_context(Context::current_with_span(span)).await?;
+          let span = global::tracer("my-service").start("summarize_issues");
+          let send = async { client.beta().sessions().events().send(params).await };
+          send.with_context(Context::current_with_span(span)).await?;
+          Ok(())
+      }
       ```
     </CodeGroup>
 
@@ -718,16 +733,16 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
 
       ```rust Rust
       // cargo add reqwest --features json
+      use std::{collections::HashMap, env};
+
+      use opentelemetry::propagation::TextMapPropagator;
+      use opentelemetry_sdk::propagation::TraceContextPropagator;
+      use reqwest::header::HeaderMap;
+      use serde_json::json;
+
       #[tokio::main]
       async fn main() -> anyhow::Result<()> {
-          use std::{collections::HashMap, env};
-
-          use opentelemetry::propagation::TextMapPropagator;
-          use opentelemetry_sdk::propagation::TraceContextPropagator;
-          use reqwest::header::HeaderMap;
-          use serde_json::json;
-
-          // 将当前活动 span 的追踪上下文复制到请求头中。
+          // 将当前活动 span 的 trace context（追踪上下文）复制到请求头中。
           let mut trace_headers = HashMap::new();
           TraceContextPropagator::new().inject(&mut trace_headers);
 
@@ -830,10 +845,6 @@ API 从 W3C [`traceparent` 标头](https://www.w3.org/TR/trace-context/)中读�
 | 所有请求头名称和值的总长度 | 16,384 字节 |
 | 端点 URL 的长度 | 2,048 个字符 |
 
-## 零数据保留
-
-Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Agents 不符合 ZDR 资格。请参阅[功能资格](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#feature-eligibility)。
-
 ## 故障排除
 
 | 问题 | 检查内容 |
@@ -865,7 +876,7 @@ Span（跨度）的 ZDR 资格与生成它们的功能相同。Claude Managed Ag
 
 ### MCP 服务器的追踪上下文
 
-要将您的 MCP 服务器的 span 放在 API 的 span 之下，请使用 API 在 `tools/call` 等请求的 [`params._meta`](https://modelcontextprotocol.io/seps/414-request-meta) 中发送的 W3C `traceparent`。在 `tools/call` 请求中，它引用[MCP 客户端 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#mcp-client-spans)。
+要将您的 MCP 服务器的 span 放在 API 的 span 之下，请使用 API 在 `tools/call` 等请求的 [`params._meta`](https://modelcontextprotocol.io/seps/414-request-meta) 中发送的 W3C `traceparent`。在 `tools/call` 请求中，它引用 [MCP 客户端 span](https://platform.claude.com/docs/zh-CN/api/opentelemetry/spans#mcp-client-spans)。
 
 这适用于您通过 [Messages API 的 MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)或 [Managed Agents MCP 连接器](https://platform.claude.com/docs/zh-CN/managed-agents/mcp-connector)连接的服务器。当您的请求带有 `traceparent` 标头或某个目标接收其 span 时，API 会发送 `traceparent`。如果您标头中的采样标志处于关闭状态，API 仍会发送 `traceparent` 并保留该标志。这样，您的服务器就可以判断是否记录其自己的 span。
 
@@ -875,21 +886,12 @@ API 追踪在所有模型上可用，并具备零数据保留资格。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
 ### 数据处理
 
@@ -897,9 +899,11 @@ API 追踪在所有模型上可用，并具备零数据保留资格。
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | span 的 ZDR 资格与生成它们的功能相同。HIPAA 组织可以导出元数据。SDK span 直接从您的环境发送到您的导出器。送达后，数据由您选择的服务（位于 Anthropic 之外）持有，并受该服务的保留和访问控制约束。 | HIPAA 组织可以导出元数据。 |
 
 适用的端点：
 
-* `/v1/organizations/telemetry_destinations`
+* `/v1/messages`
+
+Claude Managed Agents 不符合零数据保留（zero data retention）的条件。

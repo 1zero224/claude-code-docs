@@ -366,12 +366,7 @@ Files API 让您的客户端只需上传一次图像或文档，即可在任何�
       ```
 
       ```rust Rust
-      use anthropic::types::beta::sessions::{
-          BetaManagedAgentsListOrder,
-          events::{BetaManagedAgentsSessionEventType, EventListParams},
-      };
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
       let session_id = std::env::var("SESSION_ID")?;
       let betas = ["managed-agents-2026-04-01", "self-hosted-files-2026-12-09"];
 
@@ -427,7 +422,7 @@ Files API 让您的客户端只需上传一次图像或文档，即可在任何�
         --beta managed-agents-2026-04-01 \
         --beta self-hosted-files-2026-12-09
 
-      # 对每个可下载文件重复此操作，并附上其 ID
+      # 对每个可下载文件，使用其 ID 重复执行
       ant beta:files download --file-id file_local_011CfRCGw1uK5pYh3mVb8TqD \
         --output file_local_011CfRCGw1uK5pYh3mVb8TqD \
         --beta managed-agents-2026-04-01 \
@@ -577,9 +572,7 @@ Files API 让您的客户端只需上传一次图像或文档，即可在任何�
       ```
 
       ```rust Rust
-      use anthropic::types::beta::files::{FileDownloadParams, FileListParams};
-
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
       let session_id = std::env::var("SESSION_ID")?;
       let betas = ["managed-agents-2026-04-01", "self-hosted-files-2026-12-09"];
 

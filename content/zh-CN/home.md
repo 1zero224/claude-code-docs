@@ -161,7 +161,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   * [Maven Central](https://central.sonatype.com/artifact/com.anthropic/anthropic-java)
 
   ```kotlin
-  implementation("com.anthropic:anthropic-java:3.24.0")
+  implementation("com.anthropic:anthropic-java:3.25.0")
   ```
 
   ```java Java
@@ -246,11 +246,11 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
       let client = Client::from_env()?;
-      let params = MessageCreateParams::new(
-          Model::ClaudeOpus5_5,
-          [MessageParam::user("Hello, Claude")],
-          1024, // max_tokens
-      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([MessageParam::user("Hello, Claude")])
+          .build();
       let message = client.messages().create(params).await?;
       println!("{}", message.text());
       Ok(())
@@ -263,7 +263,7 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
   * [Releases](https://github.com/anthropics/anthropic-cli/releases)
 
   ```bash
-  brew install anthropics/tap/ant
+  curl -fsSL https://platform.claude.com/install/ant.sh | sh
   ```
 
   ```bash CLI
@@ -342,11 +342,11 @@ description: 通过 Messages API 或 Claude Managed Agents 使用 Claude 模型�
 
   ## 最新动态
 
+  * December 18, 2026: [来自 MCP 工具的图像](https://platform.claude.com/docs/zh-CN/release-notes/overview#mcp-tool-images-beta) — 我们已为 MCP 连接器推出了来自 MCP 工具的图像功能（beta 版）。
+  * December 18, 2026: [TLS 证书正在更改为 P-384 密钥](https://platform.claude.com/docs/zh-CN/release-notes/overview#p-384-tls-certificates) — Claude API、Claude Console 和 claude.ai 的 TLS 证书正在更改为 P-384 密钥。
+  * December 18, 2026: [通过 Git 同步的插件更新可能会等待其内容扫描完成](https://platform.claude.com/docs/zh-CN/release-notes/overview#plugins-api-synced-updates-wait-for-scan) — 对组织拥有的插件进行的 Git 同步更新现在可能会等待其内容扫描完成，同时成员继续使用他们当前已有的版本。
+  * December 17, 2026: [面向您客户的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/release-notes/overview#enterprise-frontier-safeguards-for-your-customers) — 经批准的公司现在可以向自己符合条件的客户提供 Enterprise Frontier Safeguards（EFS）。
   * December 16, 2026: [OpenTelemetry 导出结束 beta 阶段](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-out-of-beta) — OpenTelemetry 导出已结束 beta 阶段，遥测目标 API 不再需要 telemetry-destinations-2026-08-11 beta 标头。
-  * December 16, 2026: [Activity Feed 仅记录遥测目标 URL 的源](https://platform.claude.com/docs/zh-CN/release-notes/overview#activity-feed-telemetry-destination-urls) — 在 Compliance API Activity Feed 中，platform\_telemetry\_destination\_created 和 platform\_telemetry\_destination\_updated 活动现在仅记录每个目标 URL 的协议、主机以及端口（如有），例如 https\://collector.example.com。
-  * December 16, 2026: [使用 Claude 登录](https://platform.claude.com/docs/zh-CN/release-notes/overview#sign-in-with-claude) — 我们已推出对使用 Claude 登录的 beta 支持。
-  * December 16, 2026: [用于通过 Claude 登录的自助式应用](https://platform.claude.com/docs/zh-CN/release-notes/overview#sign-in-with-claude-self-serve) — 现在，您无需申请访问权限，即可在 Claude Console 中创建用于通过 Claude 登录的应用。
-  * December 16, 2026: [advisor 调用的 OpenTelemetry span](https://platform.claude.com/docs/zh-CN/release-notes/overview#opentelemetry-advisor-call-spans) — API 追踪现已涵盖 advisor 工具对其模型的调用。
 
   [发布说明](https://platform.claude.com/docs/zh-CN/release-notes/overview)
 

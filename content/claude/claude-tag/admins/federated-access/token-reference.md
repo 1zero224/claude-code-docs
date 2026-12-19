@@ -28,6 +28,7 @@ The token is based on the [Workload Authorization Grant draft specification](htt
 | OpenID Connect (OIDC) discovery document | `https://identity.anthropic.com/agents/.well-known/openid-configuration` |
 | Signing keys, as a JSON Web Key Set (JWKS) | `https://identity.anthropic.com/agents/jwks.json`, the `jwks_uri` named in the discovery document |
 | Signing algorithm | ES256 only. Reject any other `alg`, including `none`. |
+| Token type (`typ` header) | A gateway, AWS, and Google Cloud receive `JWT`. An authorization server receives `oauth-wag+jwt` or `JWT` depending on your organization, so accept both. |
 
 Both documents are public and need no authentication to fetch. One issuer serves every Claude Tag organization, so the issuer and signature prove only that Anthropic issued the token. The [subject](#subject), or the `tenant` claim, is what ties a token to your organization.
 

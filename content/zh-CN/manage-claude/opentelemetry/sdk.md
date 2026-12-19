@@ -99,7 +99,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
         ```
       </Tab>
 
@@ -108,7 +108,7 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -396,23 +396,34 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
   ```
 
   ```rust Rust
-  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model};
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
   use opentelemetry::global;
   use opentelemetry_sdk::{propagation::TraceContextPropagator, trace::SdkTracerProvider};
 
-  // 注册一个 tracer provider，将每个 span 打印到控制台。
-  let provider = SdkTracerProvider::builder()
-      .with_simple_exporter(opentelemetry_stdout::SpanExporter::default())
-      .build();
-  global::set_tracer_provider(provider);
-  global::set_text_map_propagator(TraceContextPropagator::new());
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      // 注册一个 tracer provider，将每个 span 打印到控制台。
+      let provider = SdkTracerProvider::builder()
+          .with_simple_exporter(opentelemetry_stdout::SpanExporter::default())
+          .build();
+      global::set_tracer_provider(provider);
+      global::set_text_map_propagator(TraceContextPropagator::new());
 
-  let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
-  let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
-  let message = client.messages().create(params).await?;
-  println!("{}", message.text());
+      let question = MessageParam::user("Hello, Claude");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let message = client.messages().create(params).await?;
+      println!("{}", message.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -626,7 +637,11 @@ SDK 在您的应用程序中发出 span。您应用程序的 OpenTelemetry “ex
 
   // 为单个请求设置会话 ID。
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client
       .messages()
       .create(params)
@@ -719,8 +734,12 @@ SDK 会在每个请求中使用您应用程序的传播器，通过 `traceparent
   ```rust Rust
   use anthropic::{ClientBuilder, telemetry::OpenTelemetry};
 
-  let options = OpenTelemetry::new().propagation(false);
-  let client = ClientBuilder::from_env().open_telemetry(options).build()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let options = OpenTelemetry::new().propagation(false);
+      let client = ClientBuilder::from_env().open_telemetry(options).build()?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -865,27 +884,38 @@ SDK 调用 [MCP 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/
   ```
 
   ```rust Rust
-  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model};
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model},
+  };
   use opentelemetry::{
       Context, KeyValue, baggage::BaggageExt, global, propagation::TextMapCompositePropagator,
       trace::FutureExt,
   };
   use opentelemetry_sdk::propagation::{BaggagePropagator, TraceContextPropagator};
 
-  // 注册一个同时写入 baggage 的 propagator。
-  global::set_text_map_propagator(TextMapCompositePropagator::new(vec![
-      Box::new(TraceContextPropagator::new()),
-      Box::new(BaggagePropagator::new()),
-  ]));
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      // 注册一个同时写入 baggage 的 propagator。
+      global::set_text_map_propagator(TextMapCompositePropagator::new(vec![
+          Box::new(TraceContextPropagator::new()),
+          Box::new(BaggagePropagator::new()),
+      ]));
 
-  let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
-  let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+      let question = MessageParam::user("Hello, Claude");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
 
-  let context = Context::current_with_baggage([KeyValue::new("user.id", "4f2a")]);
-  let create = async { client.messages().create(params).await };
-  let message = create.with_context(context).await?;
+      let context = Context::current_with_baggage([KeyValue::new("user.id", "4f2a")]);
+      let create = async { client.messages().create(params).await };
+      let message = create.with_context(context).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -908,19 +938,17 @@ SDK 追踪在所有模型上可用。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：SDK 会追踪您的代码发送的请求，例如您发送到会话的事件。Python、TypeScript 和 Go SDK 还会追踪其会话工具运行器运行的每个工具。API 追踪涵盖会话以及智能体在其中的工作，例如模型请求和 API 运行的工具。在自托管沙箱中，这些 SDK 中的环境 worker 会追踪其运行的工具。
 
-* 可用性：可用
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：SDK 追踪您的代码发送的请求，例如您发送到会话的事件；智能体的模型请求和工具调用的 span 来自 API 追踪。在自托管沙箱中，SDK 的环境 worker 还会追踪其运行的每个工具。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |

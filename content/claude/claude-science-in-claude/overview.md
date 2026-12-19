@@ -28,6 +28,7 @@ agent:
 
 * **Pro, Max, and Ultra:** Go to [claude.ai/science](https://claude.ai/science), select **Turn on Claude Science**, and follow the steps to set it up.
 * **Team and Enterprise:** If you're an Owner, go to [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), select **Set up**, and follow the steps. Then members go to [claude.ai/science](https://claude.ai/science) and select **Turn on Claude Science**, unless an Owner installed it for them.
+* **HIPAA compliance enabled:** See [HIPAA organizations](#hipaa-organizations).
 * **Zero data retention for Claude Code:** See [Organizations with zero data retention](#organizations-with-zero-data-retention).
 
 ## What you can do with Claude Science in Claude
@@ -53,11 +54,18 @@ Claude Science in Claude is in beta. It isn't available to some Enterprise organ
 
 ## HIPAA organizations
 
-Claude Science is not HIPAA eligible and isn't covered under your Business Associate Agreement (BAA), including the files you add and the code Claude runs on Anthropic's servers. You must keep protected health information out of Claude Science.
+Claude Science is not HIPAA eligible and isn't covered under your Business Associate Agreement (BAA), including the files you add and the code Claude runs on Anthropic's servers. You must keep protected health information (PHI) out of Claude Science. Only give access to members who don't use PHI in Claude.
 
-Where it's available, an Owner can still choose to turn on Claude Science, at your organization's own risk, by accepting this notice during setup.
+You don't need to turn on Claude Science to [let members add their work](https://claude.com/docs/claude-science/migration-faq.md#admin-faqs) from the standalone app, which they can do until March 31, 2027.
 
-The Reviewer and [your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md) aren't available in HIPAA organizations.
+### Set up Claude Science in a HIPAA organization
+
+Where it's available, an Owner can still choose to turn on Claude Science, at your organization's own risk:
+
+1. If you don't have the [unified HIPAA configuration](https://support.claude.com/en/articles/17318731) yet, members [back up their Cowork and Claude Code work](https://support.claude.com/en/articles/17318731#h_b88fe29411), then the Primary Owner applies the configuration. This can't be undone, and your organization loses Claude Tag, Claude Code Review, Claude Security, and [some other features](https://support.claude.com/en/articles/17318731#h_a469256e6b). It also [ends zero data retention for Claude Code](https://support.claude.com/en/articles/17318731#h_4ba8fc7e17), if you have it.
+2. At least an hour after it's applied, an Owner goes to [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities) and turns on **Cloud code execution and file creation**, then **Chat and Cowork unified**. If you use custom roles, select only the ones you want, and check that they include **Chat** and **Code execution and file creation**.
+3. An Owner checks that [**Skills**](https://claude.ai/admin-settings/skills?tab=policy) and [**Artifacts**](https://claude.ai/admin-settings/artifacts) are on in **Organization settings**, since applying the configuration can turn them off. Before turning them on, review [what your BAA covers](https://support.claude.com/en/articles/17318731#h_4ac1002022).
+4. An Owner selects **Set up** in [**Organization settings > Claude Science**](https://claude.ai/admin-settings/claude-science), accepts the notice, and chooses who gets access.
 
 ## Organizations with zero data retention
 
@@ -67,7 +75,9 @@ If your organization has zero data retention (ZDR) for Claude Code, you can't us
 2. Members add **Claude Science** from **Plugins** or **Customize** in the sidebar, unless an Owner installed it for them.
 3. Members start a Cowork task in the Claude desktop app, version 19.28495.1 or later.
 
-The Reviewer isn't available in Cowork, and interactive viewers aren't yet.
+On Enterprise plans, you can also use a server or cluster from Cowork. Go to **Settings > Capabilities** in the desktop app and select **Add compute**. Pick or add a machine to [connect over SSH](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-over-ssh), select **Start new task**, then send the message.
+
+The Reviewer isn't available in Cowork. [Interactive viewers](https://claude.com/docs/claude-science-in-claude/interactive-viewers.md) work there on Enterprise plans, but not yet on Team plans.
 
 ## Compliance API coverage
 

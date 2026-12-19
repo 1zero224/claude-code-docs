@@ -22,27 +22,16 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
 ## 安装
 
 <Tabs noDeepLinks>
+  <Tab title="curl (macOS, Linux, WSL)">
+    ```bash
+    curl -fsSL https://platform.claude.com/install/ant.sh | sh
+    ```
+  </Tab>
+
   <Tab title="Homebrew (macOS)">
     ```bash
     brew install anthropics/tap/ant
     ```
-  </Tab>
-
-  <Tab title="curl (Linux/WSL)">
-    对于 Linux 环境，请直接下载发布版二进制文件。
-
-    ```bash
-    VERSION=2.21.0
-    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-    case $(uname -m) in
-      x86_64) ARCH=amd64 ;;
-      aarch64) ARCH=arm64 ;;
-    esac
-    curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-      | sudo tar -xz -C /usr/local/bin ant
-    ```
-
-    您可以在 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)上找到所有发布版本。
   </Tab>
 
   <Tab title="go install">
@@ -60,12 +49,18 @@ description: 安装 ant 命令行工具，完成身份验证，并向 Claude API
   </Tab>
 </Tabs>
 
-在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
+在 Windows 上，您可以使用 curl 命令在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
 
 检查安装情况：
 
 ```bash
 ant --version
+```
+
+要更新通过 curl 安装的版本，请再次运行安装命令。要从 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)安装特定版本，请在命令中添加版本号：
+
+```bash
+curl -fsSL https://platform.claude.com/install/ant.sh | sh -s 2.22.0
 ```
 
 ## 身份验证
@@ -89,7 +84,7 @@ ant messages create \
   --message '{role: user, content: "Hello, Claude"}'
 ```
 
-```text Output wrap
+```json Output
 {
   "model": "claude-opus-5-5",
   "id": "msg_01YMmR5XodC5nTqMxLZMKaq6",

@@ -58,6 +58,12 @@ Ask Claude for a structure, molecule, alignment, or genome file. For example: "G
 | Sequence alignments | Search the sequences and change how they're colored | `.aln`, `.sto`, `.afa` |
 | Genome tracks | Jump to a position and zoom in on variants, genes, or regions | `.vcf`, `.bed`, `.gff3`, `.gtf` |
 
+## Edit a molecule
+
+On a computer, ask Claude for a molecule file, open it, and select **Edit** to draw. Select **Done**, then **Save** to have Claude save your edit.
+
+In a shared chat, select **Done** to add your drawing to your message, then ask Claude to save it.
+
 ## Save or share a cell map or gene expression view
 
 To save the view as a PNG, select the download icon inside the viewer. The download icon at the top of the panel saves the data file.

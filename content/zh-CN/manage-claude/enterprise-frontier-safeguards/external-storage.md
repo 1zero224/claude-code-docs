@@ -337,23 +337,30 @@ description: 在您自己的云账户中创建存储桶，在 Claude Console 中
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::external_storage::{
-      BetaAwsExternalStorageConfigParam, ExternalStorageCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::organization::external_storage::{
+          BetaAwsExternalStorageConfigParam, ExternalStorageCreateParams,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let config = BetaAwsExternalStorageConfigParam::builder()
-      .account_id("111122223333")
-      .bucket_name("acme-claude-retention")
-      .region("us-east-1")
-      .build();
-  let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
-  let external_storage = client.beta().organization().external_storage();
-  let storage = external_storage.create(params).await?;
+      let config = BetaAwsExternalStorageConfigParam::builder()
+          .account_id("111122223333")
+          .bucket_name("acme-claude-retention")
+          .region("us-east-1")
+          .build();
+      let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
+      let external_storage = client.beta().organization().external_storage();
+      let storage = external_storage.create(params).await?;
 
-  println!("id: {}", storage.id);
-  println!("status: {}", storage.status.kind());
+      println!("id: {}", storage.id);
+      println!("status: {}", storage.status.kind());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -723,7 +730,7 @@ Anthropic 通过您在后续步骤中创建的 IAM 角色访问您的存储桶�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let storage = external_storage
@@ -770,13 +777,7 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 将您的存储桶附加到每个应使用它的工作区。附加操作会告诉 Anthropic 将该工作区的密封的安全数据存储在您的存储桶中。
 
-如果该工作区使用的是 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，具体见[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中的说明。
-
-<Where cloud="claude" label="Claude Platform">
-
-部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
-
-</Where>
+如果该工作区使用的是 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，附加您的存储桶会将该工作区迁移到 EFS。如果请求失败，且其 `message` 表示该工作区无法迁移到您自己的存储，请改为[创建已附加您存储桶的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-create-workspace-attached)。
 
 <Warning>
   在发送此请求之前，请确认您的密钥或令牌属于将使用此存储桶的各个工作区所在的组织。第一个成功的附加请求会[将您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#before-you-begin)、其名称、其 KMS 密钥和其 IAM 角色与该组织关联。请将此视为永久性的。
@@ -972,47 +973,55 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::{
-      AnthropicBeta,
-      organization::workspaces::{
-          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
-          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+  use anthropic::{
+      Client,
+      types::beta::{
+          AnthropicBeta,
+          organization::workspaces::{
+              BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+              BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+          },
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
-  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
-  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
-      .safeguards_storage(storage)
-      .human_review(review);
-  let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .inference_data_privacy(privacy)
-      .add_beta(AnthropicBeta::Efs2026_10_01);
-  let workspaces = client.beta().organization().workspaces();
-  let workspace = workspaces.update(params).await?;
+      let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+      let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
+      let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+          .safeguards_storage(storage)
+          .human_review(review);
+      let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .inference_data_privacy(privacy)
+          .add_beta(AnthropicBeta::Efs2026_10_01);
+      let workspaces = client.beta().organization().workspaces();
+      let workspace = workspaces.update(params).await?;
 
-  if let Some(privacy) = workspace.inference_data_privacy
-      && let Some(storage) = privacy.safeguards_storage
-  {
-      println!("safeguards_storage: {}", storage.kind());
+      if let Some(privacy) = workspace.inference_data_privacy
+          && let Some(storage) = privacy.safeguards_storage
+      {
+          println!("safeguards_storage: {}", storage.kind());
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
 
-请求成功后，您存储桶的状态会变为 `active`。示例请求还会将 `inference_data_privacy.human_review` 设置为 `disabled` 类型，因为在 Admin API 中，仅靠附加操作不会关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。使用 Enterprise Frontier Safeguards (EFS) 时，Anthropic Human Review 始终处于关闭状态，由您自己的团队审查该工作区的 [Safety Cases](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。
+请求成功后，您存储桶的状态会变为 `active`。示例请求还会将 `inference_data_privacy.human_review` 设置为 `disabled` 类型。EFS 要求关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)，而在 Admin API 中，仅靠附加操作不会将其关闭。之后由您自己的团队审查该工作区的 [Safety Cases](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。
 
-附加操作[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在生效之前，如果工作区原先没有[安全数据存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，其密封的安全数据可能会进入 Anthropic 管理的存储。在第一个新对象到达满 10 分钟之前，只发送不含敏感数据的测试请求，因为 Anthropic 的服务器不会同时获取该更改。要确认附加已经生效，请留意您存储桶中 `slab/` 或 `safeguards-data/slab/` 下是否出现新对象。无论是 `active` 状态还是重新读取工作区，都无法表明附加已经生效。如果已有另一个工作区向此存储桶发送数据，新对象也无法表明这一点，因此在发送真实流量之前，请咨询您的 Anthropic 客户团队。
+附加操作[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在生效之前，如果工作区原先没有[安全数据存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，其密封的安全数据可能会进入 Anthropic 管理的存储。在第一个新对象到达满 10 分钟之前，只发送不含敏感数据的测试请求，因为 Anthropic 的服务器不会同时获取该更改。要确认附加已经生效，请留意您存储桶中 `slab/` 或 `safeguards-data/slab/` 下是否出现新对象。无论是 `active` 状态还是重新读取工作区，都无法表明附加已经生效。如果已有另一个工作区向此存储桶发送数据，新对象也无法表明此次附加已经生效，因此在发送真实流量之前，请咨询您的 Anthropic 客户团队。
 
-要将工作区移至另一个存储桶，请按照[更换您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#change-your-bucket)操作。在第 1 步中，[注册](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-register)并[激活](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-activate)您的新存储桶。在第 2 步中，请改为使用新存储桶的 ID 发送附加请求。如果 `transcripts_storage` 指定的是您的旧存储桶，请在同一个请求中将其设置为新存储桶的 ID。请勿先[分离](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-stop)，否则新的密封的安全数据可能会进入 Anthropic 管理的存储。
+要将工作区移至另一个存储桶，请按照[更换您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#change-your-bucket)操作。在第 1 步中，[注册您的新存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-register)并[激活该存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-activate)。在第 2 步中，使用新存储桶的 ID 发送附加请求。如果 `transcripts_storage` 指定的是您的旧存储桶，请在同一个请求中将其设置为新存储桶的 ID。请勿先[分离旧存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-stop)，否则新的密封的安全数据可能会进入 Anthropic 管理的存储。
 
-附加请求可能返回如下错误：
+如果请求失败，请检查 `error.details.error_code`。除非 `message` 列出了已保存的更改，否则以下列任一代码失败的请求不会做任何更改：
 
-* `human_review_on_with_external_storage`：如果在 Anthropic Human Review 处于开启状态时省略 `human_review`，Anthropic 可能会返回此错误。
-* `approval_required`：您的组织未获得 Anthropic 关于关闭 Anthropic Human Review 的批准。该请求不会做任何更改。
+* `human_review_on_with_external_storage`：Anthropic Human Review 处于开启状态。请在同一个请求中将 `human_review` 设置为 `disabled` 类型。
+* `approval_required`：您的组织未获得 Anthropic 关于关闭 Anthropic Human Review 的批准。
+* `baa_confirmation_required`：您的组织签有 “Business Associate Agreement”（业务伙伴协议），即 BAA。请[在 Claude Console 中开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)，并勾选有关受保护健康信息的复选框。
 * `workspace_policy_violation`：您组织的策略拒绝了该请求，例如因为该策略要求使用 Anthropic Human Review。
-* `transcripts_storage_required`：不会做任何更改。请在同一个请求中[同时设置 `transcripts_storage`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach-transcripts)。
+* `transcripts_storage_required`：请在同一个请求中[同时设置 `transcripts_storage`](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach-transcripts)。
 * `storage_not_attachable`：您的存储桶尚未激活，或者 `external_storage_id` 指定的不是您组织中的 External Storage。请[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-activate)或更正 ID，然后再次发送请求。如果 `message` 给出了其他原因，请联系您的 Anthropic 客户团队。
 * `storage_profile_mismatch`：您的存储桶和工作区必须具有相同的用户配置文件，或者两者都没有。请按照 `message` 的说明操作。
 
@@ -1024,11 +1033,15 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
 
 #### 创建已附加您存储桶的工作区
 
-要创建一个已附加您存储桶的工作区，请将相同的 `inference_data_privacy` 设置发送到 `POST /v1/organizations/workspaces`。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。在具有 Legacy ZDR 安排的组织中，请改为在 Claude Console 中创建工作区，具体见[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中的说明。
+要创建一个已附加您存储桶的工作区，请在 [Create Workspace](https://platform.claude.com/docs/zh-CN/api/beta/organization/workspaces/create) 请求中发送相同的 `inference_data_privacy` (java, php: `inferenceDataPrivacy`; csharp, go: `InferenceDataPrivacy`) 设置。即使您的组织使用 Legacy ZDR，新工作区也会使用 EFS。附加操作仍然[不会立即生效](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#how-long-changes-take)。
 
-如果该创建请求返回 `approval_required`、`grant_required`、`authorization_check_unavailable`、`human_review_on_with_external_storage` 或 `transcripts_storage_required`，则不会创建该工作区。
+如果请求返回以下任一错误代码，则不会创建该工作区：
 
-针对选定工作区的批准无法涵盖尚不存在的工作区。如果创建请求返回 `grant_required`，请在不带 `inference_data_privacy` 的情况下创建工作区，请您的 Anthropic 客户团队为该工作区办理批准，然后按照[将您的存储桶附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)中的说明附加您的存储桶。
+* `approval_required`、`baa_confirmation_required`、`human_review_on_with_external_storage` 或 `transcripts_storage_required`：请参阅[附加请求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)错误中的相同代码。
+* `authorization_check_unavailable`：等待 `Retry-After` 标头中给出的秒数，然后再次发送请求。
+* `grant_required`：如果 Anthropic 只批准了特定工作区，该批准不涵盖新工作区。如果您的组织使用 Legacy ZDR，请联系您的 Anthropic 客户团队。否则，请在不附加存储桶的情况下创建工作区，并请您的客户团队为其办理批准。然后，[附加您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#api-attach)。
+
+如果请求返回 `workspace_created_incomplete`，说明该工作区已存在，因此请勿再次发送请求。请参阅[管理客户自有存储中的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)。
 
 </Where>
 
@@ -1621,23 +1634,30 @@ Anthropic 会在请求运行期间检查您的存储桶、其 KMS 密钥以及�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::external_storage::{
-      BetaGcpExternalStorageConfigParam, ExternalStorageCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::organization::external_storage::{
+          BetaGcpExternalStorageConfigParam, ExternalStorageCreateParams,
+      },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let config = BetaGcpExternalStorageConfigParam::builder()
-      .project_number("123456789012")
-      .bucket_name("acme-claude-retention")
-      .region("us-east5")
-      .build();
-  let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
-  let external_storage = client.beta().organization().external_storage();
-  let storage = external_storage.create(params).await?;
+      let config = BetaGcpExternalStorageConfigParam::builder()
+          .project_number("123456789012")
+          .bucket_name("acme-claude-retention")
+          .region("us-east5")
+          .build();
+      let params = ExternalStorageCreateParams::new(config).display_name("Claude retention");
+      let external_storage = client.beta().organization().external_storage();
+      let storage = external_storage.create(params).await?;
 
-  println!("id: {}", storage.id);
-  println!("status: {}", storage.status.kind());
+      println!("id: {}", storage.id);
+      println!("status: {}", storage.status.kind());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1832,7 +1852,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let storage = external_storage
@@ -1978,7 +1998,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let deleted = external_storage
@@ -2008,19 +2028,7 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 
 <Where method="api" label="Admin API">
 
-存储桶激活后，请将其附加到每个应使用它的工作区。如果某个工作区使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，请改为在 Claude Console 中执行此步骤，如[为工作区开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)中所述。
-
-<Where cloud="claude" label="Claude Platform">
-
-部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
-
-</Where>
-
-<Where cloud="gcp" label="Claude Models on Google Cloud (Anthropic managed)">
-
-部分已经可以使用 EFS 的组织必须在 Claude Console 中开启它。如果您的组织同时拥有 Legacy ZDR 安排和"Business Associate Agreement"（业务伙伴协议），即 BAA，则适用此要求。每次开启时，您都需要[勾选一个关于受保护健康信息的复选框](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)。对于 **Anthropic managed** 卡片上的工作区，附加请求会返回错误代码 `baa_confirmation_required`，并且不会做出任何更改。
-
-</Where>
+存储桶激活后，请将其附加到每个应使用它的工作区。如果某个工作区使用 [Legacy Zero Data Retention (ZDR)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)，附加您的存储桶会将该工作区迁移到 EFS。如果请求失败，且其 `message` 表示该工作区无法迁移到您自己的存储，请改为[创建已附加您存储桶的工作区](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-create-workspace-attached)。
 
 </Where>
 
@@ -2252,31 +2260,38 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
   ```
 
   ```rust Rust
-  use anthropic::types::beta::{
-      AnthropicBeta,
-      organization::workspaces::{
-          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
-          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+  use anthropic::{
+      Client,
+      types::beta::{
+          AnthropicBeta,
+          organization::workspaces::{
+              BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+              BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+          },
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
-  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
-  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
-      .safeguards_storage(storage)
-      .human_review(review);
-  let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
-      .inference_data_privacy(privacy)
-      .add_beta(AnthropicBeta::Efs2026_10_01);
-  let workspaces = client.beta().organization().workspaces();
-  let workspace = workspaces.update(params).await?;
+      let storage = BetaStorageMemberParam::external("estrg_01SDCCSbTxrXDpWc1phhtcfK");
+      let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Disabled);
+      let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+          .safeguards_storage(storage)
+          .human_review(review);
+      let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+          .inference_data_privacy(privacy)
+          .add_beta(AnthropicBeta::Efs2026_10_01);
+      let workspaces = client.beta().organization().workspaces();
+      let workspace = workspaces.update(params).await?;
 
-  if let Some(privacy) = workspace.inference_data_privacy
-      && let Some(storage) = privacy.safeguards_storage
-  {
-      println!("safeguards_storage: {}", storage.kind());
+      if let Some(privacy) = workspace.inference_data_privacy
+          && let Some(storage) = privacy.safeguards_storage
+      {
+          println!("safeguards_storage: {}", storage.kind());
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -2284,6 +2299,8 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 您存储桶的状态会变为 `active`。示例还会将 `inference_data_privacy.human_review` 设置为 `disabled` 类型，因为仅靠附加操作不会关闭 [Anthropic Human Review](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#turn-off-anthropic-human-review)。
 
 要将对话记录和 Safety Cases 发送到您的存储桶，还需在同一个请求中将 `inference_data_privacy.transcripts_storage` 设置为 `external` 类型，并使用相同的 `id`。此字段对应 Claude Console 中的 **Safety Case and Transcript storage**。
+
+要创建已附加您存储桶的工作区，请在 [Create Workspace](https://platform.claude.com/docs/zh-CN/api/beta/organization/workspaces/create) 请求中发送相同的 `inference_data_privacy` (java, php: `inferenceDataPrivacy`; csharp, go: `InferenceDataPrivacy`) 设置。即使您的组织有 Legacy ZDR，新工作区也会使用 EFS。如果请求返回 `workspace_created_incomplete`，则说明该工作区已存在，因此请勿再次发送该请求。
 
 附加操作不会立即生效，因此在发送需要存储到您存储桶中的流量之前，请先[确认对象已到达](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#confirm-that-objects-arrive)。
 
@@ -2294,11 +2311,12 @@ apply 完成后，请等待 10 分钟让授权生效，然后[激活您的存储
 | `storage_verification_failed` | 按照 `error.details.failed_checks` 的说明操作。在注册另一个存储桶之前，请联系您的 Anthropic 客户团队。 |
 | `human_review_on_with_external_storage` | 在同一个请求中将 `human_review` 设置为 `disabled` 类型。 |
 | `approval_required` | 获得 Anthropic 关于关闭 Anthropic Human Review 的批准。请参阅[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)。 |
+| `baa_confirmation_required` | 您的组织签有 “Business Associate Agreement”（业务伙伴协议），即 BAA。请[在 Claude Console 中开启 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#turn-on-efs-for-a-workspace)，并选中关于受保护健康信息的复选框。 |
 | `workspace_policy_violation` | 您组织的策略拒绝了该请求，例如因为该策略要求使用 Anthropic Human Review。请先[更改该策略](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#set-organization-defaults)。 |
 | `storage_not_attachable` | 您的存储桶尚未激活，或者 `external_storage_id` 指定的不是您组织中的 External Storage。请[激活您的存储桶](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage#gcs-api-activate)或更正 ID，然后再次发送请求。如果 `message` 给出了其他原因，请联系您的 Anthropic 客户团队。 |
 | `storage_profile_mismatch` | 您的存储桶和工作区必须具有相同的用户配置文件，或两者都没有。请按照 `message` 的说明操作。 |
 
-[Admin API 的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)介绍了 `grant_required` 以及 `transcripts_storage` 上的错误。
+[Admin API 的故障排除](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/external-storage-manage#api-troubleshooting)介绍了 `grant_required`、`workspace_created_incomplete` 以及 `transcripts_storage` 上的错误。
 
 </Where>
 
@@ -2422,7 +2440,7 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let storage = external_storage
@@ -2665,31 +2683,38 @@ gcloud storage ls gs://acme-claude-retention/8a3f2c1e-5b7d-4e9a-a1c6-2f4e8d0b7c3
      ```
 
      ```rust Rust
-     use anthropic::types::beta::{
-         AnthropicBeta,
-         organization::workspaces::{
-             BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
-             BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+     use anthropic::{
+         Client,
+         types::beta::{
+             AnthropicBeta,
+             organization::workspaces::{
+                 BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+                 BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+             },
          },
      };
 
-     let client = anthropic::Client::from_env()?;
+     #[tokio::main]
+     async fn main() -> anthropic::Result<()> {
+         let client = Client::from_env()?;
 
-     let storage = BetaStorageMemberParam::internal();
-     let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
-     let privacy = BetaInferenceDataPrivacyUpdateParam::new()
-         .safeguards_storage(storage)
-         .human_review(review);
-     let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
-         .inference_data_privacy(privacy)
-         .add_beta(AnthropicBeta::Efs2026_10_01);
-     let workspaces = client.beta().organization().workspaces();
-     let workspace = workspaces.update(params).await?;
+         let storage = BetaStorageMemberParam::internal();
+         let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
+         let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+             .safeguards_storage(storage)
+             .human_review(review);
+         let params = WorkspaceUpdateParams::new("wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
+             .inference_data_privacy(privacy)
+             .add_beta(AnthropicBeta::Efs2026_10_01);
+         let workspaces = client.beta().organization().workspaces();
+         let workspace = workspaces.update(params).await?;
 
-     if let Some(privacy) = workspace.inference_data_privacy
-         && let Some(storage) = privacy.safeguards_storage
-     {
-         println!("safeguards_storage: {}", storage.kind());
+         if let Some(privacy) = workspace.inference_data_privacy
+             && let Some(storage) = privacy.safeguards_storage
+         {
+             println!("safeguards_storage: {}", storage.kind());
+         }
+         Ok(())
      }
      ```
    </CodeGroup>

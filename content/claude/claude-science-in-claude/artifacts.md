@@ -47,7 +47,7 @@ To change the document, select **Edit**, make your changes, then select **Done**
 
 ## See how a result was made
 
-Open a figure, table, or other scientific result and select **Details** to see its version, when it was made, the code behind it, and the packages that code used. Figures, tables, and protein structures made in the cloud also list the data files behind them.
+Open a figure, table, or other scientific result and select **Details** to see its version, when it was made, the code behind it, and the packages that code used. Figures, tables, and protein structures made in the cloud also list the data files behind them. Figures and tables made on your own computer or server list the files that their code names.
 
 After Claude has run code with Claude Science, select **Notebook** (the book icon) at the top of the chat to see that code step by step, with its results and figures. You can't edit or run code there, but you can download it as a Jupyter notebook.
 

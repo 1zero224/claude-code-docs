@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -103,35 +103,35 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
 
 ## 配置思考
 
-在大多数模型上，思考默认开启，或者只需一个参数即可开启。下表展示了每个模型对请求可发送的每种 `thinking` 值的处理方式。400 错误表示 API 拒绝该请求，[思考故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)列出了每种错误及其修复方法。
+思考有两种模式：自适应思考和[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)。自适应思考让 Claude 决定何时思考以及思考的深度。扩展思考也称为手动模式，使用您设置的令牌预算。
+
+在大多数模型上，思考默认开启，或者只需一个参数即可开启。下表展示了每个模型针对请求可发送的每种 `thinking` 值所使用的思考类型。400 错误表示 API 拒绝该请求，[思考功能故障排查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)列出了每种错误及其修复方法。
 
 | 模型 | 无 `thinking` 字段 | `"adaptive"` | `"enabled"` 配合 `budget_tokens` | `"between_tools"` | `"disabled"` |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| Claude Opus 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Sonnet 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 在 `high` effort 或以下时关闭预先思考 | 400 错误 |
-| Claude Haiku 5.5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭思考 |
-| Claude Fable 5.2 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Mythos 5.2 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Fable 5.1 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Mythos 5.1 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Fable 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Mythos 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 400 错误 |
-| Claude Opus 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭思考 |
-| Claude Sonnet 5 | 自适应思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
-| Claude Opus 4.8 | 关闭思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
-| Claude Opus 4.7 | 关闭思考 | 自适应思考 | 400 错误 | 400 错误 | 关闭思考 |
-| Claude Mythos Preview | 自适应思考 | 自适应思考 | 扩展思考 | 400 错误 | 400 错误 |
-| Claude Opus 4.6 | 关闭思考 | 自适应思考 | 扩展思考（已弃用） | 400 错误 | 关闭思考 |
-| Claude Sonnet 4.6 | 关闭思考 | 自适应思考 | 扩展思考（已弃用） | 400 错误 | 关闭思考 |
-| Claude Opus 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
-| Claude Sonnet 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
-| Claude Haiku 4.5 | 关闭思考 | 400 错误 | 扩展思考 | 400 错误 | 关闭思考 |
+| Opus 5.5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Sonnet 5.5 | 自适应 | 自适应 | 400 错误 | 在 `high` effort 或以下时关闭预先思考 | 400 错误 |
+| Haiku 5.5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭 |
+| Fable 5.2 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Mythos 5.2 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Fable 5.1 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Mythos 5.1 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Fable 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Mythos 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 400 错误 |
+| Opus 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 在 `high` effort 或以下时关闭 |
+| Sonnet 5 | 自适应 | 自适应 | 400 错误 | 400 错误 | 关闭 |
+| Opus 4.8 | 关闭 | 自适应 | 400 错误 | 400 错误 | 关闭 |
+| Opus 4.7 | 关闭 | 自适应 | 400 错误 | 400 错误 | 关闭 |
+| Mythos Preview | 自适应 | 自适应 | 扩展 | 400 错误 | 400 错误 |
+| Opus 4.6 | 关闭 | 自适应 | 扩展（已弃用） | 400 错误 | 关闭 |
+| Sonnet 4.6 | 关闭 | 自适应 | 扩展（已弃用） | 400 错误 | 关闭 |
+| Opus 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
+| Sonnet 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
+| Haiku 4.5 | 关闭 | 400 错误 | 扩展 | 400 错误 | 关闭 |
 
 表中，"在 `high` effort 或以下"表示该请求在 `low`、`medium` 和 `high` effort 下有效，而在 `xhigh` 或 `max` 下返回 400 错误。
 
-在 Claude 5 及更高版本的模型和 Claude Mythos Preview 上，思考已经开启，无需任何配置。在这些模型上，`display` 默认为 `"omitted"`，因此思考文本会被隐藏，除非您选择启用。使用 `thinking: {"type": "adaptive", "display": "summarized"}` 启用，如以下示例所示。
-
-在 Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6 和 Claude Sonnet 4.6 上，思考默认关闭，直到您设置 `thinking: {type: "adaptive"}`，这会让 Claude 根据请求决定何时思考以及思考的深度。同样的请求，只需替换[模型字符串](https://platform.claude.com/docs/zh-CN/models/overview)，即可在这些模型上开启思考。以下示例设置了 `display: "summarized"` 以使思考文本可见，并使用了较大的 `max_tokens`：
+在 Claude 5 及更高版本的模型和 Claude Mythos Preview 上，思考已经开启，但其文本[默认隐藏](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。要查看摘要，请发送 `thinking: {type: "adaptive", display: "summarized"}`：
 
 <CodeGroup>
   ```bash cURL
@@ -149,7 +149,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
       "messages": [
         {
           "role": "user",
-          "content": "What is the greatest common divisor of 1071 and 462?"
+          "content": "Plan a no-downtime move of a 2 TB orders table."
         }
       ]
     }'
@@ -160,7 +160,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
     --model claude-opus-5-5 \
     --max-tokens 16000 \
     --thinking '{type: adaptive, display: summarized}' \
-    --message '{role: user, content: "What is the greatest common divisor of 1071 and 462?"}'
+    --message '{role: user, content: "Plan a no-downtime move of a 2 TB orders table."}'
   ```
 
   ```python Python
@@ -173,7 +173,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
       messages=[
           {
               "role": "user",
-              "content": "What is the greatest common divisor of 1071 and 462?",
+              "content": "Plan a no-downtime move of a 2 TB orders table.",
           }
       ],
   )
@@ -199,7 +199,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
     messages: [
       {
         role: "user",
-        content: "What is the greatest common divisor of 1071 and 462?"
+        content: "Plan a no-downtime move of a 2 TB orders table."
       }
     ]
   });
@@ -225,7 +225,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
       MaxTokens = 16000,
       Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
       Messages = [
-          new UserMessageParam { Content = "What is the greatest common divisor of 1071 and 462?" }
+          new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }
       ]
   };
 
@@ -256,7 +256,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   		},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("What is the greatest common divisor of 1071 and 462?")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("Plan a no-downtime move of a 2 TB orders table.")),
   	},
   })
   if err != nil {
@@ -285,7 +285,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
           .thinking(ThinkingConfigAdaptive.builder()
               .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
               .build())
-          .addUserMessage("What is the greatest common divisor of 1071 and 462?")
+          .addUserMessage("Plan a no-downtime move of a 2 TB orders table.")
           .build();
 
       Message response = client.messages().create(params);
@@ -313,7 +313,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
       messages: [
           [
               'role' => 'user',
-              'content' => 'What is the greatest common divisor of 1071 and 462?'
+              'content' => 'Plan a no-downtime move of a 2 TB orders table.'
           ]
       ],
       model: Model::CLAUDE_OPUS_5_5,
@@ -340,15 +340,15 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
     max_tokens: 16000,
     thinking: {
       type: "adaptive",
-      # 像这样的普通哈希使用 display:。带类型的 ThinkingConfigAdaptive 类
-      # 将其写作 display_（带尾随下划线），以避免遮蔽 Ruby 的 Kernel#display。
-      # 请求中发送的仍然是 display。
+      # 像这样的普通哈希使用 display:。类型化的 ThinkingConfigAdaptive 类
+      # 将其写作 display_（末尾带下划线），以避免遮蔽 Ruby 的 Kernel#display。
+      # 请求中发送的仍是 display。
       display: "summarized"
     },
     messages: [
       {
         role: "user",
-        content: "What is the greatest common divisor of 1071 and 462?"
+        content: "Plan a no-downtime move of a 2 TB orders table."
       }
     ]
   )
@@ -366,7 +366,7 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   ```rust Rust
   let client = anthropic::Client::from_env()?;
 
-  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
   let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
   let response = client.messages().create(params).await?;
@@ -381,25 +381,33 @@ Claude 是否会针对某个请求进行思考，以及思考的深度，取决�
   ```
 </CodeGroup>
 
-响应先包含摘要形式的思考，然后是答案：
+对于简单的请求，Claude 可能会跳过思考。当它确实进行思考时，响应先包含摘要，然后是答案：
 
 ```text Output wrap
-Thinking: Use Euclidean algorithm.
-1071 = 2*462 + 147
-462 = 3*147 + 21
-147 = 7*21 + 0
-GCD = 21
+Thinking: I need to plan a zero-downtime move of the 2TB orders table, but the database and target aren't specified. I'll state my assumptions and lay out a plan with branches for the likely cases.
 
-Response: ## Finding GCD of 1071 and 462
+Response: # No-downtime move of a 2 TB orders table
 
-I'll use the **Euclidean algorithm**, repeatedly dividing and taking remainders...
+I'm assuming Postgres or MySQL, moving the table to a new cluster, with live OLTP writes...
 ```
 
 思考令牌计入 `max_tokens`，因此请将其设置得足够高，为思考和响应文本都留出空间。请参阅引导页面上的[成本控制](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#cost-control)以及[思考与上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-the-context-window)。
 
+在以下模型上，思考默认关闭，直到您将其开启：
+
+* **Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6 和 Claude Sonnet 4.6：** 使用您的[模型字符串](https://platform.claude.com/docs/zh-CN/models/overview)发送相同的请求。其中的 `type: "adaptive"` 会开启思考。
+* **Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 和 Claude Opus 4.1：** 改为发送 `type: "enabled"` 和 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`) 值。这些模型仅支持扩展思考。要使用自适应思考，请[迁移到更新的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
+
 ### 关闭思考
 
-在思考默认开启的 Claude Sonnet 5 上，您可以将其关闭：
+许多模型无法关闭思考，有些模型仅在特定 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别下允许关闭。请在[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)中找到您的模型，然后使用适用的设置：
+
+* **如果思考默认关闭：** 省略 `thinking` (csharp, go: `Thinking`) 字段。
+* **如果模型接受 `"disabled"`：** 发送 `thinking: {type: "disabled"}`。
+* **如果模型接受 `"between_tools"`（Claude Sonnet 5.5）：** 发送 `thinking: {type: "between_tools"}`，这是该模型最低的思考设置。它只关闭预先思考，在 `high` effort 或以下时有效，并且不接受任何其他字段。
+* **如果两者都被拒绝：** 思考始终开启。若要减少思考，请降低 effort 级别。
+
+以下示例在 Claude Sonnet 5 上关闭思考：
 
 <CodeGroup>
   ```bash cURL
@@ -541,31 +549,31 @@ I'll use the **Euclidean algorithm**, repeatedly dividing and taking remainders.
   ```
 </CodeGroup>
 
-Claude Opus 5 同样默认开启思考，并在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)（努力程度）为 `high` 或以下时接受 `thinking: {type: "disabled"}`。在 `xhigh` 或 `max` effort 下，无法关闭思考：将 `thinking: {type: "disabled"}` 与这些 effort 级别组合的请求会返回 400 错误。此限制针对每个请求强制执行。在关闭思考的情况下，Claude Opus 5 偶尔可能会以纯文本形式输出工具调用，或在其可见输出中包含内部 XML 标签。有关提示层面的缓解措施，请参阅[在关闭思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#running-with-thinking-disabled)。
+关闭思考会改变某些模型返回的内容：
 
-Claude Sonnet 5.5 同样默认开启思考，并且会以 400 错误拒绝 `thinking: {type: "disabled"}`。要关闭预先思考，请改为发送 `thinking: {type: "between_tools"}`。这是 Claude Sonnet 5.5 上最低的思考设置，在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或以下时被接受。模型仍会返回其[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。在没有工具的情况下，响应只包含文本，就像 Claude Sonnet 5 上的 `disabled` 一样。有关提示指导，请参阅[在不进行预先思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking)。
+* **使用 `"disabled"` 的 Claude Opus 5：** 模型偶尔可能会以纯文本形式编写工具调用，或在其输出中包含内部 XML 标签。要减少这两种情况，请参阅[在关闭思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#running-with-thinking-disabled)。
+* **使用 `"between_tools"` 的 Claude Sonnet 5.5：** 模型仍会返回其[工具调用之间的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的摘要。有关提示指导，请参阅[在不进行预先思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking)。
+* **使用 `"disabled"` 的 Claude Haiku 5.5：** 当您同时[请求 JSON 输出](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#json-output-with-your-own-tools)时，模型可能会跳过它需要的工具调用。在关闭思考之前，请先尝试[较低的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)。
 
-Claude Haiku 5.5 同样默认开启思考，并在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或以下时接受 `thinking: {type: "disabled"}`。在 `xhigh` 或 `max` effort 下，该组合会返回 400 错误。若要减少思考，请先降低 effort 级别。在关闭思考的情况下，当您同时请求 JSON 输出时，模型可能会跳过它需要的工具调用。在思考关闭时，与当前生效级别不同的[按消息设置的 `output_config.effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 也会返回 400 错误。请参阅[使用 effort 控制思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)和[将自适应思考与 JSON 输出及您自己的工具一起使用](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#json-output-with-your-own-tools)。
+在这三种情况下，[按消息进行的 effort 更改](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#errors)都可能返回 400 错误。
 
-Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5 和 Claude Mythos Preview 会拒绝 `thinking: {type: "disabled"}`。在这些模型上无法关闭思考。
-
-要在发送请求之前检查模型是否接受 `"disabled"` 或 `"between_tools"`，请从 Models API 读取其 `capabilities.thinking.types.disabled.supported` 或 `capabilities.thinking.types.between_tools.supported` 值。[使用 Models API](https://platform.claude.com/docs/zh-CN/models/overview#using-the-models-api) 介绍了这两个字段。
-
-如果您的模型仅支持扩展思考（请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#supported-models)），请改用 `type: "enabled"` 和 `budget_tokens` 值进行配置。[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)页面介绍了该配置。如果任何思考配置返回 400 错误，[思考故障排除](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting)会将每条错误消息与其修复方法对应起来。
+要在代码中检查模型接受哪种设置，请从 [Models API](https://platform.claude.com/docs/zh-CN/models/overview#using-the-models-api) 读取 `capabilities.thinking.types.disabled.supported` 和 `capabilities.thinking.types.between_tools.supported`。
 
 ## 读取思考输出
 
 ### 控制思考显示
 
-思考配置中的 `display` 字段控制思考内容在 API 响应中的返回方式。`display` 在两种模式下都有效：将其与 `type: "adaptive"` 或 `type: "enabled"` 一起设置。它接受以下值：
+`display` (ruby: `display_`; csharp, go: `Display`) 字段控制您在思考块中收到的文本。将其与 `type: "adaptive"` 或 `type: "enabled"` 一起设置，只有这两种类型接受该字段。
 
-* `"summarized"`：思考块包含[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)文本，即 Claude 推理的可读摘要。这是 Claude Opus 4.6、Claude Sonnet 4.6 及更早模型上的默认值。
-* `"omitted"`：返回的思考块中 `thinking` 字段为空。`signature` 字段仍携带加密的完整思考，以保持多轮对话的连续性（请参阅[思考加密](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-encryption)）。这是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Opus 4.8、Claude Opus 4.7、[Claude Mythos Preview](https://anthropic.com/glasswing) 和 Claude Haiku 5.5 上的默认值。
-* `"updates"`（beta）：返回的推理块中 `thinking` 字段为空，与 `"omitted"` 相同，而某些模型在工具调用之间编写的简短[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)则以可读文本形式返回。需要 beta 标头 `thinking-display-updates-2026-08-18`。
+| 值 | 您收到的文本 | 用途 |
+| ----- | ----- | ----- |
+| `"summarized"` | [Claude 推理的摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking) | 阅读或展示推理 |
+| `"omitted"` | 无 | 仅展示答案 |
+| `"updates"`（beta） | 仅某些模型编写的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates) | 在工具调用之间显示状态 |
 
-当您的应用程序不向用户展示思考内容时，请设置 `display: "omitted"`。其主要好处是在流式传输时更快地获得首个文本令牌：服务器完全跳过流式传输思考令牌，只传送签名，因此最终的文本响应会更早开始流式传输。
+在 Claude 4.7 及更高版本的模型和 [Claude Mythos Preview](https://anthropic.com/glasswing) 上，默认值为 `"omitted"`。在 Claude 4.6 及更早的模型上，默认值为 `"summarized"`。处于 beta 阶段的值需要其链接章节中给出的 beta 标头。
 
-使用 `display: "omitted"` 时，响应包含 `thinking` 字段为空的 `thinking` 块：
+使用 `"omitted"` 时，API 不发送任何思考文本，因此流式传输的答案会更早开始。每个块的 `thinking` (csharp, go: `Thinking`) 字段为空，而其 `signature` (csharp, go: `Signature`) 仍携带[加密的完整思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-encryption)：
 
 ```json Output
 {
@@ -583,34 +591,28 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
 }
 ```
 
-使用省略的思考时，请注意以下几点：
+无论您设置哪个值，以下规则都适用：
 
-* 您仍需为完整的思考令牌付费。省略降低的是延迟，而不是成本。
-* 如果您在多轮对话中传回思考块，请原样传回。服务器会解密 `signature` 以重建原始思考用于构建提示（请参阅[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)）。您在往返传递的省略块的 `thinking` 字段中放置的任何文本都会被忽略。
-* `display` 与 `thinking.type: "disabled"`（没有可显示的内容）以及 `thinking.type: "between_tools"`（仅限 Claude Sonnet 5.5，不接受任何其他字段）一起使用时无效。使用 `between_tools` 时，进度更新仍会附带摘要文本返回，就像在 `display: "updates"` 下一样（请参阅[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)）。
-* 当您使用 `thinking.type: "adaptive"` 且模型针对简单请求跳过思考时，无论 `display` 如何设置，都不会生成思考块。
-* 在使用 `display: "omitted"` 进行流式传输时，不会流式传输任何思考文本。每个思考块会流式传输一个 `thinking` 字符串为空的 `thinking_delta`，然后是其 `signature_delta`。使用 `display: "updates"` 时，只有[进度更新块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)会流式传输携带文本的 `thinking_delta` 事件。有关事件顺序，请参阅[流式传输思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)。
-
-<Note>
-  无论您设置哪个 `display` 值，`signature` 字段都是相同的。支持在对话的不同轮次之间切换 `display` 值。
-</Note>
+* **计费：** 您需要为完整的思考令牌付费，因此计费的输出令牌数与您看到的文本并不一致。省略文本降低的是延迟，而不是成本。
+* **后续轮次：** 原样[传回思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)，即使是空块也一样。API 会根据签名重建原始思考。
+* **更改值：** 您可以在轮次之间切换值。所有值的签名都相同。
 
 ### 摘要形式的思考
 
-当 `display` 为 `"summarized"` 时，您收到的思考文本是 Claude 完整思考过程的摘要，而不是原始思维链。摘要形式的思考在防止滥用的同时，提供了思考带来的全部智能优势。没有任何 `display` 设置会返回原始思维链。
+要查看 Claude 推理的摘要，请设置 `display: "summarized"` 并读取 `thinking` 块。没有任何 display 设置会返回原始思维链。摘要形式的思考在防止滥用的同时，提供了思考带来的全部智能优势。
 
 使用摘要形式的思考时，请注意以下几点：
 
-* 您需要为原始请求生成的完整思考令牌付费，而不是为摘要令牌付费。计费的输出令牌数与您在响应中看到的令牌数并不一致。
-* 在 Claude Opus 4.6、Claude Sonnet 4.6 及更早的模型上，思考输出的前几行会更加详细，提供对提示工程特别有帮助的详细推理。[Claude Mythos Preview](https://anthropic.com/glasswing) 从第一个令牌就开始进行摘要，因此其思考块不会显示这段详细的开头。
-* 摘要在保留 Claude 思考过程关键思路的同时，只增加极少的延迟，因此摘要可以在生成时即时流式传输。
-* 摘要由与您在请求中指定的模型不同的另一个模型处理。思考模型不会收到摘要输出。
+* **成本：** 摘要的令牌不计费，完整的思考令牌计费。
+* **来源：** 摘要由另一个模型编写，它会保留关键思路。思考模型不会收到摘要。
+* **时机：** 摘要只增加极少的延迟，因此摘要可以在生成时即时流式传输。
+* **详细程度：** 在 Claude 4.6 及更早的模型上，前几行会更加详细，这对提示工程有帮助。Claude Mythos Preview 从第一个令牌就开始进行摘要，因此没有详细的开头。
+
+不要要求 Claude 将其内部推理放入响应文本中。如果这样做，任何[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)都可能以 `stop_details.category: "reasoning_extraction"` [拒绝该请求](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。有关应改为要求什么，请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
 
 <Note>
   在极少数需要访问完整思考输出的情况下，请[联系 Anthropic 销售团队](mailto:sales@anthropic.com)。
 </Note>
-
-要查看模型推理的摘要，请在将 `display` 设置为 `"summarized"` 的情况下读取 `thinking` 块，而不是在响应文本中通过提示索取推理。某些模型可能会拒绝要求将其内部推理作为响应文本一部分的请求。该拒绝带有 `stop_details.category: "reasoning_extraction"`。有关这些模型的列表以及应改为请求的内容，请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。有关字段参考，请参阅[拒绝的样子](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。
 
 ### 流式传输思考
 
@@ -624,9 +626,9 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
     * 思考块打开：content\_block\_start
       * 然后，视 display 设置而定
         * display: "summarized"
-          * thinking\_delta 事件流式传输思考摘要
+          * thinking\_delta 事件携带思考摘要
         * display: "omitted"
-          * 一个空的 thinking\_delta，无思考文本
+          * thinking\_delta 事件不携带文本
     * 到达单个 signature\_delta，然后 content\_block\_stop 关闭该块
     * 文本块打开：content\_block\_start
     * text\_delta 事件流式传输响应
@@ -652,7 +654,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
       "messages": [
         {
           "role": "user",
-          "content": "What is the greatest common divisor of 1071 and 462?"
+          "content": "Plan a no-downtime move of a 2 TB orders table."
         }
       ]
     }'
@@ -663,7 +665,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
     --model claude-opus-5-5 \
     --max-tokens 16000 \
     --thinking '{type: adaptive, display: summarized}' \
-    --message '{role: user, content: "What is the greatest common divisor of 1071 and 462?"}' \
+    --message '{role: user, content: "Plan a no-downtime move of a 2 TB orders table."}' \
     --stream \
     --format jsonl
   ```
@@ -678,7 +680,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
       messages=[
           {
               "role": "user",
-              "content": "What is the greatest common divisor of 1071 and 462?",
+              "content": "Plan a no-downtime move of a 2 TB orders table.",
           }
       ],
   ) as stream:
@@ -702,7 +704,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
     model: "claude-opus-5-5",
     max_tokens: 16000,
     thinking: { type: "adaptive", display: "summarized" },
-    messages: [{ role: "user", content: "What is the greatest common divisor of 1071 and 462?" }]
+    messages: [{ role: "user", content: "Plan a no-downtime move of a 2 TB orders table." }]
   });
 
   for await (const event of stream) {
@@ -732,7 +734,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
       Model = Model.ClaudeOpus5_5,
       MaxTokens = 16000,
       Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
-      Messages = [new UserMessageParam { Content = "What is the greatest common divisor of 1071 and 462?" }]
+      Messages = [new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }]
   };
 
   await foreach (var rawEvent in client.Messages.CreateStreaming(parameters))
@@ -767,7 +769,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   		},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("What is the greatest common divisor of 1071 and 462?")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("Plan a no-downtime move of a 2 TB orders table.")),
   	},
   })
 
@@ -802,7 +804,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
           .thinking(ThinkingConfigAdaptive.builder()
               .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
               .build())
-          .addUserMessage("What is the greatest common divisor of 1071 and 462?")
+          .addUserMessage("Plan a no-downtime move of a 2 TB orders table.")
           .build();
 
       try (var streamResponse = client.messages().createStreaming(params)) {
@@ -843,7 +845,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   $stream = $client->messages->createStream(
       maxTokens: 16000,
       messages: [
-          ['role' => 'user', 'content' => 'What is the greatest common divisor of 1071 and 462?']
+          ['role' => 'user', 'content' => 'Plan a no-downtime move of a 2 TB orders table.']
       ],
       model: Model::CLAUDE_OPUS_5_5,
       thinking: ['type' => 'adaptive', 'display' => 'summarized'],
@@ -876,10 +878,10 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
     max_tokens: 16000,
     # 像这样的普通哈希使用 display:。类型化的 ThinkingConfigAdaptive 类
     # 将其写作 display_（末尾带下划线），以避免遮蔽 Ruby 的 Kernel#display。
-    # 请求中发送的仍然是 display。
+    # 请求中发送的仍是 display。
     thinking: { type: "adaptive", display: "summarized" },
     messages: [
-      { role: "user", content: "What is the greatest common divisor of 1071 and 462?" }
+      { role: "user", content: "Plan a no-downtime move of a 2 TB orders table." }
     ]
   )
 
@@ -896,7 +898,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   ```rust Rust
   let client = anthropic::Client::from_env()?;
 
-  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
   let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
 
@@ -929,12 +931,9 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   data: {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}
 
   event: content_block_delta
-  data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to find the GCD of 1071 and 462 using the Euclidean algorithm.\n\n1071 = 2 × 462 + 147"}}
+  data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to plan a zero-downtime move of the 2TB orders table, but the database and target aren't specified. I'll state my assumptions and lay out a plan with branches for the likely cases."}}
 
-  event: content_block_delta
-  data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "\n462 = 3 × 147 + 21\n147 = 7 × 21 + 0\n\nSo GCD(1071, 462) = 21"}}
-
-  // Additional thinking deltas...
+  // Any additional thinking deltas...
 
   event: content_block_delta
   data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b..."}}
@@ -946,7 +945,7 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   data: {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
 
   event: content_block_delta
-  data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "The greatest common divisor of 1071 and 462 is **21**."}}
+  data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "# No-downtime move of a 2 TB orders table"}}
 
   // Additional text deltas...
 
@@ -961,9 +960,11 @@ Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Cl
   ```
 </Accordion>
 
-设置 `display: "omitted"` 时，思考块打开，一个 `thinking` 字符串为空的 `thinking_delta` 到达，随后是单个 `signature_delta`，然后块关闭。文本流式传输随即开始：
+使用 `display: "summarized"` 时（如前面的示例所示），`thinking_delta` 事件携带摘要。
 
-```sse Output
+使用 `display: "omitted"` 时，该块会有一个或多个空的 `thinking_delta` 事件，然后是其 `signature_delta`。块一关闭，文本就开始流式传输：
+
+```sse Output wrap
 event: content_block_start
 data: {"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}
 
@@ -982,7 +983,7 @@ data: {"type":"content_block_start","index":1,"content_block":{"type":"text","te
 
 使用 `display: "updates"`（处于 beta 阶段）时，推理块的流式传输方式与 `"omitted"` 下相同。每个[进度更新块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)会在它所引出的 `tool_use` 块之前，以 `thinking_delta` 事件的形式流式传输其文本。在进度更新块打开之前出现数秒的停顿是正常的：
 
-```sse Output
+```sse Output wrap
 event: content_block_start
 data: {"type":"content_block_start","index":1,"content_block":{"type":"thinking","thinking":"","signature":""}}
 
@@ -1001,32 +1002,26 @@ data: {"type":"content_block_start","index":2,"content_block":{"type":"tool_use"
 
 在 `"updates"` 下，一旦某个块的 `thinking_delta` 事件携带了非空文本，就将该块视为进度更新。
 
-<Note>
-  在启用思考的情况下使用流式传输时，您可能会注意到文本有时以较大的块到达，并与较小的逐令牌传送交替出现。这是预期行为，尤其是对于思考内容。
-
-  流式传输系统以批次处理内容，这可能会延迟流式事件并将其分组，从而形成这种"块状"传送模式。
-</Note>
-
-有关流式传输的一般机制，请参阅[流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。
+API 以批次流式传输内容，因此文本可能会延迟到达，并以大小不均的块到达，尤其是在思考块中。有关流式传输的一般机制，请参阅[流式传输消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)。
 
 ## 思考与 effort
 
 `thinking` 参数控制 Claude 在回答之前是否在[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)中进行思考；`effort` 参数控制 Claude 在整个响应中投入多少工作量，在自适应模式下，这包括它思考的频率和深度。不要将 `adaptive` 作为 `effort` 的值传递：`adaptive` 是一种思考模式，而不是努力程度级别。
 
-要了解每个 effort 级别对思考行为的影响，请参阅[引导思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)页面上的[各级别思考行为表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#effort-levels)。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 页面记录了该参数本身，包括每个模型支持哪些级别。在 Claude Opus 4.5（唯一支持 effort 的仅扩展思考模型）上，effort 与 `budget_tokens` 组合使用。请参阅[预算规则与调优](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#budget-rules-and-tuning)。
+请选择与您的目标相符的控制方式：
 
-两种控制方式以这种方式分开后，请选择与您的目标相符的那一种：
+* **降低成本或延迟：** 首先降低 effort 级别。它会整体缩减响应，包括思考。
+* **获得更频繁或更深入的思考：** 提高 effort 级别，或参阅[引导 Claude 的思考频率](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
+* **跳过思考：** [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)。如果您的模型不允许，请降低 effort 级别。
+* **限制每个请求的输出：** 设置 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)，这是严格限制。Effort 是软性引导。
 
-* **降低启用思考的工作负载的成本或延迟：** 首先降低 `effort`。它会整体缩减响应，包括思考。
-* **Claude 思考得太少或太浅：** 提高 `effort`，或参阅引导页面上的[引导 Claude 的思考频率](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#tuning-thinking-behavior)。
-* **您需要完全关闭思考：** 在允许的模型上使用 `thinking: {type: "disabled"}`（请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#supported-models)）。Claude Sonnet 5.5 会拒绝 `"disabled"`。它的最低设置是 `thinking: {type: "between_tools"}`，该设置会关闭预先思考。
-* **您需要对开销设置硬性上限：** 使用 `max_tokens`。Effort 是软性引导，`max_tokens` 是严格限制。
+要选择级别，请比较[每个级别对思考的影响](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost#effort-levels)。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 页面列出了每个模型支持的级别。在仅支持扩展思考的模型中，只有 Claude Opus 4.5 支持 effort，它会[与思考预算协同工作](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#budget-rules-and-tuning)。
 
 ## 思考与工具使用
 
 思考可以与[工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)配合，让 Claude 对工具选择进行推理并处理工具结果。有两个约束条件：
 
-1. **工具选择限制（手动模式）：** 手动扩展思考（`thinking: {type: "enabled"}`）下的工具使用仅支持 `tool_choice: {"type": "auto"}`（默认值）或 `tool_choice: {"type": "none"}`。使用 `tool_choice: {"type": "any"}` 或 `tool_choice: {"type": "tool", "name": "..."}` 会导致错误，因为这些选项会强制使用工具，与手动扩展思考不兼容。自适应思考（包括在思考默认开启的模型上）支持强制工具使用，但 Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1 除外（请参阅[响应预填充与强制工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#response-prefill-and-forced-tool-use)）。在接受强制工具使用的情况下，响应以工具调用开始，且没有 `thinking` 块。
+1. **工具选择：** 使用 `tool_choice: {"type": "auto"}`（默认值）或 `tool_choice: {"type": "none"}`。强制工具使用要么返回错误，要么跳过思考，具体取决于模型和思考模式。请参阅[响应预填充与强制工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#response-prefill-and-forced-tool-use)。
 2. **保留思考块：** 返回工具结果时，您必须将助手消息中的思考块完整且未经修改地传回 API。请参阅[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)。
 
 **工具使用循环是一个助手轮次。** 从模型的角度来看，只有当 Claude 完成其完整响应时，助手轮次才会结束，而完整响应可能包括多次工具调用和结果。以下整个序列是单个助手轮次：
@@ -1038,11 +1033,7 @@ User: [tool_result: "20°C, sunny"]
 Assistant: [text: "The weather in Paris is 20°C and sunny"]
 ```
 
-整个轮次在单一思考模式下运行：您无法在轮次中间切换思考，包括在工具使用循环期间。在扩展（手动）模式下，API 还会强制要求启用思考的请求的最后一个助手轮次以思考块开始。自适应模式放宽了这一要求：任何助手轮次都无需以思考块开始。
-
-**轮次中间的冲突会平稳降级。** 如果您在轮次中间切换思考（例如，在发送工具调用和返回其结果之间），API 不会报错。相反，它会针对该请求静默禁用思考。为了保持模型质量，API 可能会剥离会造成无效轮次结构的思考块，或者在对话历史与启用思考不兼容时禁用思考。要确认思考是否处于活动状态，请检查响应中是否存在 `thinking` 块。
-
-**在轮次之间切换，而不是在轮次内切换。** 在每个轮次开始时规划您的思考策略。完成助手轮次后，再为下一个轮次更改思考配置：
+**在轮次之间切换思考，而不是在轮次内切换。** 在整个轮次中，思考保持开启或关闭，并处于同一种模式。完成助手轮次后，再为下一个轮次更改思考配置：
 
 ```text wrap
 User: "What's the weather?"
@@ -1053,7 +1044,11 @@ User: "What about tomorrow?"
 Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 ```
 
-切换思考模式还会使提示缓存失效。请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
+切换思考或更改其模式会使提示缓存失效。请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
+
+**轮次中间的冲突会平稳降级。** 如果您在轮次中间切换思考（例如在工具调用与其结果之间），API 会针对该请求关闭思考，并且不返回错误。要确认思考是否开启，请检查响应中是否有 `thinking` 块。
+
+如果对话历史与思考模式不相符，API 还可能剥离思考块或关闭思考。使用扩展思考时，最后一个助手轮次必须以思考块开始。使用自适应思考时，任何轮次都无需如此。
 
 ### 保留思考块
 
@@ -1080,30 +1075,14 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 
 ### 交错思考
 
-“Interleaved thinking”（交错思考）让 Claude 可以在工具调用之间进行思考，在对每个工具结果采取行动之前先对其进行推理。借助交错思考，Claude 可以：
+“Interleaved thinking”（交错思考）让 Claude 可以在工具调用之间进行思考，从而在决定下一步做什么之前对每个结果进行推理。没有交错思考，Claude 也可以串联工具调用：交错改变的是思考块出现的位置，而不是调用能否串联。
 
-* 在决定下一步做什么之前，对工具调用的结果进行推理
-* 将多个工具调用串联起来，并在其间插入推理步骤
-* 基于中间结果做出更细致的决策
+使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)时，交错会自动进行。在以下模型上，工具调用之间的推理始终出现在思考块中：
 
-<Note>
-  连续的工具调用并不需要交错思考。无论是否使用交错思考，Claude 都可以串联工具调用。交错改变的是思考块在工具调用之间出现的位置，而不是工具调用能否串联。
-</Note>
-
-使用自适应思考时，交错思考在[所有支持自适应思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上都会自动启用。在以下模型上，工具调用之间的推理始终出现在思考块中：
-
-* Claude Fable 5.2
-* Claude Mythos 5.2
-* Claude Fable 5.1
-* Claude Mythos 5.1
-* Claude Fable 5
-* Claude Mythos 5
-* Claude Mythos Preview
-* Claude Opus 5.5
-* Claude Opus 5
+* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
+* Claude Mythos 5.2、Claude Mythos 5.1、Claude Mythos 5 和 Claude Mythos Preview
+* Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8 和 Claude Opus 4.7
 * Claude Sonnet 5.5
-* Claude Opus 4.8
-* Claude Opus 4.7
 
 在使用手动扩展思考的模型上，交错需要 beta 标头，并且会改变思考预算的计算方式。[手动模式下的交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#interleaved-thinking)介绍了各模型的规则以及特定平台的标头行为。
 
@@ -1113,9 +1092,14 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 
 ### 工具调用之间的进度更新
 
-在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Fable 5 上，模型可以在工具调用之间编写 “progress update”（进度更新）。进度更新是关于模型刚刚发现了什么以及接下来要做什么的说明，它是为观察智能体的人编写的，而不是作为推理。每个进度更新都作为独立的 `thinking` 块返回，带有自己的 `signature`，与同一位置的任何推理块分开。它紧接在它所引出的 `tool_use` 或 `server_tool_use` 块之前。每次工具调用之前最多有一个进度更新，且模型可以跳过其中任何一个。进度更新不是[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)：无论工具调用之间是否出现推理块，进度更新都会出现，并且一个响应可以同时包含两者。
+“Progress update”（进度更新）是为观察智能体的人编写的说明，与模型的推理分开。它说明模型刚刚发现了什么以及接下来要做什么。以下模型可以在工具调用之间编写进度更新：
 
-进度更新块包含的内容取决于 [`display`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)：
+* Claude Fable 5.2、Claude Fable 5.1 和 Claude Fable 5
+* Claude Mythos 5.2 和 Claude Mythos 5.1
+* Claude Opus 5.5
+* Claude Sonnet 5.5
+
+更新会作为独立的带签名 `thinking` 块返回，紧接在它所引出的 `tool_use` 或 `server_tool_use` 块之前。较短的更新也可能改为以 `text` 块的形式返回。进度更新块包含的内容取决于 [display 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)：
 
 | `display` | 推理块 | 进度更新块 |
 | ----- | ----- | ----- |
@@ -1123,13 +1107,11 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 | `"updates"`（beta） | `thinking` 字段为空 | 摘要文本 |
 | `"summarized"` | 摘要文本 | 摘要文本，无法与推理块区分 |
 
-在 Claude Sonnet 5.5 上，最低的思考设置是 `thinking: {type: "between_tools"}`。它会关闭预先思考，并且每个进度更新都会附带摘要文本返回，就像在 `display: "updates"` 下一样。`between_tools` 仅在 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 为 `high` 或以下时被接受。在 `xhigh` 或 `max` 下，使用该设置的请求会返回 400 错误。`between_tools` 不接受任何其他字段：与其一起发送 `display`、`budget_tokens` 或 `block_binding` 都会返回 400 错误。该设置适用于所有提供 Claude Sonnet 5.5 的平台。请原样传回这些块：您传回的进度更新块会为模型提供它所编写的完整说明，而不是摘要。
-
-对于隐藏推理、并在每一步向用户显示状态行的智能体界面，请使用 `display: "updates"`。在该设置下，任何带有非空文本的 `thinking` 块都是进度更新，因此只渲染这些块即可。该功能处于 beta 阶段，需要 beta 标头 `thinking-display-updates-2026-08-18`。要在云平台上发送该标头，请参阅[其他平台上的 beta 功能](https://platform.claude.com/docs/zh-CN/api/beta-headers#beta-features-on-other-platforms)。如果没有该标头，API 会拒绝该值，并返回与未知 `display` 值相同的 400 `invalid_request_error`。
+要显示进度更新并隐藏推理，请设置 `display: "updates"` 并发送 beta 标头 `thinking-display-updates-2026-08-18`：
 
 ```json
 {
-  "model": "claude-fable-5-1",
+  "model": "claude-opus-5-5",
   "max_tokens": 16000,
   "thinking": { "type": "adaptive", "display": "updates" },
   "tools": [
@@ -1155,7 +1137,7 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 }
 ```
 
-在 `"updates"` 下，`tool_result` 之后的响应开头如下所示。第一个块是推理，保持为空，与 `"omitted"` 下一样。第二个块携带文本，因此它是进度更新。在 `"summarized"` 下两个块都携带文本，而在 `"omitted"` 下两个块都为空。
+此时任何带有文本的 `thinking` 块都是进度更新，因此请将这些块与 `text` 块一起渲染。在以下针对 `tool_result` 的响应中，第一个块是推理，第二个块是进度更新：
 
 ```json Output
 {
@@ -1180,14 +1162,25 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 }
 ```
 
-使用进度更新时，请注意以下几点：
+按如下方式处理进度更新：
 
-* 像其他 `thinking` 块一样，将进度更新块与助手轮次的其余部分一起原样传回。
-* 您收到的文本是进度更新的摘要，通常为一两句话。不要依赖其长度。进度更新按其完整长度计入 `usage.output_tokens`，而不是按摘要长度计算。
-* 在任何 `display` 值下，进度更新块都可能以空 `thinking` 字段返回。对于空块，不要渲染任何内容。在 `"updates"` 下，它看起来与空推理块相同，无需单独处理。
-* 当响应在工具调用或工具结果之后不久因 `max_tokens`、`model_context_window_exceeded` 或 `stop_sequence` 而停止时，其最后一个块可能是一个进度更新块，代表模型尚未完成的工作。在 `"updates"` 和 `"summarized"` 下，其文本恰好为 `This part of the response was interrupted before it finished.`，您可以像显示其他更新一样显示它。在 `"omitted"` 下它为空。要继续，请原样传回助手轮次，并追加一条新的 `user` 消息（针对该轮次中的每个 `tool_use` 块附带一个 `tool_result`）。
-* 在流式传输时，预计进度更新块打开前会有数秒的停顿。请参阅[流式传输思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)中的 `"updates"` 跟踪。
-* 在较高的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 下以及在较长的工具链中，这些模型编写的进度更新会更少。如果您的界面依赖于它们，请参阅[要求提供面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#ask-for-user-facing-progress-updates)。对于 Claude Opus 5.5 和 Claude Sonnet 5.5，请参阅[为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates)或[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#user-facing-progress-updates)中的"面向用户的进度更新"部分。对于 Claude Fable 5.2，请参阅[在较长轮次中让用户了解进展](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#keep-users-informed-during-long-turns)。
+* **不要期望每一步都有更新：** 无论是否使用[交错思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#interleaved-thinking)，每个工具调用最多有一个更新。在较高的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 下以及在较长的工具链中，模型编写的更新可能会更少。要通过提示获得更多更新，请在[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)中找到您模型的指南。
+* **不要显示空块：** 在任何 display 设置下，进度更新块都可能为空。
+* **允许任意长度：** 说明的摘要通常为一两句话，但这并不能保证。
+* **流式传输时预计会有停顿：** 进度更新块打开前可能会经过数秒。有关事件，请参阅[流式传输思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)。
+* **原样传回每个块：** 包括空块。模型会获得它所编写的完整说明，而不是摘要。计入您输出令牌的也是完整说明。
+
+如果没有其 beta 标头，`"updates"` 会返回与未知值相同的 400 `invalid_request_error`。要在云平台上发送该标头，请参阅[其他平台上的 beta 功能](https://platform.claude.com/docs/zh-CN/api/beta-headers#beta-features-on-other-platforms)。
+
+使用 [Claude Sonnet 5.5 上的 `"between_tools"`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off) 时，请省略 `display` (ruby: `display_`; csharp, go: `Display`)。更新会附带其摘要文本返回，就像在 `"updates"` 下一样。
+
+#### 继续被中断的响应
+
+响应可能会在工具调用或工具结果之后不久因 `max_tokens`、`model_context_window_exceeded` 或 `stop_sequence` 而停止。此时，其最后一个块可能是一个代表未完成工作的进度更新，您可以像显示其他更新一样显示它。
+
+在 `"updates"` 和 `"summarized"` 下，其文本恰好为 `This part of the response was interrupted before it finished.`。在 `"omitted"` 下，它为空。
+
+要继续，请原样传回助手轮次，并追加一条新的 `user` 消息。针对该轮次中的每个 `tool_use` 块附带一个 `tool_result`。
 
 ### 按模型划分的思考块保留
 
@@ -1203,25 +1196,19 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 
 代价是上下文占用：在保留全部轮次的模型上，长对话会消耗更多上下文空间，因为保留的思考块与其他对话历史一样计为输入（请参阅[思考与上下文窗口](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-the-context-window)）。在这两种机制下，该行为都是自动的。请按照[保留思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)中的说明，继续传回完整、未经修改的思考块。要在任一方向上覆盖默认行为，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
 
-**在对话中途切换模型。** 切换模型时（例如在[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)之后），请继续原样传回思考块。思考块只能由生成它的模型和某些其他模型读取。API 会忽略或丢弃目标模型无法读取的块（请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。下面的列表针对其中的每个模型，列出了该模型可以读取哪些块，以及哪些模型可以读取它的块：
+## 在对话中途切换模型
 
-* **Claude Fable 5.2 和 Claude Mythos 5.2：** 在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，它们可以读取彼此的思考块。在这些平台上，它们还可以读取来自其他模型的块，包括 Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。没有任何其他模型可以读取 Claude Fable 5.2 或 Claude Mythos 5.2 的块。因此，从它们中的任何一个切换到这对模型之外的模型都会丢弃之前轮次的推理。
-* **Claude Fable 5.1 和 Claude Mythos 5.1：** 它们可以读取彼此的思考块以及[较早模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)的思考块，但 Claude Mythos Preview 的思考块除外。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 和 Claude Mythos 5.2 也可以读取它们的块。其他模型都不能。从它们可以读取其块的模型切换到 Claude Fable 5.1 或 Claude Mythos 5.1 会保留对话的推理。从它们中的任何一个切换到无法读取其块的模型则会丢弃推理。
-* **Claude Opus 5.5：** 它可以读取来自 Claude Opus 5 以及[较早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的思考块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，它还可以读取来自 Claude Sonnet 5.5 和 Claude Haiku 5.5 的思考块。它不能读取来自 Claude Fable 和 Claude Mythos 模型的思考块。在 Claude API 上，Claude Fable 5.1 和 Claude Mythos 5.1 可以读取 Claude Opus 5.5 的块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 和 Claude Mythos 5.2 也可以读取它们。在 Claude API 上从 Claude Opus 5.5 升级切换到 Claude Fable 5.1 会保留之前轮次的推理。从 Claude Fable 5.1 切换到 Claude Opus 5.5 则会丢弃推理。
-* **Claude Sonnet 5.5：** 它可以读取来自 Claude Sonnet 5、Claude Opus 4.8、Claude Haiku 4.5 以及[更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的思考块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，它还可以读取来自 Claude Haiku 5.5 的思考块。它不能读取来自 Claude Opus 5、Claude Opus 5.5 或任何 Claude Fable 或 Claude Mythos 模型的思考块。在这两个平台上，Claude Opus 5.5、Claude Fable 5.2 和 Claude Mythos 5.2 可以读取 Claude Sonnet 5.5 的块。其他模型都不能。在这些平台上从 Claude Sonnet 5.5 升级切换到这三个模型之一会保留之前轮次的推理。从 Claude Sonnet 5.5 进行的任何其他切换都会丢弃推理。
-* **Claude Haiku 5.5：** 它可以读取来自 Claude Sonnet 5、Claude Opus 4.8、Claude Haiku 4.5 以及[更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的思考块。它不能读取来自 Claude Opus 5、Claude Opus 5.5、Claude Sonnet 5.5 或任何 Claude Fable 或 Claude Mythos 模型的思考块。有四个模型可以读取 Claude Haiku 5.5 的块：Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2 和 Claude Mythos 5.2。它们在 Claude API 和 Claude Models on Google Cloud (Google managed) 上可以这样做。其他模型都不能。
+当您[切换模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)时（例如在[分类器拒绝回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)之后），请继续原样传回思考块。如果剥离它们，您会丢失新模型可以读取的任何推理。您还会失去[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)，因为回退抵扣要求请求体保持不变。
 
-切换模型时不要剥离思考块。API 会丢弃无法读取的块且不对其计费，而能够读取它们的模型仍会收到它们。剥离还会使您失去[回退额度](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)，因为回退额度要求请求体保持不变。
+每个模型只能读取自己的块以及某些其他模型的块。API 会忽略或丢弃其余的块，且不对其计费。要了解某次切换是否会保留推理，请查看[模型切换表](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
 
 ## 保留思考
 
-在[支持保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，每个传回思考块的请求都会经过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。如果您的代码更改了 `system`、`tools` 或较早的消息，则已经位于该更改之后的每个思考块都无法通过前缀检查。此时，该请求可能会收到 400 错误。
-
-另有两条规则会丢弃思考块，且不会报错。一个模型只能读取部分其他模型的思考块（请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。此外，来自某些模型的块仅在生成它们的账户或与之关联的账户中有效（请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)）。
-
-具有"preserved thinking"（保留思考）的模型是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。
+在[支持保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，思考块与其之前的内容绑定：系统提示、工具和较早的消息。如果您的代码更改了其中任何一项并传回该块，该块将无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。此时，该请求可能会收到 400 错误。
 
 有关什么算作更改以及应改为发送什么，请参阅[思考块的前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks)。如果请求因“The block is bound to a different conversation”而失败，请前往[修复绑定到其他对话的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation)。
+
+除前缀检查外，另有两条规则会丢弃思考块，且不会报错。一个模型只能读取部分其他模型的思考块（请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)）。此外，来自某些模型的块仅在生成它们的账户或与之关联的账户中有效（请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)）。
 
 ## 思考与提示缓存
 
@@ -1231,7 +1218,7 @@ Assistant: [thinking] + [text: "..."] (thinking enabled - new turn)
 
 在 `adaptive`、`enabled` 和 `disabled` 之间切换，或更改 `budget_tokens`，都会使缓存断点失效。消息级断点总是会未命中，而工具和系统提示断点也可能未命中，具体取决于模型在何处渲染该配置。更改 effort 值可能会使任何模型上的消息级断点失效。在 Claude Opus 5、Claude Sonnet 5、Claude Fable 5、Claude Mythos 5 以及支持 effort 的更早模型上，更改 effort 值还可能使工具和系统提示断点失效。请将任何思考或顶层 effort 变更视为使整个缓存失效。
 
-在支持[逐消息 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的模型上，通过 `messages` 中的 `role: "system"` 消息进行的 effort 变更会使缓存前缀保持不变。保持相同配置的连续请求会保留缓存，并且将参数显式设置为其默认值等同于省略该参数。
+在支持[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的模型上，通过 `messages` 中的 `role: "system"` 消息进行的 effort 变更会使缓存前缀保持不变。保持相同配置的连续请求会保留缓存，并且将参数显式设置为其默认值等同于省略该参数。
 
 在任何[保留思考条件](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-thinking)下被 API 丢弃的思考块，会从该块的位置开始改变缓存前缀。原样传回的块会使缓存保持完整。
 
@@ -1402,11 +1389,20 @@ User: [Text response, cache=True]
 
 ### 采样参数
 
-在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5 和 Claude Haiku 5.5 上，无论是否使用思考，非默认的 `temperature`、`top_p` 或 `top_k` 值在每个请求上都会返回 400 错误。在这些模型上，`top_p` 的默认值为 `0.99`，因此 `top_p` 为 `1` 会返回 400 错误，同时包含 `temperature` 和 `top_p` 的请求也会返回 400 错误，即使它们都是默认值。请参阅[移除采样参数](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#remove-sampling-parameters)。从 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sampling-parameters) 开始，包含任意值的 `temperature`、`top_p` 或 `top_k` 的请求在每个模型上都会返回 400 错误。在较旧的模型上（在 `2026-10-21` 之前的 API 版本中），该限制仅在启用思考时适用：`temperature` 和 `top_k` 与思考不兼容，而 `top_p` 允许取 0.95 到 1 之间的值。
+省略 `temperature`、`top_p` 和 `top_k`。在 [API 版本 `2026-10-21`](https://platform.claude.com/docs/zh-CN/api/migration-2026-10-21#sampling-parameters) 及更高版本中，包含其中任何一个参数的请求在每个模型上都会返回 400 错误。在较早的 API 版本中，限制取决于模型：
+
+* **Claude 4.7 及更高版本的模型和 Claude Mythos Preview：** 无论是否开启思考，非默认值都会返回 400 错误。`temperature` 的默认值为 `1`。`top_p` 的默认值为 `0.99`，因此 `top_p` 为 `1` 会失败。同时发送 `temperature` 和 `top_p` 即使都是默认值也会失败。
+* **Claude 4.6 及更早的模型：** 开启思考时，您只能更改 `top_p`，且其值必须在 `0.95` 到 `1` 之间。
 
 ### 响应预填充与强制工具使用
 
-Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错误拒绝预填充的最终助手轮次，无论是否启用思考（请参阅[不支持预填充](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)）。在较早的模型上，启用思考时无法预填充助手响应。强制工具使用（`tool_choice: {"type": "any"}` 或 `{"type": "tool", ...}`）与手动扩展思考不兼容，但可与自适应思考配合使用。例外情况是 Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1，它们在每个请求上都会以 400 错误拒绝强制工具使用。在这些模型上，请改用 `tool_choice: {"type": "auto"}` 配合[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。在接受强制工具使用的情况下，响应以工具调用开头，并且没有 `thinking` 块。要让模型在调用工具之前进行思考，请使用 `tool_choice: {"type": "auto"}` 并在提示中说明何时使用该工具。请参阅[结合工具使用进行思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)。
+Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错误拒绝预填充的最终助手轮次，无论是否启用思考。请参阅[不支持预填充](https://platform.claude.com/docs/zh-CN/api/errors#prefill-not-supported)。在较早的模型上，API 接受文本预填充，但会在关闭思考的情况下运行该请求。
+
+要让 Claude 在调用工具之前进行思考，请使用 `tool_choice: {"type": "auto"}` 并在提示中说明何时使用该工具。强制工具使用（`{"type": "any"}` 或 `{"type": "tool", ...}`）要么失败，要么跳过思考：
+
+* **[拒绝强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)：** 请求始终返回 400 错误。要获得符合 schema 的输出，请改用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)或[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
+* **其他模型，使用扩展思考时：** 请求返回错误。
+* **其他模型，使用自适应思考时：** 响应以工具调用开头，并且没有 `thinking` 块。
 
 ### 输出限制
 
@@ -1469,23 +1465,21 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：默认开启。在接受该值的模型上，`thinking: {"type": "disabled"}` 会将其关闭。在默认关闭的模型上，设置 `thinking` 即可将其开启。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。由 Managed Agents 设置思考配置；智能体定义中没有 `thinking` 字段。
 
-* 可用性：默认开启
-* 用法：在接受该值的模型上，`thinking: {"type": "disabled"}` 会将其关闭。在默认关闭的模型上，设置 `thinking` 即可将其开启。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：始终开启
-* 用法：由 Managed Agents 设置思考配置；智能体定义中没有 `thinking` 字段。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 数据处理
 
@@ -1493,7 +1487,7 @@ Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 会以 400 错�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 
 适用的端点：
 

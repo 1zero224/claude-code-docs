@@ -208,7 +208,7 @@ featureMetadata:
 * 函数调用的 `strict` 参数会被忽略，这意味着工具使用的 JSON 不保证遵循所提供的 schema。如需保证 schema 一致性，请使用原生的[带结构化输出的 Claude API](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 * `response_format` 仅接受带有 `strict: true` 的 `json_schema`。设置 `json_object` 或 `text` 的请求会返回 400 错误。
 * 在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，低于 1 的 `temperature` 或 `0.99` 以外的 `top_p` 会返回 400 错误。请省略这两个字段。
-* 在[部分模型](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#simple-fields)上，强制进行工具调用的 `tool_choice`（`"required"` 或指定名称的函数）会返回 400 错误。请改用 `"auto"`。
+* 在[部分模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)上，强制进行工具调用的 `tool_choice`（`"required"` 或指定名称的函数）会返回 400 错误。请改用 `"auto"`。
 * `reasoning_effort` 会被忽略。有关思考如何通过兼容层工作，请参阅[思考支持](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk#thinking-support)。
 * 不支持音频和文件输入。包含 `input_audio` 或 `file` 内容部分的请求会返回 400 错误。
 * 不支持提示缓存。如需使用提示缓存，请使用原生 [Claude API](https://platform.claude.com/docs/zh-CN/api/overview)。
@@ -227,15 +227,12 @@ OpenAI SDK 的大多数输入都可以直接映射到 Claude API 参数，但一
 
 ### 思考支持
 
-在 Claude 5 模型和 Claude Mythos Preview 上，[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)默认开启，因此您可以省略 `thinking` 字段。如需通过兼容层在其他模型上使用思考，请将请求体的 `thinking` 字段设置为 `{"type": "enabled", "budget_tokens": N}`。`N` 必须至少为 1,024，并且小于 `max_tokens` 或 `max_completion_tokens`（以您设置的为准）。
+[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)的使用方式取决于模型：
 
-兼容层与原生 Claude API 在以下方面有所不同：
+* **Claude 5 及更高版本的模型以及 Claude Mythos Preview：**&#x7701;略 `thinking` 字段。思考默认开启。
+* **其他模型：**&#x5C06; `thinking` 设置为 `{"type": "enabled", "budget_tokens": N}`。`N` 必须至少为 1,024，并且小于 `max_tokens` 或 `max_completion_tokens`（以您设置的为准）。
 
-* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
-* 将 `thinking` 设置为 `{"type": "adaptive"}` 会返回 400 错误。
-* 在原生 Claude API 中[拒绝 `enabled` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)上，兼容层会将 `enabled` 转换为自适应思考。在这些模型上，`budget_tokens` 是必需的，但不起作用。
-
-OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中的额外字段发送。
+OpenAI SDK 没有 `thinking` 参数，因此以下 Claude Sonnet 4.6 示例将其作为请求体中的额外字段发送。
 
 <CodeGroup exclude="shell, php">
   ```python Python
@@ -308,6 +305,12 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
   ```
 </CodeGroup>
 
+思考在兼容层中的工作方式与原生 Claude API 有所不同：
+
+* 响应不包含 Claude 的思考内容。原生 Claude API 可以返回[摘要形式的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#summarized-thinking)。
+* 将 `thinking` 设置为 `{"type": "adaptive"}` 会返回 400 错误。
+* 在原生 Claude API 中[拒绝 `enabled` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#rejected-configurations)上，兼容层会将 `enabled` 转换为自适应思考。在这些模型上，`budget_tokens` 是必需的，但不起作用。
+
 ## 速率限制
 
 速率限制遵循 Anthropic 针对 `/v1/messages` 端点的[标准限制](https://platform.claude.com/docs/zh-CN/api/rate-limits)。
@@ -327,11 +330,11 @@ OpenAI SDK 没有 `thinking` 参数，因此以下示例将其作为请求体中
 | `stream_options` | 完全支持 |
 | `top_p` | 传递给模型。Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 对于除默认值 `0.99` 以外的任何值都会返回 400 错误，因此请省略此参数。同时设置 `temperature` 和 `top_p` 的请求也会返回 400 错误。请参阅[使用 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)。 |
 | `parallel_tool_calls` | 完全支持 |
-| `tool_choice` | 有限支持。`"required"` 和指定名称的函数会强制进行工具调用。部分模型在强制工具使用时会返回 400 错误：Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 Claude Mythos 5.1。在这些模型上请使用 `"auto"`。请参阅[强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)。 |
+| `tool_choice` | 有限支持。在[部分模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)上，使用 `"required"` 或指定名称的函数强制进行工具调用会返回 400 错误。在这些模型上请使用 `"auto"`。 |
 | `stop` | 所有非空白停止序列均有效 |
 | `temperature` | 介于 0 和 1 之间（含边界）。大于 1 的值将被限制为 1。在 Claude 4.7 及更高版本的模型以及 Claude Mythos Preview 上，任何低于 1 的值都会返回 400 错误，因此请省略此参数。请参阅[使用 Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)。 |
 | `n` | 必须恰好为 1。任何其他值都会返回 400 错误。 |
-| `response_format` | 有限支持。仅接受带有 `strict: true` 的 `json_schema`，并且适用结构化输出的 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。任何其他值（包括 `json_object` 和 `text`）都会返回 400 错误。 |
+| `response_format` | 有限支持。仅接受带有 `strict: true` 的 `json_schema`，并且适用结构化输出的 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。任何其他值（包括 `json_object` 和 `text`）都会返回 400 错误。 |
 | `response_format.json_schema.description` | 忽略。请改为将文本放在 `schema` 内的 `description` 中。 |
 | `logprobs` | 忽略 |
 | `metadata` | 忽略 |
@@ -513,10 +516,8 @@ OpenAI SDK 兼容性在所有模型上可用。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |

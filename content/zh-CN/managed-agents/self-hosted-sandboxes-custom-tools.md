@@ -693,49 +693,56 @@ SDK 的[客户端 MCP 辅助函数](https://platform.claude.com/docs/zh-CN/agent
 
       ```rust Rust
       // cargo add rmcp --features client,transport-streamable-http-client-reqwest
-
-      use anthropic::types::beta::agents::{
-          AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
-          BetaManagedAgentsCustomToolInputSchema, BetaManagedAgentsCustomToolParams,
-          BetaManagedAgentsModel, BetaManagedAgentsWebFetchToolConfigParams,
-          BetaManagedAgentsWebSearchToolConfigParams,
+      use anthropic::{
+          Client,
+          types::beta::agents::{
+              AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params,
+              BetaManagedAgentsCustomToolInputSchema, BetaManagedAgentsCustomToolParams,
+              BetaManagedAgentsModel, BetaManagedAgentsWebFetchToolConfigParams,
+              BetaManagedAgentsWebSearchToolConfigParams,
+          },
       };
       use rmcp::{ServiceExt, transport::StreamableHttpClientTransport};
 
       const MCP_SERVER_URL: &str = "http://mcp.internal.example.com:8000/mcp";
 
-      // 请在创建智能体的位置运行此代码，而不是在 worker 主机上运行。
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anyhow::Result<()> {
+          // 请在创建智能体的位置运行此代码，而不是在 worker 主机上运行。
+          let client = Client::from_env()?;
 
-      let transport = StreamableHttpClientTransport::from_uri(MCP_SERVER_URL);
-      let mcp_client = ().serve(transport).await?;
+          let transport = StreamableHttpClientTransport::from_uri(MCP_SERVER_URL);
+          let mcp_client = ().serve(transport).await?;
 
-      let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
-          .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
-          .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
-      let mut params = AgentCreateParams::builder()
-          .name("Internal tools agent")
-          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
-          .add_tool(toolset)
-          .build();
-
-      for tool in mcp_client.list_all_tools().await? {
-          // MCP 字段与自定义工具声明中的字段一一对应。
-          // schema 的关键字会原样传递给 SDK。
-          let schema = BetaManagedAgentsCustomToolInputSchema::try_from(tool.schema_as_json_value())?;
-          let description = tool.description.filter(|text| !text.is_empty());
-          let custom_tool = BetaManagedAgentsCustomToolParams::builder()
-              .name(tool.name.clone())
-              .description(description.unwrap_or(tool.name))
-              .input_schema(schema)
+          let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+              .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false))
+              .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+          let mut params = AgentCreateParams::builder()
+              .name("Internal tools agent")
+              .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+              .add_tool(toolset)
               .build();
-          params = params.add_tool(custom_tool);
+
+          for tool in mcp_client.list_all_tools().await? {
+              // MCP 字段与自定义工具声明中的字段一一对应。
+              // schema 的关键字会原样传递给 SDK。
+              let schema = BetaManagedAgentsCustomToolInputSchema::try_from(tool.schema_as_json_value())?;
+              let description = tool.description.filter(|text| !text.is_empty());
+              let custom_tool = BetaManagedAgentsCustomToolParams::builder()
+                  .name(tool.name.clone())
+                  .description(description.unwrap_or(tool.name))
+                  .input_schema(schema)
+                  .build();
+              params = params.add_tool(custom_tool);
+          }
+
+          let agent = client.beta().agents().create(params).await?;
+          println!("{}", agent.id);
+
+          mcp_client.cancel().await?;
+
+          Ok(())
       }
-
-      let agent = client.beta().agents().create(params).await?;
-      println!("{}", agent.id);
-
-      mcp_client.cancel().await?;
       ```
     </CodeGroup>
   </Step>

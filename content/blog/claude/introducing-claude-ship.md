@@ -53,33 +53,30 @@ Learn more in [documentation](https://code.claude.com/docs/en/claude-ship).
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
-Article Dec 16, 2026
-### How the Claude Code team uses Artifacts
-Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
-](https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts)[
-Article Dec 16, 2026
-### Rethinking Claude Code best practices
-Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+Article Dec 18, 2026
+### Salesforce’s Meir Amiel on why safeguards belong in architecture
+Salesforce's Chief Trust and Infrastructure Officer on protecting more than two decades of customer trust, and the questions security leaders should ask before running frontier AI.
+](https://claude.com/resources/articles/salesforce-meir-amiel-on-why-safeguards-belong-in-architecture)[
+Article Dec 18, 2026
+### Morgan Stanley works with Claude to investigate financial differences and help fund administration
+Morgan Stanley worked with Anthropic to create agents that trace information and investigate exceptions, giving finance and fund specialists more time for work that requires their judgment.
+](https://claude.com/resources/articles/morgan-stanley-works-with-claude)[
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
+Claude Platform
+](https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards)[
+Article Dec 17, 2026
+### How T-Mobile uses Claude to reimagine the customer experience
+From launching new wireless experiences to tackling complex engineering challenges in minutes, T-Mobile is using Claude to improve how it builds technology and delivers better customer experiences.
 Claude Code
-
-(opens in new tab)](https://claude.dev/blog/rethinking-claude-code-best-practices/)[
-Article Dec 16, 2026
-### Let users sign up and connect to your plugin with their Claude account
-Developers can now add Claude as a sign in option for their plugin. Available today in beta.
-Claude apps
-](https://claude.com/resources/articles/connect-plugins-with-claude-account)[
-Article Dec 16, 2026
-### Advancing Claude for Microsoft 365
-Claude Enterprise
-](https://claude.com/resources/articles/claude-for-microsoft-365-enterprise)[
-Article Dec 15, 2026
-### Making Claude Science easier to use and share
-Researchers can now use Claude Science alongside their other projects and tools in Claude.
-Claude Science
-](https://claude.com/resources/articles/claude-science-easier-to-use-and-share)[
-Article Dec 15, 2026
-### Bringing Salesforce into Claude
-Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
-Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)
+](https://claude.com/resources/articles/how-t-mobile-uses-claude)
 View more

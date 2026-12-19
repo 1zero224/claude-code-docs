@@ -4343,6 +4343,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `ErrorCodeOrganizationMediaURLsDisabled` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `ErrorCodeUserProfileBillingNotAuthorized` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -4374,6 +4378,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `ErrorCodeRampLimitExceeded` (HTTP status 429, error code `ramp_limit_exceeded`)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `ErrorCodeSchemaCompilationRateLimitExceeded` (HTTP status 429, error code `schema_compilation_rate_limit_exceeded`)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `ErrorCodeCMEKKeyUnreachable` (HTTP status 503, error code `cmek_key_unreachable`)
 
@@ -7411,6 +7419,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ErrorCodeToolReferenceUnresolved` (HTTP status 400, error code `tool_reference_unresolved`)
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `ErrorCodeOrganizationMediaURLsDisabled` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
 
 - `ErrorCodeRequestBodyTooLargeAfterDecoding` (HTTP status 413, error code `request_body_too_large_after_decoding`)
 
@@ -29970,6 +29982,12 @@ func main() {
 
     This text is not guaranteed to be stable. `null` when no explanation is available for the category.
 
+### Schema Compilation Rate Limit Exceeded Error Details
+
+- `type SchemaCompilationRateLimitExceededErrorDetails`
+
+  - `ErrorCode SchemaCompilationRateLimitExceededErrorCode`
+
 ### Search Result Block Param
 
 - `type SearchResultBlockParam`
@@ -39986,6 +40004,14 @@ HTTP status 404, error code `thread_not_found`
 - `const ErrorCodeThreadNotFound ErrorCode = "thread_not_found"`
 
   No usable Thread state was found for `previous_message_id`. Replay the full conversation with `thread: {"type": "create"}` to start a new Thread.
+
+### ErrorCodeSchemaCompilationRateLimitExceeded
+
+HTTP status 429, error code `schema_compilation_rate_limit_exceeded`
+
+- `const ErrorCodeSchemaCompilationRateLimitExceeded ErrorCode = "schema_compilation_rate_limit_exceeded"`
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 ### ErrorCodeCompactionUnavailable
 

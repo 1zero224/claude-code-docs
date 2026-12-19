@@ -30,7 +30,7 @@ Claude Opus 5.5 专为长时间运行的智能体编码和知识工作而构建�
 错误消息如下：
 
 ```text wrap
-"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and "output_config.effort" to control thinking behavior.
+"thinking.type.disabled" is not supported for this model. Use "thinking.type.adaptive" and to minimize thinking, set "output_config.effort" to "low".
 ```
 
 ```text wrap
@@ -53,16 +53,14 @@ tool_choice: type "tool" and "any" are not supported for this model.
 
 每个 thinking block（思考块）都会记录生成它的模型。切换模型的对话只有在切换后的模型能够读取先前模型的思考块时，才会保留其先前的推理内容：
 
-| 切换 | 是否保留推理内容 |
-| ----- | ----- |
-| 从 Claude Opus 5 或更早版本、Claude Sonnet 5 或更早版本，或 Claude Haiku 4.5 或更早版本切换到 Claude Opus 5.5 | 是 |
-| 从 Claude Sonnet 5.5 或 Claude Haiku 5.5 切换到 Claude Opus 5.5 | 是，仅限 Claude API 和 Claude Models on Google Cloud (Google managed) |
-| 从 Claude Fable 或 Claude Mythos 模型切换到 Claude Opus 5.5 | 否 |
-| 从 Claude Opus 5.5 切换到 Claude Fable 5.2 或 Claude Mythos 5.2 | 是，仅限 Claude API 和 Claude Models on Google Cloud (Google managed) |
-| 从 Claude Opus 5.5 切换到 Claude Fable 5.1 或 Claude Mythos 5.1 | 是，仅限 Claude API |
-| 从 Claude Opus 5.5 切换到任何其他模型 | 否 |
+| 源 Claude 模型 | 目标 Claude 模型 | 是否保留推理内容 |
+| ----- | ----- | ----- |
+| Opus 5 或更早版本、Sonnet 5.5 或更早版本，或 Haiku 5.5 或更早版本 | Opus 5.5 | 是 |
+| 任何 Fable 或 Mythos 模型 | Opus 5.5 | 否 |
+| Opus 5.5 | Fable 5.2、Mythos 5.2、Fable 5.1 或 Mythos 5.1 | 是 |
+| Opus 5.5 | 任何其他模型 | 否 |
 
-当请求中携带目标模型无法读取的思考块时，API 会在模型接收之前将其丢弃。请求会成功，且被丢弃的思考块不会计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，API 会在顶层的 `input_transformations` 数组中报告丢弃情况。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。对于不涉及 Claude Opus 5.5 的切换，请参阅[在 Claude API 上哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
+当请求中携带目标模型无法读取的思考块时，API 会在模型接收之前将其丢弃。请求会成功，且被丢弃的思考块不会计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，API 会在顶层的 `input_transformations` 数组中报告丢弃情况。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。对于不涉及 Claude Opus 5.5 的切换，请参阅[哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
 
 API 还会检查 Claude Opus 5.5 思考块之前的任何内容自模型生成该思考块以来是否发生了变化。这项 “prefix check”（前缀检查）涵盖 `system` 提示、`tools` 以及每一条更早的消息。请保持对话仅追加：使用[对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)来更改指令或工具，而不是进行编辑。
 
@@ -104,8 +102,8 @@ Claude Opus 5.5 与 Claude Opus 5 在若干方面存在差异，这些差异无�
 
 * **默认 effort 为 `medium`。** 省略 `effort` 的请求以 `medium` 运行；在 Claude Opus 5 上则以 `high` 运行。请显式设置 `effort` 并重新运行您的参数扫描；请参阅[校准 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#calibrate-effort)。
 * **在给定 effort 级别下每轮思考更多。** 在相同的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 设置下，该模型每轮的思考往往比 Claude Opus 5 更多，在 `xhigh` 和 `max` 下尤为明显。请重新运行 effort 扫描，而不是沿用原有设置，并在 `max_tokens` 中为思考预留空间。请参阅[校准 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#calibrate-effort)。
-* **工具调用之间的文本以思考块形式返回。** 模型在工具调用之间写下的简短说明会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)而非 `text` 块的形式到达。在默认 `display: "omitted"` 下，将其流式传输给用户的应用程序在工具调用之间会保持静默，且不会出现错误。迁移指南说明了[如何接收工具调用之间的文本](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#text-between-tool-calls)。有关如何请求更多此类更新，请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates)。
-* **更多安全防护类别。** 除网络安全分类器外，该模型还运行生物安全分类器。一项范围较窄的安全防护还可能拒绝旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。这些拒绝的类别为 `cryptanalysis` 或 `cyber`。与 Claude Opus 5 一样，促使其在响应文本中复现内部推理的请求可能会以 `reasoning_extraction` 类别被拒绝。请参阅 [Claude Opus 5.5 中的拒绝和回退](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#refusals-and-fallback)以及[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#safeguard-refusals)。
+* **工具调用之间的文本以思考块形式返回。** 模型在工具调用之间写下的说明通常会以[进度更新 `thinking` 块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)而非 `text` 块的形式到达。在默认 `display: "omitted"` 下，将其流式传输给用户的应用程序在工具调用之间不会显示任何文本，且不会出现错误。迁移指南说明了[如何接收工具调用之间的文本](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#text-between-tool-calls)。有关如何请求更多此类更新，请参阅[面向用户的进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#user-facing-progress-updates)。
+* **更多安全防护类别。** 该模型可能返回 `frontier_llm` 类别，而 Claude Opus 5 不会。两个模型都会返回 `bio`，但 Claude Opus 5.5 的生物学安全防护可能会拒绝 Claude Opus 5 会回答的请求。一项范围较窄的安全防护还可能拒绝旨在破解部署于现实世界系统中的广泛使用的密码技术（包括旧版或已弃用的方案）的研究。这些拒绝的类别为 `cryptanalysis`。与 Claude Opus 5 一样，促使其在响应文本中复现内部推理的请求可能会收到 `reasoning_extraction` 拒绝。请参阅 [Claude Opus 5.5 中的拒绝和回退](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#refusals-and-fallback)以及[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#safeguard-refusals)。
 * **对图表、示意图和屏幕截图的解读更加精准。** 该模型无需工具即可更精确地从密集图表和依赖布局的视觉内容中读取数值，因此为早期模型构建的提示端视觉变通方法可能不再需要；对于最密集的输入，图像工具仍能提升准确性。请参阅[用于复杂视觉输入的工具](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#tools-for-complex-visual-inputs)。
 
 如果您的 Claude Opus 5 集成在禁用思考的情况下运行，请结合破坏性变更[无法禁用思考](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5#thinking-cant-be-disabled)参阅[为禁用思考编写的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#prompts-written-for-thinking-disabled)。有关在智能体编码和代码审查、知识工作、沟通、视觉输入以及计算机使用方面的能力提升，请参阅[与提示相关的能力](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#capability-improvements)。

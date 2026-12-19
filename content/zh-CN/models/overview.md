@@ -118,11 +118,11 @@ API 参考列出了"列出模型"端点的参数和完整响应。
 
 ## 提示与输出性能
 
-当前的 Claude 模型在以下方面表现出色：
+当前的 Claude 模型在推理、编码、多语言任务、长上下文处理、诚实性和图像处理方面表现出色。有关通用及特定模型的提示指导，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
 
-* **性能：** 在推理、编码、多语言任务、长上下文处理、诚实性和图像处理方面均达到顶级水平。有关通用及特定模型的提示指导，请参阅[提示最佳实践](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices)。
-* **引人入胜的响应：** Claude 模型非常适合需要丰富、类人交互的应用程序。如果您更喜欢简洁的响应，可以调整提示，引导模型生成您想要的输出长度。详情请参阅[提示工程指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering)。
-* **输出质量：** 从上一代模型迁移时，您可能会注意到整体性能有更大的提升。如果您使用的是 Claude Opus 5 或更早版本，请参阅 [Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。
+Claude 引人入胜的响应非常适合需要丰富、类人交互的应用程序。如果您更喜欢较短的响应，可以使用[提示工程](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering)引导模型生成您想要的长度。
+
+从上一代模型迁移时，您可能会注意到整体性能有更大的提升。如果您使用的是 Claude Opus 5 或更早版本，请参阅 [Claude Opus 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide)。
 
 ## 开始使用 Claude
 

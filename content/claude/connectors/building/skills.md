@@ -14,7 +14,7 @@ agent:
 
 > Serve skills from your MCP server to Claude with the Skills extension: capabilities, skill entries, frontmatter rules, limits, scanning, and testing.
 
-Skills over MCP lets your MCP server give Claude [skills](https://claude.com/docs/skills/overview.md). It's in beta and uses the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
+Skills over MCP lets your MCP server give Claude [skills](https://claude.com/docs/skills/overview.md). It uses the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
 
 This page is for MCP server developers. Start with [Declare the Skills extension](#declare-the-skills-extension).
 
@@ -26,16 +26,16 @@ This page is for MCP server developers. Start with [Declare the Skills extension
 
 Your skills load in these apps:
 
-* **Claude Code**: v2.1.331 or later, in the [supported setups](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers)
+* **Claude Code**: in the [supported setups](https://code.claude.com/docs/en/mcp#requirements-for-skills-from-mcp-servers). Skills from a connector added on claude.ai require v2.1.347 or later. Skills from other servers require v2.1.331 or later.
 * **Chats in Claude**: from [connectors](https://claude.com/docs/connectors/getting-started.md), on the web and in the desktop and mobile apps, on Pro, Max, Ultra, Team, and Enterprise plans
 
 These chats don't load skills:
 
 * Chats outside the [unified Claude experience](https://support.claude.com/en/articles/16761823-claude-cowork-and-chat-are-one-claude), which combines chat and Cowork. If the message box offers a choice of **Chat** or **Cowork**, the account doesn't have it.
 * Chats without a [supported model](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported), and most chats with **Auto** selected in the model picker
-* Chats in an organization with a compliance setting such as HIPAA or zero data retention
+* Chats in an organization with a compliance setting such as HIPAA
 
-For members who sign in on a Team or Enterprise plan, the organization must [turn skills on](https://code.claude.com/docs/en/mcp#turn-on-skills-for-an-organization) before Claude can load them. During the beta, Anthropic keeps skills off for some connectors. Claude can [ask the user](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills) before it loads a skill.
+For members who sign in on a Team or Enterprise plan, the organization must [turn skills on](https://code.claude.com/docs/en/mcp#turn-on-skills-for-an-organization) before Claude can load them. Anthropic keeps skills off for some connectors. Claude can [ask the user](https://code.claude.com/docs/en/mcp#approvals-for-mcp-skills) before it loads a skill.
 
 Chats and [Claude Code setups](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported) that can't load skills can still get your tool list. If a tool does the same job as a skill, keep the tool in `tools/list`. Accept calls to it even when a request declares the extension.
 

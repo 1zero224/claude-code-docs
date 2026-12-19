@@ -15,11 +15,11 @@ We've seen Claude Code change how developers work. Engineers went from manually 
 In Claude Code, the context Claude needs is already in the codebase. For other teams, context sprawls across emails, apps, and drives. Claude reaches it through connectors built on the [Model Context Protocol (opens in new tab)](https://www.anthropic.com/news/model-context-protocol) (MCP), the open standard we introduced for connecting AI to the tools you use. [Claude Marketplace](https://claude.com/resources/articles/claude-marketplace) lists more than 9,000 connectors and plugins, including community-built ones.
 [**Interactive connectors** (opens in new tab)](https://claude.com/resources/articles/interactive-connectors-full-tool) take this further. Starting today, partners can embed their apps directly in Claude, so you can work in Adobe, Atlassian, and others without switching tabs. Plugins from [Salesforce](https://claude.com/resources/articles/salesforce-in-claude), NetSuite, and Workday (beta) come with built-in skills, so sellers can prep for a call, accountants can analyze financial data, and HR teams can handle time off and expenses.
 ## Bring ideas to life faster, together
-Starting today, Claude can build spreadsheets, whiteboards, and dashboards with your team. These work with its existing abilities to create [documents, slide decks, and designs (opens in new tab)](https://www.youtube.com/watch?v=To5nrYqvR44), and with [Claude Motion (opens in new tab)](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion) (beta), which helps you turn content into short animations. In each one, Claude quickly picks up what you need, so your thinking sets the pace of work:
+Starting today, Claude can build spreadsheets, whiteboards, and dashboards with your team. These work with its existing abilities to create [documents, slide decks, and designs (opens in new tab)](https://www.youtube.com/watch?v=To5nrYqvR44), and with [Claude Motion (opens in new tab)](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion), which helps you turn content into short animations. In each one, Claude quickly picks up what you need, so your thinking sets the pace of work:
   - [**New artifact types** (opens in new tab)](https://claude.com/resources/articles/sheets-whiteboards-data):
     - In Claude Sheets, your team and Claude build spreadsheets together, collaboratively organize data, create and edit formulas, and work across multiple tabs.
     - Claude Whiteboards is a digital whiteboard that your team can use to lay out and organize ideas together [in a meeting](https://claude.com/resources/articles/claude-meetings), then ask Claude to summarize the findings.
-    - Claude Data (formerly Dashboards) connects to tools like Snowflake and Salesforce and can use definitions your data team certifies (beta) to create dashboards, visual data stories, or narrated short videos.
+    - Claude Data (formerly Dashboards) connects to tools like Snowflake and Salesforce and can use definitions your data team certifies to create dashboards, visual data stories, or narrated short videos.
 You can also ask Claude to build custom artifacts for the way your team works, like an account tracker, a daily briefing, a project status board, or a contract review table. Since Claude carries the same context through every step, an idea can carry over from a whiteboard to a spreadsheet to a dashboard, without the need to reiterate the details.
 Coming soon, **Claude Meetings** will let you add Claude to a call to take notes and update the documents your team is working on during the conversation.
 ## Teams already working this way
@@ -73,6 +73,15 @@ Modern work is set up around software, but Claude works around you. It knows you
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 17, 2026
+### Offer zero data retention with Enterprise Frontier Safeguards to your eligible customers
+Claude Platform
+](https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards)[
+Article Dec 17, 2026
+### Talk instead of type with Claude in more apps and languages
+Dictate in almost any app on your computer, have Claude help you write, and translate conversations out loud.
+Claude apps
+](https://claude.com/resources/articles/talk-instead-of-type)[
 Article Dec 16, 2026
 ### Let users sign up and connect to your plugin with their Claude account
 Developers can now add Claude as a sign in option for their plugin. Available today in beta.
@@ -91,15 +100,5 @@ Article Dec 15, 2026
 ### Bringing Salesforce into Claude
 Sellers can now research companies, prep for calls, review pipeline, and draft CRM updates with our new Salesforce in Claude plugin.
 Claude Enterprise
-](https://claude.com/resources/articles/salesforce-in-claude)[
-Article Dec 14, 2026
-### Introducing a model router for Claude Enterprise
-Claude Enterprise
-1 more: Claude appsClaude apps
-](https://claude.com/resources/articles/auto-model-router)[
-Article Dec 14, 2026
-### Make your own phone widgets with Claude
-You can now ask Claude to build custom widgets for your iPhone, iPad, or Android Home Screen. Widgets are available in beta on Pro, Max, and Ultra plans. Update the Claude app to get started.
-Claude apps
-](https://claude.com/resources/articles/make-widgets)
+](https://claude.com/resources/articles/salesforce-in-claude)
 View more

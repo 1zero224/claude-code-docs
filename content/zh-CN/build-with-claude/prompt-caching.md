@@ -5,7 +5,7 @@ description: 使用 `cache_control` 缓存提示前缀以降低成本和延迟�
 featureMetadata:
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。KV 缓存表示和加密哈希在缓存 TTL 期间保存在内存中，并在过期后立即删除。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。KV 缓存表示和加密哈希在缓存 TTL 期间保存在内存中，并在过期后立即删除。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -216,14 +216,18 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let system = "You are an AI assistant tasked with analyzing literary works. Your goal is to \
       provide insightful commentary on themes, characters, and writing style.";
   let question = MessageParam::user("Analyze the major themes in 'Pride and Prejudice'.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
       .cache_control(CacheControl::ephemeral())
-      .system(system);
+      .system(system)
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", serde_json::to_string(&response.usage)?);
   ```
@@ -496,16 +500,20 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let messages = [
       MessageParam::user("My name is Alex. I work on machine learning."),
       MessageParam::assistant("Nice to meet you, Alex! How can I help with your ML work today?"),
       MessageParam::user("What did I say I work on?"),
   ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages(messages)
       .cache_control(CacheControl::ephemeral())
-      .system("You are a helpful assistant that remembers our conversation.");
+      .system("You are a helpful assistant that remembers our conversation.")
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", serde_json::to_string(&response.usage)?);
   ```
@@ -639,26 +647,30 @@ featureMetadata:
 
 ### 缓存限制
 
-在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上，最小可缓存提示长度为：
+每个模型都有最小可缓存提示长度。只要模型在 Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 和 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 上可用，这些最小值就适用：
 
-* Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview) 和 Claude Haiku 5.5 为 512 个令牌
-* Claude Opus 4.8、Claude Sonnet 5、Claude Sonnet 4.6、Claude Opus 4.1、Claude Opus 4 和 Claude Sonnet 4 为 1,024 个令牌
-* [Claude Mythos Preview](https://anthropic.com/glasswing) 和 Claude Opus 4.7 为 2,048 个令牌
-* Claude Opus 4.6、Claude Opus 4.5（[在 Anthropic 运营的平台上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)）和 Claude Haiku 4.5 为 4,096 个令牌
+| 最小提示长度 | 模型 |
+| ----- | ----- |
+| 512 个令牌 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5<br />[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)<br />Claude Opus 5.5、Claude Opus 5<br />Claude Sonnet 5.5<br />Claude Haiku 5.5 |
+| 1,024 个令牌 | Claude Opus 4.8、Claude Opus 4.1<br />Claude Sonnet 5、Claude Sonnet 4.6 |
+| 2,048 个令牌 | [Claude Mythos Preview](https://anthropic.com/glasswing)<br />Claude Opus 4.7 |
+| 4,096 个令牌 | Claude Opus 4.6、Claude Opus 4.5<br />Claude Haiku 4.5 |
 
-这些最小值适用于上述每个平台上可用的每个模型。Claude Opus 4.1、Claude Sonnet 4 和 Claude Opus 4 已在 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上退役。
+Claude Opus 4.5 已在 Claude API 和其他 [Anthropic 运营的平台](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)上弃用。Claude Opus 4.1 已在这些平台上退役。Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock 自行设定其退役时间表。
 
-较短的提示无法被缓存，即使标记了 `cache_control` 也是如此。任何缓存少于此令牌数的请求都将在不缓存的情况下处理，并且不会返回错误。要检查提示是否已被缓存，请查看[响应用量字段](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#tracking-cache-performance)：如果 `cache_creation_input_tokens` 和 `cache_read_input_tokens` 均为 0，则说明提示未被缓存（很可能是因为未达到最小长度要求）。
+[Amazon Bedrock（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) 由 AWS 运营。有关 Amazon Bedrock 上的最小值、失败行为和用量字段名称，请参阅 [Bedrock 提示缓存文档](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)。
 
-如果您的提示仅略低于您的模型和平台的最小值，那么扩展缓存内容以达到阈值通常是值得的。缓存读取的成本远低于未缓存的输入令牌，因此达到最小值可以降低频繁重用的提示的成本。
+#### 低于最小值的提示
 
-<Note>
-  [Amazon Bedrock（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) 是由 AWS 运营的平台。在 Amazon Bedrock 上，有关适用的各模型最小值、失败行为和用量字段名称，请参阅 [Bedrock 提示缓存文档](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html)。
-</Note>
+对于低于最小值的提示，即使您将其标记为缓存，API 也会在不缓存的情况下处理它，并且不会返回错误。要进行检查，请查看[响应用量字段](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#tracking-cache-performance)。如果 `cache_creation_input_tokens` (java, php: `cacheCreationInputTokens`; csharp, go: `CacheCreationInputTokens`) 和 `cache_read_input_tokens` (java, php: `cacheReadInputTokens`; csharp, go: `CacheReadInputTokens`) 均为 0，则说明提示未被缓存，很可能是因为它太短。
 
-对于并发请求，请注意缓存条目只有在第一个响应开始后才可用。如果您需要并行请求的缓存命中，请等待第一个响应后再发送后续请求。
+如果您经常重用的某个提示略短于最小值，请考虑扩展它以达到最小值。缓存读取的成本远低于未缓存的输入令牌，因此较长的提示总体上可能成本更低。
 
-`ephemeral` 是唯一支持的缓存类型，其默认生命周期为 5 分钟。
+#### 缓存条目何时可用
+
+缓存条目只有在第一个响应开始后才可用。要让并行请求获得缓存命中，请等待第一个响应后再发送其余请求。
+
+除非您设置了 [1 小时时长](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#1-hour-cache-duration)，否则条目的生命周期为 5 分钟。唯一支持的缓存类型是 `ephemeral`。
 
 ### 可以缓存的内容
 
@@ -705,11 +717,16 @@ featureMetadata:
 | **向启用思考的请求传递非工具结果** | ✓ | ✓ | 因模型而异 | 在 Claude Opus 4.5 及更高版本的 Opus 模型、Claude Sonnet 4.6 及更高版本的 Sonnet 模型、Claude Haiku 5.5 以及所有 Claude Fable 和 Claude Mythos 模型上，思考块默认会被保留，因此缓存保持有效（✓）。在其他模型上，所有先前缓存的思考块都会从上下文中剥离，并且这些思考块之后的所有消息都会从缓存中移除（✘）。更多详情，请参阅[使用思考块进行缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#caching-with-thinking-blocks)。 |
 | **被丢弃的思考块** | ✓ | ✓ | ✘ | 当 API 丢弃在该请求中未被[保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-thinking)的思考块时，该请求中从该块位置开始的缓存前缀都会发生变化。接收模型可以读取且原样传回的块会使缓存保持完整。 |
 
-在支持[对话中途更改工具](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)的模型上，`inline-tools-2026-09-15` beta 头允许您在对话进行中添加工具或更改工具的定义，而无需编辑 `tools`。在对话中途的系统消息中通过 `tool_addition` 块发送定义，并使 `tools` 与您首次发送时完全相同。缓存前缀仍然匹配，因此只有追加的消息会作为新输入处理。唯一的例外是 `tools` 数组中没有非延迟工具的情况，此时以这种方式定义的第一个工具会在该请求上造成一次完整的缓存未命中。请参阅[在消息中定义工具](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta)。
+#### 更改指令或工具并保留缓存
 
-<Note>
-  在 Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，您可以在对话进行中添加新的系统指令，而不会使系统或消息缓存失效。请将 `{"role": "system"}` 消息追加到 `messages`，而不是编辑顶层 `system` 字段，这样缓存前缀就会保持不变。此功能在 Claude Sonnet 5 上不可用。请改用顶层 `system` 字段。请参阅[对话中途的系统消息与工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
-</Note>
+在对话过程中，请使工具和顶层系统提示与您首次发送时保持一致，这样缓存前缀仍然匹配。要在[支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)上进行更改，请追加一条[对话中途的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)（`{"role": "system"}`）：
+
+* **添加指令：** 将其作为消息的文本发送。
+* **添加工具或更改其定义：** 在 `tool_addition` 块中发送定义。这需要 `inline-tools-2026-09-15` beta 标头以及[接受该标头的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)。[在消息中定义工具](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta)介绍了相关规则，包括何时会导致缓存未命中。
+
+在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，编辑带来的风险不止缓存未命中。如果您编辑工具、系统提示或较早的消息，则传回思考块的请求可能会收到 400 错误。
+
+对话中途的系统消息在 Claude Sonnet 5 上不可用。如果您的模型不在[支持它们的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)之列，您可以[迁移到其中一个模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。否则，请编辑系统提示或工具，这会使缓存从该级别开始失效。
 
 ### 跟踪缓存性能
 
@@ -1182,23 +1199,25 @@ User: [Text response, cache=True]
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let instructions =
       "You are an expert software engineer with deep knowledge of distributed systems...";
   let system = TextBlockParam::new(instructions).cache_control(CacheControl::ephemeral());
 
-  // 在用户到达之前触发此操作，以预热共享的系统提示缓存。
-  let params = MessageCreateParams::new(
-      Model::ClaudeOpus5_5,
-      [MessageParam::user("warmup")],
-      0, // max_tokens
-  )
-  .system([system]);
+  // 在用户到来之前调用此请求，以预热共享的系统提示缓存。
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(0)
+      .messages([MessageParam::user("warmup")])
+      .system([system])
+      .build();
   let prewarm = client.messages().create(params).await?;
-  println!("{:?}", prewarm.stop_reason); // Some(MaxTokens)
+  if let Some(stop_reason) = &prewarm.stop_reason {
+      println!("{stop_reason}"); // max_tokens
+  }
   println!("{:?}", prewarm.content); // []
-  println!("{:?}", prewarm.usage);
+  println!("{:#?}", prewarm.usage);
   ```
 </CodeGroup>
 
@@ -1634,8 +1653,12 @@ API 返回一个空的 `content` 数组：
   /// 在应用程序启动时或按计划的时间间隔调用此函数。
   async fn prewarm_cache(client: &Client) -> anthropic::Result<()> {
       let warmup = MessageParam::user("warmup");
-      let params =
-          MessageCreateParams::new(Model::ClaudeOpus5_5, [warmup], 0).system([system_prompt()]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(0)
+          .messages([warmup])
+          .system([system_prompt()])
+          .build();
       client.messages().create(params).await?;
       Ok(())
   }
@@ -1643,19 +1666,27 @@ API 返回一个空的 `content` 数组：
   /// 真实的用户请求；可受益于已预热的缓存。
   async fn respond(client: &Client, user_message: &str) -> anthropic::Result<Message> {
       let question = MessageParam::user(user_message);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-          .system([system_prompt()]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .system([system_prompt()])
+          .build();
       Ok(client.messages().create(params).await?)
   }
 
-  let client = Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  // 在任何用户流量到达之前预热缓存。
-  prewarm_cache(&client).await?;
+      // 在任何用户流量到达之前预热缓存。
+      prewarm_cache(&client).await?;
 
-  // 之后，当用户提交消息时，系统提示前缀已被缓存。
-  let response = respond(&client, "How do I implement a binary search tree?").await?;
-  println!("{}", response.text());
+      // 之后，当用户提交消息时，系统提示前缀已被缓存。
+      let response = respond(&client, "How do I implement a binary search tree?").await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1931,7 +1962,7 @@ API 返回一个空的 `content` 数组：
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let agreement = "Here is the full text of a complex legal agreement: \
           [Insert full text of a 50-page legal agreement here]";
@@ -1940,7 +1971,12 @@ API 返回一个空的 `content` 数组：
           TextBlockParam::new(agreement).cache_control(CacheControl::ephemeral()),
       ];
       let question = MessageParam::user("What are the key terms and conditions in this agreement?");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).system(system);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .system(system)
+          .build();
       let response = client.messages().create(params).await?;
       println!("{}", serde_json::to_string(&response.usage)?);
       ```
@@ -2382,7 +2418,7 @@ API 返回一个空的 `content` 数组：
       ```
 
       ```rust Rust
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let system =
           TextBlockParam::new("...long system prompt").cache_control(CacheControl::ephemeral());
@@ -2402,7 +2438,12 @@ API 返回一个空的 `content` 数组：
                   .cache_control(CacheControl::ephemeral()),
           ]),
       ];
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024).system([system]);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .system([system])
+          .build();
       let response = client.messages().create(params).await?;
       println!("{}", serde_json::to_string(&response.usage)?);
       ```
@@ -3525,9 +3566,13 @@ API 返回一个空的 `content` 数组：
               MessageParam::user([follow_up]),
           ];
 
-          let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(1024)
+              .messages(messages)
               .tools(tools)
-              .system(system);
+              .system(system)
+              .build();
           let response = client.messages().create(params).await?;
           println!("{}", serde_json::to_string(&response.usage)?);
           Ok(())
@@ -3535,7 +3580,7 @@ API 返回一个空的 `content` 数组：
       ```
     </CodeGroup>
 
-    这个综合示例演示了如何使用全部 4 个可用的缓存断点来优化提示的不同部分：
+    此示例使用了全部四个缓存断点：
 
     1. **工具缓存**（缓存断点 1）：最后一个工具定义上的 `cache_control` 参数会缓存所有工具定义。
 
@@ -3545,7 +3590,7 @@ API 返回一个空的 `content` 数组：
 
     4. **对话历史缓存**（缓存断点 4）：最后一条用户消息标记了 `cache_control`，以便在对话推进时对其进行增量缓存。
 
-    这种方法提供了最大的灵活性：
+    缓存复用哪些内容取决于您更改了什么：
 
     * 如果您在不更改先前内容的情况下向对话追加新的一轮，则所有四个缓存段都会被复用。
     * 如果您更新了 RAG 文档但保持相同的工具和指令，则前两个缓存段会被复用。
@@ -3564,7 +3609,9 @@ API 返回一个空的 `content` 数组：
     * `cache_creation_input_tokens`：新用户消息和上一个助手轮次中的令牌（正在被缓存的新对话段）
     * `cache_read_input_tokens`：所有先前缓存的令牌（工具 + 指令 + RAG 文档 + 先前的对话）
 
-    这种模式特别适用于：
+    在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，编辑较早内容的请求在传回思考块时可能会收到 400 错误。在这些模型上的对话过程中，请改为[在新消息中发送更改](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。
+
+    这种模式非常适用于：
 
     * 具有大型文档上下文的 RAG 应用
     * 使用多个工具的智能体系统
@@ -3575,7 +3622,7 @@ API 返回一个空的 `content` 数组：
 
 ## 数据保留
 
-提示缓存（包括自动缓存和显式缓存）符合 ZDR 资格。Anthropic 不会存储您的提示或 Claude 响应的原始文本。
+提示缓存（包括自动缓存和显式缓存）符合 ZDR 资格。Anthropic 不会存储您的提示或 Claude 响应的原始文本，除非适用某个模型自身的[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，或者出于遵守法律或打击滥用行为的需要。
 
 已缓存内容的 KV（键值）缓存表示和加密哈希仅保存在内存中，不会进行静态存储。缓存条目的最短生命周期为 5 分钟（标准）或 1 小时（扩展），之后会被及时（但不是立即）删除。
 
@@ -3750,23 +3797,21 @@ API 返回一个空的 `content` 数组：
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：通过在顶层或内容块上使用 `cache_control` 启用。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。缓存条目默认有效期为 5 分钟，缓存读取和写入会显示在会话的用量中。
 
-* 可用性：可用
-* 用法：通过在顶层或内容块上使用 `cache_control` 启用。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | 所有支持的平台 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：始终开启
-* 用法：缓存条目默认有效期为 5 分钟，缓存读取和写入会显示在会话的用量中。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 数据处理
 
@@ -3774,7 +3819,7 @@ API 返回一个空的 `content` 数组：
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 您的提示和 Claude 的输出不会被存储。KV 缓存表示和加密哈希在缓存 TTL 期间保存在内存中，并在过期后立即删除。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#data-retention) | — |
 
 适用的端点：

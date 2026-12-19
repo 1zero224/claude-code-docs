@@ -134,11 +134,15 @@ description: 将 Claude 连接到外部工具和 API。了解工具在何处运�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("What is the latest on the Mars rover?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(WebSearchTool20260209::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(WebSearchTool20260209::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{:#?}", response.content);
   ```
@@ -632,40 +636,48 @@ Claude 在 Anthropic 的基础设施上运行搜索，并在同一响应中返�
   ```
 
   ```rust Rust
-  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  // cargo add anthropic schemars --features anthropic/schemars
   #[derive(JsonSchema)]
   struct GetWeather {
       /// City and state, e.g. San Francisco, CA
       location: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let tool = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather for a given location.");
-  let question = MessageParam::user("What's the weather in San Francisco?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .add_tool(tool)
-      // 要求每轮最多进行一次工具调用。
-      .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather for a given location.");
+      let question = MessageParam::user("What's the weather in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          // 要求每轮最多进行一次工具调用。
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true))
+          .build();
 
-  // Claude 会回复一个 tool_use 块，其中包含工具名称及其参数。
-  let response = client.messages().create(&params).await?;
-  let mut results = Vec::new();
-  for tool_use in response.tool_uses() {
-      println!("Claude called {} with {}", tool_use.name, tool_use.input);
+      // Claude 会回复一个 tool_use 块，其中包含工具名称及其参数。
+      let response = client.messages().create(&params).await?;
+      let mut results = Vec::new();
+      for tool_use in response.tool_uses() {
+          println!("Claude called {} with {}", tool_use.name, tool_use.input);
 
-      // 运行该工具，然后在 tool_result 块中发回结果。
-      let weather = "15 degrees Celsius, partly cloudy"; // your weather lookup goes here
-      results.push(tool_use.result(weather));
+          // 运行该工具，然后在 tool_result 块中发回结果。
+          let weather = "15 degrees Celsius, partly cloudy"; // your weather lookup goes here
+          results.push(tool_use.result(weather));
+      }
+      let params = params
+          .add_message(response)
+          .add_message(MessageParam::user(results));
+      let followup = client.messages().create(params).await?;
+
+      // Claude 使用该结果回答最初的问题。
+      println!("{}", followup.text());
+      Ok(())
   }
-  let params = params
-      .add_message(response)
-      .add_message(MessageParam::user(results));
-  let followup = client.messages().create(params).await?;
-
-  // Claude 使用该结果回答最初的问题。
-  println!("{}", followup.text());
   ```
 </CodeGroup>
 

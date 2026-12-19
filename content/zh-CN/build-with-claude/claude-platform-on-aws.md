@@ -16,6 +16,8 @@ Claude 模型运行在 Anthropic 管理的基础设施上。这是一项用于�
 
 Anthropic 使用 AWS 基础设施来处理您的 API 请求、运行模型推理，并存储您的工作区内容（例如提示、输出、文件、Skills 和批处理）。对于在 2026 年 9 月 18 日 00:00 UTC 之前创建的工作区，Anthropic 可能会在 AWS 之外处理请求、存储数据和运行推理。无论哪种情况，子服务都可能在不另行通知的情况下发生变化。为每个请求设置 [`inference_geo`](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#data-residency) 参数，可将推理固定在特定地理位置。
 
+### 数据保留
+
 Claude Platform on AWS 遵循与第一方 Claude API 相同的数据保留政策。“Zero Data Retention”（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表，为您的组织启用该功能。
 
 ## Claude Platform on AWS 与 Amazon Bedrock 对比
@@ -313,8 +315,8 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-aws:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-aws:3.25.0")
         ```
       </Tab>
 
@@ -323,12 +325,12 @@ SDK 不会自动刷新短期密钥。令牌过期时，请生成新令牌并构�
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-aws</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -400,7 +402,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
 <CodeGroup>
   ```bash cURL
-  # 在 URL 和 --aws-sigv4 中都将 us-west-2 替换为您的 AWS 区域
+  # 请将 URL 和 --aws-sigv4 中的 us-west-2 替换为您的 AWS 区域
   # 如果您使用长期 IAM 用户凭证，请省略 x-amz-security-token 标头
   curl "https://aws-external-anthropic.us-west-2.api.aws/v1/messages" \
     --aws-sigv4 "aws:amz:us-west-2:aws-external-anthropic" \
@@ -410,7 +412,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
     -d '{
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello!"}
@@ -420,14 +422,14 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
   ```bash CLI
   # 将 us-west-2 替换为您的 AWS 区域
-  # ant 会读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
+  # ant 读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
   # （请参阅 API 密钥身份验证）。
   export ANTHROPIC_API_KEY="YOUR_AWS_API_KEY"
 
   ant messages create \
     --base-url https://aws-external-anthropic.us-west-2.api.aws \
     --workspace-id "$ANTHROPIC_AWS_WORKSPACE_ID" \
-    --model claude-sonnet-5-5 \
+    --model claude-opus-5-5 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -438,7 +440,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   client = AnthropicAWS()
 
   message = client.messages.create(
-      model="claude-sonnet-5-5",
+      model="claude-opus-5-5",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   )
@@ -451,7 +453,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   const client = new AnthropicAws();
 
   const message = await client.messages.create({
-    model: "claude-sonnet-5-5",
+    model: "claude-opus-5-5",
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   });
@@ -467,7 +469,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeSonnet5_5,
+      Model = Model.ClaudeOpus5_5,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }]
   });
@@ -482,7 +484,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   }
 
   message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:     anthropic.ModelClaudeSonnet5_5,
+  	Model:     anthropic.ModelClaudeOpus5_5,
   	MaxTokens: 1024,
   	Messages: []anthropic.MessageParam{
   		anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -510,7 +512,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
 
       Message message = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_SONNET_5_5)
+              .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(1024)
               .addUserMessage("Hello!")
               .build()
@@ -527,7 +529,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   $client = new Client();
 
   $message = $client->messages->create(
-      model: Model::CLAUDE_SONNET_5_5,
+      model: Model::CLAUDE_OPUS_5_5,
       maxTokens: 1024,
       messages: [['role' => 'user', 'content' => 'Hello!']],
   );
@@ -541,7 +543,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   client = Anthropic::AWSClient.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_SONNET_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }]
   )
@@ -558,7 +560,7 @@ Claude Platform on AWS 使用与第一方 Claude API 相同的 API 端点。区�
   let client = aws::Client::from_env()?;
 
   let question = MessageParam::user("Hello!");
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
   let message = client.messages().create(params).await?;
   println!("{message:#?}");
   ```
@@ -676,7 +678,7 @@ Claude Platform on AWS 支持以下推理地理位置：
 
 <CodeGroup>
   ```bash cURL
-  # 将 URL 和 --aws-sigv4 中的 us-west-2 替换为您的 AWS 区域
+  # 在 URL 和 --aws-sigv4 中将 us-west-2 替换为您的 AWS 区域
   # 如果您使用长期 IAM 用户凭证，请省略 x-amz-security-token 标头
   curl "https://aws-external-anthropic.us-west-2.api.aws/v1/messages" \
     --aws-sigv4 "aws:amz:us-west-2:aws-external-anthropic" \
@@ -686,7 +688,7 @@ Claude Platform on AWS 支持以下推理地理位置：
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
     -d '{
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "max_tokens": 1024,
       "inference_geo": "us",
       "messages": [
@@ -697,14 +699,14 @@ Claude Platform on AWS 支持以下推理地理位置：
 
   ```bash CLI
   # 将 us-west-2 替换为您的 AWS 区域
-  # ant 会读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
+  # ant 读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
   # （请参阅 API 密钥身份验证）。
   export ANTHROPIC_API_KEY="YOUR_AWS_API_KEY"
 
   ant messages create \
     --base-url https://aws-external-anthropic.us-west-2.api.aws \
     --workspace-id "$ANTHROPIC_AWS_WORKSPACE_ID" \
-    --model claude-sonnet-5-5 \
+    --model claude-opus-5-5 \
     --max-tokens 1024 \
     --inference-geo us \
     --message '{role: user, content: "Hello!"}'
@@ -715,7 +717,7 @@ Claude Platform on AWS 支持以下推理地理位置：
 
   client = AnthropicAWS()
   message = client.messages.create(
-      model="claude-sonnet-5-5",
+      model="claude-opus-5-5",
       max_tokens=1024,
       inference_geo="us",
       messages=[{"role": "user", "content": "Hello!"}],
@@ -727,7 +729,7 @@ Claude Platform on AWS 支持以下推理地理位置：
   import AnthropicAws from "@anthropic-ai/aws-sdk";
   const client = new AnthropicAws();
   const message = await client.messages.create({
-    model: "claude-sonnet-5-5",
+    model: "claude-opus-5-5",
     max_tokens: 1024,
     inference_geo: "us",
     messages: [{ role: "user", content: "Hello!" }]
@@ -744,7 +746,7 @@ Claude Platform on AWS 支持以下推理地理位置：
 
   var message = await client.Messages.Create(new()
   {
-      Model = Model.ClaudeSonnet5_5,
+      Model = Model.ClaudeOpus5_5,
       MaxTokens = 1024,
       InferenceGeo = "us",
       Messages = [new UserMessageParam { Content = "Hello!" }]
@@ -760,7 +762,7 @@ Claude Platform on AWS 支持以下推理地理位置：
   }
 
   message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-  	Model:        anthropic.ModelClaudeSonnet5_5,
+  	Model:        anthropic.ModelClaudeOpus5_5,
   	MaxTokens:    1024,
   	InferenceGeo: anthropic.String("us"),
   	Messages: []anthropic.MessageParam{
@@ -789,7 +791,7 @@ Claude Platform on AWS 支持以下推理地理位置：
 
       Message message = client.messages().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_SONNET_5_5)
+              .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(1024)
               .inferenceGeo("us")
               .addUserMessage("Hello!")
@@ -807,7 +809,7 @@ Claude Platform on AWS 支持以下推理地理位置：
   $client = new Client();
 
   $message = $client->messages->create(
-      model: Model::CLAUDE_SONNET_5_5,
+      model: Model::CLAUDE_OPUS_5_5,
       maxTokens: 1024,
       inferenceGeo: 'us',
       messages: [['role' => 'user', 'content' => 'Hello!']],
@@ -822,7 +824,7 @@ Claude Platform on AWS 支持以下推理地理位置：
   client = Anthropic::AWSClient.new
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_SONNET_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
     max_tokens: 1024,
     inference_geo: "us",
     messages: [{ role: "user", content: "Hello!" }]
@@ -841,7 +843,7 @@ Claude Platform on AWS 支持以下推理地理位置：
 
   let question = MessageParam::user("Hello!");
   let params =
-      MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024).inference_geo("us");
+      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).inference_geo("us");
   let message = client.messages().create(params).await?;
   println!("{message:#?}");
   ```
@@ -1013,7 +1015,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
 <CodeGroup>
   ```bash cURL
-  # 请在 URL 和 --aws-sigv4 中将 us-west-2 替换为您的 AWS 区域
+  # 请将 URL 和 --aws-sigv4 中的 us-west-2 替换为您的 AWS 区域
   # -i 会在输出中包含响应标头
   # 如果您使用长期 IAM 用户凭证，请省略 x-amz-security-token 标头
   curl -i "https://aws-external-anthropic.us-west-2.api.aws/v1/messages" \
@@ -1024,7 +1026,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-workspace-id: $ANTHROPIC_AWS_WORKSPACE_ID" \
     -d '{
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "max_tokens": 1024,
       "messages": [
         {"role": "user", "content": "Hello!"}
@@ -1034,16 +1036,16 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
   ```bash CLI
   # 将 us-west-2 替换为您的 AWS 区域
-  # ant 会读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
+  # ant 读取 ANTHROPIC_API_KEY。请在 AWS Console 中生成密钥
   # （请参阅 API 密钥身份验证）。
   export ANTHROPIC_API_KEY="YOUR_AWS_API_KEY"
 
   # --debug 会将 HTTP 响应（包括 X-Amzn-Requestid 和
-  # Request-Id 标头）打印到 stderr
+  # Request-Id 标头）输出到 stderr
   ant --debug messages create \
     --base-url https://aws-external-anthropic.us-west-2.api.aws \
     --workspace-id "$ANTHROPIC_AWS_WORKSPACE_ID" \
-    --model claude-sonnet-5-5 \
+    --model claude-opus-5-5 \
     --max-tokens 1024 \
     --message '{role: user, content: "Hello!"}'
   ```
@@ -1054,7 +1056,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   client = AnthropicAWS()
 
   response = client.messages.with_raw_response.create(
-      model="claude-sonnet-5-5",
+      model="claude-opus-5-5",
       max_tokens=1024,
       messages=[{"role": "user", "content": "Hello!"}],
   )
@@ -1073,7 +1075,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
   const { data: message, response } = await client.messages
     .create({
-      model: "claude-sonnet-5-5",
+      model: "claude-opus-5-5",
       max_tokens: 1024,
       messages: [{ role: "user", content: "Hello!" }]
     })
@@ -1093,7 +1095,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
   using var response = await client.WithRawResponse.Messages.Create(new()
   {
-      Model = Model.ClaudeSonnet5_5,
+      Model = Model.ClaudeOpus5_5,
       MaxTokens = 1024,
       Messages = [new UserMessageParam { Content = "Hello!" }]
   });
@@ -1113,7 +1115,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   message, err := client.Messages.New(
   	context.Background(),
   	anthropic.MessageNewParams{
-  		Model:     anthropic.ModelClaudeSonnet5_5,
+  		Model:     anthropic.ModelClaudeOpus5_5,
   		MaxTokens: 1024,
   		Messages: []anthropic.MessageParam{
   			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello!")),
@@ -1146,7 +1148,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
       HttpResponseFor<Message> response = client.messages().withRawResponse().create(
           MessageCreateParams.builder()
-              .model(Model.CLAUDE_SONNET_5_5)
+              .model(Model.CLAUDE_OPUS_5_5)
               .maxTokens(1024)
               .addUserMessage("Hello!")
               .build()
@@ -1165,7 +1167,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   $client = new Client();
 
   $response = $client->messages->raw->create([
-      'model' => Model::CLAUDE_SONNET_5_5,
+      'model' => Model::CLAUDE_OPUS_5_5,
       'maxTokens' => 1024,
       'messages' => [['role' => 'user', 'content' => 'Hello!']],
   ]);
@@ -1180,8 +1182,8 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
 
   client = Anthropic::AWSClient.new
 
-  # 在逐请求 middleware（中间件）中读取响应标头，该中间件会在
-  # SDK 解析之前接收原始 HTTP 响应
+  # 在每个请求的中间件中读取响应头，该中间件接收
+  # SDK 解析之前的原始 HTTP 响应
   aws_request_id = nil
   anthropic_request_id = nil
   read_request_ids = lambda do |request, call_next|
@@ -1193,7 +1195,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   end
 
   message = client.messages.create(
-    model: Anthropic::Model::CLAUDE_SONNET_5_5,
+    model: Anthropic::Model::CLAUDE_OPUS_5_5,
     max_tokens: 1024,
     messages: [{ role: "user", content: "Hello!" }],
     request_options: { middleware: [read_request_ids] }
@@ -1213,7 +1215,7 @@ AWS CloudTrail 可以捕获所有通过 AWS 网关的请求。它无法捕获直
   let client = aws::Client::from_env()?;
 
   let question = MessageParam::user("Hello!");
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 1024);
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
   let response = client.messages().create(params).with_response().await?;
 
   let headers = response.headers();
@@ -1272,13 +1274,16 @@ Anthropic 建议至少以 30 天滚动周期记录您的活动，以便了解使
 
 ### 迁移陷阱
 
-<Warning>
-  **请先启用出站 Web 身份联合。** 如果您的 AWS 账户之前未使用过 Claude Platform on AWS，则在发出请求之前，您必须为每个账户[启用出站 Web 身份联合](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#enable-outbound-web-identity-federation)一次。如果没有此步骤，所有请求都会因联合错误而失败（有关确切错误和补救措施，请参阅[启用出站 Web 身份联合](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#enable-outbound-web-identity-federation)）。Bedrock 不需要此步骤。
-</Warning>
+在发出第一个请求之前，请为每个尚未使用过 Claude Platform on AWS 的 AWS 账户[启用出站 Web 身份联合](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#enable-outbound-web-identity-federation)一次。如果没有此步骤，每个请求都会因联合错误而失败。Bedrock 不需要此步骤。
 
 <Warning>
-  **在 Claude Platform on AWS 上，零数据保留（ZDR）需选择加入。** 在 Bedrock 上，AWS 是数据处理方，Anthropic 不会保留推理输入或输出。Anthropic 的 ZDR 计划不适用于该场景。在 Claude Platform on AWS 上，Anthropic 作为独立数据处理方处理推理数据，ZDR 遵循第一方 Claude API 模式：可通过您的 Anthropic 客户代表申请。在迁移依赖数据保留保证的生产工作负载之前，请确认已加入 ZDR。
+  **在 Claude Platform on AWS 上，零数据保留（ZDR）需选择加入。** 在迁移依赖数据保留保证的生产工作负载之前，请确认您的组织已启用 ZDR。
 </Warning>
+
+这两个平台处理您数据的方式不同：
+
+* **Bedrock：** AWS 是数据处理方，Anthropic 不会保留推理输入或输出。Anthropic 的 ZDR 计划不适用于该场景。
+* **Claude Platform on AWS：** Anthropic 作为独立数据处理方处理推理数据。ZDR 遵循第一方 Claude API 政策：可通过您的 Anthropic 客户代表申请。
 
 ### 商业注意事项
 

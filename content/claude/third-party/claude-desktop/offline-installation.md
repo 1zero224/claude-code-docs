@@ -32,7 +32,7 @@ Set [`disableAutoUpdates`](https://claude.com/docs/third-party/claude-desktop/co
 
 **3. Turn off or mirror the model catalog**
 
-Set [`modelCatalogEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogenabled) to `false`, or point [`modelCatalogUrl`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogurl) at a mirror inside your network. Otherwise the app tries to fetch the signed model catalog from `downloads.claude.ai` at launch and every 5 to 15 minutes after that, and while those requests fail the model picker keeps the names and effort options that ship with the app.
+Set [`modelCatalogEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogenabled) to `false`, or point [`modelCatalogUrl`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogurl) at a mirror inside your network. Otherwise the app keeps requesting the [model catalog](https://claude.com/docs/third-party/claude-desktop/telemetry.md#model-catalog) from `downloads.claude.ai`.
 
 **4. Distribute the installer**
 
@@ -41,7 +41,7 @@ Bring the installer across your network boundary with your usual software-distri
 * **Windows devices without the app**: provision the package for all users, as described in [Deploy to Windows devices](https://claude.com/docs/third-party/claude-desktop/installation.md#deploy-to-windows-devices).
 * **Windows devices that already have the standard package**: follow [Replace the standard package with the offline package on Windows](#replace-the-standard-package-with-the-offline-package-on-windows).
 
-With updates and the catalog fetch handled this way, the only egress an air-gapped deployment needs is your inference provider; see [Telemetry and egress](https://claude.com/docs/third-party/claude-desktop/telemetry.md#required-egress-paths). In Claude Desktop 19.28495.1 or later, the diagnostic report then doesn't test `downloads.claude.ai`.
+With updates and the catalog fetch handled this way, the only egress an air-gapped deployment needs is your inference provider; see [Firewall rules](https://claude.com/docs/third-party/claude-desktop/firewall.md). In Claude Desktop 19.28495.1 or later, the diagnostic report then doesn't test `downloads.claude.ai`.
 
 ### Offline installer download URLs
 
@@ -128,7 +128,7 @@ Follow [Back up user data before a package change](#back-up-user-data-before-a-p
 
 Run `Get-Process -Name claude -ErrorAction SilentlyContinue` again, and go on only when it lists nothing.
 
-From the system account, run [`Uninstall-Claude.ps1`](https://downloads.claude.ai/releases/enterprise/intune/Claude-Intune-README.md). Otherwise, run these commands with the `PackageFullName` that `Get-AppxPackage` listed:
+From the system account, run `Uninstall-Claude.ps1`, one of Anthropic's [Intune scripts](https://downloads.claude.ai/releases/enterprise/intune/Claude-Intune-README.md). Otherwise, run these commands with the `PackageFullName` that `Get-AppxPackage` listed:
 
 ```powershell theme={null}
 Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq 'Claude' | Remove-AppxProvisionedPackage -Online
@@ -139,7 +139,7 @@ Run `Get-AppxPackage -AllUsers -Name Claude` again. If it still lists a package,
 
 **5. Provision the offline package**
 
-Right after the removal, run `Install-Claude.ps1 -MsixPath <path to offline .msix>` from the system account, or this command from an elevated session:
+Right after the removal, run Anthropic's [Intune script](https://downloads.claude.ai/releases/enterprise/intune/Claude-Intune-README.md) `Install-Claude.ps1 -MsixPath <path to offline .msix>` from the system account, or this command from an elevated session:
 
 ```powershell theme={null}
 Add-AppxProvisionedPackage -Online -PackagePath <path to offline .msix> -SkipLicense

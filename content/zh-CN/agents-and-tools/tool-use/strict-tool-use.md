@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: qualified
-    note: "Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。仅缓存 JSON schema，自上次使用起最长保留 24 小时。这也涵盖严格工具使用（工具上的 `strict: true`），它使用相同的语法管道。"
+    note: "Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。仅缓存 JSON schema，自上次使用起最长保留 24 小时。这也涵盖严格工具使用（工具上的 `strict: true`），它使用相同的语法管道。"
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -36,7 +36,7 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-在工具定义上设置 `strict: true`，可以保证 Claude 的工具输入与您的 JSON Schema 匹配。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
+在工具定义上设置 `strict: true`，可以保证 Claude 的工具输入与您的 JSON Schema 匹配。本页介绍严格模式对智能体为何重要、如何启用它以及常见用例。有关受支持的 JSON Schema 子集，请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。有关非严格 schema 的指导，请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools)。
 
 严格工具使用会验证工具参数，确保 Claude 使用类型正确的参数调用您的函数。在以下情况下使用严格工具使用：
 
@@ -379,8 +379,11 @@ featureMetadata:
   ```
 
   ```rust Rust
-  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
-  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model, Tool};
+  // cargo add anthropic schemars --features anthropic/schemars
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+  };
   use schemars::JsonSchema;
 
   #[derive(JsonSchema)]
@@ -398,17 +401,25 @@ featureMetadata:
       Fahrenheit,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  // strict_for_type() 启用严格模式
-  let get_weather = Tool::strict_for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      // strict_for_type() 启用严格模式
+      let get_weather = Tool::strict_for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let question = MessageParam::user("What's the weather like in San Francisco?");
-  let params =
-      MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(get_weather);
-  let response = client.messages().create(params).await?;
-  println!("{:#?}", response.content);
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(get_weather)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{:#?}", response.content);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -433,7 +444,7 @@ featureMetadata:
 
 <Steps>
   <Step title="定义您的工具 schema">
-    为工具的 `input_schema` 创建 JSON schema。该 schema 使用标准 JSON Schema 格式，但存在一些限制（请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)）。
+    为工具的 `input_schema` 创建 JSON schema。该 schema 使用标准 JSON Schema 格式，但存在一些限制（请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)）。
   </Step>
 
   <Step title="添加 strict: true">
@@ -441,7 +452,7 @@ featureMetadata:
   </Step>
 
   <Step title="处理工具调用">
-    当 Claude 使用该工具时，`tool_use` 块中的 `input` 字段严格遵循您的 `input_schema`，并且 `name` 始终有效。
+    当Claude 使用该工具时，`tool_use` 块中的 `input` 字段严格遵循您的 `input_schema`，并且 `name` 始终有效。
   </Step>
 </Steps>
 
@@ -751,7 +762,10 @@ featureMetadata:
 
       ```rust Rust
       // cargo add anthropic schemars --features anthropic/schemars
-      use anthropic::types::messages::{MessageCreateParams, MessageParam, Model, Tool};
+      use anthropic::{
+          Client,
+          types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+      };
       use schemars::JsonSchema;
 
       #[derive(JsonSchema)]
@@ -763,15 +777,23 @@ featureMetadata:
           passengers: Option<i32>,
       }
 
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
 
-      let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
+          let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
 
-      let question = MessageParam::user("Search for flights to Tokyo departing June 1, 2026");
-      let params =
-          MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(search_flights);
-      let response = client.messages().create(params).await?;
-      println!("{response:#?}");
+          let question = MessageParam::user("Search for flights to Tokyo departing June 1, 2026");
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(1024)
+              .messages([question])
+              .add_tool(search_flights)
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{response:#?}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -1204,7 +1226,10 @@ featureMetadata:
 
       ```rust Rust
       // cargo add anthropic schemars --features anthropic/schemars
-      use anthropic::types::messages::{MessageCreateParams, MessageParam, Model, Tool};
+      use anthropic::{
+          Client,
+          types::messages::{MessageCreateParams, MessageParam, Model, Tool},
+      };
       use schemars::JsonSchema;
 
       #[derive(JsonSchema)]
@@ -1226,19 +1251,27 @@ featureMetadata:
           guests: Option<i32>,
       }
 
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
 
-      let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
+          let search_flights = Tool::strict_for_type::<SearchFlights>("search_flights");
 
-      let search_hotels = Tool::strict_for_type::<SearchHotels>("search_hotels");
+          let search_hotels = Tool::strict_for_type::<SearchHotels>("search_hotels");
 
-      let question = MessageParam::user(
-          "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026",
-      );
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-          .tools([search_flights, search_hotels]);
-      let response = client.messages().create(params).await?;
-      println!("{response:#?}");
+          let question = MessageParam::user(
+              "Help me plan a trip from New York to Paris for 2 people, departing June 1, 2026",
+          );
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(1024)
+              .messages([question])
+              .tools([search_flights, search_hotels])
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{response:#?}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Accordion>
@@ -1246,7 +1279,7 @@ featureMetadata:
 
 ## 数据保留
 
-严格工具使用会使用与[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)相同的管道，将工具 `input_schema` 定义编译为语法。工具 schema 会在最后一次使用后被临时缓存最多 24 小时。提示和响应不会在 API 响应之后被保留。
+严格工具使用会使用与[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)相同的管道，将工具 `input_schema` 定义编译为语法。工具 schema 会在最后一次使用后被临时缓存最多 24 小时。除非适用某个模型自身的[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)，或出于遵守法律或打击滥用的需要，否则提示和响应不会在 API 响应之后被保留。
 
 严格工具使用符合 HIPAA 资格，但**受保护的健康信息（PHI）不得包含在工具 schema 定义中**。API 将编译后的 schema 与消息内容分开缓存，这些缓存的 schema 不会获得与提示和响应相同的 PHI 保护。请勿在 `input_schema` 属性名称、`enum` 值、`const` 值或 `pattern` 正则表达式中包含 PHI。PHI 只应出现在消息内容（提示和响应）中，在那里它受到 HIPAA 保障措施的保护。
 
@@ -1276,13 +1309,11 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | 所有支持的平台 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -1290,7 +1321,7 @@ featureMetadata:
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（有条件；不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（有条件；[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 您的提示和 Claude 的输出不会被存储。仅缓存 JSON schema，自上次使用起最长保留 24 小时。这也涵盖严格工具使用（工具上的 `strict: true`），它使用相同的语法管道。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#data-retention) | JSON schema 定义中不得包含 PHI；请参阅 PHI 处理指南。 [了解更多](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#phi-handling-guidelines) |
 
 适用的端点：

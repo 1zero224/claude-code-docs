@@ -31,16 +31,16 @@ featureMetadata:
 在这些模型上，思考块与以下内容绑定：
 
 * **它之前的内容：** `system`、`tools` 以及每条更早的消息。如果其中任何一项发生变化，该块就无法通过["prefix check"（前缀检查）](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，请求可能会收到 400 错误。因此，只向对话中添加内容（请参阅[更改工具或指令而不会导致前缀检查失败](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)）。
-* **模型：** 一个模型只能读取部分其他模型的思考块（请参阅[在 Claude API 上哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)）。
+* **模型：** 一个模型只能读取部分其他模型的思考块（请参阅[哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)）。
 * **账户：** 来自部分模型的思考块与账户绑定（请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)）。
 
 [`prefix_mismatch_behavior`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) 用于选择未通过前缀检查的请求是收到 400 错误，还是由 API 丢弃未通过前缀检查的块。响应中的 [`input_transformations`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#input-transformations) 会列出 API 丢弃或放行的思考块。丢弃思考是有代价的（请参阅[丢弃思考的代价](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)）。
 
 ## 切换模型再切换回来
 
-更改 `model`，并持续发送完整对话。新模型或账户无法使用的思考块永远不会导致错误。API 会在该次请求中丢弃它且不对其计费，Claude 会在没有该推理的情况下作答。
+更改模型 ID，并持续发送完整对话。不要移除思考，也不要为每个模型单独维护一份历史记录。
 
-在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，[`thinking: {"type": "enabled"}`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#thinking-type-on-switch) 会导致 400 错误，而未通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)的请求也可能会收到该错误。
+新模型或账户无法使用的思考块永远不会导致错误。API 会在该次请求中丢弃它且不对其计费，Claude 会在没有该推理的情况下作答。例如，Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块：
 
 <Frame>
   ![同一历史记录依次发送给 Claude Fable 5.1、Claude Opus 5.5，再发送给 Claude Fable 5.1：其思考块被丢弃一次，然后被再次读取](https://platform.claude.com/docs/zh-CN/images/preserved-thinking-switch-and-back.svg)
@@ -79,9 +79,13 @@ featureMetadata:
     * 思考，未读取
 </Frame>
 
-Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块，因此 API 会在发给它的请求中丢弃这些块。回到 Claude Fable 5.1 后，这些块会被再次读取，因为 API 从不更改您的 `messages`。切换模型时，只有当您的代码移除推理时，推理才会永久丢失。因此，不要移除思考，也不要为每个模型单独维护一份历史记录。
+切换回来后，Claude Fable 5.1 会再次读取其思考块，因为 API 从不更改您的消息。被丢弃的块不算作对对话的更改，因此两个模型的思考块都保持有效。切换模型时，只有当您的代码移除推理时，推理才会永久丢失。
 
-被丢弃的块不算作对对话的更改，因此两个模型的思考块都保持有效。
+计划切换模型时，请执行以下操作：
+
+* **查阅这两个模型。** 即使切换到能力更强的模型，也可能会丢弃推理，因此请查看[模型切换表](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
+* **检查您的思考设置。** [新模型不接受的思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#thinking-type-on-switch)会导致 400 错误。
+* **保持系统提示、工具和更早的消息不变。** 例外情况是[不接受系统消息的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#unchosen-switches-details)。在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，未通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)的请求可能会收到 400 错误。
 
 ## 并非由您的代码进行的切换
 
@@ -91,11 +95,18 @@ Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块，因此 API 会在�
 
 ## 账户和云平台
 
-迁移到另一个账户或云平台的方式相同：持续发送完整历史记录。
+迁移到另一个账户或云平台的方式与切换模型相同：持续发送完整历史记录。
 
-来自 Claude Fable 5.2、Claude Mythos 5.2、Claude Sonnet 5.5 和 Claude Haiku 5.5 的思考块仅在生成它们的账户或与之关联的账户中有效。在其他任何账户中，API 会丢弃这些块，且不报错。
+来自以下模型的思考块仅在生成它们的账户或与之关联的账户中有效：
 
-[什么算作您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#accounts-by-platform)取决于平台。
+* Claude Fable 5.2
+* Claude Mythos 5.2
+* Claude Sonnet 5.5
+* Claude Haiku 5.5
+
+在其他任何账户中，API 会丢弃这些块，且不报错。[什么算作您的账户](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#accounts-by-platform)取决于平台。
+
+API 还可能丢弃[来自信誉不良账户的块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#good-standing)。
 
 ## 机密信息和不受信任的文本
 
@@ -115,39 +126,51 @@ Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块，因此 API 会在�
 
 ## 技术细节
 
-### 在 Claude API 上哪些模型切换会保留推理
+### 哪些模型切换会保留推理
 
-短横线表示您切换到的模型无法读取这些块。经过多次切换后，请为历史记录中的每个模型各查看一行。
+模型切换在每个平台上的工作方式都相同。在下表中，对勾表示您切换到的模型能读取这些块，短横线表示无法读取。经过多次切换后，请为历史记录中的每个模型各查看一行。
 
-| 切换前的模型 | 切换到 Claude Fable 5.2 或 Claude Mythos 5.2 | 切换到 Claude Fable 5.1 或 Claude Mythos 5.1 | 切换到 Claude Opus 5.5 | 切换到 Claude Sonnet 5.5 | 切换到 Claude Haiku 5.5 |
+| 切换前的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 | 切换到的 Claude 模型 |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| Claude Haiku 5.5 | ✅ | — | ✅ | ✅ | ✅ |
-| Claude Sonnet 5.5 | ✅ | — | ✅ | ✅ | — |
-| Claude Opus 5 | ✅ | ✅ | ✅ | — | — |
-| Claude Opus 5.5 | ✅ | ✅ | ✅ | — | — |
-| Claude Fable 5 或 Claude Mythos 5 | ✅ | ✅ | — | — | — |
-| Claude Fable 5.1 或 Claude Mythos 5.1 | ✅ | ✅ | — | — | — |
-| Claude Fable 5.2 或 Claude Mythos 5.2 | ✅ | — | — | — | — |
+| 切换前的 Claude 模型 | Fable 5.2、<br />Mythos 5.2 | Fable 5.1、<br />Mythos 5.1 | Opus<br />5.5 | Sonnet<br />5.5 | Haiku<br />5.5 |
+| Fable 5.2、Mythos 5.2 | ✅ | — | — | — | — |
+| Fable 5.1、Mythos 5.1 | ✅ | ✅ | — | — | — |
+| Fable 5、Mythos 5 | ✅ | ✅ | — | — | — |
+| Opus 5.5 | ✅ | ✅ | ✅ | — | — |
+| Opus 5 | ✅ | ✅ | ✅ | — | — |
+| Sonnet 5.5 | ✅ | — | ✅ | ✅ | — |
+| Haiku 5.5 | ✅ | — | ✅ | ✅ | ✅ |
 
-如果某个模型没有对应的行或列，请参阅[较早的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)。
+如果某个模型没有对应的行或列，请参阅[较早的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)。要在平台之间迁移对话，请参阅[账户和云平台](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#account-bound-thinking)。
 
 ### 较早的模型，例如 Claude Opus 5 和 Claude Sonnet 5
 
 每个 Claude 模型都能读取来自 Claude Opus 4.8、Claude Sonnet 5、Claude Haiku 4.5 以及更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型的思考块。
 
-| 您切换到的模型 | 仅读取来自以下模型的块 |
+切换到较早的模型时，请使用下表：
+
+| 切换到的 Claude 模型 | 仅读取来自以下模型的块 |
 | ----- | ----- |
-| Claude Opus 4.8、Claude Sonnet 5、Claude Haiku 4.5 以及更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型 | 彼此 |
-| Claude Opus 5 | 其自身，以及第一行中的模型 |
-| Claude Fable 5 和 Claude Mythos 5 | 彼此、Claude Mythos Preview、Claude Opus 5，以及第一行中的模型 |
+| Opus 4.8、Sonnet 5、Haiku 4.5 以及更早的 Opus、Sonnet 和 Haiku 模型 | 彼此 |
+| Opus 5 | 其自身，以及第一行中的模型 |
+| Fable 5 和 Mythos 5 | 彼此、Mythos Preview、Opus 5，以及第一行中的模型 |
+
+从 Claude Mythos Preview 切换时，只有切换到 Claude Fable 5 或 Claude Mythos 5 才会保留推理。
 
 ### 新模型上的思考设置
 
 [具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)会以 400 错误拒绝 `thinking: {"type": "enabled"}`。当您将对话从请求中设置了 `"enabled"` 的模型迁移到这些模型之一时，请改为发送 `"adaptive"`。在这些模型上省略 `thinking` 同样会启用自适应思考。
 
+如果您的请求设置了 `"disabled"` 或 `"between_tools"`，请查看[新模型接受哪些思考类型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。
+
 ### 当模型不接受系统消息时
 
-如果某个模型不在[接受系统消息的模型列表](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)中，请仅在发给该模型的请求中省略系统消息。让它们继续留在您存储的历史记录中。回到接受系统消息的模型后，请再次发送完整的已存储历史记录。回来时不带这些消息属于更改，请求可能会收到该 400 错误。
+只有[部分模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)接受 `role: "system"` 消息。例如，Claude Opus 4.7 会以 400 错误拒绝这些消息。请让这些消息继续留在您存储的历史记录中，并在选择模型的代码（例如您的路由器）中构建每个请求：
+
+* **在不接受系统消息的模型上：** 省略这些消息。将该模型所需的任何指令或工具更改移到该请求的顶层系统提示和工具中。
+* **回到接受系统消息的模型后：** 请再次发送完整的已存储历史记录，并使用原始的系统提示和工具。否则，请求可能无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)并收到 400 错误。
+
+在 Claude API 上，这些临时更改对于不具有保留思考的模型是安全的，因为该检查会[跳过这些模型及其思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
 
 ### 拒绝之后
 
@@ -165,7 +188,17 @@ Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块，因此 API 会在�
 | Amazon Bedrock | 您的 AWS 账户 |
 | Claude Models on Google Cloud (Google managed) | 您的 Google Cloud 项目 |
 
-如果某个思考块由另一个账户生成，而该账户的信誉已不再良好，API 也可能会省略该思考块。这适用于发往 Claude Fable 和 Claude Mythos 模型、Claude Opus 5、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 的请求。请求仍会成功，模型会在没有该块推理的情况下作答。
+### 来自信誉不良账户的块
+
+如果某个思考块由另一个账户生成，而该账户的信誉已不再良好，API 可能会丢弃该思考块。请求仍会成功，模型会在没有该块推理的情况下作答。
+
+此规则适用于发往以下模型的请求：
+
+* Claude Fable 和 Claude Mythos 模型
+* Claude Opus 5.5
+* Claude Opus 5
+* Claude Sonnet 5.5
+* Claude Haiku 5.5
 
 ## 可用性
 
@@ -175,26 +208,40 @@ Claude Opus 5.5 无法读取 Claude Fable 5.1 的思考块，因此 API 会在�
 
 具有保留思考的模型列于[未通过前缀检查时各模型的行为](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)中。
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：始终开启。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。
 
-* 可用性：始终开启
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| 可用 | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| 可用 | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| 可用 | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
-* 可用性：始终开启
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ## 后续步骤
 

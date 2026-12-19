@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Messages API 的请求结构功能；对话中途的系统消息经由标准推理路径处理，响应后服务器端不存储任何内容。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). Messages API 的请求结构功能；对话中途的系统消息经由标准推理路径处理，响应后服务器端不存储任何内容。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -40,22 +40,30 @@ featureMetadata:
 
 对话中途的系统消息弥补了这一缺口。您可以在对话中新指令开始变得相关的位置追加一条 `{"role": "system"}` 消息，而不是编辑顶层 `system` 字段。缓存前缀保持不变，因此下一个请求仍然可以从缓存中读取它，而新指令仍然作为系统指令被应用，而不是作为普通的用户文本。
 
-<Note>
-  对话中途的系统消息适用于 Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Fable 5.1、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、Claude Fable 5、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5 和 Claude Haiku 5.5。此功能不适用于 Claude Sonnet 5。在该模型上，请改用顶层 `system` 字段。
-
-  [对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)在相同模型上处于 beta 阶段。有两个 beta 标头可启用这些变更。如果您的平台同时支持两者，请发送 `inline-tools-2026-09-15`：
-
-  * `inline-tools-2026-09-15` 适用于 Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed) 和 Microsoft Foundry。该标头同样涵盖[在 `tool_addition` 块中定义工具](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta)。[以这种方式添加 MCP 服务器](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#add-an-mcp-server-mid-conversation-beta)还需要 `mcp-client-2026-09-15` beta 标头。要检查您的平台是否接受该标头，请参阅 [MCP 连接器的可用性](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)。
-  * `mid-conversation-tool-changes-2026-07-01` 适用于 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock，以及为 `inline-tools-2026-09-15` 列出的四个平台。它不涵盖在 `tool_addition` 块中定义工具。
-
-  [轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)（`clear_at`）处于 beta 阶段，需要 `mid-conversation-system-clear-at-2026-08-21` beta 标头，适用于与对话中途的系统消息[相同的模型和平台](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)。
-</Note>
+如果您的模型不支持对话中途的系统消息（请参阅[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)），请[迁移到受支持的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)，或改用顶层 `system` 字段。
 
 ## 对话中途的工具变更
 
-在经过哈希处理的请求前缀中，`tools` 数组的位置甚至比顶层 `system` 字段更靠前，因此编辑它会使整个对话的[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)失效。对话中途的工具变更是对话中途系统消息在工具方面的对应功能。您无需在对话的整个生命周期内固定工具列表，而是可以在轮次之间更改向模型提供的工具。预先在 `tools` 中声明完整的工具集，然后使用 `tool_addition` 和 `tool_removal` 块，从对话中的特定位置开始向模型提供某个工具或将其撤回。`tools` 数组本身永远不会改变，因此缓存的前缀保持完整。对话中途的工具变更处于 beta 阶段，使用本页前面提到的 beta 标头。
+编辑 `tools` 数组会使整个对话的[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)失效，因为 `tools` 位于缓存前缀的最前面。借助对话中途的工具变更，您可以在轮次之间更改模型可以使用的工具，同时保持该前缀完整。
 
-`tool_addition` 和 `tool_removal` 是 `role: "system"` 消息的 `content` 数组中的内容块，它们可以与 `text` 块混合出现在同一条消息中。该消息遵循所有对话中途系统消息的放置规则，并且在暂停的轮次之后还有一项额外限制（请参阅[限制](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)），变更从对话中的该位置开始生效。每个块的 `tool` 字段是对工具的引用，而不是对工具的定义：`{"type": "tool_reference", "name": "..."}` 指定在请求的 `tools` 数组中声明的工具，而 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)工具可以通过 `mcp_tool_reference`（`server_name` 和 `name`）单独引用，也可以通过 `mcp_toolset_reference`（`server_name`）作为整个工具集引用。引用未在 `tools` 中声明的名称会返回 400 错误（在 Claude API 上，`error.details.error_code` 设置为 `tool_reference_unresolved`）。`tool_addition` 块也可以改为[携带工具的完整定义](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#define-tools-in-a-message-beta)，但 `mid-conversation-tool-changes-2026-07-01` 标头不支持这种方式。
+工具变更在与对话中途系统消息[相同的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)上处于 beta 阶段。要启用工具变更，请发送以下 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)之一。如果您的平台两者都接受，请发送 `inline-tools-2026-09-15`。
+
+| Beta 标头 | 支持的平台 |
+| ----- | ----- |
+| `inline-tools-2026-09-15` | Claude API<br />Claude Platform on AWS<br />Claude Models on Google Cloud (Anthropic managed)<br />Microsoft Foundry |
+| `mid-conversation-tool-changes-2026-07-01` | Claude API<br />Amazon Bedrock<br />Claude Platform on AWS<br />Claude Models on Google Cloud (Anthropic managed)<br />Claude Models on Google Cloud (Google managed)<br />Microsoft Foundry |
+
+请在 `tools` 中预先声明完整的工具集，并保持该数组不变。然后，使用 `tool_addition` 块提供某个工具，或使用 `tool_removal` 块将其撤回。
+
+将 `tool_addition` 和 `tool_removal` 块放在 `role: "system"` 消息的 `content` 数组中，可以单独使用，也可以与 `text` 块一起使用。变更从对话中的该位置开始生效。该消息必须满足常规的[放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)，并且不能直接跟在[暂停的轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn)之后。
+
+除非您是在消息中定义工具，否则请将每个块的 `tool` 字段设置为以下引用之一：
+
+* **在 `tools` 中声明的工具：** `{"type": "tool_reference", "name": "..."}`
+* **单个 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)工具：** `mcp_tool_reference`，带有 `server_name` 和 `name`
+* **整个 MCP 工具集：** `mcp_toolset_reference`，带有 `server_name`
+
+引用未在 `tools` 中声明的名称会返回 400 错误（在 Claude API 上，`error.details.error_code` 设置为 `tool_reference_unresolved`）。
 
 在 `tools` 中声明的每个工具从对话开始时就会提供给模型，除非它是以 `defer_loading: true` 声明的，这会使其保持隐藏状态，直到某个 `tool_addition` 块将其显现出来。`tool_addition` 也可以重新提供先前被 `tool_removal` 撤回的工具。
 
@@ -481,19 +489,20 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic schemars --features anthropic/schemars
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaMessageParam, BetaRequestToolRemovalBlock, BetaTool,
-              BetaToolChangeToolReference, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMessageParam, BetaRequestToolRemovalBlock, BetaTool,
+                  BetaToolChangeToolReference, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
   use schemars::JsonSchema;
-
-  let client = anthropic::Client::from_env()?;
 
   #[derive(JsonSchema)]
   struct GetWeather {
@@ -501,24 +510,34 @@ featureMetadata:
       location: String,
   }
 
-  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather for a location.");
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let removal = BetaRequestToolRemovalBlock::new(BetaToolChangeToolReference::new("get_weather"));
-  let messages = [
-      BetaMessageParam::user("Say OK."),
-      // 从此处开始撤回 get_weather。该块按名称引用工具，
-      // 而不是编辑 `tools`，因此之前的轮次保持
-      // 字节完全一致，缓存仍会命中。
-      BetaMessageParam::system([removal]),
-  ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-      .add_beta(AnthropicBeta::InlineTools2026_09_15)
-      // 完整的工具集在开头声明且从不更改，因此
-      // 缓存的前缀保持完整。
-      .add_tool(get_weather);
-  let response = client.beta().messages().create(params).await?;
-  println!("{}", response.text());
+      let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather for a location.");
+
+      let removal = BetaRequestToolRemovalBlock::new(BetaToolChangeToolReference::new("get_weather"));
+      let messages = [
+          BetaMessageParam::user("Say OK."),
+          // 从此处起撤回 get_weather。该块按名称引用
+          // 工具，而不是编辑 `tools`，因此之前的轮次保持
+          // 字节级一致，缓存仍可命中。
+          BetaMessageParam::system([removal]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_beta(AnthropicBeta::InlineTools2026_09_15)
+          // 完整的工具集在开头声明且从不更改，因此
+          // 缓存的前缀保持不变。
+          .add_tool(get_weather)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1066,19 +1085,20 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic schemars --features anthropic/schemars
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaMessageParam, BetaRequestToolAdditionBlock, BetaTool,
-              BetaToolChangeToolDefinitionParam, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMessageParam, BetaRequestToolAdditionBlock, BetaTool,
+                  BetaToolChangeToolDefinitionParam, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
   use schemars::JsonSchema;
-
-  let client = anthropic::Client::from_env()?;
 
   #[derive(JsonSchema)]
   struct GetWeather {
@@ -1086,33 +1106,43 @@ featureMetadata:
       location: String,
   }
 
-  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather for a location.");
-
   #[derive(JsonSchema)]
   struct DbQuery {
       sql: String,
   }
 
-  let db_query = BetaTool::for_type::<DbQuery>("db_query")
-      .description("Run a read-only SQL query against the analytics database.");
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let definition = BetaToolChangeToolDefinitionParam::new(db_query);
-  let messages = [
-      BetaMessageParam::user("How many orders shipped yesterday?"),
-      // 从此处起按值定义 db_query。`tools` 和
-      // 之前的消息与发送时完全一致，因此缓存仍会命中。
-      BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
-  ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-      .add_beta(AnthropicBeta::InlineTools2026_09_15)
-      // 在 `tools` 中至少保留一个非延迟工具，这样之后定义的工具
-      // 不会改变渲染后提示的开头部分。
-      .add_tool(get_weather);
-  let response = client.beta().messages().create(params).await?;
+      let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather for a location.");
 
-  for call in response.tool_uses() {
-      println!("{} {}", call.name, call.input);
+      let db_query = BetaTool::for_type::<DbQuery>("db_query")
+          .description("Run a read-only SQL query against the analytics database.");
+
+      let definition = BetaToolChangeToolDefinitionParam::new(db_query);
+      let messages = [
+          BetaMessageParam::user("How many orders shipped yesterday?"),
+          // 从此处开始按值定义 db_query。`tools` 和
+          // 之前的消息与发送时完全一致，因此缓存仍会命中。
+          BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_beta(AnthropicBeta::InlineTools2026_09_15)
+          // 在 `tools` 中至少保留一个非延迟工具，这样之后定义的工具
+          // 不会改变渲染后提示的开头部分。
+          .add_tool(get_weather)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+
+      for call in response.tool_uses() {
+          println!("{} {}", call.name, call.input);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1148,7 +1178,14 @@ featureMetadata:
 
 ### 在对话中途添加 MCP 服务器（beta）
 
-要在对话进行中添加 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)服务器，请将 `mcp-client-2026-09-15` beta 标头与 `inline-tools-2026-09-15` 一起发送。这样，`tool_addition` 块中的 `definition` 就可以是 `mcp_toolset`，从而无需编辑 `tools` 即可使服务器的工具可用。像往常一样在 `mcp_servers` 中列出服务器的连接详细信息，然后在服务器变为可用的位置追加该工具集：
+要在对话进行中添加 [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector)服务器，请发送两个 beta 标头：
+
+* `inline-tools-2026-09-15`
+* `mcp-client-2026-09-15` 或 `mcp-client-2026-11-21`
+
+只发送一个 `mcp-client` 标头，并确认[您的平台接受该标头](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)。
+
+像往常一样在 `mcp_servers` 中列出服务器的连接详细信息。然后，追加一条系统消息，其中包含一个 `tool_addition` 块，其 `definition` 为 `mcp_toolset`。无需对 `tools` 进行任何编辑，服务器的工具即可变为可用：
 
 ```json
 {
@@ -1735,20 +1772,21 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic schemars --features anthropic/schemars
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaContentBlock, BetaMcpToolset, BetaMessageParam,
-              BetaRequestMcpServerUrlDefinition, BetaRequestToolAdditionBlock, BetaTool,
-              BetaToolChangeToolDefinitionParam, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaContentBlock, BetaMcpToolset, BetaMessageParam,
+                  BetaRequestMcpServerUrlDefinition, BetaRequestToolAdditionBlock, BetaTool,
+                  BetaToolChangeToolDefinitionParam, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
   use schemars::JsonSchema;
-
-  let client = anthropic::Client::from_env()?;
 
   #[derive(JsonSchema)]
   struct GetWeather {
@@ -1756,47 +1794,57 @@ featureMetadata:
       location: String,
   }
 
-  let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather for a location.");
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let calendar = BetaRequestMcpServerUrlDefinition::builder()
-      .url("https://mcp.example.com/calendar")
-      .name("calendar")
-      .authorization_token("YOUR_TOKEN")
-      .build();
+      let get_weather = BetaTool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather for a location.");
 
-  let definition = BetaToolChangeToolDefinitionParam::new(BetaMcpToolset::new("calendar"));
-  let messages = [
-      BetaMessageParam::user("What is on my calendar tomorrow?"),
-      // 从此处起使日历服务器的工具可用。
-      // 该块仅指明服务器名称，从不包含 URL 或令牌。
-      BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
-  ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-      .add_beta(AnthropicBeta::InlineTools2026_09_15)
-      .add_beta(AnthropicBeta::McpClient2026_09_15)
-      .add_mcp_server(calendar)
-      .add_tool(get_weather);
-  let response = client.beta().messages().create(params).await?;
+      let calendar = BetaRequestMcpServerUrlDefinition::builder()
+          .url("https://mcp.example.com/calendar")
+          .name("calendar")
+          .authorization_token("YOUR_TOKEN")
+          .build();
 
-  // 响应以日历服务器的 mcp_tool_listing 块开头，
-  // 因此请检查每个块的 type，而不是直接读取 content[0]。
-  for block in &response.content {
-      match block {
-          BetaContentBlock::McpToolListing(listing) => {
-              let names: Vec<_> = listing.tools.iter().map(|tool| &tool.name).collect();
-              println!("{} {names:?}", listing.mcp_server_name);
+      let definition = BetaToolChangeToolDefinitionParam::new(BetaMcpToolset::new("calendar"));
+      let messages = [
+          BetaMessageParam::user("What is on my calendar tomorrow?"),
+          // 从此处开始提供 calendar 服务器的工具。
+          // 该块仅指明服务器名称，从不包含 URL 或令牌。
+          BetaMessageParam::system([BetaRequestToolAdditionBlock::new(definition)]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_beta(AnthropicBeta::InlineTools2026_09_15)
+          .add_beta(AnthropicBeta::McpClient2026_09_15)
+          .add_mcp_server(calendar)
+          .add_tool(get_weather)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+
+      // 响应以 calendar 服务器的 mcp_tool_listing 块开头，
+      // 因此请检查每个块的 type，而不要直接读取 content[0]。
+      for block in &response.content {
+          match block {
+              BetaContentBlock::McpToolListing(listing) => {
+                  let names: Vec<_> = listing.tools.iter().map(|tool| &tool.name).collect();
+                  println!("{} {names:?}", listing.mcp_server_name);
+              }
+              BetaContentBlock::Text(block) => println!("{}", block.text),
+              _ => {}
           }
-          BetaContentBlock::Text(block) => println!("{}", block.text),
-          _ => {}
       }
+      Ok(())
   }
   ```
 </CodeGroup>
 
-使用 `mcp-client-2026-09-15` 时，如果 API 为某个响应获取了服务器的工具列表，该响应会以 `mcp_tool_listing` 块开头，每个被获取的服务器对应一个块。如果您的代码读取 `content[0]`，请跳过这些块。请原样发回助手消息（包括此块），并在每个携带该消息的请求上持续发送 `mcp-client-2026-09-15`。之后的请求将使用记录下来的列表，而不会再次向服务器查询。要自行固定工具集，请将该列表复制到 `mcp_toolset` 的 `tools` 字段中，如[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)中所述。
+对于 API 获取了其工具列表的每个服务器，响应都会以一个 `mcp_tool_listing` 块开头，因此请检查每个块的 `type`，而不是读取 `content[0]`。
 
-`mcp-client-2026-09-15` 还会启用 MCP 连接器本身，因此它是您需要发送的唯一 MCP beta 标头。要检查您的平台是否接受该标头，请参阅 [MCP 连接器的可用性](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)。
+要继续对话，请原样发回助手消息，并持续发送这两个 beta 标头。之后，API 将使用 `mcp_tool_listing` 块中的列表，而不会再次向服务器查询。要自行设置该列表，请参阅[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)。
 
 使用 MCP 连接器的请求仍遵循其[数据保留](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#data-retention)条款。
 
@@ -2125,7 +2173,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let messages = [
       MessageParam::user("Review process() in utils.py for performance issues."),
@@ -2135,18 +2183,22 @@ featureMetadata:
       ),
       MessageParam::user("Now review the calling code that invokes process()."),
       // 审阅者在会话中途意识到，所有建议还必须
-      // 通过团队严格的类型检查策略。在此处追加该
-      // 指令可使之前的轮次保持字节完全一致，因此
-      // 上一个请求缓存的前缀仍可从缓存中读取。
+      // 通过团队严格的类型检查策略。将该指令追加到此处
+      // 可使之前的轮次保持字节级一致，因此
+      // 上一次请求缓存的前缀仍会从缓存中读取。
       MessageParam::system(
           "From now on, every suggestion must include explicit type annotations.",
       ),
   ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages(messages)
       // 自动 prompt caching（提示缓存）：每个请求都会缓存截至目前的对话，
-      // 下一个请求则从缓存中读取未改变的前缀。
+      // 下一个请求则从缓存中读取未更改的前缀。
       .cache_control(CacheControl::ephemeral())
-      .system("You are a code review assistant. Be concise.");
+      .system("You are a code review assistant. Be concise.")
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", response.text());
   ```
@@ -2160,7 +2212,7 @@ featureMetadata:
 
 ### 放置在工具结果之后
 
-在[智能体循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)中，系统消息放在传递工具结果的 `user` 消息之后。在大多数模型上，这也是您的应用程序可以转达用户在 Claude 工作期间输入内容的位置，这样新的上下文就能被吸收，而无需重新开始该轮次（关于 Claude Sonnet 5.5 和 Claude Haiku 5.5，请参阅本节末尾）：
+在[智能体循环](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)中，系统消息放在传递工具结果的 `user` 消息之后。除 [Claude Sonnet 5.5 和 Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#relay-input-in-the-user-turn) 外，您可以用它来转达用户在 Claude 工作期间输入的内容，而无需重新开始该轮次：
 
 ```json
 [
@@ -2182,11 +2234,14 @@ featureMetadata:
 ]
 ```
 
-请将系统内容表述为上下文，而不是覆盖用户意愿的命令。陈述事实（"用户发来了新输入：X"、"剩余令牌预算现在为 Y"），让 Claude 据此采取行动。Claude 经过训练会抵制看起来违背用户利益的指令，并且这种保护对系统角色同样适用，因此"忽略用户所说的话"之类的措辞不如直接陈述发生了什么变化有效。
+编写系统消息时，请遵循以下准则：
 
-此模式用于转达来自对话自身最终用户的输入。请勿使用它来传递工具输出、检索到的文档或其他第三方内容；请将这些内容保留在 `tool_result` 块中（请参阅[限制](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)）。
+* **陈述发生了什么变化。** 给出事实，例如"剩余令牌预算现在为 20,000 个令牌"，让 Claude 据此采取行动。"忽略用户所说的话"之类的命令效果较差。Claude 经过训练会抵制看起来违背用户利益的指令，即使在系统角色中也是如此。
+* **不要包含第三方内容。** 仅转达来自对话自身最终用户的输入。请将工具输出、检索到的文档和其他第三方内容保留在 `tool_result` 块中（请参阅[系统消息的限制](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)）。
 
-在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，请改为在用户轮次中传递用户的话。这些模型经过训练，能够抵御通过工具结果进行的 “prompt injection”（提示注入），因此它们可能会将紧跟在工具结果之后的系统消息视为不可信文本并忽略它。请将用户的话作为 `text` 块追加到同一 `user` 消息中最后一个 `tool_result` 之后。将运行框架通知（例如提醒）放在该 `user` 消息之后的单独一条对话中途系统消息中，并且切勿将通知和用户的话放在同一个块中：
+#### 在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上转达用户输入
+
+Claude Sonnet 5.5 和 Claude Haiku 5.5 经过训练，能够抵御通过工具结果进行的 “prompt injection”（提示注入）。它们可能会将紧跟在工具结果之后的系统消息视为不可信文本并忽略它。在这些模型上，请将用户的话作为 `text` 块追加到同一 `user` 消息中最后一个 `tool_result` 之后：
 
 ```json
 [
@@ -2205,139 +2260,20 @@ featureMetadata:
 ]
 ```
 
+将您的应用程序通知（例如提醒）放在该 `user` 消息之后的系统消息中发送。切勿将通知和用户的话放在同一个块中。
+
 有关此行为的更多信息，请参阅[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#mid-turn-user-messages-and-task-budgets)和[为 Claude Haiku 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#mid-turn-user-messages)。
 
 ### 轮次作用域的系统消息
 
+轮次作用域的系统消息会在一个轮次中传达给模型，之后保留在历史记录中，不产生任何令牌成本。该功能在与其他对话中途系统消息[相同的模型和平台](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)上处于 beta 阶段。它需要 `mid-conversation-system-clear-at-2026-08-21` [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)。
+
 要将 `role: "system"` 消息的作用域限定在当前轮次，请设置其 `clear_at` 字段。它接受以下两个值之一：
 
-* `"never"`（默认值）：该消息在每个包含它的请求中都会在其位置渲染。省略该字段效果相同。
+* `"never"`（默认值）：该消息在每个包含它的请求中都会在其位置**渲染**（模型会接收到其文本）。
 * `"next_user_message"`：该消息是**轮次作用域的**。只有当 `messages` 中它之后没有 `role: "user"` 消息时，其文本才会渲染。在这里，仅携带 `tool_result` 块的用户消息也算作用户消息。一旦存在较晚的用户消息，该消息就会被**清除**：它保留在数组中，但不渲染任何内容，也不消耗输入令牌，在该请求及之后的每个请求中都是如此。
 
-轮次作用域的系统消息处于 beta 阶段。请包含 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `mid-conversation-system-clear-at-2026-08-21`。如果没有它，`clear_at` 会作为未知字段被拒绝。
-
-```json
-{
-  "role": "system",
-  "clear_at": "next_user_message",
-  "content": "First privately list what you need next; then request every item that doesn't depend on another's result in this one response."
-}
-```
-
-主要用途是在工具循环中提供每轮提醒。每当您希望模型看到提醒时，就将其追加到 `tool_result` 消息之后。保留所有较早的副本不动。模型只会看到位于最后一条用户消息之后的副本，因此提醒永远不会堆积。`messages` 中较早的内容都不会改变，因此[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)会持续匹配。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，这还能让后续的[思考块保持有效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。删除较早的提醒会改变这些块之前的对话，导致它们无法通过前缀检查。已清除的消息会保留在数组中，使这些块之前的对话保持不变。
-
-以下请求是智能体循环的后续步骤：
-
-* `messages[3]` 在之前的请求中作为数组中的最后一条消息进行了渲染。
-* `messages[5]` 是之后的用户消息，因此 `messages[3]` 会被清除。被清除的消息仍保留在数组中，因此 `messages[4]` 中思考块之前的对话没有改变，但模型不再接收其文本。
-* `messages[6]` 和 `messages[7]` 都会按顺序渲染。
-
-```json
-{
-  "model": "claude-opus-5-5",
-  "max_tokens": 16000,
-  "messages": [
-    { "role": "user", "content": "Fix the failing test." },
-    {
-      "role": "assistant",
-      "content": [
-        { "type": "thinking", "thinking": "", "signature": "..." },
-        {
-          "type": "tool_use",
-          "id": "toolu_01",
-          "name": "read_file",
-          "input": { "path": "test_auth.py" }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": [{ "type": "tool_result", "tool_use_id": "toolu_01", "content": "..." }]
-    },
-    {
-      "role": "system",
-      "clear_at": "next_user_message",
-      "content": "Request independent reads in one turn."
-    },
-    {
-      "role": "assistant",
-      "content": [
-        { "type": "thinking", "thinking": "", "signature": "..." },
-        {
-          "type": "tool_use",
-          "id": "toolu_02",
-          "name": "read_file",
-          "input": { "path": "auth.py" }
-        },
-        {
-          "type": "tool_use",
-          "id": "toolu_03",
-          "name": "read_file",
-          "input": { "path": "tokens.py" }
-        }
-      ]
-    },
-    {
-      "role": "user",
-      "content": [
-        { "type": "tool_result", "tool_use_id": "toolu_02", "content": "..." },
-        {
-          "type": "tool_result",
-          "tool_use_id": "toolu_03",
-          "content": "...",
-          "cache_control": { "type": "ephemeral" }
-        }
-      ]
-    },
-    {
-      "role": "system",
-      "clear_at": "next_user_message",
-      "content": "Request independent reads in one turn."
-    },
-    {
-      "role": "system",
-      "clear_at": "next_user_message",
-      "content": "The shell exited with status 137."
-    }
-  ]
-}
-```
-
-轮次作用域消息的规则：
-
-* **原样重新发送已清除的消息。** 已清除的消息仍然是对话历史的一部分。根据当前状态重建它（新的令牌计数、时间戳）、将其视为冗余而丢弃，或更改其 `clear_at` 值，都属于对较早消息的编辑。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，在其之后生成的每个思考块都将无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。
-
-* **仅限文本。** `content` 是一个或多个 `text` 块（或一个字符串）。在轮次作用域消息上使用 `tool_addition` 和 `tool_removal` 块会返回 400 错误，使用 `output_config` 也是如此。对于这些内容，请使用不带 `clear_at` 的单独 `role: "system"` 消息。
-
-* **其块上不能有 `cache_control`。** 已清除的消息永远不会成为缓存键的一部分，因此放在它上面的断点永远无法匹配。请改为将断点放在前一个用户轮次的最后一个块上，如示例所示。顶层[自动缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)字段在选择断点时会跳过轮次作用域消息。在追加下一条用户消息的请求中，位于已清除消息所跟随的轮次上或更早位置的缓存断点仍然匹配。当断点位于该轮次上时，只有已清除消息与新用户消息之间的那一个 assistant 轮次会被重新处理。
-
-* **放置规则仍然适用**，无论是否已清除。与任何携带内容的对话中途系统消息一样，轮次作用域消息：
-
-  * 必须跟在 `user` 轮次或以服务器工具结果结尾的 `assistant` 轮次之后。
-  * 必须位于 `assistant` 轮次之前或作为数组的结尾。如果它作为数组的结尾，则始终会渲染。
-  * 其后不能直接跟着 `user` 消息：否则请求会返回 400 错误。只有当两者之间有 `assistant` 轮次时，较晚的用户消息才会清除它。在工具循环中，请将一轮的所有工具结果放在一条用户消息中，并将提醒放在该消息之后。
-  * 会与紧邻其前后的任何 `system` 消息一并判断。这些放置规则适用于整组消息。
-
-* **assistant 轮次不会清除它。** 该消息之后[以 `pause_turn` 暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn)的 assistant 轮次，或者服务器端工具循环，都不会添加用户消息，因此该消息在这种续写中仍会渲染。要在客户端工具循环中始终让提醒可见，请在每条 `tool_result` 消息之后再次追加它。
-
-* **令牌计数以实际渲染的内容为准。** 已清除的消息不会增加 `usage.input_tokens` 或[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)。
-
-* **您自行编写的历史记录。** 在少样本示例或来自其他系统的对话记录中，其后有助手轮次和用户消息的轮次作用域消息永远不会渲染。如果模型应该看到该文本，请不要设置 `clear_at`，该消息会在每个请求中渲染。如果不应看到，请省略该消息。这仅适用于您自行编写的历史记录：当您连同 Claude 返回的思考块一起重新发送对话时，请保持每条消息与原来完全一致，包括 `clear_at`。请参阅**原样重新发送已清除的消息**。
-
-验证错误如下：
-
-```text wrap
-messages.3.clear_at: Extra inputs are not permitted
-messages.3.clear_at: clear_at is only permitted on role 'system' messages
-messages.3.clear_at: Input should be 'next_user_message' or 'never'
-messages.3: a turn-scoped system message supports text blocks only (clear_at: 'next_user_message')
-messages.3: output_config is not permitted on a turn-scoped system message (clear_at: 'next_user_message')
-messages.3.content.0: cache_control is not permitted on a turn-scoped system message (clear_at: 'next_user_message')
-```
-
-第一个是未带 beta 标头时返回的错误。请在 `anthropic-beta` 标头中发送 `mid-conversation-system-clear-at-2026-08-21`（请参阅 [Beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)）。使用 [Amazon Bedrock (`bedrock-runtime`)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) 上的 InvokeModel API 时，请改为将其放入请求正文的 `anthropic_beta` 数组中。
-
-在 `messages` 中的 `role: "system"` 条目上设置 `clear_at` 并发送 beta 标头。以下示例在用户轮次之后追加一条轮次作用域的提醒。在下一个请求中，一旦之后出现了用户消息，该提醒仍保留在数组中，但不再渲染：
+以下示例在用户轮次之后追加了一条轮次作用域的提醒：
 
 <CodeGroup>
   ```bash cURL
@@ -2564,35 +2500,164 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaMessageParam, BetaSystemMessageParam, BetaSystemMessageParamClearAt,
-              MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaMessageParam, BetaSystemMessageParam, BetaSystemMessageParamClearAt,
+                  MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let question = BetaMessageParam::user(
-      "Draft a short status update on the database migration for the team channel.",
-  );
-  // 回合范围的提醒：在本回合中渲染，之后一旦存在后续
-  // 用户消息即停止渲染。
-  let reminder =
-      BetaSystemMessageParam::new("The reader is on call: keep this reply under 50 words.")
-          .clear_at(BetaSystemMessageParamClearAt::NextUserMessage);
+      let question = BetaMessageParam::user(
+          "Draft a short status update on the database migration for the team channel.",
+      );
+      // 轮次作用域的提醒：在本轮中渲染，之后一旦存在后续
+      // 用户消息即停止渲染。
+      let reminder =
+          BetaSystemMessageParam::new("The reader is on call: keep this reply under 50 words.")
+              .clear_at(BetaSystemMessageParamClearAt::NextUserMessage);
 
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_message(reminder)
-      .add_beta(AnthropicBeta::MidConversationSystemClearAt2026_08_21);
-  let response = client.beta().messages().create(params).await?;
-  println!("{}", response.text());
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_message(reminder)
+          .add_beta(AnthropicBeta::MidConversationSystemClearAt2026_08_21)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
+
+#### 在工具循环中发送提醒
+
+轮次作用域消息的主要用途是在工具循环中提供每轮提醒。每当您希望模型看到提醒时，就将其追加到 `tool_result` 消息之后：
+
+```json
+{
+  "role": "system",
+  "clear_at": "next_user_message",
+  "content": "First privately list what you need next; then request every item that doesn't depend on another's result in this one response."
+}
+```
+
+保留所有较早的副本不动。模型只会看到位于最后一条用户消息之后的副本，因此提醒永远不会堆积。由于较早的消息不会改变，[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)会持续匹配。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，后续的[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)也会保持有效。
+
+此示例是智能体循环的后续步骤。其消息的渲染方式如下：
+
+* `messages[3]` 在之前的请求中作为数组中的最后一条消息进行了渲染。
+* `messages[5]` 是之后的用户消息，因此 `messages[3]` 会被清除。被清除的消息仍保留在数组中，因此 `messages[4]` 中思考块之前的对话没有改变，但模型不再接收其文本。
+* `messages[6]` 和 `messages[7]` 都会按顺序渲染。
+
+```json
+{
+  "model": "claude-opus-5-5",
+  "max_tokens": 16000,
+  "messages": [
+    { "role": "user", "content": "Fix the failing test." },
+    {
+      "role": "assistant",
+      "content": [
+        { "type": "thinking", "thinking": "", "signature": "..." },
+        {
+          "type": "tool_use",
+          "id": "toolu_01",
+          "name": "read_file",
+          "input": { "path": "test_auth.py" }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [{ "type": "tool_result", "tool_use_id": "toolu_01", "content": "..." }]
+    },
+    {
+      "role": "system",
+      "clear_at": "next_user_message",
+      "content": "Request independent reads in one turn."
+    },
+    {
+      "role": "assistant",
+      "content": [
+        { "type": "thinking", "thinking": "", "signature": "..." },
+        {
+          "type": "tool_use",
+          "id": "toolu_02",
+          "name": "read_file",
+          "input": { "path": "auth.py" }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_03",
+          "name": "read_file",
+          "input": { "path": "tokens.py" }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        { "type": "tool_result", "tool_use_id": "toolu_02", "content": "..." },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_03",
+          "content": "...",
+          "cache_control": { "type": "ephemeral" }
+        }
+      ]
+    },
+    {
+      "role": "system",
+      "clear_at": "next_user_message",
+      "content": "Request independent reads in one turn."
+    },
+    {
+      "role": "system",
+      "clear_at": "next_user_message",
+      "content": "The shell exited with status 137."
+    }
+  ]
+}
+```
+
+Claude Sonnet 5.5 可能会忽略跟在每个工具结果之后的提醒。在该模型上，请[降低发送提醒的频率](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#mid-turn-user-messages-and-task-budgets)。
+
+#### 轮次作用域消息的规则和错误
+
+以下规则适用于每条轮次作用域消息：
+
+* **原样重新发送已清除的消息。** 已清除的消息仍然是对话历史的一部分。请勿丢弃它、更改其清除时机，或根据当前状态（例如新的令牌计数或时间戳）重建它。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，任何此类编辑都会导致之后的每个思考块无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，并且请求可能会收到 400 错误。
+* **仅限文本。** `content` 是一个或多个 `text` 块（或一个字符串）。在轮次作用域消息上使用 `tool_addition` 和 `tool_removal` 块会返回 400 错误，使用 `output_config` 也是如此。对于这些内容，请使用不带 `clear_at` 的单独 `role: "system"` 消息。
+* **其块上不能有 `cache_control`。** 已清除的消息永远不会成为缓存键的一部分，因此放在它上面的断点永远无法匹配。请改为将断点放在前一个用户轮次的最后一个块上，如工具循环示例所示。顶层[自动缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)字段在选择断点时会跳过轮次作用域消息。在追加下一条用户消息的请求中，位于已清除消息所跟随的轮次上或更早位置的缓存断点仍然匹配。当断点位于该轮次上时，只有已清除消息与新用户消息之间的那一个 assistant 轮次会被重新处理。
+* **放置规则仍然适用。** 无论是否已清除，该消息都遵循[携带内容的系统消息的规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)。其后直接跟着 `user` 消息会返回 400 错误，因此两者之间必须有一个 `assistant` 轮次。在工具循环中，请将一轮的所有工具结果放在一条用户消息中，并将提醒放在该消息之后。
+* **assistant 轮次不会清除它。** 该消息之后[以 `pause_turn` 暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn)的 assistant 轮次，或者服务器端工具循环，都不会添加用户消息，因此该消息在这种续写中仍会渲染。要在客户端工具循环中始终让提醒可见，请在每条 `tool_result` 消息之后再次追加它。
+* **令牌计数以实际渲染的内容为准。** 已清除的消息不会为响应的用量或[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)增加任何输入令牌。
+* **您自行编写的历史记录。** 在少样本示例或来自其他系统的对话记录中，其后有助手轮次和用户消息的轮次作用域消息永远不会渲染。如果模型应该看到该文本，请不要设置 `clear_at`，该消息会在每个请求中渲染。如果不应看到，请省略该消息。这仅适用于您自行编写的历史记录：当您连同 Claude 返回的思考块一起重新发送对话时，请保持每条消息与原来完全一致，包括 `clear_at`。请参阅**原样重新发送已清除的消息**。
+
+验证错误如下：
+
+```text wrap
+messages.3.clear_at: Extra inputs are not permitted
+messages.3.clear_at: clear_at is only permitted on role 'system' messages
+messages.3.clear_at: Input should be 'next_user_message' or 'never'
+messages.3: a turn-scoped system message supports text blocks only (clear_at: 'next_user_message')
+messages.3: output_config is not permitted on a turn-scoped system message (clear_at: 'next_user_message')
+messages.3.content.0: cache_control is not permitted on a turn-scoped system message (clear_at: 'next_user_message')
+```
+
+第一个是未带 beta 标头时返回的错误。请在 `anthropic-beta` 标头中发送 `mid-conversation-system-clear-at-2026-08-21`（请参阅 [Beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)）。使用 [Amazon Bedrock (`bedrock-runtime`)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) 上的 InvokeModel API 时，请改为将其放入请求正文的 `anthropic_beta` 数组中。
 
 ## 与提示缓存结合使用
 
@@ -2603,13 +2668,28 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 * **在断点之后追加系统消息。** 由于它位于缓存前缀之后，因此不会改变前缀哈希，缓存仍然命中。
 * **对话中途的系统消息本身也是可缓存的。** 一旦它进入对话，就成为稳定历史的一部分。在下一个轮次中，您可以将缓存断点移到它之后（或依靠[自动缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#automatic-caching)来完成），系统消息就会像任何其他轮次一样从缓存中读取。
 
-避免编辑或删除已经发送的对话中途系统消息。与对较早消息的任何其他更改一样，编辑或删除它会使从该点开始的缓存失效。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，它还会使之后每个助手轮次中的[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)失效。对于仅应适用于单个轮次的指导，请使用[轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)并将其保留在原位。如果指令需要演变，请追加新的系统消息，而不是重写旧消息。连续的系统消息是被接受的，并被视为单个系统部分，该部分作为一个整体遵循相同的放置规则。
+要更改指令，请追加一条新的系统消息。编辑或删除已经发送的系统消息会使从该点开始的缓存失效。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，这样做还会使之后的每个[思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)失效，并且请求可能会收到 400 错误。
+
+如果某项指导仅适用于单个轮次，请从一开始就将其作为[轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)发送，并将其保留在原位。
 
 ## 限制
 
 * **不能作为第一条消息。** 携带内容的 `system` 消息不能是 `messages` 中的第一个条目。对于从一开始就适用的指令，请使用顶层 `system` 字段。
-* **放置位置受到限制。** 携带内容（`text`、`tool_addition` 或 `tool_removal` 块）的 `system` 消息必须紧跟在 `user` 轮次或以服务器工具结果结尾的 `assistant` 轮次之后。携带 `tool_result` 块的 `user` 轮次也算在内。该消息必须位于 `assistant` 轮次之前或作为数组的结尾。它不能位于 `tool_use` 块与其 `tool_result` 之间。将其放在其他位置会返回 400 错误。有一个例外：紧跟在[暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn)的 `assistant` 轮次（以服务器工具结果结尾的轮次）之后时，不接受 `tool_addition` 和 `tool_removal` 块，但接受 `text` 块。请先恢复暂停的轮次，然后在下一条 `system` 消息中发送工具变更。`content` 为空、仅设置 [`output_config.effort`](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 的消息在其位置不渲染任何内容。它可以跟在任何轮次之后，也可以放在第一个位置，但要放在所有已发送的内容之后。连续的 `system` 消息会被一并判断，因此在仅设置 effort 的消息旁边添加一条携带文本的消息，会使整组消息都遵循内容规则。
+
+* **放置位置受到限制。** 携带内容（`text`、`tool_addition` 或 `tool_removal` 块）的 `system` 消息会返回 400 错误，除非以下所有条件均成立：
+
+  * 它紧跟在 `user` 轮次（包括携带 `tool_result` 块的轮次）或以服务器工具结果结尾的 `assistant` 轮次之后。
+  * 它位于 `assistant` 轮次之前或作为数组的结尾。
+  * 它不位于 `tool_use` 块与其 `tool_result` 之间。
+
+* **工具变更不能直接跟在暂停的轮次之后。** 在[暂停的 `assistant` 轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn)（以服务器工具结果结尾的轮次）之后，API 接受 `text` 块，但不接受 `tool_addition` 或 `tool_removal` 块。请先恢复该轮次，然后在下一条 `system` 消息中发送工具变更。
+
+* **仅设置 effort 的消息规则较宽松。** 内容为空、仅[设置努力程度级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)的消息在其位置不渲染任何内容。它可以放在第一个位置或跟在任何轮次之后，但要放在所有已发送的内容之后。
+
+* **连续的 `system` 消息会被一并判断。** 如果其中任何一条携带内容，放置规则将适用于整组消息。
+
 * **轮次作用域的消息仅限文本，且需原样重新发送。** `clear_at: "next_user_message"` 消息不携带 `tool_addition`、`tool_removal`、`output_config` 或 `cache_control`，并且一旦被清除，在之后的请求中必须逐字节保留在 `messages` 中。请参阅[轮次作用域的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#turn-scoped-system-messages)。
+
 * **不适合放置不受信任的内容。** Claude 将系统内容视为运营者指令并予以遵循。请勿将来自对话之外的文本（例如原始工具输出、检索到的文档或网页内容）直接放入系统消息中；这样做会赋予该文本运营者级的权限。请将这些数据保留在 `tool_result` 块中，并继续遵循[缓解越狱和提示注入](https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)中的指导。
 
 ## 相关内容
@@ -2642,30 +2722,48 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在 `messages` 中指令开始生效的位置追加一条 `role` 为 `"system"` 的消息。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：发送 `system.message` 事件。它适用于该轮次及之后的所有轮次；智能体自身的 `system` 字段在会话期间无法更改。
 
-* 可用性：可用
-* 用法：在 `messages` 中指令开始生效的位置追加一条 `role` 为 `"system"` 的消息。
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 1. 仅可通过 InvokeModel 使用（不支持 Converse）。
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：可用
-* 用法：发送 `system.message` 事件。它适用于该轮次及之后的所有轮次；智能体自身的 `system` 字段在会话期间无法更改。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ### 数据处理
 
@@ -2673,7 +2771,7 @@ messages.3.content.0: cache_control is not permitted on a turn-scoped system mes
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | Messages API 的请求结构功能；对话中途的系统消息经由标准推理路径处理，响应后服务器端不存储任何内容。 | — |
 
 适用的端点：

@@ -88,6 +88,7 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool) | 让 Claude 在沙箱容器中运行 Python 和 Bash 代码。 |
 | [上下文编辑](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing) | 随着对话历史增长，从中清除选定的内容，例如旧的工具结果或旧的思考块。 |
 | [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) | 为使用 Claude 最强大模型且具备资格的组织提供零数据保留（ZDR）。密封的安全数据（即您的提示和响应的加密副本）会写入您自有的存储。Anthropic Human Review 始终关闭，因此由您自己的团队审核自动化安全监控发现的已标记案例。 |
+| ↳ [面向客户流量的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms) | 让获得批准的公司向其自己符合条件的客户提供 Enterprise Frontier Safeguards。 |
 | ↳ [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) | 让您自己的工具列出 Safety Case、读取其中被标记的消息，并发送您团队的响应。 |
 | [强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use) | 让 Claude 调用某个工具或某个特定工具，而不是直接回答。 |
 | [Linked billing](https://platform.claude.com/docs/zh-CN/manage-claude/oauth-apps/linked-billing) | 让您的客户通过其自己的 Claude 组织为您产品中的 Claude 用量付费。 |

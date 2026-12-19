@@ -30,7 +30,7 @@ If a device with a profile or a local configuration shows the standard claude.ai
 * The configuration was applied while the app was running (fully quit and relaunch)
 * The configuration was written to the local config file but you're checking the managed location (or vice versa)
 * On macOS, the device has both a user profile and a [machine profile](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) for the app. Copy the keys that you still need into the machine profile, then remove the user profile
-* On Windows, the configuration is in `HKCU\SOFTWARE\Policies\Claude` but machine policy is also present: any `REG_SZ`, `REG_EXPAND_SZ`, or `REG_DWORD` value directly under `HKLM\SOFTWARE\Policies\Claude` causes the app to ignore user policy entirely. A `REG_EXPAND_SZ` value shows as present in `reg query` output while the app reports the managed configuration as invalid or absent, because the app counts the value as machine policy but cannot read its contents
+* On Windows, the configuration is in `HKCU\SOFTWARE\Policies\Claude` but the app ignores it because [machine policy is also present](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration) under `HKLM\SOFTWARE\Policies\Claude`. A `REG_EXPAND_SZ` value there counts as machine policy even though the app can't read the value, so `reg query` shows the value while the app reports the managed configuration as invalid or absent
 
 > [!NOTE]
 >

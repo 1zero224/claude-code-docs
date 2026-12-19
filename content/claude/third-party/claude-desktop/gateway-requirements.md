@@ -121,11 +121,11 @@ Claude Desktop turns off Claude Code's other experimental beta features on these
 
 In Claude Desktop 19.28495.1 or later, sessions on newer models such as Claude Sonnet 5.5 also send the `per-turn-control-2026-07-01` value in the `anthropic-beta` header, unless `toolSearchEnabled` is `false`. This holds on [most gateway deployments](#tool-search-on-most-gateway-deployments) and on the deployments where [tool search is off by default](#deployments-with-tool-search-off-by-default).
 
-If your gateway or provider refuses the value with HTTP 400 or 422, the session sends the request again without the value.
+If your gateway or provider refuses the value with HTTP 400 or 422, the session sends the request again without the value. In Claude Desktop 19.39161.0 or later, the session also does so after an HTTP 403 whose error message names the value.
 
 > [!WARNING]
 >
-> If the refusal has any other status, each message on those models fails until you set `toolSearchEnabled` to `false` and users quit and reopen Claude Desktop.
+> After any other refusal of the value, each message on those models fails until you set `toolSearchEnabled` to `false` and users quit and reopen Claude Desktop.
 
 ### Deployments with tool search off by default
 
@@ -143,7 +143,7 @@ To turn tool search on for these deployments, set [`toolSearchEnabled`](https://
 
 ### Tool search on providers with no custom base URL
 
-On Claude API, Google Cloud's Agent Platform, Amazon Bedrock, and Amazon Bedrock Mantle deployments with no custom base URL, tool search is on by default from Claude Desktop 1.49585.0 and `toolSearchEnabled` isn't needed. These versions leave Claude Code's experimental beta features on for those providers. On Google Cloud's Agent Platform, tool search applies to Claude 4.5 and later models.
+On Claude API, Google Cloud's Agent Platform, Amazon Bedrock, and Amazon Bedrock Mantle deployments with no custom base URL, tool search is on by default from Claude Desktop 1.49585.0 and `toolSearchEnabled` isn't needed. These versions leave Claude Code's experimental beta features on for those providers. On Google Cloud's Agent Platform, tool search applies to Claude 4.5 and later models. Tool search is also on by default on Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed).
 
 To turn tool search off on these deployments, set `ENABLE_TOOL_SEARCH` to `false` in the `env` block of [Claude Code managed settings](https://code.claude.com/docs/en/settings#settings-files) on the device:
 

@@ -6,15 +6,29 @@ description: 借助本迁移指南，从较早的 Sonnet 模型或 Claude Haiku 
 
 本指南列出了从 Claude Sonnet 5、Claude Sonnet 4.6、Claude Sonnet 4.5、Claude Sonnet 4、Claude Sonnet 3.7 或 Claude Haiku 4.5 迁移到 Claude Sonnet 5.5 所需的代码更改。请先阅读前两节，然后向下阅读到与您当前模型对应的章节。[迁移检查清单](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migration-checklist)按起始模型列出了每一项更改。
 
-<Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
-</Note>
+让 Claude 帮助您迁移代码
 
-让 Claude Code 为您迁移代码
+迁移现有项目:
 
 ```text
 /claude-api migrate 将此项目迁移到 claude-sonnet-5-5
 ```
+
+检查哪些内容会出问题:
+
+```text
+/claude-api 列出迁移到 claude-sonnet-5-5 时会出问题的内容。不要编辑代码。
+```
+
+Explain it:
+
+```text
+阅读 https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide 并解释迁移到 Claude Sonnet 5.5 会带来哪些变化
+```
+
+<Note>
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，请按照[将智能体迁移到新模型的步骤](https://platform.claude.com/docs/zh-CN/managed-agents/migration#prepare-for-the-new-model)进行操作。
+</Note>
 
 Claude Sonnet 5.5 的价格与 Claude Sonnet 5 相同，但提示缓存读取除外，其费用为每百万令牌 0.10 美元，是 Claude Sonnet 5 费率的一半。请参阅[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)。有关其上下文窗口和输出限制，请参阅 [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview) 模型页面。有关功能和提示编写，请参阅 [Claude Sonnet 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5#feature-support)和[为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5)。
 
@@ -206,13 +220,17 @@ Claude Sonnet 5.5 的价格与 Claude Sonnet 5 相同，但提示缓存读取除
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user(
       "Analyze the trade-offs between microservices and monolithic architectures",
   );
-  let params = MessageCreateParams::new(Model::ClaudeSonnet5_5, [question], 4096)
-      .output_config(OutputConfig::new().effort(EffortLevel::Medium));
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeSonnet5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .output_config(OutputConfig::new().effort(EffortLevel::Medium))
+      .build();
   let response = client.messages().create(params).await?;
 
   if let Some(stop_reason) = &response.stop_reason {
@@ -555,7 +573,7 @@ To turn thinking off on this model, send "thinking": {"type": "between_tools"} i
 tool_choice: type "tool" and "any" are not supported for this model.
 ```
 
-请发送 `tool_choice: {"type": "auto"}`，并将该工具标记为 `strict: true`，以使其输入与 schema 匹配。此时模型可以不调用该工具而直接作答，因此请在提示中说明何时使用它。[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)支持 JSON Schema 的一个子集，并要求每个对象都设置 `additionalProperties: false`。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。
+请发送 `tool_choice: {"type": "auto"}`，并将该工具标记为 `strict: true`，以使其输入与 schema 匹配。此时模型可以不调用该工具而直接作答，因此请在提示中说明何时使用它。[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)支持 JSON Schema 的一个子集，并要求每个对象都设置 `additionalProperties: false`。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。
 
 之前（Claude Sonnet 5）：
 
@@ -898,9 +916,9 @@ tool_choice: type "tool" and "any" are not supported for this model.
 
 ### 思考块与模型和对话绑定
 
-Claude Sonnet 5.5 读取来自 Claude Sonnet 5、Claude Opus 4.8、Claude Haiku 4.5 及[更早模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的思考块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，它还读取来自 Claude Haiku 5.5 的思考块。它不读取来自 Claude Opus 5、Claude Opus 5.5 或任何 Claude Fable 或 Claude Mythos 模型的块。
+Claude Sonnet 5.5 读取来自 Claude Sonnet 5 或更早模型、Claude Opus 4.8 或更早模型以及 Claude Haiku 5.5 或更早模型的思考块。
 
-API 会丢弃模型无法读取的块。请求返回 200，且被丢弃的块不计费。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
+在其他所有情况下，API 会丢弃来自其他模型的块。请求会成功，且被丢弃的块不计费，因此在您[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)时，请继续发送完整对话。
 
 请保持对话仅追加，以使思考块通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。若要更改指令或工具，请参阅[对话中途系统消息和工具更改](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
 
@@ -918,9 +936,11 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
 
 如果您发送了 `fine-grained-tool-streaming-2025-05-14` beta 标头，请在迁移到工具集时将其移除。将其与工具集条目一起发送的请求会返回 400 错误。请改为在每个需要的用户定义工具上设置 `eager_input_streaming: true`。
 
-### Advisor 工具接受的顾问更少
+### Advisor 工具接受的顾问更少并会加密建议
 
-使用 [Advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)时，Claude Sonnet 5.5 执行器需要以下顾问之一：Claude Opus 5、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5、Claude Fable 5.1、Claude Fable 5.2、Claude Mythos 5、Claude Mythos 5.1 或 Claude Mythos 5.2。Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5、Claude Sonnet 4.6 和 Claude Haiku 5.5 作为顾问会返回 400 错误。建议以 `advisor_redacted_result` 块的形式加密返回，因此其文本在响应中不可读。请参阅[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)。
+使用 [Advisor 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool)时，Claude Sonnet 5.5 执行器仅接受[模型兼容性](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)中为其列出的顾问。任何其他顾问都会返回 400 错误，因此如果您的顾问模型未被列出，请更改它。
+
+Claude Sonnet 5.5 接受的每个顾问都会以加密的 `advisor_redacted_result` 块返回其建议，因此其文本在响应中不可读。若要处理该块，请参阅 Advisor 工具的[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)。
 
 ### 工具调用之间的文本在思考块中返回
 
@@ -934,7 +954,7 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
 
 * **`"cyber"`：** 该请求可能助长网络危害，例如恶意软件或漏洞利用开发。
 * **`"bio"`：** 该请求可能助长生物危害，例如危险的实验室方法。
-* **`"frontier_llm"`：** 该请求可能有助于开发具有竞争关系的 AI 模型。
+* **`"frontier_llm"`：** 该请求可能涉及可能加速前沿 AI 开发的工作。
 * **`"reasoning_extraction"`：** 该请求要求模型在响应文本中复现其内部推理。
 * **`"general_harms"`：** 该请求属于另一个使用政策领域。良性的工作也可能触发此类别。
 
@@ -1091,6 +1111,8 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```rust Rust
+  let client = Client::from_env()?;
+
   let params = MessageCreateParams::builder()
       .model(Model::ClaudeSonnet4_6)
       .max_tokens(16_000)
@@ -1242,6 +1264,8 @@ Claude Sonnet 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使
   ```
 
   ```rust Rust
+  let client = Client::from_env()?;
+
   let params = MessageCreateParams::builder()
       .model(Model::ClaudeSonnet5_5)
       .max_tokens(16_000)

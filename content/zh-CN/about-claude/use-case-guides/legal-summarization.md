@@ -168,37 +168,25 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
 
 ### 选择合适的 Claude 模型
 
-在总结法律文档时，模型准确性极其重要。对于此类需要高准确性的用例，Claude Opus 5.5 是绝佳选择。如果您的文档规模和数量较大，以至于成本开始成为问题，您也可以尝试使用较小的模型，例如 Claude Haiku 5.5。
+法律摘要必须准确，因此请从 Claude Opus 5.5 开始。如果您的文档规模或数量使成本成为问题，请尝试使用较小的模型，例如 Claude Haiku 5.5。
 
-为帮助估算这些成本，以下是使用 Opus 和 Haiku 模型对 1,000 份转租协议进行摘要的成本比较：
+下表估算了对 1,000 份转租协议（每份 300,000 个字符）进行摘要的成本。
 
-* **内容规模**
+| 估算项 | Claude Opus 5.5 | Claude Haiku 5.5 |
+| ----- | ----- | ----- |
+| 每份协议的输入令牌 | 108,000 | 108,000 |
+| 每份摘要的输出令牌（包括思考） | 6,200 | 3,100 |
+| 每百万输入令牌价格 | $4.00 USD | $0.50 USD |
+| 每百万输出令牌价格 | $20.00 USD | $2.50 USD |
+| 1,000 份协议的输入成本 | $432.00 USD | $54.00 USD |
+| 1,000 份摘要的输出成本 | $124.00 USD | $7.75 USD |
+| **总成本** | **$556.00 USD** | **$61.75 USD** |
 
-  * 协议数量：1,000
-  * 每份协议的字符数：300,000
-  * 总字符数：3 亿
+令牌数基于在本指南的示例协议上运行[构建强大的提示](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/legal-summarization#build-a-strong-prompt)部分中的示例得出。在表中的两个模型上，该请求都使用了约 105,000 个输入令牌，即约每 2.8 个字符 1 个令牌。表格将该比率应用于 300,000 个字符。
 
-* **估算令牌数**
+Claude Haiku 5.5 的估算使用其[长提示价格](https://platform.claude.com/docs/zh-CN/about-claude/pricing#long-context-pricing)，因为每个提示都超过 100,000 个令牌。如果提示长度在此值或以下，您需支付每百万输入令牌 $0.10 USD 和每百万输出令牌 $0.50 USD。要了解某份文档适用哪种价格，请对 `claude-haiku-5-5` 模型使用[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)。
 
-  * 输入令牌：1.08 亿，每份协议约 108,000 个（约每 2.8 个字符 1 个令牌，这是两个模型在本指南示例协议上表现出的比率）
-  * 每份摘要的输出令牌（包括按输出计费的任何思考令牌）：Claude Opus 5.5 约 6,200 个，Claude Haiku 5.5 约 3,100 个
-  * 总输出令牌：Claude Opus 5.5 为 620 万，Claude Haiku 5.5 为 310 万
-
-* **Claude Opus 5.5 估算成本**
-
-  * 输入令牌成本：108 MTok \* $4.00/MTok = $432.00 USD
-  * 输出令牌成本：6.2 MTok \* $20.00/MTok = $124.00 USD
-  * 总成本：$432.00 + $124.00 = $556.00 USD
-
-* **Claude Haiku 5.5 估算成本**，按其超过 100,000 令牌的提示价格计算
-
-  * 输入令牌成本：108 MTok \* $0.50/MTok = $54.00 USD
-  * 输出令牌成本：3.1 MTok \* $2.50/MTok = $7.75 USD
-  * 总成本：$54.00 + $7.75 = $61.75 USD
-
-<Tip>
-  实际成本可能与这些估算有所不同。令牌数来自在本指南的示例协议（约 105,000 个输入令牌）上运行[构建强大的提示](https://platform.claude.com/docs/zh-CN/about-claude/use-case-guides/legal-summarization#build-a-strong-prompt)部分中的示例，而输出长度会因文档不同以及每次运行而有所变化。此处每份协议是一个约 108,000 个令牌的提示，超过了 Claude Haiku 5.5 [长提示价格](https://platform.claude.com/docs/zh-CN/about-claude/pricing#long-context-pricing)的 100,000 令牌阈值。如果文档的提示保持在 100,000 个令牌或以下，则改为按每百万输入/输出令牌 $0.10 / $0.50 USD 计费。要了解适用哪种价格，请使用[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)并将 `model` 设置为 `claude-haiku-5-5` 来统计您的文档。
-</Tip>
+输出长度因文档不同以及每次运行而有所变化，因此您的成本可能有所不同。要进行估算，请对您自己的几份文档进行摘要。将每个响应的令牌数乘以[定价](https://platform.claude.com/docs/zh-CN/about-claude/pricing)中该模型的费率。然后，将平均成本按您的文档数量进行放大。
 
 ### 将文件转换为 Claude 可以处理的格式
 
@@ -470,12 +458,15 @@ description: 本指南介绍如何利用 Claude 先进的自然语言处理能�
       Ok(text.into_owned())
   }
 
-  // 将 PDF 文件下载到内存中
-  let url = "https://raw.githubusercontent.com/anthropics/claude-cookbooks/main/capabilities/summarization/data/Sample%20Sublease%20Agreement.pdf";
-  let pdf_data = reqwest::get(url).await?.bytes().await?;
+  async fn download_document() -> anyhow::Result<String> {
+      // 将 PDF 文件下载到内存中
+      let url = "https://raw.githubusercontent.com/anthropics/claude-cookbooks/main/capabilities/summarization/data/Sample%20Sublease%20Agreement.pdf";
+      let pdf_data = reqwest::get(url).await?.bytes().await?;
 
-  let document_text = get_llm_text(&pdf_data)?;
-  println!("{document_text:.50000}");
+      let document_text = get_llm_text(&pdf_data)?;
+      println!("{document_text:.50000}");
+      Ok(document_text)
+  }
   ```
 </CodeGroup>
 
@@ -845,9 +836,6 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
   ```
 
   ```rust Rust
-  // 初始化 Anthropic 客户端
-  let client = Client::from_env()?;
-
   async fn summarize_document(
       client: &Client,
       text: &str,
@@ -857,33 +845,44 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
       let details_to_extract_str = details_to_extract.join("\n");
 
       // 提示模型总结转租协议
-      let prompt = indoc::formatdoc! {r#"
-          Summarize the following sublease agreement. Focus on these key aspects:
+      let prompt = format!(
+          r#"Summarize the following sublease agreement. Focus on these key aspects:
 
-          {details_to_extract_str}
+  {details_to_extract_str}
 
-          Provide the summary in bullet points nested within the XML header for each section. For example:
+  Provide the summary in bullet points nested within the XML header for each section. For example:
 
-          <parties involved>
-          - Sublessor: [Name]
-          // Add more details as needed
-          </parties involved>
+  <parties involved>
+  - Sublessor: [Name]
+  // Add more details as needed
+  </parties involved>
 
-          If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble.
+  If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble.
 
-          Sublease agreement text:
-          {text}"#};
+  Sublease agreement text:
+  {text}"#
+      );
 
       let system = "You are a legal analyst specializing in real estate law, known for highly \
                     accurate and detailed summaries of sublease agreements.";
       let question = MessageParam::user(prompt);
-      let params =
-          MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000).system(system);
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .system(system)
+          .build();
       Ok(client.messages().create(params).await?.text())
   }
 
-  let sublease_summary = summarize_document(&client, &document_text, &details_to_extract).await?;
-  println!("{sublease_summary}");
+  async fn print_summary(document_text: &str, details_to_extract: &[&str]) -> anthropic::Result<()> {
+      // 初始化 Anthropic 客户端
+      let client = Client::from_env()?;
+
+      let sublease_summary = summarize_document(&client, document_text, details_to_extract).await?;
+      println!("{sublease_summary}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1394,35 +1393,48 @@ Claude 可以适应各种摘要风格。您可以更改提示的细节，引导 
           chunk_summaries += &summarize_document(client, &chunk, details_to_extract).await?;
       }
 
-      let final_summary_prompt = indoc::formatdoc! {r#"
-          You are looking at the chunked summaries of multiple documents that are all related.
-          Combine the following summaries of the document from different truthful sources into a coherent overall summary:
+      let final_summary_prompt = format!(
+          r#"You are looking at the chunked summaries of multiple documents that are all related.
+  Combine the following summaries of the document from different truthful sources into a coherent overall summary:
 
-          <chunked_summaries>
-          {chunk_summaries}
-          </chunked_summaries>
+  <chunked_summaries>
+  {chunk_summaries}
+  </chunked_summaries>
 
-          Focus on these key aspects:
-          {details_to_extract_str}
+  Focus on these key aspects:
+  {details_to_extract_str}
 
-          Provide the summary in bullet points nested within the XML header for each section. For example:
+  Provide the summary in bullet points nested within the XML header for each section. For example:
 
-          <parties involved>
-          - Sublessor: [Name]
-          // Add more details as needed
-          </parties involved>
+  <parties involved>
+  - Sublessor: [Name]
+  // Add more details as needed
+  </parties involved>
 
-          If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble."#};
+  If any information is not explicitly stated in the document, note it as "Not specified". Do not preamble."#
+      );
 
       let question = MessageParam::user(final_summary_prompt);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-          .system("You are a legal expert that summarizes notes on one document.");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .system("You are a legal expert that summarizes notes on one document.")
+          .build();
       Ok(client.messages().create(params).await?.text())
   }
 
-  let long_summary =
-      summarize_long_document(&client, &document_text, &details_to_extract).await?;
-  println!("{long_summary}");
+  async fn print_long_summary(
+      document_text: &str,
+      details_to_extract: &[&str],
+  ) -> anthropic::Result<()> {
+      // 初始化 Anthropic 客户端
+      let client = Client::from_env()?;
+
+      let long_summary = summarize_long_document(&client, document_text, details_to_extract).await?;
+      println!("{long_summary}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 

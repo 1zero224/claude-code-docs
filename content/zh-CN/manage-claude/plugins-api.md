@@ -45,7 +45,7 @@ Anthropic 发布的插件不会被清点；其使用情况由[分析 API](https:
 * 您的主要所有者在 claude.ai 的 [API 设置](https://claude.ai/admin-settings/api-access)页面（**组织设置**下的 **API**）中创建 Enterprise Admin API 密钥。请参阅[为 Claude Enterprise 组织创建密钥](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api-keys#create-a-key-for-a-claude-enterprise-organization)。该密钥需要 `read:plugins` 作用域、`write:plugins` 作用域或两者兼有。另外两个作用域也允许读取：请参阅[作用域](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#scopes)。
 * 不使用 SDK 或 CLI 时，请求携带 `x-api-key` 和 `anthropic-version: 2026-10-21` 标头。带有 JSON 请求体的请求还会携带 `content-type: application/json`。有关 `anthropic-version` 标头的取值，请参阅 [API 版本](https://platform.claude.com/docs/zh-CN/api/versioning)。
 
-SDK 在 `client.beta.organization` (csharp, go: `client.Beta.Organization`; java, rust: `client.beta().organization()`; php: `$client->beta->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant beta:organization` 下提供；它们会为您发送 `anthropic-version` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
+SDK 在 `client.organization` (csharp, go: `client.Organization`; java, rust: `client.organization()`; php: `$client->organization`) 下提供这些端点，[`ant` CLI](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/quickstart) 则在 `ant organization` 下提供；它们会为您发送 `anthropic-version` 标头。本页面上的示例从 `ANTHROPIC_API_KEY` 环境变量读取 Enterprise Admin API 密钥。当 SDK 或 CLI 为您获取更多页面时，`limit` (csharp, go: `Limit`; java, rust: `.limit()`) 设置的是页面大小，而不是总数（请参阅[分页](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pagination)）。
 
 发送 [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers) `anthropic-beta: ce-plugins-2026-09-01` 的请求获得的 `content_scan.reason` 值使用连字符代替下划线，例如用 `credential-exposure` 代替 `credential_exposure`。某些版本的 SDK 和 `ant` CLI 会为您发送此标头。升级到不发送此标头的版本会改变您获得的值。
 
@@ -59,18 +59,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins?owner_type=organization&limit=20" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins list --owner-type organization --limit 20
+  ant organization:plugins list --owner-type organization --limit 20
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  plugins = client.beta.organization.plugins.list(owner_type="organization", limit=20)
+  plugins = client.organization.plugins.list(owner_type="organization", limit=20)
 
   # 根据需要自动获取更多页面。
   for plugin in plugins:
@@ -80,7 +79,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const plugins = await client.beta.organization.plugins.list({
+  const plugins = await client.organization.plugins.list({
     owner_type: "organization",
     limit: 20
   });
@@ -91,12 +90,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins;
+  using Anthropic.Models.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.Plugins.List(
-      new() { OwnerType = BetaPluginOwnerType.Organization, Limit = 20 }
+  var page = await client.Organization.Plugins.List(
+      new() { OwnerType = PluginOwnerType.Organization, Limit = 20 }
   );
 
   await foreach (var plugin in page.Paginate())
@@ -108,8 +107,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  plugins := client.Beta.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.BetaOrganizationPluginListParams{
-  	OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
+  plugins := client.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.OrganizationPluginListParams{
+  	OwnerType: anthropic.PluginOwnerTypeOrganization,
   	Limit:     anthropic.Int(20),
   })
 
@@ -123,17 +122,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
-  import com.anthropic.models.beta.organization.plugins.PluginListParams;
+  import com.anthropic.models.organization.plugins.PluginOwnerType;
+  import com.anthropic.models.organization.plugins.PluginListParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginListParams.builder()
-          .ownerType(BetaPluginOwnerType.ORGANIZATION)
+          .ownerType(PluginOwnerType.ORGANIZATION)
           .limit(20)
           .build();
-      var plugins = client.beta().organization().plugins().list(params);
+      var plugins = client.organization().plugins().list(params);
 
       for (var plugin : plugins.autoPager()) {
           IO.println(plugin.id() + ": " + plugin.name());
@@ -142,17 +141,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
+  use Anthropic\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
-  $plugins = $client->beta->organization->plugins->list(
+  $plugins = $client->organization->plugins->list(
       limit: 20,
       ownerType: PluginOwnerType::ORGANIZATION,
   );
 
-  // 仅限当前页；如需下一页，请使用 page: $plugins->nextPage 再次调用 list()。
+  // 仅限当前页；如需获取下一页，请使用 page: $plugins->nextPage 再次调用 list()。
   foreach ($plugins->getItems() as $plugin) {
       echo "{$plugin->id}: {$plugin->name}\n";
   }
@@ -161,7 +160,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  page = client.beta.organization.plugins.list(owner_type: :organization, limit: 20)
+  page = client.organization.plugins.list(owner_type: :organization, limit: 20)
 
   page.auto_paging_each do |plugin|
     puts "#{plugin.id}: #{plugin.name}"
@@ -170,19 +169,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```rust Rust
   // cargo add anthropic --features admin
-  use anthropic::types::beta::organization::plugins::{BetaPluginOwnerType, PluginListParams};
+  use anthropic::types::organization::plugins::{PluginListParams, PluginOwnerType};
 
   let client = anthropic::Client::from_env()?;
 
   let params = PluginListParams::new()
-      .owner_type(BetaPluginOwnerType::Organization)
+      .owner_type(PluginOwnerType::Organization)
       .limit(20);
-  let mut plugins = client
-      .beta()
-      .organization()
-      .plugins()
-      .list(params)
-      .auto_pager();
+  let mut plugins = client.organization().plugins().list(params).auto_pager();
 
   // 根据需要自动获取更多页面。
   while let Some(plugin) = plugins.try_next().await? {
@@ -236,9 +230,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 | `read:plugins` | 本页上的每个 `GET` 端点（包括归档下载），以及市场验证。 |
 | `write:plugins` | 本页上的每个 `POST` 和 `DELETE` 端点：创建插件、创建版本、更改提供的版本、删除插件、设置和移除安装设置、设置市场的默认值，以及市场验证。它不授予读取权限。 |
 | `read:org_audit` | 用于安全审计集成的只读作用域：本页上的每个 `GET` 端点（包括归档下载），以及[用户管理](https://platform.claude.com/docs/zh-CN/manage-claude/user-management)和 [Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api) 的读取端点。它不授予市场验证或任何写入权限。 |
-| `read:compliance_org_data` | Compliance API 用于组织元数据（名称、类型、角色和组）及有效设置的作用域。它授予本页上的每个 `GET` 端点，与 `read:org_audit` 完全相同，因此 Compliance Access Key 无需第二个密钥即可读取插件。它不授予市场验证或任何写入权限。 |
+| `read:compliance_org_data` | Compliance API 用于组织元数据（名称、类型、角色和组）及有效设置的作用域。在 Compliance API 开启期间，它授予本页上的每个 `GET` 端点，因此 Compliance Access Key 无需第二个密钥即可读取插件。它不授予市场验证或任何写入权限。 |
 
 一个密钥可以携带多个作用域。上传插件后再将其读回的集成需要同时具有 `read:plugins` 和 `write:plugins`。本页中凡是提到某个端点需要 `read:plugins` 作用域的地方，具有 `read:org_audit` 或 `read:compliance_org_data` 的密钥同样适用。
+
+在 Compliance API 关闭期间，如果密钥具有 `read:compliance_org_data`，但既没有 `read:plugins` 也没有 `read:org_audit`，则 `GET` 请求会返回 `400`。没有自身组织的密钥则会改为得到 `404`（请参阅[读取同一父组织下的其他组织](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#reading-another-organization-under-the-same-parent)）。
 
 ### 访问成员的插件文件
 
@@ -250,7 +246,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 要读取某个链接组织，请在本页面上任何 `GET` 端点的 `organization_id` 查询参数中传递其 ID。该 ID 是 claude.ai 设置中显示的组织 UUID（也接受其带 `org_` 前缀的形式）。如果不带该参数，密钥将读取创建它的组织。没有自身组织的密钥必须始终传递 `organization_id`。写入操作不接受 `organization_id`。
 
-`404` 表示指定的组织不在密钥的父组织下，或者该组织无法使用此 API。无法读取链接组织的密钥如果指定了非其自身的组织，也会得到 `404`。不是 UUID 或 `org_` ID 的值会返回 `400`。
+`404` 表示指定的组织不在密钥的父组织下，或者该组织无法使用此 API。无法读取链接组织的密钥如果指定了非其自身的组织，也会得到 `404`。在 Compliance API 关闭期间，没有自身组织的密钥的每个请求都会得到 `404`。不是 UUID 或 `org_` ID 的值会返回 `400`。
 
 ## 关键概念
 
@@ -294,7 +290,19 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 * `latest_version_id`：最新版本
 * `served_version_id`：向成员提供的版本
 
-默认情况下 `served_version_pinned` 为 `false`：提供的版本通常跟随最新版本。当内容扫描开启时，在 claude.ai 中保存的版本可能会**等待**其内容扫描：它会被存储，但不会立即提供。本页面中的"等待"仅用于在 claude.ai 中保存的版本，而不用于成员或管理员发布到插件中的版本。在扫描开启期间，只有当等待中的版本的 `content_scan` 显示为 `completed` 且结果为 `pass` 或 `warn` 时，它才会被提供。当某个版本处于等待状态时，`served_version_id` 指向的版本比 `latest_version_id` 更早。不要轮询直到两个 ID 匹配：它们可能一直不同，例如在扫描失败时。
+默认情况下，`served_version_pinned` (java, php: `servedVersionPinned`; csharp, go: `ServedVersionPinned`) 为 `false`：提供的版本通常跟随最新版本。当内容扫描开启时，未固定的插件会根据新版本的来源按以下方式提供它：
+
+* **通过此 API 上传：** 它通常会立即被提供。
+* **在 claude.ai 中保存或由 Git 同步存储：** 它可能会**等待**其内容扫描：它会被存储，而提供的版本不会改变。否则，它会立即被提供。
+* **由成员或管理员发布到插件中：** 发布生效时，它会被提供并固定（请参阅[插件固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。
+
+立即被提供的版本可能会在其扫描期间以及扫描失败后使成员无法使用该插件（请参阅[内容扫描](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#content-scanning)）。
+
+在已固定的插件上，在 claude.ai 中保存的版本也可能等待。当某个版本处于等待状态时，这两个指针会不同，并适用以下规则：
+
+* 在扫描开启期间，只有当其 `content_scan` (java, php: `contentScan`; csharp, go: `ContentScan`) 显示为 `completed` 且结果为 `pass` 或 `warn` 时，它才会被提供。此时，它通常会在无人选择的情况下被提供。
+* 它可能永远不会被提供，例如在扫描失败或某次上传取消了等待时。不要通过轮询等待两个指针匹配。
+* 插件的 `content_scan` (java, php: `contentScan`; csharp, go: `ContentScan`) 不描述该版本，并且存储该版本可能不会更改插件的 `updated_at` (java, php: `updatedAt`; csharp, go: `UpdatedAt`)。请读取该版本本身，它通常是最新版本（请参阅[获取版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#get-a-version)）。
 
 本节中的规则描述的是组织拥有的插件。成员拥有的插件所提供的版本由其所有者在 claude.ai 中控制。
 
@@ -372,7 +380,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 您通过此 API 上传的版本从不等待其内容扫描。扫描在后台运行，您可以读取该版本以查看其结果。当上传的版本成为提供的版本时，成员会失去该插件，直到其 `content_scan` 显示为 `completed` 且结果为 `pass` 或 `warn`。如果希望成员在新版本扫描期间继续使用当前版本，请先固定插件。固定无法撤销（请参阅[固定](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#pins)）。
 
-当在 claude.ai 中保存的版本等待其扫描时，提供的版本不会改变。当您的 API 上传成为提供的版本时，任何等待都会结束：等待中的版本只有在有人选择它时才会提供。插件对象只显示其所提供版本的扫描结果。要查看等待中版本的扫描，请读取该版本（请参阅[列出插件的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#list-a-plugins-versions)）。
+当您的上传成为提供的版本时，它也会取消任何等待（请参阅[版本和提供的版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#versions-and-the-served-version)）。此后，原本在等待的版本只有在有人选择它时才会被提供。
+
+插件对象只显示其所提供版本的扫描结果。要查看等待中版本的扫描，请读取该版本（请参阅[获取版本](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api#get-a-version)）。
 
 #### 在 claude.ai 中允许的失败扫描
 
@@ -488,12 +498,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
        -H "content-type: application/json" \
        -H "x-api-key: $ANTHROPIC_API_KEY" \
        -H "anthropic-version: 2026-10-21" \
-       -H "anthropic-beta: ce-plugins-2026-09-01" \
        -d '{"installation_preference": "required"}'
      ```
 
      ```bash CLI
-     ant beta:organization:plugins:installation-settings update \
+     ant organization:plugins:installation-settings update \
        --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
        --target organization \
        --installation-preference required
@@ -502,7 +511,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```python Python
      client = anthropic.Anthropic()
 
-     setting = client.beta.organization.plugins.installation_settings.update(
+     setting = client.organization.plugins.installation_settings.update(
          "organization",
          plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
          installation_preference="required",
@@ -515,29 +524,26 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```typescript TypeScript
      const client = new Anthropic();
 
-     const setting = await client.beta.organization.plugins.installationSettings.update(
-       "organization",
-       {
-         plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-         installation_preference: "required"
-       }
-     );
+     const setting = await client.organization.plugins.installationSettings.update("organization", {
+       plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
+       installation_preference: "required"
+     });
 
      console.log(`plugin_id: ${setting.plugin_id}`);
      console.log(`installation_preference: ${setting.installation_preference}`);
      ```
 
      ```csharp C#
-     using Anthropic.Models.Beta.Organization.Plugins;
+     using Anthropic.Models.Organization.Plugins;
 
      AnthropicClient client = new();
 
-     var setting = await client.Beta.Organization.Plugins.InstallationSettings.Update(
+     var setting = await client.Organization.Plugins.InstallationSettings.Update(
          "organization",
          new()
          {
              PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-             InstallationPreference = BetaPluginInstallationPreference.Required,
+             InstallationPreference = PluginInstallationPreference.Required,
          }
      );
 
@@ -548,12 +554,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```go Go
      client := anthropic.NewClient()
 
-     setting, err := client.Beta.Organization.Plugins.InstallationSettings.Update(
+     setting, err := client.Organization.Plugins.InstallationSettings.Update(
      	context.Background(),
      	"organization",
-     	anthropic.BetaOrganizationPluginInstallationSettingUpdateParams{
+     	anthropic.OrganizationPluginInstallationSettingUpdateParams{
      		PluginID:               "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-     		InstallationPreference: anthropic.BetaPluginInstallationPreferenceRequired,
+     		InstallationPreference: anthropic.PluginInstallationPreferenceRequired,
      	},
      )
      if err != nil {
@@ -565,17 +571,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```java Java
-     import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
-     import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams;
+     import com.anthropic.models.organization.plugins.PluginInstallationPreference;
+     import com.anthropic.models.organization.plugins.installationsettings.InstallationSettingUpdateParams;
 
      void main() {
          AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
          var params = InstallationSettingUpdateParams.builder()
              .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
-             .installationPreference(BetaPluginInstallationPreference.REQUIRED)
+             .installationPreference(PluginInstallationPreference.REQUIRED)
              .build();
-         var setting = client.beta().organization().plugins().installationSettings()
+         var setting = client.organization().plugins().installationSettings()
              .update("organization", params);
 
          IO.println("plugin_id: " + setting.pluginId());
@@ -584,12 +590,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```php PHP
-     use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
+     use Anthropic\Organization\Plugins\PluginInstallationPreference;
      // ...
 
      $client = new Client();
 
-     $setting = $client->beta->organization->plugins->installationSettings->update(
+     $setting = $client->organization->plugins->installationSettings->update(
          target: 'organization',
          pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
          installationPreference: PluginInstallationPreference::REQUIRED,
@@ -603,7 +609,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      client = Anthropic::Client.new
 
      plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-     setting = client.beta.organization.plugins.installation_settings.update(
+     setting = client.organization.plugins.installation_settings.update(
        "organization",
        plugin_id: plugin_id,
        installation_preference: :required
@@ -614,8 +620,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      ```
 
      ```rust Rust
-     use anthropic::types::beta::organization::plugins::{
-         BetaPluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
+     use anthropic::types::organization::plugins::{
+         PluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
      };
 
      let client = anthropic::Client::from_env()?;
@@ -623,10 +629,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
      let params = InstallationSettingUpdateParams::builder()
          .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
          .target("organization")
-         .installation_preference(BetaPluginInstallationPreference::Required)
+         .installation_preference(PluginInstallationPreference::Required)
          .build();
      let setting = client
-         .beta()
          .organization()
          .plugins()
          .installation_settings()
@@ -645,7 +650,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
 ### 保持安全清单同步
 
-请将以下步骤作为夜间作业运行：
+要查找并下载需要安全审查的插件，请将以下步骤作为夜间作业运行：
 
 <Steps>
   <Step title="列出每个插件">
@@ -755,18 +760,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins?owner_type=organization&limit=20" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins list --owner-type organization --limit 20
+  ant organization:plugins list --owner-type organization --limit 20
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  plugins = client.beta.organization.plugins.list(owner_type="organization", limit=20)
+  plugins = client.organization.plugins.list(owner_type="organization", limit=20)
 
   # 根据需要自动获取更多页面。
   for plugin in plugins:
@@ -776,7 +780,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const plugins = await client.beta.organization.plugins.list({
+  const plugins = await client.organization.plugins.list({
     owner_type: "organization",
     limit: 20
   });
@@ -787,12 +791,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins;
+  using Anthropic.Models.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.Plugins.List(
-      new() { OwnerType = BetaPluginOwnerType.Organization, Limit = 20 }
+  var page = await client.Organization.Plugins.List(
+      new() { OwnerType = PluginOwnerType.Organization, Limit = 20 }
   );
 
   await foreach (var plugin in page.Paginate())
@@ -804,8 +808,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  plugins := client.Beta.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.BetaOrganizationPluginListParams{
-  	OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
+  plugins := client.Organization.Plugins.ListAutoPaging(context.Background(), anthropic.OrganizationPluginListParams{
+  	OwnerType: anthropic.PluginOwnerTypeOrganization,
   	Limit:     anthropic.Int(20),
   })
 
@@ -819,17 +823,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
-  import com.anthropic.models.beta.organization.plugins.PluginListParams;
+  import com.anthropic.models.organization.plugins.PluginOwnerType;
+  import com.anthropic.models.organization.plugins.PluginListParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginListParams.builder()
-          .ownerType(BetaPluginOwnerType.ORGANIZATION)
+          .ownerType(PluginOwnerType.ORGANIZATION)
           .limit(20)
           .build();
-      var plugins = client.beta().organization().plugins().list(params);
+      var plugins = client.organization().plugins().list(params);
 
       for (var plugin : plugins.autoPager()) {
           IO.println(plugin.id() + ": " + plugin.name());
@@ -838,17 +842,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
+  use Anthropic\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
-  $plugins = $client->beta->organization->plugins->list(
+  $plugins = $client->organization->plugins->list(
       limit: 20,
       ownerType: PluginOwnerType::ORGANIZATION,
   );
 
-  // 仅限当前页；如需下一页，请使用 page: $plugins->nextPage 再次调用 list()。
+  // 仅限当前页；如需获取下一页，请使用 page: $plugins->nextPage 再次调用 list()。
   foreach ($plugins->getItems() as $plugin) {
       echo "{$plugin->id}: {$plugin->name}\n";
   }
@@ -857,7 +861,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  page = client.beta.organization.plugins.list(owner_type: :organization, limit: 20)
+  page = client.organization.plugins.list(owner_type: :organization, limit: 20)
 
   page.auto_paging_each do |plugin|
     puts "#{plugin.id}: #{plugin.name}"
@@ -865,19 +869,14 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::plugins::{BetaPluginOwnerType, PluginListParams};
+  use anthropic::types::organization::plugins::{PluginListParams, PluginOwnerType};
 
   let client = anthropic::Client::from_env()?;
 
   let params = PluginListParams::new()
-      .owner_type(BetaPluginOwnerType::Organization)
+      .owner_type(PluginOwnerType::Organization)
       .limit(20);
-  let mut plugins = client
-      .beta()
-      .organization()
-      .plugins()
-      .list(params)
-      .auto_pager();
+  let mut plugins = client.organization().plugins().list(params).auto_pager();
 
   // 根据需要自动获取更多页面。
   while let Some(plugin) = plugins.try_next().await? {
@@ -907,13 +906,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   curl -X POST "https://api.anthropic.com/v1/organizations/plugins" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -F "files[]=@dist/sales-toolkit.zip" \
     -F "release_notes=First release"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins create \
+  ant organization:plugins create \
     --file dist/sales-toolkit.zip \
     --release-notes "First release"
   ```
@@ -922,7 +920,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = anthropic.Anthropic()
 
   with open("dist/sales-toolkit.zip", "rb") as archive:
-      plugin = client.beta.organization.plugins.create(
+      plugin = client.organization.plugins.create(
           files=[archive],
           release_notes="First release",
       )
@@ -936,7 +934,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   const client = new Anthropic();
 
-  const plugin = await client.beta.organization.plugins.create({
+  const plugin = await client.organization.plugins.create({
     files: [fs.createReadStream("dist/sales-toolkit.zip")],
     release_notes: "First release"
   });
@@ -948,7 +946,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var plugin = await client.Beta.Organization.Plugins.Create(
+  var plugin = await client.Organization.Plugins.Create(
       new()
       {
           Files = [File.OpenRead("dist/sales-toolkit.zip")],
@@ -969,7 +967,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   }
   defer archive.Close()
 
-  plugin, err := client.Beta.Organization.Plugins.New(context.Background(), anthropic.BetaOrganizationPluginNewParams{
+  plugin, err := client.Organization.Plugins.New(context.Background(), anthropic.OrganizationPluginNewParams{
   	Files:        []io.Reader{archive},
   	ReleaseNotes: anthropic.String("First release"),
   })
@@ -983,23 +981,23 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.core.MultipartField;
-  import com.anthropic.models.beta.organization.plugins.PluginCreateParams;
+  import com.anthropic.models.organization.plugins.PluginCreateParams;
 
   void main() throws Exception {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       // 手动构建 `files[]` 部分，以便归档文件连同其文件名一起发送，
       // 这是上传所必需的。
-      var archive = MultipartField.<List<InputStream>>builder()
-          .value(List.of(Files.newInputStream(Path.of("dist/sales-toolkit.zip"))))
+      var archive = MultipartField.<InputStream>builder()
+          .value(Files.newInputStream(Path.of("dist/sales-toolkit.zip")))
           .filename("sales-toolkit.zip")
           .contentType("application/octet-stream")
           .build();
       var params = PluginCreateParams.builder()
-          .files(archive)
+          .addFile(archive)
           .releaseNotes("First release")
           .build();
-      var plugin = client.beta().organization().plugins().create(params);
+      var plugin = client.organization().plugins().create(params);
 
       IO.println("id: " + plugin.id());
       IO.println("served_version_id: " + plugin.servedVersionId());
@@ -1011,9 +1009,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   $client = new Client();
 
-  $plugin = $client->beta->organization->plugins->create(
+  $archive = fopen('dist/sales-toolkit.zip', 'r')
+      ?: throw new \RuntimeException('Could not open dist/sales-toolkit.zip');
+
+  $plugin = $client->organization->plugins->create(
       files: [
-          FileParam::fromResource(fopen('dist/sales-toolkit.zip', 'r')),
+          FileParam::fromResource($archive),
       ],
       releaseNotes: 'First release',
   );
@@ -1025,7 +1026,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  plugin = client.beta.organization.plugins.create(
+  plugin = client.organization.plugins.create(
     files: [Pathname("dist/sales-toolkit.zip")],
     release_notes: "First release"
   )
@@ -1035,16 +1036,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
+  use anthropic::{Upload, types::organization::plugins::PluginCreateParams};
+
   let client = anthropic::Client::from_env()?;
 
   let archive = Upload::from_path("dist/sales-toolkit.zip").await?;
   let params = PluginCreateParams::new([archive]).release_notes("First release");
-  let plugin = client
-      .beta()
-      .organization()
-      .plugins()
-      .create(params)
-      .await?;
+  let plugin = client.organization().plugins().create(params).await?;
 
   println!("id: {}", plugin.id);
   println!("served_version_id: {}", plugin.served_version_id);
@@ -1089,16 +1087,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   curl -X POST "https://api.anthropic.com/v1/organizations/plugins" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -F "files[]=@.claude-plugin/plugin.json;filename=.claude-plugin/plugin.json" \
     -F "files[]=@skills/account-research/SKILL.md;filename=skills/account-research/SKILL.md" \
     -F "marketplace_id=marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
   ```
 
   ```bash CLI
-  # CLI 仅以基本文件名发送每个文件，
-  # 因此请将插件打包为单个归档文件上传。
-  ant beta:organization:plugins create \
+  # CLI 仅以基本名称发送每个文件，
+  # 因此请改为将插件作为单个归档文件上传。
+  ant organization:plugins create \
     --file dist/sales-toolkit.zip \
     --marketplace-id marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r
   ```
@@ -1107,12 +1104,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = anthropic.Anthropic()
 
   # 使用 (filename, file) 元组可保留每个文件在插件内的路径；
-  # 若仅传入文件对象，则只会以其基本文件名发送。
+  # 若仅传入文件对象，则只会以其基本名称发送。
   with (
       open(".claude-plugin/plugin.json", "rb") as manifest,
       open("skills/account-research/SKILL.md", "rb") as skill_md,
   ):
-      plugin = client.beta.organization.plugins.create(
+      plugin = client.organization.plugins.create(
           files=[
               (".claude-plugin/plugin.json", manifest),
               ("skills/account-research/SKILL.md", skill_md),
@@ -1125,14 +1122,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```typescript TypeScript
+  import { toFile } from "@anthropic-ai/sdk";
   import fs from "node:fs";
 
   const client = new Anthropic();
 
-  // TypeScript SDK 会以 base name（基本文件名）发送每个文件，
-  // 因此请将插件打包为单个归档文件上传。
-  const plugin = await client.beta.organization.plugins.create({
-    files: [fs.createReadStream("dist/sales-toolkit.zip")],
+  // 传给 toFile 的名称会保留每个文件在插件内的路径；
+  // 若直接传入裸流，则只会以其基本名称发送。
+  const paths = [".claude-plugin/plugin.json", "skills/account-research/SKILL.md"];
+  const plugin = await client.organization.plugins.create({
+    files: await Promise.all(paths.map((path) => toFile(fs.createReadStream(path), path))),
     marketplace_id: "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
   });
 
@@ -1145,9 +1144,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   AnthropicClient client = new();
 
-  // FileName 会保留每个文件在插件内的路径；若不设置，FileStream
-  // 将仅以其基本文件名（base name）发送。
-  var plugin = await client.Beta.Organization.Plugins.Create(
+  // FileName 保留每个文件在插件内的路径；若不使用它，FileStream
+  // 将仅以其基本名称发送。
+  var plugin = await client.Organization.Plugins.Create(
       new()
       {
           Files =
@@ -1186,9 +1185,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   }
   defer skillMd.Close()
 
-  // anthropic.File 会将每个文件在插件中的路径保留为该部分的文件名；
+  // anthropic.File 将每个文件在插件内的路径保留为该部分的文件名；
   // 若直接使用 *os.File，则会以其基本名称发送，导致找不到清单文件。
-  plugin, err := client.Beta.Organization.Plugins.New(context.Background(), anthropic.BetaOrganizationPluginNewParams{
+  plugin, err := client.Organization.Plugins.New(context.Background(), anthropic.OrganizationPluginNewParams{
   	Files: []io.Reader{
   		anthropic.File(manifest, ".claude-plugin/plugin.json", "application/json"),
   		anthropic.File(skillMd, "skills/account-research/SKILL.md", "text/markdown"),
@@ -1205,24 +1204,26 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.core.MultipartField;
-  import com.anthropic.models.beta.organization.plugins.PluginCreateParams;
+  import com.anthropic.models.organization.plugins.PluginCreateParams;
 
   void main() throws Exception {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-      // PluginCreateParams 上的 `files` setter 只为整个
-      // 列表接受一个文件名，因此改为将插件作为单个归档上传：即一个手动构建的
-      // part，携带上传所需的归档文件名。
-      var archive = MultipartField.<List<InputStream>>builder()
-          .value(List.of(Files.newInputStream(Path.of("dist/sales-toolkit.zip"))))
-          .filename("sales-toolkit.zip")
-          .contentType("application/octet-stream")
+      // 每个部分的文件名保留该文件在插件内的路径。
+      var manifest = MultipartField.<InputStream>builder()
+          .value(Files.newInputStream(Path.of(".claude-plugin/plugin.json")))
+          .filename(".claude-plugin/plugin.json")
+          .build();
+      var skillMd = MultipartField.<InputStream>builder()
+          .value(Files.newInputStream(Path.of("skills/account-research/SKILL.md")))
+          .filename("skills/account-research/SKILL.md")
           .build();
       var params = PluginCreateParams.builder()
-          .files(archive)
+          .addFile(manifest)
+          .addFile(skillMd)
           .marketplaceId("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r")
           .build();
-      var plugin = client.beta().organization().plugins().create(params);
+      var plugin = client.organization().plugins().create(params);
 
       IO.println("id: " + plugin.id());
       IO.println("served_version_id: " + plugin.servedVersionId());
@@ -1234,14 +1235,19 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   $client = new Client();
 
-  $plugin = $client->beta->organization->plugins->create(
+  $manifest = fopen('.claude-plugin/plugin.json', 'r')
+      ?: throw new \RuntimeException('Could not open .claude-plugin/plugin.json');
+  $skillMd = fopen('skills/account-research/SKILL.md', 'r')
+      ?: throw new \RuntimeException('Could not open skills/account-research/SKILL.md');
+
+  $plugin = $client->organization->plugins->create(
       files: [
           FileParam::fromResource(
-              fopen('.claude-plugin/plugin.json', 'r'),
+              $manifest,
               filename: '.claude-plugin/plugin.json',
           ),
           FileParam::fromResource(
-              fopen('skills/account-research/SKILL.md', 'r'),
+              $skillMd,
               filename: 'skills/account-research/SKILL.md',
           ),
       ],
@@ -1256,8 +1262,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   # 带 filename: 的 FilePart 会保留每个文件在插件内的路径；
-  # 而裸 Pathname 只会以其基本文件名发送。
-  plugin = client.beta.organization.plugins.create(
+  # 而裸 Pathname 仅会以其基本名称发送。
+  plugin = client.organization.plugins.create(
     files: [
       Anthropic::FilePart.new(
         Pathname(".claude-plugin/plugin.json"),
@@ -1276,11 +1282,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
-  use anthropic::{Upload, types::beta::organization::plugins::PluginCreateParams};
+  use anthropic::{Upload, types::organization::plugins::PluginCreateParams};
 
   let client = anthropic::Client::from_env()?;
 
-  // filename() 会保留每个文件在插件内的路径；
+  // filename() 保留每个文件在插件内的路径；
   // 若不使用它，文件将仅以其基本名称发送。
   let mut files = Vec::new();
   for path in [
@@ -1291,12 +1297,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   }
   let params =
       PluginCreateParams::new(files).marketplace_id("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r");
-  let plugin = client
-      .beta()
-      .organization()
-      .plugins()
-      .create(params)
-      .await?;
+  let plugin = client.organization().plugins().create(params).await?;
 
   println!("id: {}", plugin.id);
   println!("served_version_id: {}", plugin.served_version_id);
@@ -1323,19 +1324,17 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins retrieve \
-    --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL
+  ant organization:plugins retrieve --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  plugin = client.beta.organization.plugins.retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
+  plugin = client.organization.plugins.retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
 
   print(f"id: {plugin.id}")
   print(f"name: {plugin.name}")
@@ -1344,9 +1343,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const plugin = await client.beta.organization.plugins.retrieve(
-    "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  );
+  const plugin = await client.organization.plugins.retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
 
   console.log(`id: ${plugin.id}`);
   console.log(`name: ${plugin.name}`);
@@ -1355,7 +1352,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var plugin = await client.Beta.Organization.Plugins.Retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
+  var plugin = await client.Organization.Plugins.Retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
 
   Console.WriteLine($"id: {plugin.ID}");
   Console.WriteLine($"name: {plugin.Name}");
@@ -1364,10 +1361,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  plugin, err := client.Beta.Organization.Plugins.Get(
+  plugin, err := client.Organization.Plugins.Get(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginGetParams{},
+  	anthropic.OrganizationPluginGetParams{},
   )
   if err != nil {
   	log.Fatal(err)
@@ -1380,7 +1377,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  var plugin = client.beta().organization().plugins()
+  var plugin = client.organization().plugins()
       .retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
 
   IO.println("id: " + plugin.id());
@@ -1390,7 +1387,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```php PHP
   $client = new Client();
 
-  $plugin = $client->beta->organization->plugins->retrieve(
+  $plugin = $client->organization->plugins->retrieve(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
   );
 
@@ -1402,7 +1399,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  plugin = client.beta.organization.plugins.retrieve(plugin_id)
+  plugin = client.organization.plugins.retrieve(plugin_id)
 
   puts "id: #{plugin.id}"
   puts "name: #{plugin.name}"
@@ -1412,7 +1409,6 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   let client = anthropic::Client::from_env()?;
 
   let plugin = client
-      .beta()
       .organization()
       .plugins()
       .retrieve("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
@@ -1441,12 +1437,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -d '{"served_version_id": "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p"}'
   ```
 
   ```bash CLI
-  ant beta:organization:plugins update \
+  ant organization:plugins update \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --served-version-id pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p
   ```
@@ -1454,7 +1449,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```python Python
   client = anthropic.Anthropic()
 
-  plugin = client.beta.organization.plugins.update(
+  plugin = client.organization.plugins.update(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       served_version_id="pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p",
   )
@@ -1466,10 +1461,9 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const plugin = await client.beta.organization.plugins.update(
-    "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-    { served_version_id: "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p" }
-  );
+  const plugin = await client.organization.plugins.update("plugin_01Hq3vX8kZcN2mB7pR4tY9wL", {
+    served_version_id: "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p"
+  });
 
   console.log(`id: ${plugin.id}`);
   console.log(`served_version_id: ${plugin.served_version_id}`);
@@ -1478,7 +1472,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var plugin = await client.Beta.Organization.Plugins.Update(
+  var plugin = await client.Organization.Plugins.Update(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       new() { ServedVersionID = "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p" }
   );
@@ -1490,10 +1484,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  plugin, err := client.Beta.Organization.Plugins.Update(
+  plugin, err := client.Organization.Plugins.Update(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginUpdateParams{
+  	anthropic.OrganizationPluginUpdateParams{
   		ServedVersionID: "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p",
   	},
   )
@@ -1506,7 +1500,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.PluginUpdateParams;
+  import com.anthropic.models.organization.plugins.PluginUpdateParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -1514,7 +1508,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       var params = PluginUpdateParams.builder()
           .servedVersionId("pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p")
           .build();
-      var plugin = client.beta().organization().plugins()
+      var plugin = client.organization().plugins()
           .update("plugin_01Hq3vX8kZcN2mB7pR4tY9wL", params);
 
       IO.println("id: " + plugin.id());
@@ -1525,7 +1519,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```php PHP
   $client = new Client();
 
-  $plugin = $client->beta->organization->plugins->update(
+  $plugin = $client->organization->plugins->update(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
       servedVersionID: 'pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p',
   );
@@ -1538,7 +1532,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  plugin = client.beta.organization.plugins.update(
+  plugin = client.organization.plugins.update(
     plugin_id,
     served_version_id: "pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p"
   )
@@ -1548,18 +1542,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugins::PluginUpdateParams;
+
   let client = anthropic::Client::from_env()?;
 
   let params = PluginUpdateParams::builder()
       .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
       .served_version_id("pluginver_01Jd5sK2nQ8wE4rT6yU1iO3p")
       .build();
-  let plugin = client
-      .beta()
-      .organization()
-      .plugins()
-      .update(params)
-      .await?;
+  let plugin = client.organization().plugins().update(params).await?;
 
   println!("id: {}", plugin.id);
   println!("served_version_id: {}", plugin.served_version_id);
@@ -1633,103 +1624,102 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl -X DELETE "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins delete --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL
+  ant organization:plugins delete --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  deleted_plugin = client.beta.organization.plugins.delete(
-      "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  )
+  deleted_plugin = client.organization.plugins.delete("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
 
-  print(f"id: {deleted_plugin.id}")
+  print(f"plugin_id: {deleted_plugin.plugin_id}")
   ```
 
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const deletedPlugin = await client.beta.organization.plugins.delete(
+  const deletedPlugin = await client.organization.plugins.delete(
     "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   );
 
-  console.log(`id: ${deletedPlugin.id}`);
+  console.log(`plugin_id: ${deletedPlugin.plugin_id}`);
   ```
 
   ```csharp C#
   AnthropicClient client = new();
 
-  var deletedPlugin = await client.Beta.Organization.Plugins.Delete(
+  var deletedPlugin = await client.Organization.Plugins.Delete(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   );
 
-  Console.WriteLine($"id: {deletedPlugin.ID}");
+  Console.WriteLine($"plugin_id: {deletedPlugin.PluginID}");
   ```
 
   ```go Go
   client := anthropic.NewClient()
 
-  deletedPlugin, err := client.Beta.Organization.Plugins.Delete(
+  deletedPlugin, err := client.Organization.Plugins.Delete(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginDeleteParams{},
   )
   if err != nil {
   	log.Fatal(err)
   }
 
-  fmt.Printf("id: %s\n", deletedPlugin.ID)
+  fmt.Printf("plugin_id: %s\n", deletedPlugin.PluginID)
   ```
 
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  var deletedPlugin = client.beta().organization().plugins()
+  var deletedPlugin = client.organization().plugins()
       .delete("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
 
-  IO.println("id: " + deletedPlugin.id());
+  IO.println("plugin_id: " + deletedPlugin.pluginId());
   ```
 
   ```php PHP
   $client = new Client();
 
-  $deletedPlugin = $client->beta->organization->plugins->delete(
+  $deletedPlugin = $client->organization->plugins->delete(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
   );
 
-  echo "id: {$deletedPlugin->id}\n";
+  echo "plugin_id: {$deletedPlugin->pluginID}\n";
   ```
 
   ```ruby Ruby
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  deleted_plugin = client.beta.organization.plugins.delete(plugin_id)
+  deleted_plugin = client.organization.plugins.delete(plugin_id)
 
-  puts "id: #{deleted_plugin.id}"
+  puts "plugin_id: #{deleted_plugin.plugin_id}"
   ```
 
   ```rust Rust
   let client = anthropic::Client::from_env()?;
 
   let deleted_plugin = client
-      .beta()
       .organization()
       .plugins()
       .delete("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
       .await?;
 
-  println!("id: {}", deleted_plugin.plugin_id);
+  println!("plugin_id: {}", deleted_plugin.plugin_id);
   ```
 </CodeGroup>
 
 ```json
-{ "type": "plugin_deleted", "id": "plugin_01Hq3vX8kZcN2mB7pR4tY9wL" }
+{
+  "type": "plugin_deleted",
+  "plugin_id": "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
+  "id": "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
+}
 ```
 
 ## 插件版本
@@ -1746,12 +1736,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/versions?limit=50" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:versions list \
+  ant organization:plugins:versions list \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --limit 50
   ```
@@ -1759,7 +1748,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```python Python
   client = anthropic.Anthropic()
 
-  versions = client.beta.organization.plugins.versions.list(
+  versions = client.organization.plugins.versions.list(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL", limit=50
   )
 
@@ -1771,7 +1760,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const versions = await client.beta.organization.plugins.versions.list(
+  const versions = await client.organization.plugins.versions.list(
     "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
     { limit: 50 }
   );
@@ -1784,7 +1773,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.Plugins.Versions.List(
+  var page = await client.Organization.Plugins.Versions.List(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       new() { Limit = 50 }
   );
@@ -1798,10 +1787,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  versions := client.Beta.Organization.Plugins.Versions.ListAutoPaging(
+  versions := client.Organization.Plugins.Versions.ListAutoPaging(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginVersionListParams{
+  	anthropic.OrganizationPluginVersionListParams{
   		Limit: anthropic.Int(50),
   	},
   )
@@ -1816,7 +1805,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.versions.VersionListParams;
+  import com.anthropic.models.organization.plugins.versions.VersionListParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -1824,7 +1813,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       var params = VersionListParams.builder()
           .limit(50)
           .build();
-      var versions = client.beta().organization().plugins().versions()
+      var versions = client.organization().plugins().versions()
           .list("plugin_01Hq3vX8kZcN2mB7pR4tY9wL", params);
 
       for (var version : versions.autoPager()) {
@@ -1836,7 +1825,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```php PHP
   $client = new Client();
 
-  $versions = $client->beta->organization->plugins->versions->list(
+  $versions = $client->organization->plugins->versions->list(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
       limit: 50,
   );
@@ -1851,7 +1840,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  page = client.beta.organization.plugins.versions.list(plugin_id, limit: 50)
+  page = client.organization.plugins.versions.list(plugin_id, limit: 50)
 
   page.auto_paging_each do |version|
     puts "#{version.id}: #{version.manifest_version}"
@@ -1859,11 +1848,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugins::versions::VersionListParams;
+
   let client = anthropic::Client::from_env()?;
 
   let params = VersionListParams::new("plugin_01Hq3vX8kZcN2mB7pR4tY9wL").limit(50);
   let mut versions = client
-      .beta()
       .organization()
       .plugins()
       .versions()
@@ -1897,13 +1887,12 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   curl -X POST "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/versions" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -F "files[]=@dist/sales-toolkit.zip" \
     -F "release_notes=Adds the call-prep command."
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:versions create \
+  ant organization:plugins:versions create \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --file dist/sales-toolkit.zip \
     --release-notes "Adds the call-prep command."
@@ -1913,7 +1902,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = anthropic.Anthropic()
 
   with open("dist/sales-toolkit.zip", "rb") as archive:
-      version = client.beta.organization.plugins.versions.create(
+      version = client.organization.plugins.versions.create(
           "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
           files=[archive],
           release_notes="Adds the call-prep command.",
@@ -1928,7 +1917,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   const client = new Anthropic();
 
-  const version = await client.beta.organization.plugins.versions.create(
+  const version = await client.organization.plugins.versions.create(
     "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
     {
       files: [fs.createReadStream("dist/sales-toolkit.zip")],
@@ -1943,7 +1932,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var version = await client.Beta.Organization.Plugins.Versions.Create(
+  var version = await client.Organization.Plugins.Versions.Create(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       new()
       {
@@ -1965,10 +1954,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   }
   defer archive.Close()
 
-  version, err := client.Beta.Organization.Plugins.Versions.New(
+  version, err := client.Organization.Plugins.Versions.New(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginVersionNewParams{
+  	anthropic.OrganizationPluginVersionNewParams{
   		Files:        []io.Reader{archive},
   		ReleaseNotes: anthropic.String("Adds the call-prep command."),
   	},
@@ -1983,23 +1972,23 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.core.MultipartField;
-  import com.anthropic.models.beta.organization.plugins.versions.VersionCreateParams;
+  import com.anthropic.models.organization.plugins.versions.VersionCreateParams;
 
   void main() throws Exception {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       // 手动构建 `files[]` 部分，以便归档文件连同其文件名一起发送，
       // 这是上传所必需的。
-      var archive = MultipartField.<List<InputStream>>builder()
-          .value(List.of(Files.newInputStream(Path.of("dist/sales-toolkit.zip"))))
+      var archive = MultipartField.<InputStream>builder()
+          .value(Files.newInputStream(Path.of("dist/sales-toolkit.zip")))
           .filename("sales-toolkit.zip")
           .contentType("application/octet-stream")
           .build();
       var params = VersionCreateParams.builder()
-          .files(archive)
+          .addFile(archive)
           .releaseNotes("Adds the call-prep command.")
           .build();
-      var version = client.beta().organization().plugins().versions()
+      var version = client.organization().plugins().versions()
           .create("plugin_01Hq3vX8kZcN2mB7pR4tY9wL", params);
 
       IO.println("id: " + version.id());
@@ -2012,10 +2001,13 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   $client = new Client();
 
-  $version = $client->beta->organization->plugins->versions->create(
+  $archive = fopen('dist/sales-toolkit.zip', 'r')
+      ?: throw new \RuntimeException('Could not open dist/sales-toolkit.zip');
+
+  $version = $client->organization->plugins->versions->create(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
       files: [
-          FileParam::fromResource(fopen('dist/sales-toolkit.zip', 'r')),
+          FileParam::fromResource($archive),
       ],
       releaseNotes: 'Adds the call-prep command.',
   );
@@ -2028,7 +2020,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  version = client.beta.organization.plugins.versions.create(
+  version = client.organization.plugins.versions.create(
     plugin_id,
     files: [Pathname("dist/sales-toolkit.zip")],
     release_notes: "Adds the call-prep command."
@@ -2039,6 +2031,8 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```rust Rust
+  use anthropic::{Upload, types::organization::plugins::versions::VersionCreateParams};
+
   let client = anthropic::Client::from_env()?;
 
   let archive = Upload::from_path("dist/sales-toolkit.zip").await?;
@@ -2048,7 +2042,6 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       .release_notes("Adds the call-prep command.")
       .build();
   let version = client
-      .beta()
       .organization()
       .plugins()
       .versions()
@@ -2109,12 +2102,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/versions/latest" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:versions retrieve \
+  ant organization:plugins:versions retrieve \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --version latest
   ```
@@ -2122,7 +2114,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```python Python
   client = anthropic.Anthropic()
 
-  version = client.beta.organization.plugins.versions.retrieve(
+  version = client.organization.plugins.versions.retrieve(
       "latest",
       plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
   )
@@ -2134,7 +2126,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const version = await client.beta.organization.plugins.versions.retrieve("latest", {
+  const version = await client.organization.plugins.versions.retrieve("latest", {
     plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   });
 
@@ -2145,7 +2137,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  var version = await client.Beta.Organization.Plugins.Versions.Retrieve(
+  var version = await client.Organization.Plugins.Versions.Retrieve(
       "latest",
       new() { PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL" }
   );
@@ -2157,10 +2149,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  version, err := client.Beta.Organization.Plugins.Versions.Get(
+  version, err := client.Organization.Plugins.Versions.Get(
   	context.Background(),
   	"latest",
-  	anthropic.BetaOrganizationPluginVersionGetParams{
+  	anthropic.OrganizationPluginVersionGetParams{
   		PluginID: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
   	},
   )
@@ -2173,7 +2165,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.versions.VersionRetrieveParams;
+  import com.anthropic.models.organization.plugins.versions.VersionRetrieveParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -2181,7 +2173,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       var params = VersionRetrieveParams.builder()
           .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
           .build();
-      var version = client.beta().organization().plugins().versions()
+      var version = client.organization().plugins().versions()
           .retrieve("latest", params);
 
       IO.println("id: " + version.id());
@@ -2192,7 +2184,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```php PHP
   $client = new Client();
 
-  $version = $client->beta->organization->plugins->versions->retrieve(
+  $version = $client->organization->plugins->versions->retrieve(
       version: 'latest',
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
   );
@@ -2205,13 +2197,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  version = client.beta.organization.plugins.versions.retrieve("latest", plugin_id: plugin_id)
+  version = client.organization.plugins.versions.retrieve("latest", plugin_id: plugin_id)
 
   puts "id: #{version.id}"
   puts "manifest_version: #{version.manifest_version}"
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugins::versions::VersionRetrieveParams;
+
   let client = anthropic::Client::from_env()?;
 
   let params = VersionRetrieveParams::builder()
@@ -2219,7 +2213,6 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       .version("latest")
       .build();
   let version = client
-      .beta()
       .organization()
       .plugins()
       .versions()
@@ -2242,12 +2235,11 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/versions/pluginver_01Km7tL4pR9xF5sU2zV3jP6q/content" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -o plugin_01Hq3vX8kZcN2mB7pR4tY9wL_pluginver_01Km7tL4pR9xF5sU2zV3jP6q.zip
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:versions download \
+  ant organization:plugins:versions download \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --version pluginver_01Km7tL4pR9xF5sU2zV3jP6q \
     --output plugin_01Hq3vX8kZcN2mB7pR4tY9wL_pluginver_01Km7tL4pR9xF5sU2zV3jP6q.zip
@@ -2259,7 +2251,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   version_id = "pluginver_01Km7tL4pR9xF5sU2zV3jP6q"
 
-  with client.beta.organization.plugins.versions.with_streaming_response.download(
+  with client.organization.plugins.versions.with_streaming_response.download(
       version_id,
       plugin_id=plugin_id,
   ) as response:
@@ -2274,7 +2266,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   const pluginId = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL";
   const versionId = "pluginver_01Km7tL4pR9xF5sU2zV3jP6q";
 
-  const response = await client.beta.organization.plugins.versions.download(versionId, {
+  const response = await client.organization.plugins.versions.download(versionId, {
     plugin_id: pluginId
   });
   if (!response.body) {
@@ -2287,7 +2279,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```csharp C#
   AnthropicClient client = new();
 
-  using var response = await client.Beta.Organization.Plugins.Versions.Download(
+  using var response = await client.Organization.Plugins.Versions.Download(
       "pluginver_01Km7tL4pR9xF5sU2zV3jP6q",
       new() { PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL" }
   );
@@ -2302,10 +2294,10 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```go Go
   client := anthropic.NewClient()
 
-  response, err := client.Beta.Organization.Plugins.Versions.Download(
+  response, err := client.Organization.Plugins.Versions.Download(
   	context.Background(),
   	"pluginver_01Km7tL4pR9xF5sU2zV3jP6q",
-  	anthropic.BetaOrganizationPluginVersionDownloadParams{
+  	anthropic.OrganizationPluginVersionDownloadParams{
   		PluginID: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
   	},
   )
@@ -2327,7 +2319,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   ```java Java
   import com.anthropic.core.http.HttpResponse;
-  import com.anthropic.models.beta.organization.plugins.versions.VersionDownloadParams;
+  import com.anthropic.models.organization.plugins.versions.VersionDownloadParams;
 
   void main() throws Exception {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -2335,7 +2327,7 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       var params = VersionDownloadParams.builder()
           .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
           .build();
-      try (HttpResponse response = client.beta().organization().plugins().versions()
+      try (HttpResponse response = client.organization().plugins().versions()
               .download("pluginver_01Km7tL4pR9xF5sU2zV3jP6q", params)) {
           Files.copy(
               response.body(),
@@ -2348,15 +2340,16 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
   ```php PHP
   $client = new Client();
 
-  // download() 会将整个归档作为单个字符串返回，因此改为获取原始
+  // download() 会将整个归档作为一个字符串返回，因此改为获取原始
   // 响应，并将其响应体分块复制到磁盘。
-  $response = $client->beta->organization->plugins->versions->raw->download(
+  $response = $client->organization->plugins->versions->raw->download(
       version: 'pluginver_01Km7tL4pR9xF5sU2zV3jP6q',
       params: ['pluginID' => 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL'],
   );
 
   $archive = $response->getBody();
-  $file = fopen('plugin_01Hq3vX8kZcN2mB7pR4tY9wL_pluginver_01Km7tL4pR9xF5sU2zV3jP6q.zip', 'wb');
+  $file = fopen('plugin_01Hq3vX8kZcN2mB7pR4tY9wL_pluginver_01Km7tL4pR9xF5sU2zV3jP6q.zip', 'wb')
+      ?: throw new \RuntimeException('Could not open the output file');
   while (!$archive->eof()) {
       fwrite($file, $archive->read(1024 * 1024));
   }
@@ -2368,13 +2361,15 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   version_id = "pluginver_01Km7tL4pR9xF5sU2zV3jP6q"
-  archive = client.beta.organization.plugins.versions.download(version_id, plugin_id: plugin_id)
+  archive = client.organization.plugins.versions.download(version_id, plugin_id: plugin_id)
 
   # SDK 返回的归档已读入内存，形式为 StringIO。
   File.binwrite("#{plugin_id}_#{version_id}.zip", archive.string)
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugins::versions::VersionDownloadParams;
+
   let client = anthropic::Client::from_env()?;
 
   let plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL";
@@ -2384,7 +2379,6 @@ API 密钥属于组织，在创建者离开后仍然有效。请勿共享这些�
       .version(version_id)
       .build();
   let archive = client
-      .beta()
       .organization()
       .plugins()
       .versions()
@@ -2418,19 +2412,18 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/installation_settings" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:installation-settings list \
+  ant organization:plugins:installation-settings list \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  settings = client.beta.organization.plugins.installation_settings.list(
+  settings = client.organization.plugins.installation_settings.list(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   )
 
@@ -2442,7 +2435,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const settings = await client.beta.organization.plugins.installationSettings.list(
+  const settings = await client.organization.plugins.installationSettings.list(
     "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   );
 
@@ -2454,7 +2447,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.Plugins.InstallationSettings.List(
+  var page = await client.Organization.Plugins.InstallationSettings.List(
       "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   );
 
@@ -2467,10 +2460,10 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  settings := client.Beta.Organization.Plugins.InstallationSettings.ListAutoPaging(
+  settings := client.Organization.Plugins.InstallationSettings.ListAutoPaging(
   	context.Background(),
   	"plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  	anthropic.BetaOrganizationPluginInstallationSettingListParams{},
+  	anthropic.OrganizationPluginInstallationSettingListParams{},
   )
 
   for settings.Next() {
@@ -2485,7 +2478,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  var settings = client.beta().organization().plugins().installationSettings()
+  var settings = client.organization().plugins().installationSettings()
       .list("plugin_01Hq3vX8kZcN2mB7pR4tY9wL");
 
   for (var setting : settings.autoPager()) {
@@ -2496,11 +2489,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```php PHP
   $client = new Client();
 
-  $settings = $client->beta->organization->plugins->installationSettings->list(
+  $settings = $client->organization->plugins->installationSettings->list(
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
   );
 
-  // 仅限当前页；如需下一页，请使用 page: $settings->nextPage 再次调用 list()。
+  // 仅限当前页；如需获取下一页，请使用 page: $settings->nextPage 再次调用 list()。
   foreach ($settings->getItems() as $setting) {
       echo "{$setting->pluginID}: {$setting->installationPreference}\n";
   }
@@ -2510,7 +2503,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
-  page = client.beta.organization.plugins.installation_settings.list(plugin_id)
+  page = client.organization.plugins.installation_settings.list(plugin_id)
 
   page.auto_paging_each do |setting|
     puts "#{setting.plugin_id}: #{setting.installation_preference}"
@@ -2521,7 +2514,6 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   let client = anthropic::Client::from_env()?;
 
   let mut settings = client
-      .beta()
       .organization()
       .plugins()
       .installation_settings()
@@ -2547,12 +2539,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -d '{"installation_preference": "available"}'
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:installation-settings update \
+  ant organization:plugins:installation-settings update \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --target rbac_group_01F3xQqQzXyWvUtSrQpOnMlK \
     --installation-preference available
@@ -2561,7 +2552,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```python Python
   client = anthropic.Anthropic()
 
-  setting = client.beta.organization.plugins.installation_settings.update(
+  setting = client.organization.plugins.installation_settings.update(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
       installation_preference="available",
@@ -2574,7 +2565,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const setting = await client.beta.organization.plugins.installationSettings.update(
+  const setting = await client.organization.plugins.installationSettings.update(
     "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
     {
       plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
@@ -2587,16 +2578,16 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins;
+  using Anthropic.Models.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var setting = await client.Beta.Organization.Plugins.InstallationSettings.Update(
+  var setting = await client.Organization.Plugins.InstallationSettings.Update(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       new()
       {
           PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-          InstallationPreference = BetaPluginInstallationPreference.Available,
+          InstallationPreference = PluginInstallationPreference.Available,
       }
   );
 
@@ -2607,12 +2598,12 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  setting, err := client.Beta.Organization.Plugins.InstallationSettings.Update(
+  setting, err := client.Organization.Plugins.InstallationSettings.Update(
   	context.Background(),
   	"rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
-  	anthropic.BetaOrganizationPluginInstallationSettingUpdateParams{
+  	anthropic.OrganizationPluginInstallationSettingUpdateParams{
   		PluginID:               "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
-  		InstallationPreference: anthropic.BetaPluginInstallationPreferenceAvailable,
+  		InstallationPreference: anthropic.PluginInstallationPreferenceAvailable,
   	},
   )
   if err != nil {
@@ -2624,17 +2615,17 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
-  import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingUpdateParams;
+  import com.anthropic.models.organization.plugins.PluginInstallationPreference;
+  import com.anthropic.models.organization.plugins.installationsettings.InstallationSettingUpdateParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = InstallationSettingUpdateParams.builder()
           .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
-          .installationPreference(BetaPluginInstallationPreference.AVAILABLE)
+          .installationPreference(PluginInstallationPreference.AVAILABLE)
           .build();
-      var setting = client.beta().organization().plugins().installationSettings()
+      var setting = client.organization().plugins().installationSettings()
           .update("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK", params);
 
       IO.println("plugin_id: " + setting.pluginId());
@@ -2643,12 +2634,12 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
+  use Anthropic\Organization\Plugins\PluginInstallationPreference;
   // ...
 
   $client = new Client();
 
-  $setting = $client->beta->organization->plugins->installationSettings->update(
+  $setting = $client->organization->plugins->installationSettings->update(
       target: 'rbac_group_01F3xQqQzXyWvUtSrQpOnMlK',
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
       installationPreference: PluginInstallationPreference::AVAILABLE,
@@ -2663,7 +2654,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   group_id = "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK"
-  setting = client.beta.organization.plugins.installation_settings.update(
+  setting = client.organization.plugins.installation_settings.update(
     group_id,
     plugin_id: plugin_id,
     installation_preference: :available
@@ -2674,8 +2665,8 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::plugins::{
-      BetaPluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
+  use anthropic::types::organization::plugins::{
+      PluginInstallationPreference, installation_settings::InstallationSettingUpdateParams,
   };
 
   let client = anthropic::Client::from_env()?;
@@ -2683,10 +2674,9 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   let params = InstallationSettingUpdateParams::builder()
       .plugin_id("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
       .target("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK")
-      .installation_preference(BetaPluginInstallationPreference::Available)
+      .installation_preference(PluginInstallationPreference::Available)
       .build();
   let setting = client
-      .beta()
       .organization()
       .plugins()
       .installation_settings()
@@ -2720,12 +2710,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```bash cURL
   curl -X DELETE "https://api.anthropic.com/v1/organizations/plugins/plugin_01Hq3vX8kZcN2mB7pR4tY9wL/installation_settings/rbac_group_01F3xQqQzXyWvUtSrQpOnMlK" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:installation-settings remove \
+  ant organization:plugins:installation-settings remove \
     --plugin-id plugin_01Hq3vX8kZcN2mB7pR4tY9wL \
     --target rbac_group_01F3xQqQzXyWvUtSrQpOnMlK
   ```
@@ -2733,7 +2722,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```python Python
   client = anthropic.Anthropic()
 
-  removed_setting = client.beta.organization.plugins.installation_settings.remove(
+  removed_setting = client.organization.plugins.installation_settings.remove(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       plugin_id="plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
   )
@@ -2744,7 +2733,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const removedSetting = await client.beta.organization.plugins.installationSettings.remove(
+  const removedSetting = await client.organization.plugins.installationSettings.remove(
     "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
     { plugin_id: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL" }
   );
@@ -2755,7 +2744,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var removedSetting = await client.Beta.Organization.Plugins.InstallationSettings.Remove(
+  var removedSetting = await client.Organization.Plugins.InstallationSettings.Remove(
       "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
       new() { PluginID = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL" }
   );
@@ -2766,10 +2755,10 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  removedSetting, err := client.Beta.Organization.Plugins.InstallationSettings.Remove(
+  removedSetting, err := client.Organization.Plugins.InstallationSettings.Remove(
   	context.Background(),
   	"rbac_group_01F3xQqQzXyWvUtSrQpOnMlK",
-  	anthropic.BetaOrganizationPluginInstallationSettingRemoveParams{
+  	anthropic.OrganizationPluginInstallationSettingRemoveParams{
   		PluginID: "plugin_01Hq3vX8kZcN2mB7pR4tY9wL",
   	},
   )
@@ -2781,7 +2770,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.plugins.installationsettings.InstallationSettingRemoveParams;
+  import com.anthropic.models.organization.plugins.installationsettings.InstallationSettingRemoveParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -2789,7 +2778,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
       var params = InstallationSettingRemoveParams.builder()
           .pluginId("plugin_01Hq3vX8kZcN2mB7pR4tY9wL")
           .build();
-      var removedSetting = client.beta().organization().plugins().installationSettings()
+      var removedSetting = client.organization().plugins().installationSettings()
           .remove("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK", params);
 
       IO.println("plugin_id: " + removedSetting.pluginId());
@@ -2799,7 +2788,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```php PHP
   $client = new Client();
 
-  $removedSetting = $client->beta->organization->plugins->installationSettings->remove(
+  $removedSetting = $client->organization->plugins->installationSettings->remove(
       target: 'rbac_group_01F3xQqQzXyWvUtSrQpOnMlK',
       pluginID: 'plugin_01Hq3vX8kZcN2mB7pR4tY9wL',
   );
@@ -2812,7 +2801,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   plugin_id = "plugin_01Hq3vX8kZcN2mB7pR4tY9wL"
   group_id = "rbac_group_01F3xQqQzXyWvUtSrQpOnMlK"
-  removed_setting = client.beta.organization.plugins.installation_settings.remove(
+  removed_setting = client.organization.plugins.installation_settings.remove(
     group_id,
     plugin_id: plugin_id
   )
@@ -2821,6 +2810,8 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugins::installation_settings::InstallationSettingRemoveParams;
+
   let client = anthropic::Client::from_env()?;
 
   let params = InstallationSettingRemoveParams::builder()
@@ -2828,7 +2819,6 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
       .target("rbac_group_01F3xQqQzXyWvUtSrQpOnMlK")
       .build();
   let removed_setting = client
-      .beta()
       .organization()
       .plugins()
       .installation_settings()
@@ -2861,19 +2851,17 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugins/plugin_01Mr2wP7sU3aJ8vX5cY6nS9t/shares" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugins:shares list \
-    --plugin-id plugin_01Mr2wP7sU3aJ8vX5cY6nS9t
+  ant organization:plugins:shares list --plugin-id plugin_01Mr2wP7sU3aJ8vX5cY6nS9t
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  shares = client.beta.organization.plugins.shares.list("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t")
+  shares = client.organization.plugins.shares.list("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t")
 
   # 根据需要自动获取更多页面。
   for share in shares:
@@ -2883,7 +2871,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const shares = await client.beta.organization.plugins.shares.list(
+  const shares = await client.organization.plugins.shares.list(
     "plugin_01Mr2wP7sU3aJ8vX5cY6nS9t"
   );
 
@@ -2895,7 +2883,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.Plugins.Shares.List("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t");
+  var page = await client.Organization.Plugins.Shares.List("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t");
 
   await foreach (var share in page.Paginate())
   {
@@ -2906,10 +2894,10 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  shares := client.Beta.Organization.Plugins.Shares.ListAutoPaging(
+  shares := client.Organization.Plugins.Shares.ListAutoPaging(
   	context.Background(),
   	"plugin_01Mr2wP7sU3aJ8vX5cY6nS9t",
-  	anthropic.BetaOrganizationPluginShareListParams{},
+  	anthropic.OrganizationPluginShareListParams{},
   )
 
   for shares.Next() {
@@ -2924,7 +2912,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  var shares = client.beta().organization().plugins().shares()
+  var shares = client.organization().plugins().shares()
       .list("plugin_01Mr2wP7sU3aJ8vX5cY6nS9t");
 
   for (var share : shares.autoPager()) {
@@ -2935,11 +2923,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```php PHP
   $client = new Client();
 
-  $shares = $client->beta->organization->plugins->shares->list(
+  $shares = $client->organization->plugins->shares->list(
       pluginID: 'plugin_01Mr2wP7sU3aJ8vX5cY6nS9t',
   );
 
-  // 仅限当前页；如需下一页，请使用 page: $shares->nextPage 再次调用 list()。
+  // 仅限当前页；如需获取下一页，请使用 page: $shares->nextPage 再次调用 list()。
   foreach ($shares->getItems() as $share) {
       echo "plugin_id: {$share->pluginID}\n";
   }
@@ -2949,7 +2937,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   client = Anthropic::Client.new
 
   plugin_id = "plugin_01Mr2wP7sU3aJ8vX5cY6nS9t"
-  page = client.beta.organization.plugins.shares.list(plugin_id)
+  page = client.organization.plugins.shares.list(plugin_id)
 
   page.auto_paging_each do |share|
     puts "plugin_id: #{share.plugin_id}"
@@ -2960,7 +2948,6 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   let client = anthropic::Client::from_env()?;
 
   let mut shares = client
-      .beta()
       .organization()
       .plugins()
       .shares()
@@ -3027,20 +3014,17 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugin_marketplaces?owner_type=organization" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugin-marketplaces list --owner-type organization
+  ant organization:plugin-marketplaces list --owner-type organization
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  marketplaces = client.beta.organization.plugin_marketplaces.list(
-      owner_type="organization"
-  )
+  marketplaces = client.organization.plugin_marketplaces.list(owner_type="organization")
 
   # 根据需要自动获取更多页面。
   for marketplace in marketplaces:
@@ -3050,7 +3034,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const marketplaces = await client.beta.organization.pluginMarketplaces.list({
+  const marketplaces = await client.organization.pluginMarketplaces.list({
     owner_type: "organization"
   });
 
@@ -3060,12 +3044,12 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins;
+  using Anthropic.Models.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var page = await client.Beta.Organization.PluginMarketplaces.List(
-      new() { OwnerType = BetaPluginOwnerType.Organization }
+  var page = await client.Organization.PluginMarketplaces.List(
+      new() { OwnerType = PluginOwnerType.Organization }
   );
 
   await foreach (var marketplace in page.Paginate())
@@ -3077,10 +3061,10 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  marketplaces := client.Beta.Organization.PluginMarketplaces.ListAutoPaging(
+  marketplaces := client.Organization.PluginMarketplaces.ListAutoPaging(
   	context.Background(),
-  	anthropic.BetaOrganizationPluginMarketplaceListParams{
-  		OwnerType: anthropic.BetaPluginOwnerTypeOrganization,
+  	anthropic.OrganizationPluginMarketplaceListParams{
+  		OwnerType: anthropic.PluginOwnerTypeOrganization,
   	},
   )
 
@@ -3094,16 +3078,16 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceListParams;
-  import com.anthropic.models.beta.organization.plugins.BetaPluginOwnerType;
+  import com.anthropic.models.organization.pluginmarketplaces.PluginMarketplaceListParams;
+  import com.anthropic.models.organization.plugins.PluginOwnerType;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginMarketplaceListParams.builder()
-          .ownerType(BetaPluginOwnerType.ORGANIZATION)
+          .ownerType(PluginOwnerType.ORGANIZATION)
           .build();
-      var marketplaces = client.beta().organization().pluginMarketplaces().list(params);
+      var marketplaces = client.organization().pluginMarketplaces().list(params);
 
       for (var marketplace : marketplaces.autoPager()) {
           IO.println(marketplace.id() + ": " + marketplace.name());
@@ -3112,16 +3096,16 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginOwnerType;
+  use Anthropic\Organization\Plugins\PluginOwnerType;
   // ...
 
   $client = new Client();
 
-  $marketplaces = $client->beta->organization->pluginMarketplaces->list(
+  $marketplaces = $client->organization->pluginMarketplaces->list(
       ownerType: PluginOwnerType::ORGANIZATION,
   );
 
-  // 仅限当前页；如需下一页，请使用 page: $marketplaces->nextPage 再次调用 list()。
+  // 仅限当前页；如需获取下一页，请使用 page: $marketplaces->nextPage 再次调用 list()。
   foreach ($marketplaces->getItems() as $marketplace) {
       echo "{$marketplace->id}: {$marketplace->name}\n";
   }
@@ -3130,7 +3114,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  page = client.beta.organization.plugin_marketplaces.list(owner_type: :organization)
+  page = client.organization.plugin_marketplaces.list(owner_type: :organization)
 
   page.auto_paging_each do |marketplace|
     puts "#{marketplace.id}: #{marketplace.name}"
@@ -3138,15 +3122,14 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::{
-      plugin_marketplaces::PluginMarketplaceListParams, plugins::BetaPluginOwnerType,
+  use anthropic::types::organization::{
+      plugin_marketplaces::PluginMarketplaceListParams, plugins::PluginOwnerType,
   };
 
   let client = anthropic::Client::from_env()?;
 
-  let params = PluginMarketplaceListParams::new().owner_type(BetaPluginOwnerType::Organization);
+  let params = PluginMarketplaceListParams::new().owner_type(PluginOwnerType::Organization);
   let mut marketplaces = client
-      .beta()
       .organization()
       .plugin_marketplaces()
       .list(params)
@@ -3167,19 +3150,18 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```bash cURL
   curl "https://api.anthropic.com/v1/organizations/plugin_marketplaces/marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
-    -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01"
+    -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  ant beta:organization:plugin-marketplaces retrieve \
+  ant organization:plugin-marketplaces retrieve \
     --marketplace-id marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
-  marketplace = client.beta.organization.plugin_marketplaces.retrieve(
+  marketplace = client.organization.plugin_marketplaces.retrieve(
       "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
   )
 
@@ -3190,7 +3172,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const marketplace = await client.beta.organization.pluginMarketplaces.retrieve(
+  const marketplace = await client.organization.pluginMarketplaces.retrieve(
     "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
   );
 
@@ -3201,7 +3183,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var marketplace = await client.Beta.Organization.PluginMarketplaces.Retrieve(
+  var marketplace = await client.Organization.PluginMarketplaces.Retrieve(
       "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
   );
 
@@ -3212,10 +3194,10 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  marketplace, err := client.Beta.Organization.PluginMarketplaces.Get(
+  marketplace, err := client.Organization.PluginMarketplaces.Get(
   	context.Background(),
   	"marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
-  	anthropic.BetaOrganizationPluginMarketplaceGetParams{},
+  	anthropic.OrganizationPluginMarketplaceGetParams{},
   )
   if err != nil {
   	log.Fatal(err)
@@ -3228,7 +3210,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```java Java
   AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-  var marketplace = client.beta().organization().pluginMarketplaces()
+  var marketplace = client.organization().pluginMarketplaces()
       .retrieve("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r");
 
   IO.println("id: " + marketplace.id());
@@ -3238,7 +3220,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```php PHP
   $client = new Client();
 
-  $marketplace = $client->beta->organization->pluginMarketplaces->retrieve(
+  $marketplace = $client->organization->pluginMarketplaces->retrieve(
       marketplaceID: 'marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r',
   );
 
@@ -3250,7 +3232,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   client = Anthropic::Client.new
 
   marketplace_id = "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
-  marketplace = client.beta.organization.plugin_marketplaces.retrieve(marketplace_id)
+  marketplace = client.organization.plugin_marketplaces.retrieve(marketplace_id)
 
   puts "id: #{marketplace.id}"
   puts "name: #{marketplace.name}"
@@ -3260,7 +3242,6 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   let client = anthropic::Client::from_env()?;
 
   let marketplace = client
-      .beta()
       .organization()
       .plugin_marketplaces()
       .retrieve("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r")
@@ -3281,12 +3262,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -d '{"default_installation_preference": "available"}'
   ```
 
   ```bash CLI
-  ant beta:organization:plugin-marketplaces update \
+  ant organization:plugin-marketplaces update \
     --marketplace-id marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r \
     --default-installation-preference available
   ```
@@ -3294,7 +3274,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```python Python
   client = anthropic.Anthropic()
 
-  marketplace = client.beta.organization.plugin_marketplaces.update(
+  marketplace = client.organization.plugin_marketplaces.update(
       "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
       default_installation_preference="available",
   )
@@ -3306,7 +3286,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const marketplace = await client.beta.organization.pluginMarketplaces.update(
+  const marketplace = await client.organization.pluginMarketplaces.update(
     "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
     { default_installation_preference: "available" }
   );
@@ -3316,13 +3296,13 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```csharp C#
-  using Anthropic.Models.Beta.Organization.Plugins;
+  using Anthropic.Models.Organization.Plugins;
 
   AnthropicClient client = new();
 
-  var marketplace = await client.Beta.Organization.PluginMarketplaces.Update(
+  var marketplace = await client.Organization.PluginMarketplaces.Update(
       "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
-      new() { DefaultInstallationPreference = BetaPluginInstallationPreference.Available }
+      new() { DefaultInstallationPreference = PluginInstallationPreference.Available }
   );
 
   Console.WriteLine($"id: {marketplace.ID}");
@@ -3334,11 +3314,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  marketplace, err := client.Beta.Organization.PluginMarketplaces.Update(
+  marketplace, err := client.Organization.PluginMarketplaces.Update(
   	context.Background(),
   	"marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r",
-  	anthropic.BetaOrganizationPluginMarketplaceUpdateParams{
-  		DefaultInstallationPreference: anthropic.BetaPluginInstallationPreferenceAvailable,
+  	anthropic.OrganizationPluginMarketplaceUpdateParams{
+  		DefaultInstallationPreference: anthropic.PluginInstallationPreferenceAvailable,
   	},
   )
   if err != nil {
@@ -3350,16 +3330,16 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceUpdateParams;
-  import com.anthropic.models.beta.organization.plugins.BetaPluginInstallationPreference;
+  import com.anthropic.models.organization.pluginmarketplaces.PluginMarketplaceUpdateParams;
+  import com.anthropic.models.organization.plugins.PluginInstallationPreference;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
       var params = PluginMarketplaceUpdateParams.builder()
-          .defaultInstallationPreference(BetaPluginInstallationPreference.AVAILABLE)
+          .defaultInstallationPreference(PluginInstallationPreference.AVAILABLE)
           .build();
-      var marketplace = client.beta().organization().pluginMarketplaces()
+      var marketplace = client.organization().pluginMarketplaces()
           .update("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r", params);
 
       IO.println("id: " + marketplace.id());
@@ -3369,12 +3349,12 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```php PHP
-  use Anthropic\Beta\Organization\Plugins\PluginInstallationPreference;
+  use Anthropic\Organization\Plugins\PluginInstallationPreference;
   // ...
 
   $client = new Client();
 
-  $marketplace = $client->beta->organization->pluginMarketplaces->update(
+  $marketplace = $client->organization->pluginMarketplaces->update(
       marketplaceID: 'marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r',
       defaultInstallationPreference: PluginInstallationPreference::AVAILABLE,
   );
@@ -3387,7 +3367,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   client = Anthropic::Client.new
 
   marketplace_id = "marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r"
-  marketplace = client.beta.organization.plugin_marketplaces.update(
+  marketplace = client.organization.plugin_marketplaces.update(
     marketplace_id,
     default_installation_preference: :available
   )
@@ -3397,20 +3377,18 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
-  use anthropic::types::beta::organization::{
-      plugin_marketplaces::PluginMarketplaceUpdateParams,
-      plugins::BetaPluginInstallationPreference,
+  use anthropic::types::organization::{
+      plugin_marketplaces::PluginMarketplaceUpdateParams, plugins::PluginInstallationPreference,
   };
 
   let client = anthropic::Client::from_env()?;
 
-  let preference = BetaPluginInstallationPreference::Available;
+  let preference = PluginInstallationPreference::Available;
   let params = PluginMarketplaceUpdateParams::builder()
       .marketplace_id("marketplace_01Lp8uM5qS1yG6tV3aW4kQ7r")
       .default_installation_preference(preference)
       .build();
   let marketplace = client
-      .beta()
       .organization()
       .plugin_marketplaces()
       .update(params)
@@ -3456,12 +3434,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
     -H "content-type: application/json" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -d '{"repository_url": "https://github.com/example-org/claude-plugins", "ref": "release-candidate"}'
   ```
 
   ```bash CLI
-  ant beta:organization:plugin-marketplaces validate-repository \
+  ant organization:plugin-marketplaces validate-repository \
     --repository-url https://github.com/example-org/claude-plugins \
     --ref release-candidate
   ```
@@ -3469,7 +3446,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```python Python
   client = anthropic.Anthropic()
 
-  report = client.beta.organization.plugin_marketplaces.validate_repository(
+  report = client.organization.plugin_marketplaces.validate_repository(
       repository_url="https://github.com/example-org/claude-plugins",
       ref="release-candidate",
   )
@@ -3481,7 +3458,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```typescript TypeScript
   const client = new Anthropic();
 
-  const report = await client.beta.organization.pluginMarketplaces.validateRepository({
+  const report = await client.organization.pluginMarketplaces.validateRepository({
     repository_url: "https://github.com/example-org/claude-plugins",
     ref: "release-candidate"
   });
@@ -3493,7 +3470,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var report = await client.Beta.Organization.PluginMarketplaces.ValidateRepository(
+  var report = await client.Organization.PluginMarketplaces.ValidateRepository(
       new()
       {
           RepositoryUrl = "https://github.com/example-org/claude-plugins",
@@ -3508,9 +3485,9 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```go Go
   client := anthropic.NewClient()
 
-  report, err := client.Beta.Organization.PluginMarketplaces.ValidateRepository(
+  report, err := client.Organization.PluginMarketplaces.ValidateRepository(
   	context.Background(),
-  	anthropic.BetaOrganizationPluginMarketplaceValidateRepositoryParams{
+  	anthropic.OrganizationPluginMarketplaceValidateRepositoryParams{
   		RepositoryURL: "https://github.com/example-org/claude-plugins",
   		Ref:           anthropic.String("release-candidate"),
   	},
@@ -3524,7 +3501,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceValidateRepositoryParams;
+  import com.anthropic.models.organization.pluginmarketplaces.PluginMarketplaceValidateRepositoryParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -3533,7 +3510,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
           .repositoryUrl("https://github.com/example-org/claude-plugins")
           .ref("release-candidate")
           .build();
-      var report = client.beta().organization().pluginMarketplaces().validateRepository(params);
+      var report = client.organization().pluginMarketplaces().validateRepository(params);
 
       IO.println("valid: " + report.valid());
       IO.println("total_plugin_count: " + report.totalPluginCount());
@@ -3543,7 +3520,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```php PHP
   $client = new Client();
 
-  $report = $client->beta->organization->pluginMarketplaces->validateRepository(
+  $report = $client->organization->pluginMarketplaces->validateRepository(
       repositoryURL: 'https://github.com/example-org/claude-plugins',
       ref: 'release-candidate',
   );
@@ -3555,7 +3532,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  report = client.beta.organization.plugin_marketplaces.validate_repository(
+  report = client.organization.plugin_marketplaces.validate_repository(
     repository_url: "https://github.com/example-org/claude-plugins",
     ref: "release-candidate"
   )
@@ -3565,12 +3542,13 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
+  use anthropic::types::organization::plugin_marketplaces::PluginMarketplaceValidateRepositoryParams;
+
   let client = anthropic::Client::from_env()?;
 
   let url = "https://github.com/example-org/claude-plugins";
   let params = PluginMarketplaceValidateRepositoryParams::new(url).git_ref("release-candidate");
   let report = client
-      .beta()
       .organization()
       .plugin_marketplaces()
       .validate_repository(params)
@@ -3628,22 +3606,18 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   curl -X POST "https://api.anthropic.com/v1/organizations/plugin_marketplaces/validate_archive" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
-    -H "anthropic-beta: ce-plugins-2026-09-01" \
     -F "archive=@marketplace.zip"
   ```
 
   ```bash CLI
-  ant beta:organization:plugin-marketplaces validate-archive \
-    --archive marketplace.zip
+  ant organization:plugin-marketplaces validate-archive --archive marketplace.zip
   ```
 
   ```python Python
   client = anthropic.Anthropic()
 
   with open("marketplace.zip", "rb") as archive:
-      report = client.beta.organization.plugin_marketplaces.validate_archive(
-          archive=archive
-      )
+      report = client.organization.plugin_marketplaces.validate_archive(archive=archive)
 
   print(f"valid: {str(report.valid).lower()}")
   print(f"total_plugin_count: {report.total_plugin_count}")
@@ -3654,7 +3628,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   const client = new Anthropic();
 
-  const report = await client.beta.organization.pluginMarketplaces.validateArchive({
+  const report = await client.organization.pluginMarketplaces.validateArchive({
     archive: fs.createReadStream("marketplace.zip")
   });
 
@@ -3665,7 +3639,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```csharp C#
   AnthropicClient client = new();
 
-  var report = await client.Beta.Organization.PluginMarketplaces.ValidateArchive(
+  var report = await client.Organization.PluginMarketplaces.ValidateArchive(
       new() { Archive = File.OpenRead("marketplace.zip") }
   );
 
@@ -3682,9 +3656,9 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   }
   defer archive.Close()
 
-  report, err := client.Beta.Organization.PluginMarketplaces.ValidateArchive(
+  report, err := client.Organization.PluginMarketplaces.ValidateArchive(
   	context.Background(),
-  	anthropic.BetaOrganizationPluginMarketplaceValidateArchiveParams{
+  	anthropic.OrganizationPluginMarketplaceValidateArchiveParams{
   		Archive: archive,
   	},
   )
@@ -3697,7 +3671,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```java Java
-  import com.anthropic.models.beta.organization.pluginmarketplaces.PluginMarketplaceValidateArchiveParams;
+  import com.anthropic.models.organization.pluginmarketplaces.PluginMarketplaceValidateArchiveParams;
 
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
@@ -3706,7 +3680,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
       var params = PluginMarketplaceValidateArchiveParams.builder()
           .archive(Path.of("marketplace.zip"))
           .build();
-      var report = client.beta().organization().pluginMarketplaces().validateArchive(params);
+      var report = client.organization().pluginMarketplaces().validateArchive(params);
 
       IO.println("valid: " + report.valid());
       IO.println("total_plugin_count: " + report.totalPluginCount());
@@ -3718,8 +3692,11 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
 
   $client = new Client();
 
-  $report = $client->beta->organization->pluginMarketplaces->validateArchive(
-      archive: FileParam::fromResource(fopen('marketplace.zip', 'r')),
+  $archive = fopen('marketplace.zip', 'r')
+      ?: throw new \RuntimeException('Could not open marketplace.zip');
+
+  $report = $client->organization->pluginMarketplaces->validateArchive(
+      archive: FileParam::fromResource($archive),
   );
 
   echo 'valid: ' . ($report->valid ? 'true' : 'false') . "\n";
@@ -3729,7 +3706,7 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  report = client.beta.organization.plugin_marketplaces.validate_archive(
+  report = client.organization.plugin_marketplaces.validate_archive(
     archive: Pathname("marketplace.zip")
   )
 
@@ -3738,12 +3715,15 @@ Compliance API [活动源](https://platform.claude.com/docs/zh-CN/manage-claude/
   ```
 
   ```rust Rust
+  use anthropic::{
+      Upload, types::organization::plugin_marketplaces::PluginMarketplaceValidateArchiveParams,
+  };
+
   let client = anthropic::Client::from_env()?;
 
   let archive = Upload::from_path("marketplace.zip").await?;
   let params = PluginMarketplaceValidateArchiveParams::new(archive);
   let report = client
-      .beta()
       .organization()
       .plugin_marketplaces()
       .validate_archive(params)

@@ -32,6 +32,8 @@ Add these hosts where they apply to your devices:
 
 * **Optional features**: check [Hosts for optional features](#hosts-for-optional-features), and add the [hosts that the **Egress** list can leave out](#hosts-that-the-egress-list-can-leave-out)
 * **In-app AWS sign-in**: see [Allow network egress](https://claude.com/docs/third-party/claude-desktop/bedrock.md#allow-network-egress)
+* **An AWS profile that uses IAM Identity Center**: see your provider's tab under [Inference provider hosts](#inference-provider-hosts)
+* **A credential helper**: add the hosts that the script calls
 * **Enterprise Admin Console**: add the [console's required hosts](https://claude.com/docs/third-party/claude-desktop/admin-console.md#required-hosts)
 * **Security updates for the virtual machine of tasks**: see [Updates inside the virtual machine](#updates-inside-the-virtual-machine)
 * **Earlier versions of Claude Desktop**: see the [Sentry hosts](#essential-telemetry-hosts) and the [earlier update hosts and ports](#updates-inside-the-virtual-machine)
@@ -83,6 +85,13 @@ Allow the hosts for your configured provider. Conversation content goes to the h
 > | `accounts.google.com` | Google auth token exchange |
 > | `iamcredentials.googleapis.com` | Google auth token exchange |
 
+> [tab] Google Cloud (Anthropic managed)
+>
+> | Host | Purpose |
+> | - | - |
+> | `claude.googleapis.com` | Model inference and the model list |
+> | `oauth2.googleapis.com`, `sts.googleapis.com`, `accounts.google.com`, `iamcredentials.googleapis.com` | Google auth token exchange, including from a helper script that runs `gcloud` |
+
 > [tab] Amazon Bedrock
 >
 > | Host | Purpose |
@@ -99,6 +108,16 @@ Allow the hosts for your configured provider. Conversation content goes to the h
 > | Host | Purpose |
 > | - | - |
 > | `bedrock-mantle.<region>.api.aws` | Model inference. Replaced by the host of `inferenceBedrockBaseUrl` if set. |
+
+> [tab] Claude Platform on AWS
+>
+> | Host | Purpose |
+> | - | - |
+> | `aws-external-anthropic.<region>.api.aws` | Model inference and the model list |
+> | `sts.amazonaws.com`, `sts.<region>.amazonaws.com` | Temporary AWS credentials (AWS sign-in and AWS profiles only) |
+> | `oidc.<sso-region>.amazonaws.com`, `portal.sso.<sso-region>.amazonaws.com` | IAM Identity Center sign-in (AWS sign-in and AWS profiles only). `<sso-region>` is the region where IAM Identity Center is turned on, which can differ from the workspace's region. |
+>
+> For IAM Identity Center sign-in, the browser also needs to reach your AWS access portal (such as `*.awsapps.com`) and your external identity provider, if IAM Identity Center uses one.
 
 > [tab] Microsoft Foundry
 >
@@ -134,6 +153,7 @@ Allow these hosts while `disableAutoUpdates` is `false`:
 | - | - |
 | `claude.ai` | Update feed |
 | `api.anthropic.com` | Update feed (releases.claude.com when updateViaUpdatesHost is set) |
+| `api.anthropic.com` | Update feed (Linux) |
 | `downloads.claude.ai` | Update binaries |
 
 With [`updateViaUpdatesHost`](https://claude.com/docs/third-party/claude-desktop/configuration#updateviaupdateshost) set to `true`, the app reads the update feed from `releases.claude.com` instead of `api.anthropic.com`, so updates no longer need `api.anthropic.com`. Update binaries still come from `downloads.claude.ai`.
@@ -198,7 +218,7 @@ Allow these hosts, and the [hosts that the **Egress** list can leave out](#hosts
 | Sandbox web access is configured | Hosts in `coworkEgressAllowedHosts` |
 | [Code](https://claude.com/docs/third-party/claude-desktop/code.md) sessions can use Web Fetch and [`skipWebFetchPreflight`](https://claude.com/docs/third-party/claude-desktop/configuration#skipwebfetchpreflight) is not `true` | `api.anthropic.com`, for Claude Code's Web Fetch [domain check](https://claude.com/docs/third-party/claude-desktop/web-tools.md#web-fetch) |
 | The [built-in browser](https://claude.com/docs/third-party/claude-desktop/browser.md) is turned on (`builtinBrowserEnabled` set to `true`) | `releases.claude.com`, for its [site safety check](https://claude.com/docs/third-party/claude-desktop/browser.md#site-safety-check) |
-| [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) are enabled (`sshHostAllowlist` set) | `downloads.claude.ai`. See [Host requirements](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#host-requirements) for what devices and hosts download, and for the offline installer. |
+| [SSH remote sessions](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md) are enabled (`sshHostAllowlist` set) | `downloads.claude.ai`. See [Network access](https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md#network-access) for what devices and hosts download, and for the offline installer. |
 
 ### Hosts that the Egress list can leave out
 

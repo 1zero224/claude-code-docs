@@ -37,6 +37,7 @@ agent:
 | [`allowManagedHooksOnly`](#allowmanagedhooksonly) | 仅运行您的组织部署的 [hook](https://code.claude.com/docs/zh-CN/hooks.md) | hook 与自动化 | Managed |
 | [`allowManagedMcpServersOnly`](#allowmanagedmcpserversonly) | 使托管的 [MCP](https://code.claude.com/docs/zh-CN/mcp.md) 允许列表成为唯一生效的允许列表 | MCP | Managed |
 | [`allowManagedPermissionRulesOnly`](#allowmanagedpermissionrulesonly) | 使[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)成为[权限规则](https://code.claude.com/docs/zh-CN/permissions.md#managed-settings)的唯一设置来源 | 权限设置 | Managed |
+| [`allowMobileSimulatorToolsOutsideSandbox`](#allowmobilesimulatortoolsoutsidesandbox) | 在托管设置要求使用沙箱的情况下，允许 Claude 使用[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板 | 工具 | Managed |
 | [`allowNestedModelAccessUnderForceLogin`](#allownestedmodelaccessunderforcelogin) | 在限制登录的自托管 runner 主机上允许使用 [`--nested-model-access`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) | 身份验证与提供商 | Managed |
 | [`alwaysThinkingEnabled`](#alwaysthinkingenabled) | 为所有会话关闭[扩展思考](https://code.claude.com/docs/zh-CN/model-config.md#extended-thinking) | 模型与回复 | Any file |
 | [`apiKeyHelper`](#apikeyhelper) | 使用您自己的命令生成 [API 凭据](https://code.claude.com/docs/zh-CN/authentication.md#credential-management) | 身份验证与提供商 | Any file |
@@ -100,7 +101,7 @@ agent:
 | [`disableDirectMcpSkills`](#disabledirectmcpskills) | 为您的组织开启或关闭来自连接器以外的 [MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization) | MCP | Managed |
 | [`disabledMcpjsonServers`](#disabledmcpjsonservers) | 拒绝项目 [`.mcp.json`](https://code.claude.com/docs/zh-CN/mcp#project-scope) 中的特定服务器 | MCP | Any file |
 | [`disableMobileSimulatorTools`](#disablemobilesimulatortools) | 在[桌面](https://code.claude.com/docs/zh-CN/desktop.md)版 iOS Simulator 面板中阻止 Claude 的工具 | 工具 | Managed |
-| [`disableRemoteControl`](#disableremotecontrol) | 在所有可启动的位置关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 远程、桌面与通知 | Any file |
+| [`disableRemoteControl`](#disableremotecontrol) | 关闭 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) | 远程、桌面与通知 | Any file |
 | [`disableRemotePreviewScripts`](#disableremotepreviewscripts) | 关闭用户在[桌面](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)应用的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本 | 远程、桌面与通知 | Managed |
 | [`disableSideloadFlags`](#disablesideloadflags) | 拒绝用于旁加载[插件](https://code.claude.com/docs/zh-CN/plugins/overview.md)、[子代理](https://code.claude.com/docs/zh-CN/sub-agents.md)和 [MCP 服务器](https://code.claude.com/docs/zh-CN/mcp.md)的 CLI 标志 | 企业与托管设置 | Managed |
 | [`disableSkillShellExecution`](#disableskillshellexecution) | 阻止 [skill](https://code.claude.com/docs/zh-CN/skills.md) 和自定义命令运行内联 shell | 插件与 skill | Any file |
@@ -448,13 +449,13 @@ agent:
 
 ### `fallbackModel`
 
-指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到链中下一个可用的模型，并显示通知。如果没有配置链，Claude Code 会重试同一模型，然后显示服务器的错误，由您自行重试或切换模型。
+指定当主模型过载或不可用时 Claude Code 按顺序尝试的备用模型。Claude Code 会在当前轮次的剩余部分切换到下一个可用的备用模型，并显示通知。
 
 一次切换意味着备用模型上会有一个轮次的[提示缓存](https://code.claude.com/docs/zh-CN/prompt-caching.md#switching-models)是冷的；您的下一条消息会再次先尝试主模型。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：模型别名或 ID 的数组；`"default"` 会展开为默认模型
-* **默认值**：未设置，因此失败的请求不会在其他模型上重试
+* **默认值**：未设置
 * **单会话覆盖**：`--fallback-model` 在单个会话中优先于此键
 
 此示例在主模型失败时先尝试 Sonnet 5，然后尝试 Haiku 5.5：
@@ -471,11 +472,11 @@ agent:
 
 在可用的会话中开启[快速模式](https://code.claude.com/docs/zh-CN/fast-mode.md)，适用于快速迭代或实时调试等需要以更高的每 token 成本换取速度的交互式工作。通常无需手动编辑此键。运行 `/fast` 会将 `fastMode: true` 写入 `~/.claude/settings.json`，再次运行以关闭快速模式则会移除该键。
 
-在 Anthropic API 上，Fable 5.2、Opus 5.5 和 Opus 5 支持快速模式。在 Opus 4.8 以外的不受支持模型上运行 `/fast` 会将您切换到 Opus。请参阅[在快速模式开启时切换模型](https://code.claude.com/docs/zh-CN/fast-mode.md#switch-models-while-fast-mode-is-on)。在 Google Cloud 的 Agent Platform 上，[`/fast` 则会将您切换到 Fable 5.2](https://code.claude.com/docs/zh-CN/fast-mode#use-fast-mode-on-agent-platform)，且不会写入此键，Claude Code 也会忽略已保存的 `true`。
+在 Anthropic API 上，Fable 5.2、Opus 5.5 和 Opus 5 支持快速模式。在该平台上，从 Opus 4.8 以外的不受支持模型运行 `/fast` 会将您切换到 Opus。请参阅[在快速模式开启时切换模型](https://code.claude.com/docs/zh-CN/fast-mode.md#switch-models-while-fast-mode-is-on)。在 [Google Cloud 的 Agent Platform](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-agent-platform) 和 [Claude Models on Google Cloud (Anthropic managed)](https://code.claude.com/docs/zh-CN/fast-mode.md#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed) 上，`/fast` 不会写入此键，Claude Code 也会忽略已保存的 `true`。
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：Boolean
-  * `true`：Claude Code 在可用的会话中开启快速模式。在 Fable 5.2 上，您还必须[在使用 Fable 5.2 时运行 `/fast`](https://code.claude.com/docs/zh-CN/fast-mode#switch-models-while-fast-mode-is-on)
+  * `true`：Claude Code 在可用的会话中开启快速模式。要让已保存的 `true` 在 Fable 5.2 上生效，您还必须[在使用 Fable 5.2 时运行 `/fast`](https://code.claude.com/docs/zh-CN/fast-mode#switch-models-while-fast-mode-is-on)
   * `false`：快速模式保持关闭
 * **默认值**：未设置，因此快速模式处于关闭状态
 * **单会话覆盖**：[`CLAUDE_CODE_DISABLE_FAST_MODE`](https://code.claude.com/docs/zh-CN/env-vars) 会在单个会话中关闭快速模式，且此键无法将其重新开启
@@ -663,10 +664,16 @@ Claude Code 会丢弃无法解析的行并保留其余行。请参阅[修复损�
 
 #### `modelPricing` 的字段
 
+`modelPricing` 键接受两个字段：
+
 | 字段 | 类型 | 作用 |
 | :- | :- | :- |
 | `multiplier` | 大于 0 且不超过 10 的数字 | 缩放 Claude Code 计算的每一项成本，无论是否有 `overrides` 行涵盖它。小于 1 为折扣，大于 1 为加价 |
-| `overrides` | 从模型 ID 到费率对象的映射，费率对象包含 `input`、`output`、`cacheRead` 和 `cacheWrite`，每项取值为 0 到 10000 | 该模型每百万 token 的美元费率，四项均为必需。`cacheWrite` 同时涵盖五分钟和一小时的缓存写入。请参阅[行适用于哪些模型](#which-models-a-modelpricing-row-applies-to) |
+| `overrides` | 从模型 ID 到费率对象的映射，费率对象包含 `input`、`output`、`cacheRead`、`cacheWrite5m` 和 `cacheWrite1h`，每项取值为 0 到 10000 | 该模型每百万 token 的美元费率。请参阅[行适用于哪些模型](#which-models-a-modelpricing-row-applies-to) |
+
+每个 `overrides` 行都需要全部五项费率，但旧版的 `cacheWrite` 会填补未设置的缓存写入费率。v2.1.334 之前的版本要求设置 `cacheWrite`。
+
+要设置 Haiku 5.5 的[长提示词费率](https://code.claude.com/docs/zh-CN/model-config.md#haiku-5-5-context-window-and-pricing)，请在其行中添加一个 `longPrompt` 对象，其中包含 `abovePromptTokens: 100000`、`input`、`output`、`cacheRead`、`cacheWrite5m` 和 `cacheWrite1h`。需要 v2.1.334 或更高版本。
 
 Claude Code 完全按照您编写的费率使用某一行，不会加上快速模式附加费或[仅限美国推理的费率](https://platform.claude.com/docs/en/about-claude/pricing)。如果您还设置了 `multiplier`，Claude Code 会在该行费率的基础上应用它。Claude Code 会丢弃包含无法解析的费率的行，或无法解析的 `multiplier`，并保留其余部分；请参阅[修复损坏的设置文件](https://code.claude.com/docs/zh-CN/settings.md#fix-a-broken-settings-file)。
 
@@ -1457,6 +1464,8 @@ no approval surface in this session; permission request denied automatically
 ```
 
 在大多数会话中，您在 [`!` shell 模式提示符](https://code.claude.com/docs/zh-CN/interactive-mode#shell-mode-with-prefix)下输入的命令会[在沙箱外运行](https://code.claude.com/docs/zh-CN/sandbox-reference.md#what-runs-outside-the-sandbox)，无论 `allowUnsandboxedCommands` 是 `true` 还是 `false`。
+
+当您在托管设置中将此键设置为 `false` 并将 `sandbox.enabled` 设置为 `true` 时，Claude Desktop v5.1231.0 或更高版本上 Claude 的 iOS Simulator 工具会被关闭。要重新启用它们，请参阅[在要求沙箱的情况下保持模拟器工具启用](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
 
 ### `sandbox.filesystem`
 
@@ -4710,7 +4719,9 @@ Claude Code 会忽略项目和本地条目，因为它会将这些值代入插�
 
 ### `disableDirectMcpSkills`
 
-为您的组织启用或关闭[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。此键涵盖除 claude.ai 连接器之外的所有服务器。对于连接器，改由 Owner 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中使用 **Skills over MCP** 开关进行控制。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本。
+为您的组织启用或关闭[来自 MCP 服务器的 skill](https://code.claude.com/docs/zh-CN/mcp.md#turn-on-skills-for-an-organization)。此键涵盖除 claude.ai 连接器之外的所有服务器。对于连接器，改由 Owner 在 [**Organization settings > Connectors**](https://claude.ai/admin-settings/connectors) 中使用 **Skills over MCP** 开关进行控制。来自 MCP 服务器的 skill 需要 Claude Code v2.1.331 或更高版本；对于连接器，则需要 v2.1.347 或更高版本。
+
+自 2027 年 1 月 21 日起，MCP skill 将[在 Team 和 Enterprise 计划中默认启用](https://code.claude.com/docs/zh-CN/mcp.md#mcp-skills-default-change)。如需让连接器以外的服务器的 MCP skill 保持关闭，请在该日期之前将此键设置为 `true`。
 
 * **作用域**：[`Managed`](#scopes)。如果您使用多个[托管来源](https://code.claude.com/docs/zh-CN/managed-settings.md#how-claude-code-combines-managed-sources)，请在排名最高的来源中设置 `false`。Claude Code 会忽略 Windows HKCU 注册表中的 `false`
 * **类型**：Boolean
@@ -5180,6 +5191,8 @@ Claude Desktop 会向 Code 会话提供从您的桌面配置派生的策略，�
 }
 ```
 
+如果您仅将 `disableRemoteControl` 部署到员工的计算机上，[Desktop SSH 会话](https://code.claude.com/docs/zh-CN/desktop.md#ssh-sessions)仍可连接到 Remote Control，因为 Claude Code 在远程机器上运行，并读取该机器的设置。
+
 ### `disableRemotePreviewScripts`
 
 当用户在 SSH 或 WSL 会话中，于桌面应用的 Browser 窗格或 [**Files** 窗格](https://code.claude.com/docs/zh-CN/desktop.md#open-and-edit-files)中[打开 HTML 文件](https://code.claude.com/docs/zh-CN/desktop.md#preview-html-files-in-ssh-and-wsl-sessions)时，阻止脚本运行。将此设置项设为 `true` 后，文件窗格会将该文件显示为代码。Browser 窗格中的外部浏览不受影响。
@@ -5430,7 +5443,7 @@ Claude Code 无法识别为提供商名称的条目会被丢弃并报告，列�
 
 * **`"customEndpoint"` 会话**：指定主机的变量，例如 `ANTHROPIC_BASE_URL`
 * **Amazon Bedrock**：AWS SDK 的 `AWS_ENDPOINT_URL`、`AWS_ENDPOINT_URL_BEDROCK` 和 `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` 变量指向 Bedrock 自有服务之外时。会话仍归于 `"bedrock"` 而非 `"customEndpoint"`
-* **网关登录的 URL**：会话仍归于 `"gateway"`，并且 [`forceLoginGatewayUrl`](#forcelogingatewayurl) 也算作固定值
+* **网关登录的 URL**：机器自身托管设置中的 [`forceLoginGatewayUrl`](#forcelogingatewayurl) 值也算作固定值
 
 哪些 `env` 块算作固定值取决于列表的设置位置：
 
@@ -5802,7 +5815,23 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 ## 工具
 
-在 [Claude Code 桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中关闭特定工具。终端 CLI 会忽略这些键。有关工具本身，请参阅 [Claude 可用的工具](https://code.claude.com/docs/zh-CN/tools-reference.md)。
+在 [Claude Code 桌面应用](https://code.claude.com/docs/zh-CN/desktop.md)中控制特定工具。终端 CLI 会忽略这些键。有关工具本身，请参阅 [Claude 可用的工具](https://code.claude.com/docs/zh-CN/tools-reference.md)。
+
+### `allowMobileSimulatorToolsOutsideSandbox`
+
+在您通过托管设置强制要求[沙箱](https://code.claude.com/docs/zh-CN/sandboxing.md)（即将 `sandbox.enabled` 设置为 `true` 且将 `sandbox.allowUnsandboxedCommands` 设置为 `false`）的情况下，允许 Claude 使用其用于桌面应用 iOS Simulator 窗格的工具。桌面应用会读取此键；终端 CLI 会忽略它。需要 Claude Desktop v5.1231.0 或更高版本。
+
+Claude 通过这些工具启动的构建和应用会在沙箱之外运行。有关在何处设置此键，请参阅[在强制要求沙箱时保持模拟器工具开启](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。
+
+* **作用域**：[`Managed`](#scopes)
+* **类型**：布尔值；仅布尔值 `true` 生效，字符串 `"true"` 会被忽略
+* **默认值**：未设置，因此在托管设置要求沙箱的情况下，Claude 的模拟器工具处于关闭状态
+
+```json managed-settings.json theme={null}
+{
+  "allowMobileSimulatorToolsOutsideSandbox": true
+}
+```
 
 ### `browserExternalPageTools`
 
@@ -5851,8 +5880,8 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 * **作用域**：[`Managed`](#scopes)
 * **类型**：布尔值；仅 JSON 布尔值 `true` 生效
   * `true`：桌面应用阻止 Claude 的工具访问 iOS Simulator 窗格
-  * `false`：Claude 的模拟器工具遵循每个人在桌面应用中的设置开关
-* **默认值**：未设置，因此 Claude 的模拟器工具遵循每个人在桌面应用中的设置开关
+  * `false`：Claude 的模拟器工具遵循每个人在桌面应用中的设置开关，除非[其他组织设置](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#turn-off-simulator-access)将其关闭
+* **默认值**：未设置，因此 Claude 的模拟器工具遵循每个人的设置开关，除非其他组织设置将其关闭
 
 ```json managed-settings.json theme={null}
 {
@@ -5868,18 +5897,18 @@ Claude Desktop 会忽略此项，并从其自身的配置中读取[同名的设�
 
 ### `attributionProject`
 
-设置此键后，您组织的使用情况报告会将您的 Claude Code 使用量归入某个 claude.ai Project 之下。需要 Claude Code v2.1.305 或更高版本。按 Project 报告使用情况仅适用于启用了 Project 标签的组织；Project 标签是组织在其 claude.ai Project 上设置的标签。
+设置此键后，您组织的使用情况报告会将您的 Claude Code 使用量归入某个 claude.ai Project 之下。需要 Claude Code v2.1.305 或更高版本。若要按 Project 报告使用情况，您的组织需要 Claude Enterprise 计划，并且必须[符合使用 Project 标签的条件](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 仅在满足以下所有条件的会话中，Claude Code 才会将此键指定的 Project 发送给 Anthropic：
 
 * 您使用 claude.ai 账户登录
 * Claude Code 直接使用 Anthropic API 提供商，而不是 LLM 网关、[Claude apps 网关](https://code.claude.com/docs/zh-CN/claude-apps-gateway)或自定义 `ANTHROPIC_BASE_URL`。它也未设置为使用 Amazon Bedrock、Claude Platform on AWS、Google Cloud 的 Agent Platform 或 Microsoft Foundry
-* 该会话不是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)
+* 该会话不是[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，云端会话有[其自身的规则](#which-source-sets-the-project)
 * [`CLAUDE_CODE_ATTRIBUTION_HEADER`](https://code.claude.com/docs/zh-CN/env-vars#variables) 未设置为 `0`
 
 对于地址中 `/project/` 之后为 UUID 的 Project（例如 `https://claude.ai/project/<uuid>`），请将此键设置为该 UUID。
 
-对于新版本的 Project，请使用 `/project/` 之后以 `chan_` 开头的 ID，截至任何问号为止。需要 Claude Code v2.1.318 或更高版本。
+对于地址中 `/project/` 之后为以 `chan_` 开头的 ID 的 Project，请使用该 ID，截至任何问号为止。需要 Claude Code v2.1.318 或更高版本。
 
 对于位于 `https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13` 的 Project，将以下内容添加到 `~/.claude/settings.json`，即可默认将其用于您自己的会话：
 
@@ -5899,7 +5928,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 * **作用域**：[`Any file`](#scopes)
 * **类型**：字符串，可以是 Project UUID 或 Project ID，也可以是 Claude apps 网关上的计费组
-* **默认值**：未设置，因此如果管理员通过 [`attributionProjectPolicy`](#attributionprojectpolicy) 设置了组织的默认 Project，您的使用情况将归入该默认 Project 之下报告
+* **默认值**：未设置，因此仅当其他[来源](#which-source-sets-the-project)指定了 Project 时（例如您组织通过 [`attributionProjectPolicy`](#attributionprojectpolicy) 设置的默认值），您的使用情况才会归入某个 Project 之下报告
 
 若要从仓库自身的设置文件中使用此键，请[信任该仓库的文件夹](https://code.claude.com/docs/zh-CN/permissions.md#project-allow-rules-and-workspace-trust)，或信任其上级某个信任范围覆盖它的文件夹。`claude -p` 和 SDK 运行仅在该信任已直接或通过上级文件夹建立时，才会从仓库的文件中读取此键。
 
@@ -5907,7 +5936,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 若要将此会话的使用情况归入某个 claude.ai Project 之下报告，请使用该 Project 的地址或 ID 运行 `/project`，例如 `/project https://claude.ai/project/4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13`。单独运行 `/project` 可查看当前 Project。您设置的 Project 在 Claude Code 重启之前一直有效，除非[其他来源优先](#which-source-sets-the-project)。在 v2.1.347 或更高版本上，[后台会话](https://code.claude.com/docs/zh-CN/agent-view.md)会在重启后保留该 Project。在 v2.1.347 之前，当您将会话移至后台时，该 Project 即停止生效。
 
-需要 Claude Code v2.1.345 或更高版本、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及满足[发送 Project 的要求](#attributionproject)的会话。在 Enterprise 计划中以 beta 形式提供，具体取决于您组织的[数据与合规设置](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+需要 Claude Code v2.1.345 或更高版本、[功能标志获取](https://code.claude.com/docs/zh-CN/env-vars.md#features-that-need-feature-flag-fetching)，以及满足[发送 Project 的要求](#attributionproject)的会话。在 Enterprise 计划中提供，具体取决于您组织的[数据与合规设置](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 您可以保存或清除通过 `/project` 设置的 Project：
 
@@ -5924,12 +5953,19 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 #### 由哪个来源设置 Project
 
-当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
+在[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)中，Claude Code 仅发送 Anthropic 服务器分配的 Project。发送该 Project 需要会话环境中的 Claude Code 为 v2.1.332 或更高版本。如果该会话不满足[登录、Anthropic API 或 `CLAUDE_CODE_ATTRIBUTION_HEADER` 方面的要求](#attributionproject)，Claude Code 可能不会发送 Project。
 
-1. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
-2. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
-3. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
-4. 您组织通过 `attributionProjectPolicy` 设置的默认值
+在其他会话中，当有多个位置指定了 Project 时，Claude Code 会按以下顺序发送第一个具有有效值的来源：
+
+1. 对于运行 claude.ai [Project 线程](https://code.claude.com/docs/zh-CN/claude-projects.md#run-a-thread-on-your-own-computer)的 [Remote Control](https://code.claude.com/docs/zh-CN/remote-control.md) 会话，为 Anthropic 服务器分配的 Project
+2. [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 环境变量
+3. 您通过 [`/project`](#set-the-claude-ai-project-for-a-session) 设置的 Project，除非您的管理员在托管设置中设置了 `attributionProject`
+4. 设置了 `attributionProject` 且优先级最高的[设置文件](https://code.claude.com/docs/zh-CN/settings.md#settings-precedence)。如果该值不是有效的 Project ID，Claude Code 会跳过优先级较低的文件，转而使用组织默认值。
+5. 您组织通过 `attributionProjectPolicy` 设置的默认值
+
+如果您在 Git 检出目录的某个子文件夹中启动 Claude Code，则在该子文件夹的 `.claude/settings.json` 中设置的 Project 优先于在检出目录根文件夹中设置的任何 Project。如果该子文件夹未设置 Project，Claude Code 可以使用其上级文件夹（直至该根文件夹）中 `.claude/settings.json` 设置的 Project，这一点与其他键不同。需要 Claude Code v2.1.339 或更高版本。
+
+在 Linux 和 macOS 上，如果仓库归另一个操作系统账户所有，Claude Code 会跳过您启动时所在子文件夹之上的仓库设置文件。
 
 #### 修复交互式会话中的启动行问题
 
@@ -5943,7 +5979,7 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
 
 为使用情况报告设置您组织的默认 Project。Claude Code 在与 [`attributionProject`](#attributionproject) 相同的条件下发送该默认值，除非某个[更早的来源](#which-source-sets-the-project)具有有效值。需要 Claude Code v2.1.305 或更高版本。
 
-* **作用域**：[`Managed`](#scopes)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的此键，并显示警告。在 Windows 上，它还会忽略用户可写的 HKCU 注册表中的此键，并显示警告。
+* **作用域**：[`Managed`](#scopes)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的此键。在 Windows 上，Claude Code 还会忽略用户可写的 HKCU 注册表中的此键。
 * **类型**：包含一个字段的对象：
   * `default`：字符串，Project 的 UUID 或 ID
 * **默认值**：无
@@ -5955,6 +5991,10 @@ This session names claude.ai Project 4b1d7e2a-9c3f-4e8a-b6d1-2f5a7c9e0b13 for us
   }
 }
 ```
+
+按 Project 统计的使用情况是[自行报告的](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags#h_b16fc7dd98)：用户可以自行选择 Project，Anthropic 不会检查他们的工作是否属于该 Project。如果 Claude Code 发送的 Project 是某人无法在 claude.ai 中打开的，则其使用情况可能会在没有 Project 的情况下报告。
+
+若要阻止用户通过其设置文件或 `--settings` 选择其他 Project，请在托管设置中设置 `attributionProject`。他们仍然可以在启动 Claude Code 之前设置 [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](https://code.claude.com/docs/zh-CN/env-vars#variables) 来选择 Project。
 
 ### `cleanupPeriodDays`
 

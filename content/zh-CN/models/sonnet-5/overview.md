@@ -98,7 +98,7 @@ Context window: 1M tokens · Max output: 128K tokens · Input pricing: $2 / MTok
   </Card>
 
   <Card title="Claude Sonnet 5 提示指南" icon="lightbulb" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5">
-    针对特定模型的提示指导。
+    Claude Sonnet 5 特有的行为差异和提示模式。
   </Card>
 
   <Card title="自适应思考" icon="brain" href="https://platform.claude.com/docs/zh-CN/build-with-claude/thinking">
@@ -110,7 +110,7 @@ Context window: 1M tokens · Max output: 128K tokens · Input pricing: $2 / MTok
   </Card>
 
   <Card title="上下文窗口" icon="stack" href="https://platform.claude.com/docs/zh-CN/build-with-claude/context-windows">
-    默认容纳 1M 令牌。了解窗口的计算和管理方式。
+    哪些内容会计入 1M 令牌的上下文窗口，以及如何管理它。
   </Card>
 </CardGroup>
 

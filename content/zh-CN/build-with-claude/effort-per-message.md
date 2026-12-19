@@ -308,60 +308,80 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaEffortLevel, BetaMessageParam, BetaOutputConfig, BetaSystemMessageOutputConfig,
-              BetaSystemMessageParam, BetaSystemMessageParamContent, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaEffortLevel, BetaMessageParam, BetaOutputConfig, BetaSystemMessageOutputConfig,
+                  BetaSystemMessageParam, BetaSystemMessageParamContent, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let low_effort = BetaSystemMessageOutputConfig::new().effort(BetaEffortLevel::Low);
-  let messages = [
-      BetaMessageParam::user("Plan a migration from SQLite to PostgreSQL in three short steps."),
-      BetaMessageParam::assistant(
-          "1. Export the SQLite data. 2. Create the PostgreSQL schema. \
-           3. Import the data and verify row counts.",
-      ),
-      // 仅含 effort 的系统消息：新级别从下一个用户轮次开始生效。
-      BetaSystemMessageParam::new(BetaSystemMessageParamContent::Blocks(vec![]))
-          .output_config(low_effort)
-          .into(),
-      BetaMessageParam::user("Summarize the plan in one sentence."),
-  ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 4096)
-      .output_config(BetaOutputConfig::new().effort(BetaEffortLevel::High))
-      .add_beta(AnthropicBeta::MidConversationOutputConfig2026_07_01);
-  let response = client.beta().messages().create(params).await?;
-  println!("{}", response.text());
+      let low_effort = BetaSystemMessageOutputConfig::new().effort(BetaEffortLevel::Low);
+      let messages = [
+          BetaMessageParam::user("Plan a migration from SQLite to PostgreSQL in three short steps."),
+          BetaMessageParam::assistant(
+              "1. Export the SQLite data. 2. Create the PostgreSQL schema. \
+               3. Import the data and verify row counts.",
+          ),
+          // 仅 effort 的系统消息：新级别从下一个用户轮次起生效。
+          BetaSystemMessageParam::new(BetaSystemMessageParamContent::Blocks(vec![]))
+              .output_config(low_effort)
+              .into(),
+          BetaMessageParam::user("Summarize the plan in one sentence."),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages(messages)
+          .output_config(BetaOutputConfig::new().effort(BetaEffortLevel::High))
+          .add_beta(AnthropicBeta::MidConversationOutputConfig2026_07_01)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
-该消息的位置决定新级别何时开始生效：
+使用 Amazon Bedrock InvokeModel API 时，请在请求体的 `anthropic_beta` 数组中发送 beta，而不是通过标头发送。[可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)部分在 Amazon Bedrock (`bedrock-runtime`) 下列出了该 API 支持的模型。
 
-* 紧跟在包含新输入的 `user` 轮次之后：Claude 对该轮次的回复会使用新的级别。
-* 在其他任何位置，例如前面示例中那样位于一个 `assistant` 轮次与下一个 `user` 轮次之间：新的级别从下一个包含新输入的 `user` 轮次开始生效。
+### 消息的放置位置
 
-仅包含 `tool_result` 块的 `user` 轮次不算新输入。
+请将该 `system` 消息放在您已发送的所有内容之后，并在后续请求中将其保留在原位。在支持 [preserved thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)（保留思考）的模型上，将其插入到更早的位置、移动或删除它，都会使其之后的思考块失效。有关 API 如何处理这些块，请参阅[设置 `prefix_mismatch_behavior`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#mismatch-behavior)。
 
-新的级别会一直有效，直到后续消息更改它为止。
+如果该消息与一条有内容的 `system` 消息相邻，则两条消息都必须遵循[对话中途系统消息的放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)。
 
-请将该消息放在您已发送的所有内容之后，并在后续请求中将其保留在原位。不要将其插入到您已发送的轮次之前，之后也不要移动或删除它。在支持 [preserved thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)（保留思考）的模型上，任何此类更改都会使该消息之后 `assistant` 轮次中的思考块失效。有关接下来会发生什么，请参阅[设置 `prefix_mismatch_behavior`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#mismatch-behavior)。
+### 新级别何时开始生效
 
-如果它与一条有内容的 `system` 消息相邻，则两条消息都必须遵循[对话中途系统消息的放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)。
+新的级别从包含新输入的 `user` 轮次开始生效，并会一直有效，直到后续消息更改它为止。仅包含 `tool_result` 块的轮次不算新输入。
 
-使用 Amazon Bedrock InvokeModel API 时，请在请求体的 `anthropic_beta` 数组中发送 beta，而不是通过标头发送。有关在该平台上支持按消息设置 effort 的模型，请参阅 [Bedrock 上的对话中系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#mid-conversation-system-messages-on-bedrock)。
+该 `system` 消息的位置决定起始轮次：
+
+* **紧跟在包含新输入的 `user` 轮次之后：** Claude 对该轮次的回复会使用新的级别。
+* **在其他任何位置，例如位于 `assistant` 轮次之后：** 新的级别从下一个包含新输入的 `user` 轮次开始生效。
 
 ## 错误
 
-* 如果没有 beta 标头，按消息设置的 `output_config` 会返回 400 错误：`messages.N.output_config: Extra inputs are not permitted`，其中 `N` 是该 `system` 消息在 `messages` 中的索引。
-* 如果带有 beta 标头，不支持按消息设置 effort 的模型（例如 Claude Fable 5）会返回 400 错误：`output_config.effort requires a model that supports per-turn effort; this model does not`。在 Amazon Bedrock 上，这些模型以及 Claude Opus 5 则会返回 `Extra inputs are not permitted`。
-* 在使用 `thinking: {"type": "between_tools"}` 的 Claude Sonnet 5.5 以及使用 `thinking: {"type": "disabled"}` 的 Claude Haiku 5.5 上，effort 级别无法在对话中途更改。在这些情况下，带有新级别的按消息设置的 `output_config.effort` 会返回 400 错误。要为每个轮次设置不同的 effort，请使用 adaptive thinking（自适应思考）。
+按消息更改 effort 可能因以下原因返回 400 错误：
+
+* **缺少 beta 标头。** 错误为 `messages.N.output_config: Extra inputs are not permitted`，其中 `N` 是该 `system` 消息在 `messages` 中的索引。
+
+* **模型不[支持按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)。** 不支持该功能的模型（例如 Claude Fable 5）会返回 `output_config.effort requires a model that supports per-turn effort; this model does not`。在 Amazon Bedrock 上，这些模型以及 Claude Opus 5 则会返回 `Extra inputs are not permitted`。
+
+* **[思考已关闭](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)。** 该错误表明[禁用思考时无法更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#error-effort-cannot-change)。要改变 effort，请省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {"type": "adaptive"}`。该错误适用于以下模型：
+
+  * Claude Opus 5 和 Claude Haiku 5.5，使用 `thinking: {"type": "disabled"}` 时
+  * Claude Sonnet 5.5，使用 `thinking: {"type": "between_tools"}` 时
 
 ## 按消息设置还是顶层设置 effort
 
@@ -373,26 +393,39 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。改为通过覆盖智能体的模型设置来为会话设置 effort。
 
-* 可用性：可用
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| Beta<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview) |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview) |
-| Beta | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Opus 5.5 |
 
 1. 在请求正文的 `anthropic_beta` 数组中发送 beta 值。
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：不可用
-* 用法：改为通过覆盖智能体的模型设置来为会话设置 effort。
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

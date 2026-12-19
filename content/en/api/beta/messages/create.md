@@ -131,49 +131,11 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   - `"google-managed-data-controls-2026-09-01"`
 
+  - `"mcp-client-2026-11-21"`
+
   - `"platform-efs-attestation-2026-11-05"`
 
   - `"user-profiles-billing-2026-10-01"`
-
-  - `"message-batches-2024-09-24"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"prompt-caching-2024-07-31"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"pdfs-2024-09-25"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-counting-2024-11-01"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"token-efficient-tools-2025-02-19"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"files-api-2025-04-14"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/files#migrate-from-files-api-2025-04-14
-
-  - `"extended-cache-ttl-2025-04-11"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"skills-2025-10-02"`
-
-    **Deprecated**: Sending this value selects the beta response shapes. Removing it moves you to the current shapes, so follow the migration steps: https://platform.claude.com/docs/en/build-with-claude/skills-guide#migrate-from-skills-2025-10-02
-
-  - `"cache-diagnosis-2026-04-07"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
-
-  - `"ce-user-management-2026-07-13"`
-
-    **Deprecated**: This value is no longer needed. Remove it from your requests.
 
 - `"anthropic-user-profile-id": optional string`
 
@@ -1304,23 +1266,29 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
             Create a cache control breakpoint at this content block.
 
-          - `content: optional string or array of BetaTextBlockParam`
+          - `content: optional string or array of BetaMCPToolResultContentParam`
 
             - `string`
 
-            - `BetaMCPToolResultBlockParamContent = array of BetaTextBlockParam`
+            - `BetaMCPToolResultBlockParamContent = array of BetaMCPToolResultContentParam`
 
-              - `type: "text"`
+              - `BetaTextBlockParam object`
 
-              - `text: string`
+              - `BetaMCPToolResultImageBlockParam object`
 
-                minLength: 1
+                An image from an MCP tool's result, sent back from an earlier response.
 
-              - `cache_control: optional BetaCacheControlEphemeral or null`
+                - `type: "image"`
 
-                Create a cache control breakpoint at this content block.
+                - `source: BetaBase64ImageSource`
 
-              - `citations: optional array of BetaTextCitationParam or null`
+                  The image's media type and base64 data.
+
+                  - `BetaBase64ImageSource object`
+
+                - `transformations: optional BetaImageTransformationsParam or null`
+
+                  Configures the transformations the server applies to this image before the model observes it.
 
           - `is_error: optional boolean`
 
@@ -1378,7 +1346,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
               instead be a reference to a tool defined earlier in `messages`, or a
               `tool_definition` object that carries an inline tool definition in
               `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-              definition also requires the `mcp-client-2026-09-15` beta. The tool is
+              definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
               offered to the model from this point in the conversation onward.
 
               - `type: "tool_addition"`
@@ -1422,7 +1390,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
                   A tool defined by value: `definition` is a `tools` entry (any kind
                   `tools` accepts, an MCP toolset included). An `mcp_toolset` given here
-                  also requires the `mcp-client-2026-09-15` beta.
+                  also requires `mcp-client-2026-09-15` or a later MCP beta.
 
                   - `type: "tool_definition"`
 
@@ -3500,7 +3468,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           instead be a reference to a tool defined earlier in `messages`, or a
           `tool_definition` object that carries an inline tool definition in
           `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-          definition also requires the `mcp-client-2026-09-15` beta. The tool is
+          definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
           offered to the model from this point in the conversation onward.
 
         - `BetaRequestToolRemovalBlock object`
@@ -3623,7 +3591,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
           instead be a reference to a tool defined earlier in `messages`, or a
           `tool_definition` object that carries an inline tool definition in
           `definition` (the same object a `tools` entry holds). An `mcp_toolset`
-          definition also requires the `mcp-client-2026-09-15` beta. The tool is
+          definition also requires `mcp-client-2026-09-15` or a later MCP beta. The tool is
           offered to the model from this point in the conversation onward.
 
         - `BetaRequestToolRemovalBlock object`
@@ -5262,23 +5230,43 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
         default: mcp_tool_result
 
-      - `content: string or array of BetaTextBlock`
+      - `content: string or array of BetaMCPToolResultContent`
 
         - `string`
 
-        - `BetaMCPToolResultBlockContent = array of BetaTextBlock`
+        - `BetaMCPToolResultBlockContent = array of BetaMCPToolResultContent`
 
-          - `type: "text"`
+          - `BetaTextBlock object`
 
-            default: text
+          - `BetaMCPToolResultImageBlock object`
 
-          - `citations: array of BetaTextCitation or null`
+            An image that an MCP tool returned. A `text` block takes the place of an image that is left out.
 
-            Citations supporting the text block.
+            - `type: "image"`
 
-            The type of citation returned will depend on the type of document being cited. Citing a PDF results in `page_location`, plain text results in `char_location`, and content document results in `content_block_location`.
+              default: image
 
-          - `text: string`
+            - `source: BetaBase64ImageSource`
+
+              The image's media type and base64 data.
+
+              - `BetaBase64ImageSource object`
+
+                - `type: "base64"`
+
+                - `data: string`
+
+                  format: byte
+
+                - `media_type: "image/jpeg" or "image/png" or "image/gif" or "image/webp"`
+
+                  - `"image/jpeg"`
+
+                  - `"image/png"`
+
+                  - `"image/gif"`
+
+                  - `"image/webp"`
 
       - `is_error: boolean`
 
@@ -8753,6 +8741,14 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `organization_mcp_servers_disabled` (HTTP status 403)
+
+  An admin of the organization has turned off MCP servers in the Console, so the request cannot use `mcp_servers`.
+
+- `organization_media_urls_disabled` (HTTP status 403)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `user_profile_billing_not_authorized` (HTTP status 403)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -8784,6 +8780,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `ramp_limit_exceeded` (HTTP status 429)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `schema_compilation_rate_limit_exceeded` (HTTP status 429)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `cmek_key_unreachable` (HTTP status 503)
 

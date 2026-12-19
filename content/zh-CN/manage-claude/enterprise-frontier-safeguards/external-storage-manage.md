@@ -126,7 +126,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let storage = external_storage
@@ -466,31 +466,38 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
   ```
 
   ```rust Rust
-  use anthropic::types::beta::{
-      AnthropicBeta,
-      organization::workspaces::{
-          BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
-          BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+  use anthropic::{
+      Client,
+      types::beta::{
+          AnthropicBeta,
+          organization::workspaces::{
+              BetaAnthropicHumanReviewParam, BetaAnthropicHumanReviewParamType,
+              BetaInferenceDataPrivacyUpdateParam, BetaStorageMemberParam, WorkspaceUpdateParams,
+          },
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let storage = BetaStorageMemberParam::internal();
-  let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
-  let privacy = BetaInferenceDataPrivacyUpdateParam::new()
-      .safeguards_storage(storage)
-      .human_review(review);
-  let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .inference_data_privacy(privacy)
-      .add_beta(AnthropicBeta::Efs2026_10_01);
-  let workspaces = client.beta().organization().workspaces();
-  let workspace = workspaces.update(params).await?;
+      let storage = BetaStorageMemberParam::internal();
+      let review = BetaAnthropicHumanReviewParam::new(BetaAnthropicHumanReviewParamType::Enabled);
+      let privacy = BetaInferenceDataPrivacyUpdateParam::new()
+          .safeguards_storage(storage)
+          .human_review(review);
+      let params = WorkspaceUpdateParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .inference_data_privacy(privacy)
+          .add_beta(AnthropicBeta::Efs2026_10_01);
+      let workspaces = client.beta().organization().workspaces();
+      let workspace = workspaces.update(params).await?;
 
-  if let Some(privacy) = workspace.inference_data_privacy
-      && let Some(storage) = privacy.safeguards_storage
-  {
-      println!("safeguards_storage: {}", storage.kind());
+      if let Some(privacy) = workspace.inference_data_privacy
+          && let Some(storage) = privacy.safeguards_storage
+      {
+          println!("safeguards_storage: {}", storage.kind());
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -595,7 +602,7 @@ Anthropic 会在工作区首次使用存储桶之前对其进行检查。Anthrop
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let external_storage = client.beta().organization().external_storage();
   let deleted = external_storage
@@ -828,9 +835,9 @@ Anthropic 的角色无法更改存储桶策略、版本控制或生命周期规�
   </Accordion>
 
   <Accordion title="工作区请求中只有部分更改被保存">
-    如果响应表明请求中的部分更改可能已保存而其他更改未保存，请再次发送相同的请求。已保存的更改不会重复执行。
+    如果响应表明请求中的部分更改可能已保存而其他更改未保存，请阅读其消息。如果消息要求先将 `safeguards_storage` (java, php: `safeguardsStorage`; csharp, go: `SafeguardsStorage`) 设置为 `none`，请照做。然后再次发送相同的请求。已保存的更改不会重复执行。
 
-    请勿重新发送返回 `workspace_created_incomplete` 的创建请求，因为该工作区已经存在，第二次创建会生成第二个工作区。请改为按照响应中的消息操作，该消息通常会要求您更新 `error.details.workspace_id` 所指定的工作区。在具有 Legacy Zero Data Retention (ZDR) 安排的组织中，如果消息要求您更新 `inference_data_privacy`，请归档该工作区并在 Claude Console 中重新创建它。
+    如果创建请求返回 `workspace_created_incomplete`，请勿再次发送该请求。该工作区已经存在，第二次创建会生成第二个工作区。请改为按照响应中的消息操作。该消息通常会要求您更新 `error.details.workspace_id` 所指定的工作区。如果您的组织具有 Legacy Zero Data Retention (ZDR)，且消息要求您更新该工作区，请归档该工作区并改为创建一个新的工作区。
   </Accordion>
 </AccordionGroup>
 

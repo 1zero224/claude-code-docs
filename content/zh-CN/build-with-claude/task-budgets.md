@@ -250,15 +250,19 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let output_config = BetaOutputConfig::new()
       .effort(BetaEffortLevel::High)
       .task_budget(BetaTokenTaskBudget::new(64_000));
   let question = BetaMessageParam::user("Review the codebase and propose a refactor plan.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 128_000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(128_000)
+      .messages([question])
       .output_config(output_config)
-      .add_beta(AnthropicBeta::TaskBudgets2026_03_13);
+      .add_beta(AnthropicBeta::TaskBudgets2026_03_13)
+      .build();
 
   let call = client.beta().messages().create_stream(params);
   let response = call.accumulate().await?.final_message().await?;
@@ -507,7 +511,7 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
   ```
 
   ```rust Rust
-  // 压缩前已消耗的令牌数，在客户端跟踪
+  // 压缩（compaction）前消耗的令牌数，在客户端跟踪
   let tokens_spent_so_far = 45_000;
 
   let task_budget = BetaTokenTaskBudget::new(128_000).remaining(128_000 - tokens_spent_so_far);
@@ -523,7 +527,7 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
 
 ## 在对话中途更改预算
 
-`task_budget` 是一个请求级别的设置。要在任务进行中更改预算（例如，当用户扩大请求范围时延长预算），请在下一次请求的 `output_config` 中设置新的 `task_budget`。请注意对缓存的影响：预算值参与渲染后的提示，因此更改后的值不会匹配在旧值下创建的缓存条目（参见[功能支持](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-support)）。
+您可以在任务进行中更改预算，例如当用户要求完成更多工作时。在下一次请求中，在顶层 `output_config` (java, php: `outputConfig`; csharp, go: `OutputConfig`) 中设置新的 `task_budget` (java, php: `taskBudget`; csharp, go: `TaskBudget`)。预算是渲染后提示的一部分，因此更改后的值不会匹配在旧值下创建的缓存条目（参见[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)）。
 
 ## 任务预算是建议性的，而非强制执行的
 
@@ -680,10 +684,14 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Review the codebase and propose a refactor plan.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
 
   // 对循环中每个请求的 output_tokens（文本 + 思考 + 工具调用）求和。
@@ -691,9 +699,9 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
   ```
 </CodeGroup>
 
-在一组有代表性的任务上运行此代码并记录分布情况。从您单任务令牌消耗的 p99 开始，以了解为模型提供任务预算可能会如何改变模型的行为，然后根据需要向上或向下测试。
+将预算初始设为您单任务令牌消耗的第 99 百分位数。观察 Claude 的行为有何变化，然后向上或向下调整预算。
 
-在所有支持任务预算的模型上（请参阅[功能支持](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-support)），`task_budget.total` 可接受的最小值为 **20,000 个令牌**。更小的值会返回 400 错误。
+在所有[受支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-availability)上，`task_budget.total` (java, php: `taskBudget.total`; csharp, go: `TaskBudget.Total`) 可接受的最小值为 **20,000 个令牌**。更小的值会返回 400 错误。
 
 ## 与其他参数的交互
 
@@ -704,26 +712,9 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
 
 ## 功能支持
 
-| 模型 | 支持情况 |
-| ----- | ----- |
-| Claude Fable 5.2 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Mythos 5.2 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Fable 5.1 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Mythos 5.1 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Opus 5.5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Opus 5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Fable 5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Mythos 5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Sonnet 5.5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Sonnet 5 | 不支持 |
-| Claude Haiku 5.5 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Opus 4.8 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Opus 4.7 | Beta（设置 `task-budgets-2026-03-13` 请求头） |
-| Claude Opus 4.6 | 不支持 |
-| Claude Sonnet 4.6 | 不支持 |
-| Claude Haiku 4.5 | 不支持 |
+请通过 Messages API，在[受支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-availability)上配合 `task-budgets-2026-03-13` [beta 请求头](https://platform.claude.com/docs/zh-CN/api/beta-headers)使用任务预算。
 
-[Claude Code](https://code.claude.com/docs/zh-CN/overview) 或 Cowork 界面不支持任务预算。请在[受支持的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets#feature-support)上直接通过 Messages API 使用任务预算。
+[Claude Code](https://code.claude.com/docs/zh-CN/overview)、[Cowork](https://claude.com/docs/cowork/overview) 或 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 中不提供任务预算。要在 Managed Agents 中限制支出，请使用[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)。
 
 ## 后续步骤
 
@@ -751,23 +742,32 @@ Claude 进行思考，然后发出一个工具调用，并以 `stop_reason: "too
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：建议性：在 `output_config.task_budget` 中设置。API 不会在达到预算时停止 Claude。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。请改用[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)。
 
-* 可用性：可用
-* 用法：建议性：在 `output_config.task_budget` 中设置。API 不会在达到预算时停止 Claude。
+#### Claude API
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：不可用
-* 用法：请改用[会话预算](https://platform.claude.com/docs/zh-CN/managed-agents/budgets)。
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

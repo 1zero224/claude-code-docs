@@ -10,15 +10,15 @@ description: 在一页中介绍 Claude API 的基础知识，专为 Claude 和�
 
 ## 模型
 
-```text wrap
-Recommended default for most work, including complex agentic coding: Claude Opus 5.5: claude-opus-5-5
-Step up for the hardest long-running agentic and research tasks, at 2x Claude Opus 5.5 pricing: Claude Fable 5.2: claude-fable-5-2
-Previous Opus model: Claude Opus 5: claude-opus-5
-Smart model: Claude Sonnet 5.5: claude-sonnet-5-5
-Previous Sonnet model: Claude Sonnet 5: claude-sonnet-5
-For fast, cost-effective tasks: Claude Haiku 5.5: claude-haiku-5-5
-Previous Haiku model: Claude Haiku 4.5: claude-haiku-4-5-20251001
-```
+| 角色 | 模型和 ID |
+| ----- | ----- |
+| 适用于大多数工作（包括复杂的智能体编码）的推荐默认模型 | Claude Opus 5.5（`claude-opus-5-5`） |
+| 用于最困难的长时间运行智能体和研究任务的升级选择，价格为 Claude Opus 5.5 的 2 倍 | Claude Fable 5.2（`claude-fable-5-2`） |
+| 适用于同时需要速度和智能的任务 | Claude Sonnet 5.5（`claude-sonnet-5-5`） |
+| 适用于快速、经济高效的任务 | Claude Haiku 5.5（`claude-haiku-5-5`） |
+| 上一代 Opus 模型 | Claude Opus 5（`claude-opus-5`） |
+| 上一代 Sonnet 模型 | Claude Sonnet 5（`claude-sonnet-5`） |
+| 上一代 Haiku 模型 | Claude Haiku 4.5（`claude-haiku-4-5-20251001`） |
 
 ## 调用 API
 
@@ -67,9 +67,12 @@ Previous Haiku model: Claude Haiku 4.5: claude-haiku-4-5-20251001
 
 ### 多轮对话
 
-默认情况下，Messages API 是 “stateless”（无状态）的，因此您需要在每个请求中发送完整的对话历史。要继续对话，请将响应的 `content` 作为 `assistant` 消息添加到 `messages` 中。请保持其不变。它可能包含 `thinking` 和 `tool_use` 块，而在工具使用期间，这些块必须按原样传回。然后，添加下一条 `user` 消息。
+默认情况下，Messages API 是 “stateless”（无状态）的，因此您需要在每个请求中发送完整的对话历史。要继续对话，请向 `messages` 添加两条消息：
 
-较早的 `assistant` 消息不一定来自 Claude。您可以自己编写这些消息，如下例所示。在请求中，`content` 可以是字符串或块数组。响应包含块数组。最后一条消息是特例。请参阅[预填充 Claude 的响应](https://platform.claude.com/docs/zh-CN/claude_api_primer#putting-words-in-claudes-mouth)。
+1. 一条 `assistant` 消息，其中包含未经修改的响应 `content` 数组。在工具使用期间，其 `thinking` 和 `tool_use` 块必须按原样传回。
+2. 下一条 `user` 消息。
+
+您也可以自己编写 `assistant` 消息，如下例所示。如果您将一条 `assistant` 消息放在 `messages` 的最后位置，它会[预填充 Claude 的响应](https://platform.claude.com/docs/zh-CN/claude_api_primer#putting-words-in-claudes-mouth)。在请求中，`content` 可以是字符串或块数组。
 
 <CodeGroup exclude="shell:cURL, typescript, csharp, go, java, php, ruby">
   ```bash CLI
@@ -101,6 +104,8 @@ Previous Haiku model: Claude Haiku 4.5: claude-haiku-4-5-20251001
   print(message)
   ```
 </CodeGroup>
+
+发送请求后，请在对话的其余部分中保持其 `system`、`tools` 和消息不变。否则，将 `thinking` 块传回[保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)时可能会返回 400 错误。
 
 借助处于 beta 阶段的 [消息线程](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads)，API 可以将对话保留下来，这样之后的每个请求只需发送新消息。线程是尽力而为且短暂存在的。请按照它会在 API 存储的最后一个响应之后 5 分钟过期来进行规划。API 会在每个线程最后一次使用后不超过 1 小时内将其删除。请自行保留一份对话副本。如果之后的请求返回 404 错误，且 `error.details.error_code` 设置为 `thread_not_found`，请重新发送完整对话并开始一个新线程。
 
@@ -188,7 +193,7 @@ Claude Opus 4.5 和 Claude Sonnet 4.5 的推荐替代模型不接受预填充。
 
 请以 `user` 消息结束 `messages` 来代替预填充。然后，根据您希望从响应中获得的内容选择一种方法：
 
-* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。在 schema 中使用 `enum` 时，它还会将某个值限制为固定选项，但大小写除外（请参阅该页面的[无效输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#invalid-outputs)部分）。
+* **遵循 schema 的 JSON：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，它会使响应遵循该 schema。在 schema 中使用 `enum` 时，它还会将某个值限制为固定选项，但[枚举值的大小写不同](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting#enum-value-casing)的情况除外。
 * **其他输出格式：** 在系统提示（即请求的 [`system` 字段](https://platform.claude.com/docs/zh-CN/api/messages/create#create.system)）中描述格式。
 * **无开场白：** 在系统提示中要求直接给出答案。
 * **接续内容、减少拒绝或保持一致的角色：** 请参阅"提示最佳实践"页面的[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)部分。
@@ -305,32 +310,35 @@ Claude 可以读取请求中的文本和图像。图像支持 `base64` 和 `url`
 
 思考可以帮助 Claude 完成非常困难的任务。使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {"type": "adaptive"}`）时，Claude 会自行决定何时思考以及思考多少。
 
-使用自适应思考时，您可以通过 [`effort` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)而非令牌预算来引导思考深度。请在 `output_config` 中设置它，例如 `output_config: {"effort": "medium"}`。按思考量从少到多，级别依次为 `low`、`medium`、`high`、`xhigh` 和 `max`。[effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)表格说明了哪些模型支持 `xhigh` 和 `max`。
+在此模式下，您可以通过 [`effort` 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)而非令牌预算来引导思考深度。请在 `output_config` 中设置它，例如 `output_config: {"effort": "medium"}`。按思考量从少到多，级别依次为 `low`、`medium`、`high`、`xhigh` 和 `max`。Effort 页面列出了[支持 `max` 和 `xhigh` 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-support-max-and-xhigh)。
 
-以下模型支持思考。在列表中，"始终开启"表示您无法关闭思考。"默认开启"表示省略 `thinking` 参数时会运行思考。要关闭思考，请发送 `thinking: {"type": "disabled"}`。在 Claude Haiku 5.5 和 Claude Opus 5 上，这仅在 `high` 或更低的 effort 下才有效。Claude Sonnet 5.5 有所不同，列表之后的文字对此进行了说明。如果两个标签都没有，则在您设置 `thinking` 之前思考处于关闭状态。"旧版手动思考"是指[思考的工作原理](https://platform.claude.com/docs/zh-CN/claude_api_primer#how-thinking-works)部分中描述的手动扩展思考。关于每个模型对每个 `thinking` 值的处理方式，请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
+根据模型的不同，思考可能始终开启、默认开启或默认关闭。
 
-* Claude Fable 5.2（`claude-fable-5-2`，仅支持自适应思考，始终开启）
-* Claude Mythos 5.2（`claude-mythos-5-2`，仅支持自适应思考，始终开启）
-* Claude Opus 5.5（`claude-opus-5-5`，仅支持自适应思考，始终开启）
-* Claude Sonnet 5.5（`claude-sonnet-5-5`，支持自适应思考或 `between_tools`，默认开启）
-* Claude Haiku 5.5（`claude-haiku-5-5`，仅支持自适应思考，默认开启）
-* Claude Fable 5.1（`claude-fable-5-1`，仅支持自适应思考，始终开启）
-* Claude Mythos 5.1（`claude-mythos-5-1`，仅支持自适应思考，始终开启）
-* Claude Fable 5（`claude-fable-5`，仅支持自适应思考，始终开启）
-* Claude Mythos 5（`claude-mythos-5`，仅支持自适应思考，始终开启）
-* Claude Opus 5（claude-opus-5，仅支持自适应思考，默认开启）
-* Claude Sonnet 5（`claude-sonnet-5`，仅支持自适应思考，默认开启）
-* Claude Opus 4.8（claude-opus-4-8，仅支持自适应思考）
-* Claude Opus 4.7（`claude-opus-4-7`，仅支持自适应思考）
-* Claude Opus 4.6（`claude-opus-4-6`，支持自适应思考或旧版手动思考）
-* Claude Sonnet 4.6（`claude-sonnet-4-6`，支持自适应思考或旧版手动思考）
-* Claude Opus 4.5（`claude-opus-4-5-20251101`，[在 Anthropic 运营的平台上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)，仅支持旧版手动思考）
-* Claude Sonnet 4.5（已退役，但 [Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) 除外，仅支持旧版手动思考）
-* Claude Haiku 4.5（`claude-haiku-4-5-20251001`，仅支持旧版手动思考）
+**始终开启：** 以下模型使用自适应思考，且您无法将其关闭：
 
-Claude Mythos Preview 也支持思考。请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
+* Claude Fable 5.2（`claude-fable-5-2`）
+* Claude Mythos 5.2（`claude-mythos-5-2`）
+* Claude Opus 5.5（`claude-opus-5-5`）
+* Claude Fable 5.1（`claude-fable-5-1`）
+* Claude Mythos 5.1（`claude-mythos-5-1`）
+* Claude Fable 5（`claude-fable-5`）
+* Claude Mythos 5（`claude-mythos-5`）
 
-Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。其最低设置为 `thinking: {"type": "between_tools"}`，该设置会关闭前置思考，即出现在响应之前的 `thinking` 块。该设置不接受任何其他字段，并且在 `xhigh` 或 `max` effort 下会返回 400 错误。
+**默认开启：** 以下模型在您省略 `thinking` 参数时使用自适应思考：
+
+* Claude Sonnet 5.5（`claude-sonnet-5-5`）：要关闭出现在响应之前的前置思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "between_tools"}`。`between_tools` 类型不接受任何其他字段。`disabled` 类型会返回 400 错误。
+* Claude Haiku 5.5（`claude-haiku-5-5`）和 Claude Opus 5（`claude-opus-5`）：要关闭思考，请在 `high` 或更低的 effort 下发送 `thinking: {"type": "disabled"}`。
+* Claude Sonnet 5（`claude-sonnet-5`）：要关闭思考，请发送 `thinking: {"type": "disabled"}`。
+
+**默认关闭：** 以下模型仅在您设置 `thinking` 时才会思考：
+
+* Claude Opus 4.8（`claude-opus-4-8`）和 Claude Opus 4.7（`claude-opus-4-7`）：仅支持自适应思考
+* Claude Opus 4.6（`claude-opus-4-6`）和 Claude Sonnet 4.6（`claude-sonnet-4-6`）：支持自适应思考或旧版[手动扩展思考](https://platform.claude.com/docs/zh-CN/claude_api_primer#how-thinking-works)
+* Claude Opus 4.5（`claude-opus-4-5-20251101`，[在 Anthropic 运营的平台上已弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)）：仅支持手动扩展思考
+* Claude Sonnet 4.5（已退役，但 [Amazon Bedrock（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids) 除外）：仅支持手动扩展思考
+* Claude Haiku 4.5（`claude-haiku-4-5-20251001`）：仅支持手动扩展思考
+
+关于每个模型（包括 Claude Mythos Preview）对每个 `thinking` 值的处理方式，请参阅"思考"页面的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)部分。
 
 <Note>
   在 Claude 4.7 及更高版本的模型上，不支持手动 “extended thinking”（扩展思考）（带有 `budget_tokens` 值的 `type: enabled`），使用时会返回 400 错误。请改用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`type: adaptive`）。
@@ -357,7 +365,7 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
     display: summarized
   messages:
     - role: user
-      content: Are there an infinite number of prime numbers such that n mod 4 == 3?
+      content: Plan a no-downtime move of a 2 TB orders table.
   YAML
   ```
 
@@ -373,12 +381,12 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
       messages=[
           {
               "role": "user",
-              "content": "Are there an infinite number of prime numbers such that n mod 4 == 3?",
+              "content": "Plan a no-downtime move of a 2 TB orders table.",
           }
       ],
   )
 
-  # 响应包含摘要形式的思考块和文本块
+  # 响应包含摘要后的思考块和文本块
   for block in response.content:
       match block.type:
           case "thinking":
@@ -404,6 +412,8 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
 
 ### 保留思考块
 
+要保留所有 `thinking` 块，请将响应的整个 `content` 数组与工具结果一起传回：
+
 <CodeGroup exclude="shell:cURL, shell:CLI, typescript, csharp, go, java, php, ruby">
   ```python Python
   import anthropic
@@ -422,7 +432,7 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
 
   weather_data = {"temperature": 72}
 
-  # 第一个请求：Claude 返回思考内容和工具请求
+  # 第一个请求：Claude 调用工具，并可能先进行思考
   response = client.messages.create(
       model="claude-opus-5-5",
       max_tokens=16000,
@@ -431,15 +441,17 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
       messages=[{"role": "user", "content": "What's the weather in Paris?"}],
   )
 
-  # 提取思考块和工具使用块
-  thinking_block = next(
-      (block for block in response.content if block.type == "thinking"), None
-  )
-  tool_use_block = next(
-      (block for block in response.content if block.type == "tool_use"), None
-  )
+  tool_results = [
+      {
+          "type": "tool_result",
+          "tool_use_id": block.id,
+          "content": f"Current temperature: {weather_data['temperature']}°F",
+      }
+      for block in response.content
+      if block.type == "tool_use"
+  ]
 
-  # 第二个请求：包含思考块和工具结果
+  # 第二个请求：将响应连同工具结果一并发回
   continuation = client.messages.create(
       model="claude-opus-5-5",
       max_tokens=16000,
@@ -447,18 +459,9 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
       tools=[weather_tool],
       messages=[
           {"role": "user", "content": "What's the weather in Paris?"},
-          # 注意，thinking_block 与 tool_use_block 一同传入
-          {"role": "assistant", "content": [thinking_block, tool_use_block]},
-          {
-              "role": "user",
-              "content": [
-                  {
-                      "type": "tool_result",
-                      "tool_use_id": tool_use_block.id,
-                      "content": f"Current temperature: {weather_data['temperature']}°F",
-                  }
-              ],
-          },
+          # 原样传回内容，包括所有思考块
+          {"role": "assistant", "content": response.content},
+          {"role": "user", "content": tool_results},
       ],
   )
 
@@ -638,20 +641,31 @@ Claude Sonnet 5.5 对 `thinking: {"type": "disabled"}` 会返回 400 错误。�
 
 ### 强制工具使用
 
-您可以通过在 `tool_choice` 字段中指定工具来强制 Claude 使用特定工具：
+`tool_choice` 参数控制 Claude 是否调用工具。它有四种类型：
 
-```python
-tool_choice = {"type": "tool", "name": "get_weather"}
+* `auto`（默认）允许 Claude 自行决定是否调用工具。
+* `any` 强制调用所提供工具中的一个。
+* `tool` 强制调用您指定的工具。
+* `none` 阻止工具调用。
+
+以下模型不接受强制调用，因此 `any` 和 `tool` 会返回 400 错误：
+
+* Claude Fable 5.2 和 Claude Fable 5.1
+* Claude Mythos 5.2 和 Claude Mythos 5.1
+* Claude Opus 5.5
+* Claude Sonnet 5.5
+
+在这些模型上，请将 `tool_choice` 保持为 `auto`，并在提示中说明何时使用该工具。Claude 仍可能在不调用工具的情况下作答，因此请检查响应中是否包含 `tool_use` 块。要使每次完成的调用都与工具的 `input_schema` 匹配，请在工具定义中使用 `"strict": true` 开启[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+
+在接受强制调用的模型（例如 Claude Haiku 5.5）上，以下值会强制调用 `get_weather`：
+
+```json
+{
+  "tool_choice": { "type": "tool", "name": "get_weather" }
+}
 ```
 
-使用 `tool_choice` 参数时，有四个可能的选项：
-
-* `auto` 允许 Claude 自行决定是否调用任何提供的工具（默认）。
-* `any` 告诉 Claude 必须使用所提供工具中的一个。
-* `tool` 强制 Claude 始终使用某个特定工具。
-* `none` 阻止 Claude 使用任何工具。
-
-在 Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 Claude Mythos 5.1 上，`any` 和 `tool` 会返回 400 错误。请将 `tool_choice` 保持为 `auto`，并在工具定义上设置 `"strict": true`，以保证 Claude 发出的任何调用都与该工具的 `input_schema` 匹配。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+使用手动扩展思考时，您无法在任何模型上强制调用（请参阅[结合工具使用的思考](https://platform.claude.com/docs/zh-CN/claude_api_primer#thinking-with-tool-use)）。请使用 `auto`，并在提示中说明何时使用该工具。
 
 ### JSON 输出
 
@@ -673,7 +687,7 @@ tool_choice = {"type": "tool", "name": "get_weather"}
 }
 ```
 
-JSON 会在响应的 `text` 块中返回。
+当 `stop_reason` 为 `end_turn` 时，请从响应的最后一个 `text` 块中读取 JSON。如果是其他停止原因，[JSON 可能缺失或不完整](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/troubleshooting)。
 
 ### 并行工具使用
 
@@ -767,7 +781,7 @@ JSON 会在响应的 `text` 块中返回。
 
 如果您的代码发现某个工具调用无效（例如，缺少必需参数），请返回一个说明该错误的 `tool_result`，并带有 `"is_error": true`。Claude 随后可以修正后再次尝试该调用。
 
-无效调用通常意味着 Claude 没有足够的信息来使用该工具。在开发期间，请为工具定义提供更详细的 `description` 值。要使每次调用都与工具的 `input_schema` 匹配，请在工具定义上设置 `"strict": true`。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+无效调用通常意味着 Claude 没有足够的信息来使用该工具。在开发期间，请为工具定义提供更详细的 `description` 值。要使每次完成的调用都与工具的 `input_schema` 匹配，请在工具定义中使用 `"strict": true` 开启[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
 
 ## 流式传输消息
 
@@ -831,7 +845,7 @@ JSON 会在响应的 `text` 块中返回。
 
 #### 思考增量
 
-使用 `display: "summarized"` 时，思考文本会在 `thinking_delta` 事件中流式传输，如下例所示。使用 `display: "omitted"` 时，每个 `thinking` 块会流式传输一个 `thinking_delta`，其 `thinking` 字符串为空。
+使用 `display: "summarized"` 时，`thinking_delta` 事件会携带思考的摘要，如下例所示。使用 `display: "omitted"` 时，每个 `thinking` 块会流式传输一个或多个此类事件，其 `thinking` 字符串均为空。
 
 ```json
 {

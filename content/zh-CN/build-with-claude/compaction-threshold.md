@@ -7,7 +7,7 @@ featureMetadata:
   betaHeader: compact-2026-01-12
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 服务器端压缩结果通过 API 响应以无状态方式返回和往返传递。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 服务器端压缩结果通过 API 响应以无状态方式返回和往返传递。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -95,7 +95,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "messages": [
         {
           "role": "user",
@@ -115,7 +115,7 @@ featureMetadata:
   ```bash CLI
   ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   messages:
     - role: user
       content: Help me build a website
@@ -133,12 +133,12 @@ featureMetadata:
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={"edits": [{"type": "compact_20260112"}]},
   )
 
-  # 追加响应（包括任何压缩块）以继续对话
+  # 追加响应（包括任何 compaction 块）以继续对话
   messages.append({"role": "assistant", "content": response.content})
   ```
 
@@ -152,7 +152,7 @@ featureMetadata:
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [
@@ -163,7 +163,7 @@ featureMetadata:
     }
   });
 
-  // 追加响应（包括任何压缩块）以继续对话
+  // 追加响应（包括任何 compaction 块）以继续对话
   messages.push({
     role: "assistant",
     content: response.content
@@ -182,7 +182,7 @@ featureMetadata:
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
       {
@@ -192,7 +192,7 @@ featureMetadata:
 
   var response = await client.Beta.Messages.Create(parameters);
 
-  // 追加响应（包括任何压缩块）以继续对话
+  // 追加响应（包括任何 compaction 块）以继续对话
   messages.Add(new BetaAssistantMessageParam
   {
       Content = response.Content.Select(block => new BetaContentBlockParam(block.Json)).ToList()
@@ -210,7 +210,7 @@ featureMetadata:
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	Messages:  messages,
   	ContextManagement: anthropic.BetaContextManagementConfigParam{
   		Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -240,7 +240,7 @@ featureMetadata:
       MessageCreateParams params = MessageCreateParams.builder()
           .addBeta("compact-2026-01-12")
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addUserMessage("Help me build a website")
           .contextManagement(BetaContextManagementConfig.builder()
               .addEdit(BetaCompact20260112Edit.builder().build())
@@ -263,7 +263,7 @@ featureMetadata:
   ];
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -274,7 +274,7 @@ featureMetadata:
       ]
   );
 
-  // 追加响应（包括任何压缩块）以继续对话
+  // 追加响应（包括任何 compaction 块）以继续对话
   $messages[] = ['role' => 'assistant', 'content' => $response->content];
 
   echo json_encode($response, JSON_PRETTY_PRINT), PHP_EOL;
@@ -290,14 +290,14 @@ featureMetadata:
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
     }
   )
 
-  # 将响应（包括任何压缩块）追加到消息中，以继续对话
+  # 将响应（包括任何 compaction 块）追加到对话中以继续对话
   messages << { role: "assistant", content: response.content }
 
   puts response
@@ -308,7 +308,7 @@ featureMetadata:
 
   let edit = BetaCompact20260112Edit::new();
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let response = client.beta().messages().create(&params).await?;
@@ -317,6 +317,8 @@ featureMetadata:
   let params = params.add_message(response);
   ```
 </CodeGroup>
+
+请求的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 同样会限制摘要的长度。如果该限制过低，摘要可能会被截断或缺失，且 API 不会返回错误。
 
 ## 参数
 
@@ -340,7 +342,7 @@ featureMetadata:
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "messages": [
         {
           "role": "user",
@@ -364,7 +366,7 @@ featureMetadata:
   ```bash CLI
   ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   messages:
     - role: user
       content: Help me build a website
@@ -383,7 +385,7 @@ featureMetadata:
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={
           "edits": [
@@ -405,7 +407,7 @@ featureMetadata:
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [
@@ -428,7 +430,7 @@ featureMetadata:
   var parameters = new MessageCreateParams
   {
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Betas = ["compact-2026-01-12"],
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
@@ -450,7 +452,7 @@ featureMetadata:
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	Messages:  messages,
   	ContextManagement: anthropic.BetaContextManagementConfigParam{
   		Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -478,7 +480,7 @@ featureMetadata:
 
       MessageCreateParams params = MessageCreateParams.builder()
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addBeta("compact-2026-01-12")
           .addUserMessage("Help me build a website")
           .contextManagement(BetaContextManagementConfig.builder()
@@ -500,7 +502,7 @@ featureMetadata:
   $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $message = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -527,7 +529,7 @@ featureMetadata:
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [
@@ -549,7 +551,7 @@ featureMetadata:
 
   let edit = BetaCompact20260112Edit::new().trigger(BetaInputTokensTrigger::new(150_000));
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let response = client.beta().messages().create(params).await?;
@@ -564,7 +566,7 @@ featureMetadata:
 You have written a partial transcript for the initial task above. Please write a summary of the transcript. The purpose of this summary is to provide continuity so you can continue to make progress towards solving the task in a future context, where the raw history above may not be accessible and will be replaced with this summary. Write down anything that would be helpful, including the state, next steps, learnings etc. You must wrap your summary in a <summary></summary> block.
 ```
 
-您可以通过 `instructions` 参数提供自定义指令。自定义指令不会补充默认提示，而是完全替换它：
+要使用您自己的提示，请设置 `instructions` (csharp, go: `Instructions`)。它会完全替换默认提示：
 
 <CodeGroup>
   ```bash cURL
@@ -575,7 +577,7 @@ You have written a partial transcript for the initial task above. Please write a
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "messages": [
         {
           "role": "user",
@@ -596,7 +598,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```bash CLI
   ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   messages:
     - role: user
       content: Help me build a website
@@ -615,7 +617,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={
           "edits": [
@@ -637,7 +639,7 @@ You have written a partial transcript for the initial task above. Please write a
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [
@@ -658,7 +660,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages =
       [
           new BetaUserMessageParam { Content = "Help me build a Python web scraper" },
@@ -683,7 +685,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	Messages: []anthropic.BetaMessageParam{
   		anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Help me build a Python web scraper")),
   		{OfAssistant: &anthropic.BetaAssistantMessageParam{Content: []anthropic.BetaContentBlockParamUnion{anthropic.NewBetaTextBlock("I'll help you build a web scraper...")}}},
@@ -715,7 +717,7 @@ You have written a partial transcript for the initial task above. Please write a
       MessageCreateParams params = MessageCreateParams.builder()
           .addBeta("compact-2026-01-12")
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addUserMessage("Help me build a Python web scraper")
           .addAssistantMessage("I'll help you build a web scraper...")
           .addUserMessage("Add support for JavaScript-rendered pages")
@@ -735,7 +737,7 @@ You have written a partial transcript for the initial task above. Please write a
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: [
           ['role' => 'user', 'content' => 'Help me build a Python web scraper'],
           ['role' => 'assistant', 'content' => "I'll help you build a web scraper..."],
@@ -762,7 +764,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: [
       { role: "user", content: "Help me build a Python web scraper" },
       { role: "assistant", content: "I'll help you build a web scraper..." },
@@ -789,14 +791,22 @@ You have written a partial transcript for the initial task above. Please write a
       "Focus on preserving code snippets, variable names, and technical decisions.",
   );
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let response = client.beta().messages().create(params).await?;
   ```
 </CodeGroup>
 
-在某些模型上，带有自定义 `instructions` 的请求仅根据可见对话进行总结，不包含较早的思考块。这些模型是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。
+使用自定义 `instructions` (csharp, go: `Instructions`) 时，以下模型仅根据可见对话进行总结，因此仅存在于较早思考块中的细节不会进入摘要：
+
+* Claude Fable 5.2 和 Claude Fable 5.1
+* Claude Mythos 5.2 和 Claude Mythos 5.1
+* Claude Opus 5.5
+* Claude Sonnet 5.5
+* Claude Haiku 5.5
+
+如果摘要需要这些细节，请保留默认提示。
 
 ### 压缩后暂停
 
@@ -806,9 +816,9 @@ You have written a partial transcript for the initial task above. Please write a
 
 <CodeGroup>
   ```bash cURL
-  # pause_after_compaction 会在生成 compaction（压缩）摘要后立即停止响应，
+  # pause_after_compaction 会在生成压缩摘要后立即停止响应，
   # 以便您在继续之前调整消息。继续执行
-  # 所需的逻辑比一次性 shell 命令更多。单个暂停的请求：
+  # 所需的逻辑多于一次性 shell 命令。单个暂停的请求：
   curl https://api.anthropic.com/v1/messages \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
@@ -816,7 +826,7 @@ You have written a partial transcript for the initial task above. Please write a
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "messages": [
         {
           "role": "user",
@@ -835,12 +845,12 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 
   ```bash CLI
-  # pause_after_compaction 会在压缩摘要生成后立即停止响应，
-  # 以便您在继续之前调整消息。继续执行
-  # 需要的逻辑比一次性 CLI 命令更多。单个暂停的请求：
+  # pause_after_compaction 会在生成压缩摘要后立即停止响应，
+  # 以便您在继续之前调整消息。若要继续，
+  # 所需逻辑比一次性 CLI 命令更复杂。单个暂停的请求：
   ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   messages:
     - role: user
       content: Help me build a website
@@ -857,7 +867,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={
           "edits": [{"type": "compact_20260112", "pause_after_compaction": True}]
@@ -873,7 +883,7 @@ You have written a partial transcript for the initial task above. Please write a
       response = client.beta.messages.create(
           betas=["compact-2026-01-12"],
           model="claude-opus-5-5",
-          max_tokens=4096,
+          max_tokens=16000,
           messages=messages,
           context_management={"edits": [{"type": "compact_20260112"}]},
       )
@@ -888,7 +898,7 @@ You have written a partial transcript for the initial task above. Please write a
   let response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [
@@ -902,7 +912,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   // 检查 compaction（压缩）是否触发了暂停
   if (response.stop_reason === "compaction") {
-    // 响应仅包含压缩块
+    // 响应仅包含 compaction 块
     messages.push({
       role: "assistant",
       content: response.content
@@ -912,7 +922,7 @@ You have written a partial transcript for the initial task above. Please write a
     response = await client.beta.messages.create({
       betas: ["compact-2026-01-12"],
       model: "claude-opus-5-5",
-      max_tokens: 4096,
+      max_tokens: 16000,
       messages,
       context_management: {
         edits: [{ type: "compact_20260112" }]
@@ -931,7 +941,7 @@ You have written a partial transcript for the initial task above. Please write a
   var parameters = new MessageCreateParams
   {
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Betas = ["compact-2026-01-12"],
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
@@ -955,7 +965,7 @@ You have written a partial transcript for the initial task above. Please write a
       parameters = new()
       {
           Model = Model.ClaudeOpus5_5,
-          MaxTokens = 4096,
+          MaxTokens = 16000,
           Betas = ["compact-2026-01-12"],
           Messages = messages,
           ContextManagement = new BetaContextManagementConfig
@@ -984,7 +994,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:             anthropic.ModelClaudeOpus5_5,
-  	MaxTokens:         4096,
+  	MaxTokens:         16000,
   	Messages:          messages,
   	ContextManagement: compactEdit,
   	Betas:             []anthropic.AnthropicBeta{"compact-2026-01-12"},
@@ -998,7 +1008,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   	response, err = client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   		Model:     anthropic.ModelClaudeOpus5_5,
-  		MaxTokens: 4096,
+  		MaxTokens: 16000,
   		Messages:  messages,
   		ContextManagement: anthropic.BetaContextManagementConfigParam{
   			Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -1026,7 +1036,7 @@ You have written a partial transcript for the initial task above. Please write a
 
       MessageCreateParams params = MessageCreateParams.builder()
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addBeta("compact-2026-01-12")
           .addUserMessage("Help me build a website")
           .contextManagement(BetaContextManagementConfig.builder()
@@ -1041,11 +1051,11 @@ You have written a partial transcript for the initial task above. Please write a
       // 检查 compaction（压缩）是否触发了暂停
       if (response.stopReason().isPresent()
               && response.stopReason().get().equals(BetaStopReason.COMPACTION)) {
-          // 追加压缩块并继续请求
+          // 追加 compaction 块并继续该请求
           // 方法是使用压缩后的上下文构建新请求
           MessageCreateParams continueParams = MessageCreateParams.builder()
               .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
+              .maxTokens(16000L)
               .addBeta("compact-2026-01-12")
               .addUserMessage("Help me build a website")
               .addMessage(response)
@@ -1066,7 +1076,7 @@ You have written a partial transcript for the initial task above. Please write a
   $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -1087,7 +1097,7 @@ You have written a partial transcript for the initial task above. Please write a
       ];
 
       $response = $client->beta->messages->create(
-          maxTokens: 4096,
+          maxTokens: 16000,
           messages: $messages,
           model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
@@ -1109,7 +1119,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [
@@ -1127,7 +1137,7 @@ You have written a partial transcript for the initial task above. Please write a
     response = client.beta.messages.create(
       betas: ["compact-2026-01-12"],
       model: Anthropic::Model::CLAUDE_OPUS_5_5,
-      max_tokens: 4096,
+      max_tokens: 16000,
       messages: messages,
       context_management: {
         edits: [{ type: "compact_20260112" }]
@@ -1143,14 +1153,14 @@ You have written a partial transcript for the initial task above. Please write a
 
   let edit = BetaCompact20260112Edit::new().pause_after_compaction(true);
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let mut response = client.beta().messages().create(&params).await?;
 
-  // 检查压缩（compaction）是否触发了暂停
+  // 检查 compaction（压缩）是否触发了暂停
   if response.stop_reason == Some(BetaStopReason::Compaction) {
-      // 响应仅包含压缩块
+      // 响应仅包含 compaction 块
       let params = params.add_message(response);
 
       // 继续该请求
@@ -1161,7 +1171,9 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 </CodeGroup>
 
-即使未生成摘要，API 也会暂停。此时 `compaction` 块的 `content` 为 `null`，因此在继续时请保留原始消息。如果安全保障措施拦截了摘要，`content` 同样为 `null`，且停止原因为 `refusal` 而不是 `compaction`。如果存在策略类别，[`stop_details`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#refusal) 会给出该策略类别。两种情况下的继续方式相同：查找 `compaction` 块，而不是检查 `stop_reason`，正如[保留最近消息的示例](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#examples)所做的那样。
+即使未编写摘要，API 也会暂停。此时 `compaction` 块的 `content` (csharp, go: `Content`) 为 `null` (python: `None`; ruby: `nil`; java: `Optional.empty()`; go: `""`)，因此在继续时请保留原始消息。
+
+如果安全保障措施拦截了摘要，情况同样如此。在这种情况下，[停止原因为 `refusal`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#refusal)，如果存在策略类别，`stop_details` (java, php: `stopDetails`; csharp, go: `StopDetails`) 会给出该策略类别。此示例仅检查 `compaction` 停止原因，因此会遗漏拒绝的情况。要捕获每次暂停，请查找 `compaction` 块，正如[保留最近的轮次](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#keeping-recent-turns)中的示例所做的那样。
 
 #### 强制执行总令牌预算
 
@@ -1188,7 +1200,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={
           "edits": [
@@ -1205,7 +1217,7 @@ You have written a partial transcript for the initial task above. Please write a
       n_compactions += 1
       messages.append({"role": "assistant", "content": response.content})
 
-      # 估算已消耗的令牌总数；若超出预算，则提示收尾
+      # 估算已消耗的令牌总数；若超出预算则提示收尾
       if n_compactions * TRIGGER_THRESHOLD >= TOTAL_TOKEN_BUDGET:
           messages.append(
               {
@@ -1227,7 +1239,7 @@ You have written a partial transcript for the initial task above. Please write a
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [
@@ -1244,7 +1256,7 @@ You have written a partial transcript for the initial task above. Please write a
     compactionCount += 1;
     messages.push({ role: "assistant", content: response.content });
 
-    // 估算已消耗的令牌总数；若超出预算，则提示收尾
+    // 估算已消耗的令牌总数；若超出预算则提示收尾
     if (compactionCount * TRIGGER_THRESHOLD >= TOTAL_TOKEN_BUDGET) {
       messages.push({
         role: "user",
@@ -1266,7 +1278,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
       {
@@ -1286,7 +1298,7 @@ You have written a partial transcript for the initial task above. Please write a
           Content = response.Content.Select(block => new BetaContentBlockParam(block.Json)).ToList()
       });
 
-      // 估算已消耗的令牌总数；若超出预算，则提示收尾
+      // 估算消耗的总令牌数；若超出预算则提示收尾
       if (compactionCount * TriggerThreshold >= TotalTokenBudget)
       {
           messages.Add(new BetaUserMessageParam
@@ -1309,7 +1321,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	Messages:  messages,
   	ContextManagement: anthropic.BetaContextManagementConfigParam{
   		Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -1329,7 +1341,7 @@ You have written a partial transcript for the initial task above. Please write a
   	compactionCount++
   	messages = append(messages, response.ToParam())
 
-  	// 估算已消耗的令牌总数；若超出预算，则提示收尾
+  	// 估算已消耗的令牌总数；若超出预算则提示收尾
   	if compactionCount*triggerThreshold >= totalTokenBudget {
   		messages = append(messages, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("Please wrap up your current work and summarize the final state.")))
   	}
@@ -1358,7 +1370,7 @@ You have written a partial transcript for the initial task above. Please write a
       MessageCreateParams params = MessageCreateParams.builder()
           .addBeta("compact-2026-01-12")
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .messages(messages)
           .contextManagement(BetaContextManagementConfig.builder()
               .addEdit(BetaCompact20260112Edit.builder()
@@ -1377,7 +1389,7 @@ You have written a partial transcript for the initial task above. Please write a
           compactionCount += 1;
           messages.add(response.toParam());
 
-          // 估算已消耗的令牌总数；若超出预算，则提示收尾
+          // 估算已消耗的令牌总数；若超出预算则提示收尾
           if (compactionCount * triggerThreshold >= totalTokenBudget) {
               messages.add(BetaMessageParam.ofUser(
                   "Please wrap up your current work and summarize the final state."));
@@ -1398,7 +1410,7 @@ You have written a partial transcript for the initial task above. Please write a
   $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -1417,7 +1429,7 @@ You have written a partial transcript for the initial task above. Please write a
       $compactionCount += 1;
       $messages[] = ['role' => 'assistant', 'content' => $response->content];
 
-      // 估算已消耗的令牌总数；若超出预算，则提示收尾
+      // 估算已消耗的令牌总数；若超出预算则提示收尾
       if ($compactionCount * $triggerThreshold >= $totalTokenBudget) {
           $messages[] = [
               'role' => 'user',
@@ -1437,7 +1449,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [
@@ -1454,7 +1466,7 @@ You have written a partial transcript for the initial task above. Please write a
     compaction_count += 1
     messages << { role: "assistant", content: response.content }
 
-    # 估算已消耗的令牌总数；若超出预算则提示收尾
+    # 估算已消耗的令牌总数；若超出预算，则提示收尾
     if compaction_count * TRIGGER_THRESHOLD >= TOTAL_TOKEN_BUDGET
       messages << {
         role: "user",
@@ -1475,7 +1487,7 @@ You have written a partial transcript for the initial task above. Please write a
       .trigger(BetaInputTokensTrigger::new(TRIGGER_THRESHOLD))
       .pause_after_compaction(true);
   let question = BetaMessageParam::user("Help me build a website");
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let response = client.beta().messages().create(&params).await?;
@@ -1484,7 +1496,7 @@ You have written a partial transcript for the initial task above. Please write a
       compactions += 1;
       params = params.add_message(response);
 
-      // 估算已消耗的令牌总数；若超出预算则提示收尾
+      // 估算消耗的令牌总数；若超出预算则提示收尾
       if compactions * TRIGGER_THRESHOLD >= TOTAL_TOKEN_BUDGET {
           params = params.add_message(BetaMessageParam::user(
               "Please wrap up your current work and summarize the final state.",
@@ -1535,11 +1547,11 @@ You have written a partial transcript for the initial task above. Please write a
     response = client.beta.messages.create(
         betas=["compact-2026-01-12"],
         model="claude-opus-5-5",
-        max_tokens=4096,
+        max_tokens=16000,
         messages=messages,
         context_management={"edits": [{"type": "compact_20260112"}]},
     )
-    # 收到包含压缩块的响应后
+    # 收到包含 compaction 块的响应后
     messages.append({"role": "assistant", "content": response.content})
 
     # 继续对话
@@ -1548,7 +1560,7 @@ You have written a partial transcript for the initial task above. Please write a
     response = client.beta.messages.create(
         betas=["compact-2026-01-12"],
         model="claude-opus-5-5",
-        max_tokens=4096,
+        max_tokens=16000,
         messages=messages,
         context_management={"edits": [{"type": "compact_20260112"}]},
     )
@@ -1566,14 +1578,14 @@ You have written a partial transcript for the initial task above. Please write a
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
     }
   });
 
-  // 收到包含 compaction（压缩）块的响应后
+  // 收到包含 compaction 块的响应后
   messages.push({
     role: "assistant",
     content: response.content
@@ -1585,7 +1597,7 @@ You have written a partial transcript for the initial task above. Please write a
   const nextResponse = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
@@ -1605,7 +1617,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
       {
@@ -1624,7 +1636,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
       {
@@ -1650,7 +1662,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:             anthropic.ModelClaudeOpus5_5,
-  	MaxTokens:         4096,
+  	MaxTokens:         16000,
   	Messages:          messages,
   	ContextManagement: compactEdit,
   	Betas:             []anthropic.AnthropicBeta{"compact-2026-01-12"},
@@ -1665,7 +1677,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   nextResponse, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:             anthropic.ModelClaudeOpus5_5,
-  	MaxTokens:         4096,
+  	MaxTokens:         16000,
   	Messages:          messages,
   	ContextManagement: compactEdit,
   	Betas:             []anthropic.AnthropicBeta{"compact-2026-01-12"},
@@ -1685,25 +1697,25 @@ You have written a partial transcript for the initial task above. Please write a
   void main() {
       AnthropicClient client = AnthropicOkHttpClient.fromEnv();
 
-      // 第一个请求
+      // 第一次请求
       BetaMessage response = client.beta().messages().create(
           MessageCreateParams.builder()
               .addBeta("compact-2026-01-12")
               .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
+              .maxTokens(16000L)
               .addUserMessage("Help me build a web scraper")
               .contextManagement(BetaContextManagementConfig.builder()
                   .addEdit(BetaCompact20260112Edit.builder().build())
                   .build())
               .build());
 
-      // 收到包含压缩块的响应后，追加完整的
-      // 内容（包括压缩块）并继续对话
+      // 收到包含 compaction 块的响应后，追加完整的
+      // 内容（包括 compaction 块）并继续对话
       BetaMessage nextResponse = client.beta().messages().create(
           MessageCreateParams.builder()
               .addBeta("compact-2026-01-12")
               .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
+              .maxTokens(16000L)
               .addUserMessage("Help me build a web scraper")
               .addMessage(response)
               .addUserMessage("Now add error handling")
@@ -1724,7 +1736,7 @@ You have written a partial transcript for the initial task above. Please write a
   ];
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -1738,7 +1750,7 @@ You have written a partial transcript for the initial task above. Please write a
   $messages[] = ['role' => 'user', 'content' => 'Now add error handling'];
 
   $nextResponse = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -1760,7 +1772,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
@@ -1774,7 +1786,7 @@ You have written a partial transcript for the initial task above. Please write a
   next_response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
@@ -1789,7 +1801,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   let edit = BetaCompact20260112Edit::new();
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
   let response = client.beta().messages().create(&params).await?;
@@ -1827,7 +1839,7 @@ You have written a partial transcript for the initial task above. Please write a
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "stream": true,
       "messages": [
         {
@@ -1851,7 +1863,7 @@ You have written a partial transcript for the initial task above. Please write a
     --beta compact-2026-01-12 \
     --format jsonl <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   messages:
     - role: user
       content: Help me build a website
@@ -1868,7 +1880,7 @@ You have written a partial transcript for the initial task above. Please write a
   with client.beta.messages.stream(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       messages=messages,
       context_management={"edits": [{"type": "compact_20260112"}]},
   ) as stream:
@@ -1904,7 +1916,7 @@ You have written a partial transcript for the initial task above. Please write a
   const stream = await client.beta.messages.stream({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
@@ -1952,7 +1964,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       Messages = messages,
       ContextManagement = new BetaContextManagementConfig
       {
@@ -1993,7 +2005,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   stream := client.Beta.Messages.NewStreaming(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	Messages:  messages,
   	ContextManagement: anthropic.BetaContextManagementConfigParam{
   		Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -2037,7 +2049,7 @@ You have written a partial transcript for the initial task above. Please write a
 
       MessageCreateParams params = MessageCreateParams.builder()
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addBeta("compact-2026-01-12")
           .addUserMessage("Help me build a website")
           .contextManagement(BetaContextManagementConfig.builder()
@@ -2084,7 +2096,7 @@ You have written a partial transcript for the initial task above. Please write a
   $messages = [['role' => 'user', 'content' => 'Help me build a website']];
 
   $stream = $client->beta->messages->createStream(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: $messages,
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -2128,7 +2140,7 @@ You have written a partial transcript for the initial task above. Please write a
   stream = client.beta.messages.stream(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     messages: messages,
     context_management: {
       edits: [{ type: "compact_20260112" }]
@@ -2161,7 +2173,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   let edit = BetaCompact20260112Edit::new();
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
 
@@ -2238,7 +2250,7 @@ You have written a partial transcript for the initial task above. Please write a
     -H "content-type: application/json" \
     -d '{
       "model": "claude-opus-5-5",
-      "max_tokens": 4096,
+      "max_tokens": 16000,
       "system": [
         {
           "type": "text",
@@ -2267,7 +2279,7 @@ You have written a partial transcript for the initial task above. Please write a
   ```bash CLI
   ant beta:messages create --beta compact-2026-01-12 <<'YAML'
   model: claude-opus-5-5
-  max_tokens: 4096
+  max_tokens: 16000
   system:
     - type: text
       text: You are a helpful coding assistant...
@@ -2288,7 +2300,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
       betas=["compact-2026-01-12"],
       model="claude-opus-5-5",
-      max_tokens=4096,
+      max_tokens=16000,
       system=[
           {
               "type": "text",
@@ -2312,7 +2324,7 @@ You have written a partial transcript for the initial task above. Please write a
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
     model: "claude-opus-5-5",
-    max_tokens: 4096,
+    max_tokens: 16000,
     system: [
       {
         type: "text",
@@ -2334,7 +2346,7 @@ You have written a partial transcript for the initial task above. Please write a
   {
       Betas = ["compact-2026-01-12"],
       Model = Model.ClaudeOpus5_5,
-      MaxTokens = 4096,
+      MaxTokens = 16000,
       System = new List<BetaTextBlockParam>
       {
           new()
@@ -2359,7 +2371,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   	Model:     anthropic.ModelClaudeOpus5_5,
-  	MaxTokens: 4096,
+  	MaxTokens: 16000,
   	System: []anthropic.BetaTextBlockParam{
   		{
   			Text:         "You are a helpful coding assistant...",
@@ -2391,7 +2403,7 @@ You have written a partial transcript for the initial task above. Please write a
 
       MessageCreateParams params = MessageCreateParams.builder()
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          .maxTokens(16000L)
           .addBeta("compact-2026-01-12")
           .systemOfBetaTextBlockParams(List.of(
               BetaTextBlockParam.builder()
@@ -2414,7 +2426,7 @@ You have written a partial transcript for the initial task above. Please write a
   $client = new Client();
 
   $response = $client->beta->messages->create(
-      maxTokens: 4096,
+      maxTokens: 16000,
       messages: [['role' => 'user', 'content' => 'Help me build a website']],
       model: Model::CLAUDE_OPUS_5_5,
       betas: ['compact-2026-01-12'],
@@ -2443,7 +2455,7 @@ You have written a partial transcript for the initial task above. Please write a
   response = client.beta.messages.create(
     betas: ["compact-2026-01-12"],
     model: Anthropic::Model::CLAUDE_OPUS_5_5,
-    max_tokens: 4096,
+    max_tokens: 16000,
     system: [
       {
         type: "text",
@@ -2470,7 +2482,7 @@ You have written a partial transcript for the initial task above. Please write a
 
   let edit = BetaCompact20260112Edit::new();
   let question = BetaMessageParam::user("Help me build a website");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
       .system([system])
       .add_beta(AnthropicBeta::Compact2026_01_12)
       .context_management(BetaContextManagementConfig::new().add_edit(edit));
@@ -2527,7 +2539,7 @@ You have written a partial transcript for the initial task above. Please write a
 
 使用异步工具时，从摘要启动的新线程无法接受仍在运行的工具调用的后续结果。在按照这些步骤操作之前，请参阅[当异步工具调用仍在运行时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-an-async-tool-call-is-still-running)。
 
-请按以下步骤操作：
+要压缩线程，请按以下步骤操作：
 
 1. 从创建请求开始，在线程的每个请求上发送该编辑以及 beta 标头 `message-threads-2026-08-12` 和 `compact-2026-01-12`。它们是固定字段，因此请保持不变，包括 `trigger`（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。在达到触发阈值之前，线程照常工作。
 2. 在每个响应中查找 `compaction` 块。当输入令牌达到触发阈值时，API 会编写摘要并停止。响应包含一个 `compaction` 块，且 `stop_reason` 为 `"compaction"`。响应也可能包含其他块，例如服务器工具的块。API 不会存储此响应或该请求的消息，因此从此响应的 `id` 发起的继续请求会返回 404 错误。
@@ -2540,7 +2552,7 @@ You have written a partial transcript for the initial task above. Please write a
 ```json
 {
   "model": "claude-opus-5-5",
-  "max_tokens": 1024,
+  "max_tokens": 16000,
   "cache_control": { "type": "ephemeral" },
   "system": "You are a support agent for Acme. Keep replies short.",
   "thread": { "type": "create" },
@@ -2561,9 +2573,9 @@ You have written a partial transcript for the initial task above. Please write a
 }
 ```
 
-您也可以逐字保留最近的轮次：将它们作为消息添加到该 `assistant` 消息之后，并以一条 `user` 消息结尾。在[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)中列出的模型上，请在您添加的轮次中省略 `thinking` 和 `redacted_thinking` 块。
+该请求仅从摘要启动新线程。如果还要逐字保留最近的轮次，请将它们添加到该 `assistant` 消息之后，并以一条 `user` 消息结尾。在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，请在您添加的轮次中省略 `thinking` 和 `redacted_thinking` 块。
 
-以下限制适用：
+以下限制适用于任何使用按阈值压缩的线程：
 
 * 将该块放在一条 `assistant` 消息中，其前面不能有任何消息，并且不要以包含该块之外任何内容的 `assistant` 消息结束请求。否则，API 可能会处理该请求但不存储它，下一个继续请求会返回 404 错误。
 * 在使用此编辑的线程上，不要发送用于[任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets)的 `task-budgets-2026-03-13` beta 标头。带有该标头时，该块可能会在 `encrypted_content` 中包含值，而 API 会处理但不存储带有此类块的创建请求。如果您需要任务预算，请在不使用 `thread` 的情况下发送对话。
@@ -2808,6 +2820,10 @@ You have written a partial transcript for the initial task above. Please write a
 
 ## 示例
 
+您可以仅从摘要继续，也可以在摘要之后保留最近的轮次。
+
+### 仅从摘要继续
+
 以下是一个使用压缩的长时间运行对话的完整示例：
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
@@ -2831,7 +2847,8 @@ You have written a partial transcript for the initial task above. Please write a
       response = client.beta.messages.create(
           betas=["compact-2026-01-12"],
           model="claude-opus-5-5",
-          max_tokens=4096,
+          # 同时也限制摘要长度，因此请为较长的摘要留出空间
+          max_tokens=16000,
           messages=messages,
           context_management={
               "edits": [
@@ -2868,7 +2885,8 @@ You have written a partial transcript for the initial task above. Please write a
     const response = await client.beta.messages.create({
       betas: ["compact-2026-01-12"],
       model: "claude-opus-5-5",
-      max_tokens: 4096,
+      // 同时也限制摘要长度，因此请为较长的摘要留出空间
+      max_tokens: 16000,
       messages,
       context_management: {
         edits: [
@@ -2880,7 +2898,7 @@ You have written a partial transcript for the initial task above. Please write a
       }
     });
 
-    // 追加响应（压缩块会自动包含在内）
+    // 追加响应（compaction 块会自动包含在内）
     messages.push({ role: "assistant", content: response.content });
 
     // 返回文本内容
@@ -2888,7 +2906,7 @@ You have written a partial transcript for the initial task above. Please write a
     return textBlock?.text ?? "";
   }
 
-  // 运行一段长对话
+  // 运行长对话
   console.log(await chat("Briefly, help me build a Python web scraper"));
   console.log(await chat("Briefly, add support for JavaScript-rendered pages"));
   console.log(await chat("Briefly, add rate limiting and error handling"));
@@ -2911,7 +2929,8 @@ You have written a partial transcript for the initial task above. Please write a
       {
           Betas = ["compact-2026-01-12"],
           Model = Model.ClaudeOpus5_5,
-          MaxTokens = 4096,
+          // 同时也会限制摘要长度，因此请为较长的摘要预留空间
+          MaxTokens = 16000,
           Messages = messages,
           ContextManagement = new BetaContextManagementConfig
           {
@@ -2957,8 +2976,9 @@ You have written a partial transcript for the initial task above. Please write a
   	messages = append(messages, anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(userMessage)))
 
   	response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  		Model:     anthropic.ModelClaudeOpus5_5,
-  		MaxTokens: 4096,
+  		Model: anthropic.ModelClaudeOpus5_5,
+  		// 同时也限制摘要长度，因此请为较长的摘要预留空间
+  		MaxTokens: 16000,
   		Messages:  messages,
   		ContextManagement: anthropic.BetaContextManagementConfigParam{
   			Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -3010,7 +3030,8 @@ You have written a partial transcript for the initial task above. Please write a
       MessageCreateParams params = MessageCreateParams.builder()
           .addBeta("compact-2026-01-12")
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          // 同时也限制摘要长度，因此请为较长的摘要预留空间
+          .maxTokens(16000L)
           .messages(messages)
           .contextManagement(BetaContextManagementConfig.builder()
               .addEdit(BetaCompact20260112Edit.builder()
@@ -3023,7 +3044,7 @@ You have written a partial transcript for the initial task above. Please write a
 
       BetaMessage response = client.beta().messages().create(params);
 
-      // 追加响应（compaction（压缩）块会自动包含在内）
+      // 追加响应（compaction 块会自动包含在内）
       messages.add(response.toParam());
 
       return response.content().stream()
@@ -3043,7 +3064,8 @@ You have written a partial transcript for the initial task above. Please write a
       $messages[] = ['role' => 'user', 'content' => $userMessage];
 
       $response = $client->beta->messages->create(
-          maxTokens: 4096,
+          // 同时也限制摘要长度，因此请为较长的摘要留出空间
+          maxTokens: 16000,
           messages: $messages,
           model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
@@ -3082,7 +3104,8 @@ You have written a partial transcript for the initial task above. Please write a
     response = client.beta.messages.create(
       betas: ["compact-2026-01-12"],
       model: Anthropic::Model::CLAUDE_OPUS_5_5,
-      max_tokens: 4096,
+      # 同时也限制摘要长度，因此请为较长的摘要预留空间
+      max_tokens: 16000,
       messages: messages,
       context_management: {
         edits: [
@@ -3115,18 +3138,19 @@ You have written a partial transcript for the initial task above. Please write a
       messages.push(BetaMessageParam::user(user_message));
 
       let edit = BetaCompact20260112Edit::new().trigger(BetaInputTokensTrigger::new(100_000));
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 4096)
+      // max_tokens 也会限制摘要长度，因此请为较长的摘要预留空间
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 16_000)
           .add_beta(AnthropicBeta::Compact2026_01_12)
           .context_management(BetaContextManagementConfig::new().add_edit(edit));
       let response = client.beta().messages().create(params).await?;
       let text = response.text();
 
-      // 追加响应（compaction 块会自动包含在内）
+      // 追加响应（compaction 块会被自动包含）
       messages.push(response.into());
       Ok(text)
   }
 
-  // 运行长对话
+  // 运行一段长对话
   let mut messages = Vec::new();
   for prompt in [
       "Briefly, help me build a Python web scraper",
@@ -3139,19 +3163,13 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 </CodeGroup>
 
-当您在压缩块之后重新插入较早的助手轮次时，在某些模型上，该轮次中的思考块无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。这些模型是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。这些块之所以无法通过，是因为它们是在完整历史记录存在时生成的。
+### 保留最近的轮次
 
-要避免此问题，请执行以下操作之一：
-
-* **移除这些块：** 从您重新插入的轮次中移除 `thinking` 和 `redacted_thinking` 块。保留的文本块和工具块可以保持原样。
-* **让 API 丢弃这些块：** 发送 `thinking.block_binding.prefix_mismatch_behavior: "drop_block"`。这需要附带 `thinking-binding-controls-2026-08-01` beta 标头（请参阅 [Beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)）。
-* **不要重新插入较早的轮次：** 让 API 总结所有内容。
-
-在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，`block_binding` 仅适用于 `thinking: {"type": "adaptive"}`。在这两个模型上使用任何其他思考设置时，请移除这些块。
+要逐字保留最近的轮次，请[在压缩后暂停](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#pausing-after-compaction)，并将它们重新插入到 `compaction` 块之后。
 
 使用异步工具时，下一个示例需要在每次压缩时再执行两项检查：请参阅[当您只保留最后几条消息时](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold#when-you-keep-only-the-last-messages)。
 
-以下示例使用 `pause_after_compaction` 来保留上一轮交流和当前用户消息（共三条消息），而不是对它们进行总结。它保持这些消息的文本块和工具块不变，从保留的助手轮次中移除 `thinking` 和 `redacted_thinking` 块，如果该轮次没有剩余内容则将其丢弃：
+此示例保留最后三条消息：上一轮交流和当前用户消息。它保持这些消息的文本块和工具块不变。它会移除助手轮次中的 `thinking` 和 `redacted_thinking` 块，如果该轮次没有剩余内容则将其丢弃：
 
 <CodeGroup exclude="shell:cURL, shell:CLI">
   <CodeGroupItem language="cURL">
@@ -3176,7 +3194,8 @@ You have written a partial transcript for the initial task above. Please write a
       response = client.beta.messages.create(
           betas=["compact-2026-01-12"],
           model="claude-opus-5-5",
-          max_tokens=4096,
+          # 同时也限制摘要长度，因此请为较长的摘要预留空间
+          max_tokens=16000,
           messages=messages,
           context_management={
               "edits": [
@@ -3189,17 +3208,17 @@ You have written a partial transcript for the initial task above. Please write a
           },
       )
 
-      # 查找压缩块，而不是停止原因：
-      # 如果摘要被拦截，stop_reason 为 "refusal"，而不是 "compaction"
+      # 查找 compaction 块，而不是停止原因：
+      # 如果摘要被阻止，stop_reason 为 "refusal"，而非 "compaction"
       compaction_block = next(
           (block for block in response.content if block.type == "compaction"), None
       )
 
       # 仅在生成了摘要时才替换历史记录
       if compaction_block is not None and compaction_block.content is not None:
-          # 保留之前的对话轮次 + 当前用户消息（3 条消息）
-          # 方法是将它们放在压缩块之后，且不包含思考
-          # 块；没有剩余内容的 assistant 轮次将被丢弃
+          # 保留先前的对话轮次和当前用户消息（3 条消息）
+          # 方法是将它们放在 compaction 块之后，并去掉思考
+          # 块；没有剩余内容的 assistant 轮次会被丢弃
           preserved_messages = [
               {
                   **message,
@@ -3217,7 +3236,7 @@ You have written a partial transcript for the initial task above. Please write a
               message for message in preserved_messages if message["content"]
           ]
 
-          # 构建新的消息列表：压缩块 + 保留的消息
+          # 构建新的消息列表：compaction + 保留的消息
           new_assistant_content = [compaction_block]
           messages_after_compaction = [
               {"role": "assistant", "content": new_assistant_content}
@@ -3228,11 +3247,11 @@ You have written a partial transcript for the initial task above. Please write a
           messages.extend(messages_after_compaction)
 
       if compaction_block is not None:
-          # 继续该请求，如果没有摘要则使用完整的历史记录
+          # 继续请求；如果没有摘要，则使用完整历史记录
           response = client.beta.messages.create(
               betas=["compact-2026-01-12"],
               model="claude-opus-5-5",
-              max_tokens=4096,
+              max_tokens=16000,
               messages=messages,
               context_management={"edits": [{"type": "compact_20260112"}]},
           )
@@ -3262,7 +3281,8 @@ You have written a partial transcript for the initial task above. Please write a
     let response = await client.beta.messages.create({
       betas: ["compact-2026-01-12"],
       model: "claude-opus-5-5",
-      max_tokens: 4096,
+      // 同时也限制摘要长度，因此请为较长的摘要留出空间
+      max_tokens: 16000,
       messages,
       context_management: {
         edits: [
@@ -3275,15 +3295,15 @@ You have written a partial transcript for the initial task above. Please write a
       }
     });
 
-    // 查找压缩块，而不是停止原因：
-    // 如果摘要被拦截，stop_reason 为 "refusal"，而不是 "compaction"
+    // 查找 compaction 块，而不是停止原因：
+    // 如果摘要被阻止，stop_reason 为 "refusal"，而非 "compaction"
     const compactionBlock = response.content.find((block) => block.type === "compaction");
 
     // 仅在生成了摘要时才替换历史记录
     if (compactionBlock && compactionBlock.content !== null) {
-      // 保留之前的对话交换和当前用户消息（3 条消息）
-      // 方法是将它们放在压缩块之后，并去除思考
-      // 块；没有剩余内容的助手轮次将被丢弃
+      // 保留上一轮对话和当前用户消息（3 条消息）
+      // 方法是将它们放在 compaction 块之后，并去掉思考
+      // 块；没有剩余内容的 assistant 轮次会被丢弃
       const preservedMessages = messages
         .slice(-3)
         .map((message) =>
@@ -3298,7 +3318,7 @@ You have written a partial transcript for the initial task above. Please write a
         )
         .filter((message) => message.role !== "assistant" || message.content.length > 0);
 
-      // 构建新的消息列表：压缩块 + 保留的消息
+      // 构建新的消息列表：compaction + 保留的消息
       const messagesAfterCompaction: Anthropic.Beta.Messages.BetaMessageParam[] = [
         { role: "assistant", content: [compactionBlock] },
         ...preservedMessages
@@ -3309,11 +3329,11 @@ You have written a partial transcript for the initial task above. Please write a
     }
 
     if (compactionBlock) {
-      // 继续该请求，如果没有摘要则使用完整的历史记录
+      // 继续请求；如果没有摘要，则使用完整历史记录
       response = await client.beta.messages.create({
         betas: ["compact-2026-01-12"],
         model: "claude-opus-5-5",
-        max_tokens: 4096,
+        max_tokens: 16000,
         messages,
         context_management: {
           edits: [{ type: "compact_20260112" }]
@@ -3329,7 +3349,7 @@ You have written a partial transcript for the initial task above. Please write a
     return textBlock?.text ?? "";
   }
 
-  // 运行一段长对话
+  // 运行长对话
   console.log(await chat("Briefly, help me build a Python web scraper"));
   console.log(await chat("Briefly, add support for JavaScript-rendered pages"));
   console.log(await chat("Briefly, add rate limiting and error handling"));
@@ -3352,7 +3372,8 @@ You have written a partial transcript for the initial task above. Please write a
       {
           Betas = ["compact-2026-01-12"],
           Model = Model.ClaudeOpus5_5,
-          MaxTokens = 4096,
+          // 同时也限制摘要长度，因此请为较长的摘要预留空间
+          MaxTokens = 16000,
           Messages = messages,
           ContextManagement = new BetaContextManagementConfig
           {
@@ -3364,14 +3385,14 @@ You have written a partial transcript for the initial task above. Please write a
           }
       });
 
-      // 查找压缩块，而不是停止原因：
-      // 如果摘要被拦截，StopReason 为 Refusal，而不是 Compaction
+      // 应查找 compaction 块，而不是停止原因：
+      // 如果摘要被拦截，StopReason 为 Refusal，而非 Compaction
       var compactionBlock = response.Content.FirstOrDefault(block => block.Value is BetaCompactionBlock);
 
       // 仅在生成了摘要时才替换历史记录
       if (compactionBlock?.Value is BetaCompactionBlock { Content: not null })
       {
-          // 保留先前的对话轮次及当前用户消息（共 3 条消息），
+          // 保留上一轮交互及当前用户消息（共 3 条消息），
           // 不含思考块；内容为空的 assistant 轮次将被丢弃
           var preserved = new List<BetaMessageParam>();
           foreach (var message in messages.Skip(Math.Max(0, messages.Count - 3)))
@@ -3406,12 +3427,12 @@ You have written a partial transcript for the initial task above. Please write a
 
       if (compactionBlock is not null)
       {
-          // 继续该请求，如果没有摘要则使用完整的历史记录
+          // 继续请求；若无摘要，则使用完整历史记录
           response = await client.Beta.Messages.Create(new()
           {
               Betas = ["compact-2026-01-12"],
               Model = Model.ClaudeOpus5_5,
-              MaxTokens = 4096,
+              MaxTokens = 16000,
               Messages = messages,
               ContextManagement = new BetaContextManagementConfig
               {
@@ -3463,8 +3484,9 @@ You have written a partial transcript for the initial task above. Please write a
   	}
 
   	response, err := client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
-  		Model:             anthropic.ModelClaudeOpus5_5,
-  		MaxTokens:         4096,
+  		Model: anthropic.ModelClaudeOpus5_5,
+  		// 同时也会限制摘要长度，因此请为较长的摘要预留空间
+  		MaxTokens:         16000,
   		Messages:          messages,
   		ContextManagement: compactEdit,
   		Betas:             []anthropic.AnthropicBeta{"compact-2026-01-12"},
@@ -3473,18 +3495,18 @@ You have written a partial transcript for the initial task above. Please write a
   		log.Fatal(err)
   	}
 
-  	// 查找压缩块，而不是停止原因：
-  	// 如果摘要被拦截，StopReason 为 "refusal"，而不是 "compaction"
+  	// 请查找 compaction 块，而不是停止原因：
+  	// 如果摘要被阻止，StopReason 为 "refusal"，而不是 "compaction"
   	compactionIndex := slices.IndexFunc(response.Content, func(block anthropic.BetaContentBlockUnion) bool {
   		return block.Type == "compaction"
   	})
 
-  	// 仅在生成了摘要（content 不为 null）时才替换历史记录
+  	// 仅在生成了摘要时（content 不为 null）才替换历史记录
   	if compactionIndex >= 0 && response.Content[compactionIndex].JSON.Content.Valid() {
   		compactionParam := response.Content[compactionIndex].ToParam()
 
-  		// 保留之前的对话轮次及当前用户消息（共 3 条消息），
-  		// 不含思考块；内容为空的 assistant 轮次将被丢弃
+  		// 保留先前的对话轮次和当前用户消息（共 3 条消息），
+  		// 不含思考块；内容为空的助手轮次将被丢弃
   		var preserved []anthropic.BetaMessageParam
   		for _, message := range messages[max(0, len(messages)-3):] {
   			if message.OfAssistant == nil {
@@ -3512,10 +3534,10 @@ You have written a partial transcript for the initial task above. Please write a
   	}
 
   	if compactionIndex >= 0 {
-  		// 继续该请求，如果没有摘要则使用完整的历史记录
+  		// 继续请求；如果没有摘要，则使用完整历史记录
   		response, err = client.Beta.Messages.New(context.TODO(), anthropic.BetaMessageNewParams{
   			Model:     anthropic.ModelClaudeOpus5_5,
-  			MaxTokens: 4096,
+  			MaxTokens: 16000,
   			Messages:  messages,
   			ContextManagement: anthropic.BetaContextManagementConfigParam{
   				Edits: []anthropic.BetaContextManagementConfigEditUnionParam{
@@ -3560,7 +3582,8 @@ You have written a partial transcript for the initial task above. Please write a
       MessageCreateParams params = MessageCreateParams.builder()
           .addBeta("compact-2026-01-12")
           .model(Model.CLAUDE_OPUS_5_5)
-          .maxTokens(4096L)
+          // 同时也限制摘要长度，因此请为较长的摘要预留空间
+          .maxTokens(16000L)
           .messages(messages)
           .contextManagement(BetaContextManagementConfig.builder()
               .addEdit(BetaCompact20260112Edit.builder()
@@ -3574,16 +3597,16 @@ You have written a partial transcript for the initial task above. Please write a
 
       BetaMessage response = client.beta().messages().create(params);
 
-      // 查找压缩块，而不是停止原因：
-      // 如果摘要被拦截，stopReason() 为 REFUSAL，而不是 COMPACTION
+      // 应查找 compaction 块，而非停止原因：
+      // 如果摘要被阻止，stopReason() 为 REFUSAL，而非 COMPACTION
       var compactionBlock = response.content().stream()
           .flatMap(block -> block.compaction().stream())
           .findFirst();
 
       // 仅在生成了摘要时才替换历史记录
       if (compactionBlock.flatMap(block -> block.content()).isPresent()) {
-          // 保留先前的交互及当前用户消息（共 3 条消息），
-          // 不含思考块；内容为空的助手轮次将被丢弃
+          // 保留上一轮对话 + 当前用户消息（3 条消息），
+          // 不含思考块；留空的 assistant 轮次将被丢弃
           List<BetaMessageParam> preservedMessages = new ArrayList<>();
           for (BetaMessageParam message : messages.subList(Math.max(0, messages.size() - 3), messages.size())) {
               if (message.isAssistant() && message.asAssistant().content().isContentBlockParams()) {
@@ -3598,7 +3621,7 @@ You have written a partial transcript for the initial task above. Please write a
               preservedMessages.add(message);
           }
 
-          // 构建新的消息列表：压缩内容 + 保留的消息
+          // 构建新的消息列表：compaction + 保留的消息
           List<BetaMessageParam> messagesAfterCompaction = new ArrayList<>();
           messagesAfterCompaction.add(response.toParam());
           messagesAfterCompaction.addAll(preservedMessages);
@@ -3609,11 +3632,11 @@ You have written a partial transcript for the initial task above. Please write a
       }
 
       if (compactionBlock.isPresent()) {
-          // 继续该请求，如果没有摘要则使用完整的历史记录
+          // 继续请求；若无摘要则使用完整历史记录
           MessageCreateParams continueParams = MessageCreateParams.builder()
               .addBeta("compact-2026-01-12")
               .model(Model.CLAUDE_OPUS_5_5)
-              .maxTokens(4096L)
+              .maxTokens(16000L)
               .messages(messages)
               .contextManagement(BetaContextManagementConfig.builder()
                   .addEdit(BetaCompact20260112Edit.builder().build())
@@ -3649,7 +3672,8 @@ You have written a partial transcript for the initial task above. Please write a
       $messages[] = ['role' => 'user', 'content' => $userMessage];
 
       $response = $client->beta->messages->create(
-          maxTokens: 4096,
+          // 同时也限制摘要长度，因此请为较长的摘要留出空间
+          maxTokens: 16000,
           messages: $messages,
           model: Model::CLAUDE_OPUS_5_5,
           betas: ['compact-2026-01-12'],
@@ -3664,8 +3688,8 @@ You have written a partial transcript for the initial task above. Please write a
           ]
       );
 
-      // 查找压缩块，而不是停止原因：
-      // 如果摘要被拦截，stopReason 为 'refusal'，而不是 'compaction'
+      // 请查找 compaction 块，而不是停止原因：
+      // 如果摘要被阻止，stopReason 为 'refusal'，而不是 'compaction'
       $compactionBlock = null;
       foreach ($response->content as $block) {
           if ($block instanceof \Anthropic\Beta\Messages\BetaCompactionBlock) {
@@ -3676,8 +3700,8 @@ You have written a partial transcript for the initial task above. Please write a
 
       // 仅在生成了摘要时才替换历史记录
       if ($compactionBlock?->content !== null) {
-          // 保留先前的对话轮次及当前用户消息（共 3 条消息），
-          // 不含思考块；内容为空的 assistant 轮次将被丢弃
+          // 保留之前的交互 + 当前用户消息（共 3 条消息），
+          // 不含思考块；为空的 assistant 轮次会被丢弃
           $preserved = array_values(array_filter(array_map(
               fn($message) => $message['role'] === 'assistant'
                   ? array_merge($message, ['content' => array_values(array_filter(
@@ -3697,9 +3721,9 @@ You have written a partial transcript for the initial task above. Please write a
       }
 
       if ($compactionBlock !== null) {
-          // 继续该请求，如果没有摘要则使用完整的历史记录
+          // 继续请求；若无摘要，则使用完整历史记录
           $response = $client->beta->messages->create(
-              maxTokens: 4096,
+              maxTokens: 16000,
               messages: $messages,
               model: Model::CLAUDE_OPUS_5_5,
               betas: ['compact-2026-01-12'],
@@ -3734,7 +3758,8 @@ You have written a partial transcript for the initial task above. Please write a
     response = client.beta.messages.create(
       betas: ["compact-2026-01-12"],
       model: Anthropic::Model::CLAUDE_OPUS_5_5,
-      max_tokens: 4096,
+      # 同时也限制摘要长度，因此请为较长的摘要预留空间
+      max_tokens: 16000,
       messages: messages,
       context_management: {
         edits: [
@@ -3747,14 +3772,14 @@ You have written a partial transcript for the initial task above. Please write a
       }
     )
 
-    # 查找压缩块，而不是停止原因：
-    # 如果摘要被拦截，stop_reason 为 :refusal，而不是 :compaction
+    # 查找 compaction 块，而不是停止原因：
+    # 如果摘要被阻止，stop_reason 为 :refusal，而不是 :compaction
     compaction_block = response.content.find { |block| block.type == :compaction }
 
     # 仅在生成了摘要时才替换历史记录
     if compaction_block&.content
-      # 保留之前的对话交换及当前用户消息（共 3 条消息），
-      # 不含思考块；内容为空的 assistant 轮次将被丢弃
+      # 保留先前的交互和当前用户消息（3 条消息），
+      # 不含思考块；变为空的 assistant 轮次将被丢弃
       preserved = messages.last(3).map do |message|
         next message unless message[:role] == "assistant"
 
@@ -3770,11 +3795,11 @@ You have written a partial transcript for the initial task above. Please write a
     end
 
     if compaction_block
-      # 继续该请求，如果没有摘要则使用完整的历史记录
+      # 继续请求；如果没有摘要，则使用完整历史记录
       response = client.beta.messages.create(
         betas: ["compact-2026-01-12"],
         model: Anthropic::Model::CLAUDE_OPUS_5_5,
-        max_tokens: 4096,
+        max_tokens: 16000,
         messages: messages,
         context_management: {
           edits: [{ type: "compact_20260112" }]
@@ -3805,13 +3830,14 @@ You have written a partial transcript for the initial task above. Please write a
       let edit = BetaCompact20260112Edit::new()
           .trigger(BetaInputTokensTrigger::new(100_000))
           .pause_after_compaction(true);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 4096)
+      // max_tokens 也会限制摘要长度，因此请为较长的摘要预留空间
+      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 16_000)
           .add_beta(AnthropicBeta::Compact2026_01_12)
           .context_management(BetaContextManagementConfig::new().add_edit(edit));
       let mut response = client.beta().messages().create(&params).await?;
 
-      // 查找 compaction 块，而不是停止原因：
-      // 如果摘要被阻止，stop_reason 为 Refusal，而非 Compaction
+      // 应查找 compaction 块，而非停止原因：
+      // 如果摘要被拦截，stop_reason 为 Refusal，而非 Compaction
       let compaction_block = response.content.iter().find_map(|block| match block {
           BetaContentBlock::Compaction(block) => Some(block.clone()),
           _ => None,
@@ -3820,9 +3846,9 @@ You have written a partial transcript for the initial task above. Please write a
       if let Some(block) = compaction_block {
           // 仅在生成了摘要时才替换历史记录
           if block.content.is_some() {
-              // 保留先前的交互及当前用户消息（共 3 条消息）
-              // 方法是将它们放在 compaction 块之后，且不含 thinking
-              // 块；没有剩余内容的 assistant 轮次将被丢弃
+              // 保留之前的对话轮次和当前用户消息（共 3 条消息）
+              // 方法是将它们放在 compaction 块之后，且不包含思考
+              // 块；没有任何内容的 assistant 轮次将被丢弃
               let preserved = messages.split_off(messages.len().saturating_sub(3));
               *messages = vec![BetaMessageParam::assistant([BetaContentBlock::from(block)])];
               messages.extend(preserved.into_iter().filter_map(without_thinking));
@@ -3872,6 +3898,10 @@ You have written a partial transcript for the initial task above. Please write a
   ```
 </CodeGroup>
 
+该示例之所以移除思考块，是因为 Claude 是在完整历史记录存在时生成它们的。在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，一旦摘要替换了该历史记录，这些块就无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。检查失败可能会导致 400 错误。
+
+如果要让 API 丢弃这些块，请在您的[思考块绑定设置](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls)中将 `prefix_mismatch_behavior` (java, php: `prefixMismatchBehavior`; csharp, go: `PrefixMismatchBehavior`) 设置为 `"drop_block"`，并发送 `thinking-binding-controls-2026-08-01` [beta 标头](https://platform.claude.com/docs/zh-CN/api/beta-headers)。在 Claude Sonnet 5.5 和 Claude Haiku 5.5 上，这仅适用于 `thinking: {"type": "adaptive"}`。在这些模型上使用任何其他思考设置时，请自行移除这些块。
+
 ## 当前限制
 
 * **使用相同模型进行总结：** 请求中指定的模型将用于总结。目前无法选择使用其他（例如更便宜的）模型来生成摘要。
@@ -3906,31 +3936,53 @@ You have written a partial transcript for the initial task above. Please write a
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：通过 `context_management.edits` 中的 `compact_20260112` 编辑启用。当输入令牌达到触发值时开始压缩，触发值默认为 150,000，最低为 50,000。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。它会压缩会话的对话历史，使其适合上下文窗口，每次压缩都会发出一个 `agent.thread_context_compacted` 事件。
 
-* 可用性：可用
-* 用法：通过 `context_management.edits` 中的 `compact_20260112` 编辑启用。当输入令牌达到触发值时开始压缩，触发值默认为 150,000，最低为 50,000。
+#### Claude API
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
-* 可用性：始终开启
-* 用法：它会压缩会话的对话历史，使其适合上下文窗口，每次压缩都会发出一个 `agent.thread_context_compacted` 事件。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5、Claude Haiku 4.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 
@@ -3948,7 +4000,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | 服务器端压缩结果通过 API 响应以无状态方式返回和往返传递。 | — |
 
 适用的端点：

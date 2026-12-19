@@ -196,12 +196,16 @@ Anthropic 按如下方式将用量计入 Priority Tier 容量：
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Hello, Claude!");
-  let params = MessageCreateParams::new(Model::ClaudeOpus4_8, [question], 1024)
-      // 在可用时自动使用 Priority Tier（优先级层级），否则回退到标准层级
-      .service_tier(MessageCreateServiceTier::Auto);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus4_8)
+      .max_tokens(1024)
+      .messages([question])
+      // 在可用时自动使用 Priority Tier，否则回退到标准层级
+      .service_tier(MessageCreateServiceTier::Auto)
+      .build();
   let message = client.messages().create(params).await?;
   if let Some(service_tier) = message.usage.service_tier {
       println!("{service_tier}");
@@ -256,9 +260,7 @@ Priority Tier 的目标是借助优先分配的计算资源实现 99.5% 的正�
 
 ### 支持的模型
 
-除 Claude Fable 5.2、Claude Fable 5.1、Claude Haiku 5.5、Claude Mythos 5.2、Claude Mythos 5.1、Claude Mythos 5、[Claude Mythos Preview](https://anthropic.com/glasswing)、Claude Opus 5.5、Claude Opus 5、Claude Sonnet 5.5 和 Claude Sonnet 5 之外，所有可用的 Claude 模型均支持 Priority Tier。
-
-有关可用模型的更多详细信息，请查看[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
+有关支持 Priority Tier 的模型，请参阅[可用性](https://platform.claude.com/docs/zh-CN/api/service-tiers#feature-availability)。
 
 ## 可用性
 
@@ -266,15 +268,11 @@ Priority Tier 的目标是借助优先分配的计算资源实现 99.5% 的正�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：需要 Priority Tier 承诺，该承诺已停止销售。拥有承诺时，请求默认使用 Priority Tier；将 `service_tier` 设置为 `"standard_only"` 可仅使用标准容量。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
-* 用法：需要 Priority Tier 承诺，该承诺已停止销售。拥有承诺时，请求默认使用 Priority Tier；将 `service_tier` 设置为 `"standard_only"` 可仅使用标准容量。
+#### Claude API
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API | [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：不可用
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |

@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: 'Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). `web_fetch_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR 或 EFS ZDR 资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。获取的网页内容在 API 响应中返回。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。'
+    note: 'Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). `web_fetch_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR 或 EFS ZDR 资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。获取的网页内容在 API 响应中返回。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。'
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -267,13 +267,17 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user(
       "Fetch the content at https://example.com/research-paper and extract the key findings.",
   );
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(WebFetchTool20260318::new());
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(WebFetchTool20260318::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -454,11 +458,15 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Please analyze the content at https://example.com/article");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(WebFetchTool20250910::new().max_uses(5));
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .add_tool(WebFetchTool20250910::new().max_uses(5))
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -997,7 +1005,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let web_search = WebSearchTool20250305::new().max_uses(3);
   let web_fetch = WebFetchTool20250910::new()
@@ -1007,9 +1015,13 @@ featureMetadata:
   let question = MessageParam::user(
       "Find recent articles about quantum computing and analyze the most relevant one in detail",
   );
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
       .add_tool(web_search)
-      .add_tool(web_fetch);
+      .add_tool(web_fetch)
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -1109,26 +1121,29 @@ Web fetch 工具在所有模型上可用，并具备零数据保留资格。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在请求的 `tools` 中添加 `web_fetch` 工具。`max_uses`、域名列表、`citations` 和 `max_content_tokens` 等设置放在该工具上。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：属于智能体工具集，添加工具集后默认开启。域名列表（不含路径）和 `max_content_tokens` 放在工具集的 `web_fetch` 条目上；`max_uses`、`citations` 和 `cache_control` 不可用。
 
-* 可用性：可用
-* 用法：在请求的 `tools` 中添加 `web_fetch` 工具。`max_uses`、域名列表、`citations` 和 `max_content_tokens` 等设置放在该工具上。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>1</sup> | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
 
 1. 托管在 Azure 上的部署仅支持 `web_fetch_20250910`：不支持动态过滤、响应包含或缓存绕过。
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：属于智能体工具集，添加工具集后默认开启。域名列表（不含路径）和 `max_content_tokens` 放在工具集的 `web_fetch` 条目上；`max_uses`、`citations` 和 `cache_control` 不可用。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 数据处理
 
@@ -1136,7 +1151,7 @@ Web fetch 工具在所有模型上可用，并具备零数据保留资格。
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | `web_fetch_20260209` 及更高版本由于使用动态过滤，默认不具备 Legacy ZDR 或 EFS ZDR 资格。如需关闭动态过滤，请在该工具上设置 `"allowed_callers": ["direct"]`。获取的网页内容在 API 响应中返回。网站发布者可能会根据其自身政策保留请求数据（例如获取的 URL 和请求元数据）。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools#zdr-and-allowed-callers) | — |
 
 适用的端点：

@@ -146,7 +146,10 @@ Enterprise Frontier Safeguards 不会改变 Anthropic 的[使用政策](https://
 
 <AccordionGroup>
   <Accordion title="您的团队是否需要 24/7 值守？">
-    Anthropic 不要求为 Safety Case 提供 24/7 值守。Anthropic 预计 Safety Case 很少见，并且您有数天而非数小时的时间来响应。请将警报发送到每个工作日都有人查看的队列。
+    Anthropic 预计 Safety Case 很少见。您需要的值守取决于您的公司在接受条款时是否确认了[计划要求](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#program-requirements)：
+
+    * **已确认：** 在 48 小时内响应 Anthropic 的警报，并在 7 天内反馈结果。如果您的公司[在 Verification Portal 中申请](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)，其安全联系人还必须能够 24/7 接收这些警报。
+    * **未确认：** Anthropic 不要求提供 24/7 值守，并且您有数天而非数小时的时间来响应。请将警报发送到每个工作日都有人查看的队列。
   </Accordion>
 
   <Accordion title="能否在真实的 Safety Case 到来之前测试流程？">

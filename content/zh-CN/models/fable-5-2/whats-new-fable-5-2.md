@@ -9,7 +9,7 @@ Claude Fable 5.2 专为高要求的推理和长周期智能体工作而打造。
 相比 Claude Fable 5.1，有四项变更可能会破坏您的代码：
 
 * [未通过前缀检查会返回 400 错误](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#editing-earlier-turns-invalidates-thinking-blocks)。
-* [只有 Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Fable 5.2 的思考块](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#thinking-blocks-are-tied-to-the-model-that-produced-them)。
+* [大多数模型无法读取 Claude Fable 5.2 的思考块](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#thinking-blocks-are-tied-to-the-model-that-produced-them)，因此切换回 Claude Fable 5.1 时会丢弃这些块，且不会报错。
 * 早期的 [`computer_20251124` 计算机使用工具会返回错误](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#computer-20251124-is-not-supported)（Amazon Bedrock 以外的所有平台）。
 * 使用 Advisor 工具时，Claude Fable 5.2 执行器[需要 Claude Fable 5.2 或 Claude Mythos 5.2 作为顾问](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#advisor-tool-pairs)。
 
@@ -52,14 +52,14 @@ Claude Fable 5.2 和 Claude Mythos 5.2 共享以下规格：
 
 若要丢弃受影响的思考块并继续而不收到 400 错误，请发送 `thinking-binding-controls-2026-08-01` beta 标头，并将 `thinking.block_binding.prefix_mismatch_behavior` 设置为 `"drop_block"`。响应随后会在顶层的 `input_transformations` 数组中列出每个被丢弃的块。请将 `"drop_block"` 视为修复编辑期间的临时措施，因为[丢弃块可能会增加输出令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)。
 
-### 只有 Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Fable 5.2 的思考块
+### 大多数模型无法读取 Claude Fable 5.2 的思考块
 
-每个思考块都会记录生成它的模型，而一个模型只能读取它自己的块以及部分其他模型的块。在 Claude API 和 Claude Models on Google Cloud (Google managed) 上，Claude Fable 5.2 和 Claude Mythos 5.2 可以读取彼此的思考块。在这些平台上，它们还可以读取来自 Claude Opus 5.5、Claude Sonnet 5.5、Claude Haiku 5.5、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5、Claude Fable 5 和 Claude Mythos 5 的块。它们也能读取来自[更早的 Claude Opus、Claude Sonnet 和 Claude Haiku 模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#earlier-models)的块。没有任何其他模型能读取它们的块。
+从 Claude Fable 5.1 切换到 Claude Fable 5.2 的对话会保留其推理。切换回去则会丢弃 Claude Fable 5.2 添加的推理，因为 Claude Fable 5.1 无法读取这些思考块。切换方向对其他切换同样重要：
 
-* **从上述模型之一切换到 Claude Fable 5.2 或 Claude Mythos 5.2** 时，对话的推理会保留在 Claude API 和 Claude Models on Google Cloud (Google managed) 上。在 Claude Fable 5.2 和 Claude Mythos 5.2 之间切换也是如此。
-* **从 Claude Fable 5.2 或 Claude Mythos 5.2 切换到任何其他模型**，会在该模型运行的轮次中丢失它们的推理内容。这包括 Claude Opus 5.5、Claude Fable 5.1、Claude Mythos 5.1，以及 Claude Fable 5.2 的[回退模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#where-it-works)。
+* **切换到 Claude Fable 5.2 或 Claude Mythos 5.2：** 从[大多数模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)切换会保留推理，在这两者之间切换也是如此。
+* **从 Claude Fable 5.2 或 Claude Mythos 5.2 切换：** 对于在任何其他模型上运行的轮次，API 会丢弃 Claude Fable 5.2 和 Claude Mythos 5.2 的推理。这些轮次包括在 Claude Fable 5.2 的[允许的回退目标](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit#permitted-fallback-targets)上进行的重试。
 
-当请求携带当前模型无法读取的块时，API 会在模型接收之前丢弃该块。请求会成功，被丢弃的块不计费。使用 `thinking-binding-controls-2026-08-01` beta 标头时，响应会在 `input_transformations` 中列出该丢弃。请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。
+当您[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)时，请继续发送完整对话。API 会丢弃模型无法读取的块且不对其计费，请求会成功。使用 `thinking-binding-controls-2026-08-01` beta 标头时，响应会在 `input_transformations` (java, php: `inputTransformations`; csharp, go: `InputTransformations`) 中列出每个被丢弃的块。
 
 ### 使用计算机使用工具集代替 `computer_20251124`
 
@@ -147,7 +147,7 @@ Claude Mythos 5.2 仅向通过 Anthropic 验证计划（例如 [Cyber Verificati
 
 如需申请访问权限，请申请适用于您用例的计划，或联系您的客户团队。
 
-Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 Anthropic 明确授权，否则不支持旧版零数据保留（Legacy ZDR）。两者均为[受覆盖模型](https://support.claude.com/en/articles/15425695)。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
+Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 Anthropic 明确授权，否则不支持旧版零数据保留（Legacy ZDR）。两者均为[受管控模型](https://support.claude.com/en/articles/15425695)。请参阅[特定模型的数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。
 
 ## 从 Claude Fable 5.1 迁移
 
@@ -206,7 +206,7 @@ Claude Fable 5.2 和 Claude Mythos 5.2 要求 30 天数据保留，除非获得 
 然后检查以下事项：
 
 1. **检查您的代码是否编辑历史记录。** 如果您的代码自行构建 `messages` 数组，请运行迁移指南[前缀检查部分](https://platform.claude.com/docs/zh-CN/models/fable-5-2/migration-guide#fable-5-2-preserved-thinking)中的测试。
-2. **检查模型切换。** 如果路由器或回退机制会在模型之间移动对话，请预计除 Claude Mythos 5.2 之外的所有模型（包括 Claude Fable 5.1 和 Claude Opus 5.5）都会丢弃 Claude Fable 5.2 的思考块。请参阅[只有 Claude Fable 5.2 和 Claude Mythos 5.2 能读取 Claude Fable 5.2 的思考块](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#thinking-blocks-are-tied-to-the-model-that-produced-them)。
+2. **检查模型切换。** 大多数模型无法读取 Claude Fable 5.2 的思考块。如果路由器或回退机制会在模型之间移动对话，请检查[哪些切换会保留推理](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#thinking-blocks-are-tied-to-the-model-that-produced-them)。
 3. **将计算机使用迁移到工具集。** 如果您在 Amazon Bedrock 以外的任何平台上使用 `computer_20251124` 工具，Claude Fable 5.2 会对该工具返回 400 错误。请改为声明 `computer_toolset_20260801`。有关具体更改，请参阅[使用计算机使用工具集代替 `computer_20251124`](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#computer-20251124-is-not-supported)。
 4. **更新顾问。** 如果您在以 Claude Fable 5.2 为执行器的情况下使用 Advisor 工具，请将顾问的 `model` 设置为 `claude-fable-5-2` 或 `claude-mythos-5-2`。请参阅[Claude Fable 5.2 执行器需要 Claude Fable 5.2 或 Claude Mythos 5.2 作为顾问](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2#advisor-tool-pairs)。
 5. **重新运行您的评估。** 包括一次从默认值 `high` 开始的 effort 扫描。请参阅[Claude Fable 5.2 的推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels-for-claude-fable-5-2)。

@@ -300,10 +300,8 @@ Apple Foundation Models在所有模型上处于 beta 阶段。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |

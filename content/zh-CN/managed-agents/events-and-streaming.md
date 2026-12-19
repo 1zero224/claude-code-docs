@@ -2201,19 +2201,7 @@ featureMetadata:
 
 ### 受支持的模型
 
-以下模型支持 `system.message`：
-
-* Claude Fable 5.2
-* Claude Mythos 5.2
-* Claude Fable 5.1
-* Claude Mythos 5.1
-* Claude Fable 5
-* Claude Mythos 5
-* Claude Opus 5.5
-* Claude Opus 5
-* Claude Opus 4.8
-* Claude Sonnet 5.5
-* Claude Haiku 5.5
+要检查您的模型是否支持 `system.message`，请参阅[对话中途系统消息的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)中的 Managed Agents 行。
 
 如果智能体的主模型不支持在对话中途注入系统内容，API 将拒绝该事件，并返回 `model_does_not_support_mid_conversation_system` 验证错误。API 不会检查子智能体模型，因为 `system.message` 仅落在主线程上。
 

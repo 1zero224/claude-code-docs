@@ -15,7 +15,7 @@ description: 检查 Anthropic 是否已限制或封禁某个用户配置文件�
 
 ## 检查 Anthropic 是否已限制或封禁某个用户配置文件
 
-Anthropic 可以限制或封禁您的某个用户配置文件。“enforcement action”（执行措施，简称"措施"）是指对某个用户配置文件施加的限制或封禁。当某项措施处于开启状态时，Anthropic 会拒绝部分或全部携带该用户配置文件 ID 的推理请求。您其他终端客户的请求不受影响。
+Anthropic 可以限制或封禁您的某个用户配置文件。“enforcement action”（执行措施，简称"措施"）是指对某个用户配置文件施加的限制或封禁。当某项措施处于开启状态时，Anthropic 可能会拒绝部分或全部携带该用户配置文件 ID 的推理请求。您其他终端客户的请求不受影响。
 
 * **限制**会在其结束之前限制 Anthropic 为该终端客户提供服务的方式，其部分请求可能仍会成功。
 * **封禁**意味着 Anthropic 已在封禁适用的范围内停止为该终端客户提供服务，并且不打算再在该范围内为其提供服务。封禁没有结束日期，终端客户也无法自行解除。
@@ -90,7 +90,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 <CodeGroup>
   <CodeGroupItem>
-    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如"workload identity federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)）令牌。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
+    此示例以及本页面上的其他类似示例会从 `ANTHROPIC_AUTH_TOKEN` 发送访问令牌，例如"Workload Identity Federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation#authenticate-from-your-workload)）令牌。请仅在运行这些示例的 shell 中设置该变量。SDK 和 CLI 也会读取该变量，并且它的优先级高于联合环境变量和联合配置文件。
 
     ```bash cURL
     curl "https://api.anthropic.com/v1/user_profiles/$PROFILE_ID" \
@@ -218,7 +218,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let details = UserProfileExternalUserDetailsParams::new()
       .account_status(UserProfileExternalUserAccountStatus::Suspended);
@@ -235,14 +235,14 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
 
 ## 删除用户配置文件
 
-[`DELETE /v1/user_profiles/{id}`](https://platform.claude.com/docs/zh-CN/api/user_profiles/delete) 会删除一个用户配置文件以及您为其提供的详细信息，包括 `name`、`external_user_details` 和 `metadata`。它不会删除 Anthropic 针对该用户配置文件 ID 保留的信任与安全记录。您可以在 Claude API 和 Claude Platform on AWS 上删除用户配置文件。
+[`DELETE /v1/user_profiles/{id}`](https://platform.claude.com/docs/zh-CN/api/user_profiles/delete) 会删除一个用户配置文件以及您为其提供的详细信息，包括 `name`、`external_user_details` 和 `metadata`。它不会删除 Anthropic 针对该用户配置文件 ID 保留的信任与安全记录。
 
 删除操作不会移除您的工作区或其中存储的数据，例如文件和消息批处理结果。
 
 当终端客户关闭账户或要求您删除其数据时，请删除用户配置文件：
 
 * **终端客户离开：** 停止在其请求中发送该用户配置文件的 ID，然后删除该用户配置文件。
-* **终端客户在提出数据删除请求后仍继续使用您的服务：** 创建一个新的用户配置文件，将其请求切换到新用户配置文件的 ID，然后删除旧的用户配置文件。
+* **终端客户在提出数据删除请求后仍继续使用您的服务：** 如果您为其提供"zero data retention"（零数据保留），即 ZDR，请先参阅[如果您要替换用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#replace-a-user-profile)。创建一个新的用户配置文件，将其请求切换到新用户配置文件的 ID，然后删除旧的用户配置文件。
 
 如果该用户配置文件附加到某个工作区，API 会以 `400` 拒绝删除，直到您归档该工作区。归档工作区无法撤销。它会停止通过该工作区的所有请求，并且您将无法再访问其文件或批处理结果。在切换 ID 或删除之前，请参阅[如果用户配置文件附加到工作区](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles#if-the-user-profile-is-attached-to-a-workspace)。
 
@@ -329,7 +329,7 @@ Anthropic 可能会为这些字段添加新的取值，因此请确保您的代�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let deleted = client.user_profiles().delete(profile_id).await?;
 

@@ -127,7 +127,7 @@ Claude 回复后，Code 选项卡可能会在空的输入框中以灰色文本�
 | **Accept edits** | `acceptEdits` | Claude 自动接受文件编辑和常见的文件系统命令，如 `mkdir`、`touch` 和 `mv`，但在云端会话之外，运行其他非只读的终端命令之前仍会询问。当您信任文件更改并希望更快迭代时，请使用此选项。 |
 | **Plan** | `plan` | Claude 读取文件并运行命令进行探索，然后在开始工作之前提出计划。适合复杂任务，您想先审查方法。 |
 | **Auto** | `auto` | Claude 在运行时不会出现常规的权限提示；在大多数 shell 命令和网络请求等操作运行之前，后台分类器会检查这些操作是否符合您的请求。如果模式选择器中的 **Auto** 选项显示为灰色或缺失，请参阅[自动模式可用性](#auto-mode-availability)。 |
-| **Bypass permissions** | `bypassPermissions` | Claude 运行时不需要权限提示，除了[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)、当 Claude [在外部网站上操作](#browse-external-sites)时的安全分类器，或删除会话等桌面操作（但[归档会话](#work-across-sessions)不在此列）。等同于 CLI 中的 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 套餐上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 套餐上没有设置切换，而是由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
+| **Bypass permissions** | `bypassPermissions` | Claude 会跳过大多数权限提示。检查仍可能阻止[任何模式都不会自动批准的操作](https://code.claude.com/docs/zh-CN/permission-modes.md#actions-no-mode-auto-approves)以及删除会话等桌面操作，不过[归档会话](#work-across-sessions)会照常运行。等同于 `--dangerously-skip-permissions`。在 Pro、Max 和 Ultra 套餐上，请在 **Settings > Code** 或 **Settings > Claude Code** 中启用"Allow bypass permissions mode"。在 Team 和 Enterprise 套餐上，由组织策略控制它。仅在沙箱容器或虚拟机中使用。 |
 
 当您在以下任一位置将 `permissions.defaultMode` 键设置为 `dontAsk` 时，模式选择器会为新的本地、SSH 或 WSL 会话列出 [`dontAsk` 模式](https://code.claude.com/docs/zh-CN/permission-modes#allow-only-pre-approved-tools-with-dontask-mode)：
 
@@ -220,7 +220,7 @@ Claude 根据您的项目创建初始服务器配置。如果您的应用使用�
 
 Claude 可以使用与[验证您的应用](#preview-your-app)相同的工具读取和交互外部页面，并进行两项额外的安全检查：
 
-* 当会话的[自动模式可用](#auto-mode-availability)时，其安全分类器会在每个权限模式中审查 Claude 在外部页面上的写入操作，例如输入。被标记的操作会被阻止，或在[多次被阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)后向您发出提示。
+* 当会话的[自动模式可用](#auto-mode-availability)时，其安全分类器会审查 Claude 在外部页面上的写入操作，例如输入。该审查适用于每个权限模式，不过 Claude Code v2.1.345 或更高版本[可以在 Bypass permissions 模式下跳过它](https://code.claude.com/docs/zh-CN/permission-modes.md#skip-all-checks-with-bypasspermissions-mode)。被标记的操作会被阻止，或在[多次被阻止](https://code.claude.com/docs/zh-CN/permission-modes.md#when-auto-mode-falls-back)后需要您的批准。
 * 在 Auto 和 Bypass permissions 以外的权限模式中，在 Claude 导航到新网站之前也会应用域名允许列表检查。
 
 #### 批准 Claude 在网站上的操作
@@ -338,7 +338,7 @@ Code 选项卡围绕可以以任何布局排列的窗格构建：聊天、diff�
 
 ### 在终端中运行命令
 
-集成终端让您无需切换到另一个应用即可在会话旁运行命令。要打开它，请[选择 **Terminal**](#arrange-your-workspace)，或在 macOS 或 Windows 上按 **Ctrl+\`**。终端在您的会话工作目录中打开，并与 Claude 共享相同的环境，因此 `npm test` 或 `git status` 等命令看到 Claude 正在编辑的相同文件。
+集成终端让您无需切换到另一个应用即可在会话旁运行命令。要打开它，请[选择 **Terminal**](#arrange-your-workspace)，或在 macOS 或 Windows 上按 **Ctrl+\`**。终端在您的会话工作目录中打开，因此 `npm test` 或 `git status` 等命令看到的是 Claude 正在编辑的相同文件。
 
 要打开第二个终端选项卡，请点击终端上方的 **+**，如果打开了菜单，再选择 **Terminal**。
 
@@ -668,6 +668,15 @@ Claude Code 在跨会话时应用三项安全行为：
 
 * 选择 **Continue in cloud** 可启动一个[云端会话](https://code.claude.com/docs/zh-CN/claude-code-on-the-web.md)，您的对话会以摘要形式带过去。在您确认之前，对话框会说明您的文件是否也会一并移动，以及云端会话就绪后此会话是否会被存档。通过 [SSH](#ssh-sessions) 或在 [WSL](https://code.claude.com/docs/zh-CN/desktop-wsl.md) 中运行的会话无法以这种方式移动。
 * 选择 **Open in**，然后选择已安装的编辑器或文件管理器，即可在该应用中打开该会话的文件夹
+
+### 将聊天移至 Claude Code
+
+要在 **Code** 选项卡中继续 claude.ai 聊天，请将其移至新的[本地会话](#start-a-session)，或使用 `@` 将其添加到本地会话的提示词中。这两个选项正在逐步推出。
+
+* **移动聊天**：在侧边栏的聊天列表中右键点击该聊天，然后选择 **Move to Claude Code**。如果移动成功，会打开一个新会话，并且原始聊天会被存档。要恢复它，请在[会话菜单](#continue-in-another-surface)中选择 **Move back to Chat**。如果您将聊天移回，Code 会话仍会保留。
+* **添加聊天**：在本地会话的输入框中输入 `@` 并选择该聊天。原始聊天保持原位。
+
+Claude Code 会在您的计算机上保存该聊天的副本，之后的会话可以读取该副本。删除聊天不会删除该副本。要移除该副本，请删除该会话；如果该会话也列在 [claude.ai/code](https://claude.ai/code) 上，也请在那里删除。其他副本可能仍会保留。Anthropic 也会保留该会话的副本：有关其使用方式以及[如何删除](https://code.claude.com/docs/zh-CN/data-usage.md#data-retention)，请参阅[数据使用](https://code.claude.com/docs/zh-CN/data-usage.md)。
 
 ### 控制哪些会话显示在您的其他设备上
 
@@ -1170,6 +1179,7 @@ Team 或 Enterprise 套餐上的组织可以通过管理员控制台控制、托
 | `model` | 设置[新本地会话的起始模型 ID](#set-the-model-that-new-sessions-start-on) |
 | `browserExternalPageTools` | 设置为 `"disabled"` 以防止 Claude 使用工具在[浏览器窗格](#browse-external-sites)中读取或作用于外部页面。用户仍然可以自己访问外部网站，Code 选项卡中的本地开发服务器预览不受影响。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，Claude 无法在内置浏览器中的页面上使用其工具，包括 localhost 页面。 |
 | `disableMobileSimulatorTools` | 设置为 `true` 以阻止 Claude 在 [iOS Simulator 窗格](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#turn-off-simulator-access)中控制和捕获设备的工具。该窗格仍可用于用户自己的点击；仅删除 Claude 的访问权限。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
+| `allowMobileSimulatorToolsOutsideSandbox` | 设置为 JSON 布尔值 `true`，以便在您于托管设置中要求使用沙箱的位置保持 Claude 的 iOS Simulator 工具处于启用状态。[在您要求使用沙箱的所有位置设置它](https://code.claude.com/docs/zh-CN/desktop-ios-simulator.md#keep-simulator-tools-on-with-a-required-sandbox)。需要 Claude Desktop v5.1231.0 或更高版本。 |
 | `disableBrowserExternalNavigation` | 设置为 `true` 以在[浏览器窗格](#browse-external-sites)中为用户和 Claude 阻止外部网站。Code 选项卡的 localhost 预览仍会加载。在 [Cowork 和聊天](#external-browsing-settings-also-apply-to-cowork-and-chat)中，它会关闭内置浏览器。用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件[不运行脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)。对于文件窗格，这需要 Claude Desktop v7.37095.0 或更高版本。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。 |
 | `disableRemotePreviewScripts` | 设置为 `true` 以[关闭用户在 Desktop 的 SSH 和 WSL 会话中打开的 HTML 文件中的脚本](#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization)，而不关闭外部浏览。Desktop 不会从远程机器或 WSL 发行版中读取它。该值必须是 JSON 布尔值 `true`；字符串 `"true"` 被忽略。对于浏览器窗格，需要 Claude Desktop v5.1231.0 或更高版本；对于文件窗格，需要 v7.37095.0 或更高版本。 |
 | `sshConfigs` | 预配置[SSH 连接](https://code.claude.com/docs/zh-CN/desktop-ssh-admin.md#pre-configure-ssh-connections-for-your-team)，在环境选择器中显示。用户无法删除托管连接，也无法编辑除其自己的 **Worktree folder** 之外的任何内容。 |

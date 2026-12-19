@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -38,7 +38,7 @@ featureMetadata:
 **API 支持**：用法因产品而异。
 
 * **Messages API**：在请求中设置 `output_config.effort`。未设置值时，采用模型的默认级别。
-* **Managed Agents**：在智能体的模型对象上或会话的模型覆盖中设置 `effort`。未设置值时，Managed Agents 会填入模型的默认值。
+* **Managed Agents**：在智能体的模型对象上或在会话的模型覆盖中设置 `effort`。未设置值时，采用默认级别，对于某些模型，该默认级别与 Messages API 的默认级别不同。
 
 effort 参数让您可以控制 Claude 在响应请求时花费的令牌数量。您可以在单个模型上权衡响应的全面性与令牌效率。
 
@@ -238,13 +238,17 @@ effort 参数让您可以控制 Claude 在响应请求时花费的令牌数量�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user(
       "Analyze the trade-offs between microservices and monolithic architectures",
   );
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .output_config(OutputConfig::new().effort(EffortLevel::Medium));
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(4096)
+      .messages([question])
+      .output_config(OutputConfig::new().effort(EffortLevel::Medium))
+      .build();
   let response = client.messages().create(params).await?;
   println!("{}", response.text());
   ```
@@ -252,11 +256,7 @@ effort 参数让您可以控制 Claude 在响应请求时花费的令牌数量�
 
 ## effort 的工作原理
 
-大多数 Claude 模型默认使用高努力程度，会根据需要花费尽可能多的令牌以获得出色的结果；Claude Opus 5.5 和 Claude Haiku 5.5 默认使用 medium。您可以将努力程度提高到 `max` 以获得绝对最高的能力，也可以降低努力程度以更节省令牌用量，在接受一定能力下降的同时优化速度和成本。
-
-<Tip>
-  将 `effort` 设置为模型的默认值（Claude Opus 5.5 和 Claude Haiku 5.5 上为 `"medium"`，其他模型上为 `"high"`）与完全省略 `effort` 参数的行为完全相同。
-</Tip>
+较高的努力程度会花费更多令牌以获得更强的能力。较低的级别会牺牲一些能力，以换取更快、更便宜的响应。
 
 effort 参数影响响应中的**所有令牌**，包括：
 
@@ -268,21 +268,30 @@ effort 参数影响响应中的**所有令牌**，包括：
 
 ### effort 级别
 
+请将下表作为一般性指南。如果您所用模型的[推荐 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)与之不同，请以推荐级别为准。
+
 | 级别 | 描述 | 典型用例 |
 | ----- | ----- | ----- |
-| `max` | 绝对最高能力，对令牌花费没有任何限制。适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6 和 Claude Haiku 5.5。 | 需要最深入推理和最全面分析的任务 |
-| `xhigh` | 面向长周期工作的扩展能力。适用于 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5 和 Claude Haiku 5.5。 | 令牌预算达数百万的长时间运行（超过 30 分钟）的智能体和编码任务 |
-| `high` | 根据任务需要花费尽可能多的令牌以获得出色的结果。是除 Claude Opus 5.5 和 Claude Haiku 5.5 之外所有支持 effort 的模型的默认值。 | 复杂推理、困难的编码问题、智能体任务 |
-| `medium` | 均衡的方法，可适度节省令牌。是 Claude Opus 5.5 和 Claude Haiku 5.5 的默认值。 | 需要在速度、成本和性能之间取得平衡的智能体任务 |
+| `max` | 绝对最高能力，除输出令牌限制外对令牌花费没有任何限制。适用于[大多数模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-support-max-and-xhigh)。 | 需要最深入推理和最全面分析的任务 |
+| `xhigh` | 面向长周期工作的扩展能力。适用于[大多数模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-support-max-and-xhigh)。 | 令牌预算达数百万的长时间运行（超过 30 分钟）的智能体和编码任务 |
+| `high` | 按任务所需花费令牌，以获得出色的结果。 | 复杂推理、困难的编码问题、智能体任务 |
+| `medium` | 均衡的方法，可适度节省令牌。 | 需要在速度、成本和性能之间取得平衡的智能体任务 |
 | `low` | 效率最高。大幅节省令牌，但能力有所下降。 | 需要最佳速度和最低成本的较简单任务，例如子智能体 |
 
-并非所有支持 `max` 的模型都支持 `xhigh`。
+effort 是一种行为信号，而不是严格的令牌预算。在较低的级别下，Claude 在面对足够困难的问题时仍会思考，但思考量会少于较高级别时。
 
-<Note>
-  effort 是一种行为信号，而不是严格的令牌预算。在较低的努力程度下，Claude 在面对足够困难的问题时仍会思考，但对于同一问题，思考量会少于较高努力程度时。
-</Note>
+#### 默认 effort 级别
 
-以下针对各模型的建议在与此表不同时以建议为准。
+以下模型默认使用 `medium`：
+
+* Claude Opus 5.5
+* Claude Haiku 5.5
+
+所有其他[支持 effort 的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#feature-availability)默认使用 `high`。将 effort 参数设置为模型的默认值与省略该参数的行为完全相同。
+
+#### 支持 `max` 和 `xhigh` 的模型
+
+Claude 4.7 及更高版本的模型同时支持这两个级别。其他仅有的支持 `max` 的模型是 Claude Mythos Preview、Claude Opus 4.6 和 Claude Sonnet 4.6。它们不支持 `xhigh`。
 
 ## 推荐的 effort 级别
 
@@ -302,11 +311,11 @@ See also: [为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/z
 
 **[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)** — *For long-running agentic coding and knowledge work*
 
-Claude Opus 5.5 支持全部五个 effort 级别，默认值为 `medium`。Claude Opus 5 及更早的 Opus 模型默认为 `high`，因此省略 `effort` 的请求在 Claude Opus 5.5 上运行的级别会低一级。
+Claude Opus 5.5 支持全部五个 effort 级别。**从默认值 `medium` 开始。** 请在您自己的任务上测试多个级别，而不是沿用早期模型的设置。Claude Opus 5 及更早的 Opus 模型默认为 `high`，因此省略 `effort` (csharp, go: `Effort`) 的请求在 Claude Opus 5.5 上运行的级别会低一级。
 
 自适应思考始终开启且无法关闭，因此 effort 是控制模型推理量和请求成本的主要手段。设置 `thinking: {"type": "disabled"}` 的请求在任何 effort 级别都会返回 400 错误。
 
-请在您自己的评估上进行 effort 扫描，而不是沿用早期模型的设置。在 `xhigh` 或 `max` 级别时，请设置较大的 `max_tokens`。它是总输出（思考加响应文本）的硬性上限。
+在 `xhigh` 或 `max` 级别时，请设置较大的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)。它是总输出（思考加响应文本）的硬性上限。
 
 Claude Opus 5.5 还支持通过每条消息的 `output_config` [在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)，这会保留提示缓存。
 
@@ -318,7 +327,7 @@ Claude Sonnet 5.5 支持全部五个 effort 级别，在 Claude API 上默认值
 
 除非您的工作负载是智能体类或对延迟敏感的，否则请从 `high` 开始。对于智能体编码和多步骤工具使用，定义明确的任务从 `medium` 开始，较难或较长的任务则改用 `high`。对于聊天和其他对延迟敏感的工作，从 `medium` 或 `low` 开始。只有在您的评估显示质量有所提升时，才使用 `xhigh` 或 `max`。
 
-设置 `max_tokens` 时，请为思考和回复预留空间。即使不返回思考内容，思考也会计入 `max_tokens`。对于智能体编码，请将 `max_tokens` 设置为模型的最大值 128,000，并对响应进行流式传输（请参阅[流式消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)）。
+设置 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 时，请为思考和回复预留空间。即使不返回思考内容，思考也会计入该上限。对于智能体编码，请将其设置为模型的最大值 128,000，并对响应进行流式传输（请参阅[流式消息](https://platform.claude.com/docs/zh-CN/build-with-claude/streaming)）。
 
 要让模型不先思考就直接响应，请发送 `thinking: {"type": "between_tools"}`，而不是 `"disabled"`。它适用于 `low`、`medium` 和 `high` effort。在 `xhigh` 或 `max` 下它会返回 400 错误，因此在这些级别请使用自适应思考（默认设置）。请参阅[在没有前置思考的情况下运行](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5#running-without-up-front-thinking)。
 
@@ -328,9 +337,13 @@ See also: [为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/
 
 **[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview)** — *For high-volume, latency-sensitive tasks such as classification, extraction, and routing*
 
-Claude Haiku 5.5 支持全部五个 effort 级别，默认值为 `medium`。Effort 是控制模型思考量的主要手段，进而影响质量、延迟和成本。对于大多数工作（包括智能体编码），**从 `medium` 开始**。对于聊天、简短的工具任务以及简单的高吞吐量请求，使用最便宜、最快的级别 `low`。在较长的智能体提示中，模型在 `low` 下更可能跳过搜索、提前停止或跳过检查。对于知识工作、较长的智能体任务和严格的指令遵循，使用 `high`。只有在您的评估显示质量有所提升时，才使用 `xhigh` 或 `max`，并在性能、成本和速度方面将其与 Claude Sonnet 5.5 进行比较。思考默认开启并计入 `max_tokens`，因此请为其预留空间。
+Claude Haiku 5.5 支持全部五个 effort 级别，默认值为 `medium`。Effort 是控制模型思考量的主要手段，进而影响质量、延迟和成本。对于大多数工作（包括智能体编码），**从 `medium` 开始**。对于其他工作：
 
-要减少思考，请降低 effort 级别。您也可以在 `high` 及以下 effort 时发送 `thinking: {"type": "disabled"}`。在 `xhigh` 或 `max` 下，该设置会返回 400 错误，因此在这些级别请使用自适应思考：省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`。
+* 对于聊天、简短的工具任务以及简单的高吞吐量请求，使用最便宜、最快的级别 `low`。在较长的智能体提示中，模型在 `low` 下更可能跳过搜索、提前停止或跳过检查。
+* 对于知识工作、较长的智能体任务和严格的指令遵循，使用 `high`。
+* 只有在您的评估显示质量有所提升时，才使用 `xhigh` 或 `max`。在这些级别下，还请在性能、成本和速度方面与 Claude Sonnet 5.5 进行比较。
+
+思考默认开启并计入 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)，因此请为其预留空间。要减少思考，请降低 effort 级别。您也可以在 `high` 及以下 effort 时发送 `thinking: {"type": "disabled"}`。在 `xhigh` 或 `max` 下，该设置会返回 400 错误，因此在这些级别请使用自适应思考：省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {"type": "adaptive"}`。
 
 在[支持的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上，Claude Haiku 5.5 还允许您通过每条消息的 `output_config` [在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)，这会保留提示缓存。使用 `thinking: {"type": "disabled"}` 时，effort 无法在对话中途更改：级别不同的每条消息 `output_config.effort` 会返回 400 错误。要为每个轮次调整 effort，请使用自适应思考。
 
@@ -358,13 +371,11 @@ Claude Opus 5 支持全部五个 effort 级别。**从默认值 `high` 开始**�
 
 Effort 控制的是思考量，而不是可见响应的长度：在 Claude Opus 5 上，更改 effort 并不能可靠地缩短响应，因此请改为[通过提示控制长度](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#response-length-and-verbosity)。
 
-API 默认值为 `high`。要使用其他级别，请显式设置 `effort`。您传入的值会覆盖默认值。
-
-在 Claude Opus 5 上，在 `xhigh` 或 `max` effort 下无法禁用思考：在这些级别设置 `thinking: {"type": "disabled"}` 的请求会返回 400 错误。请参阅[结合思考使用 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-with-thinking)。
-
 在 `xhigh` 或 `max` effort 下运行 Claude Opus 5 时，请设置较大的 `max_tokens`，以便模型有空间在子智能体和工具调用之间进行思考和操作。从 64k 令牌开始并在此基础上调整是一个合理的默认做法。
 
 在[支持的平台](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上，Claude Opus 5 还支持通过每条消息的 `output_config` [在对话中途更改 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)，这会保留提示缓存。
+
+在 Claude Opus 5 上，`thinking: {"type": "disabled"}` 在 `xhigh` 或 `max` effort 下，或与按消息的 effort 更改一起使用时，会返回 400 错误。为避免该错误，请省略 `thinking` (csharp, go: `Thinking`) 字段或发送 `thinking: {"type": "adaptive"}`。
 
 See also: [为 Claude Opus 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5)
 
@@ -461,11 +472,10 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
 ## 最佳实践
 
-1. **显式设置努力程度：**&#x41;PI 默认为 `high`（Claude Opus 5.5 和 Claude Haiku 5.5 上为 `medium`），但合适的起点取决于您的模型和工作负载。
-2. **对于对速度敏感或简单的任务使用 low：**&#x5F53;延迟很重要或任务较为简单时，低努力程度可以显著减少响应时间和成本。
+1. **显式设置努力程度：**[默认值因模型而异](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#models-that-default-to-medium)，[合适的起点](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)取决于您的模型和工作负载。
+2. **使级别与任务相匹配：**&#x5BF9;于简单或对速度敏感的任务使用 `low`，它可以显著减少响应时间和成本。智能体编码和复杂推理则受益于较高的级别。
 3. **测试您的用例：**&#x52AA;力程度的影响因任务类型而异。在部署之前，请评估其在您特定用例上的表现。
-4. **考虑动态努力程度：**&#x6839;据任务复杂度调整努力程度。简单查询可能适合低努力程度，而智能体编码和复杂推理则受益于高努力程度。在单个对话中改变努力程度之前，请先参阅下一条。
-5. **在缓存的对话中保持顶层努力程度不变：**&#x5728;请求之间更改顶层努力程度值可能会使全部或部分[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)失效，因此请在不同工作负载之间改变它，而不是在依赖缓存命中的对话中改变。在支持的模型上，请改用[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) 更改，这样可以保留缓存。请参阅[思考与提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。
+4. **在缓存的对话中保持顶层努力程度不变：**&#x5728;请求之间更改它可能会[使全部或部分提示缓存失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-and-prompt-caching)。要改变级别并保留缓存，请在[支持该功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message#feature-availability)上使用[按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message)。
 
 ## 后续步骤
 
@@ -489,26 +499,54 @@ Effort在部分模型上可用，并具备零数据保留和HIPAA 就绪资格�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：始终开启。在请求中设置 `output_config.effort`。未设置值时，采用模型的默认级别。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。在智能体的模型对象上或在会话的模型覆盖中设置 `effort`。未设置值时，采用默认级别，对于某些模型，该默认级别与 Messages API 的默认级别不同。
 
-* 可用性：始终开启
-* 用法：在请求中设置 `output_config.effort`。未设置值时，采用模型的默认级别。
+#### Claude API
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | 所有支持的平台 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Mythos Preview、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
-* 可用性：始终开启
-* 用法：在智能体的模型对象上或会话的模型覆盖中设置 `effort`。未设置值时，Managed Agents 会填入模型的默认值。
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-| 可用 | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-| 可用 | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
 ### 数据处理
 
@@ -516,7 +554,7 @@ Effort在部分模型上可用，并具备零数据保留和HIPAA 就绪资格�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 
 适用的端点：
 

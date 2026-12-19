@@ -29,13 +29,13 @@ Claude writes and runs Python code, R code, and shell commands. In the cloud, Nu
 
 On your own computer, Claude can use Python and R with common packages. R downloads the first time you use it, and Claude can install other Python, conda, CRAN, and Bioconductor packages your task needs. Bioconductor data packages, such as GO.db, don't work there yet. Code there can download packages but can't reach other websites.
 
-If you [run code directly on Windows](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#run-code-directly-on-windows), R and conda packages don't work yet, and malicious code could reach other websites.
+If you [run code directly on Windows](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#run-code-directly-on-windows), Claude can run R scripts with the R you've installed. Conda packages and Claude Science's built-in R don't work yet, and malicious code could reach other websites.
 
 Claude Science doesn't work in Incognito chats.
 
 ## Use a package mirror
 
-In the [virtual machine on your own computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), Claude can install Python and conda packages from your organization's mirror. This needs Claude desktop app version 19.9903.1 or later. For a mirror whose name ends in `.lan` or points to a private network address, use version 19.28495 or later. Names ending in `.internal`, `.local`, or `.home.arpa` aren't supported in the virtual machine.
+In the [virtual machine on your own computer](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-your-own-computer), Claude can install Python and conda packages from your organization's mirror. This needs Claude desktop app version 19.9903.1 or later. For a mirror whose name ends in `.lan` or points to a private network address, use version 19.28495 or later. Names ending in `.internal`, `.local`, or `.home.arpa` aren't supported in the virtual machine. With version 19.39161 or later, code you [run directly on Windows](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#run-code-directly-on-windows) can use a Python mirror that needs no login.
 
 1. Save the mirror's addresses:
    * **Pro, Max, and Ultra**: in the Claude desktop app, go to **Settings > Capabilities** and fill in **Package mirror**.
@@ -44,7 +44,9 @@ In the [virtual machine on your own computer](https://claude.com/docs/claude-sci
 3. If the mirror needs a login, each person adds their own. In the Claude desktop app, go to **Settings > Capabilities**. Under **Package mirror**, select **Add** next to **Your login**, and save your username and password or token. To use a file instead, add the line `machine MIRROR_HOST login USERNAME password TOKEN` to `.claude-science/conda/.netrc` in your home folder. Create the file if needed, and make it readable only by you.
 4. Restart the Claude desktop app on each computer.
 
-Machines you [connect with remote control](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-with-remote-control) can also use the mirror an Owner saved. When you connect, the terminal names the mirror and shows where to save your login. Packages may still come from public sites, for example if the mirror is on a private network.
+On a [server, lab machine, or cluster](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#on-a-server-lab-machine-or-cluster), Claude installs from the HTTPS mirror named in that machine's `PIP_INDEX_URL`, `pip.conf`, or `.condarc`. If the mirror needs a login, add it to `.netrc` in your home folder there.
+
+Machines you [connect with remote control](https://claude.com/docs/claude-science-in-claude/your-own-compute.md#connect-with-remote-control) can use the mirror an Owner saved if they don't have their own. When you connect, the terminal names the mirror and shows where to save your login. Packages may still come from public sites, for example if the machine's own mirror isn't reachable when Claude Science starts.
 
 ## Data between steps
 

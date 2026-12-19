@@ -345,7 +345,7 @@ API 可能会多次处理同一个请求，因此一个请求可能有多个 spa
 | `gen_ai.operation.name` | `string` | `chat`。当父级是 API 请求的 span 时不存在，此时由该 span 具有此属性。 |
 | `gen_ai.request.model` | `string` | 该模型请求所请求的模型。 |
 | `gen_ai.response.model` | `string` | 仅存在于 Messages API 请求的 span 上。运行该模型请求的模型。 |
-| `error.type` | `string` | 如果模型请求失败，为[错误类型](https://platform.claude.com/docs/zh-CN/api/errors#http-errors)，例如 `rate_limit_error`。如果在没有错误响应的情况下失败，则为 `api_error`。<br />**顾问工具：** 该工具[错误结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#error-results)的 `error_code`。 |
+| `error.type` | `string` | 如果模型请求失败，为[错误类型](https://platform.claude.com/docs/zh-CN/api/errors#http-errors)，例如 `rate_limit_error`。如果在没有错误响应的情况下失败，则为 `api_error`。<br />**Advisor 工具：** 该工具[错误结果](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#error-results)的 `error_code`。 |
 
 ### `anthropic.tool_use`、`anthropic.mcp_tool_use` 和 `anthropic.custom_tool_use`
 

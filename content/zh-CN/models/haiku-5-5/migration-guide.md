@@ -4,15 +4,29 @@ url: https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide
 description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haiku 5.5。启用 Claude Haiku 5.5 的指导内容包括新的模型 ID、会返回错误的设置、思考方面的变更，以及针对每个起始模型的检查清单。
 ---
 
-<Note>
-  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，通常只需更改您的智能体的 `model` 字段。详细信息请参阅 Managed Agents 文档中"迁移"页面的[在模型版本之间迁移](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)部分。
-</Note>
+让 Claude 帮助您迁移代码
 
-让 Claude Code 为您迁移代码
+迁移现有项目:
 
 ```text
 /claude-api migrate 将此项目迁移到 claude-haiku-5-5
 ```
+
+检查哪些内容会出问题:
+
+```text
+/claude-api 列出迁移到 claude-haiku-5-5 时会出问题的内容。不要编辑代码。
+```
+
+Explain it:
+
+```text
+阅读 https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide 并解释迁移到 Claude Haiku 5.5 会带来哪些变化
+```
+
+<Note>
+  本指南涵盖 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 代码的迁移。如果您使用 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)，请按照[将智能体迁移到新模型的步骤](https://platform.claude.com/docs/zh-CN/managed-agents/migration#prepare-for-the-new-model)进行操作。
+</Note>
 
 本指南介绍如何将调用 Claude Haiku 4.5 的代码迁移到 Claude Haiku 5.5。对于调用 Claude Haiku 3.5 或 Claude Haiku 3 的代码，还需进行[从 Claude Haiku 3.5 及更早的 Haiku 模型迁移到 Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#migrating-from-haiku-35) 中的更改。如果您想改为升级到 Sonnet 或 Opus 模型，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。关于 Claude Haiku 4.5 的可用期限，请参阅[模型弃用](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations)。
 
@@ -31,9 +45,10 @@ description: 借助本迁移指南，从早期 Haiku 模型切换到 Claude Haik
 7. 如果您使用计算机使用功能，请将 `computer_20250124` 替换为 `computer_toolset_20260801` 工具集。在 Amazon Bedrock 上，`computer_20251124` 也可以使用。请参阅[将计算机使用迁移到工具集](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#computer-use-toolset)。
 8. 如果您通过不同的账户重放已存储的对话，请通过生成每个对话的账户来重放该对话。请参阅[通过生成思考块的账户重放思考块](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#replay-thinking-blocks-through-the-producing-account)。
 9. 如果您的代码在同一对话的请求之间更改 `system`、`tools` 或较早的 `messages`，并将思考块发回，请保持对话仅追加（append-only）。请参阅[保持较早的轮次不变](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#keep-earlier-turns-unchanged)。
-10. 处理 `stop_reason: "refusal"`。Claude Haiku 5.5 运行的安全分类器可能会拒绝请求，并且它没有服务器端回退机制。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
-11. 如果您的提示要求模型在响应中写出其推理过程，例如放在 `<thinking>` 或 `<reasoning>` 标签中，请移除这些指示。Claude Haiku 5.5 可能会拒绝包含此类指示的请求，并返回 `reasoning_extraction` 类别。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
-12. 如果您的代码会重新缩放点坐标或边界框坐标，请使用 Claude Haiku 5.5 的长边限制和视觉令牌限制。使用其他限制可能导致坐标出错且不会报错。请参阅[无法预先调整大小时重新缩放坐标](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。
+10. 如果路由器或回退机制在模型之间移动对话，请继续发送该对话的完整历史。某些切换会丢弃其推理过程。请参阅[检查模型切换](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#check-model-switches)。
+11. 处理 `stop_reason: "refusal"`。Claude Haiku 5.5 运行的安全分类器可能会拒绝请求，并且它没有服务器端回退机制。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
+12. 如果您的提示要求模型在响应中写出其推理过程，例如放在 `<thinking>` 或 `<reasoning>` 标签中，请移除这些指示。Claude Haiku 5.5 可能会拒绝包含此类指示的请求，并返回 `reasoning_extraction` 类别。请参阅[安全防护拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#safeguard-refusals)。
+13. 如果您的代码会重新缩放点坐标或边界框坐标，请使用 Claude Haiku 5.5 的长边限制和视觉令牌限制。使用其他限制可能导致坐标出错且不会报错。请参阅[无法预先调整大小时重新缩放坐标](https://platform.claude.com/docs/zh-CN/build-with-claude/vision-coordinates#rescale-coordinates-when-you-cannot-pre-resize)。
 
 如果您的组织在 Claude Haiku 4.5 上有 [Priority Tier](https://platform.claude.com/docs/zh-CN/api/service-tiers#supported-models) 承诺，请单独规划容量：Claude Haiku 5.5 不支持 Priority Tier。
 
@@ -102,26 +117,15 @@ Claude Haiku 5.5 配置思考的方式与 Claude Haiku 4.5 不同。`thinking` �
 }
 ```
 
-自适应思考默认开启，因此即使请求未设置 `thinking`，响应也可能以一个或多个 `thinking` 块开头。请保持 `thinking` 未设置或将其设置为 `{"type": "adaptive"}`，并使用 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 作为控制手段：在 Claude Haiku 4.5 不使用思考或使用较小预算以节省令牌的场景中，请选择较低的 effort 级别。在较低级别下，模型思考更少，并且对于较简单的请求可以完全跳过思考。有关提示指导，请参阅[使用 effort 控制思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)。请按内容块的 `type` 字段而非位置来选择内容块，并将 `thinking` 块原样连同工具结果一起传回。
+请省略 `thinking` 字段或发送 `thinking: {"type": "adaptive"}`，并使用 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 作为控制手段。在 Claude Haiku 4.5 不使用思考或使用较小预算以节省令牌的场景中，请选择较低的 effort 级别。在较低级别下，模型思考更少，并且对于较简单的请求可以完全跳过思考。有关提示指导，请参阅[使用 effort 控制思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5#use-effort-to-control-thinking)。
 
-思考令牌计入 `max_tokens`，因此 `max_tokens` 较小的请求可能会在一个 `thinking` 块之后、任何文本之前以 `stop_reason: "max_tokens"` 停止。如果您为 Claude Haiku 4.5 设置了较小的 `max_tokens`，请提高该值以为思考留出空间，或选择较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。
+除非您使用 `thinking: {"type": "disabled"}` [关闭思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#turning-thinking-off)，否则自适应思考处于开启状态。即使您的请求未设置 `thinking`，也请为以下行为做好准备：
 
-来自较早助手轮次的思考块会保留在上下文中并计为输入令牌，而 Claude Haiku 4.5 只保留最新轮次的思考块。因此，多轮对话携带的输入令牌会比仅由分词器变更所能解释的更多。要移除较旧的思考块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。请参阅[各模型的思考块保留](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)。
-
-默认情况下，Claude Haiku 5.5 返回的每个 `thinking` 块的 `thinking` 字段为空，仅包含 `signature`，而 Claude Haiku 4.5 返回摘要形式的思考。要接收摘要形式的思考，请设置 `thinking: {"type": "adaptive", "display": "summarized"}`。
-
-Claude Haiku 5.5 接受强制的 `tool_choice`（`any` 或指定名称的工具），但响应会以工具调用开头，且没有 `thinking` 块。要让模型在调用工具之前进行思考，请使用 `tool_choice: {"type": "auto"}`，并在提示中说明何时使用该工具。
-
-从 Claude Haiku 4.5 切换到 Claude Haiku 5.5 的对话会保留其推理过程。对于其他切换，则取决于所涉及的两个模型：
-
-| 切换 | 是否保留推理过程 |
-| ----- | ----- |
-| 切换到 Claude Haiku 5.5，来源为 Claude Haiku 4.5 或更早版本、Claude Sonnet 5 或更早版本，或 Claude Opus 4.8 或更早版本 | 是 |
-| 切换到 Claude Haiku 5.5，来源为任何其他模型 | 否。API 会丢弃该模型的思考块而不报错。 |
-| 从 Claude Haiku 5.5 切换到 Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2 或 Claude Mythos 5.2 | 是，但仅限 Claude API 和 Claude Models on Google Cloud (Google managed) |
-| 从 Claude Haiku 5.5 切换到任何其他模型 | 否 |
-
-请参阅[切换模型再切换回来](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。对于不涉及 Claude Haiku 5.5 的切换，请参阅[在 Claude API 上哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
+* **响应可能以思考块开头。** 请按内容块的 `type` 字段而非位置来选择内容块。将 `thinking` 块原样连同工具结果一起传回。
+* **思考计入 `max_tokens`。** 限制较小的请求可能会在任何文本之前以 `stop_reason: "max_tokens"` 停止。请提高该限制以为思考留出空间，或选择较低的 effort 级别。
+* **较早的思考会增加输入令牌。** Claude Haiku 5.5 会在上下文中[保留来自较早轮次的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-block-preservation-by-model)，而 Claude Haiku 4.5 只保留最新轮次的思考块。要移除较旧的思考块，请使用[思考块清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#thinking-block-clearing)。
+* **思考文本默认为空。** 每个块的 `thinking` 字段为空，仅包含 `signature`。要像在 Claude Haiku 4.5 上那样接收摘要形式的思考，请设置 `thinking: {"type": "adaptive", "display": "summarized"}`。
+* **强制工具调用会跳过思考。** 当 `tool_choice` 设置为 `any` 或指定名称的工具时，响应会以工具调用开头。要让模型先进行思考，请使用 `tool_choice: {"type": "auto"}`，并在提示中说明何时使用该工具。
 
 ## 移除采样参数
 
@@ -157,6 +161,12 @@ Claude Haiku 5.5 支持用于网页内任务的[浏览器使用工具](https://p
 未通过 “prefix check”（[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)）可能会也可能不会导致 [400 错误](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)。要识别并处理这两种情况，请参阅[思考块的前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks)。
 
 有关会触发该错误的更改以及应采取的替代做法，请参阅[如果您的代码更改了系统提示、工具或历史](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-to-check)。
+
+## 检查模型切换
+
+如果路由器或回退机制在模型之间移动对话，请[继续发送该对话的完整历史](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#switching-models)。从 Claude Haiku 4.5 切换到 Claude Haiku 5.5 会保留对话的推理过程。Claude Haiku 4.5 无法读取 Claude Haiku 5.5 的思考块，因此 API 会在发送到 Claude Haiku 4.5 的请求中丢弃这些思考块而不报错。
+
+对于其他切换，请参阅[哪些模型切换会保留推理](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking#which-model-switches-keep-reasoning)。
 
 ## 从 Claude Haiku 3.5 及更早的 Haiku 模型迁移到 Claude Haiku 5.5
 

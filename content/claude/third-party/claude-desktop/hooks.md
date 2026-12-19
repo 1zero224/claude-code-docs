@@ -54,7 +54,7 @@ A plugin's source decides where its hooks run:
 | Uploaded by the user | Yes | Yes |
 | Installed by the user from another marketplace | If installed outside **Code** | If installed for Claude Code |
 
-Hooks in chats require Claude Desktop 1.52386.0 or later, and marketplace hooks in Code sessions require 1.32352.0 or later. In an SSH session, plugin hooks [run on the remote host, within limits](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#plugin-hooks-on-the-remote-host).
+Hooks in chats require Claude Desktop 1.52386.0 or later, and marketplace hooks in Code sessions require 1.32352.0 or later. In an SSH session, plugin hooks [run on the remote host, within limits](https://claude.com/docs/third-party/claude-desktop/ssh-plugins.md#plugin-hooks-on-the-remote-host).
 
 Setting `disableAllHooks` in a device's Claude Code managed settings turns off plugin hooks and your managed hooks. To keep your own hooks, [turn off user hooks](#turn-off-user-hooks) instead.
 

@@ -4,7 +4,7 @@
 
 ## 前置条件
 
-- Claude Team 计划、Enterprise 计划或具有父组织的 Console 组织（请参阅**[启用 SSO 前的重要注意事项](https://support.claude.com/en/articles/10276682)**了解 Console 父组织要求）
+- Claude Team 计划、Enterprise 计划或具有父组织的 Console 组织（请参阅**[启用 SSO 前的重要注意事项](https://support.claude.com/en/articles/10276682)**了解 Console 父组织的要求）
 
 - 所有者或主所有者角色 (Team 和 Enterprise) 或管理员角色 (Console)
 
@@ -12,15 +12,15 @@
 
 - Entra 中的全局管理员或应用程序管理员角色
 
-- 您的域已在 Claude 的身份和访问设置中验证 — 请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**了解完整的设置路径，包括域验证
+- 您的域已在组织设置中验证 — 请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**了解完整的设置路径，包括域验证
 
 ## 查找配置值的位置
 
-下面引用的实体 ID、回复 URL (ACS URL) 和 SCIM 凭证在您的身份和访问设置中的 WorkOS 设置流程中提供 — 不是通过联系支持获得。
+下面引用的实体 ID、回复 URL (ACS URL) 和 SCIM 凭证在您组织设置中的 WorkOS 设置流程中提供 — 不是通过联系支持获得。
 
 - **Team 和 Enterprise 计划：**转到**[claude.ai/admin-settings/identity](https://claude.ai/admin-settings/identity)**
 
-- **Console 组织：**转到**[platform.claude.com/settings/identity](https://platform.claude.com/settings/identity)**
+- **Console 组织：**转到**[platform.claude.com/settings/security](https://platform.claude.com/settings/security)**
 
 在那里启动 SSO 设置流程，并在执行以下步骤时将其与 Entra 管理中心并排打开。
 
@@ -34,17 +34,17 @@
 
 2. 在库中搜索“Claude”。如果可用，选择它；否则选择**创建您自己的应用程序**并将其命名为“Claude”。
 
-3. 选择**集成您在库中找不到的任何其他应用程序**并单击“创建。”
+3. 选择**集成您在库中找不到的任何其他应用程序**并单击“创建”。
 
 ## 步骤 2 — 配置 SAML SSO
 
 1. 在您的新应用程序中，单击**单点登录 → SAML**。
 
-2. 在**基本 SAML 配置**中，输入：来自 WorkOS 设置流程的**标识符（实体 ID）**、来自 WorkOS 设置流程的**回复 URL (ACS URL)** 和**登录 URL：****<https://claude.ai/login>**。
+2. 在**基本 SAML 配置**中，输入：来自 WorkOS 设置流程的**标识符 (Entity ID)**、来自 WorkOS 设置流程的**回复 URL (ACS URL)** 和**登录 URL：<https://claude.ai/login>**。
 
 3. 在**属性和声明**中，确保电子邮件声明设置为发送 user.mail（或您将用于 SCIM 的相同属性）。
 
-4. 下载**联合元数据 XML** 并在出现提示时在 WorkOS 设置流程中上传。
+4. 下载**联合元数据 XML** 并在系统提示时在 WorkOS 设置流程中上传。
 
 ## 步骤 3 — 配置 SCIM 预配
 
@@ -74,7 +74,7 @@
 
 1. 如果您启用了 SCIM，请触发预配周期并确认人员出现在 Claude 的管理设置中。
 
-2. 让测试用户完成 SSO 登录并验证他们进入您的组织工作区。
+2. 让测试用户完成 SSO 登录并验证他们进入您组织的工作区。
 
 ---
 

@@ -16,7 +16,7 @@ agent:
 
 借助 [Code Review](https://claude.com/product/code-review)，Claude 会审查您 GitHub 仓库中的 Pull Request。多个 Agent 会结合周围代码阅读每项更改，查找逻辑错误、安全漏洞或破损的边界情况等问题。验证步骤会在报告发现之前对照代码检查这些发现。
 
-发现以内联评论的形式出现在相关代码行上，按[严重程度](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)排序，并在 Pull Request 上附带摘要和检查运行。审查本身不会批准或阻止 Pull Request。如果仓库的 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略文件使用了审查结果，该结果会计入审批。
+发现以内联评论的形式出现在相关代码行上，按[严重程度](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#severity-levels)排序，并在 Pull Request 上附带检查运行。审查本身不会批准或阻止 Pull Request。如需根据审查结果设置必须由谁审批，请使用 [Claude Approvals](https://code.claude.com/docs/zh-CN/approvals.md) 策略文件。
 
 ![审查分为四个阶段的示意图。GitHub 上的 Pull Request 被交给多个 Agent，它们在 Anthropic 基础设施上并行搜索。验证步骤剔除误报，剩余的发现经过去重并按严重程度排序，然后审查将内联评论、摘要和检查运行发布回 GitHub。](https://mintcdn.com/claude-code/gLJVaPQEgKC8ZyUD/images/code-review-pipeline.svg?fit=max\&auto=format\&n=gLJVaPQEgKC8ZyUD\&q=85\&s=0351c96df9efa3105172eb00a672f130)
 
@@ -24,7 +24,7 @@ agent:
 >
 > Code Review 使用 AI 审查代码，可能会遗漏错误、安全漏洞或其他问题。没有发现的审查并不意味着您的代码没有错误或是安全的。
 
-要启用 Code Review，需由您 Claude 组织的 Owner 按照[设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)进行操作。如需通过其他方式获取审查，可在任何套餐上于 Claude Code 会话中运行 [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local)，或[比较所有选项](#compare-ways-to-get-a-review)。
+要启用 Code Review，需由您 Claude 组织的 Owner 或 [Claude Ship 管理员](https://code.claude.com/docs/zh-CN/claude-ship.md#delegate-claude-ship-administration)按照[设置 Code Review](https://code.claude.com/docs/zh-CN/code-review-setup.md)进行操作。如需通过其他方式获取审查，可在任何套餐上于 Claude Code 会话中运行 [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local)，或[比较所有选项](#compare-ways-to-get-a-review)。
 
 ## 可用性
 
@@ -89,11 +89,11 @@ Code Review 会选择运行审查所用的 Claude 模型，其管理设置中不
 * **Standard**：在深度、速度和成本之间取得平衡。默认级别。
 * **Deep**：最深入的检查。耗时最长，成本最高。
 
-Owner [为组织选择一个级别](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)，并可以为单个仓库覆盖该级别，例如为常规代码库使用 Quick，为关键代码库使用 Deep。有关影响每次审查成本的其他因素，请参阅 [Code Review 成本和使用情况](https://code.claude.com/docs/zh-CN/code-review-costs.md)。
+Owner 或 Claude Ship 管理员[为组织选择一个级别](https://code.claude.com/docs/zh-CN/code-review-setup.md#set-the-default-review-level)。他们可以为单个仓库覆盖该级别，例如为常规代码库使用 Quick，为关键代码库使用 Deep。有关影响每次审查成本的其他因素，请参阅 [Code Review 成本和使用情况](https://code.claude.com/docs/zh-CN/code-review-costs.md)。
 
 ### 审查可以访问的内容
 
-审查通过 Owner [在设置期间安装](https://code.claude.com/docs/zh-CN/code-review-setup.md#turn-on-code-review)的 Claude GitHub App 访问您的仓库：
+审查通过 Owner 或 Claude Ship 管理员[在设置期间安装](https://code.claude.com/docs/zh-CN/code-review-setup.md#turn-on-code-review)的 Claude GitHub App 访问您的仓库：
 
 * **运行位置**：在 Anthropic 基础设施上的托管环境中运行。审查不会在[自托管环境](https://code.claude.com/docs/zh-CN/self-hosted-environments)中运行。
 * **读取和写入的内容**：在审查过程中，对仓库的访问是只读的，审查不会推送提交。在 Pull Request 上，它会发布评论和[检查运行](https://code.claude.com/docs/zh-CN/code-review-pull-requests.md#check-run-output)，解决自己之前的评论线程，并可以用 👀 回应评论命令。该应用本身拥有由其他 Claude 功能共享的[更广泛的权限集](https://code.claude.com/docs/zh-CN/github-actions.md#github-app-permissions)。
@@ -110,7 +110,7 @@ Owner [为组织选择一个级别](https://code.claude.com/docs/zh-CN/code-revi
 
 | 选项 | 启动审查的方式 | 运行位置 | 谁可以使用 |
 | :- | :- | :- | :- |
-| [Code Review](#how-reviews-work) | Pull Request 活动（取决于仓库的设置）或 `@claude review` 评论 | Anthropic 基础设施 | 拥有 GitHub 仓库、使用 Team 或 Enterprise 套餐的组织，在 Owner 启用后即可使用 |
+| [Code Review](#how-reviews-work) | Pull Request 活动（取决于仓库的设置）或 `@claude review` 评论 | Anthropic 基础设施 | 拥有 GitHub 仓库、使用 Team 或 Enterprise 套餐的组织，在 Owner 或 Claude Ship 管理员启用后即可使用 |
 | [`/code-review`](https://code.claude.com/docs/zh-CN/code-review-local) | 您在自己的分支上运行该命令 | 您的 Claude Code 会话 | 任何人，任何套餐 |
 | [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) | 您从 Claude Code 启动 | 云沙箱 | 需要使用 claude.ai 账户登录。有关可用性，请参阅 [Ultrareview](https://code.claude.com/docs/zh-CN/ultrareview.md) |
 | 在您自己的 CI 中运行 Claude，使用 [GitHub Actions](https://code.claude.com/docs/zh-CN/github-actions.md) 或 [GitLab CI/CD](https://code.claude.com/docs/zh-CN/gitlab-ci-cd.md) | 您的流水线事件，例如每个 Pull Request 或 merge request | 您自己的 CI 运行器 | 在 GitHub 或 GitLab 上拥有 Claude API 密钥或云提供商凭据的任何人 |

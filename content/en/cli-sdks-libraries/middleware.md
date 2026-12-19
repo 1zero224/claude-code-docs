@@ -236,20 +236,24 @@ Call `call_next(request)` (typescript: `next(request)`; csharp: `next(request, c
   ```rust Rust
   use anthropic::{ClientBuilder, middleware};
 
-  let logging = middleware::from_fn(|request, next| async move {
-      // Before the request
-      println!("-> {} {}", request.method(), request.uri());
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let logging = middleware::from_fn(async |request, next| {
+          // Before the request
+          println!("-> {} {}", request.method(), request.uri());
 
-      // Forward the request to the next handler
-      let response = next.run(request).await?;
+          // Forward the request to the next handler
+          let response = next.run(request).await?;
 
-      // After the request
-      println!("<- {}", response.status());
+          // After the request
+          println!("<- {}", response.status());
 
-      Ok(response)
-  });
+          Ok(response)
+      });
 
-  let client = ClientBuilder::from_env().middleware(logging).build()?;
+      let client = ClientBuilder::from_env().middleware(logging).build()?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -398,7 +402,11 @@ You can add middleware to one request without changing the client. In this examp
   let client = ClientBuilder::from_env().middleware(logging).build()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
 
   // For this request, the SDK adds `timing` to the end of the client's middleware
   // list. The SDK doesn't replace the client's middleware.
@@ -439,19 +447,17 @@ SDK middleware is available or in beta, depending on the API.
 
 ### API support
 
-#### [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)**: Runs on your SDK client’s calls to the Managed Agents API. It does not see the model calls the agent makes inside its loop.
 
-* Availability: Available
+#### Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| Status | Cloud platforms |
-| ----- | ----- |
-| Available | All supported platforms |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | [All models](https://platform.claude.com/docs/en/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview) | Beta | All models |
 
-#### [Managed Agents](https://platform.claude.com/docs/en/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock), [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry)
 
-* Availability: Available
-* Usage: Runs on your SDK client’s calls to the Managed Agents API. It does not see the model calls the agent makes inside its loop.
-
-| Status | Cloud platforms |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | Status | Models |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) | Available | All models |

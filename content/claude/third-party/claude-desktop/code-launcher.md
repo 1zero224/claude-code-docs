@@ -54,7 +54,7 @@ The Claude tab, the connection test, and session titles don't go through the lau
 An SSH host's managed settings alone can't make Claude Desktop's sessions use the launcher. Any device where `claudeCodeProcessWrapperEnabled` is `false` or missing, managed by you or not, doesn't use a launcher that the host's settings name.
 
 * **The inference credential in that device's configuration is a [kind that is refused on a remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#inference-credentials-on-the-remote-host)**: Claude Desktop refuses the SSH session at the start
-* **The credential is any other kind**: Claude Desktop starts the Claude Code engine on the host directly, with that credential or, with [Amazon Bedrock and a named profile](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#amazon-bedrock-with-a-named-profile), with the host's own profile
+* **The credential is any other kind**: Claude Desktop starts the Claude Code engine on the host directly, with that credential or, with [Amazon Bedrock and a named profile](https://claude.com/docs/third-party/claude-desktop/ssh-bedrock.md#amazon-bedrock-with-a-named-profile), with the host's own profile
 
 ### Keep users from turning the launcher off
 
@@ -70,15 +70,14 @@ If the run doesn't end with status 0 within the limit, the session doesn't start
 
 ## A launcher that runs its own copy of Claude Code
 
-Where a launcher on an SSH host has to run its own copy of Claude Code, such as one built into a container image, Claude Desktop accepts the version that it passed and up to 30 patch releases after it. Claude Desktop 19.28495.1 or later also accepts up to 10 patch releases before it, but none before 2.1.341. If it passed 2.1.355, it accepts 2.1.345 to 2.1.385. Before Claude Desktop 19.28495.1, Claude Desktop accepts no version before the one it passed. Claude Desktop doesn't accept a pre-release build or a release that needs a newer Claude Desktop.
+Where a launcher on an SSH host has to run its own copy of Claude Code, such as one built into a container image, Claude Desktop accepts the version that it passed and up to 30 patch releases after it. Claude Desktop 19.28495.1 or later also accepts up to 10 patch releases before it, but none before 2.1.341. If it passed 2.1.355, it accepts 2.1.345 to 2.1.385. Claude Desktop doesn't accept a pre-release build or a release that needs a newer Claude Desktop.
 
 Claude Desktop still accepts only the version that it passed in these cases:
 
 * A launcher on the device itself
 * A device where [`sshHostProgramsPreinstalled`](https://claude.com/docs/third-party/claude-desktop/configuration#sshhostprogramspreinstalled) is `true`
 * A device that gets its configuration from the [Enterprise Admin Console](https://claude.com/docs/third-party/claude-desktop/admin-console.md)
-
-Before Claude Desktop 18.35363.0, Claude Desktop accepts only the version that it passed, on an SSH host too.
+* A device that runs a Claude Desktop version before 18.35363.0
 
 Where the launcher runs its own copy, do the following:
 
@@ -149,7 +148,7 @@ Claude Desktop itself runs some of Claude's tools, outside the launcher and your
 
 * **The development server for the Browser pane, and the Terminal pane's tools**: add `mcp__Claude_Browser__preview_start` and `mcp__terminal` to [`disabledBuiltinTools`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledbuiltintools)
 * **The pull request tools, and the tools that act on the Mac, such as showing a file in Finder**: add `mcp__ccd_pr` and `mcp__ccd_host` to `disabledBuiltinTools`
-* **Worktree hooks of a repository or a user's plugin**: set `allowManagedHooksOnly` in Claude Code's managed settings. See [Turn off user hooks](https://claude.com/docs/third-party/claude-desktop/extensions.md#turn-off-user-hooks) for what else it stops
+* **Worktree hooks of a repository or a user's plugin**: set `allowManagedHooksOnly` in Claude Code's managed settings. See [Turn off user hooks](https://claude.com/docs/third-party/claude-desktop/hooks.md#turn-off-user-hooks) for what else it stops
 * **Users' local MCP servers**: set [`isLocalDevMcpEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#islocaldevmcpenabled) to `false`, which also stops local servers inside your sandbox
 
 ## Troubleshoot the launcher

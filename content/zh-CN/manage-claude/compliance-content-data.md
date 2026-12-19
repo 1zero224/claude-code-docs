@@ -183,7 +183,7 @@ Claude 在聊天中创建的 artifact 也可能是代码 artifact（ID 前缀为
 
 ### 聊天上的标签
 
-用户可以在不属于任何项目的聊天上设置标签，例如成本代码。标签以 beta 形式面向符合条件的 Claude Enterprise 组织提供。若要了解您的组织是否符合条件，请参阅 Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
+用户可以在不属于任何项目的聊天上设置标签，例如成本代码。标签面向符合条件的 Claude Enterprise 组织提供。若要了解您的组织是否符合条件，请参阅 Claude 帮助中心的[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 
 [列出聊天](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/list)和[获取聊天消息](https://platform.claude.com/docs/zh-CN/api/compliance/apps/chats/messages/list)会在 `tags` 对象中返回聊天的标签。该对象将每个标签的键映射到该标签的当前值，例如 `{"cost_code": "CC-4410"}`。
 

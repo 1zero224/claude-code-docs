@@ -312,7 +312,7 @@ curl --fail-with-body -sS \
 
 ## 读取插件和插件市场
 
-您组织的插件和插件市场属于 Admin API 的[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)，而不是 Compliance API，但带有 `read:compliance_org_data` 的 Compliance Access Key 可以直接调用插件 API 的读取端点：
+您组织的插件和插件市场属于 Admin API 的[插件 API](https://platform.claude.com/docs/zh-CN/manage-claude/plugins-api)，而不是 Compliance API。在 Compliance API 处于开启状态时，带有 `read:compliance_org_data` 的 Compliance Access Key 可以直接调用插件 API 的读取端点：
 
 * 列出插件和检索插件
 * 列出插件的版本、检索某个版本以及下载某个版本的文件
@@ -325,7 +325,7 @@ curl --fail-with-body -sS \
 
 ## 读取连接器和连接器请求
 
-您组织的连接器及其成员对连接器的请求属于 Admin API 的连接器 API，而不是 Compliance API。带有 `read:compliance_org_data` 的 Compliance Access Key 可以直接调用连接器 API 的读取端点。连接器 API 目前面向 Claude Enterprise 组织处于 beta 阶段，且不适用于已启用 HIPAA 就绪的组织。
+您组织的连接器及其成员对连接器的请求属于 Admin API 的连接器 API，而不是 Compliance API。在 Compliance API 处于开启状态时，带有 `read:compliance_org_data` 的 Compliance Access Key 可以直接调用连接器 API 的读取端点。连接器 API 目前面向 Claude Enterprise 组织处于 beta 阶段，且不适用于已启用 HIPAA 就绪的组织。
 
 下表中的每个路径都以 `/v1/organizations` 开头：
 

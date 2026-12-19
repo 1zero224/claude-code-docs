@@ -36,7 +36,7 @@ description: 创建 Azure Key Vault 密钥，授予 Anthropic 对该密钥的访
 * **名称：** `anthropic-cmek-client-us`
 * **客户端 ID：** `8635ae1a-3e5d-44e8-a4ed-e0f614466f87`
 
-请仅使用此客户端 ID 和名称，切勿使用通过电子邮件或聊天发送给您的客户端 ID 或名称。该应用程序不请求任何 Microsoft Graph 权限。
+请仅使用此客户端 ID 和名称，切勿使用通过电子邮件或聊天发送给您的客户端 ID 或名称。该应用程序不请求任何 Microsoft Graph 权限。您分配的角色允许它读取您的密钥的元数据，并使用该密钥封装和解封装其他密钥。
 
 ### 检查保管库
 
@@ -44,11 +44,12 @@ description: 创建 Azure Key Vault 密钥，授予 Anthropic 对该密钥的访
 
 ```bash
 az keyvault show --name <your-vault-name> \
-  --query "{rbac:properties.enableRbacAuthorization, purge:properties.enablePurgeProtection, pub:properties.publicNetworkAccess, net:properties.networkAcls.defaultAction, ipRules:properties.networkAcls.ipRules, uri:properties.vaultUri, tenantId:properties.tenantId}"
+  --query "{sku:properties.sku.name, rbac:properties.enableRbacAuthorization, purge:properties.enablePurgeProtection, pub:properties.publicNetworkAccess, net:properties.networkAcls.defaultAction, ipRules:properties.networkAcls.ipRules, uri:properties.vaultUri, tenantId:properties.tenantId}"
 ```
 
 | 字段 | 必须为 |
 | ----- | ----- |
+| `sku` | 对于 [AES 密钥](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#choose-a-key-type)，为 `"premium"`。`"standard"` 仅支持软件保护的 RSA 密钥。 |
 | `rbac` | `true` |
 | `purge` | `true`。如果为 `false` 或 `null`，请先启用清除保护。启用后无法再次关闭。 |
 | `pub` | `"Enabled"`。不支持专用终结点。 |
@@ -56,9 +57,21 @@ az keyvault show --name <your-vault-name> \
 
 复制 `uri`（保管库 URI）和 `tenantId`。
 
+### 选择密钥类型
+
+对于每个新密钥，Anthropic 强烈建议使用 256 位 AES。AES 密钥需要 Premium 保管库。同时也支持 RSA 密钥。
+
+| 密钥类型 | `--kty` 值 | 大小 | 保管库 `sku` |
+| ----- | ----- | ----- | ----- |
+| AES，硬件保护（强烈推荐） | `oct-HSM` | 256 位 | Premium |
+| RSA，硬件保护 | `RSA-HSM` | 3072 位或更大 | Premium |
+| RSA，软件保护 | `RSA` | 3072 位或更大 | Standard 或 Premium |
+
+如果您已在 CMEK 中使用 RSA 密钥，请勿为其添加 AES 版本。目前不支持将现有密钥迁移到 AES。
+
 ### 创建密钥并授予访问权限
 
-在本页中，`<ORGANIZATION_UUID>` 是小写形式的您的 [Anthropic 组织 ID](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#prerequisites)。如需使用您已有的密钥，请先[添加组织标签](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#organization-tag)。
+在本页中，`<ORGANIZATION_UUID>` 是小写形式的您的 [Anthropic 组织 ID](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#prerequisites)。如需使用您已有的密钥，请先[添加组织标签](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#organization-tag)。如果保管库的 `net` 为 `"Deny"`，请从保管库允许的地址运行本页中的 `az keyvault key` 命令。
 
 <Tabs>
   <Tab title="Azure 门户">
@@ -81,47 +94,33 @@ az keyvault show --name <your-vault-name> \
         </Frame>
       </Step>
 
-      <Step title="打开 Create a key 页面">
-        打开您的密钥保管库并选择 **Keys**。点击 **Generate/Import**。
-      </Step>
+      <Step title="在您的保管库中创建密钥">
+        在 Cloud Shell 中，切换到 Bash 并运行以下命令。该命令会创建 AES 密钥，将其限制为封装和解封装操作，并添加组织标签。
 
-      <Step title="在您的保管库中创建 RSA 密钥">
-        设置以下值：
+        ```bash
+        az keyvault key create \
+          --vault-name <your-vault-name> \
+          --name <your-key-name> \
+          --kty oct-HSM --size 256 \
+          --ops wrapKey unwrapKey \
+          --tags anthropic-org-<ORGANIZATION_UUID>=true
+        ```
 
-        * **Name：** 密钥的名称
-        * **Key type：** RSA
-        * **RSA key size：** 3072 或更大
+        替换以下占位符：
 
-        点击 **Tags** 旁边的链接。
-      </Step>
+        * **`<your-vault-name>`：** 您的密钥保管库名称
+        * **`<your-key-name>`：** 保管库中其他密钥均未使用的名称（重复使用名称会向现有密钥添加新版本）
+        * **`<ORGANIZATION_UUID>`：** 您的 Anthropic 组织 ID（小写）
 
-      <Step title="添加组织标签">
-        输入以下值：
-
-        * **Tag Name：** `anthropic-org-<ORGANIZATION_UUID>`
-        * **Tag Value：** `true`
-
-        点击 **OK**，然后点击 **Create**。
-
-        <Frame caption="创建大小为 3072 或更大的 RSA 密钥，并将标签 anthropic-org-<ORGANIZATION_UUID> 设置为 true。">
-          ![Azure Key Vault 的 Create a key 页面，显示 RSA、3072 密钥大小，以及设置为 true 的 anthropic-org 标签。](https://platform.claude.com/docs/images/cmek/azure-create-key-tag.png)
-        </Frame>
-      </Step>
-
-      <Step title="限制允许的操作">
-        打开新密钥，然后打开其当前版本。在 **Permitted operations** 下，清除除 **Wrap Key** 和 **Unwrap Key** 之外的所有复选框。点击 **Save**。
-
-        <Frame caption="将允许的操作限制为 Wrap Key 和 Unwrap Key。密钥版本显示组织标签。">
-          ![Azure Key Vault 密钥版本，带有 1 个标签，且 Permitted operations 仅限 Wrap Key 和 Unwrap Key。](https://platform.claude.com/docs/images/cmek/azure-permitted-operations-tag.png)
-        </Frame>
+        如需改为创建 RSA 密钥，请在 Premium 保管库中将 `--kty oct-HSM --size 256` 替换为 `--kty RSA-HSM --size 3072`，或在任意保管库中将其替换为 `--kty RSA --size 3072`。
       </Step>
 
       <Step title="打开密钥的访问控制">
-        打开密钥本身，而不是保管库。选择其 **Access control (IAM)** 选项卡，然后点击 **Add > Add role assignment**。
+        打开您的密钥保管库并选择 **Keys**。打开密钥本身，而不是保管库。选择其 **Access control (IAM)** 选项卡，然后点击 **Add > Add role assignment**。
       </Step>
 
       <Step title="选择角色">
-        在 **Role** 选项卡上，选择 **Key Vault Crypto User**。点击 **Next**。
+        在 **Role** 选项卡上，选择 **Key Vault Crypto Service Encryption User**。点击 **Next**。
       </Step>
 
       <Step title="添加 Anthropic 的服务主体">
@@ -150,23 +149,25 @@ az keyvault show --name <your-vault-name> \
         ```
       </Step>
 
-      <Step title="在您的保管库中创建 RSA 密钥">
+      <Step title="在您的保管库中创建密钥">
+        该命令会创建 AES 密钥，将其限制为封装和解封装操作，并添加组织标签。
+
         ```bash
         az keyvault key create \
           --vault-name <your-vault-name> \
           --name <your-key-name> \
-          --kty RSA --size 3072 \
+          --kty oct-HSM --size 256 \
           --ops wrapKey unwrapKey \
           --tags anthropic-org-<ORGANIZATION_UUID>=true
         ```
 
-        替换占位符：
+        替换以下占位符：
 
-        * **`<your-vault-name>`：** 您的密钥保管库的名称
-        * **`<your-key-name>`：** 密钥的名称
-        * **`<ORGANIZATION_UUID>`：** 小写形式的您的 Anthropic 组织 ID
+        * **`<your-vault-name>`：** 您的密钥保管库名称
+        * **`<your-key-name>`：** 保管库中其他密钥均未使用的名称（重复使用名称会向现有密钥添加新版本）
+        * **`<ORGANIZATION_UUID>`：** 您的 Anthropic 组织 ID（小写）
 
-        如需使用 HSM 支持的密钥，请使用 `--kty RSA-HSM`。
+        如需改为创建 RSA 密钥，请在 Premium 保管库中将 `--kty oct-HSM --size 256` 替换为 `--kty RSA-HSM --size 3072`，或在任意保管库中将其替换为 `--kty RSA --size 3072`。
       </Step>
 
       <Step title="授予 Anthropic 服务主体对您的密钥的访问权限">
@@ -174,7 +175,7 @@ az keyvault show --name <your-vault-name> \
         VAULT_ID=$(az keyvault show --name <your-vault-name> --query id -o tsv)
 
         az role assignment create \
-          --role "Key Vault Crypto User" \
+          --role "Key Vault Crypto Service Encryption User" \
           --assignee-object-id <sp-object-id> \
           --assignee-principal-type ServicePrincipal \
           --scope "${VAULT_ID}/keys/<your-key-name>"
@@ -194,7 +195,7 @@ az keyvault show --name <your-vault-name> \
 
 ### 为您已有的密钥添加组织标签
 
-如果没有组织标签，验证将会失败。密钥必须是 RSA 类型，且大小为 3072 位或更大。
+如果没有组织标签，验证将会失败。密钥必须是[支持的类型](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-azure-key-vault#choose-a-key-type)之一。
 
 无需创建新密钥，而是在 Azure CLI 或 Cloud Shell 中运行以下命令。该命令会将密钥限制为 `wrapKey` 和 `unwrapKey`。它还会覆盖当前版本的标签，因此请将您想保留的所有标签以 `name=value` 形式列在 `--tags` 中。
 

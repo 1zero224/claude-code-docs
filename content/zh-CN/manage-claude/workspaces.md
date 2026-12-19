@@ -279,7 +279,7 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = WorkspaceCreateParams::new("Production");
   let workspace = client.organization().workspaces().create(params).await?;
@@ -406,7 +406,7 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = WorkspaceListParams::new().limit(10).include_archived(false);
   let mut workspaces = client.organization().workspaces().list(params).auto_pager();
@@ -507,7 +507,7 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let workspace = client
       .organization()
@@ -516,7 +516,9 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
       .await?;
 
   println!("id: {}", workspace.id);
-  println!("archived_at: {:?}", workspace.archived_at);
+  if let Some(archived_at) = &workspace.archived_at {
+      println!("archived_at: {archived_at}");
+  }
   ```
 </CodeGroup>
 
@@ -660,26 +662,31 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   ```
 
   ```rust Rust
-  use anthropic::types::organization::workspaces::{
-      NoBillingWorkspaceRole, members::MemberAddParams,
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{NoBillingWorkspaceRole, members::MemberAddParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = MemberAddParams::builder()
-      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
-      .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
-      .build();
-  let member = client
-      .organization()
-      .workspaces()
-      .members()
-      .add(params)
-      .await?;
+      let params = MemberAddParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .add(params)
+          .await?;
 
-  println!("user_id: {}", member.user_id);
-  println!("workspace_role: {}", member.workspace_role);
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -816,24 +823,31 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   ```
 
   ```rust Rust
-  use anthropic::types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams};
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = MemberUpdateParams::builder()
-      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
-      .workspace_role(WorkspaceRole::WorkspaceAdmin)
-      .build();
-  let member = client
-      .organization()
-      .workspaces()
-      .members()
-      .update(params)
-      .await?;
+      let params = MemberUpdateParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(WorkspaceRole::WorkspaceAdmin)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .update(params)
+          .await?;
 
-  println!("user_id: {}", member.user_id);
-  println!("workspace_role: {}", member.workspace_role);
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -942,7 +956,7 @@ Admin API 仍会列出该工作区的密钥，并将其标记为已归档。
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberRemoveParams::builder()
       .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
@@ -1089,8 +1103,6 @@ anthropic-workspace-id: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
   ```
 
   ```java Java
-  import com.anthropic.client.AnthropicClient;
-  import com.anthropic.client.okhttp.AnthropicOkHttpClient;
   import com.anthropic.core.http.HttpResponseFor;
   import com.anthropic.models.messages.Message;
   import com.anthropic.models.messages.MessageCreateParams;
@@ -1146,10 +1158,14 @@ anthropic-workspace-id: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let message = client.messages().create(params).await?;
   if let Some(workspace_id) = message.request_workspace_id() {
       println!("Workspace ID: {workspace_id}");
@@ -1182,11 +1198,11 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 * **支出限制：**&#x9650;制工作区的每月支出。要进行设置，请前往 [Claude Console 中的支出限额](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）。在**工作区限额**下，从下拉菜单中选择工作区。然后点击**每月支出限额**旁边的**设置限额**或**调整限额**。如果 Anthropic 直接向您的组织计费，您还可以设置电子邮件提醒，以便在支出达到您选择的金额时收到通知：请点击**邮件通知**旁边的**添加通知**或**编辑**。
 * **速率限制：**&#x9650;制每分钟请求数、每分钟输入令牌数或每分钟输出令牌数。要进行设置，请前往 [Claude Console 中的速率限制](https://platform.claude.com/spending/rate-limits)，从**工作区**下拉菜单中选择工作区，然后点击模型旁边的**编辑**。
 
-<Note>
-  - 在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上，您无法为默认工作区设置支出限制。
-  - 如果未设置，工作区限制与组织限制相同。
-  - 即使工作区限制的总和超过组织限制，组织范围的限制也始终适用。
-</Note>
+工作区限制遵循以下规则：
+
+* 如果未设置，工作区限制与组织限制相同。
+* 即使工作区限制的总和超过组织限制，组织范围的限制也始终适用。
+* 在 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#spend-limits) 和 [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws#spend-limits) 上，您无法为默认工作区设置支出限制。
 
 默认工作区上的支出限制可能无法统计或阻止该工作区中的某些用量。这包括来自 Claude Console（例如 playground）和 Claude Managed Agents 会话的用量。它还包括成员使用 Claude Console 账户登录并使用默认工作区时的 Claude Code 或 Claude Desktop 用量。您组织的[支出限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-your-own-spend-limit)适用于所有这些用量。
 
@@ -1351,35 +1367,41 @@ Workspace ID: wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
-      .group_by([BetaAnalyticsUsageGroupBy::WorkspaceId])
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+          .group_by([BetaAnalyticsUsageGroupBy::WorkspaceId])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{} {:?}: {}",
-          row.starting_at, row.group.workspace_id, row.usage.total_tokens
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.workspace_id.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>

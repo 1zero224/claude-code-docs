@@ -227,19 +227,28 @@ Claude Managed Agents 还支持自定义的用户定义工具。您的应用程�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::agents::{
-      AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params, BetaManagedAgentsModel,
-      BetaManagedAgentsWebFetchToolConfigParams,
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsAgentToolset20260401Params, BetaManagedAgentsModel,
+          BetaManagedAgentsWebFetchToolConfigParams,
+      },
   };
 
-  let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
-      .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
-  let params = AgentCreateParams::builder()
-      .name("Coding Assistant")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
-      .add_tool(toolset)
-      .build();
-  let agent = client.beta().agents().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
+          .add_config(BetaManagedAgentsWebFetchToolConfigParams::new().enabled(false));
+      let params = AgentCreateParams::builder()
+          .name("Coding Assistant")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .add_tool(toolset)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -555,29 +564,38 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::agents::{
-      AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
-      BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+  use anthropic::{
+      Client,
+      types::beta::agents::{
+          AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+          BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+      },
   };
   use serde_json::json;
 
-  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
-      "type": "object",
-      "properties": { "location": { "type": "string", "description": "City name" } },
-      "required": ["location"],
-  }))?;
-  let tool = BetaManagedAgentsCustomToolParams::builder()
-      .name("get_weather")
-      .description("Get current weather for a location")
-      .input_schema(schema)
-      .build();
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = AgentCreateParams::builder()
-      .name("Weather Agent")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
-      .add_tool(tool)
-      .build();
-  let agent = client.beta().agents().create(params).await?;
+      let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+          "type": "object",
+          "properties": { "location": { "type": "string", "description": "City name" } },
+          "required": ["location"],
+      }))?;
+      let tool = BetaManagedAgentsCustomToolParams::builder()
+          .name("get_weather")
+          .description("Get current weather for a location")
+          .input_schema(schema)
+          .build();
+
+      let params = AgentCreateParams::builder()
+          .name("Weather Agent")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .add_tool(tool)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -655,14 +673,17 @@ Claude 不会自行运行自定义工具。它会发出一个结构化请求，�
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-* 可用性：可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
-| Beta<sup>1</sup> | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) |
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta<sup>1</sup> | 所有模型 |
 
 1. 在 Amazon Bedrock 上，Web fetch 工具和网页搜索工具不可用。对于网页搜索，智能体可以通过 Amazon Bedrock AgentCore Gateway 使用 AWS 的 Web Search Tool：请参阅[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock)。
 

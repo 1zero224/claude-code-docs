@@ -1305,7 +1305,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
   If you want the model to stop generating when it encounters custom strings of text, you can use the `stop_sequences` parameter. If the model encounters one of the custom sequences, the response `stop_reason` value will be `"stop_sequence"` and the response `stop_sequence` value will contain the matched stop sequence.
 
-- `stream: Optional[Literal[false]]`
+- `stream: Optional[bool]`
 
   Whether to incrementally stream the response using server-sent events. When `true`, SDKs return a raw event stream.
 
@@ -4599,6 +4599,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The organization can only send requests that are billed to a customer through Linked billing. This request doesn't bill a user profile, or it bills one that's linked to the organization itself. Set `billing_policy.bill_to` to `"user_profile"` and name the customer's user profile in the `anthropic-user-profile-id` header.
 
+- `OrganizationMediaURLsDisabledError` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
+
 - `UserProfileBillingNotAuthorizedError` (HTTP status 403, error code `user_profile_billing_not_authorized`)
 
   The customer that the request's user profile represents has not authorized the caller to bill them, or the authorization that the request's credential uses has ended. The response does not say which applies.
@@ -4630,6 +4634,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `RampLimitExceededError` (HTTP status 429, error code `ramp_limit_exceeded`)
 
   The request would exceed a ramp limit, which caps how fast usage can grow. Retry after the time in the `retry-after` header.
+
+- `SchemaCompilationRateLimitExceededError` (HTTP status 429, error code `schema_compilation_rate_limit_exceeded`)
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
 
 - `CMEKKeyUnreachableError` (HTTP status 503, error code `cmek_key_unreachable`)
 
@@ -7831,6 +7839,10 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `ToolReferenceUnresolvedError` (HTTP status 400, error code `tool_reference_unresolved`)
 
   A tool change or MCP tool listing references a tool or MCP server that is not defined at that position in the conversation.
+
+- `OrganizationMediaURLsDisabledError` (HTTP status 403, error code `organization_media_urls_disabled`)
+
+  An admin of the organization has turned off URL sources in the Console, so the request cannot give an image or document by URL.
 
 - `RequestBodyTooLargeAfterDecodingError` (HTTP status 413, error code `request_body_too_large_after_decoding`)
 
@@ -30382,6 +30394,12 @@ print(message_tokens_count.input_tokens)
 
     This text is not guaranteed to be stable. `null` when no explanation is available for the category.
 
+### Schema Compilation Rate Limit Exceeded Error Details
+
+- `class SchemaCompilationRateLimitExceededErrorDetails`
+
+  - `error_code: Literal["schema_compilation_rate_limit_exceeded"]`
+
 ### Search Result Block Param
 
 - `class SearchResultBlockParam`
@@ -40558,6 +40576,20 @@ HTTP status 404, error code `thread_not_found`
   - `details: ThreadNotFoundErrorDetails`
 
     - `error_code: Literal["thread_not_found"]`
+
+### SchemaCompilationRateLimitExceededError
+
+HTTP status 429, error code `schema_compilation_rate_limit_exceeded`
+
+- `class SchemaCompilationRateLimitExceededError(RateLimitError)`
+
+  The request's JSON schemas can't be compiled now, usually because the organization reached its schema compilation limit. Retry after the time in the `retry-after` header.
+
+  - `error_code: Literal["schema_compilation_rate_limit_exceeded"]`
+
+  - `details: SchemaCompilationRateLimitExceededErrorDetails`
+
+    - `error_code: Literal["schema_compilation_rate_limit_exceeded"]`
 
 ### CompactionUnavailableError
 

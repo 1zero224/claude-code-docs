@@ -160,7 +160,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RateLimitListParams::new();
   let mut rate_limits = client
@@ -331,7 +331,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RateLimitListParams::new();
   let mut rate_limits = client
@@ -556,7 +556,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = RateLimitListParams::new().model(Model::ClaudeOpus5_5.as_str());
   let mut rate_limits = client
@@ -740,7 +740,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let mut rate_limits = client
       .organization()
@@ -993,7 +993,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params =
       RateLimitListParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").include_inherited(true);
@@ -1120,25 +1120,7 @@ SDK 的默认客户端和 CLI 从 `ANTHROPIC_API_KEY` 环境变量中读取 Admi
 * 当 `value` 为 `null` 时，会清除覆盖值，使工作区重新继承组织的值。清除没有覆盖值的限制器类型不会产生任何更改。
 * 请求中未指定的限制器类型保持其当前值。
 
-您可以设置以下限制器类型：`requests_per_minute`、`input_tokens_per_minute`、`output_tokens_per_minute`、`input_tokens_per_minute_cache_aware`、`tokens_per_minute`、`tokens_per_day`、`tool_uses_per_second`，以及在列表端点为您的组织显示时的[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)限制 `fast_itpmca`（每分钟输入令牌数，缓存感知）和 `fast_otpm`（每分钟输出令牌数）。一个组接受其中哪些类型取决于其 `group.type`：
-
-* `model_group`：除 `tool_uses_per_second` 之外的所有类型
-* `web_search`：仅 `tool_uses_per_second`
-* `batch`：仅 `requests_per_minute`
-
-您可以在这些组中的任何一个上清除前面列出的任何限制器类型。列表端点可能会返回您无法设置的限制器类型，例如 `enqueued_batch_requests`；发送此类类型会返回 400 错误。
-
-API 会存储高于同一限制器类型组织限制的值，但会执行两者中较低的那个。响应中的 `org_limit` 显示组织的值。
-
-更改会在大约一小时内生效。在更改生效之前，工作区的请求仍受先前值的限制。
-
-API 会在进行任何更改之前检查整个请求，因此无效条目会导致请求失败并返回 400 错误，且不会更改任何内容。如果请求通过验证，API 随后会逐一应用各个条目。如果某个条目应用失败，请求会返回错误，而在其之前的条目将保持已应用状态。每个条目设置或清除的是一个绝对值，因此您可以安全地再次发送相同的请求。重新发送会替换其他人在此期间对该请求所指定的限制器类型所做的任何更改。
-
-<Note>
-  [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 上不支持设置工作区速率限制。
-</Note>
-
-将工作区在 Claude Opus 5.5 组的每分钟请求数提高到 2,000，并清除其每分钟输入令牌数覆盖值：
+以下请求更新工作区在 Claude Opus 5.5 组上的限制。它将每分钟请求数提高到 2,000，并清除每分钟输入令牌数的覆盖值：
 
 <CodeGroup>
   ```bash cURL
@@ -1324,7 +1306,7 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let requests = WorkspaceRateLimitUpdateValue::builder()
       .limit_type(WorkspaceRateLimitType::RequestsPerMinute)
@@ -1376,7 +1358,29 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
 }
 ```
 
+更改会在大约一小时内生效。在更改生效之前，工作区的请求仍受先前值的限制。
+
+[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) 不支持设置工作区速率限制。
+
+#### 限制器类型和值
+
+您可以为一个组设置的限制器类型取决于其 `group.type`：
+
+* `model_group`：`requests_per_minute`、`input_tokens_per_minute`、`output_tokens_per_minute`、`input_tokens_per_minute_cache_aware`、`tokens_per_minute` 和 `tokens_per_day`
+* `web_search`：仅 `tool_uses_per_second`
+* `batch`：仅 `requests_per_minute`
+
+在列表端点为您的组织显示[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)限制时，`model_group` 还接受这些限制。其类型为 `fast_itpmca`（每分钟输入令牌数，缓存感知）和 `fast_otpm`（每分钟输出令牌数）。
+
+您可以在这些组中的任何一个上清除前面列出的任何限制器类型。列表端点可能会返回您无法设置的限制器类型，例如 `enqueued_batch_requests`；发送此类类型会返回 400 错误。
+
+API 会存储高于同一限制器类型组织限制的值，但会执行两者中较低的那个。响应中的 `org_limit` 显示组织的值。
+
+#### 错误和重试
+
 对于无效请求或已归档的工作区，端点返回 400 错误。当找不到工作区，或 `rate_limit_id` 指定了工作区无法使用的组时，返回 404 错误。
+
+API 会在进行任何更改之前检查整个请求，因此无效条目会导致请求失败并返回 400 错误，且不会更改任何内容。如果请求通过验证，API 随后会逐一应用各个条目。如果某个条目应用失败，请求会返回错误，而在其之前的条目将保持已应用状态。每个条目设置或清除的是一个绝对值，因此您可以安全地再次发送相同的请求。重新发送会替换其他人在此期间对该请求所指定的限制器类型所做的任何更改。
 
 ## 按组类型筛选
 
@@ -1529,29 +1533,34 @@ API 会在进行任何更改之前检查整个请求，因此无效条目会导�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::rate_limits::{
-      RateLimitListGroupType, RateLimitListParams,
+  use anthropic::{
+      Client,
+      types::organization::rate_limits::{RateLimitListGroupType, RateLimitListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = RateLimitListParams::new().group_type(RateLimitListGroupType::Batch);
-  let mut rate_limits = client
-      .organization()
-      .rate_limits()
-      .list(params)
-      .auto_pager();
+      let params = RateLimitListParams::new().group_type(RateLimitListGroupType::Batch);
+      let mut rate_limits = client
+          .organization()
+          .rate_limits()
+          .list(params)
+          .auto_pager();
 
-  // 根据需要自动获取更多页面。
-  while let Some(entry) = rate_limits.try_next().await? {
-      let group = entry.group.kind();
-      match entry.models {
-          Some(models) => println!("{group} ({})", models.join(", ")),
-          None => println!("{group}"),
+      // 根据需要自动获取更多页面。
+      while let Some(entry) = rate_limits.try_next().await? {
+          let group = entry.group.kind();
+          match entry.models {
+              Some(models) => println!("{group} ({})", models.join(", ")),
+              None => println!("{group}"),
+          }
+          for limit in entry.limits {
+              println!("  {}: {}", limit.limit_type, limit.value);
+          }
       }
-      for limit in entry.limits {
-          println!("  {}: {}", limit.limit_type, limit.value);
-      }
+      Ok(())
   }
   ```
 </CodeGroup>

@@ -36,7 +36,7 @@ ComponentWhat it isWhen it loadsBest forCommon confusionCLAUDE.mdContext file Cl
 How you configure Claude Code for a large codebase depends heavily on how that codebase is structured. Still, three patterns appeared consistently across the deployments we observed.
 ### Making the codebase navigable at scale
 Claude’s ability to help in a large codebase is bounded by its ability to find the right context. Too much context loaded into every session degrades performance, while too little context leaves Claude to navigate blind. The most effective deployments invest upfront in making the codebase legible to Claude. A few patterns appear consistently:
-  - **Keeping CLAUDE.md files lean and layered.** Claude loads them additively as it moves through the codebase: root file for the big picture, subdirectory files for local conventions. The root file should be pointers and critical gotchas only; everything else drifts into noise.
+  - **[Keeping CLAUDE.md files lean](https://claude.dev/blog/rethinking-claude-code-best-practices/) and layered.** Claude loads them additively as it moves through the codebase: root file for the big picture, subdirectory files for local conventions. The root file should be pointers and critical gotchas only; everything else drifts into noise.
   - **Initializing in subdirectories, not at the repo root.** Claude works best when it's scoped to the part of the codebase that's actually relevant to the task. In monorepos, this can feel counterintuitive because tooling often assumes root access, but Claude automatically walks up the directory tree and loads every CLAUDE.md file it finds along the way, so root-level context is never lost.
   - **Scoping test and lint commands per subdirectory.** Running the full suite when Claude changed one service causes timeouts and wastes context on irrelevant output. CLAUDE.md files at the subdirectory level should specify the commands that apply to that part of the codebase. This works well for service-oriented codebases where each directory has its own test and build commands. In compiled-language monorepos with deep cross-directory dependencies, per-subdirectory scoping is harder to achieve and may require project-specific build configurations.
   - **Using `.`**`ignore`** files to exclude generated files, build artifacts, and third-party code.** Committing `permissions.deny` rules in `.claude/settings.json` means the exclusions are version-controlled, so every developer on the team gets the same noise reduction without configuring it themselves. In some codebases, generated files are themselves the subject of development work. Developers who work on code generators can override project-level exclusions in their local settings without affecting the rest of the team.
@@ -44,7 +44,7 @@ Claude’s ability to help in a large codebase is bounded by its ability to find
   - **Running LSP servers so Claude searches by symbol, not by string. **Grep for a common function name in a large codebase returns thousands of matches and Claude burns context opening files to figure out which matters. LSP returns only the references that point to the same symbol, so the filtering happens before Claude reads anything. Setting this up requires installing a [code intelligence plugin](https://code.claude.com/docs/en/discover-plugins#code-intelligence) for your language and the corresponding language server binary; the Claude Code documentation covers the available plugins and troubleshooting.
 **One caveat**: there are edge cases where even the hierarchical CLAUDE.md approach breaks down, for example codebases with hundreds of thousands of folders and millions of files, or legacy systems on non-git version control. We will address their challenges in future installments of this series. For legacy estates see how AI is [*breaking the cost barrier to COBOL modernization*](https://claude.com/resources/articles/how-ai-helps-break-cost-barrier-cobol-modernization).
 ### Actively maintaining CLAUDE.md files as model intelligence evolves
-As models evolve, instructions written for your current model can work against a future one. CLAUDE.md files that guided Claude through patterns it used to struggle with may either become unnecessary or actively constraining when the next model ships. For example, a CLAUDE.md rule that tells Claude to break every refactor into single-file changes may have helped an earlier model stay on track but would prevent a newer one from making coordinated cross-file edits it handles well.
+As models evolve, [instructions written for your current model can work against a future one](https://claude.dev/blog/unhobbling-agent-harnesses/). CLAUDE.md files that guided Claude through patterns it used to struggle with may either become unnecessary or actively constraining when the next model ships. For example, a CLAUDE.md rule that tells Claude to break every refactor into single-file changes may have helped an earlier model stay on track but would prevent a newer one from making coordinated cross-file edits it handles well.
 Skills and hooks built to compensate for specific model limitations, whether in the model’s reasoning or in Claude Code’s own tooling, become overhead once those limitations no longer exist. A hook that intercepted file writes to enforce p4 edit in a Perforce codebase, for example, became redundant once Claude Code added native Perforce mode.
 Teams should expect to do a meaningful configuration review every three to six months, but it's also worth doing one whenever performance feels like it's plateaued after major model releases.
 ### Assigning ownership for Claude Code management and adoption
@@ -66,6 +66,20 @@ Claude Code is designed around conventional software engineering environments wh
 Explore more product news and best practices for teams building with Claude.
 [Explore all resources](https://claude.com/resources)
 [
+Article Dec 18, 2026
+### Seven security projects for defenders to start now
+Anthropic Cybersecurity Lead Michael Moore shares seven longer-term projects that security teams should start now to keep hardening against AI-enabled attacks.
+Claude Enterprise
+](https://claude.com/resources/articles/seven-security-projects-defenders-start-now)[
+Article Dec 17, 2026
+### How to evaluate new models: four best practices from six teams
+Optiver, Rogo, Deloitte, Walleye Capital, Factory, and Box on building evals from real work and finding the right balance between quality and cost.
+](https://claude.com/resources/articles/how-teams-evaluate-new-models)[
+Article Dec 17, 2026
+### The path to an AI-native SDLC: where and how to start
+The prerequisites and three steps for getting started: agree on targets, find your biggest bottleneck, and fix it with one team.
+Claude Code
+](https://claude.com/resources/articles/the-path-to-an-ai-native-sdlc-where-and-how-to-start)[
 Article Dec 16, 2026
 ### How the Claude Code team uses Artifacts
 Some artifacts serve a purpose for a short period of time, others become lasting tools a team comes back to. This is how the Claude Code team tells them apart and keeps the lasting ones up to date.
@@ -80,22 +94,5 @@ Article Dec 14, 2026
 ### Don't let infrastructure slow down your agent build
 Enterprise agent projects are rarely delayed because the agent is too hard to build. More often, they are blocked on data, access, and infrastructure.
 Claude Platform
-](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)[
-Article Dec 11, 2026
-### Giving defenders the advantage in the AI transition
-Anthropic Cybersecurity Lead Michael Moore shares steps security teams can take now to defend against AI-enabled attacks, and why he thinks AI will favor defenders in the long run.
-Claude Enterprise
-](https://claude.com/resources/articles/giving-defenders-the-advantage-in-the-ai-transition)[
-Article Dec 8, 2026
-### Our PRs doubled every 45 days. Here's how code review kept up.
-How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.
-Claude Code
-
-(opens in new tab)](https://claude.dev/blog/our-prs-doubled-every-45-days/)[
-Article Dec 8, 2026
-### Unhobbling agent harnesses
-Common harness anti-patterns that hobble frontier models, and two commands in the claude-api skill, harness-audit and prompt-audit, to help you find and fix them.
-Claude Platform
-1 more: Claude CodeClaude Code
-(opens in new tab)](https://claude.dev/blog/unhobbling-agent-harnesses/)
+](https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build)
 View more

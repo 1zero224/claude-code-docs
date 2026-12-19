@@ -36,7 +36,7 @@ Read these events as a report from the VM, not as proof that a sensor is protect
 * A completed event means only that the script exited 0 at that start. It says nothing about what the script did or whether the sensor still runs.
 * The VM reports most of the [event attributes](#event-attributes) about itself, and root in the VM can report anything.
 * A missing record proves nothing. Claude Desktop sends each batch once and drops it if your collector doesn't accept it, and a record can be lost when the app quits.
-* Claude Desktop sends no record if the VM fails to start, if `coworkEDRIntegration` isn't set, or if its name is misspelled in the managed configuration.
+* Claude Desktop sends no record if the VM fails to start, if `workspaceVmEdrPackagePath` (`coworkEDRIntegration` before Claude Desktop 19.28495.0) isn't set, or if its name is misspelled in the managed configuration.
 
 ## Event attributes
 
@@ -46,7 +46,7 @@ Each record carries the identity described in [User attribution](https://claude.
 | - | - | - |
 | `edr_outcome_kind` | Failed | How the run ended. See [Failure kinds and reasons](#failure-kinds-and-reasons). |
 | `edr_outcome_reason` | Failed | Why, within that kind. It is absent when Anthropic switched the integration off for every vendor. |
-| `edr_vendor_id` | Both | The vendor the VM says signed the package. For `switched_off` with reason `vendor_blocked`, the vendor you named in `coworkEDRIntegrationVendor`. |
+| `edr_vendor_id` | Both | The vendor the VM says signed the package. For `switched_off` with reason `vendor_blocked`, the vendor you named in `workspaceVmEdrVendorId` (`coworkEDRIntegrationVendor` before Claude Desktop 19.28495.0). |
 | `edr_vendor_verified` | Both | Whether the VM says a signature check backs `edr_vendor_id`. |
 | `edr_package_sha256` | Both | The SHA-256 of the VM's copy of the package, as the VM reports it. |
 | `edr_root_kind` | Both | Which of the VM's key lists matched the signature: `production` or `test`. |

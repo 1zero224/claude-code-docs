@@ -16,6 +16,14 @@ agent:
 
 Move Claude Desktop from your cloud provider to Claude Enterprise. These steps call the app on your cloud provider Claude (third-party), and after the move Claude Desktop's own messages call it `your other Claude setup`. After a configuration change, each user's work migrates when they sign in to Claude Enterprise on the same computer. You choose one option: move everyone to Claude Enterprise, or let each user switch between your cloud provider and Claude Enterprise at sign-in.
 
+To migrate:
+
+1. Check [what is migrated](#what-is-migrated) and [which security controls stop applying](#what-changes-for-your-security-controls).
+2. [Prepare your computers and your organization's settings](#before-you-begin).
+3. [Change the configuration](#migrate-your-fleet), on a few computers first.
+4. Send users the [steps for each user](#steps-for-each-user).
+5. [Check that each computer has finished migrating](#check-whether-a-computer-has-finished-migrating).
+
 ![Flow diagram: IT updates Claude Desktop, turns on two skills settings, and changes the configuration. Cloud provider controls don't apply in Claude Enterprise. Each user signs in to Claude Enterprise. Claude Desktop migrates earlier work (chats, sessions, projects, scheduled tasks), then adds skills, plugins, extensions, and local MCP servers. The user approves tools in scheduled tasks, adds their instructions and memory, and checks their skills.](https://mintcdn.com/claude-ai/C_MTUdJ2MQezIRgj/images/third-party/diagrams/move-to-claude-enterprise-flow.svg?fit=max\&auto=format\&n=C_MTUdJ2MQezIRgj\&q=85\&s=ee00e2da0e9d53a7cb6dc31015128713)
 
 ## What is migrated
@@ -72,7 +80,7 @@ If a user can run tasks in the cloud, for example because [**Chat and Cowork uni
 * **What leaves the computer**: the task's settings, such as its name, prompt, model, and schedule, and the paths of any folders and files the task uses, but not the files themselves. A paused copy of the task stays on the computer.
 * **What a moved task's runs do**: each run reaches the task's folders through Claude Desktop on the user's computer, which must be open. A run can read and change files in those folders, and run commands on them in the sandbox on that computer. The contents of files that a run reads go to Anthropic.
 * **Approvals during a run**: a run reads, changes, and runs commands on files in the task's folders without waiting for anyone's approval, whatever the task's permission mode. It deletes files there only after a person approves. A migrated task that uses folders or files on the computer arrives set to **Manually approve** and, where your organization allows the [**Automatically approve**](https://code.claude.com/docs/en/permission-modes#eliminate-prompts-with-auto-mode) mode, switches to **Automatically approve** when it moves.
-* **How to keep tasks on users' computers**: before users first sign in to Claude Enterprise, in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities), under **Remote sessions**, turn off the **Scheduled tasks** toggle. Members then can't use tasks that run in the cloud on a schedule or from a webhook, whether from Claude or Claude Code. If you turn the toggle off later, tasks that already moved stop running, and their copies on the computers stay paused.
+* **How to keep tasks on users' computers**: before users first sign in to Claude Enterprise, in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities#claude-code-routines), turn off the **Scheduled tasks** toggle. Members then can't use tasks that run in the cloud on a schedule or from a webhook, whether from Claude or Claude Code. If you turn the toggle off later, tasks that already moved stop running, and their copies on the computers stay paused.
 
 ### How memory migrates
 
@@ -81,7 +89,10 @@ Anthropic turns on this part of the migration separately for each organization, 
 * **What Claude copies**: the memory notes that Claude kept for the user in Claude (third-party), and the project memory of migrated projects. Claude copies the notes word for word, and the user doesn't choose or review them first.
 * **Where the copies go**: into Claude Enterprise on the same computer, as the user's memory on that computer and as each migrated project's memory. Tasks in Claude Enterprise can read the copied notes, so the content of the notes can reach Anthropic with those tasks. This copy is separate from **Add to memory** in **Settings > Privacy > Import**, which saves notes to the user's Claude account in Claude's own words.
 * **What Claude doesn't copy**: if the **Use memory in sessions** toggle in **Settings > Your Claude** is off in Claude (third-party) when Claude Desktop runs this copy, Claude copies no memory for that user and doesn't try again, even if the user turns the setting on later. Among other things, Claude also leaves out the user's **Instructions for Claude**, a note with the same name as one already in Claude Enterprise on that computer, memory that Claude can't confirm belongs to your organization, and the memory of a project whose memory Claude Desktop has already started to move to the user's Claude account.
-* **Afterward**: with **Chat and Cowork unified** on, Claude Desktop can move migrated projects to the user's Claude account, starting soon after the user first opens Claude Enterprise. If the user's memory setting in Claude Enterprise is on when a project moves, Claude Desktop 6.6395.0 or later first waits, for up to 30 days, until this copy has run. The project's memory, including the copied notes, then goes to the account with the project. If that setting is off, the project moves without its memory, and the memory stays in Claude Enterprise on the computer. Anthropic can also turn on a later upload of that memory for your organization. With the later upload on, Claude Desktop 7.37095.0 or later adds the memory to the project in the user's Claude account once memory is on for the user. Claude Desktop doesn't add the memory if the user has shared or archived the project since it moved. In a HIPAA-ready organization, a migrated project's memory doesn't go to the user's Claude account, whether the setting is on or off.
+* **Afterward**: with **Chat and Cowork unified** on, Claude Desktop can move migrated projects to the user's Claude account, starting soon after the user first opens Claude Enterprise.
+  * **If the user's memory setting in Claude Enterprise is on when a project moves**: Claude Desktop 6.6395.0 or later first waits, for up to 30 days, until this copy has run. The project's memory, including the copied notes, then goes to the account with the project.
+  * **If the user's memory setting is off**: the project moves without its memory, and the memory stays in Claude Enterprise on the computer. Anthropic can also turn on a later upload of that memory for your organization. With the later upload on, Claude Desktop 7.37095.0 or later adds the memory to the project in the user's Claude account once memory is on for the user. Claude Desktop doesn't add the memory if the user has shared or archived the project since it moved.
+  * **In a HIPAA-ready organization**: a migrated project's memory doesn't go to the user's Claude account, whether the memory setting is on or off.
 
 ## Before you begin
 
@@ -148,9 +159,17 @@ Update the policy or profile that carries your Claude settings: an `HKEY_LOCAL_M
 Choose one option for the keys that connect Claude to your cloud provider, such as keys that start with `inference` or `bootstrap`:
 
 * **To move everyone to Claude Enterprise**, remove those keys. Also remove [`disableDeploymentModeChooser`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeploymentmodechooser), [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/mdm#restrict-a-device-to-one-deployment-mode), and [`deploymentOrganizationUuid`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentorganizationuuid). If your settings come from a [bootstrap server](https://claude.com/docs/third-party/claude-desktop/bootstrap.md), copy the keys you want to keep into the policy or profile itself.
-* **To let each user switch between your cloud provider and Claude Enterprise**, keep those keys and `deploymentOrganizationUuid`. They must be in the same `HKEY_LOCAL_MACHINE` policy or configuration profile as `importThirdPartyHistoryIntoOrgUUID`, because on Windows Claude [reads one policy location](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration). Make sure [`disableDeploymentModeChooser`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeploymentmodechooser) isn't set in the policy or profile, or by your bootstrap server, and that [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/mdm#restrict-a-device-to-one-deployment-mode) is unset or `any`. Claude's welcome screen then offers **Or sign in with Claude.ai**. Your cloud provider settings still apply while a user works with your cloud provider. With your cloud provider and with Claude Enterprise, Claude uses some of the same folders on the computer, as described under [Data shared with standard Claude Desktop](https://claude.com/docs/third-party/claude-desktop/data-storage.md#data-shared-with-standard-claude-desktop).
+* **To let each user switch between your cloud provider and Claude Enterprise**, keep those keys and `deploymentOrganizationUuid`. They must be in the same `HKEY_LOCAL_MACHINE` policy or configuration profile as `importThirdPartyHistoryIntoOrgUUID`, because on Windows Claude [reads one policy location](https://claude.com/docs/third-party/claude-desktop/mdm.md#4-deploy-the-configuration).
 
-Remove `requireCoworkFullVmSandbox`, unless your organization needs tasks to run only in the VM sandbox, as described under the special cases in [Before you begin](#before-you-begin). Before you keep `allowedWorkspaceFolders` or copy it from a bootstrap server, [check the list](#check-the-allowedworkspacefolders-list). Leave other keys in place. In Claude Enterprise, the desktop extensions feature is on unless [`isDesktopExtensionEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#isdesktopextensionenabled) is set to `false`.
+  Make sure [`disableDeploymentModeChooser`](https://claude.com/docs/third-party/claude-desktop/configuration#disabledeploymentmodechooser) isn't set in the policy or profile, or by your bootstrap server, and that [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/mdm#restrict-a-device-to-one-deployment-mode) is unset or `any`. Claude's welcome screen then offers **Or sign in with Claude.ai**.
+
+  Your cloud provider settings still apply while a user works with your cloud provider. With your cloud provider and with Claude Enterprise, Claude uses some of the same folders on the computer, as described under [Data shared with standard Claude Desktop](https://claude.com/docs/third-party/claude-desktop/data-storage.md#data-shared-with-standard-claude-desktop).
+
+For either option:
+
+* Remove `requireCoworkFullVmSandbox`, unless your organization needs tasks to run only in the VM sandbox, as described under the special cases in [Before you begin](#before-you-begin).
+* Before you keep `allowedWorkspaceFolders` or copy it from a bootstrap server, [check the list](#check-the-allowedworkspacefolders-list).
+* Leave other keys in place. In Claude Enterprise, the desktop extensions feature is on unless [`isDesktopExtensionEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#isdesktopextensionenabled) is set to `false`.
 
 **2. Set your organization ID**
 
@@ -158,32 +177,38 @@ For either option, copy the **Organization ID** from [**Organization settings > 
 
 If you keep the cloud provider keys and users click **Sign in with Claude Console**, also add to `forceLoginOrgUUID` the ID of each Claude Console organization that you allow, as described under [Limit Claude Console sign-in to your organizations](https://claude.com/docs/third-party/claude-desktop/claude-api.md#limit-claude-console-sign-in-to-your-organizations).
 
-On Windows, run these commands in an elevated PowerShell window:
+> [tab] Windows
+>
+> Run these commands in an elevated PowerShell window:
+>
+> ```powershell theme={null}
+> reg add "HKLM\SOFTWARE\Policies\Claude" /v importThirdPartyHistoryIntoOrgUUID /t REG_SZ /d "YOUR-ORGANIZATION-UUID" /f
+> # Optional: keeps these computers on this organization
+> reg add "HKLM\SOFTWARE\Policies\Claude" /v forceLoginOrgUUID /t REG_SZ /d "YOUR-ORGANIZATION-UUID" /f
+> ```
 
-```powershell theme={null}
-reg add "HKLM\SOFTWARE\Policies\Claude" /v importThirdPartyHistoryIntoOrgUUID /t REG_SZ /d "YOUR-ORGANIZATION-UUID" /f
-# Optional: keeps these computers on this organization
-reg add "HKLM\SOFTWARE\Policies\Claude" /v forceLoginOrgUUID /t REG_SZ /d "YOUR-ORGANIZATION-UUID" /f
-```
+> [tab] macOS
+>
+> Add these keys to a custom settings payload for the preference domain `com.anthropic.claudefordesktop`:
+>
+> ```xml theme={null}
+> <key>importThirdPartyHistoryIntoOrgUUID</key>
+> <string>YOUR-ORGANIZATION-UUID</string>
+> <!-- Optional: keeps these computers on this organization -->
+> <key>forceLoginOrgUUID</key>
+> <string>YOUR-ORGANIZATION-UUID</string>
+> ```
 
-On macOS, add these keys to a custom settings payload for the preference domain `com.anthropic.claudefordesktop`:
-
-```xml theme={null}
-<key>importThirdPartyHistoryIntoOrgUUID</key>
-<string>YOUR-ORGANIZATION-UUID</string>
-<!-- Optional: keeps these computers on this organization -->
-<key>forceLoginOrgUUID</key>
-<string>YOUR-ORGANIZATION-UUID</string>
-```
-
-On Linux, add these keys at the top level of the existing object in `/etc/claude-desktop/managed-settings.json`, next to your other keys, with the ID in quotation marks as a JSON string. `forceLoginOrgUUID` is optional:
-
-```json theme={null}
-{
-  "importThirdPartyHistoryIntoOrgUUID": "YOUR-ORGANIZATION-UUID",
-  "forceLoginOrgUUID": "YOUR-ORGANIZATION-UUID"
-}
-```
+> [tab] Linux
+>
+> Add these keys at the top level of the existing object in `/etc/claude-desktop/managed-settings.json`, next to your other keys, with the ID in quotation marks as a JSON string. `forceLoginOrgUUID` is optional:
+>
+> ```json theme={null}
+> {
+>   "importThirdPartyHistoryIntoOrgUUID": "YOUR-ORGANIZATION-UUID",
+>   "forceLoginOrgUUID": "YOUR-ORGANIZATION-UUID"
+> }
+> ```
 
 **3. Check Claude Code's managed settings**
 
@@ -205,6 +230,8 @@ After you remove both keys or add `"anthropic"` to the list, Claude Code in a te
 Deploy to a few computers on each operating system, then to the rest. If the policy or profile sets `allowedWorkspaceFolders`, first open a migrated project and a session in it on those few computers, and check that their files are there. Send users the [steps for each user](#steps-for-each-user).
 
 Afterward, keep `importThirdPartyHistoryIntoOrgUUID` deployed and keep the Claude (third-party) data. **Settings > Privacy > Import** needs both. Work done in Claude Enterprise stays there and doesn't appear in Claude (third-party).
+
+### Roll back the migration
 
 To roll everyone back, restore your earlier configuration, Claude Code's managed settings included. If users could switch, also set [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/mdm#restrict-a-device-to-one-deployment-mode) to `3p` and `disableDeploymentModeChooser` to `true` in the policy or profile. Claude then opens with your cloud provider for everyone.
 

@@ -10,23 +10,23 @@
 
 - OneLogin 超级用户访问权限
 
-- 在 Claude 的身份和访问设置中验证的域名——有关包括域名验证在内的完整设置路径，请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**
+- 在组织设置中验证的域名——请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**了解完整的设置路径（包括域名验证）
 
 ## 查找配置值的位置
 
-下面引用的受众 (Entity ID)、ACS URL 和 SCIM 凭证由身份和访问设置中的 WorkOS 设置流程提供，不需要联系支持团队。
+下面引用的受众 (Entity ID)、ACS URL 和 SCIM 凭证由组织设置中的 WorkOS 设置流程提供，而不是通过联系支持部门获得。
 
 - **Team 和 Enterprise 计划：**转到**[claude.ai/admin-settings/identity](https://claude.ai/admin-settings/identity)**
 
-- **Console 组织：**转到**[platform.claude.com/settings/identity](https://platform.claude.com/settings/identity)**
+- **Console 组织：**转到**[platform.claude.com/settings/security](https://platform.claude.com/settings/security)**
 
-在那里启动 SSO 设置流程，并在执行以下步骤时将其与 OneLogin 管理门户并排打开。
+在那里启动 SSO 设置流程，并在完成以下步骤时将其与 OneLogin 管理门户并排打开。
 
 ---
 
-## 步骤 1 — 在 OneLogin 中创建新应用
+## 步骤 1 — 在 OneLogin 中创建新应用程序
 
-1. 在 OneLogin 管理门户中，转到**应用程序 → 应用程序 → 添加应用**。
+1. 在 OneLogin 管理门户中，转到**应用程序 → 应用程序 → 添加应用程序**。
 
 2. 搜索“SAML Custom Connector”并选择“SAML Custom Connector (Advanced)”。
 
@@ -78,4 +78,4 @@
 
 ## 需要帮助？
 
-有关包括域名验证和选择配置方法在内的完整端到端流程，请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**。如果遇到问题，请**[联系我们的支持团队](https://support.claude.com/en/articles/9015913)**，并提供您的 OneLogin 域名和 SAML 配置的屏幕截图。
+请参阅**[设置单点登录](https://support.claude.com/en/articles/13132885)**了解完整的端到端流程（包括域名验证和选择配置方法）。如果遇到问题，请使用您的 OneLogin 域名和 SAML 配置的屏幕截图联系**[我们的支持团队](https://support.claude.com/en/articles/9015913)**。

@@ -43,9 +43,10 @@ description: 通过症状到修复的诊断表格，修复最常见的工具使�
 | ----- | ----- | ----- |
 | `tool_use ids were found without tool_result blocks immediately after` | 某些 `tool_use` ID 缺少 `tool_result`，或 `tool_result` 不是用户消息中的第一个内容块 | 为助手响应中的每个 `tool_use` 块返回一个 `tool_result`。将 `tool_result` 块放在任何文本之前。请参阅[处理工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/handle-tool-calls)和[并行工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/parallel-tool-use)。 |
 | `was found without a corresponding ... block` | 后续请求阻止了一个等待中的服务器工具运行 | 请参阅[服务器工具调用没有结果块](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/troubleshooting-tool-use#a-server-tool-call-has-no-result-block)。 |
-| `Unsupported regex feature in pattern field: ...` | 严格工具的 `pattern` 使用了严格模式无法编译的正则表达式特性，例如反向引用、单词边界或较大的 `{n,m}` 范围 | 简化该模式。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。 |
-| `Invalid regex in pattern field: ...` | 严格工具的 `pattern` 包含先行断言、后行断言或语法错误 | 删除所有先行断言或后行断言，并修复所有语法错误。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#json-schema-limitations)。 |
-| `All tools have defer_loading: true` | 没有对模型可见的工具 | 至少必须有一个工具被立即加载。工具搜索工具本身绝不能设置 `defer_loading: true`。 |
+| `The block is bound to a different conversation` | 在[保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，您在更改系统提示、工具或该块之前的消息后，又将思考块发回 | 要继续对话，请[删除无效的思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation)。要防止此错误，请[追加更新，而不是编辑已发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。 |
+| `Unsupported regex feature in pattern field: ...` | 严格工具的 `pattern` 使用了严格模式无法编译的正则表达式特性，例如反向引用、单词边界或较大的 `{n,m}` 范围 | 简化该模式。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。 |
+| `Invalid regex in pattern field: ...` | 严格工具的 `pattern` 包含先行断言、后行断言或语法错误 | 删除所有先行断言或后行断言，并修复所有语法错误。请参阅 [JSON Schema 限制](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/schema-rules#json-schema-limitations)。 |
+| `At least one tool must have defer_loading=false` | 每个工具都设置了 `defer_loading: true` | 至少从一个工具中移除 `defer_loading`。切勿延迟加载工具搜索工具本身。 |
 
 ### 服务器工具调用没有结果块
 

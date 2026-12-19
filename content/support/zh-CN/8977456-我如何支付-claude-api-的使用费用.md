@@ -22,7 +22,7 @@ Claude Max、Ultra 和 Team 计划包括 Claude API 的每月额度。要领取�
 
 1. 使用管理员或计费角色登录 Console。
 
-2. 转到**计费**页面 (platform.claude.com/settings/billing)。
+2. 转到**计费**页面 (platform.claude.com/spending/billing)。
 
 3. 点击“购买额度。”
 
@@ -34,7 +34,7 @@ Claude Max、Ultra 和 Team 计划包括 Claude API 的每月额度。要领取�
 
 自动充值会在您的余额低于您设置的阈值时自动购买额外的额度。
 
-1. 转到**[计费页面](https://platform.claude.com/settings/billing)**。
+1. 转到**[计费页面](https://platform.claude.com/spending/billing)**。
 
 2. 在**额度余额**部分，点击“设置自动充值。”如果自动充值已启用，按钮显示为“管理自动充值。”
 
@@ -44,7 +44,7 @@ Claude Max、Ultra 和 Team 计划包括 Claude API 的每月额度。要领取�
 
 5. 点击“启用，”或如果您正在更改现有设置，点击“更新。”
 
-**注意：**如果您的余额已经处于或低于您设置的最低值，按钮显示为“启用并购买”或“更新并购买，”您将立即被收费以将余额提升到目标值，加上适用的税费。
+**注意：**如果您的余额已经处于或低于您设置的最低值，按钮显示为“启用并购买”或“更新并购买，”您将立即被收费以将余额提升到目标金额，加上适用的税费。
 
 要关闭自动充值，点击“管理自动充值，”然后点击“关闭，”并通过再次点击“关闭”确认。
 
@@ -58,9 +58,9 @@ Claude Max、Ultra 和 Team 计划包括 Claude API 的每月额度。要领取�
 
 某些组织按月后付而不是预先购买额度。这适用于通过我们销售团队设置了发票协议的 Console 组织。
 
-在每月发票计费中，我们会汇总您在 API 调用、Console 使用和与您账户相关的任何其他服务中的使用情况，并按我们的标准**[按使用量付费定价](https://claude.com/pricing#api)**计费。在每个日历月末，您将收到来自 Stripe 的发票。在 Stripe 中输入您的付款详情以支付。
+在每月发票计费中，我们会汇总您在 API 调用、Console 使用和与您账户相关的任何其他服务中的使用情况，并按我们的标准**[按使用量付费定价](https://claude.com/pricing#api)**计费。在每个日历月末，您将收到来自 Stripe 的发票。在 Stripe 中输入您的付款详情以支付发票。
 
-您可以在 Claude Console 的**计费**页面 (platform.claude.com/settings/billing) 上查看当前计费周期的费用。
+您可以在 Claude Console 的**计费**页面 (platform.claude.com/spending/billing) 上查看当前计费周期的费用。
 
 如果您需要自定义速率限制、每月发票计费或专业支持，请**[联系我们的销售团队](https://claude.com/contact-sales)**。
 
@@ -68,7 +68,7 @@ Claude Max、Ultra 和 Team 计划包括 Claude API 的每月额度。要领取�
 
 1. 使用管理员或计费角色登录 Console。
 
-2. 转到计费页面 (platform.claude.com/settings/billing)。
+2. 转到计费页面 (platform.claude.com/spending/billing)。
 
 3. 点击您当前付款方式旁边的铅笔图标。
 

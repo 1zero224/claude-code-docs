@@ -133,6 +133,8 @@ let message = stream.final_message().await?;
 println!("\n{} output tokens", message.usage.output_tokens);
 ```
 
+要取消流或任何其他尚未完成的请求，只需将其 drop 即可。
+
 对于 `max_tokens` 值较大的回复，请使用流式传输，因为如果不以流式传输方式获取，SDK 会返回错误。如果只需要最终完成的消息，可以跳过循环：
 
 ```rust
@@ -149,7 +151,7 @@ use anthropic::types::messages::{StopReason, Tool, ToolInputSchema};
 
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 struct GetWeather {
-    /// 要查询的城市
+    /// The city to look up
     city: String,
 }
 
@@ -186,7 +188,7 @@ println!("{}", reply.text());
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 struct Order {
     product: String,
-    /// 单价（美元）
+    /// Unit price in dollars
     price: f64,
 }
 
@@ -372,16 +374,15 @@ let message = client.beta().messages().create(params).await?;
 
 ## 向前兼容性
 
-您可以使用 SDK 尚无对应类型的 API 功能。使用 `extra_field()` 发送参数，并使用 `field()` 读取响应字段：
+您可以使用 SDK 尚无对应类型的 API 功能。使用 `extra_field()` 发送参数。要读取响应字段，请使用 `serde_json` crate（`cargo add serde_json`）将响应转换为 JSON：
 
 ```rust
 let message = client
     .messages()
     .create(params.extra_field("new_parameter", true))
     .await?;
-if let Some(value) = message.field("new_field") {
-    println!("{value}");
-}
+let fields = serde_json::to_value(&message)?;
+println!("{}", fields["new_field"]); // null if the response has no such field
 ```
 
 要调用 SDK 尚无对应方法的端点，请使用客户端的 `get()`、`post()` 以及其他 HTTP 方法：

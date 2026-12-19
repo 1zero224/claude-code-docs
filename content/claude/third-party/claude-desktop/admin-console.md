@@ -104,10 +104,13 @@ Users authenticate to your provider separately from their Claude sign-in. Choose
 | [LLM gateway](https://claude.com/docs/third-party/claude-desktop/gateway-sso.md), with your identity provider | **Interactive sign-in** | **Gateway SSO IdP (OIDC)**, with your issuer URL and client ID |
 | [Gateway that runs its own sign-in](https://claude.com/docs/third-party/claude-desktop/gateway-sso.md#single-sign-on-configuration-keys), such as a [Claude apps gateway](https://code.claude.com/docs/en/claude-apps-gateway) | **Interactive sign-in** | Leave **Gateway SSO IdP (OIDC)** empty |
 | [Amazon Bedrock](https://claude.com/docs/third-party/claude-desktop/bedrock.md#in-app-aws-sign-in), with IAM Identity Center | **Interactive sign-in** | **AWS SSO start URL**, **AWS SSO region**, **AWS SSO account ID**, and **AWS SSO role name** |
-| [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md#in-app-google-sign-in), with Google accounts | **Interactive sign-in** | **Vertex OAuth client ID** and **Vertex OAuth client secret**, from your own Desktop-app OAuth client |
+| [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md#in-app-google-sign-in), with Google accounts | **Interactive sign-in** | **Google OAuth client ID** and **Google OAuth client secret**, from your own Desktop-app OAuth client |
 | [Google Cloud's Agent Platform](https://claude.com/docs/third-party/claude-desktop/vertex.md#in-app-workforce-identity-sign-in), with another identity provider | **Workforce Identity** | **Workforce Identity audience** and **Workforce Identity IdP (OIDC)** |
 | [Microsoft Foundry](https://claude.com/docs/third-party/claude-desktop/foundry.md#in-app-entra-id-sign-in) | **Interactive sign-in** | **Entra ID tenant ID**, **Entra ID client ID**, and optionally **Entra ID sign-in flow** |
 | [Bedrock Mantle](https://claude.com/docs/third-party/claude-desktop/mantle.md) | **Helper script** | **Helper script**, with the path of a script that prints the bearer token |
+| [Claude Platform on AWS](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws.md#configure-the-provider-in-the-enterprise-admin-console) | **Interactive sign-in** through IAM Identity Center | **AWS SSO start URL**, **AWS SSO region**, **AWS SSO account ID**, and **AWS SSO role name** |
+| [Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md#configure-the-provider-in-the-enterprise-admin-console), with in-app Google sign-in | **Interactive sign-in**, with Claude Desktop 19.28495.1 or later | **Google OAuth client ID** and **Google OAuth client secret**, from your own Desktop-app OAuth client |
+| [Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md#configure-the-provider-in-the-enterprise-admin-console), with the gcloud CLI | **Cloud vendor profile** | Leave **GCP credentials file path** empty to use each user's gcloud sign-in |
 
 Tokens from these sign-ins are stored only on the user's device. With an LLM gateway and your identity provider, the app sends the user's token to your gateway on every request, and your gateway validates it.
 
@@ -115,7 +118,7 @@ Depending on the provider, you can also choose these credential kinds:
 
 * **Identity provider sign-in (OIDC)**: for example, for [Amazon Bedrock behind an authenticating proxy](https://claude.com/docs/third-party/claude-desktop/bedrock.md#sign-in-with-your-identity-provider)
 * **Cloud vendor profile**: an AWS profile or Google Cloud credentials file that you deploy to each device
-* **Helper script**: a [credential helper](https://claude.com/docs/third-party/claude-desktop/credential-helper.md), for a credential that comes from a tool on the device. The console stores the script's path, not the script. The script runs under the user's operating-system account. Install the script at the same absolute path on every device, in a location that users can't modify. For a fleet of macOS and Windows devices, put the Windows path in **Helper script (Windows)**.
+* **Helper script**: a [credential helper](https://claude.com/docs/third-party/claude-desktop/credential-helper.md), for a credential that comes from a tool on the device. The console stores the script's path, not the script. The script runs under the user's operating-system account. [Keep secrets out of the console](#keep-secrets-out-of-the-console) says where to install the script, and how to enter its path for a fleet of macOS and Windows devices.
 
 ## What you can configure
 
@@ -139,13 +142,22 @@ Don't enter API keys, bearer tokens, or passwords in the console. The console ha
 
 Use request headers only for routing and tenant values, because the console stores each header value and delivers it to users' apps.
 
-To supply a secret, install a helper script at the same absolute path on every device, in a location that users can't modify. Enter the path in the matching field:
+To supply a secret, install a helper script on every device, in a folder that only administrators can change. Enter the script's full path in the matching field:
 
 * **A credential or header for model requests**: the [**Helper script**](https://claude.com/docs/third-party/claude-desktop/credential-helper.md#what-the-helper-must-do) field, with that credential kind
 * **A header for your OpenTelemetry collector**: the [**OTLP headers helper script**](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#set-up-the-export) field
 * **A header for a managed MCP server**: the **Headers helper script** field
 * **An MCP server's confidential OAuth client secret**: the **Client secret helper script** field
 * **Environment variables for a local MCP server**: the **Environment helper script** field
+
+On Windows, use a folder under `C:\Program Files`, and enter the full path with its drive letter, for example `C:\Program Files\Corp\cred-helper.cmd`.
+
+For a fleet of macOS and Windows devices, give each operating system its own path:
+
+* **Helper script**: put the macOS path in **Helper script** and the Windows path in **Helper script (Windows)**
+* **Headers helper script**, **Environment helper script**, **Command**, and **Arguments**: enter the Windows value in the MCP server entry's own field. Then click **macOS** under **Per operating system** in the same entry, and enter the whole macOS value in the field with the same name. Do the same under **Linux** for Linux devices. [Short-lived credentials with a headers helper](https://claude.com/docs/third-party/claude-desktop/managed-mcp-servers.md#short-lived-credentials-with-a-headers-helper) says which devices to update first, and where to install a local server's files.
+* **Client secret helper script**: an entry holds one path for this script, so add one entry for each operating system, as [Connect to Box](https://claude.com/docs/third-party/claude-desktop/connectors-box.md) shows.
+* **OTLP headers helper script**: the field holds one path. To give Windows users their own path, set the field in a [permission policy](#per-group-permission-policies) for the group of Windows users.
 
 The [`managedMcpServers` schema](https://claude.com/docs/third-party/claude-desktop/configuration#managedmcpservers) describes the output of each MCP script. For an MCP server that supports OAuth, set **OAuth** on the **Connectors** page to **Auto-register (dynamic client registration)** or **Bring your own client**, and each user signs in through the browser. [Set up sign-in for managed MCP servers](https://claude.com/docs/third-party/claude-desktop/mcp-sign-in.md) explains whether the server also needs a client secret.
 
@@ -162,7 +174,7 @@ A policy can change most settings, with these limits:
   * **Selected**: the group gets the marketplaces in the policy and the marketplaces in the organization-wide list. When you add a marketplace to the organization-wide list later, the group gets that marketplace too. When you create a new list in a policy, the list is empty and the checkbox is selected.
   * **Cleared**: the group gets only the marketplaces in the policy. If the policy's list is empty when you clear the checkbox, the console copies the organization-wide marketplaces into the list. Remove the marketplaces that the group shouldn't get.
 
-If you copied the organization-wide marketplaces into a policy, and the group should get all of them, update that policy once. Select the **Also include the organization’s marketplaces** checkbox, remove the copies from the policy's list, and click **Save changes**. The group then gets those marketplaces from the organization-wide list, so you don't need to copy new marketplaces into the policy anymore.
+If you copied the organization-wide marketplaces into a policy, and the group should get all of them, update that policy once. Select the **Also include the organization’s marketplaces** checkbox, remove the copies from the policy's list, and click **Save changes**.
 
 If the same marketplace is in both lists, the group gets that marketplace with the settings from the policy's list. Keep a copy in the policy only if the group needs different settings for that marketplace.
 
@@ -241,6 +253,7 @@ A removed user's device that blocks other accounts keeps the block until it [end
 ## Limitations
 
 * The [Claude API](https://claude.com/docs/third-party/claude-desktop/claude-api.md) is not available as the inference provider with the admin console.
+* [Claude Platform on AWS](https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws.md#configure-the-provider-in-the-enterprise-admin-console) and [Claude Models on Google Cloud (Anthropic managed)](https://claude.com/docs/third-party/claude-desktop/google-cloud-anthropic-managed.md#configure-the-provider-in-the-enterprise-admin-console) require Claude Desktop 19.9903.0 or later. Claude Code outside Claude Desktop doesn't use these two connections, and the Claude for Microsoft 365 add-in can't connect through them.
 * If a device can't reach `api.anthropic.com` at launch, the app can't connect to your inference provider until it downloads the configuration. An app that is already running keeps working if the connection to Anthropic drops.
 * Bootstrap keys and settings that only make sense on the device, such as disabling claude.ai sign-in, are not available in the console.
 * The console can't hold [`modelCatalogEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogenabled), [`modelCatalogUrl`](https://claude.com/docs/third-party/claude-desktop/configuration#modelcatalogurl), [`deploymentDisplaySubtitle`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentdisplaysubtitle), or [`deploymentLogo`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentlogo). An app managed from the console never fetches the model catalog, so it doesn't need the two catalog keys.

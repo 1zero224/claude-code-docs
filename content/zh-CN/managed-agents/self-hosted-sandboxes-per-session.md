@@ -96,7 +96,7 @@ Anthropic 发布了一个 Helm chart `cma-sandboxes` 及其镜像。该 chart �
 ```bash
 helm install cma \
   oci://us-docker.pkg.dev/anthropic-public-registry/sandboxes/charts/cma-sandboxes \
-  --version 0.1.1 \
+  --version 0.1.2 \
   --namespace cma \
   -f cma-values.yaml \
   --wait
@@ -133,7 +133,7 @@ helm install cma \
     <File filename="Dockerfile">
       ```dockerfile
       FROM your-base-image
-      ARG ANT_VERSION=2.21.0
+      ARG ANT_VERSION=2.22.0
       ARG TARGETARCH
       RUN ARCH=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo amd64) && \
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${ANT_VERSION}/ant_${ANT_VERSION}_linux_${ARCH}.tar.gz" \

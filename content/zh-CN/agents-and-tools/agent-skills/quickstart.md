@@ -29,27 +29,16 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 <Steps continued>
   <Step title="安装 CLI" stepNumber={3}>
     <Tabs noDeepLinks>
+      <Tab title="curl (macOS, Linux, WSL)">
+        ```bash
+        curl -fsSL https://platform.claude.com/install/ant.sh | sh
+        ```
+      </Tab>
+
       <Tab title="Homebrew (macOS)">
         ```bash
         brew install anthropics/tap/ant
         ```
-      </Tab>
-
-      <Tab title="curl (Linux/WSL)">
-        对于 Linux 环境，请直接下载发布版二进制文件。
-
-        ```bash
-        VERSION=2.21.0
-        OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-        case $(uname -m) in
-          x86_64) ARCH=amd64 ;;
-          aarch64) ARCH=arm64 ;;
-        esac
-        curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-          | sudo tar -xz -C /usr/local/bin ant
-        ```
-
-        您可以在 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)上找到所有发布版本。
       </Tab>
 
       <Tab title="go install">
@@ -67,7 +56,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       </Tab>
     </Tabs>
 
-    在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
+    在 Windows 上，您可以使用 curl 命令在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
   </Step>
 
   <Step title="登录" stepNumber={4}>
@@ -104,27 +93,16 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
 要运行 CLI 示例，请安装 CLI：
 
 <Tabs noDeepLinks>
+  <Tab title="curl (macOS, Linux, WSL)">
+    ```bash
+    curl -fsSL https://platform.claude.com/install/ant.sh | sh
+    ```
+  </Tab>
+
   <Tab title="Homebrew (macOS)">
     ```bash
     brew install anthropics/tap/ant
     ```
-  </Tab>
-
-  <Tab title="curl (Linux/WSL)">
-    对于 Linux 环境，请直接下载发布版二进制文件。
-
-    ```bash
-    VERSION=2.21.0
-    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-    case $(uname -m) in
-      x86_64) ARCH=amd64 ;;
-      aarch64) ARCH=arm64 ;;
-    esac
-    curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_${OS}_${ARCH}.tar.gz" \
-      | sudo tar -xz -C /usr/local/bin ant
-    ```
-
-    您可以在 [GitHub 发布页面](https://github.com/anthropics/anthropic-cli/releases)上找到所有发布版本。
   </Tab>
 
   <Tab title="go install">
@@ -142,7 +120,7 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   </Tab>
 </Tabs>
 
-在 Windows 上，您可以按照 Linux 步骤在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
+在 Windows 上，您可以使用 curl 命令在 [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/windows/wsl/install) 中安装 CLI。如果您在 WSL 中通过 CLI 登录，也请在 WSL 中运行您的代码，以便代码能够找到您的登录信息。
 
 ## Agent Skills 概述
 
@@ -518,16 +496,21 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   let container =
       ContainerParams::new().add_skill(SkillParams::anthropic("pptx").version("latest"));
   let question = MessageParam::user("Create a presentation about renewable energy with 5 slides");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16000)
+      .messages([question])
       .container(container)
-      .add_tool(CodeExecutionTool20260521::new());
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
   let response = client.messages().create(params).await?;
 
-  println!(
-      "stop_reason={:?}, blocks={}",
-      response.stop_reason,
-      response.content.len()
-  );
+  if let Some(stop_reason) = &response.stop_reason {
+      println!(
+          "stop_reason={stop_reason}, blocks={}",
+          response.content.len()
+      );
+  }
   ```
 </CodeGroup>
 
@@ -811,15 +794,15 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   // 提取文件 ID。代码执行工具通过其 Bash 子工具运行该 Skill 的代码，
   // 生成的文件以 bash_code_execution_output 项的形式出现在
   // bash_code_execution_tool_result 块中。
-  let mut file_id = None;
-  for block in &response.content {
+  let file_id = response.content.iter().rev().find_map(|block| {
       if let ContentBlock::BashCodeExecutionToolResult(block) = block
           && let BashCodeExecutionToolResultBlockContent::Result(result) = &block.content
-          && let Some(output) = result.content.last()
       {
-          file_id = Some(&output.file_id);
+          result.content.last().map(|output| &output.file_id)
+      } else {
+          None
       }
-  }
+  });
 
   if let Some(file_id) = file_id {
       // 下载文件并保存
@@ -1057,9 +1040,13 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
       ContainerParams::new().add_skill(SkillParams::anthropic("xlsx").version("latest"));
   let question =
       MessageParam::user("Create a quarterly sales tracking spreadsheet with sample data");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16000)
+      .messages([question])
       .container(container)
-      .add_tool(CodeExecutionTool20260521::new());
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
   let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
@@ -1281,9 +1268,13 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   let container =
       ContainerParams::new().add_skill(SkillParams::anthropic("docx").version("latest"));
   let question = MessageParam::user("Write a 2-page report on the benefits of renewable energy");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16000)
+      .messages([question])
       .container(container)
-      .add_tool(CodeExecutionTool20260521::new());
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
   let response = client.messages().create(params).await?;
   ```
 </CodeGroup>
@@ -1499,9 +1490,13 @@ description: 了解如何在 10 分钟内使用 Agent Skills 通过 Claude API �
   let container =
       ContainerParams::new().add_skill(SkillParams::anthropic("pdf").version("latest"));
   let question = MessageParam::user("Generate a PDF invoice template");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16000)
+      .messages([question])
       .container(container)
-      .add_tool(CodeExecutionTool20260521::new());
+      .add_tool(CodeExecutionTool20260521::new())
+      .build();
   let response = client.messages().create(params).await?;
   ```
 </CodeGroup>

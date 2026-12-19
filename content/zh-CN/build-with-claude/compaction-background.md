@@ -85,7 +85,15 @@ featureMetadata:
 
 以下程序是[在循环中压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop)中的循环，只是将压缩请求从对话的路径上移开了。高亮的行显示了它与循环的不同之处，下面的列表按程序运行的顺序逐一说明。
 
-<CodeGroup exclude="shell, php">
+<CodeGroup exclude="shell:cURL, shell:CLI, php">
+  <CodeGroupItem language="cURL">
+    此工作流需要的逻辑比单个 shell 命令更多。请使用 Anthropic SDK 来运行它。
+  </CodeGroupItem>
+
+  <CodeGroupItem language="CLI">
+    此工作流需要的逻辑比单个 shell 命令更多。请使用 Anthropic SDK 来运行它。
+  </CodeGroupItem>
+
   ```python Python
   from concurrent.futures import Future, ThreadPoolExecutor
 
@@ -96,7 +104,7 @@ featureMetadata:
   executor = ThreadPoolExecutor(max_workers=1)
 
   # 请将此值设为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
-  COMPACT_AT_TOKENS = 2500
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
 
   QUESTIONS = [
@@ -113,7 +121,7 @@ featureMetadata:
 
   def swap_in(history: list[BetaMessageParam], summary: BetaMessage, sent: int) -> None:
       if summary.stop_reason == "compaction":
-          # 精确替换压缩请求中包含的那些消息。
+          # 准确替换压缩请求中包含的那些消息。
           # 后续轮次保留在该块之后。
           history[:sent] = [{"role": "assistant", "content": summary.content}]
           print(f"Swapped {sent} messages")
@@ -137,7 +145,7 @@ featureMetadata:
       )
       history.append({"role": "assistant", "content": response.content})
 
-      # 下一个请求也会发送此回复，因此需将其计入。
+      # 下一个请求也会发送此回复，因此要将其计入。
       conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
       if (
           conversation_tokens > COMPACT_AT_TOKENS
@@ -148,15 +156,15 @@ featureMetadata:
           pending = executor.submit(
               client.beta.messages.create,
               model="claude-opus-5-5",
-              max_tokens=4096,
+              max_tokens=16000,
               system=SYSTEM,
               betas=["compact-2026-09-04"],
               messages=history.copy(),
               compaction={"type": "summarize"},
           )
 
-  # 在保存之前，先换入仍在生成中的摘要
-  # 或继续对话。
+  # 在保存或继续对话之前，
+  # 先换入仍在生成中的摘要。
   if pending is not None:
       swap_in(history, pending.result(), sent)
   executor.shutdown()
@@ -165,8 +173,8 @@ featureMetadata:
   ```typescript TypeScript
   const client = new Anthropic();
 
-  // 请将此值设为接近您实际的输入预算。此处设得较低，以便较短的对话也会触发压缩。
-  const compactAtTokens = 2500;
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const compactAtTokens = 2000;
   const systemPrompt = "You help design a recipe app's data model. Keep answers short.";
 
   const questions = [
@@ -189,7 +197,7 @@ featureMetadata:
       return history;
     }
     console.log(`Swapped ${sent} messages`);
-    // 精确替换压缩请求所包含的消息。后续轮次保留在该块之后。
+    // 准确替换压缩请求所包含的消息。后续轮次保留在该块之后。
     return [{ role: "assistant", content: summary.content }, ...history.slice(sent)];
   }
 
@@ -221,13 +229,13 @@ featureMetadata:
       sent = history.length;
       pending = client.beta.messages.create({
         model: "claude-opus-5-5",
-        max_tokens: 4096,
+        max_tokens: 16000,
         system: systemPrompt,
         betas: ["compact-2026-09-04"],
         messages: [...history],
         compaction: { type: "summarize" }
       });
-      // 无论结果如何，都将该请求标记为已完成。之后 await 它会返回摘要或抛出异常。
+      // 无论结果如何都将请求标记为已完成。之后 await 它会返回摘要或抛出异常。
       const markSettled = () => {
         settled = true;
       };
@@ -248,8 +256,8 @@ featureMetadata:
 
   AnthropicClient client = new();
 
-  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
-  const int CompactAtTokens = 2500;
+  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const int CompactAtTokens = 2000;
   const string SystemPrompt = "You help design a recipe app's data model. Keep answers short.";
 
   string[] questions =
@@ -316,7 +324,7 @@ featureMetadata:
           pending = client.Beta.Messages.Create(new MessageCreateParams
           {
               Model = Model.ClaudeOpus5_5,
-              MaxTokens = 4096,
+              MaxTokens = 16000,
               System = SystemPrompt,
               Betas = [AnthropicBeta.Compact2026_09_04],
               Messages = [.. history],
@@ -336,8 +344,8 @@ featureMetadata:
   ctx := context.Background()
   client := anthropic.NewClient()
 
-  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  const compactAtTokens = 2500
+  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const compactAtTokens = 2000
   system := []anthropic.BetaTextBlockParam{{Text: "You help design a recipe app's data model. Keep answers short."}}
 
   questions := []string{
@@ -359,13 +367,13 @@ featureMetadata:
   		return
   	}
   	fmt.Printf("Swapped %d messages\n", sent)
-  	// 精确替换压缩请求所包含的消息。后续轮次保留在该块之后。
+  	// 准确替换压缩请求中包含的那些消息。后续轮次保留在该块之后。
   	history = slices.Replace(history, 0, sent, summary.ToParam())
   }
 
   for i, question := range questions {
   	turn := i + 1
-  	// 从 nil channel 接收永远不会成功，因此没有待处理项时会跳过此分支。
+  	// 从 nil 通道接收永远不会成功，因此在没有待处理项时会跳过此分支。
   	select {
   	case summary := <-pending:
   		swapIn(summary)
@@ -386,7 +394,7 @@ featureMetadata:
   	}
   	history = append(history, response.ToParam())
 
-  	// 下一个请求也会发送此回复，因此需将其计入。
+  	// 下一个请求也会发送此回复，因此要将其计入。
   	conversationTokens := response.Usage.InputTokens + response.Usage.OutputTokens
   	if conversationTokens > compactAtTokens && turn < len(questions) && pending == nil {
   		sent = len(history)
@@ -394,7 +402,7 @@ featureMetadata:
   		go func(messages []anthropic.BetaMessageParam, result chan<- *anthropic.BetaMessage) {
   			summary, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
   				Model:     anthropic.ModelClaudeOpus5_5,
-  				MaxTokens: 4096,
+  				MaxTokens: 16000,
   				System:    system,
   				Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
   				Messages:  messages,
@@ -410,7 +418,7 @@ featureMetadata:
   	}
   }
 
-  // 在保存或继续对话之前，请先换入仍在生成中的摘要。
+  // 在保存或继续对话之前，换入仍在生成中的摘要。
   if pending != nil {
   	swapIn(<-pending)
   }
@@ -424,8 +432,8 @@ featureMetadata:
   import com.anthropic.models.beta.messages.BetaStopReason;
   import com.anthropic.models.beta.messages.MessageCreateParams;
 
-  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
-  static final long COMPACT_AT_TOKENS = 2500;
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  static final long COMPACT_AT_TOKENS = 2000;
   static final String SYSTEM = "You help design a recipe app's data model. Keep answers short.";
 
   void swapIn(List<BetaMessageParam> history, BetaMessage summary, int sent) {
@@ -433,7 +441,7 @@ featureMetadata:
           return;
       }
       IO.println("Swapped " + sent + " messages");
-      // 准确替换压缩请求中包含的那些消息，不多也不少。之后的轮次保留在该块之后。
+      // 仅替换压缩请求中包含的那些消息。后续轮次保留在该块之后。
       history.subList(0, sent).clear();
       history.addFirst(summary.toParam());
   }
@@ -472,13 +480,13 @@ featureMetadata:
           var response = client.beta().messages().create(params);
           history.add(response.toParam());
 
-          // 下一个请求也会发送此回复，因此需将其计入。
+          // 下一次请求也会发送此回复，因此需将其计入。
           long conversationTokens = response.usage().inputTokens() + response.usage().outputTokens();
           if (conversationTokens > COMPACT_AT_TOKENS && turn < questions.size() && pending == null) {
               sent = history.size();
               var summaryParams = MessageCreateParams.builder()
                   .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096)
+                  .maxTokens(16000)
                   .system(SYSTEM)
                   .addBeta(AnthropicBeta.COMPACT_2026_09_04)
                   .messages(List.copyOf(history))
@@ -504,7 +512,7 @@ featureMetadata:
   client = Anthropic::Client.new
 
   # 请将此值设为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
-  COMPACT_AT_TOKENS = 2500
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
 
   questions = [
@@ -522,7 +530,7 @@ featureMetadata:
     return history unless summary.stop_reason == :compaction
 
     puts "Swapped #{sent} messages"
-    # 仅替换压缩请求所包含的那些消息。后续轮次保留在该块之后。
+    # 仅替换压缩请求所包含的那些消息。之后的轮次保留在该块之后。
     [{ role: "assistant", content: summary.content }, *history[sent..]]
   end
 
@@ -545,14 +553,14 @@ featureMetadata:
     )
     history << { role: "assistant", content: response.content }
 
-    # 下一个请求也会发送此回复，因此请将其计入。
+    # 下一个请求也会发送此回复，因此需将其计入。
     conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
     if conversation_tokens > COMPACT_AT_TOKENS && turn < questions.length && pending.nil?
       sent = history.length
       pending = Thread.new(history.dup) do |snapshot|
         client.beta.messages.create(
           model: Anthropic::Model::CLAUDE_OPUS_5_5,
-          max_tokens: 4096,
+          max_tokens: 16000,
           system_: SYSTEM,
           betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
           messages: snapshot,
@@ -567,9 +575,9 @@ featureMetadata:
   ```
 
   ```rust Rust
-  #[tokio::main]
-  async fn main() -> anyhow::Result<()> {
-      use anthropic::types::{
+  use anthropic::{
+      Client,
+      types::{
           beta::{
               AnthropicBeta,
               messages::{
@@ -578,13 +586,25 @@ featureMetadata:
               },
           },
           messages::Model,
-      };
-      use tokio::task::JoinHandle;
+      },
+  };
+  use tokio::task::JoinHandle;
 
-      let client = anthropic::Client::from_env()?;
+  fn swap_in(history: &mut Vec<BetaMessageParam>, summary: BetaMessage, sent: usize) {
+      if summary.stop_reason == Some(BetaStopReason::Compaction) {
+          // 仅替换压缩请求所包含的那些消息。
+          // 后续轮次保留在该块之后。
+          history.splice(..sent, [summary.into()]);
+          println!("Swapped {sent} messages");
+      }
+  }
+
+  #[tokio::main]
+  async fn main() -> anyhow::Result<()> {
+      let client = Client::from_env()?;
 
       // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-      const COMPACT_AT_TOKENS: i64 = 2500;
+      const COMPACT_AT_TOKENS: i64 = 2000;
       const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
 
       let questions = [
@@ -598,18 +618,13 @@ featureMetadata:
           "Which fields should have default values?",
       ];
 
-      fn swap_in(history: &mut Vec<BetaMessageParam>, summary: BetaMessage, sent: usize) {
-          if summary.stop_reason == Some(BetaStopReason::Compaction) {
-              // 精确替换压缩请求中包含的那些消息。
-              // 后续轮次保留在该块之后。
-              history.splice(..sent, [summary.into()]);
-              println!("Swapped {sent} messages");
-          }
-      }
-
-      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(8192)
+          .messages([])
           .system(SYSTEM)
-          .add_beta(AnthropicBeta::Compact2026_09_04);
+          .add_beta(AnthropicBeta::Compact2026_09_04)
+          .build();
       let mut pending: Option<JoinHandle<Result<BetaMessage, _>>> = None;
       let mut sent = 0;
       for (turn, question) in (1..).zip(questions) {
@@ -619,7 +634,7 @@ featureMetadata:
 
           params = params.add_message(BetaMessageParam::user(question));
           let response = client.beta().messages().create(&params).await?;
-          // 下一个请求也会发送此回复，因此需将其计入。
+          // 下一个请求也会发送此回复，因此请将其计入。
           let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
           params = params.add_message(response);
 
@@ -627,15 +642,15 @@ featureMetadata:
               sent = params.messages.len();
               let summary_params = params
                   .clone()
-                  .max_tokens(4096)
+                  .max_tokens(16_000)
                   .compaction(BetaCompactionConfig::summarize());
               let call = client.beta().messages().create(summary_params);
               pending = Some(tokio::spawn(call.send()));
           }
       }
 
-      // 在保存之前，换入仍在生成中的摘要
-      // 或继续对话。
+      // 在保存或继续对话之前，
+      // 先换入仍在生成中的摘要。
       if let Some(task) = pending {
           swap_in(&mut params.messages, task.await??, sent);
       }
@@ -662,17 +677,35 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

@@ -55,7 +55,7 @@ agent:
 | `Auto mode can't check this action because the conversation is too long for its safety check` | [服务器错误](#the-server-returned-no-safety-verdict) |
 | `Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check` | [使会话符合条件](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible) |
 | `Auto mode fell back to billed classifier requests` | [`denyInsteadOfPrompting` 还会阻止什么](https://code.claude.com/docs/zh-CN/settings-reference#what-else-denyinsteadofprompting-stops) |
-| `Auto mode's built-in safety check ends by <date>` | [服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) |
+| `Auto mode's built-in safety check ends by <date>` / `Starting <date>, auto mode will require server-side safety checks`，自 v2.1.348 起 | [服务器端分类器审查](https://code.claude.com/docs/zh-CN/permission-modes.md#server-side-classifier-review) |
 | `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier` | [服务器错误](#was-not-reviewed-and-did-not-run) |
 | `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses` | [服务器错误](#the-server-returned-no-safety-verdict) |
 | `Agent terminated early due to an API error` | [服务器错误](#agent-terminated-early-due-to-an-api-error) |
@@ -216,7 +216,7 @@ agent:
 | `403` 并带有 `x-deny-reason: host_not_allowed`，出现在云端会话或云端定时任务中 | [网络](#host-not-allowed-in-a-cloud-session) |
 | `proxy refused the connection` | [网络](#the-proxy-refused-the-connection) |
 | `403` 并带有 `GitHub GraphQL is not available from Claude Code sessions`，出现在云端会话中 | [GitHub 代理](https://code.claude.com/docs/zh-CN/cloud-environments.md#github-proxy) |
-| 云端会话或云端定时任务中出现带有 `Access restricted by network policy. Contact IT Administrator.` 的 `403` | [修复被阻止的 Claude API 调用](https://code.claude.com/docs/zh-CN/cloud-environments.md#call-the-claude-api) |
+| 云端会话或云端定时任务中出现带有 `Access restricted by network policy. Contact IT Administrator.` 的 `403` | [修复被阻止的 Claude API 调用](https://code.claude.com/docs/zh-CN/cloud-environments.md#call-the-claude-api)。如果位于[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 之后，请参阅[会话中程序的 Claude API 错误](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-troubleshooting.md#claude-api-errors-for-programs-in-a-session)。 |
 | 带有 `In this cloud session a host fails to resolve like this` 的 `ENOTFOUND` | [网络](#host-not-allowed-in-a-cloud-session) |
 | `The cloud environments service returned an empty response` / `The cloud environments service returned a response in an unexpected format` | [网络](#the-cloud-environments-service-returned-an-empty-or-unexpected-response) |
 | `Failed to fetch session from Sessions API: Failed to fetch session logs` | [网络](#failed-to-fetch-session-from-sessions-api) |
@@ -256,11 +256,13 @@ agent:
 | `tools.N.custom.name: String should have at most 128 characters` | [请求错误](#mcp-tool-name-over-128-characters) |
 | `tool_use.name: String should have at most 200 characters` | [请求错误](#tool-use-name-over-200-characters) |
 | `There's an issue with the selected model` | [请求错误](#theres-an-issue-with-the-selected-model) |
+| `Switched to <fallback> because <model> is not available` | [当您的账户无法使用某个模型时](https://code.claude.com/docs/zh-CN/model-config.md#when-a-model-is-not-available-to-your-account) |
 | `Model ... is not a recognized model id` | [请求错误](#model-is-not-a-recognized-model-id) |
 | `Model ... not found` | [请求错误](#model-not-found) |
 | `Couldn't confirm model ... with the API` | [请求错误](#couldnt-confirm-model-with-the-api) |
 | `API error: ... · model not changed` | [请求错误](#api-error-model-not-changed) |
 | `Claude Opus is not available with the Claude Pro plan` | [请求错误](#claude-opus-is-not-available-with-the-claude-pro-plan) |
+| `Auto mode needs a newer version of Claude Code` | [请求错误](#auto-mode-needs-a-newer-version-of-claude-code) |
 | `Claude Code ... does not support this model; version ... or newer is required` | [请求错误](#claude-code-does-not-support-this-model) |
 | `Claude Code ... or later is required for your organization` | [请求错误](#claude-code-does-not-support-this-model) |
 | `Claude Code ... is older than the minimum version required by your organization's policy` | [请求错误](#claude-code-does-not-support-this-model) |
@@ -3077,6 +3079,21 @@ Claude Opus is not available with the Claude Pro plan. If you have updated your 
 * 如果您最近升级了计划但仍然看到这个，运行 `/logout` 然后 `/login`。存储的令牌反映您登录时的计划，因此在现有会话中升级 claude.ai 不会生效，直到您重新进行身份验证。
 * 有关每个计划包括哪些模型，请参阅 [claude.com/pricing](https://claude.com/pricing)
 
+### Auto mode needs a newer version of Claude Code
+
+API 拒绝了此[自动模式](https://code.claude.com/docs/zh-CN/permission-modes.md#eliminate-prompts-with-auto-mode)请求，原因是您的 Claude Code 版本低于其接受的最低版本，或者该请求缺少自动模式的服务器端检查。有关日期和版本，请参阅 [Claude Code 自身的分类器请求何时结束](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)。
+
+该消息以以下文字开头：
+
+```text theme={null}
+API Error: 400 Auto mode needs a newer version of Claude Code
+```
+
+**解决方法：**
+
+* 按照[适用于您安装方式的步骤](#claude-code-does-not-support-this-model)更新 Claude Code，然后重新启动它或重新运行您的 `claude -p` 命令
+* 如果您使用的是 v2.1.345 或更高版本，您的网关可能正在移除自动模式的服务器端检查：请参阅[调试自动模式检查](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#debug-auto-mode-checks)
+
 ### Claude Code does not support this model
 
 API 以 400 拒绝了该请求，因为您的 Claude Code 版本低于所要求的最低版本。可能是您选择的模型需要更新的版本，也可能是您的组织要求使用更新的版本。该 400 错误带有错误代码 `claude_code_version_too_old`，消息中会说明适用的是哪个最低版本。
@@ -5129,14 +5146,16 @@ File is covered by a Read deny rule in your permission settings and cannot be ed
 当 Claude 尝试写入文件且工具调用因以下消息失败时，表示该路径位于会话的[工作目录](https://code.claude.com/docs/zh-CN/permissions.md#working-directories)之外，且 [`permissions.blockWritesOutsideWorkingDirectories`](https://code.claude.com/docs/zh-CN/settings-reference#permissions-blockwritesoutsideworkingdirectories) 已启用：
 
 ```text wrap theme={null}
-<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting.
+<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories. Ask the user to add the directory with /add-dir, or to remove that setting and restart Claude Code.
 ```
 
 在所有权限模式下，Claude Code 都会拒绝该写入。拒绝消息也可能是：
 
 ```text wrap theme={null}
-<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting.
+<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories). Add the directory with /add-dir, or remove that setting and restart Claude Code.
 ```
+
+在 v2.1.347 之前，这两条消息都以 `remove that setting` 结尾。
 
 **处理方法：**
 
@@ -6210,7 +6229,7 @@ Sign in again to continue
 * 如果 Code 标签页顶部的横幅以 `Sign in again to use Claude Code` 开头，请点击横幅上的 **Sign in again**
 * 如果在同一台计算机上使用相同的账户和组织，您在三周内再次被要求为这些会话登录，请[检查您的 Claude Desktop 版本](https://code.claude.com/docs/zh-CN/desktop.md#check-your-version)。如果版本早于 v5.11492.0，请更新：
   * **macOS**：选择 **Claude > Check for Updates…**
-  * **Windows**：选择 **Help > Check for Updates…**；如果您是从 Microsoft Store 安装的应用，也可以通过 Microsoft Store 更新
+  * **Windows**：选择 **Help > Check for Updates…**；或者，如果您是从 Microsoft Store 安装的应用，请通过 Microsoft Store 更新
   * **Linux**：[通过 apt 更新](https://code.claude.com/docs/zh-CN/desktop-linux.md#update)
   * **托管更新**：如果您的组织[关闭了自动更新](https://code.claude.com/docs/zh-CN/desktop.md#device-management-policies)，请向管理员索取 v5.11492.0 或更高版本
 * 如果在 v5.11492.0 或更高版本上仍然出现这种情况，请[联系支持](https://code.claude.com/docs/zh-CN/desktop.md#still-stuck)
@@ -6668,8 +6687,12 @@ Detail: <source>: <reason>
 
 **解决方法：**
 
-* 如果您负责管理该计算机，请修复 `Detail:` 行指出的问题，使已部署的来源能够被读取，或删除该来源
-* 如果您不负责管理，请将消息发送给管理员。您自己的设置文件不会导致或消除此错误
+* 如果消息中显示 `Reading them timed out` 或 `The read did not finish`，请重试；如果问题持续出现，请联系您的管理员。在 macOS 上，即使[托管偏好设置描述文件](https://code.claude.com/docs/zh-CN/managed-settings.md#choose-a-delivery-mechanism)有效，您也可能看到诸如 `plutil timed out after 5 seconds` 之类的超时
+* 否则：
+  * 如果您是该计算机的管理员，请修复 `Detail:` 行中指出的问题，使部署的来源可以被读取，或者移除该来源
+  * 如果您不是管理员，请将该消息发送给您的管理员
+
+在 v2.1.321 之前，`Detail:` 行中的 `plutil did not finish converting it` 可能表示 Claude Code 在读取有效描述文件时超时。请更新到 v2.1.321 或更高版本，该版本会指出原因，并在超时后再次读取描述文件。
 
 在 v2.1.285 之前，只有使用 claude.ai 或 Claude Console 凭据登录的会话才会以此消息退出，并且被操作系统拒绝的读取也会产生此消息。
 
@@ -6900,7 +6923,7 @@ CLAUDE_CODE_DISABLE_1M_CONTEXT is set, but the 200K limit isn't enforced for <mo
 
 ### Unrecognized model ID on a request
 
-Claude Code 针对您的 Claude Code 版本无法识别的模型 ID 发送了请求，并且没有找到将该 ID 映射到可识别模型的 [`modelOverrides`](https://code.claude.com/docs/zh-CN/model-config#override-model-ids-per-version) 条目。Claude Code 仍会使用您配置的 ID 发送请求，不会退出或切换模型。
+Claude Code 发送了一个请求，其中的模型 ID 无法被您当前的 Claude Code 版本识别，并且未找到将该 ID 映射到其可识别模型的 [`modelOverrides`](https://code.claude.com/docs/zh-CN/model-config#override-model-ids-per-version) 条目。Claude Code 仍会使用您所配置的 ID 发送该请求。
 
 ```text theme={null}
 [claude-code:unrecognized_model] {"model":"my-proxy-model","query_source":"sdk"}

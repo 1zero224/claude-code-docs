@@ -423,7 +423,11 @@ API 参考描述了文件对象的每个字段。
       ContentBlockParam::text("Please summarize this document for me."),
       DocumentBlockParam::from_file_id(&file_id).into(),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -750,20 +754,31 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      // ...
+      let client = Client::from_env()?;
 
-  // 读取文本文件
-  let text_content = tokio::fs::read_to_string("document.txt").await?;
+      // 读取文本文件
+      let text_content = tokio::fs::read_to_string("document.txt").await?;
 
-  let question = MessageParam::user(indoc::formatdoc! {"
-      Here's the document content:
+      let question = MessageParam::user(format!(
+          "\
+  Here's the document content:
 
-      {text_content}
+  {text_content}
 
-      Please summarize this document."});
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
-  let response = client.messages().create(params).await?;
-  println!("{}", response.text());
+  Please summarize this document."
+      ));
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{}", response.text());
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -844,7 +859,7 @@ Files API 支持不同的文件类型，它们对应不同的内容块类型：
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let files = client.files().list(FileListParams::new()).await?;
   println!("{files:#?}");
@@ -1215,23 +1230,21 @@ Files API在所有模型上可用。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在 `document`、`image` 或 `container_upload` 块中通过 `file_id` 引用已上传的文件。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：将已上传的文件作为会话资源挂载到会话的沙箱中（只读，位于 `/mnt/session/uploads` 下），或在 `user.message` 事件的 `image` 或 `document` 块中引用 `file_id`。智能体写入 `/mnt/session/outputs/` 的文件可以通过 Files API 下载。
 
-* 可用性：可用
-* 用法：在 `document`、`image` 或 `container_upload` 块中通过 `file_id` 引用已上传的文件。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：将已上传的文件作为会话资源挂载到会话的沙箱中（只读，位于 `/mnt/session/uploads` 下），或在 `user.message` 事件的 `image` 或 `document` 块中引用 `file_id`。智能体写入 `/mnt/session/outputs/` 的文件可以通过 Files API 下载。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 数据处理
 

@@ -32,7 +32,7 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 按照以下步骤在您的桌面应用中连接 Claude in Chrome：
 
-1. 单击左下角的您的首字母缩写，然后选择 “Settings”。
+1. 单击左下角的您的首字母，然后选择 “Settings”。
 
 2. 转到 **[连接器页面](https://claude.ai/customize/connectors)**。
 
@@ -40,7 +40,7 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 4. 打开连接器，然后下载并安装扩展程序（如果您还没有安装）。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797509700&amp;signature=2aada832b245d75542d256458126932dc296d0cea1b587b5342fe8e5b1c42d32&amp;req=diYnEsB9noleWPMW1HO4zUOPbfvDluuKnt%2F2nPMwUPgGTYAeK5DT%2BlaGk8VS%0AmHtIypD26wFzQalFlo4%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2604933811/ae37c41fc808dbdf48d135338334/6cc9ba4b-9d31-43a2-ab80-8048b5f9d791?expires=1797746400&amp;signature=670e71378c7be7199d113ff3547e8d2a90d98e279b8c1a013a45466e4a3424fd&amp;req=diYnEsB9noleWPMW3nq%2BgYRoBvFL8eHANtFouCD7O2gawzZwnTaVfqSKE0%2FW%0ABkRm4QqyNL%2BZI6bk%2FJBOijVI5u0%3D%0A)
 
 完成这些步骤将把 Claude in Chrome 添加到您与 Claude 聊天的 “Connectors” 下拉菜单中。这在默认情况下是禁用的，因此您需要为每个对话手动启用它。
 
@@ -48,7 +48,7 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 打开 Claude 侧边栏，在您所在页面的旁边与 Claude 一起工作。Claude 可以看到页面上的内容并对其进行操作，读取、点击、输入、导航和填写表单，因此您可以获得帮助而无需离开浏览器窗口。
 
-在 Max、Ultra 和 Team 计划上，在 Pro 计划上（当推出到达您时），以及在您的管理员已启用的 Enterprise 计划上，侧边栏作为 Claude Cowork 会话运行，这意味着：
+在 Max、Ultra 和 Team 计划上，在 Pro 计划上（当推出到达您时），以及在您的管理员启用了它的 Enterprise 计划上，侧边栏作为 Claude Cowork 会话运行，这意味着：
 
 - **您的对话已保存。**每个侧边栏会话都像任何其他 Cowork 会话一样出现在您的历史记录中。
 
@@ -60,7 +60,7 @@ Claude Code 和 Chrome 扩展程序一起工作，用于构建-测试-验证工�
 
 - 总结或比较您的标签页中打开的内容。
 
-- 将页面中的详细信息提取到笔记、文档或表单中。
+- 从页面中提取详细信息到笔记、文档或表单中。
 
 - 在您观看时逐步完成网站上的任务。
 
@@ -98,7 +98,7 @@ Chrome 中的 Claude 在所有公开模型上可用。
 
 2. 访问 **[Chrome Web Store](https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn)** 以查找 Claude in Chrome。
 
-3. 单击 “Add to Chrome” 安装扩展程序。
+3. 单击 “Add to Chrome” 以安装扩展程序。
 
 4. 出现提示时，使用您的 Claude 账户凭据登录。
 
@@ -166,46 +166,54 @@ Claude 内置了如何导航流行平台的知识，包括 Slack、Google Calend
 
 ### 使用 1Password 登录
 
-当任务需要登录时，Claude 可以从 1Password 请求登录凭证，而不是在登录页面停止。您可以通过生物识别方式批准每个请求，1Password 会直接填充凭证，因此 Claude 永远看不到您的密码或一次性代码。1Password for Claude 在 macOS 上处于测试阶段。详细了解请参阅**[1Password for Claude 入门](https://support.claude.com/en/articles/15936181)**。
+当任务需要登录时，Claude 可以从 1Password 请求登录凭证，而不是在登录页面停止。您可以通过生物识别批准每个请求，1Password 会直接填充凭证，因此 Claude 永远看不到您的密码或一次性代码。1Password for Claude 在 macOS 上处于测试阶段。在**[1Password for Claude 入门](https://support.claude.com/en/articles/15936181)**中了解更多信息。
+
+### 使用安全表单登录
+
+当任务需要登录时，Claude 可以在 Claude Desktop 中显示安全登录表单，在打开 Chrome 的计算机上。检查表单是否显示您期望的网站，然后输入您的密码或一次性代码。浏览器会为您填充。PIN 和 API 密钥的支持正在逐步推出。Claude 还可以在您连接的应用（如电子邮件）中查找一次性代码，并要求您批准。
+
+当 Claude Desktop 在 macOS 或 Windows 上打开时，表单和代码可在聊天和 Cowork 任务中工作。它们不适用于某些组织，包括已启用 HIPAA 的组织。在**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**中了解有关 Claude 可以看到的内容的更多信息。
+
+该表单并非在每个网站上都可用。如果它没有出现，请自己在网站上登录，不要在聊天中输入您的密码。
 
 ### 后台工作流
 
-Claude 处理复杂的多步骤工作流，即使您切换标签页也能继续工作（只要 Chrome 保持打开）。启用通知以在 Claude 需要权限或完成任务时接收提醒，让您可以专注于其他工作，同时 Claude 在后台处理任务。
+Claude 处理复杂的多步工作流，即使您切换标签页也会继续工作（只要 Chrome 保持打开）。启用通知以在 Claude 需要权限或完成任务时接收提醒，让您可以专注于其他工作，同时 Claude 在后台处理任务。
 
-### 视觉信息共享
+### 视觉上下文共享
 
 通过上传图像或捕获特定屏幕区域的截图，直接与 Claude 共享视觉信息。指向 Claude 确切的按钮、字段或细节——比用文字描述复杂布局快得多。
 
 ### 图像上传
 
-给 Claude 一张图像并告诉它上传到哪里，无论是费用报告、表单附件还是图片上传。
+给 Claude 一张图像并告诉它在哪里上传，无论是费用报告、表单附件还是图片上传。
 
 ### 快捷方式
 
-将效果最好的提示词保存为快捷方式，并立即重复使用这些经过验证的工作流：
+将您最有效的提示保存为快捷方式，并立即重复使用这些经过验证的工作流：
 
-1. 制作出有效的提示词后，将其保存为快捷方式。
+1. 制作出有效的提示后，将其保存为快捷方式。
 
-2. 在聊天中输入“/”来访问您保存的快捷方式。
+2. 通过在聊天中输入“/”来访问您保存的快捷方式。
 
 3. 选择您的快捷方式以立即应用相同的说明。
 
-4. 通过扩展程序设置编辑或删除快捷方式。
+4. 通过扩展设置编辑或删除快捷方式。
 
 您还可以安排快捷方式来自动化重复任务。
 
 ### 上下文建议
 
-根据您访问的网站获取提示词建议和有用的提示，这样您总是有一个与 Claude 的起点。
+根据您访问的网站获取提示建议和有用的提示，这样您总是有一个与 Claude 的起点。
 
 ---
 
-## 面向团队和企业用户
+## 适用于 Team 和 Enterprise 用户
 
-如果您在团队或企业计划中在 Chrome 上使用 Claude，您的管理员可能已配置影响您体验的设置：
+如果您在 Team 或 Enterprise 计划上在 Chrome 中使用 Claude，您的管理员可能已配置影响您体验的设置：
 
-- **扩展程序可用性：**您的管理员控制是否为您的组织启用该扩展程序。
+- **扩展可用性：**您的管理员控制是否为您的组织启用扩展。
 
 - **网站访问：**您的管理员可以使用允许列表和阻止列表限制 Claude 可以访问的网站。
 
-如果您无法安装或使用该扩展程序，请联系您组织的管理员。有关管理员文档，请参阅**[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128-claude-for-chrome-admin-controls)**。
+如果您无法安装或使用扩展，请联系您组织的管理员。有关管理员文档，请参阅**[Chrome 中的 Claude 管理员控制](https://support.claude.com/en/articles/13065128-claude-for-chrome-admin-controls)**。

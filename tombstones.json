@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "URLs confirmed gone upstream. Kept so a page that died once does not report as a fresh failure on every later run, which would bury the failure that is actually new. An entry clears itself if the URL answers again -- but only while something still probes it. Entries whose local file was removed are no longer fetched, so they stay as a record of the restructure rather than a live check.",
-  "updated": "2026-12-17",
+  "updated": "2026-12-19",
   "urls": {
     "https://claude.com/docs/claude-science/annotations": {
       "since": "2026-09-01",
@@ -123,6 +123,10 @@
       "since": "2026-11-25",
       "reason": "moved -> https://code.claude.com/docs/en/agent-sdk/skills"
     },
+    "https://code.claude.com/docs/en/champion-kit": {
+      "since": "2026-12-19",
+      "reason": "moved -> https://claude.dev/champion-kit"
+    },
     "https://code.claude.com/docs/en/claude-tag": {
       "since": "2026-09-30",
       "reason": "moved -> https://claude.com/docs/claude-tag/overview"
@@ -178,6 +182,10 @@
     "https://code.claude.com/docs/en/web-scheduled-tasks": {
       "since": "2026-11-25",
       "reason": "moved -> https://code.claude.com/docs/en/routines"
+    },
+    "https://code.claude.com/docs/zh-CN/champion-kit": {
+      "since": "2026-12-19",
+      "reason": "moved -> https://claude.dev/champion-kit"
     },
     "https://code.claude.com/docs/zh-CN/communications-kit": {
       "since": "2026-12-16",

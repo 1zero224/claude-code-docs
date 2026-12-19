@@ -601,30 +601,40 @@ SDK 提供了一个线程辅助工具，可以为您构建每个请求。使用�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 第 1 轮：发送完整对话并创建一个线程
   let greeting = BetaMessageParam::user("Hi! I have a question about an order.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [greeting], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([greeting])
       .cache_control(BetaCacheControl::ephemeral())
       .system("You are a support agent for Acme. Keep replies short.")
       .thread(BetaMessageThreadParam::create())
-      .add_beta(AnthropicBeta::MessageThreads2026_08_12);
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12)
+      .build();
   let first = client.beta().messages().create(params).await?;
 
   // 第 2 轮：仅发送新消息以及第 1 轮响应的 id。
   // 省略 system 和 tools：线程会保留它们。
   let question = BetaMessageParam::user("How long does standard shipping usually take?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
       .cache_control(BetaCacheControl::ephemeral())
       .thread(BetaMessageThreadParam::continue_from(first.id))
-      .add_beta(AnthropicBeta::MessageThreads2026_08_12);
+      .add_beta(AnthropicBeta::MessageThreads2026_08_12)
+      .build();
   let second = client.beta().messages().create(params).await?;
   println!("{}", second.text());
   ```
 </CodeGroup>
 
 ## 每个请求要发送的内容
+
+字段所属的分组决定了您何时发送它以及它是否可以更改：
 
 | 分组 | 字段 | 规则 |
 | ----- | ----- | ----- |
@@ -638,18 +648,21 @@ SDK 线程辅助工具会为您在继续请求中省略 `system` 和 `tools`，�
 
 如果您使用[服务端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)，请在线程的每个请求上都发送 `fallbacks` 字段，或者都不发送。请参阅[在线程中使用回退](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#fallbacks)。
 
-若要更改仅创建字段或固定字段，请开始一个新线程：在创建请求中使用新值发送完整对话。
+### 只发送新消息
 
-**如果您更改 `system` 或 `tools`：** 在以下模型上，请在您通过新的创建请求发送的对话中省略所有 `thinking` 和 `redacted_thinking` 块：Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。这样，模型在回答时将不会使用那些早先的推理。
+在继续请求上只发送新消息。它们通常以 `user` 消息开头，其中包含您的下一个用户轮次，或回答上一个响应中 `tool_use` 的 `tool_result` 块。
 
-* **原因：** 更改 `system` 或 `tools` 会使对话中已有的 `thinking` 和 `redacted_thinking` 块失效。请参阅[什么算作更改](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-counts-as-an-edit)。
-* **如果您仍然发送这些块：** 创建请求可能会收到 400 错误（请参阅[绑定到不同对话的思考块](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)）。请参阅[哪些模型会运行前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#enforcement)。
-
-在继续请求上只发送新消息。API 不会将它们与已有的消息进行比对。您再次发送的消息可能会在对话中出现两次，或者请求可能返回错误。例如，以上一个响应开头的继续请求会返回错误。
-
-新消息通常以 `user` 消息开头：您的下一个用户轮次，或回答上一个响应中 `tool_use` 的 `tool_result` 块。如果响应以 [`stop_reason: "pause_turn"`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn) 停止，请使用从该响应的 `id` 发起的继续请求和空的 `messages` 列表（`"messages": []`）来恢复它。如果该请求返回 404 错误，请在新的创建请求中重放完整对话，包括已暂停的响应。在轮次暂停期间不要发送新的 `user` 消息：API 会拒绝它。使用 SDK 线程辅助工具时，请不带消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)：辅助工具会发送此请求，并在出现 404 错误时进行重放。
+API 不会将您的消息与已有的消息进行比对。您再次发送的消息可能会在对话中出现两次，或者请求可能返回错误。例如，以上一个响应开头的继续请求会返回错误。
 
 线程是仅追加的，每个响应 `id` 只能被继续一次。请始终从线程的最新响应 `id` 继续。若要编辑或分支较早的消息，请使用创建请求开始一个新线程。若要用摘要替换较早的轮次，请参阅[压缩对话](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#compaction)。
+
+如果响应以 [`stop_reason: "pause_turn"`](https://platform.claude.com/docs/zh-CN/build-with-claude/handling-stop-reasons#pause-turn) 停止，请使用从该响应的 `id` 发起的继续请求和空的 `messages` 列表（`"messages": []`）来恢复它。如果该请求返回 404 错误，请在新的创建请求中重放完整对话，包括已暂停的响应。在轮次暂停期间不要发送新的 `user` 消息：API 会拒绝它。使用 SDK 线程辅助工具时，请不带消息调用 `send()` (go, csharp: `Send()`; ruby: `send_message()`)：辅助工具会发送此请求，并在出现 404 错误时进行重放。
+
+### 更改仅创建字段或固定字段
+
+若要更改仅创建字段或固定字段，请开始一个新线程：在创建请求中使用新值发送完整对话。
+
+如果您在[保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上[更改 `system` 或 `tools`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-counts-as-an-edit)，对话中已有的 `thinking` 和 `redacted_thinking` 块会失效。发送这些块可能会返回 [“bound to a different conversation” 400 错误](https://platform.claude.com/docs/zh-CN/api/errors#thinking-block-conversation-mismatch)，因此请在创建请求以及之后的任何重放中省略它们。这样，模型在回答时将不会使用那些早先的推理。
 
 ## 线程上的提示缓存
 
@@ -723,7 +736,7 @@ SDK 线程辅助工具会自行发送一次此创建请求。在发送时，它�
 
 3. 如果有，则说明该响应由回退模型生成。请在一个新的创建请求中发送完整对话，包括该响应和您的下一条消息。在该请求上保留 `server-side-fallback-2026-07-01` beta 标头。从以下两种请求中选择一种：
 
-   * **再次发送相同的请求。** 保持 `model`、`fallbacks` 和您的其他参数不变。如果由您请求的模型作答，API 会存储新线程。如果由回退模型作答，响应中会再次包含 `fallback_message` 条目，且 API 不会存储它，因此请在下一轮重复此步骤。[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#sticky-routing)可能会将这些请求直接发送到回退模型，因此每一轮都可能需要发送完整的对话。SDK 线程辅助工具就是以这种方式工作的。
+   * **再次发送相同的请求。** 保持 `model`、`fallbacks` 和您的其他参数不变，就像 SDK 线程辅助工具所做的那样。如果由您请求的模型作答，API 会存储新线程。如果由回退模型作答，请在下一轮重复此步骤。在[粘性路由](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#sticky-routing)下，您可能需要在每一轮都发送完整的对话。
    * **在回退模型上启动新的线程。** 将 `model` 设置为该 `fallback_message` 条目中的 `model`，省略 `fallbacks`，并使用该模型接受的参数。API 会立即存储此线程，并且该线程会一直使用回退模型。回退尝试可能使用了与您发送的设置不同的设置运行，因此 API 可能会拒绝从您的第一个请求中复制的值。
 
 4. 使用该请求的响应返回第 1 步。当响应中没有 `fallback_message` 条目时，从其 `id` 继续新的线程。
@@ -789,11 +802,11 @@ SDK 的 beta 工具运行器默认也使用线程。您可以在创建运行器�
 
 在 C#、Go、Java 和 PHP 中，发生拒绝后，`thread.LastMessage` (go: `thread.LastMessage()`; java: `thread.lastMessage()`; php: `$thread->lastMessage()`) 仍会返回上一轮的响应，如果是第一轮则不返回任何内容。请从流的事件中读取拒绝信息。
 
-**更改字段。** 更新不会发送任何内容，并应用于之后的每一轮。一旦线程有了响应，辅助工具会拒绝更改 `system` 或 `tools` 的轮次，而 API 会拒绝对任何其他固定字段的更改（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。若要更改这些字段之一，请从 params 开始一个新线程，或者复制（fork）该线程并在副本的第一轮之前更新该副本。
+**更改字段。** 更新不会发送任何内容，并应用于之后的每一轮。一旦线程有了响应，辅助工具会拒绝更改 `system` 或 `tools` 的轮次，而 API 会拒绝对任何固定字段的更改（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)）。若要更改这些字段之一，请从 params 开始一个新线程，或者复制（fork）该线程并在副本的第一轮之前更新该副本。副本会保留思考块。如果您在保留思考的模型上更改 `system` 或 `tools`，请使用 params 并[省略思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#change-a-field)。
 
 **复制。** 复制会拷贝对话、字段和请求选项，且不发送任何内容。其第一轮会在新的创建请求中发送完整对话，此后两个线程相互独立。复制始终从整个对话开始，而不是从较早的响应开始。
 
-**Params。** params 包含辅助工具的字段和完整对话。将它们传递给创建辅助工具的方法即可启动一个新的线程。例如，启动线程时使用不同的 `system`（请参阅[每个请求要发送的内容](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#what-to-send)），或将 `messages` 截短以丢弃较晚的轮次。从 params 启动的线程会按您提供的原样发送每条消息，包括 `cache_control` 断点，因此请保持在 4 个的限制之内（请参阅[线程上的提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#prompt-caching)）。除 Ruby 外，params 不包含请求选项，因此请再次传递这些选项。
+**Params。** params 包含辅助工具的字段和完整对话。将它们传递给创建辅助工具的方法即可启动一个新的线程。例如，启动线程时使用不同的 `system`（请参阅[更改仅创建字段或固定字段](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#change-a-field)），或将 `messages` 截短以丢弃较晚的轮次。从 params 启动的线程会按您提供的原样发送每条消息，包括 `cache_control` 断点，因此请保持在 4 个的限制之内（请参阅[线程上的提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/message-threads#prompt-caching)）。除 Ruby 外，params 不包含请求选项，因此请再次传递这些选项。
 
 **结构化输出。** 在创建辅助工具时指定输出格式。后续轮次无法更改它。获取解析结果的方式取决于 SDK：
 
@@ -889,13 +902,11 @@ API 可能会向此列表添加值。如果您收到无法识别的值，请在�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

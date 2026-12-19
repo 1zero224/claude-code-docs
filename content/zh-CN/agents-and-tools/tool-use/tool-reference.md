@@ -17,7 +17,7 @@ Anthropic 提供两类工具：在 Anthropic 基础设施上运行的 **“serve
 | [代码执行工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/code-execution-tool) | `code_execution_20260521`<br />`code_execution_20260120`<br />`code_execution_20250825` | 服务器 | 无 |
 | [顾问工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool) | `advisor_20260301` | 服务器 | `advisor-tool-2026-03-01` |
 | [工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool) | `tool_search_tool_regex_20251119`<br />`tool_search_tool_bm25_20251119` | 服务器 | 无 |
-| [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector) | `mcp_toolset` | 服务器 | `mcp-client-2025-11-20` |
+| [MCP 连接器](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector) | `mcp_toolset` | 服务器 | [您的平台接受](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)的任一值：<br />`mcp-client-2026-11-21`<br />`mcp-client-2026-09-15`<br />`mcp-client-2025-11-20` |
 | [记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool) | `memory_20250818` | 客户端 | 无 |
 | [Bash 工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/bash-tool) | `bash_20250124` | 客户端 | 无 |
 | [文本编辑器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/text-editor-tool) | `text_editor_20250728`<br />`text_editor_20250124` | 客户端 | 无 |
@@ -89,14 +89,14 @@ Anthropic 提供两类工具：在 Anthropic 基础设施上运行的 **“serve
 
 `tools` 数组中的每个工具（包括用户定义的工具）都接受可选属性，用于控制工具的加载方式、谁可以调用它以及如何验证其输入。您可以组合使用这些属性，但有两个例外：设置了 `defer_loading: true` 的工具不能同时携带 `cache_control`，设置了 `strict: true` 的用户定义工具不能在 `allowed_callers` 中列出代码执行调用方。
 
-| 属性 | 用途 | 适用范围 | 详细指南 |
-| ----- | ----- | ----- | ----- |
-| `cache_control` | 在此工具定义处设置提示缓存断点 | 所有工具（对于 `computer_toolset_20260801` 和 `browser_toolset_20260801`，请在工具集条目本身上设置，而不是在成员 `configs` 中设置） | [提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching) |
-| `strict` | 保证对工具名称和输入进行 schema 验证 | 除 `mcp_toolset`、`computer_toolset_20260801` 和 `browser_toolset_20260801` 之外的所有工具 | [严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use) |
-| `defer_loading` | 将工具从初始系统提示中排除；当工具搜索为其返回 `tool_reference` 时按需加载 | 所有工具（对于 `mcp_toolset`，请参阅 [MCP 工具集配置](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-toolset-configuration)）。在计算机使用和浏览器使用工具集上，请在 `configs` 中为每个成员单独设置；请参阅[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)。 | [工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool) |
-| `allowed_callers` | 限制哪些调用方可以调用该工具 | 除 `mcp_toolset` 之外的所有工具（在 `computer_toolset_20260801` 和 `browser_toolset_20260801` 上仅接受 `["direct"]`；请参阅[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)） | [程序化工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling#the-allowed-callers-field) |
-| `input_examples` | 提供示例输入对象，向 Claude 展示如何调用该工具 | 用户定义的工具和 Anthropic schema 客户端工具，`computer_toolset_20260801` 和 `browser_toolset_20260801` 除外。不适用于服务器工具。 | [定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples) |
-| `eager_input_streaming` | 为此工具启用细粒度输入流式传输（`true`）或保持标准缓冲流式传输（`false`） | 仅限用户定义的工具 | [细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming) |
+| 属性 | 用途 | 适用范围 |
+| ----- | ----- | ----- |
+| `cache_control` | 在此工具定义处设置提示缓存断点。请参阅[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)。 | 所有工具（对于 `computer_toolset_20260801` 和 `browser_toolset_20260801`，请在工具集条目本身上设置，而不是在成员 `configs` 中设置） |
+| `strict` | 使工具名称和输入遵循您的工具定义。请参阅[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。 | 除 `mcp_toolset`、`computer_toolset_20260801` 和 `browser_toolset_20260801` 之外的所有工具 |
+| `defer_loading` | 将工具从初始系统提示中排除；当工具搜索为其返回 `tool_reference` 时按需加载。请参阅[工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool)。 | 所有工具（对于 `mcp_toolset`，请参阅 [MCP 工具集配置](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#mcp-toolset-configuration)）。在计算机使用和浏览器使用工具集上，请在 `configs` 中为每个成员单独设置；请参阅[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)。 |
+| `allowed_callers` | 限制哪些调用方可以调用该工具。请参阅[程序化工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/programmatic-tool-calling#the-allowed-callers-field)。 | 除 `mcp_toolset` 之外的所有工具（在 `computer_toolset_20260801` 和 `browser_toolset_20260801` 上仅接受 `["direct"]`；请参阅[客户端工具集](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-reference#client-toolsets)） |
+| `input_examples` | 提供示例输入对象，向 Claude 展示如何调用该工具。请参阅[定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#providing-tool-use-examples)。 | 用户定义的工具和 Anthropic schema 客户端工具，`computer_toolset_20260801` 和 `browser_toolset_20260801` 除外。不适用于服务器工具。 |
+| `eager_input_streaming` | 为此工具启用细粒度输入流式传输（`true`）或保持标准缓冲流式传输（`false`）。请参阅[细粒度工具流式传输](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/fine-grained-tool-streaming)。 | 仅限用户定义的工具 |
 
 等待工具是此表的一个例外。在表中的属性中，等待工具仅接受 `cache_control`，对于其他任何属性，API 都会返回 400 错误。
 

@@ -135,8 +135,8 @@ Bearer 令牌有两种类型：
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-bedrock:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-bedrock:3.25.0")
         ```
       </Tab>
 
@@ -145,12 +145,12 @@ Bearer 令牌有两种类型：
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-bedrock</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -401,7 +401,7 @@ Bearer 令牌有两种类型：
 
 ## 支持的模型
 
-Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。有关模型的功能和行为，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。Claude Fable 5.2 和 Claude Mythos 5.2 在 Amazon Bedrock 中的 Claude 中不可用。Amazon Bedrock 仅在 `bedrock-runtime` 端点上提供这两个模型。有关它们的模型 ID，请参阅 [API 模型 ID](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)。如需了解每个模型由哪个端点提供，请参阅 AWS 文档中的[按模型划分的端点可用性](https://docs.aws.amazon.com/bedrock/latest/userguide/models-endpoint-availability.html)。
+Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。有关模型的功能和行为，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。
 
 | Model | Model ID | Access |
 | :---- | :---- | :---- |
@@ -417,6 +417,8 @@ Amazon Bedrock 中的 Claude 的模型 ID 带有 `anthropic.` 提供商前缀。
 | Claude Sonnet 5 | `anthropic.claude-sonnet-5` | Open |
 | Claude Haiku 5.5 | `anthropic.claude-haiku-5-5` | [See Access](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#access) |
 | Claude Haiku 4.5 | `anthropic.claude-haiku-4-5` | Open |
+
+如果表中未列出您的模型，请查看 [`bedrock-runtime` 端点上的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)。例如，Amazon Bedrock 仅在该端点上提供 Claude Fable 5.2 和 Claude Mythos 5.2。如需了解每个模型由哪个端点提供，请参阅 AWS 文档中的[按模型划分的端点可用性](https://docs.aws.amazon.com/bedrock/latest/userguide/models-endpoint-availability.html)。
 
 与 Amazon Bedrock 中的 Claude 配合使用时，请使用最新版本的 Claude Code；运行 `claude update` 进行升级。
 

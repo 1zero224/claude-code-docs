@@ -25,8 +25,8 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 您需要准备以下内容：
 
 * **一个用于终端客户流量的组织：** 您需要在为终端客户提供服务的组织中创建用户配置文件。要了解您自己的使用量是否需要单独的组织，请咨询您的客户团队；如果您没有客户团队，请咨询 [Anthropic 支持团队](https://support.claude.com/en/articles/9015913-how-to-get-support)。
-* **该组织的凭据：** 要创建和管理用户配置文件，请使用具有 `workspace:developer` 范围的"workload identity federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)）或 OAuth 令牌，或者使用开发者 API 密钥。工作负载身份联合令牌是一种短期有效的 Anthropic 令牌，您可以用自己的身份提供商颁发的令牌换取它。凭据还需要具有[开发者或更高级别的角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#which-role-a-credential-needs)。对于个人，需要在组织中具有该角色，因为工作区角色是不够的。要发送用户配置文件 ID，该组织中任何可以调用 Messages API 的凭据都可以使用。您不需要 Admin API 密钥。
-* **对于托管在 Anthropic 上的 Microsoft Foundry 部署，需要一个已关联的组织：** 持有您 Foundry 资源的组织必须关联到持有您用户配置文件的组织。在此之前，您的 Foundry 请求无法携带这些用户配置文件 ID。请参阅[如果您使用 Microsoft Foundry](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)。
+* **用于创建和管理用户配置文件的凭据：** 请使用该组织具有 `workspace:developer` 范围的"Workload Identity Federation"（[工作负载身份联合](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)）令牌或 OAuth 令牌。凭据还需要具有[开发者或更高级别的角色](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#which-role-a-credential-needs)。您不需要 Admin API 密钥。
+* **用于发送用户配置文件 ID 的凭据：** 该组织中任何可以调用 Messages API 的凭据都可以使用。
 
 ## 确定为谁创建用户配置文件
 
@@ -198,7 +198,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let details = UserProfileExternalUserDetailsParams::new()
       .reference_id("cust-8f2a1c")
@@ -240,7 +240,7 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
 }
 ```
 
-请将 `id` 存储在您的客户记录中，并让您的服务实例从那里读取它，而不是各自创建用户配置文件。之后您也通过该 ID 检索、更新或删除用户配置文件。
+请将 `id` 存储在您的客户记录中，并让您的服务实例从那里读取它，而不是各自创建用户配置文件。
 
 以下字段由 Anthropic 自行设置，因此请勿在您的请求中包含它们：
 
@@ -386,20 +386,24 @@ description: 为每个终端客户创建用户配置文件，并在为其发出�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .user_profile_id(&profile_id);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .user_profile_id(&profile_id)
+      .build();
   let message = client.messages().create(params).await?;
 
   println!("{message:#?}");
   ```
 </CodeGroup>
 
-在[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)、[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 和 [OpenAI SDK 兼容性](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)请求中，以相同方式发送该标头。在 `/v1/chat/completions` 上，API 会忽略请求体中的 `user_profile_id`，因此在那里也请使用该标头。批处理的标头适用于其中的每个请求，因此[每个批处理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-send-a-batch)中只应放入一个终端客户的请求。
+在[令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting)、[Message Batches](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing) 和 [OpenAI SDK 兼容性](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/libraries/openai-sdk)请求中，以相同方式发送该标头。在 `/v1/chat/completions` 上，API 会忽略请求体中的 `user_profile_id`，因此在那里也请使用该标头。批处理的标头适用于其中的每个请求，因此每个批处理中只应放入一个终端客户的请求。
 
-在 Amazon Bedrock 上，ID 改为放在请求体中，并且仅适用于[接受用户配置文件 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。要了解在每个云平台上 ID 应放在哪里，请参阅[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)。要从 Claude Agent SDK 或 Claude Code 发送该 ID，请参阅[如果您使用 Claude Agent SDK 或 Claude Code](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-the-agent-sdk-or-claude-code)。[Claude Managed Agents 会话会忽略该 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-claude-managed-agents)。
+在 Amazon Bedrock 上，[ID 改为放在请求体中](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock)。对于其他云平台，请参阅[在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)。要从 Claude Agent SDK 或 Claude Code 发送该 ID，请参阅[如果您使用 Claude Agent SDK 或 Claude Code](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-the-agent-sdk-or-claude-code)。Claude Managed Agents 会话会[忽略用户配置文件 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-you-use-claude-managed-agents)。
 
 API 对 ID 的处理方式如下：
 
@@ -446,10 +450,10 @@ API 对 ID 的处理方式如下：
 Claude API 和 Claude Platform on AWS 会对每个请求检查该 ID。Claude Models on Google Cloud (Anthropic managed) 和[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 Microsoft Foundry 部署也是如此。如果检查失败，它们会返回类型为 `invalid_request_error` 的 `400` 错误。检查可能失败的情况包括：
 
 * ID 格式错误。
-* 在 Microsoft Foundry 之外，请求来自一个组织，而用户配置文件由另一个组织创建。即使两个组织都属于您（例如一个在 Claude API 上，一个在 Claude Platform on AWS 上），也可能发生这种情况。只有创建用户配置文件的组织以及与其共享用户配置文件的组织才能发送该用户配置文件的 ID。
+* 在 Microsoft Foundry 之外，请求和用户配置文件来自不同的组织。这两个组织可能都属于您，例如一个在 Claude API 上，一个在 Claude Platform on AWS 上。您的 Anthropic 客户团队可以让其中一个组织与另一个组织共享其用户配置文件。
 * 在托管在 Anthropic 上的 Microsoft Foundry 部署中，[持有您 Foundry 资源的组织未关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#microsoft-foundry)到创建该用户配置文件的组织。
 
-对于 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock，请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。您的客户团队可以将您的某个组织设置为与另一个组织共享其用户配置文件。
+对于 Claude Models on Google Cloud (Google managed) 和 Amazon Bedrock，请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
 
 ### 如果您发送批处理
 
@@ -461,6 +465,9 @@ Claude API 和 Claude Platform on AWS 会对每个请求检查该 ID。Claude Mo
 
 ### 如果您使用用量报告进行衡量
 
+请记住该报告的以下局限：
+
+* **只有 `null` 行：** 该报告可能会遗漏您的用户配置文件，因此请[使用其他检查方式](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#check-your-traffic)。
 * **`null` 行中的其他用量：** 该行还会统计不属于请求的用量，例如代码执行容器时间。要将其区分出来，请同时按 `product` 分组，并忽略 `product` 为 `null` 的行。
 * **时间范围：** 较长的时间范围可能会导致请求超时，并且还会统计您开始发送用户配置文件 ID 之前的流量。
 * **延迟：** 数据通常在 4 小时内出现，最长可能需要 24 小时。请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)。

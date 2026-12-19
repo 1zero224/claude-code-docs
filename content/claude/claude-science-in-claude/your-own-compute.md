@@ -23,13 +23,15 @@ Claude can run code in three places:
 | **Files Claude can use** | Files you attach to the chat | Files you attach to the chat, and folders you add | Files you attach to the chat, and files in folders you name |
 | **GPUs** | No | NVIDIA and Apple silicon GPUs, [with extra setup](#on-your-own-computer) | NVIDIA GPUs, and Apple silicon GPUs [with extra setup](#use-the-gpu-on-a-mac) |
 
+**For cloud GPUs**: New [plugin](https://claude.ai/directory/modal) for Modal available in the Claude Directory. Usage is billed to your Modal workspace. On Team and Enterprise plans, an Owner adds the plugin first.
+
 ## On your own computer
 
 In the [Claude desktop app](https://claude.com/download), go to **Settings > Capabilities** and turn on **Let Claude Science run code on this computer**. If you don't see it, update the app. If it still isn't there, ask for an analysis in a Claude Science chat, then pick your computer from the menu at the top that shows **Cloud computer** or your computer's name.
 
 To help protect your Mac or Windows PC, code runs by default in a virtual machine, separate from your other software and from files you haven't added. Unless you raise its limits, it can use up to 4 processor cores and 4 GB of memory, or up to 8 GB if your computer has more than 16 GB.
 
-To raise these limits, open a chat that uses your computer in the desktop app. Select the computer icon (**Compute**) at the top right, then select your computer under **Remote compute**. Choose a **Memory limit** and **Processor limit**, then restart the app. If you need more, connect [a server, lab machine, or cluster](#on-a-server-lab-machine-or-cluster), or tell us what you need at [claude-science-feedback@anthropic.com](mailto:claude-science-feedback@anthropic.com).
+To raise these limits, open a chat that uses your computer in the desktop app. Select the computer icon (**Compute**) at the top right, then select your computer under **Remote compute**. Choose a **Memory limit** and **Processor limit**, then restart the app. On Windows, with desktop app version 19.39161 or later, you can also choose a **Disk size** of up to 100 GB. You can't shrink the disk afterward. If you need more, connect [a server, lab machine, or cluster](#on-a-server-lab-machine-or-cluster), or tell us what you need at [claude-science-feedback@anthropic.com](mailto:claude-science-feedback@anthropic.com).
 
 > [!NOTE]
 >
@@ -39,21 +41,25 @@ Select **+** in the message box, then **Add folder**, to let code in the virtual
 
 You can run code directly on an Apple silicon Mac, in a sandbox. Code can use your installed software, but your files are less protected than in the virtual machine. In a chat that uses your Mac, select **Compute**, select your Mac, then turn on **Run directly on this Mac**. This applies to all your Claude Science chats on that Mac, and needs desktop app version 19.9903 or later. On Team and Enterprise plans, it needs version 19.28495 or later, and [an Owner must allow it](#team-and-enterprise-plans).
 
+If your Apple silicon Mac can't run the virtual machine, such as on macOS 13, there's no **Run directly on this Mac** switch. With desktop app version 19.39161 or later, the chat offers to run code directly instead. To undo that choice, turn off **Let Claude Science run code on this computer**. If code doesn't run on macOS 13, update to macOS 14 or later to use the virtual machine.
+
 To use all of your computer's cores and memory, use its GPU, or read large files from your folders, connect your Apple silicon Mac or Linux computer with [remote control](#connect-with-remote-control), and on Linux, answer yes when setup asks about an NVIDIA GPU. Code then runs in a sandbox instead of a virtual machine. The sandbox helps keep your computer and data safe by limiting which files and sites the code can reach. A Mac's GPU needs [extra setup](#use-the-gpu-on-a-mac).
 
 On Windows, [run code directly](#run-code-directly-on-windows) to use your Windows software, all your cores, or your NVIDIA GPU. You can also [connect to WSL](#connect-to-wsl-on-windows) for large files, large jobs, or your NVIDIA GPU.
 
 ### Run code directly on Windows
 
-You need desktop app version 19.28495 or later, and Windows 11 24H2 or later with the November 2026 update. Your PC must have an Intel or AMD processor and be able to run the virtual machine. On Team and Enterprise plans, [an Owner must allow it](#team-and-enterprise-plans).
+You need desktop app version 19.28495 or later, and Windows 11 24H2 or later with the November 2026 update. On an Arm PC, you need the app's Arm version, 19.39161 or later, and Windows 11 26H1 isn't supported yet. On Team and Enterprise plans, [an Owner must allow it](#team-and-enterprise-plans).
 
 > [!WARNING]
 >
-> Code can use your GPU and installed software, but your files are less protected than in the virtual machine. Malicious code could reach them.
+> Code can use your GPU and installed software, but your files are less protected than in the virtual machine. Malicious code could reach them. Code can also permanently delete files in folders you add.
 
 In a chat that [uses your PC](#on-your-own-computer), select **Compute**, select your PC, then turn on **Run directly on this PC**. This applies to all your Claude Science chats on that PC.
 
-Claude can run Python with pip packages, and programs in your Program Files folder. Packages come from public PyPI, even if you've set a package mirror. R and conda packages don't work yet, so turn the setting off to use them. Git and Node.js scripts may not work. Programs that need a license server or are installed in your user folder may not work either.
+If your PC can't run the virtual machine, select **Turn on** when the chat offers to run code directly. This needs version 19.39161 or later.
+
+Claude can run Python with pip packages, and programs in your Program Files folder. With version 19.39161 or later, packages come from your organization's package mirror if it has one, and installs fail if the mirror needs a login. Earlier versions use public PyPI. Claude can also run R scripts with the R you've installed. Conda packages and Claude Science's built-in R don't work yet. To use them, turn the setting off, or [connect another machine](#on-a-server-lab-machine-or-cluster) if your PC can't run the virtual machine. Git and Node.js scripts may not work. Programs that need a license server or are installed in your user folder may not work either.
 
 ### Run code on a Linux computer
 
@@ -96,9 +102,9 @@ You can connect to Linux machines and Apple silicon Macs over SSH.
 > Over SSH, Claude can run shell commands as you, with no sandbox. It can do anything you can on that machine, including changing and deleting files. In **Auto** mode, Claude doesn't ask before each command, but an automated safety check reviews it first.
 
 1. In the [Claude desktop app](https://claude.com/download), go to **Science** in the sidebar, select **Add compute** under **Remote compute**, then select **Connect over SSH instead** if you see it. This needs version 18.57950 or later.
-2. Pick your machine, or select **Add SSH connection** to add it.
+2. Pick your machine, or select **Add SSH connection** to add it. On Windows, the app doesn't use SSH keys or config inside WSL, so copy your key to the `.ssh` folder in your Windows user folder.
 3. Select **Connect** (or **Start new chat**, then send the message). When Claude asks, select **Allow**. Claude can then use the machine in your other chats in the app too.
-4. If Claude can't run Claude Science code on the machine, also turn on [**Let Claude Science run code on this computer**](#on-your-own-computer). The code still runs on the machine you connected.
+4. If Claude can't run Claude Science code on the machine, update the app. If it still can't, also turn on [**Let Claude Science run code on this computer**](#on-your-own-computer). The code still runs on the machine you connected.
 
 Keep your computer awake and the app open while Claude works. Claude runs your own programs and Slurm jobs as shell commands, with no sandbox. If Claude Science's sandbox can't start on the machine, Claude can run analysis code without it. With desktop app version 19.28495 or later, select **Allow** when the app asks to run code there without a sandbox. The app asks only in chats that you write in the desktop app. It doesn't ask in the new version of projects, or in most chats on Team and Enterprise plans.
 
@@ -122,13 +128,18 @@ Keep the Ubuntu window open or minimized while Claude works. After a restart, op
 
 ### Let code change your files
 
-On a Linux machine you [connect with remote control](#connect-with-remote-control), ask Claude to change or save files in a folder, then allow it when Claude asks. This lasts for the rest of that chat. Slurm batch jobs in the sandbox can still only read the folder.
+On a Linux machine you [connect with remote control](#connect-with-remote-control), ask Claude to change or save files in a folder, then choose how much to allow:
+
+* **Every chat on that machine**: accept when Claude offers to change **File access** from **Read-only** to **Read and write**. Claude can then change files in most of your folders without asking again. To turn this off, ask Claude to set it to **Read-only**. Code that's already running can change files until it stops.
+* **One folder in one chat**: tell Claude to ask for only that folder, then allow it. This lasts for the rest of that chat.
+
+Slurm batch jobs in the sandbox can still only read these folders.
 
 > [!WARNING]
 >
-> Code can change and delete files in a folder you allow, or leave a file that later runs as you, outside the sandbox. For riskier folders, such as one that holds programs, Claude explains the risk and asks again.
+> Code can change and delete your files with no undo, or leave a file that later runs as you, outside the sandbox. For riskier folders, such as one that holds programs, Claude explains the risk and asks again.
 
-If you connected the machine before December 16, 2026, first run the **Add compute** command on it again and answer yes to the questions.
+If you connected the machine on or before December 17, 2026, first run the **Add compute** command on it again and answer yes to the questions.
 
 ### Let code reach more websites
 
@@ -193,14 +204,14 @@ If you're an Owner, choose where members can run code in [**Organization setting
 | Setting | What members can do | Default |
 | - | - | - |
 | **Members' computers** | Run code in a [virtual machine on their own computer](#on-your-own-computer) | On for Team. On Enterprise, you choose during set-up. |
-| **Remote compute** | Connect a server or cluster with [remote control](#connect-with-remote-control). With **Members' computers** on, they can also run code directly on their own computer ([where supported](#on-your-own-computer)), with less protection for their files. | Off |
+| **Remote Control** | Connect a server or cluster with [remote control](#connect-with-remote-control). With **Members' computers** on, they can also run code directly on their own computer ([where supported](#on-your-own-computer)), with less protection for their files. | Off |
 | **SSH** | Connect a server or cluster [over SSH](#connect-over-ssh), where shell commands run with no sandbox | On |
 
-You can allow **SSH** and leave **Remote compute** off. To keep Claude Science off servers and clusters, turn off both. Blocking SSH needs desktop app version 18.57950.2 or later. Changing **Remote compute** also changes **Remote Control** in Claude Code, and **SSH** also applies to the standalone app.
+Under **Remote compute**, you can allow **SSH** and leave **Remote Control** off. To keep Claude Science off servers and clusters, turn off both. Blocking SSH needs desktop app version 18.57950.2 or later. Changing **Remote Control** also changes it in Claude Code, and **SSH** also applies to the standalone app.
 
 To let members run code directly on a Mac, Windows PC, or Linux computer, also leave **Desktop** on in [**Organization settings > Claude Code**](https://claude.ai/admin-settings/claude-code). Running code directly isn't available to some organizations, including HIPAA organizations.
 
-When **Remote compute** is off, members may see **Request access** at [claude.ai/science](https://claude.ai/science). Owners can review these requests on the [**Requests** tab](https://claude.ai/admin-settings/notifications?tab=requests) in **Organization settings**.
+When **Remote Control** is off, members may see **Request access** at [claude.ai/science](https://claude.ai/science). Owners can review these requests on the [**Requests** tab](https://claude.ai/admin-settings/notifications?tab=requests) in **Organization settings**.
 
 [Over SSH](#connect-over-ssh), Claude Science code needs **Members' computers** on, but shell commands don't. SSH also needs **Computer access** and Claude Code's **Desktop** setting left on. To allow only some hosts, [restrict which hosts members can connect to](https://code.claude.com/docs/en/desktop-ssh-admin#restrict-hosts-or-turn-ssh-sessions-off).
 

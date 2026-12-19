@@ -189,7 +189,7 @@ These errors appear on devices that have [`sshHostProgramsPreinstalled`](https:/
 
 The card `Ask your admin to set up Claude on <host>` says that the host lacks Claude Code or the SSH helper (the remote server), or `doesn’t have the version of Claude this app needs`.
 
-1. Have the user select **View details**, then **Copy details**, and send you the text, which gives the missing versions. If it names none, ask for `ssh.log` from the device's [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives), which names each missing file.
+1. Have the user select **View details**, then **Copy details**, and send you the text, which gives the missing versions. For Claude Code, it can give a range, and any version in the range works. If it names none, ask for `ssh.log` from the device's [logs directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives), which names each missing file.
 2. [Install the missing versions on the host](https://claude.com/docs/third-party/claude-desktop/ssh-hosts.md#install-the-remote-server-and-claude-code-on-a-host).
 3. Check that the SSH user can enter every parent folder.
 

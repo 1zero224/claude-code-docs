@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: qualified
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。由加密哈希和令牌数估算值组成的指纹会被短暂保留，以便与下一个请求进行比较。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 您的提示和 Claude 的输出不会被存储。由加密哈希和令牌数估算值组成的指纹会被短暂保留，以便与下一个请求进行比较。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -422,7 +422,7 @@ featureMetadata:
 
   ```rust Rust
   use anthropic::{
-      Nullable,
+      Client, Nullable,
       types::{
           beta::messages::{
               BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
@@ -431,31 +431,39 @@ featureMetadata:
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+      let system = "You are an AI assistant analyzing a large document. <document>...</document>";
 
-  // 第 1 轮：将 previous_message_id 设为 null 以选择启用
-  let question = BetaMessageParam::user("Summarize section 1.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .cache_control(BetaCacheControl::ephemeral())
-      .system(system)
-      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(Nullable::Null));
-  let first = client.beta().messages().create(&params).await?;
+      // 第 1 轮：将 previous_message_id 设为 null 以选择启用
+      let question = BetaMessageParam::user("Summarize section 1.");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .cache_control(BetaCacheControl::ephemeral())
+          .system(system)
+          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(Nullable::Null))
+          .build();
+      let first = client.beta().messages().create(&params).await?;
 
-  // 第 2 轮：引用上一条响应的 id
-  let params = params
-      .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
-      .add_message(first)
-      .add_message(BetaMessageParam::user("Now summarize section 2."));
-  let second = client.beta().messages().create(params).await?;
+      // 第 2 轮：引用上一条响应的 id
+      let params = params
+          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(&first.id))
+          .add_message(first)
+          .add_message(BetaMessageParam::user("Now summarize section 2."));
+      let second = client.beta().messages().create(params).await?;
 
-  match second.diagnostics {
-      None => println!("No divergence detected."),
-      Some(diagnostics) => match diagnostics.cache_miss_reason {
-          None => println!("Comparison still pending."),
-          Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
-      },
+      match second.diagnostics {
+          None => println!("No divergence detected."),
+          Some(diagnostics) => match diagnostics.cache_miss_reason {
+              None => println!("Comparison still pending."),
+              Some(reason) => println!("cache_miss_reason: {}", reason.kind()),
+          },
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1060,7 +1068,7 @@ featureMetadata:
 
   ```rust Rust
   use anthropic::{
-      Nullable,
+      Client, Nullable,
       types::{
           beta::messages::{
               BetaCacheControl, BetaDiagnosticsParam, BetaMessageParam, MessageCreateParams,
@@ -1069,30 +1077,38 @@ featureMetadata:
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let system = "You are an AI assistant analyzing a large document. <document>...</document>";
-  let questions = ["Summarize section 1.", "Now section 2.", "Now section 3."];
+      let system = "You are an AI assistant analyzing a large document. <document>...</document>";
+      let questions = ["Summarize section 1.", "Now section 2.", "Now section 3."];
 
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 1024)
-      .cache_control(BetaCacheControl::ephemeral())
-      .system(system);
-  let mut previous_id = Nullable::Null;
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([])
+          .cache_control(BetaCacheControl::ephemeral())
+          .system(system)
+          .build();
+      let mut previous_id = Nullable::Null;
 
-  for (turn, question) in (1..).zip(questions) {
-      params = params
-          .add_message(BetaMessageParam::user(question))
-          .diagnostics(BetaDiagnosticsParam::new().previous_message_id(previous_id));
-      let response = client.beta().messages().create(&params).await?;
+      for (turn, question) in (1..).zip(questions) {
+          params = params
+              .add_message(BetaMessageParam::user(question))
+              .diagnostics(BetaDiagnosticsParam::new().previous_message_id(previous_id));
+          let response = client.beta().messages().create(&params).await?;
 
-      if let Some(diagnostics) = &response.diagnostics
-          && let Some(reason) = &diagnostics.cache_miss_reason
-      {
-          println!("Turn {turn} cache_miss_reason: {}", reason.kind());
+          if let Some(diagnostics) = &response.diagnostics
+              && let Some(reason) = &diagnostics.cache_miss_reason
+          {
+              println!("Turn {turn} cache_miss_reason: {}", reason.kind());
+          }
+
+          previous_id = Nullable::Some(response.id.clone());
+          params = params.add_message(response);
       }
-
-      previous_id = Nullable::Some(response.id.clone());
-      params = params.add_message(response);
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1190,17 +1206,13 @@ API 仅为包含 `diagnostics` 对象的请求存储指纹。指纹仅由加密�
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：不可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 
@@ -1208,7 +1220,7 @@ API 仅为包含 `diagnostics` 对象的请求存储指纹。指纹仅由加密�
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（有条件；不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（有条件；[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | 您的提示和 Claude 的输出不会被存储。由加密哈希和令牌数估算值组成的指纹会被短暂保留，以便与下一个请求进行比较。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/cache-diagnostics#data-retention) | — |
 
 适用的端点：

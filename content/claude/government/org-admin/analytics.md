@@ -16,7 +16,7 @@ agent:
 
 > **Who this is for:** Organization owners who need to understand how their organization is using Claude and how quickly it is consuming credits.
 
-The **Analytics** page shows requests, tokens, spend, top users, and credit balance over time across your organization. Usage figures on this page are compiled from the same metering that enforces your users' spend limits. Times are shown in your browser's time zone.
+The **Analytics** page shows requests, tokens, spend, top users, and credit balance over time across your organization. Usage figures on this page are compiled from the same metering that enforces your users' spend limits. On the **Overview** tab, times are shown in your browser's time zone.
 
 > [!NOTE]
 >
@@ -27,7 +27,7 @@ The **Analytics** page shows requests, tokens, spend, top users, and credit bala
 
 ## Managed and self-managed views
 
-**Anthropic-managed tiers** and **Self-managed tiers** are shown separately because their economics differ: managed-tier seats are purchased as seats, while self-managed tiers (tiers your organization created itself on the [Tiers](https://claude.com/docs/government/org-admin/seat-tiers.md) page) draw down the billing account's balance. Spend figures and the credit panel are shown only in the **Self-managed** view. If your organization has only one kind of tier, the page shows only the matching view.
+Outside the [**Breakdown**](#breakdown-by-member-product-or-model) tab, the page shows usage for one [kind of seat tier](https://claude.com/docs/government/org-admin/seat-tiers.md#anthropic-managed-versus-self-managed-tiers) at a time, in a view of its own: **Anthropic-managed tiers** or **Self-managed tiers**. Of the two, only **Self-managed tiers** shows spend figures and the credit panel.
 
 ## Credits (self-managed view only)
 
@@ -51,11 +51,25 @@ Everything below the **Usage** divider is scoped to a time window that you choos
 
 ## CSV exports
 
-The **Download** menu saves what the page shows as CSV files. **All** downloads a ZIP archive of the current view, one CSV file per table. The other entries download one table each.
+Outside the [**Breakdown**](#breakdown-by-member-product-or-model) tab, the **Download** menu saves the page's usage and credit figures as CSV files. **All** downloads a ZIP archive of the current view, one CSV file per table. The other entries download one table each.
 
 * **What an export covers.** Exports follow the view and the time window you have selected. The menu's **Summary** file has the usage totals for that window. Any credit figures in it are the account's latest, whichever window you select.
 * **Credit files.** If you can see the credit panel, the menu also offers two files with their own date ranges. **Credit burndown** lists the account's daily spend for the last 30 days, or 90 days when you select the **90 days** window. **Credit top-ups** lists the credits added to the account.
 * **Export context.** The ZIP archive includes an `export_info.csv` file recording the export's context, including when it was made, the organization, the view, the window and its date range, and the time zone the dates are in.
 * **Per-user data.** The top users file lists the same users as the **Top users** table, up to 100, and adds each user's ID and account status to the columns shown on screen.
 
-To read usage and estimated cost from a script, or for more than the top 100 users, use the [Analytics API](https://claude.com/docs/government/org-admin/analytics-api.md).
+To read usage and estimated cost from a script, use the [Analytics API](https://claude.com/docs/government/org-admin/analytics-api.md). To list more than the top 100 users, use the [**Breakdown**](#breakdown-by-member-product-or-model) tab or the API.
+
+## Breakdown by member, product, or model
+
+The **Breakdown** tab, next to **Overview**, is in beta. It shows usage and [estimated spend](https://claude.com/docs/government/org-admin/analytics-api.md#what-the-estimated-cost-covers) by member, product, or model for days you choose, including days more than 90 days back. When you group by **Member**, the tab lists every member with usage.
+
+1. Go to **Usage > Analytics** in the [organization admin portal](https://claude.com/docs/government/org-admin/overview.md#who-can-access-it) and select **Breakdown**.
+2. Set **First day** and **Last day** to a range of up to 31 days.
+3. Set **Group by**, **Each row covers**, and **Sort by**, and click **Apply**.
+
+Unlike **Overview**, the **Breakdown** tab uses UTC days, and its figures run one to two hours behind. For the same days, its totals match the Analytics API. To see how both differ from **Overview**, read [When totals differ from the Analytics page](https://claude.com/docs/government/org-admin/analytics-api.md#when-totals-differ-from-the-analytics-page).
+
+The **Members with usage** tile counts up to 10,000 members with any usage, including members who only opened Claude Desktop. [Active users](#active-users) leaves those members out, covers different periods, and shows one [kind of tier](#managed-and-self-managed-views) at a time, so the two counts can differ.
+
+Click **Download CSV** to save the table, up to 50,000 rows.

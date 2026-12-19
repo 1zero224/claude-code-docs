@@ -14,20 +14,11 @@ description: 逐步演示一个完整的两轮工具使用往返流程，正确�
 
 每条规则都链接到其完整说明：
 
-* [在手动模式下将工具选择限制为 `auto` 或 `none`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)：在手动扩展思考（`thinking: {type: "enabled"}`）下，强制工具使用的 `tool_choice` 选项会返回错误。
-
-* [在自适应模式下检查您的模型是否支持强制工具使用](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)：在自适应思考下，结果取决于模型：
-
-  * **Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1：** 强制工具使用会返回 400 错误。
-  * **其他模型：** 接受强制工具使用，但会跳过思考。响应以工具调用开始。
-
+* [完整且不加修改地传回思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)：当您返回工具结果时，请按接收到的原样回传助手消息。丢弃其中的思考块会丢失其中的推理，即使没有出现错误也是如此。
 * [每个助手轮次保持一种思考配置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#thinking-with-tool-use)：一个工具使用循环是一个助手轮次，因此只能在轮次之间更改配置。
+* [将工具选择限制为 `auto` 或 `none`](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#response-prefill-and-forced-tool-use)：在手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`）下，强制工具调用会返回错误。启用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)时，[部分模型会返回 400 错误](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)，其余模型则会跳过思考并以工具调用开始。
 
-* [完整且不加修改地传回思考块](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)：当您返回工具结果时，助手消息中的思考块必须随之一起传回。
-
-* [按接收到的原样回传助手消息](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserving-thinking-blocks)：丢弃思考块会丢失其中的推理，即使没有出现错误也是如此。
-
-示例使用自适应思考。在 Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 以及更早的 Claude 4 模型上，请替换为 `thinking: {type: "enabled", budget_tokens: N}`。以相同的方式回传助手轮次。
+示例使用自适应思考。在 Claude Opus 4.5、Claude Sonnet 4.5、Claude Haiku 4.5 以及 Claude Opus 4.1 上，请替换为 `thinking: {type: "enabled", budget_tokens: N}`。以相同的方式回传助手轮次。
 
 ## 逐步演示两轮工具使用往返流程
 
@@ -35,7 +26,7 @@ description: 逐步演示一个完整的两轮工具使用往返流程，正确�
 
 <Steps>
   <Step title="发起第一个请求并提供可用工具">
-    发送一个启用自适应思考并定义了工具的请求。除了 `thinking` 参数之外，这是一个标准的[工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)请求：
+    发送一个定义了工具并设置 `thinking: {"type": "adaptive"}` 的请求。除了该设置之外，这是一个标准的[工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/overview)请求：
 
     <CodeGroup>
       ```bash cURL
@@ -294,28 +285,32 @@ description: 逐步演示一个完整的两轮工具使用往返流程，正确�
           location: String,
       }
 
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
 
-      let weather_tool = Tool::for_type::<GetWeather>("get_weather")
-          .description("Get current weather for a location");
+          let weather_tool = Tool::for_type::<GetWeather>("get_weather")
+              .description("Get current weather for a location");
 
-      // 第一次请求：Claude 返回思考内容和工具请求
-      let question = MessageParam::user("What's the weather in Paris?");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-          .thinking(ThinkingConfigAdaptive::new())
-          .add_tool(weather_tool);
-      let response = client.messages().create(params).await?;
-      println!("{response:#?}");
+          // 第一个请求：Claude 返回思考内容和工具请求
+          let question = MessageParam::user("What's the weather in Paris?");
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(16_000)
+              .messages([question])
+              .thinking(ThinkingConfigAdaptive::new())
+              .add_tool(weather_tool)
+              .build();
+          let response = client.messages().create(params).await?;
+          println!("{response:#?}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Step>
 
   <Step title="捕获要回传的 content 数组">
-    在包含思考的运行中，您应该会在响应内容中看到 `thinking` 和 `tool_use` 块（对于较简单的请求，自适应模式可能会跳过思考块）。Claude 在工具调用之前写下的说明会以 `text` 块的形式返回，或者在会编写[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的模型上，以另一个 `thinking` 块的形式返回。请保持此 content 数组完整：下一步会原封不动地将其发回。
-
-    <Note>
-      要看到类似此输出的思考文本，请在请求中添加 `display: "summarized"`。在 display 默认为 omitted 的模型上（包括 Claude Opus 5.5），`thinking` 字段否则会以空字符串返回，仅填充 `signature`。无论哪种情况，都请原样回传 content 数组；请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
-    </Note>
+    请保持响应的 content 数组完整，因为下一步会原封不动地将其发回。当 Claude 进行思考时，该数组包含一个 `thinking` 块，随后是一个 `tool_use` 块：
 
     ```json Output
     {
@@ -336,6 +331,12 @@ description: 逐步演示一个完整的两轮工具使用往返流程，正确�
       ]
     }
     ```
+
+    您的响应可能在以下方面有所不同。无论哪种情况，都请原样回传该数组。
+
+    * **没有思考块：** 对于如此简单的请求，Claude 可能会跳过思考。
+    * **没有思考文本：** 在[默认省略文本的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)上，该块包含一个 `signature` (csharp, go: `Signature`) 和一个空的 `thinking` (csharp, go: `Thinking`) 字段。要看到文本，请在思考配置中将 `display` (ruby: `display_`; csharp, go: `Display`) 设置为 `"summarized"`。
+    * **工具调用之前的说明：** 该说明会以 `text` 块的形式返回，或者在会编写[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)的模型上，以单独的 `thinking` 块的形式返回。
   </Step>
 
   <Step title="返回工具结果，并原样回传助手轮次">
@@ -786,33 +787,41 @@ description: 逐步演示一个完整的两轮工具使用往返流程，正确�
           location: String,
       }
 
-      let client = anthropic::Client::from_env()?;
+      #[tokio::main]
+      async fn main() -> anthropic::Result<()> {
+          let client = Client::from_env()?;
 
-      let weather_tool = Tool::for_type::<GetWeather>("get_weather")
-          .description("Get current weather for a location");
+          let weather_tool = Tool::for_type::<GetWeather>("get_weather")
+              .description("Get current weather for a location");
 
-      let question = MessageParam::user("What's the weather in Paris?");
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-          .thinking(ThinkingConfigAdaptive::new())
-          .add_tool(weather_tool);
-      let response = client.messages().create(&params).await?;
+          let question = MessageParam::user("What's the weather in Paris?");
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5_5)
+              .max_tokens(16_000)
+              .messages([question])
+              .thinking(ThinkingConfigAdaptive::new())
+              .add_tool(weather_tool)
+              .build();
+          let response = client.messages().create(&params).await?;
 
-      // 这里是实际调用天气 API 的位置
-      // 假设这是天气 API 返回的结果
-      let temperature = 88;
-      let results: Vec<_> = response
-          .tool_uses()
-          .map(|tool_use| tool_use.result(format!("Current temperature: {temperature}°F")))
-          .collect();
+          // 这里是实际调用天气 API 的位置
+          // 假设这是天气 API 返回的内容
+          let temperature = 88;
+          let results: Vec<_> = response
+              .tool_uses()
+              .map(|tool_use| tool_use.result(format!("Current temperature: {temperature}°F")))
+              .collect();
 
-      // 第二个请求：包含助手轮次和工具结果
-      let params = params
-          // 按接收时的原样回传助手内容。当存在 thinking
-          // 块时，它必须与 tool_use 块一同提供。
-          .add_message(response)
-          .add_message(MessageParam::user(results));
-      let continuation = client.messages().create(params).await?;
-      println!("{continuation:#?}");
+          // 第二个请求：包含 assistant 轮次和工具结果
+          let params = params
+              // 按收到的原样回传 assistant 内容。当存在 thinking
+              // 块时，它必须与 tool_use 块一起提供。
+              .add_message(response)
+              .add_message(MessageParam::user(results));
+          let continuation = client.messages().create(params).await?;
+          println!("{continuation:#?}");
+          Ok(())
+      }
       ```
     </CodeGroup>
   </Step>

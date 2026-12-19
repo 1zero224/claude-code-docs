@@ -7,7 +7,7 @@ featureMetadata:
   betaHeader: context-management-2025-06-27
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 上下文编辑（工具使用清除和思考清除）实时应用。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 上下文编辑（工具使用清除和思考清除）实时应用。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -89,11 +89,9 @@ featureMetadata:
 
 ### 上下文编辑在服务器端进行
 
-上下文编辑在提示到达 Claude 之前于服务端应用。您的客户端应用程序保留完整、未经修改的对话历史。您无需将客户端状态与编辑后的版本同步。请像往常一样继续在本地管理您的完整对话历史。
+API 会在提示到达 Claude 之前编辑上下文。您的应用程序保留完整、未经修改的对话历史，您无需将其与编辑后的版本同步。
 
-在[支持保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，服务器端上下文管理永远不会使思考块失效。客户端对较早轮次的编辑可能会使之后每个助手轮次中的思考块失效。请参阅[哪些内容必须保持不变，以及原因](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。
-
-具有"preserved thinking"（保留思考）的模型是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。
+在[支持保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，服务器端上下文管理永远不会使思考块失效。客户端对较早轮次的编辑可能会使之后每个助手轮次中的[思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)。
 
 ### 上下文编辑与提示缓存
 
@@ -320,26 +318,37 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMessageParam,
-              BetaWebSearchTool20250305, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMessageParam,
+                  BetaWebSearchTool20250305, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearToolUses20250919Edit::new();
-  let question = BetaMessageParam::user("Search for recent developments in AI");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(BetaWebSearchTool20250305::new())
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let edit = BetaClearToolUses20250919Edit::new();
+      let question = BetaMessageParam::user("Search for recent developments in AI");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_tool(BetaWebSearchTool20250305::new())
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -746,39 +755,50 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearToolUses20250919Edit, BetaContextManagementConfig,
-              BetaInputTokensClearAtLeast, BetaInputTokensTrigger, BetaMessageParam,
-              BetaToolTextEditor20250728, BetaToolUsesKeep, BetaWebSearchTool20250305,
-              MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearToolUses20250919Edit, BetaContextManagementConfig,
+                  BetaInputTokensClearAtLeast, BetaInputTokensTrigger, BetaMessageParam,
+                  BetaToolTextEditor20250728, BetaToolUsesKeep, BetaWebSearchTool20250305,
+                  MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearToolUses20250919Edit::new()
-      // 超过阈值时触发清除
-      .trigger(BetaInputTokensTrigger::new(30_000))
-      // 清除后保留的工具使用次数
-      .keep(BetaToolUsesKeep::new(3))
-      // 可选：至少清除此数量的令牌
-      .clear_at_least(BetaInputTokensClearAtLeast::new(5000))
-      // 将这些工具排除在清除范围之外
-      .exclude_tools(["web_search"]);
+      let edit = BetaClearToolUses20250919Edit::new()
+          // 超过阈值时触发清除
+          .trigger(BetaInputTokensTrigger::new(30_000))
+          // 清除后保留的工具使用次数
+          .keep(BetaToolUsesKeep::new(3))
+          // 可选：至少清除此数量的令牌
+          .clear_at_least(BetaInputTokensClearAtLeast::new(5000))
+          // 将这些工具排除在清除范围之外
+          .exclude_tools(["web_search"]);
 
-  let question =
-      BetaMessageParam::user("Create a simple command line calculator app using Python");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(BetaToolTextEditor20250728::new().max_characters(10_000))
-      .add_tool(BetaWebSearchTool20250305::new().max_uses(3))
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let question =
+          BetaMessageParam::user("Create a simple command line calculator app using Python");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_tool(BetaToolTextEditor20250728::new().max_characters(10_000))
+          .add_tool(BetaWebSearchTool20250305::new().max_uses(3))
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1003,25 +1023,36 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
-              BetaThinkingTurns, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
+                  BetaThinkingTurns, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
-  let question = BetaMessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
+      let question = BetaMessageParam::user("Hello");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1251,25 +1282,36 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
-              BetaThinkingTurns, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearThinking20251015Edit, BetaContextManagementConfig, BetaMessageParam,
+                  BetaThinkingTurns, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(3));
-  let question = BetaMessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let edit = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(3));
+      let question = BetaMessageParam::user("Hello");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1467,25 +1509,36 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearThinking20251015Edit, BetaClearThinking20251015EditKeep,
-              BetaContextManagementConfig, BetaMessageParam, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearThinking20251015Edit, BetaClearThinking20251015EditKeep,
+                  BetaContextManagementConfig, BetaMessageParam, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearThinking20251015Edit::new().keep(BetaClearThinking20251015EditKeep::All);
-  let question = BetaMessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let edit = BetaClearThinking20251015Edit::new().keep(BetaClearThinking20251015EditKeep::All);
+      let question = BetaMessageParam::user("Hello");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1881,39 +1934,50 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearThinking20251015Edit, BetaClearToolUses20250919Edit,
-              BetaContextManagementConfig, BetaInputTokensTrigger, BetaMessageParam,
-              BetaThinkingTurns, BetaToolUsesKeep, BetaWebSearchTool20250305,
-              MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearThinking20251015Edit, BetaClearToolUses20250919Edit,
+                  BetaContextManagementConfig, BetaInputTokensTrigger, BetaMessageParam,
+                  BetaThinkingTurns, BetaToolUsesKeep, BetaWebSearchTool20250305,
+                  MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let clear_thinking = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
-  let clear_tool_uses = BetaClearToolUses20250919Edit::new()
-      .trigger(BetaInputTokensTrigger::new(50_000))
-      .keep(BetaToolUsesKeep::new(5));
-  let context_management = BetaContextManagementConfig::new()
-      .add_edit(clear_thinking)
-      .add_edit(clear_tool_uses);
+      let clear_thinking = BetaClearThinking20251015Edit::new().keep(BetaThinkingTurns::new(2));
+      let clear_tool_uses = BetaClearToolUses20250919Edit::new()
+          .trigger(BetaInputTokensTrigger::new(50_000))
+          .keep(BetaToolUsesKeep::new(5));
+      let context_management = BetaContextManagementConfig::new()
+          .add_edit(clear_thinking)
+          .add_edit(clear_tool_uses);
 
-  let question = BetaMessageParam::user(
-      "Search for the latest developments in quantum error correction and summarize the key \
-       breakthroughs.",
-  );
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
-      .add_tool(BetaWebSearchTool20250305::new().max_uses(5))
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(context_management);
-  let response = client.beta().messages().create(params).await?;
-  println!("{response:#?}");
+      let question = BetaMessageParam::user(
+          "Search for the latest developments in quantum error correction and summarize the key \
+           breakthroughs.",
+      );
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([question])
+          .add_tool(BetaWebSearchTool20250305::new().max_uses(5))
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(context_management)
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -2267,38 +2331,43 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaInputTokensTrigger,
-              BetaMessageParam, BetaToolUsesKeep, MessageCountTokensParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaInputTokensTrigger,
+                  BetaMessageParam, BetaToolUsesKeep, MessageCountTokensParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearToolUses20250919Edit::new()
-      .trigger(BetaInputTokensTrigger::new(30_000))
-      .keep(BetaToolUsesKeep::new(5));
-  let params = MessageCountTokensParams::builder()
-      .model(Model::ClaudeOpus5_5)
-      .messages([BetaMessageParam::user("Continue our conversation...")])
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit))
-      .build();
-  let response = client.beta().messages().count_tokens(params).await?;
+      let edit = BetaClearToolUses20250919Edit::new()
+          .trigger(BetaInputTokensTrigger::new(30_000))
+          .keep(BetaToolUsesKeep::new(5));
+      let params = MessageCountTokensParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .messages([BetaMessageParam::user("Continue our conversation...")])
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().count_tokens(params).await?;
 
-  if let Some(context) = response.context_management {
-      let original_tokens = context.original_input_tokens;
-      println!("Original tokens: {original_tokens}");
-      println!("After clearing: {}", response.input_tokens);
-      println!(
-          "Savings: {} tokens",
-          original_tokens - response.input_tokens
-      );
+      if let Some(context) = response.context_management {
+          let original_tokens = context.original_input_tokens;
+          println!("Original tokens: {original_tokens}");
+          println!("After clearing: {}", response.input_tokens);
+          let savings = original_tokens - response.input_tokens;
+          println!("Savings: {savings} tokens");
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -2316,17 +2385,9 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
 
 ## 与记忆工具配合使用
 
-上下文编辑可以与[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)结合使用。当您的对话上下文接近配置的清除阈值时，Claude 会收到自动警告以保存重要信息。这使 Claude 能够在工具结果或上下文从对话历史中被清除之前，将其保存到记忆文件中。
+当较长的工作流会超出上下文窗口，而 Claude 仍需要旧工具结果中的细节时，可将上下文编辑与[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)结合使用。Claude 可以将这些细节写入记忆文件，然后在结果被清除后再查找它们。例如，在编辑大量文件时，Claude 可以保留一份已完成更改的摘要。
 
-这种组合让您能够：
-
-* **保留重要上下文：** Claude 可以在工具结果被清除之前，将其中的关键信息写入记忆文件。
-* **维持长时间运行的工作流：** 通过将信息转移到持久存储，Claude 可以继续执行原本会超出上下文限制的智能体工作流。
-* **按需访问信息：** Claude 可以在需要时从记忆文件中查找先前被清除的信息，而不必将所有内容都保留在活动上下文窗口中。
-
-例如，在 Claude 执行大量操作的文件编辑工作流中，随着上下文的增长，Claude 可以将已完成的更改汇总到记忆文件中。当工具结果被清除时，Claude 仍可通过其记忆系统访问这些信息，并能继续有效地工作。
-
-要同时使用这两项功能，请在您的 API 请求中启用它们：
+要同时使用这两项功能，请在同一个请求中启用它们：
 
 <CodeGroup>
   ```bash cURL
@@ -2534,30 +2595,41 @@ N 的计数包括正在进行的助手轮次以及不含思考块的轮次。仅
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMemoryTool20250818,
-              BetaMessageParam, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaClearToolUses20250919Edit, BetaContextManagementConfig, BetaMemoryTool20250818,
+                  BetaMessageParam, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let edit = BetaClearToolUses20250919Edit::new();
-  let question = BetaMessageParam::user("Hello");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 4096)
-      .add_tool(BetaMemoryTool20250818::new())
-      .add_beta(AnthropicBeta::ContextManagement2025_06_27)
-      .context_management(BetaContextManagementConfig::new().add_edit(edit));
-  let response = client.beta().messages().create(params).await?;
+      let edit = BetaClearToolUses20250919Edit::new();
+      let question = BetaMessageParam::user("Hello");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(4096)
+          .messages([question])
+          .add_tool(BetaMemoryTool20250818::new())
+          .add_beta(AnthropicBeta::ContextManagement2025_06_27)
+          .context_management(BetaContextManagementConfig::new().add_edit(edit))
+          .build();
+      let response = client.beta().messages().create(params).await?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
-有关包括命令和示例在内的完整记忆工具参考，请参阅[记忆工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool)。
+记忆工具会[指示 Claude 在工作过程中保存其进度](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/memory-tool#prompting-guidance)。当上下文接近清除阈值时，API 还会警告 Claude 在重要信息被清除之前将其保存。
 
 ## 客户端压缩（SDK）
 
@@ -3220,13 +3292,11 @@ SDK 将总用量计算为 63,000 + 0 + 270,000 + 1,400 = 334,400 个令牌。然
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 
@@ -3242,7 +3312,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 不具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 不具备资格 |
 | 详细信息 | 上下文编辑（工具使用清除和思考清除）实时应用。 | — |
 
 适用的端点：

@@ -1880,6 +1880,13 @@ gateway logs, such as `docker logs litellm` for LiteLLM, for
 upstream provider errors. Try the request again, and contact your IT
 admin if the issue persists.
 
+### "This model requires a data retention setting"
+
+The provider refused the selected model because of your account's data
+retention setting. Amazon Bedrock calls this setting the data retention
+mode, and Vertex AI calls it data sharing. Choose another model in the
+model menu, or change the setting with your provider.
+
 ### "Enter model name" screen or "No Claude model" error
 
 The add-in could not find Claude models when it connected. On a gateway,
@@ -2100,7 +2107,7 @@ choose that model in the menu.
 
 The add-in couldn't use the MCP server from the user's machine. To read the
 error, select the + button at the bottom of the chat pane, select
-Connectors, and rest the pointer on a connector marked "Connection failed".
+Connectors, and read the error under a connector marked "Connection failed".
 
 * **The error says "Failed to fetch", "Load failed", or "timed out"**: the
   browser gave the add-in no response. Check for each of these causes:

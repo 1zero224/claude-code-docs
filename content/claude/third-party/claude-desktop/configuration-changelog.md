@@ -16,6 +16,40 @@ agent:
 
 Configuration keys by Claude Desktop release. Each section lists keys added in that release, with the MDM key name (for plist/registry deployment) and the equivalent JSON shape (for local-file or bootstrap remote configuration).
 
+**v19.39161.4**
+
+2026-12-18
+
+No configuration changes in this release.
+
+**v19.39161.1**
+
+2026-12-17
+
+This section also covers 19.39161.0, which some computers got first.
+
+| MDM key | Type | Description |
+| - | - | - |
+| [`codeModeWithSandboxEnabled`](https://claude.com/docs/third-party/claude-desktop/configuration#codemodewithsandboxenabled) | `boolean` | Allow Code Mode where the sandbox is required |
+
+**JSON (e.g. for non-MDM users or Bootstrap):**
+
+```json theme={null}
+{
+  "codeSurface": {
+    "codeModeWithSandboxEnabled": "<boolean>"
+  }
+}
+```
+
+**Changed:**
+
+* `sshHostProgramsPreinstalled`, on third-party deployments: where an SSH host lacks the exact versions, Claude now uses older copies from the folder that you fill: Claude Code up to ten versions older, but not older than 2.1.347, and the SSH helper from the December 15, 2026 release or later.
+* `autoModeEnabled`: even if it's `false`, your provider now checks the Claude tab's shell commands in Manual mode on Amazon Bedrock (except Sonnet 4.5, Opus 4.1, and older models), Vertex AI, Foundry, Claude Platform on AWS, and Claude Models on Google Cloud (Anthropic managed) too.
+* `managedMcpServers`: in a task in Auto mode, the safety check, not an approval card, now decides on most write tools of built-in servers. Tools that `toolPolicy` sets to `ask` still ask.
+* `blockReadsOutsideWorkingDirectories`: in Auto mode on Anthropic's API, Claude Code no longer asks about shell commands that may read outside the session's folders. Auto mode's safety check decides.
+* `disableConfigDeprecationWarnings`: now also hides the new warnings about older servers and SSH methods. A final reminder still shows in the 24 hours before Claude may stop supporting them.
+
 **v19.28495.1**
 
 2026-12-15

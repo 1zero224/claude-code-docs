@@ -66,7 +66,7 @@ Console 中的 API 密钥表格会显示每个密钥的过期时间。[Admin API
 
 如果您无法创建所需的密钥，处理方式取决于原因：
 
-* **您拥有组织用户角色：**&#x4F7F;用一个您在其中担任 Workspace Developer、Workspace Limited Developer 或 Workspace Admin 的工作区。在 [API 密钥](https://platform.claude.com/keys/api-keys)页面上，点击**创建密钥**。如果对话框首先提供其他连接方式，请点击**其他位置**或**使用 API 密钥继续**。然后，将**范围**设置为该工作区。
+* **您拥有组织用户角色：**&#x4F7F;用一个您在其中担任 Workspace Developer、Workspace Limited Developer 或 Workspace Admin 的工作区。在 [API 密钥](https://platform.claude.com/keys/api-keys)页面上，点击**创建密钥**。如果对话框首先提供其他连接方式，请点击**其他位置**。然后，将**范围**设置为该工作区。
 * **创建密钥按钮缺失或已禁用，或 Console 提示您没有权限：**&#x8BF7;联系组织管理员。他们可以更改您的角色、更改密钥创建设置，或为您的工作负载创建服务账户密钥。
 
 ## 创建和使用密钥
@@ -149,10 +149,10 @@ content-type: application/json
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?; // reads ANTHROPIC_API_KEY
+  let client = Client::from_env()?; // reads ANTHROPIC_API_KEY
 
-  // 或者传入从 secrets manager（密钥管理器）中加载的密钥：
-  // let client = anthropic::Client::new(key_from_your_secrets_manager)?;
+  // 或者传入从密钥管理器加载的密钥：
+  // let client = Client::new(key_from_your_secrets_manager)?;
   ```
 </CodeGroup>
 
@@ -375,10 +375,14 @@ content-type: application/json
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?; // reads ANTHROPIC_API_KEY
+  let client = Client::from_env()?; // reads ANTHROPIC_API_KEY
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
 
   // 对于作用域为组织的密钥，每个 Claude API 请求都必须包含此项。
   // 对于作用域为单个工作区的密钥，请省略此标头。
@@ -387,10 +391,10 @@ content-type: application/json
       .create(params)
       .header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
       .await?;
-  println!("{:?}", message.content);
+  println!("{:#?}", message.content);
 
   // 或者为此客户端的所有请求统一设置一次：
-  let workspace_client = anthropic::ClientBuilder::from_env()
+  let workspace_client = ClientBuilder::from_env()
       .default_header("anthropic-workspace-id", "wrkspc_01AbCdEfGhJkLmNpQrStUvWx")
       .build()?;
   ```

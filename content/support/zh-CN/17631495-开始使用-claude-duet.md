@@ -2,7 +2,7 @@
 
 **[Claude Duet](https://claude.com/product/claude-duet)** 是一款应用，你可以像给人发消息一样给 Claude 发消息，Claude 可以在你提出请求之前就开始工作。输入或说出你的需求，它就会在你连接的应用中开始工作。当需要你提供信息时，它会通知你，并且在执行重要操作（如发送电子邮件或进行付款）前会先征求你的同意。本文介绍了 Claude Duet 的功能、谁可以获得访问权限、如何获取应用以及它目前还不能做什么。
 
-Claude Duet 在支持的国家/地区的 Pro、Max、Ultra 和 Team 计划中可用，无需等待列表。Enterprise 计划可以通过联系其账户团队或联系**[我们的销售团队](https://claude.com/contact-sales)**来请求私有测试版访问权限。Claude Duet 使用你的 Claude 账户设置和你的计划使用限额。
+Claude Duet 在支持的国家/地区的 Pro、Max、Ultra 和 Team 计划上可用，无需等待列表。Enterprise 计划可以通过联系其账户团队或联系 **[我们的销售团队](https://claude.com/contact-sales)** 来请求私有测试版访问权限。Claude Duet 使用你的 Claude 账户设置和你的计划使用限额。
 
 ---
 
@@ -12,15 +12,15 @@ Claude Duet 在支持的国家/地区的 Pro、Max、Ultra 和 Team 计划中可
 
 - Pro、Max、Ultra 或 Team 计划。在 Team 计划上，还需要为你的组织启用 Claude Duet。
 
-- 位于支持国家/地区的 Claude 账户。Claude Duet 在 153 个国家/地区可用。你是否可以使用 Claude Duet 取决于你的付费计划所在的国家/地区。如需完整列表，请参阅下面的**[你可以在哪里访问 Claude Duet](#h_8bf29e2380)**。
+- 位于支持国家/地区的 Claude 账户。Claude Duet 在 153 个国家/地区可用。你是否可以使用 Claude Duet 取决于你的付费计划的账单所在国家/地区。如需完整列表，请参阅下面的 **[你可以在哪里访问 Claude Duet](#h_8bf29e2380)**。
 
 ## 你可能还无法访问的原因
 
 - 你使用的是免费计划。Claude Duet 需要付费计划。
 
-- 你的付费计划在英国、瑞士或欧洲经济区计费。我们正在努力将 Claude Duet 引入这些地区。如果你目前在这些地区之一，你可以**[加入等待列表](https://claude.com/product/claude-duet)**。
+- 你的付费计划在英国、瑞士或欧洲经济区账单。我们正在努力将 Claude Duet 引入这些地区。如果你目前在这些地区之一，你可以 **[加入等待列表](https://claude.com/product/claude-duet)**。
 
-- 你使用的是 Enterprise 计划。你的组织可以从**[我们的销售团队](https://claude.com/contact-sales)**请求私有测试版访问权限。
+- 你使用的是 Enterprise 计划。你的组织可以从 **[我们的销售团队](https://claude.com/contact-sales)** 请求私有测试版访问权限。
 
 - 你使用的是 Team 计划，但你的组织还未启用 Claude Duet。请要求所有者启用它。
 
@@ -30,17 +30,17 @@ Claude Duet 在支持的国家/地区的 Pro、Max、Ultra 和 Team 计划中可
 
 Claude Duet 在你的 Claude 账户上运行，因此你在 Claude 中设置的记忆、技能和连接器从你的第一条消息开始就已可用。它在云中的自己的计算机上运行，因此即使你关闭应用，它也可以继续工作。
 
-- **像给人发消息一样给它发消息。**输入消息或录制语音消息。你的主线程保持在一个地方，因此 Claude Duet 会从你上次停止的地方继续。你也可以为不同的主题开始单独的频道，它们共享相同的记忆。
+- **像给人发消息一样给它发消息。**输入消息或录制语音消息。你的主线程保持在一个地方，因此 Claude Duet 会从你上次停止的地方继续。你也可以为不同的主题创建单独的频道，它们共享相同的记忆。
 
-- **每天早上开始简报。**每天早上，它会发送一份简报，其中包含你当天的摘要和首要任务。它还可以开始第一步，例如为你起草回复以供审查。在一整天中，它每隔几小时检查一次你连接的应用，推进工作，并跟进已沉寂的线程。
+- **以简报开始新的一天。**每天早上，它会发送一份简报，其中包含你当天的摘要和首要任务。它还可以开始第一步，例如为你起草回复以供审阅。在一整天中，它每隔几小时检查一次你连接的应用，推进工作进展，并跟进已经沉寂的线程。
 
-- **分配给它更大的任务。**描述你的需求，它会确定要使用哪些应用以及任务需要多少工作量。对于较大的项目，你会获得可以审查和编辑的文件，例如研究简报、财务模型、幻灯片或仪表板。完成的工作会显示在**制作**标签中。
+- **分配给它更大的任务。**描述你的需求，它会确定要使用哪些应用以及任务需要多少工作量。对于较大的项目，你会获得可以审阅和编辑的文件，例如研究简报、财务模型、幻灯片或仪表板。完成的工作会显示在 **Make** 标签页中。
 
-- **添加插件。**Claude Duet 支持插件，例如小企业插件，并可以建议适合你工作的插件。
+- **添加插件。**Claude Duet 支持插件，例如小型企业插件，并可以建议适合你工作的插件。
 
 - **使用没有连接器的网站。**对于没有连接器的网站，Claude Duet 使用自己的云浏览器。你可以控制浏览器来自己完成某个步骤。
 
-- **设置提醒和例程。**要求 Claude Duet 提醒你某件事或按计划重复执行任务，例如“每周五下午 3 点，列出我本周承诺的事项。”
+- **设置提醒和例程。**要求 Claude Duet 提醒你某件事或按计划重复执行任务，例如 “每周五下午 3 点，列出我本周承诺的事项。”
 
 ## 示例请求
 
@@ -52,13 +52,13 @@ Claude Duet 在你的 Claude 账户上运行，因此你在 Claude 中设置的�
 
 ## 跟踪任务
 
-**任务**标签是你与 Claude Duet 共享的待办事项列表。你的活跃任务、你保存以供稍后使用的任务和你的历史记录都在一个地方，需要你输入的任务会被突出显示。添加任务或接受建议的任务，Claude Duet 会立即开始处理。当任务完成或需要你做出决定时，Claude Duet 会在你的主线程中发布。
+**Tasks** 标签页是你与 Claude Duet 共享的待办事项列表。你的活跃任务、你保存以供稍后使用的任务和你的历史记录都在一个地方，需要你输入的任务会被突出显示。添加任务或接受建议的任务，Claude Duet 会立即开始处理。当任务完成或需要你做出决定时，Claude Duet 会在你的主线程中发布。
 
 ---
 
 ## 获取应用
 
-1. 转到**[Claude Duet 产品页面](https://claude.com/product/claude-duet)**并获取 iPhone、Android 或 Mac 版应用。你也可以在 **[claude.ai/duet](https://claude.ai/duet)** 上在网络上使用 Claude Duet。在 Mac 上，请参阅**[安装和使用 Claude Duet for Mac](https://support.claude.com/en/articles/18942477)**。
+1. 前往 **[Claude Duet 产品页面](https://claude.com/product/claude-duet)** 并获取适用于 iPhone、Android 或 Mac 的应用。你也可以在 **[claude.ai/duet](https://claude.ai/duet)** 上在网络上使用 Claude Duet。在 Mac 上，请参阅 **[安装和使用 Claude Duet for Mac](https://support.claude.com/en/articles/18942477)**。
 
 2. 使用你的 Claude 账户登录。
 
@@ -70,11 +70,11 @@ Claude Duet 在你的 Claude 账户上运行，因此你在 Claude 中设置的�
 
 ## 在 Team 计划上管理 Claude Duet
 
-Claude Duet 将在 2026 年 12 月 17 日在支持的国家/地区的 Team 计划上启用。在此之前，所有者可以提前启用它或保持关闭状态。
+Claude Duet 将在 2026 年 12 月 17 日为支持国家/地区的 Team 计划启用。在此之前，所有者可以提前启用它或保持关闭状态。
 
-1. 转到**组织设置 > 产品 > Claude Duet**。
+1. 前往 **Organization settings > Products > Claude Duet**。
 
-2. 选择“立即启用”以立即启用 Claude Duet，或选择“保持禁用”以在 12 月 17 日后保持关闭状态。
+2. 选择 “Enable now” 立即启用 Claude Duet，或选择 “Keep disabled” 在 12 月 17 日后保持关闭状态。
 
 如果所有者未做出选择，Claude Duet 将在 12 月 17 日为你的组织启用。某些组织（例如关闭了网络出口或启用了受信任设备的组织）不会自动启用。所有者可以随时在设置中更改此设置。他们还可以选择 Claude Duet 是否可以与每个用户自己的聊天、项目、Claude Code 会话和 Cowork 任务一起工作。
 
@@ -86,7 +86,7 @@ Claude Duet 与你在 Claude 中连接的应用一起工作，例如 Gmail、Goo
 
 你自己启动每个连接，并且可以随时断开任何应用的连接。断开应用的连接会阻止 Claude Duet 从该点开始访问它，但它已读取的信息可以保留在你的聊天、任务和记忆中。你可以重置 Claude 记住的内容。
 
-了解更多关于**[使用连接器](https://support.claude.com/en/articles/11176164)**的信息。
+了解更多关于 **[使用连接器](https://support.claude.com/en/articles/11176164)** 的信息。
 
 ---
 
@@ -94,13 +94,13 @@ Claude Duet 与你在 Claude 中连接的应用一起工作，例如 Gmail、Goo
 
 Claude Duet 还与一些合作伙伴服务一起工作：
 
-- **Stripe：**检查你的 Stripe 账户中的未付发票，并为你起草提醒电子邮件以供批准。这使用**[Stripe 连接器](https://claude.com/marketplace/connectors/stripe)**，它与 Link 分开。
+- **Stripe：**检查你的 Stripe 账户中的未付发票，并为你起草提醒电子邮件以供批准。这使用 **[Stripe 连接器](https://claude.com/marketplace/connectors/stripe)**，它与 Link 分开。
 
-- **Link：**使用 Link（Stripe 的数字钱包）为你批准的购买付款。了解更多关于**[如何在 Claude Duet 中使用 Stripe 的 Link](https://support.claude.com/en/articles/17666484)**的信息。
+- **Link：**使用 Link（Stripe 的数字钱包）支付你批准的购买。了解更多关于 **[如何在 Claude Duet 中使用 Stripe 的 Link](https://support.claude.com/en/articles/17666484)** 的信息。
 
-- **Shop Pay：**使用 Shop Pay（Shopify 的钱包）为你批准的购买付款。了解更多关于**[如何在 Claude Duet 中使用 Shop Pay](https://support.claude.com/en/articles/17666489)**的信息。
+- **Shop Pay：**使用 Shop Pay（Shopify 的钱包）支付你批准的购买。了解更多关于 **[如何在 Claude Duet 中使用 Shop Pay](https://support.claude.com/en/articles/17666489)** 的信息。
 
-Claude Duet 设计为在每次购买前询问，每次购买都使用一张一次性卡，该卡只能使用一次，最高金额为你批准的金额。Link 和 Shop Pay 目前仅在 Claude Duet 中可用，在美国的 Pro、Max 和 Ultra 计划上。你在 Claude Duet 中连接它们，而不是在连接器目录中。
+Claude Duet 设计为在每次购买前询问，每次购买都使用一张一次性卡，该卡只能使用一次，最高金额为你批准的金额。Link 和 Shop Pay 目前仅在 Claude Duet 中可用，在 Pro、Max 和 Ultra 计划上。Link 在美国、巴西、加拿大、日本、墨西哥和新加坡可用。Shop Pay 在美国可用。你在 Claude Duet 中连接它们，而不是在连接器目录中。
 
 ---
 
@@ -108,7 +108,7 @@ Claude Duet 设计为在每次购买前询问，每次购买都使用一张一�
 
 Claude Duet 可以搜索你过去的聊天以获取早期工作的背景信息，这样你就不必重复自己。它搜索你的 Claude Duet 聊天和你在 Claude 中的聊天。当你删除聊天时，它会从搜索中移除。
 
-这使用与 Claude 相同的**[搜索和引用聊天](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context#h_a11816bb20)**设置。要阻止 Claude Duet 搜索你过去的聊天，请在**设置 > 你的 Claude**（或较旧的设置布局中的**设置 > 记忆**）中关闭**搜索和引用聊天**。
+这使用与 Claude 相同的 **[搜索和引用聊天](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context#h_a11816bb20)** 设置。要阻止 Claude Duet 搜索你过去的聊天，请在 **Settings > Your Claude**（或较旧的设置布局中的 **Settings > Memory**）中关闭 **Search and reference chats**。
 
 ---
 
@@ -130,7 +130,7 @@ Claude Duet 可以与您的项目、Claude Code 会话和 Cowork 任务配合使
 
 请记住以下限制：
 
-- 在 Pro 计划和 Team Standard 席位上，您无法选择模型。Claude Duet 运行在 Claude Opus 5.5 上，并根据任务需要决定投入的工作量。在 Max 和 Ultra 计划以及大多数 Team Premium 席位上，您可以切换到 Claude Fable 5.2 或在**设置**中选择工作量级别。Fable 和更高级别会更快地消耗您的配额。
+- 在 Pro 计划和 Team Standard 席位上，您无法选择模型。Claude Duet 运行在 Claude Opus 5.5 上，并根据任务需要决定投入的工作量。在 Max 和 Ultra 计划以及大多数 Team Premium 席位上，您可以切换到 Claude Fable 5.2 或在**设置**中选择工作量级别。Fable 和更高级别会更快地消耗您的限额。
 
 - 它按设定的时间间隔检查您的账户，因此可能无法立即看到紧急事项。
 
@@ -138,33 +138,33 @@ Claude Duet 可以与您的项目、Claude Code 会话和 Cowork 任务配合使
 
 - 它不会拨打电话或向他人发送短信。经您批准，它可以从您已连接的账户发送电子邮件。
 
-- 即使获得您的批准，某些操作也是禁止的，例如交易证券、在账户之间转账或访问他人账户。
+- 即使获得您的批准，某些操作也是禁止的，例如交易证券、在账户之间转移资金或访问他人的账户。
 
 - 某些连接器（如 Slack）在 Claude Duet 中功能受限。
 
 - Claude Duet 中不提供个人财务功能。
 
-Claude Duet 也可能出错，例如误读线程或误判紧急程度。在确认草稿和批准请求前请先审查。
+Claude Duet 也可能出错，例如误读线程或误判紧急程度。在确认草稿和批准请求前，请先审查。
 
 ---
 
 ## 定价和使用限制
 
-**定价。**Claude Duet 在 Pro、Max、Ultra 和 Team 计划上可用，无需额外费用。
+**定价。**Claude Duet 在 Pro、Max、Ultra 和 Team 计划上无需额外费用即可使用。
 
 **使用限制。**Claude Duet 使用与您计划其余部分相同的使用限制，包括任何五小时会话限制和每周限制。
 
 - 主动后台工作（如晨间简报和检查）计入您的每周限制，但不计入五小时限制。由于 Claude Duet 在您离开时继续工作，您可能会比仅使用聊天更快地达到每周限制。
 
-- 较大的任务（如构建财务模型或幻灯片）会消耗更多配额。Claude Fable 5.2 和更高工作量级别（在提供这些级别的计划上）也是如此。
+- 较大的任务（如构建财务模型或幻灯片）会消耗更多。Claude Fable 5.2 和更高工作量级别（在提供这些级别的计划上）也是如此。
 
-- 当您达到使用限制时，晨间简报和检查会暂停，直到您的限制重置。其他工作（包括例程）仅在启用使用积分时才会继续。在 Team 计划上，管理员还可以允许晨间简报和检查使用使用积分。
+- 当您达到使用限制时，晨间简报和检查会暂停，直到您的限制重置。其他工作（包括例程）仅在启用使用积分时才会继续进行。在 Team 计划上，管理员还可以允许晨间简报和检查使用使用积分。
 
 - 要减少使用，请关闭晨间简报或检查，要求 Claude Duet 停止您不再需要的例程，或在设置中暂停所有主动后台工作。您可以随时重新启用。
 
 - 详细了解**[使用限制](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work#h_673be3815f)**。
 
-**限制重置。**如果我们在研究预览期间向您的账户添加了限制重置，您可以在网页版或 Claude Desktop 的**[设置 > 使用情况](https://claude.ai/settings/usage)**中使用它们。每个重置都会补充您的五小时会话和每周限制。未使用的限制重置将在 2026 年 12 月 15 日过期。详细了解**[限制重置](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset)**。
+**限制重置。**如果我们在研究预览期间向您的账户添加了限制重置，您可以在网页版或 Claude Desktop 的**[设置 > 使用情况](https://claude.ai/settings/usage)**中使用它们。每次重置都会补充您的五小时会话和每周限制。未使用的限制重置将在 2026 年 12 月 15 日过期。详细了解**[限制重置](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset)**。
 
 ---
 
@@ -172,9 +172,9 @@ Claude Duet 也可能出错，例如误读线程或误判紧急程度。在确�
 
 Claude Duet 的设计初衷是向您展示它即将执行的操作，并在发送电子邮件或进行付款等重要操作前等待您的批准。如果您无法立即批准，Claude Duet 会完成任务的其他部分，稍后将批准请求返回给您。当它为您提供数字或摘要时，如果认为有帮助，它会告诉您该信息来自哪封电子邮件、哪个文件或哪个电子表格。
 
-Claude Duet 读取他人撰写的内容（如电子邮件和网页），这些内容可能包含旨在误导它的指令。这称为*提示注入*。Claude Duet 的设计初衷是将其读取的内容视为信息，并根据您的要求行动，但没有完美的防御，这是它在执行重要操作前等待您批准的原因之一。
+Claude Duet 读取其他人编写的内容（如电子邮件和网页），这些内容可能包含旨在误导它的指令。这称为*提示注入*。Claude Duet 的设计初衷是将其读取的内容视为信息，并根据您的要求行动，但没有完美的防御，这是它被设计为在采取重要行动前等待您批准的原因之一。
 
-当网站要求输入密码时，您需要在设备上的单独表单中输入。该表单将其直接发送到浏览器，浏览器的设计目的是防止其进入您与 Claude Duet 的聊天。如果网站要求进行人工验证，Claude Duet 会询问您如何继续，您可以接管或取消。
+当网站要求输入密码时，您需要在设备上的单独表单中输入。该表单将其直接发送到浏览器，浏览器的设计目的是防止其进入您与 Claude Duet 的聊天。如果您可以使用已保存的登录信息，您也可以保存登录信息，以便 Claude Duet 下次登录该网站时可以使用。详细了解**[在 Claude 中使用已保存的登录信息](https://support.claude.com/en/articles/19073289)**。如果网站要求进行人工验证，Claude Duet 会询问您如何继续，您可以接管或取消。
 
 ---
 
@@ -188,19 +188,19 @@ Claude Duet 可能会进行小的更改而无需询问，例如保存电子邮�
 
 ## 当您控制云浏览器时 Claude 可以看到什么
 
-当 Claude 要求您这样做时，或当它在网站上打开时，您可以控制 Claude Duet 的浏览器。然后您可以自己输入、点击或完成一个步骤。当您在控制中时，Claude 不会监视。
+当 Claude 要求您这样做时，或当它在网站上打开时，您可以控制 Claude Duet 的浏览器。然后您可以自己输入、点击或完成一个步骤。如果您使用屏幕阅读器，我们建议在网页版 Claude Duet 中接管控制。当您在控制中时，Claude 不会监视。
 
-当您将其云浏览器的控制权交还给它时，Claude 会从您离开的地方继续。它可以读取页面上的内容，包括您输入但未提交的任何内容，并且可以使用您在控制期间保存的 Cookie 和网站数据，例如登录、购物车和草稿。浏览器会尝试隐藏它识别为密码、卡号、安全代码和一次性代码的字段，但网站以不同方式构建这些字段，因此它可能无法捕获每一个。
+当您交回其云浏览器的控制权时，Claude 会从您离开的地方继续。它可以读取页面上的内容，包括您输入但未提交的任何内容，并且可以使用您在控制期间保存的 Cookie 和网站数据，例如登录、购物车和草稿。浏览器会尝试隐藏它识别为密码、卡号、安全代码和一次性代码的字段，但网站以不同的方式构建这些字段，因此它可能无法捕获每一个。
 
-如果您不交还，浏览器窗口的设计目的是在 Claude 继续之前关闭，因此 Claude 看不到您留下的页面。您未提交的任何内容都会丢失，除非网站保存了它。Cookie 和保存的网站数据（如登录、购物车和草稿）会保留在云浏览器中，Claude 可以使用它们。
+如果您不交回，浏览器窗口的设计目的是在 Claude 继续之前关闭，因此 Claude 看不到您留下的页面。您未提交的任何内容都会丢失，除非网站保存了它。Cookie 和已保存的网站数据（如登录、购物车和草稿）会保留在云浏览器中，Claude 可以使用它们。
 
-要限制 Claude 看到的内容，在您交还其云浏览器之前，请确保：
+要限制 Claude 看到的内容，在您交回其云浏览器之前，请确保：
 
 - 自己完成或取消任何购买、订阅或协议，并提交或清除包含敏感详情（密码、付款信息、ID 号）的表单。
 
-- 退出您不希望 Claude 继续使用的任何账户。
+- 登出您不希望 Claude 继续使用的任何账户。
 
-当 Claude 仅需要您登录时，请使用安全登录提示，而不是接管控制。您在那里输入的内容会发送到网站，而不是进入您的聊天。
+当 Claude 仅需要您登录时，请使用安全登录提示而不是接管控制。您在那里输入的内容会进入网站，而不是您的聊天。
 
 ---
 
@@ -209,6 +209,8 @@ Claude Duet 可能会进行小的更改而无需询问，例如保存电子邮�
 在 Claude Duet 设置中，选择“暂停所有计划任务。”这会停止计划任务、检查和晨间简报，并保留您的数据。
 
 ## 删除您的数据
+
+**重要：**删除您的 Claude Duet 数据不会删除您保存的登录信息，但会关闭所有登录信息的“始终允许”。您可以在设置中删除它们。详细了解**[在 Claude 中使用已保存的登录信息](https://support.claude.com/en/articles/19073289)**。
 
 要删除您的 Claude Duet 数据：
 
@@ -226,11 +228,11 @@ Claude Duet 可能会进行小的更改而无需询问，例如保存电子邮�
 
 4. 如果您在多个组织中使用 Claude Duet，请在每个组织中重复这些步骤。
 
-如果您已暂停所有计划任务，请跳过“关闭 Claude Duet。”
+如果您已暂停所有计划任务，请跳过“关闭 Claude Duet”。
 
-您的 Claude Duet 计划任务将停止，但项目中的计划任务将继续运行。1Password、Link 和 Shop Pay 已断开连接。如果您再次使用 Claude Duet，它可以自行设置，并可能向您发送签到提醒。
+您的 Claude Duet 计划任务将停止，但项目中的计划任务将继续运行。1Password、Link 和 Shop Pay 已断开连接。如果您再次使用 Claude Duet，它可以重新设置自己，并可能向您发送签到提醒。
 
-您的其他连接器和保存到 Claude 账户的记忆不会被删除。某些工件和文件可能会保留。
+您的其他连接器和保存到 Claude 账户的记忆不会被删除。某些工件和文件可能会被保留。
 
 如果您不再有权访问 Claude Duet，请在 claude.ai 上转到**设置 > 隐私**。如果您在那里看不到该选项，请**[联系支持](https://support.claude.com/en/articles/9015913)**。
 
@@ -242,7 +244,7 @@ Claude Duet 可能会进行小的更改而无需询问，例如保存电子邮�
 
 2. 转到**组织设置 > 数据和隐私**。
 
-3. 在**删除 Claude Duet 数据**旁边，选择“删除数据。”
+3. 在**删除 Claude Duet 数据**旁边，选择“删除数据”。
 
 4. 输入您组织的名称。对话框列出了保留的内容。
 

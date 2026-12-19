@@ -92,13 +92,13 @@ isolation: worktree
 
 ### 对所有工作使用 Opus 和思考功能
 
-Claude Code 团队的理由：*“这是我用过的最好的编码模型，虽然它比 Sonnet 更大更慢，但由于需要的指导更少，工具使用能力更强，最终通常比使用较小模型更快。”*
+Claude Code 团队的理由：*“这是我用过的最好的编码模型，虽然它比 Sonnet 更大、更慢，但由于需要的指导更少，工具使用能力更强，最终通常比使用较小模型更快。”*
 
 **数学原理：**更少的指导 + 更好的工具使用 = 更快的整体结果，即使使用更大的模型。
 
 ### 努力程度
 
-运行 /effort 选择您的努力程度。可用级别有 **low**（更少令牌，更快）、**medium**、**high**（更多令牌，更高智能）、**xhigh**、**max** 和 **auto**（Claude 按请求选择）。对于复杂编码和代理工作，切换到 xhigh 以获得比 high 更深入的推理，但不需要 max 的完整令牌成本。对于困难的调试或架构决策，切换到 max，让 Claude 根据需要进行尽可能长的推理。Max 会更快地消耗使用限额，因此请按会话激活。
+运行 /effort 选择您的努力程度。可用级别有 **low**（更少令牌，更快）、**medium**、**high**（更多令牌，更高智能）、**xhigh**、**max** 和 **auto**（Claude 按请求选择）。对于复杂编码和代理工作，切换到 xhigh 以获得比 high 更深入的推理，而无需 max 的完整令牌成本。对于困难的调试或架构决策，切换到 max，让 Claude 尽可能长时间地进行推理。Max 会更快地消耗使用限额，因此请按会话激活它。
 
 ---
 
@@ -106,17 +106,17 @@ Claude Code 团队的理由：*“这是我用过的最好的编码模型，虽�
 
 不要接受第一个解决方案——推动 Claude 做得更好。一些效果很好的提示：
 
-- **“仔细审查这些更改，在我通过您的测试之前不要创建 PR。”**强制 Claude 在发布前验证您的理解。
+- **“严格审查这些更改，在我通过您的测试之前不要创建 PR。”**强制 Claude 在发布前验证您的理解。
 
 - **“向我证明这有效。”**让 Claude 比较 `main` 和您的功能分支之间的行为差异。
 
-- **“考虑到您现在知道的一切，放弃这个并实现优雅的解决方案。”**在第一次尝试不理想后很有用。
+- **“考虑到您现在所知的一切，放弃这个方案并实现优雅的解决方案。”**在第一次尝试不理想后很有用。
 
-在交付工作前编写详细的规范以减少歧义。您越具体，输出就越好。
+在交接工作前编写详细规范以减少歧义。您越具体，输出质量越好。
 
 ### /btw 用于附加问题
 
-当 Claude 正在积极工作时，使用 `/btw` 快速提问而不中断它。这是单轮的，没有工具调用，但具有完整的对话上下文。
+当 Claude 正在积极工作时，使用 `/btw` 快速提问而不中断它。这是单轮对话，没有工具调用，但具有完整的对话上下文。
 
 ```
 > /btw what does the retry logic do?
@@ -134,7 +134,7 @@ Claude Code 不仅用于编写代码——当您将其配置为解释和教学�
 
 - **请求 ASCII 图表**说明新协议和代码库。
 
-- **建立间隔重复技能：**解释您的理解，Claude 提出后续问题以填补空白。
+- **构建间隔重复技能：**解释您的理解，Claude 提出后续问题以填补空白。
 
 ---
 
@@ -172,7 +172,7 @@ nit: use a string literal, not ts enum  @claude add to CLAUDE.md to never use en
 
 ## 验证——第一大技巧
 
-给 Claude 一种验证其工作的方式将显著提高最终结果的质量。如果 Claude 可以自己关闭反馈循环，它将迭代直到输出正确。
+给 Claude 一种验证其工作的方式将显著提高最终结果的质量。如果 Claude 能够自己关闭反馈循环，它将迭代直到输出正确。
 
 验证因领域而异——bash 命令、测试套件、模拟器、浏览器测试——但原则是相同的。投资于特定领域的验证。
 
@@ -180,7 +180,7 @@ nit: use a string literal, not ts enum  @claude add to CLAUDE.md to never use en
 
 对于前端工作，安装 Claude Code Chrome 扩展。把它想象成任何其他工程师：如果您要求某人构建网站但不让他们使用浏览器，它会看起来不错吗？可能不会。有了浏览器，他们会迭代直到看起来不错。
 
-团队在每次处理网络代码时都使用 Chrome 扩展。在 **[code.claude.com/docs/en/chrome](https://code.claude.com/docs/en/chrome)** 下载 Chrome 或 Edge 版本。
+团队在处理网络代码时每次都使用 Chrome 扩展。在 **[code.claude.com/docs/en/chrome](https://code.claude.com/docs/en/chrome)** 下载 Chrome 或 Edge 版本。
 
 ### 用于网络服务器的桌面应用
 
@@ -342,7 +342,7 @@ Claude Code 有一个**移动应用**——下载 iOS/Android 版 Claude 应用�
 
 - `/remote-control` 让您从手机或网络控制本地会话。
 
-- `claude remote-control` 让您从移动应用生成新的本地会话。*可用性：Pro、Max、Ultra、Team 和 Enterprise 计划（CLI v2.1.51+）。*
+- `claude remote-control` 让您从移动应用生成新的本地会话。*可用性：CLI v2.1.51+ 上的 Pro、Max、Ultra、Team 和 Enterprise 计划。*
 
 您也可以在 `/config` 中启用**“为所有会话启用远程控制”**。
 
@@ -350,7 +350,7 @@ Claude Code 有一个**移动应用**——下载 iOS/Android 版 Claude 应用�
 
 ## 工具集成 (MCP)
 
-将 Claude 连接到您现有的工具，以便它可以搜索 Slack、运行 BigQuery、获取 Sentry 日志等。通过 claude mcp add 或 settings.json 中的 “mcpServers” 块添加 MCP 服务器——有关配置，请参阅 **[code.claude.com/docs/en/mcp](https://code.claude.com/docs/en/mcp)**。
+将 Claude 连接到您现有的工具，以便它可以搜索 Slack、运行 BigQuery、获取 Sentry 日志等。通过 claude mcp add 或 settings.json 中的 “mcpServers” 块添加 MCP 服务器——有关配置，请参阅**[code.claude.com/docs/en/mcp](https://code.claude.com/docs/en/mcp)**。
 
 ### 数据和分析
 
@@ -358,7 +358,7 @@ Claude Code 有一个**移动应用**——下载 iOS/Android 版 Claude 应用�
 
 ### 错误修复
 
-启用 Slack MCP，将错误线程粘贴到 Claude 中，然后说**“修复”**——零上下文切换。或者说**“去修复失败的 CI 测试”**而不用微观管理如何做。将 Claude 指向**docker 日志**来排查分布式系统故障——它在这方面的能力令人惊讶。
+启用 Slack MCP，将错误线程粘贴到 Claude 中，然后说**“修复”**——零上下文切换。或者说**“去修复失败的 CI 测试”**而不需要微观管理。将 Claude 指向**docker 日志**以排查分布式系统故障——它在这方面的能力令人惊讶。
 
 ### 插件
 
@@ -382,7 +382,7 @@ Claude Code 有一个**移动应用**——下载 iOS/Android 版 Claude 应用�
 
 ### 语音输入
 
-语音模式对所有用户可用，包括 Claude Code Desktop 和 Cowork。Claude Code 团队的大部分编码都是通过语音完成的——您说话的速度大约是打字速度的 3 倍，因此您的提示会变得更详细。
+您可以口述提示而不是输入。Claude Code 团队的大部分编码都是通过说话完成的——您说话的速度大约是打字速度的 3 倍，因此您的提示会变得更详细。
 
 - **CLI：**运行 `/voice` 然后按住空格键
 

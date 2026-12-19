@@ -12,7 +12,9 @@
 
 - 如果您有未使用的限制重置，请在您的计划结束前使用它们。如果您重新订阅，我们无法保证它们仍然可用。详细了解 **[限制重置](https://support.claude.com/en/articles/17007452)**。
 
-- 如果您使用个人财务功能，在您的付费计划结束后将无法打开它，您的银行账户将保持关联状态，直到您取消关联。如果您不打算返回，请在您的计划结束前取消关联您的银行账户。详细了解 **[在 Claude 中使用个人财务](https://support.claude.com/en/articles/18185620-use-personal-finance-with-claude)**。
+- 如果您使用个人财务功能，在您的付费计划结束后将无法打开它，您的银行账户将保持关联状态，直到您取消关联。如果您不打算回来，请在您的计划结束前取消关联您的银行账户。详细了解 **[在 Claude 中使用个人财务](https://support.claude.com/en/articles/18185620-use-personal-finance-with-claude)**。
+
+- 如果您使用 Claude Duet，在您的付费计划结束后将无法打开它，您的计划任务将被暂停。您的 Claude Duet 数据将被保留，因此如果您重新订阅，数据仍然存在。如果您不希望我们保留它，请在您的计划结束前 **[删除您的 Claude Duet 数据](https://support.claude.com/en/articles/17631495#h_74900eacac)**。
 
 ## 在 Claude 和 Claude Desktop 上取消您的 Pro、Max 或 Ultra 订阅
 
@@ -22,7 +24,7 @@
 
 如果您通过 Claude iOS 版本订阅了 Pro、Max 或 Ultra 计划，您的订阅和付款将直接在您的 iOS 设备上处理。
 
-要在 Claude iOS 版本上取消您的订阅，请打开侧边菜单，点击底部的齿轮图标或您的首字母，然后点击 “账单。” 选择 “管理订阅” 并按照取消提示操作。如果您已从设备中删除该应用，您也可以按照此 App Store 资源中的说明取消订阅：**[如果您想取消 Apple 的订阅](https://support.apple.com/en-us/118428)**。
+要在 Claude iOS 版本上取消您的订阅，请打开侧边菜单，点击底部的齿轮图标或您的首字母，然后点击 “账单。” 选择 “管理订阅” 并按照取消提示操作。如果您已从设备中删除该应用，您也可以按照此 App Store 资源中的说明取消订阅：**[如果您想从 Apple 取消订阅](https://support.apple.com/en-us/118428)**。
 
 您可以随时从您注册的平台上取消您的 Pro、Max 或 Ultra 订阅。为避免被收取下一个计费周期的费用，请在下一个计费日期前至少 24 小时取消您的订阅。
 

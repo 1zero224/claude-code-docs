@@ -283,11 +283,13 @@ You review pull requests for correctness, security, and readability.
 
 * 合并后，在默认分支上运行 `ant apply --yes .`，并指定项目目录。不带参数的 `ant apply --yes` 只会协调 lockfile 已跟踪的文件，会跳过新添加的文件。
 * 在拉取请求中，运行 `ant apply --dry-run .` 为审查者打印计划。该命令仅供参考，即使计划被阻止也会以 0 退出。
-* 在作业结束时提交更新后的 `claude-lock.json`，即使应用步骤中途失败也要提交，因为部分应用仍会记录已创建的资源。
+* 在作业结束时将更新后的 `claude-lock.json` 提交到您的默认分支，即使应用步骤中途失败也要提交，因为部分应用仍会记录已创建的资源。
 * 每次只运行一个应用。只有当同一用户在同一台机器上使用同一个 lockfile 运行两次时，`ant apply` 才会阻止第二次运行。
 * 使用 [Workload Identity Federation](https://platform.claude.com/docs/zh-CN/manage-claude/workload-identity-federation)（工作负载身份联合）而非存储的 API 密钥进行身份验证，所用身份须能访问 `claude-lock.json` 中记录的组织和工作区。如果凭据解析到其他组织或工作区，`ant apply` 会拒绝使用。
 
-此 GitHub Actions 工作流完成了上述所有操作，但拉取请求计划除外。它会在每次推送到 `main` 时执行应用：
+如果某次运行的 lockfile 始终未到达您的默认分支，下一次运行会再次创建这些新资源，包括定时部署。如果第一次运行还更新了某个资源，下一次运行则会拒绝应用。如果您的规则阻止直接推送到该分支，在 GitHub 上就会出现这种情况。要允许工作流推送，请[将一个 GitHub App 添加到规则集的绕过列表](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#granting-bypass-permissions-for-your-branch-or-tag-ruleset)，并将工作流 `actions/checkout` 步骤中的 `token` 设置为该应用的[安装令牌](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/making-authenticated-api-requests-with-a-github-app-in-a-github-actions-workflow)。
+
+此 GitHub Actions 工作流完成了上述列表中的所有操作，但拉取请求计划除外。它会在每次推送到 `main` 时执行应用：
 
 ```yaml .github/workflows/ant-apply.yml
 name: ant apply
@@ -315,7 +317,7 @@ jobs:
           ref: main # the tip of main, so a queued run has the previous run's lockfile commit
       - name: Install the ant CLI
         run: |
-          VERSION=2.21.0
+          VERSION=2.22.0
           curl -fsSL "https://github.com/anthropics/anthropic-cli/releases/download/v${VERSION}/ant_${VERSION}_linux_amd64.tar.gz" \
             | sudo tar -xz -C /usr/local/bin ant
       - name: Fetch GitHub OIDC token

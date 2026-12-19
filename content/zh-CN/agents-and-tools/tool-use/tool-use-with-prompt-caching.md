@@ -70,6 +70,12 @@ description: 跨轮次缓存工具定义，并了解哪些操作会使您的缓�
   如果您需要在对话中途更改 `tool_choice`，请考虑将缓存断点放置在变化点之前。
 </Note>
 
+### 也可能导致 400 错误的更改
+
+在[具有保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，编辑工具、系统提示或较早的消息也会使编辑之后的思考块失效。例如，如果您修改了工具定义或添加了网页搜索工具，那么回传这些块的请求可能会收到 400 错误。为避免该错误，请[通过追加消息来更改工具或指令](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。
+
+更改 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 或 effort 级别[会使思考块保持有效](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#what-doesnt-count)，即使这会使缓存失效。
+
 ## 服务器工具结果会自动缓存
 
 当您的请求启用了提示缓存，且 Claude 使用了[服务器工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/server-tools)（例如网页搜索、网页抓取或代码执行）时，API 会在运行智能体循环的下一次迭代之前，自动在服务器工具结果上放置一个缓存断点。这使得同一请求中的后续迭代可以从缓存中读取不断增长的前缀，而无需重新处理。

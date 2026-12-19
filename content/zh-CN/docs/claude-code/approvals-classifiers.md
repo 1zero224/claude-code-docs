@@ -209,14 +209,15 @@ rules:
 | `labels` | 添加仓库中已有的标签，并移除由它添加的标签 | 8 个标签。不能是名称以 `approvals:` 或 `claude-` 开头的标签 |
 | `reviewers` | 添加审查者，并移除由它添加的审查者 | 8 个审查者 |
 
-在观察模式下以及在某些 Pull Request 上，Approvals 会限制运行的部分 `tools`：
+在[来自 fork 和外部贡献者的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，Approvals 允许运行使用其 `tools` 条目，包括 `comment` 和 `labels`，而这些 Pull Request 的作者可以编写引导该运行的文本。
 
-* **在观察模式下**：运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在其自己的评论中列出这些发现，且不会打开新的审查线程。当您的策略文件，或命名该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
-* **在某些 Pull Request 上**：运行不会添加评论、标签、审查线程或 GitHub 审查请求。例如来自 fork 的 Pull Request，以及作者缺少写入权限的 Pull Request
+在观察模式下，运行仅保留其 `tools` 中的 `findings` 和 `code`。Approvals 可以在解释其裁定的评论中列出新发现，以代替新的审查线程。当您的策略文件，或命名该分类器并匹配某个已更改文件的每条规则，都声明 [`mode: observe`](https://code.claude.com/docs/zh-CN/approvals-policy#rule-keys) 时，此情况成立。
 
 #### `labels`
 
 当某个标签用于把控合并、部署或工作流时，不要授予 `labels`。运行添加的标签是 Pull Request 上的真实标签，任何读取标签的东西都可以据此采取行动。
+
+例如，一旦维护者[为某个 fork 的提交作担保](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors)，Pull Request 的文本就可能引导运行添加一个 `safe-to-test` 标签，从而启动一个使用您的密钥的工作流。
 
 #### `reviewers`
 
@@ -243,10 +244,11 @@ rules:
 
 只有当您在匹配的规则中命名 `repo/` 分类器时，它才会在 Pull Request 上运行：在 `if`、某个覆盖的 `if`、`reuse` 条件或 `advisory` 中。在[来自 fork 的 Pull Request](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#pull-requests-from-forks-and-outside-contributors) 上，在维护者为该提交担保之前，`repo/` 分类器不会启动。关于 `claude/code_review`，请参阅 [Approvals 何时启动审查](https://code.claude.com/docs/zh-CN/approvals-setup.md#what-approvals-costs)。
 
-* **什么可以启动运行**：Pull Request 以待审查状态打开、被标记为待审查或被重新打开。更改 diff 的推送、基础分支的更改以及 [Claude Approvals 检查的重新运行](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#comment-commands-for-approvals)也可以启动运行。在[您的策略停止观察](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)之后，Approvals 会自行评估一些打开的 Pull Request，这可能会启动运行。
+* **什么可以启动运行**：Pull Request 以待审查状态打开、被标记为待审查或被重新打开。当推送更改了 diff、Pull Request 的目标分支被更改，或有人[重新运行 Claude Approvals 检查](https://code.claude.com/docs/zh-CN/approvals-pull-requests.md#comment-commands-for-approvals)时，也可以启动运行。在您合并策略文件的更改（例如[结束观察模式](https://code.claude.com/docs/zh-CN/approvals-setup.md#enforce-your-policy-and-require-claude-approvals)的更改）之后，Approvals 会自动评估一些打开的 Pull Request，这可能会在每个 Pull Request 上启动运行。
 * **运行哪个定义**：默认分支上的定义和提示词副本。Pull Request 自身的副本不会运行。该文件夹中的文件是[受保护文件](https://code.claude.com/docs/zh-CN/approvals-policy.md#protected-files)。
 * **更改定义会使先前的回答失效**：对 `def.yml` 或 `prompt.md` 的编辑在进入默认分支后生效。打开的 Pull Request 会保留其检查，直到下一次评估，例如推送或重新运行。该评估会丢弃先前的回答，分类器可以再次运行。
 * **在更改 diff 的推送之后**：如果 [`reuse`](https://code.claude.com/docs/zh-CN/approvals-policy#reuse) 保留了先前的回答，或者推送仅更改了其规则未命名该分类器的受覆盖文件，则先前的回答仍可有效
+* **在读取了提交信息的运行之后**：任何推送都可以启动另一次运行
 * **顺序**：使用默认的 `run: sequential` 时，某个覆盖的分类器通常会等待其上方的覆盖。使用 `run: parallel` 时，它们可以同时启动，这可能会对任何 verdict 都不需要的运行计费。
 
 ### 分类器运行可以读取和更改什么
@@ -255,7 +257,7 @@ rules:
 
 请检查会话可以读取什么以及可以更改什么：
 
-* **它可以读取什么**：Pull Request 的标题、描述、标签、作者、已更改的文件、diff、批准和必需审查者，分类器先前的运行，您的策略文件，以及 `.claude/classifiers/` 下的文件。当 `tools` 中包含 `findings` 时，它会读取审查线程的部分内容
+* **它可以读取什么**：Pull Request 的标题、描述、标签、作者、提交信息、已更改的文件、diff、批准和必需审查者，分类器先前的运行，您的策略文件，以及 `.claude/classifiers/` 下的文件。当 `tools` 中包含 `findings` 时，它会读取审查线程的部分内容
 * **`code` 增加了什么**：Pull Request head 和默认分支上文件的只读副本，但不包括某些文件，例如 `CLAUDE.md`、`AGENTS.md`、`.claude/`、`.mcp.json` 以及名称以 `.pdf` 结尾的文件
 * **它可以更改什么**：会话的 GitHub 访问权限是只读的。当 [`tools`](#tools) 列出了具有写入能力的条目时，运行会记录其请求，Approvals 可以在运行之后执行这些请求。
 

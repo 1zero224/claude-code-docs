@@ -156,7 +156,7 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = ProjectTagKeyListParams::new();
   let mut tag_keys = client
@@ -320,7 +320,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = ValueCreateParams::builder()
       .project_tag_key_id("tkey_011CApj74oBi3YEPAowfXi4W")
@@ -503,7 +503,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = TagUpdateParams::builder()
       .claude_project_id("claude_proj_01KGp4eZNug9ri4kE35RSppq")
@@ -645,7 +645,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let project_tags = client
       .beta()
@@ -808,7 +808,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = TagUpdateParams::builder()
       .claude_project_id("claude_proj_01KGp4eZNug9ri4kE35RSppq")

@@ -47,7 +47,7 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 
 ## 快速开始
 
-如果您的组织拥有 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 Enterprise Data Controls，则您无需申请访问透明度。在 Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，当您执行某些步骤时，访问透明度会自动开启。[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)说明了具体是哪些步骤，以及它涵盖您的整个组织还是单个工作区。
+如果您的组织拥有 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 Enterprise Data Controls，则您无需申请访问透明度。在 Claude Platform、Claude Platform on AWS 和 Claude Models on Google Cloud (Anthropic managed) 上，当您在某个工作区中执行某些步骤时，访问透明度会为该工作区自动开启。[检查访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/human-review-and-access-transparency#check-access-transparency)说明了具体是哪些步骤。
 
 要为您的整个组织启用访问透明度：
 
@@ -73,8 +73,8 @@ Anthropic 人员仅在明确规定的条件下访问客户内容。访问透明�
 
 附加密钥可能会开启访问透明度。开启范围以第一种符合您组织的情况为准：
 
-* **Claude Platform on AWS：** 访问透明度仅为您附加密钥的工作区开启。
-* **Claude Platform 或 Claude Models on Google Cloud (Anthropic managed)：** 访问透明度为您的整个组织开启。
+* **向您的客户提供 Enterprise Frontier Safeguards：** 在 [Anthropic 的设置](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-set-up#anthropic-setup)完成后，此情况涵盖承载您客户流量的组织。附加密钥不会为该组织整体开启访问透明度。它会逐个工作区开启。请参阅[访问透明度何时以及在何处开启](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。
+* **Claude Platform、Claude Platform on AWS 或 Claude Models on Google Cloud (Anthropic managed)：** 访问透明度仅为您附加密钥的工作区开启。
 * **Claude Enterprise：** 访问透明度为您的整个组织开启，但它不涵盖 claude.ai 中的内容。请参阅[访问透明度不涵盖的内容](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#what-access-transparency-does-not-cover)。
 
 附加密钥不会为您的[父组织](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access#which-key-do-you-need)下的其他组织开启访问透明度。
@@ -245,7 +245,7 @@ JSON 消息示例：
   </Accordion>
 
   <Accordion title="向其自身最终用户提供 Claude 服务的平台可以启用访问透明度吗？">
-    平台部署无法通过申请获得访问透明度。[附加客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)可能会开启访问透明度。请联系您的 Anthropic 客户代表讨论您的用例。
+    平台部署无法通过申请获得访问透明度。[附加客户管理密钥](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)可能会开启访问透明度。如果您向客户提供 Enterprise Frontier Safeguards，请改为参阅[访问透明度何时以及在何处开启](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-workspace-rules#when-it-turns-on)。请联系您的 Anthropic 客户代表讨论您的用例。
   </Accordion>
 
   <Accordion title="对于我的组织注册之前发生的访问，或其较早的数据，我会看到事件吗？">

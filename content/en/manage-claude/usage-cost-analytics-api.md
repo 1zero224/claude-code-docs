@@ -197,35 +197,41 @@ Get daily token usage for the first week of September, one row for each model an
   ```rust Rust
   // cargo add anthropic --features admin
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([BetaAnalyticsUsageGroupBy::Model])
-      .limit(10)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([BetaAnalyticsUsageGroupBy::Model])
+          .limit(10)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{} {:?}: {}",
-          row.starting_at, row.group.model, row.usage.total_tokens
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.model.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -300,7 +306,8 @@ If you call these endpoints with an Admin API key, give the service that collect
 * **Rows are combinations:** Each row is one combination of the grouped dimensions. With no `group_by[]` and no `time_bucket_width`, the response is a single row that totals the whole range.
 * **Time buckets are optional:** Set `time_bucket_width` to `1m`, `1h`, or `1d` to split each combination by UTC bucket; each row’s `starting_at` and `ending_at` are then its bucket’s bounds. Buckets with no usage or cost produce no rows.
 * **Ranked by default:** The `order_by` metric ranks rows across the whole range, largest first by default. `order=asc` reverses the order. To build a time series, set `time_bucket_width` and `order_by=time`. Rows then come back one time bucket after another, newest bucket first by default. `order=asc` puts the oldest first. Within each bucket, the largest rows come first. A recent bucket might also have no rows because its data hasn’t arrived (see [Data freshness](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api#data-freshness)).
-* **Filters work alongside grouping:** Most dimensions you can group by have a matching list filter in bracket notation, such as `models[]=claude-opus-5-5`. Repeat the parameter to pass several values, up to 100. Multiple values for the same filter are combined with OR, and different filters are combined with AND. Filters and `group_by[]` are independent; you can filter by any dimension with or without grouping by it, or the reverse.
+* **Filters work with or without grouping:** Most dimensions you can group by have a matching list filter. A misspelled model name matches nothing and returns no error.
+* **Filters combine:** Each filter takes up to 100 values. In a query string, use bracket notation, such as `models[]=claude-opus-5-5`, and repeat the filter for each value. The API combines one filter’s values with OR, and it combines different filters with AND.
 
 Dimensions such as `model` and `actor` apply to every organization. Some, such as `api_key_id`, apply only to Claude Console organizations, and others, such as `slack_channel_id`, apply only to Claude Enterprise organizations. A dimension that doesn’t apply to your organization is `null` on every row and its filter matches nothing. These dimensions return an error instead:
 
@@ -483,29 +490,35 @@ For example, to see a week of usage for one workspace and one API key, broken do
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
-      .api_key_ids(["apikey_01Rj2N8SVvo6BePZj99NhmiT"])
-      .group_by([BetaAnalyticsUsageGroupBy::ServiceTier])
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+          .api_key_ids(["apikey_01Rj2N8SVvo6BePZj99NhmiT"])
+          .group_by([BetaAnalyticsUsageGroupBy::ServiceTier])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {}", row.group.service_tier, row.usage.total_tokens);
+      while let Some(row) = rows.try_next().await? {
+          let tier = row.group.service_tier.as_ref();
+          let tier = tier.map_or("none", |tier| tier.as_str());
+          println!("{tier}: {}", row.usage.total_tokens);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -668,31 +681,35 @@ To find which users, service accounts, and API keys made the most requests in a 
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::usage::{
           BetaAnalyticsUsageGroupBy, BetaAnalyticsUsageOrderBy, UsageListParams,
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .group_by([BetaAnalyticsUsageGroupBy::Actor])
-      .order_by(BetaAnalyticsUsageOrderBy::Requests)
-      .limit(25)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .group_by([BetaAnalyticsUsageGroupBy::Actor])
+          .order_by(BetaAnalyticsUsageOrderBy::Requests)
+          .limit(25)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {:?}", row.group.actor, row.usage.requests);
+      while let Some(row) = rows.try_next().await? {
+          println!("{:?}: {:?}", row.group.actor, row.usage.requests);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -855,34 +872,38 @@ Two extra dimensions exist only on this endpoint and don’t count toward the fi
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .group_by([
-          BetaAnalyticsCostGroupBy::Model,
-          BetaAnalyticsCostGroupBy::CostType,
-          BetaAnalyticsCostGroupBy::TokenType,
-      ])
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .group_by([
+              BetaAnalyticsCostGroupBy::Model,
+              BetaAnalyticsCostGroupBy::CostType,
+              BetaAnalyticsCostGroupBy::TokenType,
+          ])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{:?} {:?} {:?}: {}",
-          row.group.model, row.group.cost_type, row.group.token_type, row.cost.amount
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{:?} {:?} {:?}: {}",
+              row.group.model, row.group.cost_type, row.group.token_type, row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1091,28 +1112,36 @@ This request gets October’s cost for each child organization:
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-11-01T00:00:00Z")?)
-      .group_by([BetaAnalyticsCostGroupBy::OrganizationId])
-      .limit(100)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-11-01T00:00:00Z")?)
+          .group_by([BetaAnalyticsCostGroupBy::OrganizationId])
+          .limit(100)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {} cents", row.group.organization_id, row.cost.amount);
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{}: {} cents",
+              row.group.organization_id.as_deref().unwrap_or("none"),
+              row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1314,35 +1343,41 @@ and after:
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([BetaAnalyticsUsageGroupBy::Model])
-      .limit(1000)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([BetaAnalyticsUsageGroupBy::Model])
+          .limit(1000)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{} {:?}: {}",
-          row.starting_at, row.group.model, row.usage.total_tokens
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.model.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1601,52 +1636,56 @@ Daily cost by workspace, model, service tier, context window, and inference geo,
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           cost::{BetaAnalyticsCostGroupBy, CostListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([
-          BetaAnalyticsCostGroupBy::WorkspaceId,
-          BetaAnalyticsCostGroupBy::Model,
-          BetaAnalyticsCostGroupBy::ServiceTier,
-          BetaAnalyticsCostGroupBy::ContextWindow,
-          BetaAnalyticsCostGroupBy::InferenceGeo,
-          BetaAnalyticsCostGroupBy::CostType,
-          BetaAnalyticsCostGroupBy::TokenType,
-      ])
-      .limit(1000)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([
+              BetaAnalyticsCostGroupBy::WorkspaceId,
+              BetaAnalyticsCostGroupBy::Model,
+              BetaAnalyticsCostGroupBy::ServiceTier,
+              BetaAnalyticsCostGroupBy::ContextWindow,
+              BetaAnalyticsCostGroupBy::InferenceGeo,
+              BetaAnalyticsCostGroupBy::CostType,
+              BetaAnalyticsCostGroupBy::TokenType,
+          ])
+          .limit(1000)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      let group = row.group;
-      println!(
-          "{} {:?} {:?} {:?} {:?} {:?} {:?} {:?}: {}",
-          row.starting_at,
-          group.workspace_id,
-          group.model,
-          group.service_tier,
-          group.context_window,
-          group.inference_geo,
-          group.cost_type,
-          group.token_type,
-          row.cost.amount
-      );
+      while let Some(row) = rows.try_next().await? {
+          let group = row.group;
+          println!(
+              "{} {:?} {:?} {:?} {:?} {:?} {:?} {:?}: {}",
+              row.starting_at,
+              group.workspace_id,
+              group.model,
+              group.service_tier,
+              group.context_window,
+              group.inference_geo,
+              group.cost_type,
+              group.token_type,
+              row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1817,7 +1856,7 @@ Per-user cost for a month, before:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = UserCostReportListParams::builder()
       .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
@@ -2020,40 +2059,42 @@ and after, adding a breakdown by product:
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsActor, BetaAnalyticsActorType,
           cost::{BetaAnalyticsCostGroupBy, CostListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .actor_types([BetaAnalyticsActorType::UserActor])
-      .group_by([
-          BetaAnalyticsCostGroupBy::Actor,
-          BetaAnalyticsCostGroupBy::Product,
-      ])
-      .limit(100)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .actor_types([BetaAnalyticsActorType::UserActor])
+          .group_by([
+              BetaAnalyticsCostGroupBy::Actor,
+              BetaAnalyticsCostGroupBy::Product,
+          ])
+          .limit(100)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      if let Some(BetaAnalyticsActor::User(actor)) = row.group.actor {
-          println!(
-              "{} {:?}: {}",
-              actor.user_id, row.group.product, row.cost.amount
-          );
+      while let Some(row) = rows.try_next().await? {
+          if let Some(BetaAnalyticsActor::User(actor)) = row.group.actor {
+              let product = row.group.product.as_deref().unwrap_or("none");
+              println!("{} {product}: {}", actor.user_id, row.cost.amount);
+          }
       }
+      Ok(())
   }
   ```
 </CodeGroup>

@@ -42,6 +42,8 @@ agent:
   * 会话容器网络命名空间中 `169.254.169.254` 的显式拒绝
 
   该阻止也适用于您的包装脚本和生命周期钩子，因为它们共享容器。使用[会话 JWT](https://code.claude.com/docs/zh-CN/self-hosted-environments-identity.md)针对您自己的令牌服务通过允许列表出站流量验证任何令牌交换，或使用基于文件的 Web 身份，例如 Amazon EKS 上的 IAM Roles for Service Accounts (IRSA)。
+
+  在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 之后，会话 JWT 交换需要一个[直接注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 * **按运行器文件系统隔离**：每个运行器进程获得自己的工作目录，主机上的其他进程无法读取或写入。使 `--hooks-dir`、包装脚本和主机的 `~/.claude/` 对会话只读，无论是内置在镜像中还是以只读方式挂载。
 * **分派没有按环境的访问控制**：您 Anthropic 组织的任何成员都可以向其任何环境分派会话。如果所有者[将 Claude Tag 频道路由到环境](https://code.claude.com/docs/zh-CN/cloud-environments.md#set-the-environment-a-claude-tag-channel-uses)，[Claude Tag 访问设置](https://claude.com/docs/claude-tag/admins/restrict-access#restrict-who-can-use-claude)允许的任何人都可以启动在那里运行的频道会话。默认情况下，这是连接的 Slack 工作区中的任何人，无论是否有 Claude 帐户。将每个运行器主机视为可由所有可以向其分派的人访问以执行代码，并仅在运行器主机上放置所有这些人都被允许读取的数据和凭证。[`--lock-to-account`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)限制给定主机执行哪个帐户的会话，但它不会缩小谁可以分派到环境中。要使自托管环境成为唯一的选择器选项，[所有者](https://code.claude.com/docs/zh-CN/cloud-environments.md#organization-shared-environments)可以从 [**Cloud environments** 页面](https://claude.ai/admin-settings/cloud-environments)为整个组织隐藏 Anthropic 托管的环境。
 * **强制执行 repo-settings 保护**：使用 [`--confine-repo-settings`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 选择保护模式。默认的 `warn` 记录违规并仍然生成会话，`enforce` 拒绝会话，`off` 禁用扫描。运行器扫描每个存储库的提交设置以查找：
@@ -54,13 +56,13 @@ agent:
 
 > [!NOTE]
 >
-> 如果您的组织启用了 [IP 允许列表](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请在启动运行器和会话容器之前，将它们的公共出站地址添加到允许列表中。如果您运行[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，还需添加编排器主机的地址。不要将允许列表作为运行器或会话流量的网络控制，而应在您自己的网络边界应用默认拒绝出站流量。
+> 如果您的组织启用了 [IP 允许列表](https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting)，请在启动运行器和会话容器之前，将它们的公共出站地址添加到允许列表中。如果您运行[按需运行器](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，还需添加编排器主机的地址。使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请添加该代理的出站地址。不要将允许列表作为运行器或会话流量的网络控制，而应在您自己的网络边界应用默认拒绝出站流量。
 
 ## 网络要求
 
-运行器及其生成的会话子进程向以下主机进行出站连接。将会话容器出站流量限制为这些主机和会话需要到达的特定内部服务；[默认拒绝出站流量](#default-deny-egress)涵盖如何以及为什么。
+运行器及其生成的会话子进程向以下主机进行出站连接。将会话容器出站流量限制为这些主机和会话需要到达的特定内部服务；[默认拒绝出站流量](#default-deny-egress)涵盖如何以及为什么。在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 后方，请进一步将其收窄为[运行器出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)。
 
-这些主机始终是必需的：
+在没有自托管 Agent Proxy 的情况下，需要以下主机：
 
 | 主机 | 端口 | 用途 |
 | :- | :- | :- |
@@ -98,6 +100,10 @@ agent:
 
 在网络段或命名空间中部署运行器和会话容器，其出站流量限制为[网络要求表](#network-requirements)中的主机、您的 git 主机和会话需要到达的特定内部服务。该产品无法验证或强制执行此操作，因此在每个环境的您自己的网络边界应用它。会话代码是模型指导的，可以尝试连接到任意主机；网络层的默认拒绝出站流量限制这些尝试可以到达的位置。这适用于任何权限模式：默认预批准工具集已包括 `Bash`，因此即使没有[自动模式](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#permissions-and-tool-approval)，shell 出站流量也会在没有权限提示的情况下运行。
 
+> [!NOTE]
+>
+> 在[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 后方，请将该允许主机列表替换为[运行器出站规则](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#apply-the-runner-egress-rule)。
+
 有关每个会话发出的遥测详情以及如何关闭它，请参阅[遥测](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference.md#telemetry)。
 
 ### 向出站代理进行身份验证
@@ -119,6 +125,7 @@ agent:
 * **任一标志与 `--nested-model-access` 同时使用**：移除代理授权标志或关闭 `--nested-model-access`。
 * **没有代理 URL**：`HTTPS_PROXY` 和 `HTTP_PROXY` 都不包含 `http://` 或 `https://` URL。运行器以大写或小写读取两个变量，不查询 `ALL_PROXY`。
 * **任一标志传递给编排器子命令**：`self-hosted-runner orchestrator` 不接受标志或其环境变量。改为将标志传递给编排器启动的每个运行器。
+* **任一标志与自托管 Agent Proxy URL 同时使用**：同时设置了 `--agent-proxy-url` 或其环境变量。在 Agent Proxy 后方，请移除代理授权标志，并为运行器提供通往 Agent Proxy 的直接路径，如 [Agent Proxy 后方的运行器要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)所述。
 
 #### 设置代理授权标志时运行器更改的内容
 
@@ -140,6 +147,10 @@ agent:
 对于 github.com 上的仓库，您还可以使用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 启动运行器，或设置 `CLAUDE_RUNNER_USE_GIT_PROXY=1`，以请求 Anthropic 为运行器的会话提供 git 服务。
 
 运行器主机上的 Git 版本下限：[`--configure-git`](#let-the-runner-configure-git) SSH 提交签名需要 Git 2.34 或更高版本，[`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 需要 2.32 或更高版本，从 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 推送的分支恢复会话需要 2.29 或更高版本。如果您省略所有三个并自己管理 git 身份，Git 2.24 就足够了。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，请参阅 [Agent Proxy 之后的运行器要求](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#runner-requirements-behind-the-agent-proxy)中的 git 版本。除非运行器使用 Anthropic 管理的 git 或 [`checkout` 钩子](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#checkout)，否则其 HTTPS 克隆会经过 Agent Proxy，且不带本机自身的 git 登录信息。请改为将该凭据保存在 [Claude Tag 包](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#hosts-that-sessions-reach-through-the-agent-proxy)中。有关运行器的推送及其生命周期钩子的克隆和推送，请参阅[绕过 Agent Proxy 的运行器流量](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#runner-traffic-that-skips-the-agent-proxy)。
 
 ### 让运行器配置 git
 
@@ -170,6 +181,10 @@ RUN git config --system user.name "Claude" && \
 没有身份，`git commit` 失败并显示 `Please tell me who you are`，会话无法取得进展。您可以改用自己的机器人身份；运行器不会覆盖这些值。
 
 不要将长期或广泛范围的推送凭据内置到共享运行器镜像中：镜像中的凭据可用于镜像运行的每个会话，无论谁启动它。相反，从您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)按会话铸造短期、最小范围的令牌，使用从会话 JWT 解码的会话创建者的身份。将其与临时的按会话容器配对，这需要 `--capacity 1`，因此没有凭据超过铸造它的会话；请参阅[加固部分](#harden-your-deployment)。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，解码会话 JWT 需要一个[直接向 Anthropic 注册](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#register-a-runner-directly-with-anthropic)的运行器。
 
 如果您必须在镜像级别配置推送凭证，例如对于只读部署密钥，请尽可能紧密地限制它们：
 
@@ -311,6 +326,10 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 
 使用 Anthropic 管理的 git 时，请勿在镜像中包含 GitHub CLI，以改用内置 `gh`。
 
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，会话中的 `GH_TOKEN` 不会让 `gh` 能够访问 github.com。请参阅 [Agent Proxy 之后的 GitHub 令牌和已保存凭据](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#github-tokens-and-saved-credentials-behind-the-agent-proxy)。
+
 #### 使用 Anthropic 管理的 git 信任专用证书颁发机构
 
 如果您在运行器的环境中设置 `GIT_SSL_CAINFO` 或 `GIT_SSL_NO_VERIFY`，其会话使用 Anthropic 管理的 git，本部分适用。它描述的处理需要运行器运行 Claude Code v2.1.283 或更高版本。
@@ -335,6 +354,10 @@ gh api repos/{owner}/{repo}/pulls -f title='Fix' -f head='my-branch' -f base='ma
 按会话证书文件需要在运行器主机上的 `/etc/ssl/certs/ca-certificates.crt` 或 `/etc/pki/tls/certs/ca-bundle.crt` 处的系统 CA 包。它还需要一个 `GIT_SSL_CAINFO` 文件，运行器的用户可以读取，保存 PEM `CERTIFICATE` 块，最多 1 MiB。当运行器无法构建按会话文件时，它记录一行 `[runner:warn]` 包含 `did not build the certificate file` 和原因。Git 然后按原样为 Anthropic 管理的 git 使用您的文件。修复该行命名的内容。
 
 对于使用 Anthropic 管理的 git 的每个会话，运行器还记录一行 `[runner:warn]` 开始于 `governed git: GIT_SSL_CAINFO is set` 或 `governed git: GIT_SSL_NO_VERIFY is set`。该行说明运行器对其自己的 git、会话内的 git 和您的生命周期钩子对该变量所做的操作。它以您是否需要更改任何内容结束。
+
+> [!NOTE]
+>
+> 在自托管 Agent Proxy 之后，运行器还需要信任该代理的 CA。请参阅[信任自托管 Agent Proxy 的 CA](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#trust-the-cas-of-a-self-hosted-agent-proxy)。
 
 ### 将 github.com 仓库添加到 Claude Tag 频道会话
 
@@ -416,13 +439,15 @@ ENTRYPOINT ["claude"]
 如果您的节点是 ARM，将 `linux-x64` 交换为 `linux-arm64`，或在 Alpine 等 musl 基础镜像上交换为 `linux-x64-musl` 或 `linux-arm64-musl`；请参阅 [Alpine Linux 设置](https://code.claude.com/docs/zh-CN/setup.md#alpine-linux-and-musl-based-distributions)了解 musl 镜像需要的额外包。URL 是标准 Claude Code 发布位置，因此您可以根据[二进制完整性和代码签名](https://code.claude.com/docs/zh-CN/setup.md#binary-integrity-and-code-signing)中描述的发布的已签名清单验证下载的二进制文件。运行器需要 Claude Code 版本 2.1.224 或更高版本；若要为 Claude Tag 会话提供服务，则需要 2.1.229 或更高版本。构建镜像，然后将其推送到您的注册表并在下面的配方中引用它：
 
 ```bash theme={null}
-# If your model needs a newer release, change stable to latest in the URL
+# 如果您的模型需要更新的版本，请在 URL 中将 stable 改为 latest
 docker build \
   --build-arg CLAUDE_CODE_VERSION="$(curl -fsSL https://downloads.claude.ai/claude-code-releases/stable)" \
   -t <your-registry>/claude-runner:latest .
 ```
 
 命令替换查找当前 `stable` 发布号并将其作为构建参数传递，因此在新的稳定版本发布后运行相同的命令会使用较新的二进制文件重建下载层。要为可重现的构建固定特定版本，请直接将版本号作为 `CLAUDE_CODE_VERSION` 传递。当您需要比稳定通道更新的版本（例如[新推出的模型所需的版本](https://code.claude.com/docs/zh-CN/model-config.md)）时，在查找 URL 中将 `stable` 替换为 `latest`。
+
+使用[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 时，请使用 Claude Code v2.1.352 或更高版本进行构建。对于[出口检查脚本](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-setup.md#save-the-egress-check-script)，还需添加 `iputils-ping` 包。
 
 ## 为会话调整 CPU 和内存大小
 
@@ -654,8 +679,6 @@ secrets:
 2. 终止每个会话的进程树，包括 Claude 仍在运行的任何命令，但不包括[在其 shell 命令退出后仍在运行的进程](#processes-a-stopped-session-leaves)。
 3. 运行 [`post-session` 生命周期 hook](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration#post-session)。
 
-在整个排空过程中，运行器持续轮询 Anthropic。这会使其会话保持分配给它，因此在您的 `post-session` hook 仍在保存未提交的工作时，其他运行器不会接管这些会话。
-
 记录的时间是以下各值之和：
 
 * 步骤 1 的 `--drain-wait-sec`，默认为 0 秒
@@ -664,20 +687,21 @@ secrets:
 * 固定的 15 秒余量
 * 设置 [`--push-outcome-on-release`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 时额外的 30 秒
 
-在默认设置下，总计为 0 + 5 + 60 + 15 = 80 秒。更高的 `--capacity` 不会增加该时间，因为运行器会同时排空其所有会话。
-
 如果您设置了以下任一标志，请预留更多时间：
 
 * **使用 [`--retire-at`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)**：在退休时间与主机停止时间之间留出足够的时间，以便典型轮次完成，再加上 [运行器生命周期](https://code.claude.com/docs/zh-CN/self-hosted-environments#runner-lifecycle) 所述的后台任务等待时间，再加上记录的时间。在每次启动时计算退休时间，例如 `date +%s` 加上运行器的预期生命周期。
-* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖您配置的分钟数，以及排空开始前的进一步等待时间（默认设置下为 75 秒）。[延迟排空超过第一个信号](#defer-the-drain-past-the-first-signal) 对这两者都有说明。运行器同样会在启动时记录这一更长的时间。
+* **使用 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)**：停止超时时间还必须涵盖排空开始之前的时间。请参阅[调整停止超时时间](#size-the-stop-timeout)。
 
 ### 在重启前让正在运行的轮次完成
 
-若要在滚动重启前让正在运行的轮次完成，请设置 `--drain-wait-sec`，并将停止超时时间提高到至少该等待时间加 80 秒。在默认等待时间为 `0` 的情况下，重启会中断任何仍在运行的轮次，会话将在另一个运行器上恢复，但不包含其[未推送的工作](#resumed-sessions-lose-unpushed-work)。
+若要在滚动重启前让正在运行的轮次完成，请设置 `--drain-wait-sec` 并提高停止超时时间。在默认等待时间为 `0` 的情况下，重启会中断任何仍在运行的轮次，会话将在另一个运行器上恢复，但不包含其[未推送的工作](#resumed-sessions-lose-unpushed-work)。
 
-* **`--drain-wait-sec`**：大致设为您希望等待完成的轮次和后台任务所需的时长。这是一个上限：如果它们先完成，等待会提前结束。
-* **您的停止超时时间**：Kubernetes 中的 `terminationGracePeriodSeconds`，Docker Compose 中的 `stop_grace_period`。例如，使用 `--drain-wait-sec 120` 时，将 [Kubernetes](#kubernetes) 或 [Docker Compose](#docker-compose) 配方中的 `90` 替换为 `200`。
-* **如果您更改了其他关闭设置**：80 秒仅适用于默认设置。使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 [`--defer-shutdown-max-min`](#defer-the-drain-past-the-first-signal)，请使用下一条启动日志行中 `Size the stop timeout to at least` 之后的更大数字。[关闭时序](#shutdown-timing) 列出了会增加这些数字的因素。
+请先确定等待时间，因为停止超时时间必须涵盖它：
+
+* **`--drain-wait-sec`**：大致设为您希望等待完成的轮次和后台任务所需的时长。如果它们先完成，等待会提前结束。
+* **您的停止超时时间**：在默认设置下，至少为该等待时间加 80 秒。例如，使用 `--drain-wait-sec 120` 时，将 [Kubernetes](#kubernetes) 或 [Docker Compose](#docker-compose) 配方中的 `90` 替换为 `200`。
+
+如果您更改了其他[关闭设置](#shutdown-timing)，请使用您的标志启动一个运行器，并至少采用其启动日志行 `This runner needs up to` 中的数字，该数字已包含等待时间。如果设置了 `--defer-shutdown-max-min`，请使用运行器随后打印的[更大数字](#size-the-stop-timeout)。
 
 > [!WARNING]
 >
@@ -699,13 +723,13 @@ secrets:
 * **当 `n` 分钟用完时**：运行器释放它仍然持有的每个会话，无论是否空闲。运行器等待处于轮次中途的会话结束该轮次，并为轮次的后台任务再等待最多 60 秒，然后释放该会话。
 * **当发布后宽限期用完时**：运行器排空它仍然持有的任何会话，控制平面立即将每个排空的会话重新排队到另一个运行器。发布后宽限期从 `n` 分钟用完时开始，默认为 75 秒。如果你设置 `--drain-wait-sec` 超过 60 秒，发布后宽限期是 `--drain-wait-sec` 加 15 秒。
 
-在任何阶段，运行器一旦不持有任何会话就以 0 退出。第二个信号缩短阶段：运行器立即排空，就像在没有 `--defer-shutdown-max-min` 的第一个信号上一样。一旦排空开始，下一个信号强制退出运行器。这适用于第二个信号或发布后宽限期用完是否启动了排空。
+在任何阶段，运行器一旦不再持有任何会话就以 0 退出。若要立即[排空](#shutdown-timing)，请在前两个阶段中发送第二个信号。一旦排空开始，下一个信号会强制退出运行器。
 
 #### 调整停止超时
 
-给您的主机停止超时至少三个部分的总和：您配置的 `n` 分钟、发布后宽限期和 [关闭时序](#shutdown-timing) 描述的排空。使用默认设置，发布后宽限期为 75 秒，排空最多需要 80 秒，因此允许 `n` 分钟加 155 秒。当设置 `--defer-shutdown-max-min` 时，运行器在启动时打印此总和。
+设置 `--defer-shutdown-max-min <n>` 后，请为主机的停止超时时间预留至少以下各项之和：`n` 分钟、释放后宽限期以及[排空](#shutdown-timing)。在默认设置下，释放后宽限期为 75 秒，排空最多需要 80 秒，因此请预留 `n` 分钟加 155 秒。运行器会在启动时于 `Size the stop timeout to at least` 之后打印此总和。
 
-如果停止超时时间在运行器完成之前用完，它仍持有的会话将不会运行 `post-session` hook。运行器不会注销，因此控制平面可能需要几分钟甚至更长时间才能重新排队这些会话。如果您无法为停止超时时间预留这一总和，请不要设置 `--defer-shutdown-max-min`，让运行器在收到第一个信号时就进行排空。
+如果停止超时时间在运行器完成之前用完，它仍持有的会话将不会运行 `post-session` hook。如果您无法为停止超时时间预留这一总和，请不要设置 `--defer-shutdown-max-min`，让运行器在收到第一个信号时就进行排空。
 
 ### 什么到达运行的 post-session 钩子
 
@@ -743,13 +767,16 @@ secrets:
 重用路径的保证和不保证的内容：
 
 * **克隆深度**：构建克隆时不要使用 `--depth`，是否使用 `--single-branch` 均可。当运行器获取到带有 `origin` 远程的克隆中时，永远不会传递 `--depth`，即使您设置了 [`CLAUDE_RUNNER_FETCH_DEPTH`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#environment-variable-only-settings) 也是如此。使用完整克隆时，每个会话只下载克隆所缺少的提交。使用浅层克隆时，如果会话所在的分支是在克隆最旧的提交之前分叉的，该会话会下载该分支的完整历史。
-* **跟踪的更改重置，未跟踪的文件保留**：在 `--capacity 1` 时，每个会话从硬重置开始，该重置会清除前一个会话的跟踪修改，但运行器永远不会运行 `git clean`，因此来自锁定所有者早期会话的未跟踪文件保留在树中。
+* **跟踪的更改重置，未跟踪的文件保留**：在 `--capacity 1` 时，每个会话从硬重置开始，该重置会清除前一个会话的跟踪修改。当运行器保留该克隆时，来自锁定所有者早期会话的未跟踪文件会保留在树中。
 * **按会话目录也会保留**：在检出旁边，运行器在 `<base-dir>/_sessions/` 下为其运行的每个会话创建按会话条目。会话的 Claude 配置目录保存对话记录的本地副本。在其旁边是会话的上传文件，当会话有任何文件时。会话目录也在那里：它保存会话运行时的任何按会话工作树和 `checkout` hook 检出，以及 Claude 在其中写入的任何其他内容。
 
   默认情况下，运行器在会话结束时将这些保留在原地，因此在持久化的磁盘上它们会累积。每个会话都以运行器自己的用户身份运行，因此该磁盘服务的任何后续会话都可以读取它们。如果保持持久的 `--base-dir`，请为该增长调整卷的大小。同样适用于在同一文件系统上重启运行器的任何设置，包括 [Docker Compose 配方](#docker-compose)。
 * **使用 `--remove-session-state` 时，按会话目录不会保留**：使用 [`--remove-session-state`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，以便在会话结束时删除每个会话的按会话目录。删除是尽力而为的：当运行器在清理运行前被杀死时，目录保留。规范克隆和会话在主机上其他地方写入的文件，例如临时目录，无论如何都会保留。
 * **使用 git 代理时，重置变成检出**：使用 [`--use-anthropic-git-proxy`](#use-the-anthropic-git-proxy) 时，运行器在每个会话前清理克隆的 `.git/`。它保留对象存储和浅层状态，并删除索引。没有索引，每个会话都以完整的工作树检出开始，而不是近乎瞬间的重置。运行器仍然获取到现有克隆中，而不是再次克隆仓库。代理下不支持子模块预热。
 * **使用 git 代理时，`reftable` 预热会丢失其引用**：当运行器在每个会话前清理 `.git/` 时，它会保留 `.git/refs/` 并删除 `.git/reftable/` 目录。以 git 的 `reftable` 引用格式预热的克隆会因此丢失其引用，因此请改为以 git 的 `files` 引用格式预热克隆。
+* **位于自托管 Agent Proxy 之后时，接收另一个会话的运行器会重新克隆**：这适用于未使用 `--use-anthropic-git-proxy`、处于 `--capacity 1` 且 `--drain-grace-sec` 高于其默认值 `0` 的情况。当下一个会话启动时，运行器会删除 `--base-dir` 中的 HTTPS 克隆，包括未跟踪的文件以及您提供的克隆。然后它会通过[自托管 Agent Proxy](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy) 重新克隆。
+  * 让会话在结束前推送其工作。
+  * 要保留您的克隆，请将其移到 `--base-dir` 之外，并将其路径传递给运行器的 [`--repository-folder` 标志](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags)。
 * **长克隆不需要解决方法**：运行器使用 120 秒无进度监视器和 30 分钟硬上限来限制每个 git 操作，而不是平面超时，因此保持报告进度的缓慢冷克隆会完成。
 
 ### 确认运行器使用您的克隆
@@ -785,27 +812,29 @@ secrets:
 
 ### 为自动模式更新 runner
 
-自动模式的检查正在从 Claude Code 迁移到服务器端。为了让您的自托管 runner 做好准备，请先在一个 runner 上、在其独立的[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中尝试以下步骤。
+自动模式的检查正在从 Claude Code 迁移到服务器端。请在 [2027 年 2 月 16 日](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#when-the-fallback-ends)之前更新 runner。请先在一个 runner 上、在其独立的[测试环境](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-an-environment-and-runner)中尝试以下步骤。
 
 如果您使用[按需 runner](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#on-demand-runners)，请在 `spawn-runner` hook 使用的镜像和环境变量中进行这些更改。请勿重启这些 runner。凡是以下步骤中要求重启的地方，请改为在新启动的 runner 上开始一个新会话。
 
 1. **检查您的网关。** 如果您使用代理或网关，请确保它[放行自动模式的检查](https://code.claude.com/docs/zh-CN/auto-mode-classifier-billing.md#make-the-session-eligible)。
-2. **将 Claude Code 更新**到[最新版本](#pin-the-version)（至少 v2.1.345），即使服务器端检查已经开启也要更新。
+2. **更新 Claude Code** 至[最新版本](#pin-the-version)（至少 v2.1.345），包括已启用服务器端检查的运行器。
 3. **删除关闭检查的设置：**
    * `CLAUDE_CODE_AUTO_MODE_SERVER=0`
    * `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`。如果您的网关或云提供商需要此设置，请保留它，并在 runner 的环境中设置 `CLAUDE_CODE_AUTO_MODE_SERVER=1`；如果您是在托管设置中设置的，则在托管设置中设置。
-4. **将连接设置从仓库复制到 runner。** 要让自动模式正常工作，仓库的 Claude Code 设置不能控制 Claude 如何连接到其模型。如果您的仓库设置了以下任何一项，并且您信任这些设置，请也在 runner 上设置它们，这样它们会应用于每个仓库：
+
+     如果会话直接调用 Anthropic API 或通过 `HTTPS_PROXY` 调用，请在所有代理都接受 [beta 功能](https://code.claude.com/docs/zh-CN/llm-gateway-protocol.md#disable-pre-release-capabilities)后删除 `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`，因为在这种情况下 `CLAUDE_CODE_AUTO_MODE_SERVER=1` 不会覆盖它。
+4. **将连接设置从仓库复制到 runner。** 检查迁移到服务器端后，自动模式无法使用仅来自仓库 [Claude Code 设置](https://code.claude.com/docs/zh-CN/settings.md#settings-files-and-who-they-affect)的连接设置。如果您的仓库设置了以下任何一项，并且您信任这些设置，请也在 runner 上设置它们，这样它们会应用于每个仓库：
 
    * **Amazon Bedrock 或 Google Cloud：** [按照此指南操作](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#send-model-requests-to-bedrock-or-agent-platform)。
    * **代理或证书**（例如 `HTTPS_PROXY` 或 `NODE_EXTRA_CA_CERTS`）：将它们添加到 runner 的环境变量中。
 
    请勿在 runner 上设置网关地址（`ANTHROPIC_BASE_URL`），因为 runner 会覆盖它。
 5. **检查您的[包装脚本](https://code.claude.com/docs/zh-CN/self-hosted-environments-configuration.md#wrapper-scripts)。** 如果它只向 Claude Code 传递特定的环境变量，请添加 `CLAUDE_CODE_AUTO_MODE_SERVER` 以及您在第 4 步中设置的任何变量。
-6. **在 runner 空闲时重启它，** 并[确认服务器端检查已开启](#check-auto-mode-server-review)。此测试无法告诉您是否遗漏了第 4 步。
+6. **在 runner 空闲时重启它，** 并[确认服务器端检查已开启](#check-auto-mode-server-review)。此测试无法告诉您是否遗漏了第 4 步。如果 runner 记录了 `Claude Code started without`，请按照其建议操作。
 
 按同样的方式**更新其他 runner**。在重启它们之前，请让会话[推送其工作](#resumed-sessions-lose-unpushed-work)。
 
-**如果会话出现故障，** 请让它们推送其工作，撤销这些更改，并在 runner 空闲时重启它。这只是临时解决方案。
+**如果会话出现故障，** 请让它们推送其工作，撤销这些更改，并在 runner 空闲时重启它。此方法仅在 2 月 16 日之前有效。
 
 ## 扩展机群
 
@@ -839,13 +868,15 @@ secrets:
 
 以下步骤假定运行器以非 root 用户在主机上运行。如果您的运行器以 `root` 身份运行，其会话可以自行 touch 该文件，因此请先将其改为以专用用户身份运行。
 
-**1. 为文件选择路径**
+**1. 为文件创建目录**
 
-选择一个本地常规文件，例如 `/var/lib/claude-hold/hold-idle`，它应位于会话无法写入的目录中（所有上级目录也须如此），这样会话就无法写入该文件。运行器及其会话共用同一个操作系统用户，因此请先创建该目录，使其归另一个用户（例如 `root`）所有，并将模式设为 `755`。
+创建一个本地目录，例如 `/var/lib/claude-hold`，模式为 `755`，归运行器用户以外的其他用户（例如 `root`）所有。运行器及其会话共用同一个操作系统用户，因此请检查该用户无法写入该目录或其各级父目录。
 
 **2. 启动运行器**
 
-在您的 shell 中，使用 `--hold-idle-file`、`--release-idle-session-min` 和 [`--max-hold-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 启动运行器，后者是保留的上限，从会话进入空闲时开始计算。如果不设置，上限为一天。请将其设置为高于 `--release-idle-session-min`，否则不会保留任何会话。按照[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-manually)中的说明替换 `<writable-dir>`。此示例在 30 分钟后释放空闲会话，并在被保留的会话进入空闲后最多 4 小时将其释放：
+在您的 shell 中，使用 `--hold-idle-file`、`--release-idle-session-min` 和 `--max-hold-min` 启动运行器。将 `--hold-idle-file` 指向该目录中的一个常规文件。按照[快速入门](https://code.claude.com/docs/zh-CN/self-hosted-environments-quickstart.md#set-up-manually)中的说明替换 `<writable-dir>`。
+
+此示例在 30 分钟后释放空闲会话，并在被保留的会话进入空闲后最多 4 小时将其释放：
 
 ```bash theme={null}
 claude self-hosted-runner \
@@ -855,6 +886,8 @@ claude self-hosted-runner \
   --hold-idle-file /var/lib/claude-hold/hold-idle \
   --max-hold-min 240
 ```
+
+请将保留的上限 [`--max-hold-min`](https://code.claude.com/docs/zh-CN/self-hosted-environments-reference#runner-cli-flags) 设置为高于 `--release-idle-session-min`，否则不会保留任何会话。
 
 **3. 在进程运行期间 touch 该文件**
 
@@ -870,7 +903,9 @@ claude self-hosted-runner \
 
 **4. 确认保留**
 
-在进程运行期间，检查该文件的修改时间是否始终在三分钟以内。当会话的空闲时间耗尽时，在运行器的日志中查找 `idle release held`。如果没有出现这样的行，请读取运行器在启动时记录的 `watchdog config` 行中的 `leftover-hold=`，它会显示文件和上限，或者说明为何没有保留任何会话。
+在进程运行期间，检查该文件的修改时间是否始终在三分钟以内。
+
+当会话的空闲时间耗尽时，在运行器的日志中查找 `idle release held`。如果没有看到它，请读取运行器在启动时记录的 `watchdog config` 行中的 `leftover-hold=`，它会显示文件和上限，或者说明为何没有保留任何会话。
 
 最后一次 `touch` 三分钟后，保留结束。再过大约一分钟，日志会显示 `idle release no longer held`，运行器随即释放该会话。
 
@@ -924,6 +959,8 @@ Anthropic 从其自己的基础设施而不是从您的运行器调用连接器�
 > [!WARNING]
 >
 > 设置该标志之前，请限制谁可以推送到源远程上的 `claude/*` refs。在恢复时，运行器会获取之前推送的分支，而不验证是谁推送的。
+>
+> 如果位于自托管 Agent Proxy 之后，请先参阅[自托管 Agent Proxy 之后的 Git 和 GitHub 限制](https://code.claude.com/docs/zh-CN/self-hosted-agent-proxy-deploy.md#git-and-github-limits-behind-a-self-hosted-agent-proxy)。
 
 即使设置了该标志，也请通过其他方式保存以下工作：
 
@@ -1072,9 +1109,9 @@ claude self-hosted-runner doctor
 
 #### 使用增长的等待时间重新启动
 
-如何获得增长的等待时间取决于您的监督程序。
+当运行器在启动后立即不断退出时，请让您的监督程序在每次重新启动之前等待更长时间：
 
-* **Kubernetes**：此页面上的 [Deployment](#kubernetes) 不需要更改。容器退出后，kubelet 默认在重新启动容器之前等待，并且等待时间在每次重新启动时增长到一个上限。一旦容器运行了一段时间而没有退出，等待就会重新开始。
+* **Kubernetes**：对于此页面上的 [Deployment](#kubernetes)，kubelet 默认会这样做，并且等待时间在每次重新启动时增长，直到一个上限。
 
   当容器仅运行很短时间时，kubelet 在正常退出后应用相同的等待。经常耗尽的运行器因此也可以显示 `CrashLoopBackOff` 状态，所以在得出运行器无法启动的结论之前请阅读输出。下面的命令从 Deployment 的一个 pod 读取最后一次运行的输出：
 
@@ -1083,15 +1120,19 @@ claude self-hosted-runner doctor
   ```
 
   当最后一次运行是启动失败时，`[runner:fatal]` 或 `error:` 行在输出的最后几行中。要读取另一个 pod 的最后一次运行，请在 `deploy/claude-runner` 的位置命名该 pod。
-* **Docker 和 Docker Compose**：此页面上的 [Compose 配方](#docker-compose)不需要更改。使用 `restart: always`，Docker 在保持退出的容器的每次重新启动之前等待更长时间，直到一个上限。在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
+* **Docker 和 Docker Compose**：使用 `restart: always`（如此页面上的 [Compose 配方](#docker-compose)所示）时，Docker 在不断退出的容器的每次重新启动之前等待更长时间，直到一个上限。
+
+  在下面的命令中用容器的名称替换 `<container>`，该命令读取 Docker 重新启动容器的次数：
 
   ```bash theme={null}
   docker inspect --format '{{.RestartCount}}' <container>
   ```
 
-  该命令打印一个数字。不断增加的数字意味着 Docker 不断重新启动运行器。
-* **systemd 单元**：默认情况下，systemd 在每次重新启动之前等待相同的 `RestartSec`，并且不会延长它，因此具有 `Restart=always` 的单元以相同的间隔重新启动无法启动的运行器。当启动速度足够快以达到单元的启动速率限制（默认为 10 秒内 5 次启动）时，systemd 停止重新启动该单元。该单元保持停止状态，直到有人再次启动它，systemd 允许在速率限制的间隔已过或在 `systemctl reset-failed` 之后启动。因为 `RestartSec` 适用于每次重新启动，更长的值也会延迟正常退出后的重新启动。选择一个平衡两者的值，并对单元的重新启动计数进行警报。
-* **shell 循环或您自己的监督程序**：自己应用相同的规则。从 5 秒的等待开始。在每次在一分钟内结束的运行之后，将下一次重新启动的等待加倍，最多 5 分钟。在运行了一分钟或更长时间的运行之后，回到 5 秒。
+  不断增加的数字意味着 Docker 不断重新启动运行器。
+* **systemd 单元**：使用 `Restart=always` 时，默认情况下 systemd 在每次重新启动之前等待相同的 `RestartSec`，无论是在启动失败之后还是在正常退出之后。选择一个同时适合两者的值，并对单元的重新启动计数进行警报。
+
+  如果单元达到其启动速率限制（默认为 10 秒内 5 次启动），systemd 会停止重新启动它。在速率限制的间隔已过之后，或在您运行 `systemctl reset-failed` 之后，再次启动它。
+* **shell 循环或您自己的监督程序**：从 5 秒的等待开始。在每次在一分钟内结束的运行之后，将下一次重新启动的等待加倍，最多 5 分钟。在运行了一分钟或更长时间的运行之后，回到 5 秒。
 
 #### 检查运行器为什么保持退出
 

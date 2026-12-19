@@ -83,9 +83,9 @@ The export carries logs and metrics, under these `service.name` values:
 
 Events on the `claude-desktop` stream include:
 
-* **`desktop_ssh_sandbox_check_failed`**: see [Sandbox status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#sandbox-status-on-the-remote-host)
-* **`desktop_ssh_policy_check_failed`**: see [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#policy-status-on-the-remote-host)
-* **`desktop_local_policy_check_failed`**: see [Policy status on the device](https://claude.com/docs/third-party/claude-desktop/code.md#policy-status-on-the-device)
+* **`desktop_ssh_sandbox_check_failed`**: see [Sandbox events in your collector](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#sandbox-events-in-your-collector)
+* **`desktop_ssh_policy_check_failed`**: see [Policy events in your collector](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#policy-events-in-your-collector)
+* **`desktop_local_policy_check_failed`**: see [Policy status on the device](https://claude.com/docs/third-party/claude-desktop/code-policy-status.md)
 * **`builtin_m365_call`**: see [Audit local connector tool calls](https://claude.com/docs/third-party/claude-desktop/connectors-m365-local.md#audit-local-connector-tool-calls)
 * **`lam_vm_edr_extension_install_completed`** and **`lam_vm_edr_extension_install_failed`**: see [EDR install events](https://claude.com/docs/third-party/claude-desktop/telemetry-edr-events.md)
 
@@ -156,7 +156,7 @@ Before you raise the limit, make sure that both of these are true:
 
 ## Traces (beta)
 
-The export doesn't include traces unless you set `otlpTracesEnabled` to `true`. [Tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude) and Code sessions then record a trace for each user interaction, with spans for model requests and tool executions, and every event emitted during a span carries that span's `trace_id` and `span_id`.
+The export doesn't include traces unless you set `otlpTracesEnabled` to `true`. Chats, [tasks](https://claude.com/docs/third-party/claude-desktop/unified-claude.md#what-users-see-with-unified-claude), and Code sessions then record a trace for each user interaction, with spans for model requests and tool executions, and every event emitted during a span carries that span's `trace_id` and `span_id`.
 
 Traces use the same `otlpEndpoint` and `otlpProtocol` as the rest of the export, including the gRPC fallbacks described in [Exporter protocol](#exporter-protocol). Span and span-event content is controlled by the same `otlpContentCapture` categories as events: with no categories enabled, traces carry metadata only (timing, tool names, durations, token counts).
 
@@ -165,7 +165,7 @@ Trace export has these limits:
 * The metrics in this export don't carry trace context, so trace-based correlation covers traces and events. Correlate metrics with a session via the `session.id` attribute.
 * Trace export uses Claude Code's session-tracing beta, and the span structure may change while the feature is in beta.
 
-With `otlpEndpoint` set, `otlpTracesEnabled` alone decides whether tasks and Code sessions export traces. Leaving it unset or `false` keeps traces off even when Claude Code's own settings on the device, including managed settings, turn tracing on (Claude Desktop 1.52386.0 or later).
+With `otlpEndpoint` set, `otlpTracesEnabled` alone decides whether chats, tasks, and Code sessions export traces. Leaving it unset or `false` keeps traces off even when Claude Code's own settings on the device, including managed settings, turn tracing on (Claude Desktop 1.52386.0 or later).
 
 ## Exporter protocol
 

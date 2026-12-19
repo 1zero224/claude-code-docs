@@ -8,7 +8,7 @@ description: 面向使用 Claude 最强大模型的符合条件组织的零数�
   Enterprise Frontier Safeguards 处于测试阶段。它依据您与 Anthropic 之间的协议提供，例如“仅限内部使用”条款、[商业服务条款](https://www.anthropic.com/legal/commercial-terms)和[特定服务条款](https://www.anthropic.com/legal/service-specific-terms)。
 </Warning>
 
-Enterprise Frontier Safeguards（EFS）是面向使用 [Claude 最强大模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（例如 Claude Fable 5.1）的符合条件组织的[零数据保留（Zero Data Retention，ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。Anthropic 不会保留您的提示和响应。密封的安全数据会存入您自己拥有的存储中。EFS 要求使用您自己的存储桶。使用 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区不属于 EFS，因为 Anthropic 会存储该工作区提示和响应的加密副本。
+Enterprise Frontier Safeguards（EFS）是面向使用 [Claude 最强大模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)（例如 Claude Fable 5.2）的符合条件组织的[零数据保留（Zero Data Retention，ZDR）](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。Anthropic 不会保留您的提示和响应。[密封的安全数据](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)会存入您自己拥有的存储中。EFS 要求使用您自己的存储桶。使用 [Anthropic 管理的存储](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#glossary)的工作区不属于 EFS，因为 Anthropic 会存储该工作区提示和响应的加密副本。
 
 如果您希望使用 Claude 最强大模型，但需要将密封的安全数据保存在您自己的云账户中，请使用 EFS。使用 EFS 时，由您组织中的人员（而非 Anthropic 的审查人员）审查 [Safety Case](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/flagged-cases)。EFS 同时包括：
 
@@ -46,7 +46,7 @@ Enterprise Frontier Safeguards（EFS）是面向使用 [Claude 最强大模型](
       * Anthropic 管理的密钥 或您的密钥
 </Frame>
 
-Anthropic 不对 EFS 收费，EFS 也不会改变模型行为、API 定价或速率限制。您的云服务提供商会照常就该存储向您收费，包括读取、写入和数据出站传输。
+Anthropic 不对 EFS 收费，EFS 也不会改变模型行为、API 定价或速率限制。您的云服务提供商会照常就您的存储向您收费，包括读取、写入和数据出站传输。
 
 EFS 涵盖在为 EFS 配置的工作区中对 Messages API 的请求，无论使用哪个模型。它不涵盖 Claude Platform 功能为其自身用途而存储的数据，即使是在 Messages API 请求中。示例包括代码执行容器、Files API 上传的文件、Batch API 结果以及 Claude Managed Agents 会话。请参阅常见问题中的[数据与保留](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/faq#data-and-retention)。
 
@@ -56,17 +56,21 @@ EFS 涵盖在为 EFS 配置的工作区中对 Messages API 的请求，无论使
 
 ## 获取访问权限
 
-如果您的公司与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，则您的组织目前无法使用 EFS。
+在 Claude Platform 上，接受条款后，只有[不处理"protected health information"（受保护的健康信息），即 PHI](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi) 的组织才能访问 EFS。与 Anthropic 签订的"Business Associate Agreement"（业务伙伴协议），即 BAA，并不会改变这一点。如果签订了 BAA，EFS 目前在 Claude Models on Google Cloud (Google managed) 或 Amazon Bedrock 上不可用。
 
-在 Claude Platform 上，接受条款后，只有[不处理"protected health information"（受保护的健康信息），即 PHI](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#phi) 的组织才能访问 EFS。
+如果您的公司同时与 Anthropic 签订了"Business Associate Agreement"（业务伙伴协议），即 BAA，并且拥有"Legacy Zero Data Retention"（旧版零数据保留），即 ZDR，请[在新组织中使用 EFS](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#baa)。请不要确认您当前的组织不含 PHI，无论是在 Verification Portal 中，还是通过您的客户团队。
 
-要获取 EFS，请按照以下步骤操作：
+要为您组织自身的使用获取 EFS，请按照以下步骤操作：
 
-1. 如果 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面已显示 **Enterprise Frontier Safeguards**，请直接跳至第 2 步。否则，请联系您的 Anthropic 客户团队申请访问权限。如果您没有客户团队，请填写 [Enterprise Frontier Safeguards 申请表](https://claude.com/form/enterprise-frontier-safeguards)。
+1. 如果 Claude Console 中的[计划](https://platform.claude.com/settings/programs)页面未显示 **Enterprise Frontier Safeguards**，请[申请 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。
 2. Anthropic 确认您的组织符合条件后，由组织管理员在 Claude Console 的[计划](https://platform.claude.com/settings/programs)页面接受条款。
 3. 要设置 EFS，请按照[适用于您平台的 EFS 设置指南](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console)进行操作。
 
+在 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-google-cloud-agent-platform) 上，您需要通过您的 Anthropic 客户团队获取访问权限。
+
 在 Amazon Bedrock 上，您通过 AWS 获取访问权限。请参阅 [Amazon Bedrock 上的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-amazon-bedrock)。
+
+要向您自己的客户提供 EFS，请从[向您的客户提供 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms) 开始。
 
 ## 在 Claude Platform 上，EFS 适用于整个工作区
 

@@ -2,7 +2,7 @@
 
 1Password for Claude 让 Claude 能够完成需要登录的浏览器任务，使用您存储在 1Password 中的登录凭证。1Password 直接在页面上填充凭证，因此 Claude 永远看不到您的密码或一次性代码。
 
-1Password for Claude 目前处于测试阶段，适用于在 macOS 上使用 Claude Desktop 的付费计划（Pro、Max、Ultra、Team、Enterprise）。它可供个人、家庭和商业计划的 1Password 客户使用，并需要在 Chrome 中使用 Claude。对于 Team 和 Enterprise 计划，1Password for Claude 默认处于关闭状态。
+1Password for Claude 目前处于测试阶段，适用于付费计划（Pro、Max、Ultra、Team、Enterprise），在 macOS 上使用 Claude Desktop。它适用于个人、家庭和商业计划的 1Password 客户，需要在 Chrome 中使用 Claude。对于 Team 和 Enterprise 计划，1Password for Claude 默认关闭。在 Claude Duet 中，您可以使用 1Password，无需 Claude Desktop、Chrome 中的 Claude 或 Mac。目前，您需要个人或家庭 1Password 账户，且只能在美国及其领土内连接。
 
 ## 工作原理
 
@@ -14,9 +14,9 @@
 
 ## 要求
 
-要使用 1Password for Claude，您需要：
+要在 Claude Duet 外使用 1Password for Claude，您需要：
 
-- Mac 电脑
+- Mac
 
 - **[Claude Desktop](https://support.claude.com/en/articles/10065433)**
 
@@ -28,7 +28,7 @@
 
 - **[1Password 浏览器扩展](https://1password.com/downloads/browser-extension)**
 
-如果您使用的是 Team 或 Enterprise 计划，组织所有者还必须为您的组织启用此集成。请参阅下面的**[为您的组织启用 1Password for Claude](#h_f7c663d5a2)**。
+如果您使用 Team 或 Enterprise 计划，Owner 还必须为您的组织启用此集成。请参阅下面的**[为您的组织启用 1Password for Claude](#h_f7c663d5a2)**。
 
 ## 将 1Password 连接到 Claude
 
@@ -42,9 +42,9 @@
 
 ## 为您的组织启用 1Password for Claude
 
-对于 Team 和 Enterprise 组织，1Password for Claude 默认处于关闭状态。要启用它：
+对于 Team 和 Enterprise 组织，1Password for Claude 默认关闭。要启用它：
 
-1. 使用所有者或主要所有者账户登录 Claude。
+1. 使用 Owner 或 Primary Owner 账户登录 Claude。
 
 2. 导航到**[组织设置 > 功能](https://claude.ai/admin-settings/browser-extension)**并滚动到**浏览器访问**。
 
@@ -60,19 +60,19 @@
 
 每次 Claude 在任务期间需要登录时：
 
-1. 1Password 显示 Claude 请求的保管库项目。
+1. 1Password 显示 Claude 请求的保险库项目。
 
-2. 审查请求。您可以批准、更换为其他登录或拒绝。
+2. 审查请求。您可以批准、更换为不同的登录或拒绝。
 
 3. 使用生物识别技术确认您的选择。
 
-1Password 随后直接在页面上填充凭证。您按任务批准凭证使用，因此 Claude 永远无法持续访问您的保管库。
+1Password 随后直接在页面上填充凭证。您按任务批准凭证使用，因此 Claude 永远无法持续访问您的保险库。
 
 ## 代理模式
 
-代理模式是 1Password 浏览器扩展的一项功能，可在 AI 代理控制浏览器时保护您的保管库。当 Claude 接管时，1Password 扩展会自动锁定。扩展的界面被隐藏，Claude 只能使用您为当前任务批准的登录和一次性代码。您保管库的其余部分保持不可访问。
+代理模式是 1Password 浏览器扩展的一项功能，可在 AI 代理控制浏览器时保护您的保险库。当 Claude 接管时，1Password 扩展会自动锁定。扩展的界面被隐藏，Claude 只能使用您为当前任务批准的登录和一次性代码。您保险库的其余部分保持不可访问。
 
-代理模式在扩展级别默认启用，即使您尚未设置 1Password for Claude 也能正常工作。随时打开 1Password 扩展以确认它处于活动状态或取消当前任务。
+代理模式在扩展级别默认启用，即使您尚未设置 1Password for Claude 也能工作。随时打开 1Password 扩展以确认它处于活动状态或取消当前任务。
 
 ## Claude 能看到和看不到的内容
 
@@ -82,7 +82,7 @@ Claude 可以看到它用来完成任务的登录。Claude 看不到：
 
 - 您的一次性代码
 
-- 您的 1Password 保管库内容
+- 您的 1Password 保险库内容
 
 凭证通过 1Password 处理的安全通道注入，不在 Claude 的视图范围内。它们在 1Password 中保持加密状态并受您控制。
 
@@ -92,4 +92,4 @@ Claude 可以看到它用来完成任务的登录。Claude 看不到：
 
 ## 保持安全
 
-1Password for Claude 可减少凭证暴露，但基于浏览器的 AI 仍然存在风险。检查每个批准提示，以便在使用前了解 Claude 请求的凭证，并在处理敏感账户前查看**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**。
+1Password for Claude 减少了凭证暴露，但基于浏览器的 AI 仍然存在风险。检查每个批准提示，以便在使用前了解 Claude 请求的凭证，并在处理敏感账户前查看**[安全使用 Chrome 中的 Claude](https://support.claude.com/en/articles/12902428)**。

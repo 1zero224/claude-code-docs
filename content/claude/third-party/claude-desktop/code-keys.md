@@ -22,7 +22,7 @@ These keys are passed directly to the Claude Code process as environment variabl
 
 | Claude Desktop on 3P key | Effect in Code sessions |
 | - | - |
-| `inferenceProvider` and all provider credential keys (`inferenceGateway*`, `inferenceAnthropicApiKey`, `inferenceVertex*`, `inferenceBedrock*`, `inferenceFoundry*`, `inferenceCredentialHelper*`) | Selects the inference backend and supplies credentials. Code sessions use the same provider and endpoint as tasks, and the same credentials unless [your organization's launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) starts them or an SSH session uses [the host's own AWS profile](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#amazon-bedrock-with-a-named-profile). |
+| `inferenceProvider` and all provider credential keys (`inferenceGateway*`, `inferenceAnthropicApiKey`, `inferenceAnthropicAws*`, `inferenceAnthropicGoogleCloud*`, `inferenceVertex*`, `inferenceBedrock*`, `inferenceFoundry*`, `inferenceCredentialHelper*`) | Selects the inference backend and supplies credentials. Code sessions use the same provider and endpoint as tasks, and the same credentials unless [your organization's launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) starts them or an SSH session uses [the host's own AWS profile](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#amazon-bedrock-with-a-named-profile). |
 | `inferenceModels` | Populates the model picker. The first entry is the default for new Code sessions. |
 | `autoModeEnabled` | Controls **Auto mode**. A separately deployed Claude Code managed-settings file can also turn the mode off. See [Turn Auto mode on or off](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#turn-auto-mode-on-or-off). |
 | `autoModeClassifierModel` | Sets the model for Claude Code's built-in safety check in **Auto mode**, until that check ends. Claude Code managed settings that set `CLAUDE_CODE_AUTO_MODE_MODEL` can take priority. See [Choose the Auto mode classifier model](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#choose-the-auto-mode-classifier-model). |
@@ -34,7 +34,7 @@ These keys are passed directly to the Claude Code process as environment variabl
 | `managedMcpServers` | Makes the same managed MCP servers available in Code sessions. The app handles the connection and authentication; the Code session sees only the resulting tool list. |
 | `mcpToolTimeoutSec` | Applies your per-call MCP tool timeout to Code sessions as well, taking precedence over a user-set `MCP_TOOL_TIMEOUT`. |
 | `organizationInstructions` | Appended to the Code session's system prompt after Claude Code's own. `CLAUDE.md` instructions still apply. |
-| `otlpEndpoint`, `otlpProtocol`, `otlpHeaders`, `otlpResourceAttributes` | Routes Claude Code's OpenTelemetry metrics and logs to your collector. See [Telemetry](https://claude.com/docs/third-party/claude-desktop/telemetry.md). |
+| `otlpEndpoint`, `otlpProtocol`, `otlpHeaders`, `otlpResourceAttributes` | Routes Claude Code's OpenTelemetry metrics and logs to your collector. See [Export telemetry to your collector](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md). |
 | `disableEssentialTelemetry`, `disableNonessentialTelemetry` | Disables Claude Code's crash reporting and usage telemetry to Anthropic, as in the Claude tab. `disableNonessentialTelemetry` also stops [automatic plugin updates](https://claude.com/docs/third-party/claude-desktop/extensions.md#automatic-plugin-updates-in-local-code-sessions) in local Code sessions, unless a user sets Claude Code's `FORCE_AUTOUPDATE_PLUGINS` variable. |
 | `disableAutoUpdates` | Stops [automatic plugin updates](https://claude.com/docs/third-party/claude-desktop/extensions.md#automatic-plugin-updates-in-local-code-sessions) in local Code sessions, unless a user sets Claude Code's `FORCE_AUTOUPDATE_PLUGINS` variable. The embedded Claude Code engine never self-updates regardless of this key; its version is managed by the app's own updater. |
 | `inferenceMaxTokensPerWindow`, `inferenceTokenWindowHours` | The token budget is shared across chats, tasks, and Code sessions, and enforced before each turn and while a turn runs. See [Token budget in Code sessions](#token-budget-in-code-sessions). |
@@ -49,7 +49,7 @@ These keys are passed directly to the Claude Code process as environment variabl
 
 These tokens also count toward the budget from [`inferenceMaxTokensPerWindow`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencemaxtokensperwindow):
 
-* **Claude Desktop 5.1231.0 or later**: tokens from [subagents](https://code.claude.com/docs/en/sub-agents) and [conversation compaction](https://claude.com/docs/third-party/claude-desktop/gateway.md#context-window-and-compaction)
+* **Claude Desktop 5.1231.0 or later**: tokens from [subagents](https://code.claude.com/docs/en/sub-agents) and [conversation compaction](https://claude.com/docs/third-party/claude-desktop/gateway-context-window.md)
 * **Claude Desktop 6.6395.0 or later**: tokens from Claude Code's [built-in safety check](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#choose-the-auto-mode-classifier-model) in **Auto mode**, and from responses that users stop partway
 
 ## Applied as managed policy

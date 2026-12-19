@@ -236,20 +236,24 @@ sequenceDiagram
   ```rust Rust
   use anthropic::{ClientBuilder, middleware};
 
-  let logging = middleware::from_fn(|request, next| async move {
-      // 请求之前
-      println!("-> {} {}", request.method(), request.uri());
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let logging = middleware::from_fn(async |request, next| {
+          // 请求之前
+          println!("-> {} {}", request.method(), request.uri());
 
-      // 将请求转发给下一个处理程序
-      let response = next.run(request).await?;
+          // 将请求转发给下一个处理程序
+          let response = next.run(request).await?;
 
-      // 请求之后
-      println!("<- {}", response.status());
+          // 请求之后
+          println!("<- {}", response.status());
 
-      Ok(response)
-  });
+          Ok(response)
+      });
 
-  let client = ClientBuilder::from_env().middleware(logging).build()?;
+      let client = ClientBuilder::from_env().middleware(logging).build()?;
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -398,7 +402,11 @@ sequenceDiagram
   let client = ClientBuilder::from_env().middleware(logging).build()?;
 
   let question = MessageParam::user("Hello, Claude");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
 
   // 对于此请求，SDK 会将 `timing` 添加到客户端中间件
   // 列表的末尾。SDK 不会替换客户端的中间件。
@@ -439,19 +447,17 @@ SDK 中间件可用或处于 beta 阶段，具体取决于API。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在您的 SDK 客户端对 Managed Agents API 的调用上运行。它看不到智能体在其循环内发出的模型调用。
 
-* 可用性：可用
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：在您的 SDK 客户端对 Managed Agents API 的调用上运行。它看不到智能体在其循环内发出的模型调用。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |

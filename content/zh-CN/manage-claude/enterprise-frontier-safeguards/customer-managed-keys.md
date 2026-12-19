@@ -16,9 +16,9 @@ description: 使用您在自己的密钥管理服务中持有的密钥加密您�
 
 您需要具有组织管理员角色才能附加密钥。
 
-您的组织还需要获得客户管理密钥的访问权限。如需通过 EFS 获得访问权限，请按照[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)中的"获取访问权限"部分进行操作。如需在不使用 EFS 的情况下获得访问权限，请按照[谁可以使用 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) 中的说明联系您的 Anthropic 客户团队。
+您的组织还需要获得客户管理密钥的访问权限。如需通过 EFS 获得访问权限，请按照[在 Claude Platform 上设置 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/setup-console#get-access)中的"获取访问权限"部分进行操作。如需在不使用 EFS 的情况下获得访问权限，请按照[谁可以使用 CMEK](https://platform.claude.com/docs/zh-CN/manage-claude/cmek#availability) 中的说明联系您的 Anthropic 客户团队。您也可以[申请 Enterprise Data Controls](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/apply)。
 
-附加密钥可能会开启访问透明度，且开启后无法关闭。请先确认它是为您的[整个组织还是单个工作区](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)开启。
+将密钥附加到工作区可能会为该工作区开启[访问透明度](https://platform.claude.com/docs/zh-CN/manage-claude/access-transparency#access-transparency-with-customer-managed-keys)。访问透明度开启后无法关闭。
 
 密钥会关闭部分功能，并且[附加密钥是永久性的](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/customer-managed-keys#attach-a-customer-managed-key)，因此 Anthropic 建议您先阅读客户管理的加密密钥指南中的以下部分：
 

@@ -229,8 +229,8 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
     <Tabs>
       <Tab title="Gradle">
         ```kotlin
-        implementation("com.anthropic:anthropic-java:3.24.0")
-        implementation("com.anthropic:anthropic-java-google-cloud:3.24.0")
+        implementation("com.anthropic:anthropic-java:3.25.0")
+        implementation("com.anthropic:anthropic-java-google-cloud:3.25.0")
         ```
       </Tab>
 
@@ -239,12 +239,12 @@ Claude Models on Google Cloud (Anthropic managed) 的 [SDK 客户端](https://pl
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         <dependency>
             <groupId>com.anthropic</groupId>
             <artifactId>anthropic-java-google-cloud</artifactId>
-            <version>3.24.0</version>
+            <version>3.25.0</version>
         </dependency>
         ```
       </Tab>
@@ -638,6 +638,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * [Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)
   * [按消息设置 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort-per-message) (Beta)
 * [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) (Beta)
+  * [面向客户流量的 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms) (Beta)
   * [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api) (Beta)
 * [快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)
 * [Files API](https://platform.claude.com/docs/zh-CN/build-with-claude/files)
@@ -742,6 +743,7 @@ Go 和 Java 与其他 SDK 有所不同：
 * [用量和成本分析 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api)（beta）
 * [用量和成本 API](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-api)（旧版），仅限用量端点
 * [速率限制 API](https://platform.claude.com/docs/zh-CN/manage-claude/rate-limits-api)，用于读取限制
+* Claude Console 中的[组织和工作区支出限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#spend-limits)
 * Claude Console 中的 [Compliance API 设置](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#compliance-api)
 * 通过 API 使用的 [Activity Feed](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-activity-feed)（请参阅[设置 Compliance API](https://platform.claude.com/docs/zh-CN/manage-claude/compliance-api-access)）
 * [Safety Cases API](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/safety-cases-api?cloud=gcp#get-access)（beta）
@@ -860,13 +862,25 @@ Claude Models on Google Cloud (Anthropic managed) 通过 Google Cloud Marketplac
 
 如果您有 Google Cloud 支出承诺，使用量会像其他 Marketplace 购买一样计入该承诺。
 
+### 支出限额
+
+Start、Build 和 Scale 用量层级各自带有一个[每月支出上限](https://platform.claude.com/docs/zh-CN/api/rate-limits#spend-limits)。达到上限时，API 使用会暂停到下个月，如[达到支出上限](https://platform.claude.com/docs/zh-CN/api/rate-limits#reaching-your-spend-cap)中所述。要提高上限或更早恢复访问，请[申请更高的限额](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#rate-limits)。
+
+要查看您所在层级的上限或设置更低的限额，请[打开 Claude Console](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#using-the-claude-console) 并前往 [Claude Console 中的支出限额页面](https://platform.claude.com/spending/spend-limits)（`platform.claude.com/spending/spend-limits`）。限额至少需要一个支出限额电子邮件的收件人；如果您尚未添加，Claude Console 会要求您添加。要设置哪种限额，取决于您想限制谁的支出：
+
+* **您的组织：** 设置**每月支出限额**，如[设置您自己的支出限制](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-your-own-spend-limit)中所述。在您设置之前，它会显示您所在层级的上限；如果您的层级没有上限，则显示**未设置限额**。
+* **单个工作区：** 为除默认工作区之外的任何工作区设置限额，如[设置工作区限制](https://platform.claude.com/docs/zh-CN/manage-claude/workspaces#setting-workspace-limits)中所述。
+* **单个团队：** 为该团队提供[其自己的 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#workspaces)，并为该项目的 Anthropic 组织设置限额。仅设置工作区限制是不够的，因为在项目上授予的 IAM 角色允许团队使用其中的每个工作区。
+
+达到您设置的限额时，请求会返回[支出限额错误](https://platform.claude.com/docs/zh-CN/api/rate-limits#setting-your-own-spend-limit)。支出按折扣前的标价计算。最近的用量可能需要几个小时才会计入，因此在您超过上限或限额后，请求可能仍会在一段时间内成功。您同样需要为这部分用量付费。
+
 ### 数据保留
 
 Anthropic 是 Claude Models on Google Cloud (Anthropic managed) 的数据处理者。一些支持服务（例如 Anthropic 的信任与安全系统）会在 Google Cloud 之外处理数据。
 
-Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的数据保留政策。请参阅 [API 和数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)。“Zero data retention”（零数据保留），即 ZDR，可应要求提供。请联系您的 Anthropic 客户代表。
+Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的[数据保留政策](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention)，包括其针对特定模型的要求。
 
-其他 Anthropic 组织上的 ZDR 安排不会延续到您用于 Claude Models on Google Cloud (Anthropic managed) 的组织。
+如需申请零数据保留（ZDR），请联系您的 Anthropic 客户代表。其他 Anthropic 组织上的 ZDR 安排不会延续到您用于 Claude Models on Google Cloud (Anthropic managed) 的组织。
 
 ### 监控和日志记录
 
@@ -925,7 +939,7 @@ Claude Models on Google Cloud (Anthropic managed) 遵循与 Claude API 相同的
         -d '{
           "anthropic_version": "2026-10-21",
           "messages": [{"role": "user", "content": "Hey Claude!"}],
-          "max_tokens": 100
+          "max_tokens": 1024
         }'
       ```
 

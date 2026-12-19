@@ -4,15 +4,7 @@ url: https://platform.claude.com/docs/zh-CN/test-and-evaluate/strengthen-guardra
 description: 通过指定精确格式、预填充响应、使用示例进行约束以及基于检索来支撑回答，使 Claude 的输出更加一致。
 ---
 
-<Tip>
-  **确保符合 JSON schema**
-
-  如果您需要 Claude 始终输出符合特定 schema 的有效 JSON，请使用 [Structured Outputs](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)（结构化输出），而不是下面介绍的 “prompt engineering”（提示工程）技术。结构化输出能够保证符合 schema，并且专为此用例而设计。
-
-  下面的技术适用于一般的输出一致性需求，或者您需要比严格 JSON schema 更高灵活性的场景。
-</Tip>
-
-以下是让 Claude 的响应更加一致的方法：
+使用这些提示技术可以让 Claude 的响应更加一致。对于遵循 schema 的 JSON，请改用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)，除非您需要比 schema 所允许的更高的灵活性。
 
 ## 指定您想要的输出格式
 

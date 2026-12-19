@@ -6,7 +6,7 @@ featureMetadata:
   status: stable
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements).
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -814,18 +814,13 @@ featureMetadata:
   ```
 
   ```rust Rust
-  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
-  let client = anthropic::Client::from_env()?;
-
   // 定义一个知识库搜索工具
+  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
   #[derive(Deserialize, JsonSchema)]
   struct SearchKnowledgeBase {
       /// The search query
       query: String,
   }
-
-  let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
-      .description("Search the company knowledge base for information");
 
   // 处理工具调用的函数
   fn search_knowledge_base(query: &str) -> Vec<SearchResultBlockParam> {
@@ -853,24 +848,41 @@ featureMetadata:
       vec![product_guide, troubleshooting]
   }
 
-  // 使用该工具创建一条消息
-  let question = MessageParam::user("How do I configure the timeout settings?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5, [question.clone()], 1024)
-      .add_tool(knowledge_base_tool)
-      .tool_choice(ToolChoiceTool::new("search_knowledge_base").disable_parallel_tool_use(true));
-  let response = client.messages().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  // 当 Claude 调用该工具时，提供搜索结果。
-  let tool_use = response.tool_uses().next();
-  if let Some(call) = tool_use {
-      let input = call.parse_input::<SearchKnowledgeBase>()?;
-      let tool_result = call.result(search_knowledge_base(&input.query));
+      let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
+          .description("Search the company knowledge base for information");
 
-      // 先发回 Claude 的回合，再发送工具结果
-      let messages = [question, response.into(), MessageParam::user([tool_result])];
-      let params = MessageCreateParams::new(Model::ClaudeOpus5, messages, 1024);
-      let final_response = client.messages().create(params).await?;
-      println!("{final_response:#?}");
+      // 使用该工具创建一条消息
+      let question = MessageParam::user("How do I configure the timeout settings?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5)
+          .max_tokens(1024)
+          .messages([question.clone()])
+          .add_tool(knowledge_base_tool)
+          .tool_choice(ToolChoiceTool::new("search_knowledge_base").disable_parallel_tool_use(true))
+          .build();
+      let response = client.messages().create(params).await?;
+
+      // 当 Claude 调用该工具时，提供搜索结果。
+      let tool_use = response.tool_uses().next();
+      if let Some(call) = tool_use {
+          let SearchKnowledgeBase { query } = call.parse_input()?;
+          let tool_result = call.result(search_knowledge_base(&query));
+
+          // 先发回 Claude 的回合，再发送工具结果
+          let messages = [question, response.into(), MessageParam::user([tool_result])];
+          let params = MessageCreateParams::builder()
+              .model(Model::ClaudeOpus5)
+              .max_tokens(1024)
+              .messages(messages)
+              .build();
+          let final_response = client.messages().create(params).await?;
+          println!("{final_response:#?}");
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1289,7 +1301,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let text = "All API requests must include an API key in the Authorization header. Keys can \
       be generated from the dashboard. Rate limits: 1000 requests per hour for standard tier, \
@@ -1318,7 +1330,11 @@ featureMetadata:
       quickstart.into(),
       ContentBlockParam::text(prompt),
   ]);
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024);
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -2153,60 +2169,68 @@ featureMetadata:
 
   ```rust Rust
   // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
-  let client = anthropic::Client::from_env()?;
-
   #[derive(Serialize, JsonSchema)]
   struct SearchKnowledgeBase {
       /// The search query
       query: String,
   }
 
-  let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
-      .description("Search the company knowledge base for information");
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let text = "Acme Dashboard is a monitoring tool for distributed systems. It supports \
-      real-time alerting and custom metric dashboards.";
-  let overview = SearchResultBlockParam::builder()
-      .source("https://docs.company.com/overview")
-      .title("Product Overview")
-      .content([text])
-      .citations(CitationsConfigParam::new().enabled(true))
-      .build();
+      let knowledge_base_tool = Tool::for_type::<SearchKnowledgeBase>("search_knowledge_base")
+          .description("Search the company knowledge base for information");
 
-  let text = "Acme Dashboard is available on the Starter plan at $10 per user per month and \
-      the Enterprise plan with custom pricing.";
-  let pricing = SearchResultBlockParam::builder()
-      .source("https://docs.company.com/pricing")
-      .title("Pricing Plans")
-      .content([text])
-      .citations(CitationsConfigParam::new().enabled(true))
-      .build();
+      let text = "Acme Dashboard is a monitoring tool for distributed systems. It supports \
+          real-time alerting and custom metric dashboards.";
+      let overview = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/overview")
+          .title("Product Overview")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
 
-  let input = SearchKnowledgeBase {
-      query: "Acme Dashboard pricing plans".into(),
-  };
-  let tool_use_id = "toolu_01A09q90qw90lq917835lq9";
-  let tool_use = ToolUseBlockParam::builder()
-      .id(tool_use_id)
-      .name("search_knowledge_base")
-      .input(serde_json::to_value(input)?)
-      .build();
+      let text = "Acme Dashboard is available on the Starter plan at $10 per user per month and \
+          the Enterprise plan with custom pricing.";
+      let pricing = SearchResultBlockParam::builder()
+          .source("https://docs.company.com/pricing")
+          .title("Pricing Plans")
+          .content([text])
+          .citations(CitationsConfigParam::new().enabled(true))
+          .build();
 
-  // 重放一段以两种方式提供搜索结果的对话：第一条
-  // 用户消息携带预取的结果，工具结果则返回另一个
-  let question = "What does Acme Dashboard do, and what plans is it available on?";
-  let messages = [
-      MessageParam::user([overview.into(), ContentBlockParam::text(question)]),
-      MessageParam::assistant([
-          ContentBlockParam::text("Let me check the pricing information."),
-          tool_use.into(),
-      ]),
-      MessageParam::user([ContentBlockParam::tool_result(tool_use_id, [pricing])]),
-  ];
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages, 1024)
-      .add_tool(knowledge_base_tool);
-  let response = client.messages().create(params).await?;
-  println!("{response:#?}");
+      let input = SearchKnowledgeBase {
+          query: "Acme Dashboard pricing plans".into(),
+      };
+      let tool_use_id = "toolu_01A09q90qw90lq917835lq9";
+      let tool_use = ToolUseBlockParam::builder()
+          .id(tool_use_id)
+          .name("search_knowledge_base")
+          .input(serde_json::to_value(input)?)
+          .build();
+
+      // 重放一段以两种方式提供搜索结果的对话：第一条
+      // 用户消息携带预取的结果，工具结果则返回另一个
+      let question = "What does Acme Dashboard do, and what plans is it available on?";
+      let messages = [
+          MessageParam::user([overview.into(), ContentBlockParam::text(question)]),
+          MessageParam::assistant([
+              ContentBlockParam::text("Let me check the pricing information."),
+              tool_use.into(),
+          ]),
+          MessageParam::user([ContentBlockParam::tool_result(tool_use_id, [pricing])]),
+      ];
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages)
+          .add_tool(knowledge_base_tool)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -2369,23 +2393,21 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在工具结果中或直接在用户消息中发送 `search_result` 块。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：仅在工具结果中接受（例如 `user.custom_tool_result` 事件），不在 `user.message` 事件中接受。每个 `search_result` 块都必须包含 `citations`，并将 `enabled` 设置为 `true`。即便如此，`agent.message` 事件也不包含引用。
 
-* 可用性：可用
-* 用法：在工具结果中或直接在用户消息中发送 `search_result` 块。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：仅在工具结果中接受（例如 `user.custom_tool_result` 事件），不在 `user.message` 事件中接受。每个 `search_result` 块都必须包含 `citations`，并将 `enabled` 设置为 `true`。即便如此，`agent.message` 事件也不包含引用。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |
 
 ### 数据处理
 
@@ -2393,7 +2415,7 @@ featureMetadata:
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 
 适用的端点：
 

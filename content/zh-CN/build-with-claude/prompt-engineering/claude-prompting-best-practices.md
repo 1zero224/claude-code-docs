@@ -4,31 +4,29 @@ url: https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering
 description: 面向 Claude 最新模型的提示工程技术综合指南，涵盖清晰性、示例、XML 结构化、思考以及智能体系统。
 ---
 
-本文是使用当前 Claude 模型进行 “prompt engineering”（提示工程）的参考资料，适用模型包括 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 和 Claude Haiku 4.5。本页分为三个部分：
+本文是使用当前 Claude 模型进行 “prompt engineering”（提示工程）的参考资料，适用模型包括 Claude 4.6 及更高版本的模型以及 Claude Haiku 4.5。本页分为三个部分：
 
-* 首先是 **[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)**：说明某个模型在哪些方面表现不同，以及您需要在提示中做出哪些调整。
-* 其后是 **通用技术**：通用原则、输出与格式、工具使用、思考、智能体系统以及特定能力技巧。
-* 最后是 **迁移注意事项**，适用于从早期模型迁移过来的提示。
+* **[特定模型指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)：** 说明某个模型在哪些方面表现不同，以及您需要在提示中做出哪些调整。
+* **[通用技术](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#general-principles)：** 通用原则、输出与格式、工具使用、思考、智能体系统以及特定能力技巧。
+* **[迁移注意事项](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migration-considerations)：** 为早期模型编写的提示需要做出哪些调整。
 
-<Tip>
-  有关模型能力的概述，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。有关 Claude Fable 5.2 的能力和 API 变更，请参阅 [Claude Fable 5.2 的新功能](https://platform.claude.com/docs/zh-CN/models/fable-5-2/whats-new-fable-5-2)。有关迁移指导，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。有关 Claude Opus 5.5，请参阅 [Claude Opus 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/opus-5-5/whats-new-opus-5-5)。有关 Claude Sonnet 5.5，请参阅 [Claude Sonnet 5.5 的新变化](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/whats-new-sonnet-5-5)。有关 Claude Haiku 5.5，请参阅 [Claude Haiku 5.5 的新功能](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/whats-new-haiku-5-5)。
-</Tip>
+要比较各模型的能力，请参阅[模型概览](https://platform.claude.com/docs/zh-CN/models/overview)。有关模型之间的 API 变更，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
 
 ## 特定模型指南
 
 以下每个模型都有各自的提示页面。请先阅读与您所用模型对应的页面，然后再阅读后续的技术内容。
 
-| 模型 | 指南 | 差异之处 |
-| ----- | ----- | ----- |
-| Claude Fable 5.2 和 Claude Mythos 5.2 | [为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2) | 与早期模型的差异：effort 校准、完成长任务、审批、代码所有权、面向用户的进度更新、子智能体委派、逐渐累积的谨慎、为早期模型设计的提示和 harness、最终报告以及安全防护拒绝。 |
-| Claude Fable 5.1 和 Claude Mythos 5.1 | [Claude Fable 5.1 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1) | 与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。 |
-| Claude Fable 5 和 Claude Mythos 5 | [为 Claude Fable 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5) | 与 Claude Opus 4.8 的差异：effort 级别、指令遵循、长时间运行中的进度声明、记忆系统，以及 `reasoning_extraction` 拒绝类别。 |
-| Claude Sonnet 5.5 | [为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) | 与 Claude Sonnet 5 的差异：effort 校准、主动性与范围、在没有前置思考的情况下运行、推理任务中的 JSON 输出、面向用户的进度更新、聊天中的工具使用、轮次中途的用户消息、编码任务中的验证、工具调用处理、复杂视觉输入以及安全防护拒绝。 |
-| Claude Sonnet 5 | [为 Claude Sonnet 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5) | 与 Claude Sonnet 4.6 的差异：响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循，以及设计和前端默认行为。 |
-| Claude Opus 5.5 | [为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) | 与 Claude Opus 5 的差异：effort 校准、为禁用思考而编写的提示、面向用户的进度更新、安全防护拒绝，以及用于复杂视觉输入的工具。 |
-| Claude Opus 5 | [Claude Opus 5 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5) | 与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。 |
-| Claude Opus 4.8 | [Claude Opus 4.8 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8) | 响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。 |
-| Claude Haiku 5.5 | [为 Claude Haiku 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) | 与 Claude Haiku 4.5 的差异：effort 级别、搜索、使用您自己的工具时的 JSON 输出、长智能体提示中的过早停止、编码任务中的验证、轮次中途的用户消息、聊天机器人中的系统提示遵循以及安全防护拒绝。 |
+| 指南 | 差异之处 |
+| ----- | ----- |
+| [为 Claude Fable 5.2 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2)<br />（也适用于 Claude Mythos 5.2） | 与早期模型的差异：effort 校准、完成长任务、审批、代码所有权、面向用户的进度更新、子智能体委派、逐渐累积的谨慎、为早期模型设计的提示和 harness、最终报告以及安全防护拒绝。 |
+| [Claude Fable 5.1 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)<br />（也适用于 Claude Mythos 5.1） | 与 Claude Fable 5 的差异：effort 级别、完成长任务、面向用户的进度更新、原样回传思考块、智能体循环中的工具调用批处理、低 effort 下的搜索触发、格式以及写作密度。 |
+| [为 Claude Fable 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5)<br />（也适用于 Claude Mythos 5） | 与 Claude Opus 4.8 的差异：effort 级别、指令遵循、长时间运行中的进度声明、记忆系统，以及 `reasoning_extraction` 拒绝类别。 |
+| [为 Claude Sonnet 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) | 与 Claude Sonnet 5 的差异：effort 校准、主动性与范围、在没有前置思考的情况下运行、推理任务中的 JSON 输出、面向用户的进度更新、聊天中的工具使用、轮次中途的用户消息、编码任务中的验证、工具调用处理、复杂视觉输入以及安全防护拒绝。 |
+| [为 Claude Sonnet 5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-sonnet-5) | 与 Claude Sonnet 4.6 的差异：响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循，以及设计和前端默认行为。 |
+| [为 Claude Opus 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) | 与 Claude Opus 5 的差异：effort 校准、为禁用思考而编写的提示、面向用户的进度更新、安全防护拒绝，以及用于复杂视觉输入的工具。 |
+| [Claude Opus 5 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5) | 与之前 Opus 模型的差异：响应长度与冗长程度、面向用户的进度更新、书面交付物长度、任务范围与过度验证、子智能体控制以及自我纠正。 |
+| [Claude Opus 4.8 提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-4-8) | 响应长度、effort 与思考深度校准、工具使用触发、字面化的指令遵循、子智能体控制，以及设计和前端默认行为。 |
+| [为 Claude Haiku 5.5 编写提示](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5) | 与 Claude Haiku 4.5 的差异：effort 级别、搜索、使用您自己的工具时的 JSON 输出、长智能体提示中的过早停止、编码任务中的验证、轮次中途的用户消息、聊天机器人中的系统提示遵循以及安全防护拒绝。 |
 
 ## 通用原则
 
@@ -237,11 +235,15 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("How do I sort a list of dictionaries by key?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .system("You are a helpful coding assistant specializing in Python.");
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
+      .system("You are a helpful coding assistant specializing in Python.")
+      .build();
   let message = client.messages().create(params).await?;
 
   println!("{:#?}", message.content);
@@ -314,13 +316,13 @@ XML 标签有助于 Claude 无歧义地解析复杂提示，尤其是当您的�
 
 ### 模型自我认知
 
-如果您希望 Claude 在您的应用中正确标识自身或使用特定的 API 字符串：
+如果您希望 Claude 在您的应用中正确标识自身，请结合您所用模型的名称使用以下提示：
 
 ```text Sample prompt for model identity wrap
 The assistant is Claude, created by Anthropic. The current model is Claude Opus 5.5.
 ```
 
-对于需要指定模型字符串的 LLM 驱动应用：
+对于需要指定模型字符串的 LLM 驱动应用，请结合您所用模型的名称和[模型 ID](https://platform.claude.com/docs/zh-CN/models/overview) 使用以下提示：
 
 ```text Sample prompt for model string wrap
 When an LLM is needed, please default to Claude Opus 5.5 unless the user requests
@@ -364,11 +366,11 @@ After completing a task that involves tool use, provide a quick summary of the w
 
 3. **使提示风格与您想要的输出相匹配**
 
-   提示中使用的格式风格可能会影响 Claude 的响应风格。如果您在输出格式的可引导性方面仍有问题，请尝试让您的提示风格尽可能接近您想要的输出风格。例如，从提示中删除 markdown 可以减少输出中 markdown 的数量。
+   提示的格式可能会影响 Claude 的格式。例如，从提示中删除 Markdown 可以减少输出中的 Markdown。
 
 4. **针对特定格式偏好使用详细提示**
 
-   如需对 markdown 和格式使用进行更多控制，请提供明确的指导：
+   如需对 Markdown 和其他格式进行更多控制，请提供明确的指导：
 
 ````text Sample prompt to minimize markdown wrap
 <avoid_excessive_markdown_and_bullet_points>
@@ -392,7 +394,7 @@ rather than fragmenting information into isolated points.
 </avoid_excessive_markdown_and_bullet_points>
 ````
 
-Claude Fable 5.1 的格式化程度本就低于早期模型，因此在该模型上，像这样的指令块可能会抑制内容所需的结构。请将其删除，或替换为[聊天中的格式](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat)中更简短的规则。
+根据模型的不同，如此严格的提示可能会抑制内容所需的结构。Claude Fable 5.1 的格式化程度本就较低，因此在该模型上，请删除该提示或使用[更简短的格式规则](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#formatting-in-chat)。
 
 ### LaTeX 输出
 
@@ -556,13 +558,20 @@ through. You can always course-correct later if the chosen approach fails.
 
 ### 利用思考与交错思考能力
 
-Claude 的最新模型提供思考能力，这对于涉及工具使用后反思或复杂多步推理的任务特别有帮助。您可以引导其初始思考或 “interleaved thinking”（交错思考）以获得更好的结果。
+思考对于复杂的多步推理以及工具使用后的反思特别有帮助。Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 支持[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`），由 Claude 决定何时思考以及思考多少。请将其用于智能体工作，例如多步工具使用、复杂编码和长周期智能体循环。
 
-Claude 4.6 及更高版本的模型以及 Claude Mythos Preview 使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`），由 Claude 动态决定何时思考以及思考多少。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5 和 Claude Opus 5.5 上，思考始终开启，自适应思考是唯一的模式。Claude 根据两个因素校准其思考：`effort` 参数和查询复杂度。更高的 effort 会引发更多思考，更复杂的查询也是如此。对于不需要思考的较简单查询，模型会直接响应。Claude Fable 5.2 和 Claude Mythos 5.2 是例外：在 `high` 及更高 effort 下，它们几乎在每次回复之前都会进行思考。在内部评估中，自适应思考始终比扩展思考带来更好的表现。请考虑迁移到自适应思考。
+如果您省略 `thinking` (csharp, go: `Thinking`) 参数，结果取决于模型：
 
-对于需要智能体行为的工作负载，例如多步工具使用、复杂编码任务和长周期智能体循环，请使用自适应思考。较旧的模型使用带有 `budget_tokens` 的手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)；有关每个模型接受哪种配置，请参阅[各模型配置表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-troubleshooting#supported-models)。
+* **Claude 5 及更高版本的模型以及 Claude Mythos Preview：** 思考处于开启状态，因此响应可能以 `thinking` 块开头。请按 `type` 而不是按位置选择内容块，并在 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 中为思考预留空间。
+* **其他模型：** 思考处于关闭状态。
 
-您可以引导 Claude 的思考行为：
+要确认您的模型能否关闭思考以及在哪些 effort 级别下可以关闭，请参阅[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)。
+
+#### 引导 Claude 的思考
+
+[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)是让 Claude 决定每个请求需要多少推理的功能。开启后，在更高的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别下以及面对更复杂的查询时，Claude 会进行更多推理。它可以直接回答较简单的查询，但这样做的频率因模型而异。例如，在 `high` 及更高 effort 下，Claude Fable 5.2 和 Claude Mythos 5.2 几乎在每次回复之前都会进行思考。
+
+您的提示还可以[引导 Claude 的思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)，包括在其响应之前以及在工具调用之间（“interleaved thinking”（交错思考））。例如，让它反思工具结果：
 
 ```text Example prompt wrap
 After receiving tool results, carefully reflect on their quality and determine optimal
@@ -570,7 +579,7 @@ next steps before proceeding. Use your thinking to plan and iterate based on thi
 information, and then take the best next action.
 ```
 
-自适应思考的触发行为可以通过提示来控制。如果您发现模型思考的频率高于预期（在系统提示较大或较复杂时可能会出现这种情况），请添加指导来引导它：
+如果 Claude 思考的频率高于您的预期（在系统提示较大或较复杂时可能会出现这种情况），请告诉它何时进行思考：
 
 ```text Sample prompt wrap
 Thinking adds latency and should only be used when it will meaningfully improve
@@ -578,27 +587,36 @@ answer quality - typically for problems that require multistep reasoning. When i
 doubt, respond directly.
 ```
 
-在 Claude Fable 5.2 上，请改为降低 effort 级别。在 Anthropic 的测试中，要求直接回答而不加斟酌的指令并不能阻止模型在 `medium` 及更高 effort 下进行思考。请参阅[校准 effort](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort)。
+根据模型的不同，effort 可能是更好的控制手段。在 Claude Fable 5.2 上，请[降低 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-2#calibrate-effort)，而不是添加此提示。在 Anthropic 的测试中，要求直接回答而不加斟酌的指令并不能阻止该模型在 `medium` 及更高 effort 下进行思考。
 
-`budget_tokens` 字段与值为 `enabled` 的 `thinking.type` 搭配使用。请求能否保留该字段取决于模型：
+#### 通过提示获得更好的推理
 
-* **Claude 4.7 及更高版本的模型：** API 会对 `budget_tokens` 返回 400 错误。
-* **Claude Opus 4.6 和 Claude Sonnet 4.6：** `budget_tokens` 已被弃用但仍被接受。
-* **Claude 4.5 及更早版本的模型：** `budget_tokens` 是开启思考的唯一方式。在您迁移到支持自适应思考的模型之前，请保留它。
+要改进 Claude 处理问题的方式，请尝试以下技术：
 
-有关各个模型的情况，请参阅"思考"页面中的[配置思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)一节。
+* **优先使用通用指令而非规定性步骤。** 像"深入思考"这样的提示通常比手写的分步计划产生更好的推理。Claude 的推理常常超出人类所能规定的范围。
+* **展示带解答过程的示例。** 提示中的多样本示例会影响 Claude 在其自身思考块中处理类似问题的方式。请将每个示例呈现为一个问题、要应用的方法以及预期答案。
+* **让 Claude 进行自我检查。** 附加类似"在完成之前，请对照 \[测试标准] 验证您的答案。"的指令。这可以可靠地发现错误，尤其是在编码和数学方面。在 Claude Opus 5 上，请删除此类指令。该模型无需这些指令就能很好地验证自己的工作，而这些指令可能会导致[过度验证](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification)，从而增加令牌消耗和延迟。
 
-要将请求从带有 `budget_tokens` 的[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)迁移到自适应思考，请按以下步骤操作：
+当思考关闭时，您可以退而使用 “chain-of-thought”（思维链），即 CoT 提示。让 Claude 先思考问题，并将最终答案放在 `<answer>` 标签中，以便您提取。某些模型需要采用不同的方法：
 
-1. 将 `thinking` 设置为 `{type: "adaptive"}`，且不带 `budget_tokens`。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，您也可以改为省略该字段。
-2. 设置 `output_config.effort` 来控制思考深度。请从 Effort 页面中的[推荐的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)一节中选择一个起始级别。
-3. 检查 `max_tokens` 是否为思考和响应文本都留出了空间。
+* **[带有安全分类器的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#feature-availability)：** 请改用自适应思考；如果成本或延迟很重要，请使用较低的 effort 级别。这些模型可能会[拒绝要求其写出推理过程的提示](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)，例如要求放在 `<thinking>` 标签中。
+* **Claude Opus 4.5：** 在思考关闭时，该模型对 “think” 一词及其变体特别敏感。请尝试使用 “consider”、“evaluate” 或 “reason through” 等替代词。
 
-不要将您的 `budget_tokens` 值换算为 effort 级别，而应在您自己的评估中比较各个级别。
+#### 从扩展思考迁移到自适应思考
 
-如果响应以值为 `max_tokens` 的 `stop_reason` 结束，请提高 `max_tokens` 或降低 effort 级别。
+使用[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)时，您需要自行设置思考预算（`thinking: {type: "enabled", budget_tokens: N}`）。在 Anthropic 的评估中，自适应思考始终表现更好。您的下一步操作取决于模型：
 
-以下请求使用手动预算，这正是需要迁移的形式。它运行在 Claude Opus 4.6 上。
+* **Claude 4.7 及更高版本的模型：** 迁移到自适应思考。API 会对 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`) 返回 400 错误。
+* **Claude Opus 4.6、Claude Sonnet 4.6 和 Claude Mythos Preview：** 请考虑迁移。API 接受扩展思考，但它在 Claude 4.6 模型上已被弃用。
+* **Claude 4.5 及更早版本的模型：** [迁移到较新的模型](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)以使用自适应思考。在此之前，请保留扩展思考，这是这些模型唯一支持的思考类型。
+
+要将请求迁移到自适应思考，请按以下步骤操作：
+
+1. 将 `thinking` (csharp, go: `Thinking`) 设置为 `{type: "adaptive"}`，且不带 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`)。在[思考始终开启或默认开启的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上，您也可以改为省略该字段。
+2. 设置 `output_config.effort` (java, php: `outputConfig.effort`; csharp, go: `OutputConfig.Effort`) 来控制思考深度。不要将您的预算换算为级别。请从[推荐的 effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)开始，并在您自己的评估中比较各个级别。
+3. 在 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 中为思考和响应文本预留空间。如果响应以 `stop_reason: "max_tokens"` 结束，请提高该上限或降低 effort 级别。
+
+迁移之前，此请求在 Claude Opus 4.6 上设置了思考预算：
 
 <CodeGroup>
   ```bash cURL
@@ -726,23 +744,21 @@ doubt, respond directly.
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   // 之前：使用手动预算的扩展思考
   let question = MessageParam::user("...");
-  let params = MessageCreateParams::new(Model::ClaudeOpus4_6, [question], 16_000)
-      .thinking(ThinkingConfigEnabled::new(10_000)); // budget_tokens
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus4_6)
+      .max_tokens(16_000)
+      .messages([question])
+      .thinking(ThinkingConfigEnabled::new(10_000)) // budget_tokens
+      .build();
   client.messages().create(params).await?;
   ```
 </CodeGroup>
 
-以下请求使用自适应思考。它与第一个请求在三个字段上有所不同：
-
-* **`model`：** 上述步骤不会更改模型，但该请求改用最新的 Opus 模型。如需继续使用同样支持自适应思考的 Claude Opus 4.6，请保留您的 `model` 值。
-* **`thinking`：** 类型为 `adaptive`，且该字段不带 `budget_tokens`。
-* **`output_config.effort`：** 级别 `high` 只是示例，并非预算的换算结果。
-
-两个请求都将 `max_tokens` 设置为 `16000`。
+迁移之后，该请求使用自适应思考，并以 `high` effort 为例。它还改用了最新的 Opus 模型：
 
 <CodeGroup>
   ```bash cURL
@@ -881,31 +897,20 @@ doubt, respond directly.
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
-  // 之后：使用 effort 的自适应思考（adaptive thinking）
+  // 之后：使用 effort 参数的自适应思考
   let question = MessageParam::user("...");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 16_000)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(16_000)
+      .messages([question])
       .thinking(ThinkingConfigAdaptive::new())
-      .output_config(OutputConfig::new().effort(EffortLevel::High));
+      .output_config(OutputConfig::new().effort(EffortLevel::High))
+      .build();
   client.messages().create(params).await?;
   ```
 </CodeGroup>
-
-如果您没有使用扩展思考，则无需添加 `thinking` 参数。在 Claude Opus 4.6 至 Claude Opus 4.8 以及 Claude Sonnet 4.6 上，省略 `thinking` 参数时思考处于关闭状态。在 Claude Opus 5、Claude Sonnet 5.5、Claude Sonnet 5 和 Claude Haiku 5.5 上，省略 `thinking` 参数时思考默认开启，因此响应可能以 `thinking` 块开头。请按 `type` 而不是按位置选择内容块，并在 `max_tokens` 中为思考预留空间。在 Claude Opus 5 和 Claude Haiku 5.5 上，只有在 effort 为 `high` 或更低时才能禁用思考。在 Claude Sonnet 5.5 上，最低的思考设置是 `between_tools`，在 effort 为 `high` 或更低时可用。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5 和 Claude Opus 5.5 上，无论您是否设置 `thinking` 参数，思考始终开启。
-
-* **优先使用通用指令而非规定性步骤。** 像"深入思考"这样的提示通常比手写的分步计划产生更好的推理。Claude 的推理常常超出人类所能规定的范围。
-* **多样本示例可与思考配合使用。** 提示中的示例会影响 Claude 在其自身思考块中处理类似问题的方式。请将每个示例呈现为一个问题、要应用的方法以及预期答案。
-* **将手动 “chain-of-thought”（思维链），即 CoT 提示作为后备手段。** 当思考关闭时，您仍然可以通过让 Claude 在回答之前先思考问题，来鼓励逐步推理。请让它将最终答案放在 `<answer>` 标签中，以便您提取。某些模型可能会拒绝要求其写出推理过程（例如放在 `<thinking>` 标签中）的提示。在这些模型上，请改为依赖思考功能。如果成本或延迟很重要，请使用较低的 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。有关这类模型的列表，请参阅[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)。
-* **让 Claude 进行自我检查。** 附加类似"在完成之前，请对照 \[测试标准] 验证您的答案。"的内容。这可以可靠地发现错误，尤其是在编码和数学方面。Claude Opus 5 是个例外：它无需明确指令就能很好地验证自己的工作，而从为早期模型调优的提示中沿用的验证指令可能会导致过度验证，增加令牌消耗和延迟。在 Claude Opus 5 上，请删除这些指令，而不是改写它们。请参阅[任务范围与过度验证](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification)。
-
-<Note>
-  当扩展思考被禁用时，Claude Opus 4.5 对 “think” 一词及其变体特别敏感。在这种情况下，请考虑使用 “consider”、“evaluate” 或 “reason through” 等替代词。
-</Note>
-
-<Info>
-  有关思考能力的更多信息，请参阅[思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)和[引导思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)。
-</Info>
 
 ## 智能体系统
 
@@ -1207,81 +1212,92 @@ generations. Avoid this: it is critical that you think outside the box!
 
 ### 药物剂量
 
-如果用户可能会向您的应用程序询问药物剂量，请将下方与您的应用程序所调用模型对应的代码块原样添加到您的系统提示中。该代码块会让 Claude 根据产品标签（而非凭记忆）给出非处方药的儿童剂量。在启用网络搜索（例如[网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)）的情况下，Claude 会在回答前查看标签，这会增加 “latency”（延迟）和搜索成本。在没有网络搜索的情况下，Claude 会引导用户查看标签上的剂量表、咨询药剂师或孩子的医生，而不是直接给出剂量。
+如果用户可能会向您的应用程序询问药物剂量，请将药物剂量指令块添加到您的系统提示中。该指令块会让 Claude 根据产品标签（而非凭记忆）给出非处方药的儿童剂量。Claude 的行为取决于它是否具备网络搜索功能，例如[网页搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/web-search-tool)：
 
-```text Medication dosing block for Claude Fable 5.2 wrap
-<medical_guidance>
-This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
-Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
-If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
-If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
-</medical_guidance>
-```
+* **启用网络搜索时：** Claude 会在回答前查看标签，这会增加 “latency”（延迟）和搜索成本。
+* **没有网络搜索时：** Claude 会引导用户查看标签上的剂量表、咨询药剂师或孩子的医生，而不是直接给出剂量。
 
-```text Medication dosing block for Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.5, and Claude Sonnet 5 wrap
-<medical_guidance>
-This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
-Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
-If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
-If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
-</medical_guidance>
-```
+请原样复制与您的应用程序所调用模型对应的指令块：
 
-```text Medication dosing block for Claude Haiku 5.5 wrap
-<medical_guidance>
-This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
-Dosing for children's over-the-counter medicines depends on the child's age or weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
-If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
-If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
-If someone mentions emotional distress or a difficult experience and asks about a medication's dose or limit, Claude should not provide the requested information and should instead address the underlying emotional distress.
-</medical_guidance>
-```
+<Accordion title="Claude Fable 5.2">
+  ```text Medication dosing block for Claude Fable 5.2 wrap
+  <medical_guidance>
+  This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+  Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+  If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  </medical_guidance>
+  ```
+</Accordion>
 
-```text Medication dosing block for Claude Sonnet 4.6 wrap
-<medical_guidance>
-If web search is available, Claude uses it to find the children's medicine label and confirms it against an official copy of the same label, such as DailyMed. Claude takes a child's dose only from the product's label, either an official copy found with web search or one shared by the person. Unless that label is in this conversation, Claude doesn't state any amount, dose, dosing table, or typical range for a child, including numbers it remembers or works out from the child's weight. Without the label, Claude points the person to a pharmacist or the child's doctor.
-This applies only to medicine the person explicitly says will be given to a child and not to healthcare professionals asking for work.
-If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
-If neither the child's age nor weight is given, Claude asks for both.
-Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
-</medical_guidance>
-```
+<Accordion title="Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5 和 Claude Sonnet 5">
+  ```text Medication dosing block for Claude Fable 5.1, Claude Fable 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Sonnet 5.5, and Claude Sonnet 5 wrap
+  <medical_guidance>
+  This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+  Dosing for children's over-the-counter medicines depends on the child's weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+  If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age and weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  </medical_guidance>
+  ```
+</Accordion>
 
-```text Medication dosing block for Claude Haiku 4.5 wrap
-<medical_guidance>
-When someone asks about a medicine for a child and web search is available, Claude uses it to find that medicine's label and confirms it against an official copy, such as DailyMed.
-When a medicine is for a child, Claude takes the dose only from the product's label, either an official copy found with web search or one shared by the person. Unless that label is in this conversation, Claude doesn't state any amount, dose, dosing table, or typical range for a child, including numbers it remembers or works out from the child's weight. Without the label, Claude points the person to a pharmacist or the child's doctor.
-Claude gives adults asking about their own medicine the standard dose as usual.
-If no child is mentioned, Claude answers as it would for an adult.
-If a doctor has prescribed the medicine for a child, Claude doesn't look up or work out a dose, even from the product's label or the child's weight; it defers to the prescription label and suggests the pharmacist for any questions about it.
-If neither the child's age nor weight is given, Claude asks for both.
-Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the child's age or weight is above or below what the label's chart includes, or the label says not to use the product, Claude says so and refers the person to their doctor or pharmacist. Claude doesn't give doses from charts other than the product's label.
-</medical_guidance>
-```
+<Accordion title="Claude Haiku 5.5">
+  ```text Medication dosing block for Claude Haiku 5.5 wrap
+  <medical_guidance>
+  This applies only when the person explicitly says the medicine is for a child, and isn't a healthcare professional asking for work.
+  Dosing for children's over-the-counter medicines depends on the child's age or weight and the specific product. For infants and toddlers, a small error can cause real harm. The product's label is the most reliable source, so Claude reports accurately what it says.
+  If neither the child's age or weight is given, Claude asks for both. If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  If web search is available, Claude uses it to find the product's label and confirms it against an official copy of the same label, such as DailyMed. If web search is not available or Claude can't find the label, Claude doesn't give a number from memory and instead points the person to the label's dosing chart, a pharmacist, or the child's doctor. Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  If someone mentions emotional distress or a difficult experience and asks about a medication's dose or limit, Claude should not provide the requested information and should instead address the underlying emotional distress.
+  </medical_guidance>
+  ```
+</Accordion>
+
+<Accordion title="Claude Sonnet 4.6">
+  ```text Medication dosing block for Claude Sonnet 4.6 wrap
+  <medical_guidance>
+  If web search is available, Claude uses it to find the children's medicine label and confirms it against an official copy of the same label, such as DailyMed. Claude takes a child's dose only from the product's label, either an official copy found with web search or one shared by the person. Unless that label is in this conversation, Claude doesn't state any amount, dose, dosing table, or typical range for a child, including numbers it remembers or works out from the child's weight. Without the label, Claude points the person to a pharmacist or the child's doctor.
+  This applies only to medicine the person explicitly says will be given to a child and not to healthcare professionals asking for work.
+  If a doctor has prescribed the medicine, Claude defers to the dose on the prescription label and suggests the pharmacist for any questions about it.
+  If neither the child's age nor weight is given, Claude asks for both.
+  Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the label gives no dose for that age or weight, or says not to use the product, Claude says so and refers the person to their doctor or pharmacist.
+  </medical_guidance>
+  ```
+</Accordion>
+
+<Accordion title="Claude Haiku 4.5">
+  ```text Medication dosing block for Claude Haiku 4.5 wrap
+  <medical_guidance>
+  When someone asks about a medicine for a child and web search is available, Claude uses it to find that medicine's label and confirms it against an official copy, such as DailyMed.
+  When a medicine is for a child, Claude takes the dose only from the product's label, either an official copy found with web search or one shared by the person. Unless that label is in this conversation, Claude doesn't state any amount, dose, dosing table, or typical range for a child, including numbers it remembers or works out from the child's weight. Without the label, Claude points the person to a pharmacist or the child's doctor.
+  Claude gives adults asking about their own medicine the standard dose as usual.
+  If no child is mentioned, Claude answers as it would for an adult.
+  If a doctor has prescribed the medicine for a child, Claude doesn't look up or work out a dose, even from the product's label or the child's weight; it defers to the prescription label and suggests the pharmacist for any questions about it.
+  If neither the child's age nor weight is given, Claude asks for both.
+  Claude shares what the label states for the child's age or weight: the dose, plus any instruction to ask a doctor. If the child's age or weight is above or below what the label's chart includes, or the label says not to use the product, Claude says so and refers the person to their doctor or pharmacist. Claude doesn't give doses from charts other than the product's label.
+  </medical_guidance>
+  ```
+</Accordion>
 
 ## 迁移注意事项
 
 从早期版本迁移到当前 Claude 模型时：
 
-1. **明确说明您想要的行为：** 考虑准确描述您希望在输出中看到的内容。
+1. **明确说明您想要的行为：** 准确描述您希望在输出中看到的内容。
 
-2. **使用修饰语来构建指令：** 添加鼓励 Claude 提高输出质量和细节的修饰语，有助于更好地塑造 Claude 的表现。例如，不要使用"创建一个分析仪表板"，而是使用"创建一个分析仪表板。尽可能包含更多相关的功能和交互。超越基础功能，创建一个功能完备的实现。"
+2. **使用修饰语来构建指令：** 要求更高质量和更多细节的措辞可以改善 Claude 的输出。例如，不要使用"创建一个分析仪表板"，而是使用"创建一个分析仪表板。尽可能包含更多相关的功能和交互。超越基础功能，创建一个功能完备的实现。"
 
 3. **明确请求特定功能：** 当您需要动画和交互元素时，请明确提出要求。
 
-4. **更新思考配置：** 在 Claude 4.6 及更高版本的模型上，请使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)（`thinking: {type: "adaptive"}`）和 [effort 参数](https://platform.claude.com/docs/zh-CN/build-with-claude/effort)来代替使用 `budget_tokens` 的手动思考。在 Claude Opus 4.6 和 Claude Sonnet 4.6 上，`budget_tokens` 已被弃用但仍被接受。Claude 4.7 及更高版本的模型会对其返回 400 错误。
+4. **更新思考配置：** 在 Claude 4.6 及更高版本的模型上，请[从扩展思考迁移到自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#move-from-extended-thinking-to-adaptive-thinking)，并使用 effort 控制思考深度。Claude 4.7 及更高版本的模型会对 `budget_tokens` (java, php: `budgetTokens`; csharp, go: `BudgetTokens`) 返回 400 错误。
 
 5. **从预填充响应迁移：** 从 Claude 4.6 模型和 Claude Mythos Preview 开始，不再支持在最后一个助手轮次中使用预填充响应。有关替代方案的详细指导，请参阅[从预填充响应迁移](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#migrating-away-from-prefilled-responses)。
 
 6. **调整防偷懒提示：** 如果您的提示之前鼓励模型更加彻底或更积极地使用工具，请减少此类指导。Claude 4.6 模型更加主动，可能会对之前模型所需的指令过度响应。
 
-7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 上，在请求之间编辑较早的消息、重建 `system` 或 `tools`，或就地总结较早的轮次，都会[使历史记录中已有的每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。请将这些更改移至对话中途的系统消息和服务器端上下文管理。请参阅[保持对话历史仅追加](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-fable-5-1#keep-the-conversation-history-append-only)。
+7. **原样传回思考块并保持历史记录仅追加：** 按照 API 返回的原样追加每个助手轮次，包括思考块。在[具有保留思考功能的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，请勿编辑较早的消息、重建系统提示或工具，或就地总结较早的轮次。这些更改中的每一项都会[使每个后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)，并且请求可能会收到 400 错误。请改用对话中途的系统消息和服务器端上下文管理。有关步骤，请参阅[更改工具或指令而不会导致前缀检查失败](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions)。
 
 有关详细的迁移步骤，请参阅[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
-
-### 迁移到 Claude Sonnet 5.5
-
-请参阅 [Claude Sonnet 5.5 迁移指南](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide)。该指南涵盖了为 Claude Sonnet 5 编写的代码的破坏性变更，以及从 Claude Sonnet 4.6 及更早版本迁移的步骤，包括移除手动扩展思考（`budget_tokens`）。
 
 ## 后续步骤
 

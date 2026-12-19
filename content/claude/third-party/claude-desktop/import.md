@@ -75,7 +75,7 @@ You can pull your claude.ai history straight into the wizard by signing in, or d
 >
 > Back in Claude Desktop, click **Fetch export**. The wizard requests an export from claude.ai, downloads it, and shows what it found.
 >
-> ![Import from Claude wizard step 1 showing a claude.ai export row with the account email and a summary of 7 chats and 1 project.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-signed-in.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=346e093163208401bd29fa6c4d91a9c4)
+> ![Import from Claude wizard step 1 showing a claude.ai export row with the account email and a summary of 7 chats and 1 project.](https://mintcdn.com/claude-ai/BX7ZzaXUd3XElYSd/images/third-party/import/import-signed-in.png?fit=max\&auto=format\&n=BX7ZzaXUd3XElYSd\&q=85\&s=63ca00602494cd1b0cf2b4219ce26851)
 >
 > The wizard after the export finishes downloading.
 
@@ -103,7 +103,7 @@ The wizard scans this machine for tasks and Code sessions from an earlier Claude
 
 From a folder that you add, the wizard imports only sessions, their output files, and project names. If you copy only the [application-data directory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#where-data-lives) from another device, the wizard doesn't import that device's Code sessions. To move Code sessions, attached files, memory, project files, and your other data from another device, [export your data on that device](https://claude.com/docs/third-party/claude-desktop/move-to-new-device.md#move-data-with-an-export) instead.
 
-![Import from Claude wizard step 2, listing 5 local sessions with a time-range selector and an option to add another location.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-local-sessions.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=e97c261af9e8aa88a4a77ed814e46f8c)
+![Import from Claude wizard step 2, listing 5 local sessions and an option to add another location.](https://mintcdn.com/claude-ai/BX7ZzaXUd3XElYSd/images/third-party/import/import-local-sessions.png?fit=max\&auto=format\&n=BX7ZzaXUd3XElYSd\&q=85\&s=4a0e136bd989d59007b1e9857ef87c0b)
 
 Local sessions found on this machine.
 
@@ -115,11 +115,7 @@ If you add the same folder again, the wizard skips the sessions it marks as alre
 
 The **Review** step summarizes what will be added. Click **Import** to copy everything into your local session store.
 
-![Import from Claude wizard success screen showing a checkmark and the number of sessions imported.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-success.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=8da950ef3c95192bfa0982cef262aa41)
-
-Import complete. Imported chats appear in the sidebar and imported projects appear on the Projects page.
-
-To undo an import, go to **Settings > Import & export** and click **Remove** next to it under **Import history**. **Remove** can't be undone. It deletes the sessions that the import brought and anything that you added to those sessions since. It can also delete the projects that the import made.
+To undo an import, go to **Settings > Import & export** and click **Remove** next to it under **Import history**. **Remove** can't be undone. It deletes the sessions that the import brought and anything that you added to those sessions since. It can also delete the projects that the import made, and [the designs and slide decks that it brought](https://claude.com/docs/third-party/claude-desktop/move-to-new-device.md#remove-the-whole-earlier-import-instead).
 
 ## What a claude.ai import includes
 
@@ -143,7 +139,7 @@ For some imported sessions, Claude Desktop asks you to confirm the first time yo
 * A session that you started under this app's earlier third-party configuration on this computer continues with no prompt, or shows a **Continue this conversation?** prompt. If a prompt appears, click **Continue**.
 * Any other imported conversation or session shows a **Resume imported session?** prompt. Click **Trust and resume** to continue.
 
-![An imported conversation open in Claude Desktop with a yellow Resume imported session card offering Go back and Trust and resume buttons.](https://mintcdn.com/claude-ai/HpR2FaaZXZXkiUcV/images/third-party/import/import-trust-resume.png?fit=max\&auto=format\&n=HpR2FaaZXZXkiUcV\&q=85\&s=806d0d2018d7fc0f10afb71035b1f807)
+![A yellow Resume imported session card offering Go back and Trust and resume buttons.](https://mintcdn.com/claude-ai/BX7ZzaXUd3XElYSd/images/third-party/import/import-trust-resume.png?fit=max\&auto=format\&n=BX7ZzaXUd3XElYSd\&q=85\&s=97bee00a567ea3ca6f515396ef9f1ade)
 
 The trust prompt shown the first time you resume a conversation imported from claude.ai.
 
@@ -176,7 +172,7 @@ When an imported project has the same name as a project already in Claude Deskto
 * **Merge into existing** moves the imported chats and sessions into your existing project and removes the duplicate.
 * **Keep separate** leaves both projects in place. The imported one keeps a numbered name, such as **Northwind (1)**, and Claude Desktop stops offering to merge it.
 
-![Import from Claude wizard step 4, Duplicates, headed These projects already exist, listing five Northwind projects each with Merge into existing and Keep separate buttons and a Continue button.](https://mintcdn.com/claude-ai/xEU5aUrWogVFdhjp/images/third-party/import/import-duplicates.png?fit=max\&auto=format\&n=xEU5aUrWogVFdhjp\&q=85\&s=dbbdf276f75e3636c3f30e384ee8125b)
+![Import from Claude wizard step 4, Duplicates, headed These projects already exist, listing five Northwind projects each with Merge into existing and Keep separate buttons and a Continue button.](https://mintcdn.com/claude-ai/BX7ZzaXUd3XElYSd/images/third-party/import/import-duplicates.png?fit=max\&auto=format\&n=BX7ZzaXUd3XElYSd\&q=85\&s=617c9e89bfcaad8e12d292e646bebdcb)
 
 The Duplicates step, listing imported projects that match ones you already have.
 
@@ -273,7 +269,7 @@ When an import fails and the wizard has no specific message for the cause, it sh
 
 Choose the `.zip` file of your [claude.ai export](#step-1-claude-ai-chats-and-projects) as you downloaded it. If the export came as more than one `.zip` file, choose all of them together.
 
-On Claude Desktop versions before 4.23118.0, the message can also appear after you click **Import** on the **Review** step, and your claude.ai export can still be valid. Close the wizard, send any message in a new conversation or task, and wait for the reply, so that the app downloads the current Claude CLI binary. Then import the export again. If you got the export by signing in, fetch it again first, because closing the wizard deletes it.
+On Claude Desktop versions before 4.23118.0, the message can also appear after you click **Import** on the **Review** step, and your claude.ai export can still be valid. [Have the app download the current Claude CLI binary](#importing-a-claude-ai-export-needs-a-newer-version-of-this-app), then import the export again. If you got the export by signing in, fetch it again first, because closing the wizard deletes it.
 
 ### Importing a claude.ai export needs a newer version of this app
 

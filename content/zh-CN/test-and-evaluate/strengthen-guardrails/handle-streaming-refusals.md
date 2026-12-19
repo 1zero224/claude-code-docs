@@ -75,14 +75,14 @@ featureMetadata:
 
 ## 拒绝后重置上下文
 
-当您收到 **`stop_reason`: `refusal`** 时，必须在继续之前重置对话上下文。您可以删除或改写触发拒绝的那一轮对话，也可以完全清除对话历史。若不重置而尝试继续，将导致持续的拒绝。
+您可以在收到 **`stop_reason`: `refusal`** 后继续对话。API 会单独检查每个请求，因此仍包含被拒绝轮次的请求可能会再次被拒绝。为避免这种情况，请重置上下文：删除或改写触发拒绝的那一轮对话，或完全清除对话历史。
 
 <Note>
   即使响应被拒绝，响应中仍会提供用量指标。被拒绝的请求是否计费取决于拒绝发生的时间及其类别；请参阅[拒绝如何计费](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#how-refusals-are-billed)。
 </Note>
 
 <Tip>
-  重置上下文并不是唯一的恢复方式。您也可以在另一个 Claude 模型上重试被拒绝的请求，[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)页面展示了如何通过服务器端回退、SDK 中间件或手动重试来进行设置。
+  重置上下文并不是唯一的恢复方式。您也可以在另一个 Claude 模型上重试被拒绝的请求，[拒绝与回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)页面展示了如何通过服务端回退、SDK 中间件或手动重试来进行设置。
 </Tip>
 
 `reasoning_extraction` 拒绝是一个例外：请修改提示，而不是在另一个模型上重试，如[将推理保留在思考块中](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#keep-reasoning-in-thinking-blocks)所述。
@@ -331,19 +331,27 @@ featureMetadata:
       println!("Conversation reset due to refusal");
   }
 
-  let client = anthropic::Client::from_env()?;
-  let mut messages = vec![MessageParam::user("Hello")];
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+      let mut messages = vec![MessageParam::user("Hello")];
 
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, messages.clone(), 1024);
-  let mut stream = client.messages().create_stream(params).await?;
-  while let Some(event) = stream.try_next().await? {
-      // 检查消息增量中是否有拒绝
-      if let MessageStreamEvent::MessageDelta(event) = event
-          && event.delta.stop_reason == Some(StopReason::Refusal)
-      {
-          reset_conversation(&mut messages);
-          break;
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages(messages.clone())
+          .build();
+      let mut stream = client.messages().create_stream(params).await?;
+      while let Some(event) = stream.try_next().await? {
+          // 检查消息增量中是否有拒绝
+          if let MessageStreamEvent::MessageDelta(event) = event
+              && event.delta.stop_reason == Some(StopReason::Refusal)
+          {
+              reset_conversation(&mut messages);
+              break;
+          }
       }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -362,8 +370,8 @@ API 目前以三种不同的方式处理拒绝：
 
 * **监控拒绝：** 在您的错误处理中加入 **`stop_reason`: `refusal`** 检查。
 * **自动重置：** 在检测到拒绝时实现自动上下文重置。
-* **回退到另一个模型：** 配置[服务器端回退或 SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)，使被拒绝的请求在另一个 Claude 模型上重试，而不是向用户呈现拒绝。Claude Haiku 5.5 没有服务器端回退，因此请在您的客户端中设置其重试。
-* **在手动重试时兑换回退额度：** 如果您自行构建重试，请传递拒绝的[回退额度](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)令牌，这样重试就不会重复支付提示缓存成本。Claude Haiku 5.5 的拒绝不附带回退额度。
+* **回退到另一个模型：** 配置[服务端回退或 SDK 中间件](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)，使被拒绝的请求在另一个 Claude 模型上重试，而不是向用户呈现拒绝。Claude Mythos 5 和 Claude Haiku 5.5 没有服务端回退，因此请在您的客户端中设置它们的重试。
+* **在手动重试时兑换回退抵扣：** 如果您自行构建重试，请传递拒绝的[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)令牌，这样重试就不会重复支付提示缓存成本。Claude Mythos 5 和 Claude Haiku 5.5 的拒绝不附带回退抵扣。
 * **提供自定义消息：** 在发生拒绝时创建用户友好的消息，以获得更好的用户体验。
 * **跟踪拒绝模式：** 监控拒绝频率，以识别您的提示中的潜在问题。
 
@@ -373,7 +381,7 @@ API 目前以三种不同的方式处理拒绝：
 
 * **拒绝是响应，而不是错误。** 拒绝以成功的 HTTP 200 响应形式到达，并带有 `stop_reason`: `"refusal"`，因此仅基于错误率构建的监控无法发现它。请将拒绝作为独立的信号进行跟踪。
 * **拒绝包含结构化详细信息。** 在所有模型上，拒绝还包含一个 `stop_details` 对象，用于标识拒绝背后的政策类别。有关完整的响应结构，请参阅[拒绝是什么样的](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#refusal-response)。
-* **在不同的模型上重试。** 将被拒绝的请求重新发送到同一模型通常会导致再次被拒绝。与其仅重置上下文，不如通过[服务器端回退、SDK 中间件或手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)在回退模型上重试，并在自行构建重试时兑换[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)。Claude Haiku 5.5 没有服务器端回退，其拒绝也不附带回退抵扣，因此请在您的客户端中为其设置重试。
+* **在不同的模型上重试。** 将被拒绝的请求重新发送到同一模型通常会导致再次被拒绝。与其仅重置上下文，不如通过[服务端回退、SDK 中间件或手动重试](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback)在回退模型上重试。在自行构建重试时，请兑换[回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit)。Claude Mythos 5 和 Claude Haiku 5.5 既没有服务端回退，也没有回退抵扣，因此请在您的客户端中为它们设置重试。
 * **检查批处理结果中的拒绝。** [消息批次](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing)中被拒绝的请求会作为成功结果返回，并带有 `stop_reason`: `"refusal"`，而不是作为出错结果返回。
 * **围绕 `stop_reason` 集中处理。** 请根据 `stop_reason`: `"refusal"` 进行分支判断，而不是依赖特定模型的行为。
 
@@ -403,20 +411,18 @@ API 目前以三种不同的方式处理拒绝：
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：始终开启。流以 `stop_reason` `"refusal"` 结束，`stop_details`（`category` 和 `explanation`）随 `message_delta` 事件送达。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。被拒绝的轮次会结束，会话进入空闲状态。如果 `session.status_idle` 事件上的 `stop_details.type` 或 `stop_reason.type` 为 `"refusal"`，则应将该轮次视为被拒绝。在被拒绝的轮次中，`stop_reason.type` 可能为 `"end_turn"`。在其他任何轮次中，`stop_details` 均为 `null`，在被拒绝的轮次中也可能为 `null`。
 
-* 可用性：始终开启
-* 用法：流以 `stop_reason` `"refusal"` 结束，`stop_details`（`category` 和 `explanation`）随 `message_delta` 事件送达。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：始终开启
-* 用法：被拒绝的轮次会结束，会话进入空闲状态。如果 `session.status_idle` 事件上的 `stop_details.type` 或 `stop_reason.type` 为 `"refusal"`，则应将该轮次视为被拒绝。在被拒绝的轮次中，`stop_reason.type` 可能为 `"end_turn"`。在其他任何轮次中，`stop_details` 均为 `null`，在被拒绝的轮次中也可能为 `null`。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |

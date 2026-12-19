@@ -829,7 +829,10 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
   // 第 1 环：单个工具，单轮对话。
 
   // cargo add anthropic anyhow schemars serde serde_json tokio --features anthropic/schemars,serde/derive,tokio/full
-  use anthropic::types::messages::{MessageCreateParams, MessageParam, Model, Tool, ToolChoiceAuto};
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model, Tool, ToolChoiceAuto},
+  };
   use anyhow::Context;
   use schemars::JsonSchema;
   use serde_json::json;
@@ -867,7 +870,7 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
 
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       // 定义一个工具。其 input_schema 由该结构体派生而来。
       let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
@@ -878,9 +881,13 @@ description: 从单次工具调用到生产就绪的智能体循环的引导式�
       let prompt = "Schedule a 30-minute sync with alice@example.com and bob@example.com on \
           Monday, March 30, 2026 at 10am.";
       let question = MessageParam::user(prompt);
-      let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
           .add_tool(create_event)
-          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true))
+          .build();
       let response = client.messages().create(&params).await?;
 
       // 当 Claude 调用工具时，响应的 stop_reason 为 "tool_use"，
@@ -1689,8 +1696,11 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   ```rust Rust
   // 第 2 环：智能体循环。
 
-  use anthropic::types::messages::{
-      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolChoiceAuto, ToolUseBlock,
+  use anthropic::{
+      Client,
+      types::messages::{
+          MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolChoiceAuto, ToolUseBlock,
+      },
   };
   use anyhow::Context;
   use schemars::JsonSchema;
@@ -1728,8 +1738,8 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
   fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
       match call.name.as_str() {
           "create_calendar_event" => {
-              let event = call.parse_input::<CreateCalendarEvent>()?;
-              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+              let CreateCalendarEvent { title, .. } = call.parse_input()?;
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": title }))
           }
           name => Ok(json!({ "error": format!("Unknown tool: {name}") })),
       }
@@ -1737,19 +1747,23 @@ I've scheduled your 30-minute sync with Alice and Bob for Monday, March 30 at 10
 
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
           .description("Create a calendar event with attendees and optional recurrence.");
 
-      // 在参数中保留完整的对话历史，使每一轮都能看到先前的上下文。
       let prompt = "Schedule a weekly team standup every Monday at 9am for the next 4 weeks, \
           starting Monday, March 30, 2026. Invite the whole team: alice@example.com, \
           bob@example.com, carol@example.com.";
       let question = MessageParam::user(prompt);
-      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+      // 在参数中保留完整的对话历史，使每一轮都能看到先前的上下文。
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
           .add_tool(create_event)
-          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true))
+          .build();
       let mut response = client.messages().create(&params).await?;
 
       // 循环直到 Claude 不再请求工具。每次迭代运行所请求的
@@ -2586,8 +2600,9 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   ```rust Rust
   // 第 3 环：多个工具，并行调用。
 
-  use anthropic::types::messages::{
-      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock,
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock},
   };
   use schemars::JsonSchema;
   use serde::Deserialize;
@@ -2630,8 +2645,8 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
   fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
       match call.name.as_str() {
           "create_calendar_event" => {
-              let event = call.parse_input::<CreateCalendarEvent>()?;
-              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+              let CreateCalendarEvent { title, .. } = call.parse_input()?;
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": title }))
           }
           "list_calendar_events" => Ok(json!({
               "events": [{ "title": "Existing meeting", "start": "14:00", "end": "15:00" }],
@@ -2642,7 +2657,7 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
 
   #[tokio::main]
   async fn main() -> anyhow::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
           .description("Create a calendar event with attendees and optional recurrence.");
@@ -2653,17 +2668,21 @@ I've set up your weekly team standup for the next 4 Mondays at 9am with Alice, B
       let prompt = "Check what I have on Monday, March 30, 2026, then schedule a one-hour \
           planning session that day that avoids any conflicts.";
       let question = MessageParam::user(prompt);
-      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-          .tools([create_event, list_events]);
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .tools([create_event, list_events])
+          .build();
       let mut response = client.messages().create(&params).await?;
 
       while response.stop_reason == Some(StopReason::ToolUse) {
           // 单个响应可以包含多个 tool_use 块。请处理其中所有块，
           // 并在一条 user 消息中一并返回所有结果。
-          let mut tool_results = Vec::new();
-          for call in response.tool_uses() {
-              tool_results.push(call.result(run_tool(call)?));
-          }
+          let tool_results = response
+              .tool_uses()
+              .map(|call| Ok(call.result(run_tool(call)?)))
+              .collect::<anyhow::Result<Vec<_>>>()?;
 
           params = params
               .add_message(response)
@@ -3581,10 +3600,11 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   ```rust Rust
   // 第 4 环：错误处理。
 
-  use anthropic::types::messages::{
-      MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock,
+  use anthropic::{
+      Client,
+      types::messages::{MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolUseBlock},
   };
-  use anyhow::bail;
+  use anyhow::{bail, ensure};
   use schemars::JsonSchema;
   use serde::Deserialize;
   use serde_json::{Value, json};
@@ -3626,11 +3646,11 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
   fn run_tool(call: &ToolUseBlock) -> anyhow::Result<Value> {
       match call.name.as_str() {
           "create_calendar_event" => {
-              let event = call.parse_input::<CreateCalendarEvent>()?;
-              if event.attendees.len() > 10 {
-                  bail!("Too many attendees (max 10)");
-              }
-              Ok(json!({ "event_id": "evt_123", "status": "created", "title": event.title }))
+              let CreateCalendarEvent {
+                  title, attendees, ..
+              } = call.parse_input()?;
+              ensure!(attendees.len() <= 10, "Too many attendees (max 10)");
+              Ok(json!({ "event_id": "evt_123", "status": "created", "title": title }))
           }
           "list_calendar_events" => Ok(json!({
               "events": [{ "title": "Existing meeting", "start": "14:00", "end": "15:00" }],
@@ -3641,7 +3661,7 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
 
   #[tokio::main]
   async fn main() -> anthropic::Result<()> {
-      let client = anthropic::Client::from_env()?;
+      let client = Client::from_env()?;
 
       let create_event = Tool::for_type::<CreateCalendarEvent>("create_calendar_event")
           .description("Create a calendar event with attendees and optional recurrence.");
@@ -3649,16 +3669,18 @@ I checked your calendar for Monday, March 30 and found an existing meeting from 
       let list_events = Tool::for_type::<ListCalendarEvents>("list_calendar_events")
           .description("List all calendar events on a given date.");
 
-      let everyone: Vec<_> = (0..15)
-          .map(|number| format!("user{number}@example.com"))
-          .collect();
+      let everyone = Vec::from_fn(15, |number| format!("user{number}@example.com"));
       let prompt = format!(
           "Schedule a one-hour all-hands on Monday, March 30, 2026 at 10am with everyone: {}",
           everyone.join(", ")
       );
       let question = MessageParam::user(prompt);
-      let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-          .tools([create_event, list_events]);
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .tools([create_event, list_events])
+          .build();
       let mut response = client.messages().create(&params).await?;
 
       while response.stop_reason == Some(StopReason::ToolUse) {

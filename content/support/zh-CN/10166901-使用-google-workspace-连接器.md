@@ -110,7 +110,7 @@ Google Drive 连接器仅在添加到私有项目中的**文件**时可用。此
 
 1. 打开文档、表格和幻灯片连接器。点击聊天中的加号，悬停在“连接器”上，然后将其打开。如果在您要求Claude编辑Google文件时连接器未打开，Claude会提示您连接它，然后继续您的请求。
 
-2. 将Google文档、表格或幻灯片链接粘贴到聊天中，或要求Claude按名称创建一个（例如，“根据这些笔记制作Google幻灯片演示文稿”）。要求通用“文档”或“演示文稿”而不指定Google会创建本地文件。
+2. 将Google文档、表格或幻灯片链接粘贴到聊天中，或要求Claude按名称创建一个（例如，“从这些笔记制作Google幻灯片演示文稿”）。要求通用“文档”或“演示文稿”而不指定Google会创建本地文件。
 
 3. 文件在对话旁的窗格中打开，您可以在Claude编辑时继续在其中工作。
 
@@ -144,15 +144,15 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - Claude只能访问您已连接的Google账户的Gmail、日历和Drive数据。
 
-- Claude仅在您明确提出问题或请求需要此信息的操作时访问您的数据，并检索所需的最少信息。
+- 当您提出问题或请求需要此信息的操作时，Claude会访问您的数据，并检索所需的最少信息。Claude Duet还会每隔几小时检查一次您的连接应用，以及用于晨间简报。
 
 - Claude镜像您现有的权限——您无法访问您在Google Workspace中已无权访问的信息。
 
-- 使用连接器检索的数据存储在Anthropic服务器上，受Anthropic安全基础设施保护（详见我们的**[信任中心](https://trust.anthropic.com/controls#organizational-security)**）。此数据与其关联的聊天一起保留，因此您可以通过删除聊天来删除任何检索的数据。
+- 使用连接器检索的数据存储在Anthropic服务器上，受Anthropic安全基础设施保护（详见我们的**[信任中心](https://trust.anthropic.com/controls#organizational-security)**）。此数据与其关联的聊天一起保留，因此您可以通过删除聊天来删除任何检索的数据。在Claude Duet中，Claude已读过的信息也可能保留在您的任务和记忆中。
 
-- 我们不会使用您的Gmail、Drive或日历连接器数据来训练我们的模型，确保您的私人信息保持私密。
+- 我们不会在您的Gmail、Drive或日历连接器数据上训练我们的模型，确保您的私人信息保持私密。
 
-  - **注意**：如果您使用我们的消费者产品（例如Claude Free、Pro、Max、Ultra，以及使用这些账户的Claude Code），并且您已选择允许我们使用您的聊天和编码会话来进行模型训练，那么您从Gmail、Drive、日历复制/粘贴的任何内容或Claude的包含这些连接器特定信息的响应可能被用于改进我们的模型。有关更多信息，请参阅**[我的数据是否用于模型训练？](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)**
+  - **注意**：如果您使用我们的消费者产品（例如Claude Free、Pro、Max、Ultra，以及使用这些账户的Claude Code），并且您已选择允许我们使用您的聊天和编码会话进行模型训练，那么您从Gmail、Drive、日历复制/粘贴的任何内容，或Claude的包含这些连接器特定信息的响应可能会被用于改进我们的模型。有关更多信息，请参阅**[我的数据是否用于模型训练？](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training)**
 
 - 数据在静止和传输中都经过加密。
 
@@ -160,7 +160,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 ### 关于Gmail权限的说明
 
-在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在Auto模式之外，默认情况下仅在您明确批准时才这样做。在Team和Enterprise计划中，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
+在身份验证期间，Google的OAuth屏幕会提及电子邮件发送权限。Claude可以发送、回复和转发电子邮件，但在自动模式之外，默认情况下仅在您明确批准时才这样做。在Team和Enterprise计划中，所有者决定成员是否可以允许这些操作在不每次询问的情况下运行。
 
 ---
 
@@ -168,7 +168,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - Claude无法向Google幻灯片添加图表，幻灯片编辑可能不会在窗格中实时显示。
 
-- 窗格中的实时编辑适用于Chrome上的Claude网页版和打开了内置浏览器的Claude桌面版。在其他情况下，请在文件卡上使用“在Google中打开”。
+- 窗格中的实时编辑适用于Chrome上的Claude网页版和打开了内置浏览器的Claude桌面版。在其他情况下，请使用文件卡上的“在Google中打开”。
 
 - Claude无法打开大约12 MB以上的Gmail附件。并非在每个组织中都可以打开附件，或者当组织设置阅读电子邮件需要批准或阻止时。
 
@@ -176,7 +176,7 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 - 复杂查询可能需要多个API调用。
 
-- 速率限制按Google的API配额应用。
+- 根据Google的API配额应用速率限制。
 
 - 大型邮箱的性能可能会有所不同。
 
@@ -198,11 +198,11 @@ Claude创建或编辑的每个文件都在聊天中显示为卡片。选择卡�
 
 5. 下次在聊天中使用Google Workspace功能时，您将被重定向到Google进行重新身份验证。
 
-如果您仍然遇到问题，请从Google账户设置中断开连接，地址为[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击进入设置，然后选择“删除所有连接”。不要删除您用来使用Google登录Claude的单独条目。
+如果您仍然遇到问题，请从Google账户设置中断开连接，网址为[**myaccount.google.com/connections**](https://myaccount.google.com/connections)。搜索Claude连接，点击进入设置，然后选择“删除所有连接”。不要删除您用来使用Google登录Claude的单独条目。
 
 ### Google Workspace管理员配置
 
-如果您的组织使用Google Workspace且连接器不工作（您可能看到*“Claude无法完成Google Drive连接。请重试”*、较旧的*“Google Drive授权失败”*消息、*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*或`access_not_configured`），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
+如果您的组织使用Google Workspace且连接器不工作（您可能会看到*“Claude无法完成Google Drive连接。请重试”*、较旧的*“Google Drive授权失败”*消息、*“访问被阻止：您的机构管理员需要审查Claude for Google Drive”*或`access_not_configured`），您的Google Workspace管理员可能需要允许Claude作为受信任的应用程序：
 
 1. 转到**[admin.google.com](https://admin.google.com)**
 

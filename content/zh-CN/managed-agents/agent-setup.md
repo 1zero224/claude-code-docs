@@ -200,7 +200,7 @@ featureMetadata:
   ```
 </CodeGroup>
 
-响应会回显您的配置，并添加 `id`、`type`、`version`、`created_at`、`updated_at` 和 `archived_at` 字段，同时用默认值填充您省略的 `model` 字段（例如 `effort`）。`version` 从 1 开始，每次更新更改智能体时递增。
+响应会回显您的配置，并为您省略的 `model` 字段（例如 `effort`）填充默认值。它还会添加智能体的 `id`、`type`、`version` 和时间戳。`version` 从 1 开始，每次更新更改智能体时递增。
 
 ```json
 {
@@ -235,13 +235,11 @@ featureMetadata:
 
 工具集上的 `default_config` 显示了其默认的[权限策略](https://platform.claude.com/docs/zh-CN/managed-agents/permission-policies) `always_allow`，除非您另行配置，否则将应用该策略。
 
-<Tip>
-  要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。有关在 Claude Managed Agents 上支持快速模式的模型，请参阅[快速模式的可用性](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。
-</Tip>
+### 设置 effort 和速度
 
-<Tip>
-  要设置模型的 effort 级别，请将 `model` (csharp, go: `Model`) 作为对象传递，例如：`{"id": "claude-opus-5-5", "effort": "high"}`。`effort` (csharp, go: `Effort`) 字段接受级别字符串（`low`、`medium`、`high`、`xhigh` 或 `max`）或诸如 `{"type": "high"}` 的对象。有关各级别的作用，请参阅 [Effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)。
-</Tip>
+要设置 [effort 级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#effort-levels)，请将 `model` (csharp, go: `Model`) 作为对象传递，例如 `{"id": "claude-opus-5-5", "effort": "high"}`。`effort` (csharp, go: `Effort`) 字段接受级别字符串（`low`、`medium`、`high`、`xhigh` 或 `max`）或诸如 `{"type": "high"}` 的对象。
+
+要使用[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)，请在 Claude Managed Agents 上选择一个[支持快速模式的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode#feature-availability)。然后，在模型对象中设置 `speed` (csharp, go: `Speed`)，例如 `{"id": "claude-opus-5-5", "speed": "fast"}`。
 
 ### 固定推理地理位置
 
@@ -992,13 +990,11 @@ API 会根据工作区的 [`allowed_inference_geos`](https://platform.claude.com
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

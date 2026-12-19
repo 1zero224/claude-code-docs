@@ -6,7 +6,9 @@ description: 查找 AWS 提供的 Amazon Bedrock 上 Enterprise Frontier Safegua
 
 要在 Amazon Bedrock 上使用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview)（EFS），您需要通过 AWS 获取访问权限并进行设置，而不是在 Claude Console 中进行。Bedrock 上的 EFS 目前处于测试阶段。
 
-请勿将 EFS 用于包含"protected health information"（受保护的健康信息），即 PHI 的流量，即使您已与您的云提供商签订了"Business Associate Agreement"（业务伙伴协议），即 BAA。
+要向您自己的客户提供 EFS，请遵循[在 Amazon Bedrock 上提供 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms-amazon-bedrock)，而不是本页面。
+
+请勿将 EFS 用于包含"protected health information"（受保护的健康信息），即 PHI 的流量，即使您已与您的云提供商签订了"Business Associate Agreement"（业务伙伴协议），即 BAA。如果您的公司已与 Anthropic 签订了 BAA，则您的组织目前无法在此平台上使用 EFS。
 
 <Warning>
   只有在您连接自己的 Amazon S3 存储桶之后，EFS 才会生效，即使 Bedrock 已将 EFS 显示为 `enabled`。在此之前，Bedrock 会将您的提示和响应的副本存储在由 AWS 管理的存储中，而这种设置并不属于 EFS。

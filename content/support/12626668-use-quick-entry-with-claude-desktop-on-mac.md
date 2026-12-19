@@ -40,7 +40,7 @@ When you first open the updated version of Claude Desktop, you'll see a prompt t
 
 Once enabled, double-tapping Option will open a text box where you can type your message and start a new chat. You can also click "New chat" to see your five most recent conversations.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797509700&amp;signature=1b1c9a6555ac2ef1b958315c5e185865a7bdb1d0b072cb4246770363fbeb2611&amp;req=dSguFcl2lYJZXPMW1HO4zWggDtlUppWdRC8c%2FcM5c2L%2B%2BmByXH80Y7nBrzHl%0AQlyZLHWlp73LJxkWon0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797678900&amp;signature=b8527d9dac4e090aa3224957ed183472092ff0f811fe603cfe21f54f6812e1ad&amp;req=dSguFcl2lYJZXPMW1HO4zWggDtlXoZSTRC8c%2FcM5c2J03Hpn9pes0jfUAYA0%0AlO%2Fw68fQ2FQ2ByI2Isc%3D%0A)
 
 ### Enable the Dictate a new chat message shortcut (optional)
 
@@ -158,7 +158,7 @@ Yes. Claude Desktop needs to be running on your Mac, but it can run in the backg
 
 ### Can I use quick entry on Windows?
 
-No. Quick entry is currently only available for macOS users. Windows users can still access Claude Desktop, but without the quick entry features.
+No. Quick entry is currently only available for macOS users. Windows users can still access Claude Desktop, but without the quick entry features. On Free, Pro, Max, and Ultra plans, you can use quick write (beta) to dictate or ask Claude to write in almost any app. Learn more about **[using quick write in Claude Desktop](https://support.claude.com/en/articles/18981055)**.
 
 ### Is my voice recorded when I use dictation?
 

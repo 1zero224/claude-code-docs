@@ -197,35 +197,41 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
   ```rust Rust
   // cargo add anthropic --features admin
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([BetaAnalyticsUsageGroupBy::Model])
-      .limit(10)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([BetaAnalyticsUsageGroupBy::Model])
+          .limit(10)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{} {:?}: {}",
-          row.starting_at, row.group.model, row.usage.total_tokens
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.model.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -300,7 +306,8 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 * **行即组合：** 每一行是已分组维度的一种组合。如果没有 `group_by[]` 且没有 `time_bucket_width`，响应将是汇总整个范围的单行。
 * **时间桶是可选的：** 将 `time_bucket_width` 设置为 `1m`、`1h` 或 `1d`，即可按 UTC 时间桶拆分每种组合；此时每行的 `starting_at` 和 `ending_at` 即为其时间桶的边界。没有用量或成本的时间桶不会产生任何行。
 * **默认按排名排序：** `order_by` 指标在整个时间范围内对行进行排名，默认从大到小。`order=asc` 可反转顺序。要构建时间序列，请设置 `time_bucket_width` 和 `order_by=time`。此时行将按时间桶依次返回，默认最新的时间桶在前。`order=asc` 会将最早的放在前面。每个时间桶内数值最大的行在前。近期的时间桶也可能因为其数据尚未到达而没有任何行（请参阅[数据新鲜度](https://platform.claude.com/docs/zh-CN/manage-claude/usage-cost-analytics-api#data-freshness)）。
-* **筛选器可与分组配合使用：** 大多数可用于分组的维度都有对应的方括号表示法列表筛选器，例如 `models[]=claude-opus-5-5`。重复该参数即可传递多个值，最多 100 个。同一筛选器的多个值以 OR 组合，不同筛选器以 AND 组合。筛选器和 `group_by[]` 相互独立；您可以按任何维度进行筛选，无论是否按其分组，反之亦然。
+* **筛选器无论是否分组均可使用：** 大多数可用于分组的维度都有对应的列表筛选器。拼写错误的模型名称不匹配任何内容，也不会返回错误。
+* **筛选器可组合使用：** 每个筛选器最多接受 100 个值。在查询字符串中，请使用方括号表示法，例如 `models[]=claude-opus-5-5`，并为每个值重复该筛选器。API 以 OR 组合同一筛选器的多个值，以 AND 组合不同筛选器。
 
 `model` 和 `actor` 等维度适用于所有组织。有些维度（例如 `api_key_id`）仅适用于 Claude Console 组织，另一些（例如 `slack_channel_id`）仅适用于 Claude Enterprise 组织。不适用于您组织的维度在每一行中都为 `null`，其筛选器不匹配任何内容。以下维度则会改为返回错误：
 
@@ -483,29 +490,35 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
-      .api_key_ids(["apikey_01Rj2N8SVvo6BePZj99NhmiT"])
-      .group_by([BetaAnalyticsUsageGroupBy::ServiceTier])
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .workspace_ids(["wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"])
+          .api_key_ids(["apikey_01Rj2N8SVvo6BePZj99NhmiT"])
+          .group_by([BetaAnalyticsUsageGroupBy::ServiceTier])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {}", row.group.service_tier, row.usage.total_tokens);
+      while let Some(row) = rows.try_next().await? {
+          let tier = row.group.service_tier.as_ref();
+          let tier = tier.map_or("none", |tier| tier.as_str());
+          println!("{tier}: {}", row.usage.total_tokens);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -668,31 +681,35 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::usage::{
           BetaAnalyticsUsageGroupBy, BetaAnalyticsUsageOrderBy, UsageListParams,
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .group_by([BetaAnalyticsUsageGroupBy::Actor])
-      .order_by(BetaAnalyticsUsageOrderBy::Requests)
-      .limit(25)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .group_by([BetaAnalyticsUsageGroupBy::Actor])
+          .order_by(BetaAnalyticsUsageOrderBy::Requests)
+          .limit(25)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {:?}", row.group.actor, row.usage.requests);
+      while let Some(row) = rows.try_next().await? {
+          println!("{:?}: {:?}", row.group.actor, row.usage.requests);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -855,34 +872,38 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .group_by([
-          BetaAnalyticsCostGroupBy::Model,
-          BetaAnalyticsCostGroupBy::CostType,
-          BetaAnalyticsCostGroupBy::TokenType,
-      ])
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .group_by([
+              BetaAnalyticsCostGroupBy::Model,
+              BetaAnalyticsCostGroupBy::CostType,
+              BetaAnalyticsCostGroupBy::TokenType,
+          ])
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{:?} {:?} {:?}: {}",
-          row.group.model, row.group.cost_type, row.group.token_type, row.cost.amount
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{:?} {:?} {:?}: {}",
+              row.group.model, row.group.cost_type, row.group.token_type, row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1091,28 +1112,36 @@ Claude Enterprise 组织使用具有 `read:analytics` 范围的密钥。主要�
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::cost::{BetaAnalyticsCostGroupBy, CostListParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-11-01T00:00:00Z")?)
-      .group_by([BetaAnalyticsCostGroupBy::OrganizationId])
-      .limit(100)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-11-01T00:00:00Z")?)
+          .group_by([BetaAnalyticsCostGroupBy::OrganizationId])
+          .limit(100)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!("{:?}: {} cents", row.group.organization_id, row.cost.amount);
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{}: {} cents",
+              row.group.organization_id.as_deref().unwrap_or("none"),
+              row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1314,35 +1343,41 @@ bucket_width=1d" \
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           usage::{BetaAnalyticsUsageGroupBy, UsageListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UsageListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([BetaAnalyticsUsageGroupBy::Model])
-      .limit(1000)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .usage()
-      .list(params)
-      .auto_pager();
+      let params = UsageListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([BetaAnalyticsUsageGroupBy::Model])
+          .limit(1000)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .usage()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      println!(
-          "{} {:?}: {}",
-          row.starting_at, row.group.model, row.usage.total_tokens
-      );
+      while let Some(row) = rows.try_next().await? {
+          println!(
+              "{} {}: {}",
+              row.starting_at,
+              row.group.model.as_deref().unwrap_or("none"),
+              row.usage.total_tokens
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1601,52 +1636,56 @@ bucket_width=1d" \
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsTimeBucketWidth,
           cost::{BetaAnalyticsCostGroupBy, CostListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
-      .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
-      .group_by([
-          BetaAnalyticsCostGroupBy::WorkspaceId,
-          BetaAnalyticsCostGroupBy::Model,
-          BetaAnalyticsCostGroupBy::ServiceTier,
-          BetaAnalyticsCostGroupBy::ContextWindow,
-          BetaAnalyticsCostGroupBy::InferenceGeo,
-          BetaAnalyticsCostGroupBy::CostType,
-          BetaAnalyticsCostGroupBy::TokenType,
-      ])
-      .limit(1000)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-09-08T00:00:00Z")?)
+          .time_bucket_width(BetaAnalyticsTimeBucketWidth::Day)
+          .group_by([
+              BetaAnalyticsCostGroupBy::WorkspaceId,
+              BetaAnalyticsCostGroupBy::Model,
+              BetaAnalyticsCostGroupBy::ServiceTier,
+              BetaAnalyticsCostGroupBy::ContextWindow,
+              BetaAnalyticsCostGroupBy::InferenceGeo,
+              BetaAnalyticsCostGroupBy::CostType,
+              BetaAnalyticsCostGroupBy::TokenType,
+          ])
+          .limit(1000)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      let group = row.group;
-      println!(
-          "{} {:?} {:?} {:?} {:?} {:?} {:?} {:?}: {}",
-          row.starting_at,
-          group.workspace_id,
-          group.model,
-          group.service_tier,
-          group.context_window,
-          group.inference_geo,
-          group.cost_type,
-          group.token_type,
-          row.cost.amount
-      );
+      while let Some(row) = rows.try_next().await? {
+          let group = row.group;
+          println!(
+              "{} {:?} {:?} {:?} {:?} {:?} {:?} {:?}: {}",
+              row.starting_at,
+              group.workspace_id,
+              group.model,
+              group.service_tier,
+              group.context_window,
+              group.inference_geo,
+              group.cost_type,
+              group.token_type,
+              row.cost.amount
+          );
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1817,7 +1856,7 @@ bucket_width=1d" \
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = UserCostReportListParams::builder()
       .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
@@ -2020,40 +2059,42 @@ bucket_width=1d" \
 
   ```rust Rust
   use anthropic::{
-      Timestamp,
+      Client, Timestamp,
       types::beta::organization::analytics::{
           BetaAnalyticsActor, BetaAnalyticsActorType,
           cost::{BetaAnalyticsCostGroupBy, CostListParams},
       },
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = CostListParams::builder()
-      .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
-      .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
-      .actor_types([BetaAnalyticsActorType::UserActor])
-      .group_by([
-          BetaAnalyticsCostGroupBy::Actor,
-          BetaAnalyticsCostGroupBy::Product,
-      ])
-      .limit(100)
-      .build();
-  let mut rows = client
-      .beta()
-      .organization()
-      .analytics()
-      .cost()
-      .list(params)
-      .auto_pager();
+      let params = CostListParams::builder()
+          .starting_at(Timestamp::try_from("2026-09-01T00:00:00Z")?)
+          .ending_at(Timestamp::try_from("2026-10-01T00:00:00Z")?)
+          .actor_types([BetaAnalyticsActorType::UserActor])
+          .group_by([
+              BetaAnalyticsCostGroupBy::Actor,
+              BetaAnalyticsCostGroupBy::Product,
+          ])
+          .limit(100)
+          .build();
+      let mut rows = client
+          .beta()
+          .organization()
+          .analytics()
+          .cost()
+          .list(params)
+          .auto_pager();
 
-  while let Some(row) = rows.try_next().await? {
-      if let Some(BetaAnalyticsActor::User(actor)) = row.group.actor {
-          println!(
-              "{} {:?}: {}",
-              actor.user_id, row.group.product, row.cost.amount
-          );
+      while let Some(row) = rows.try_next().await? {
+          if let Some(BetaAnalyticsActor::User(actor)) = row.group.actor {
+              let product = row.group.product.as_deref().unwrap_or("none");
+              println!("{} {product}: {}", actor.user_id, row.cost.amount);
+          }
       }
+      Ok(())
   }
   ```
 </CodeGroup>

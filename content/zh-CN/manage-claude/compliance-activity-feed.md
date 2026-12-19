@@ -217,10 +217,9 @@ persist(cursor)
 * 账户删除：`account_deleted`
 * 受信任设备：`trusted_device_enrolled`、`trusted_device_credential_rotated`、`trusted_device_revoked`
 * “Step-up verification”（升级验证）：`step_up_authentication_succeeded`、`step_up_authentication_failed`、`step_up_credential_enrolled`
-* 同意：`user_consent_recorded`、`user_consent_revoked`
 * 个人设置更改：`claude_user_settings_updated`
 
-部分 `user_consent_recorded` 和 `claude_user_settings_updated` 活动带有 `organization_id`。这些活动属于该组织，本节内容不适用于它们。SSO 登录活动（`sso_login_*`）不在此列表中。
+部分 `claude_user_settings_updated` 活动带有 `organization_id`。这些活动属于该组织，本节内容不适用于它们。SSO 登录活动（`sso_login_*`）不在此列表中。
 
 在 2026 年 11 月 13 日 UTC 时间约 17:00 之前，活动源也可能为其他域名下的成员记录这些活动。这些活动会保留在活动源中。
 
@@ -228,11 +227,17 @@ persist(cursor)
 
 要为其他域名下的成员记录这些活动，请验证这些域名。
 
+如果这些活动是为位于您尚未验证的域名下的成员记录的，活动源会为其中的部分详细信息返回占位值。`ip_address` 为 `0.0.0.0`，`user_agent` 为 `UNKNOWN`。在 `claude_user_settings_updated` 中，每个 `previous_value` 和 `current_value` 均为 `null`。验证该域名可恢复其中大部分详细信息。
+
 <Warning>
   如果您的父组织要求使用 SSO，那么新验证的域名也会要求使用 SSO，适用的产品相同。此后，所有电子邮件地址位于该域名下的人（无论是否为成员）都必须通过 SSO 登录。在这种情况下，任何未在您的身份提供商中设置的人都将无法登录。
 </Warning>
 
 要验证域名，请按照[设置单点登录 (SSO)](https://support.claude.com/en/articles/13132885-set-up-single-sign-on-sso) 中的 **Verify your domain(s)** 步骤操作。每个子域名单独计算：验证 `example.com` 并不涵盖 `eu.example.com`。记录从您验证域名时开始，活动源不会回填更早的活动。对于您无法验证其域名的成员（例如 `gmail.com`），活动源不会记录这些活动。
+
+## 同意活动
+
+无论同意活动（`user_consent_recorded`、`user_consent_revoked`）于何时记录，活动源仅在它们带有 `organization_id` 时才会返回这些活动。
 
 ## Microsoft Purview 敏感度标签（MIP 标签）
 

@@ -78,5 +78,5 @@ Give the tag a `header`. Each model request of a tagged chat, task, or Code sess
 
 * **Encoding**: Claude Desktop percent-encodes characters outside printable ASCII, so `Zürich` arrives as `Z%C3%BCrich`.
 * **Same name elsewhere**: the tag's header replaces a header of the same name from [`inferenceCustomHeaders`](https://claude.com/docs/third-party/claude-desktop/configuration#inferencecustomheaders) or a credential helper. A request without the tag keeps that header.
-* **No header**: a Code session that a [launcher](https://claude.com/docs/third-party/claude-desktop/code.md#start-code-sessions-through-a-corporate-launcher) starts doesn't send the header.
+* **No header**: a Code session that a [launcher](https://claude.com/docs/third-party/claude-desktop/code-launcher.md) starts doesn't send the header.
 * **Trust**: the header holds what the user chose, so don't grant access by it, and don't name a header that carries a credential, such as `Authorization`.

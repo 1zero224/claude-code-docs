@@ -98,7 +98,7 @@ Context window: 1M tokens · Max output: 128K tokens · Input pricing: $5 / MTok
   </Card>
 
   <Card title="Claude Opus 5 提示指南" icon="lightbulb" href="https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/prompting-claude-opus-5">
-    针对特定模型的提示指南。
+    Claude Opus 5 特有的行为差异和提示模式。
   </Card>
 </CardGroup>
 

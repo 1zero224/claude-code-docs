@@ -454,20 +454,29 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::beta::environments::{
-      BetaCloudConfigParams, BetaLimitedNetworkParams, BetaPackagesParams,
-      EnvironmentCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::environments::{
+          BetaCloudConfigParams, BetaLimitedNetworkParams, BetaPackagesParams,
+          EnvironmentCreateParams,
+      },
   };
 
-  let packages = BetaPackagesParams::new()
-      .pip(["pandas", "numpy", "scikit-learn"])
-      .npm(["express"]);
-  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
-  let config = BetaCloudConfigParams::new()
-      .packages(packages)
-      .networking(networking);
-  let params = EnvironmentCreateParams::new("data-analysis").config(config);
-  let environment = client.beta().environments().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let packages = BetaPackagesParams::new()
+          .pip(["pandas", "numpy", "scikit-learn"])
+          .npm(["express"]);
+      let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+      let config = BetaCloudConfigParams::new()
+          .packages(packages)
+          .networking(networking);
+      let params = EnvironmentCreateParams::new("data-analysis").config(config);
+      let environment = client.beta().environments().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -675,17 +684,26 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::beta::environments::{
-      BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+  use anthropic::{
+      Client,
+      types::beta::environments::{
+          BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams,
+      },
   };
 
-  let networking = BetaLimitedNetworkParams::new()
-      .allowed_hosts(["api.example.com"])
-      .allow_mcp_servers(true)
-      .allow_package_managers(true);
-  let config = BetaCloudConfigParams::new().networking(networking);
-  let params = EnvironmentCreateParams::new("api-access").config(config);
-  let environment = client.beta().environments().create(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
+
+      let networking = BetaLimitedNetworkParams::new()
+          .allowed_hosts(["api.example.com"])
+          .allow_mcp_servers(true)
+          .allow_package_managers(true);
+      let config = BetaCloudConfigParams::new().networking(networking);
+      let params = EnvironmentCreateParams::new("api-access").config(config);
+      let environment = client.beta().environments().create(params).await?;
+      Ok(())
+  }
   ```
 
   ```hcl Terraform
@@ -981,13 +999,11 @@ featureMetadata:
 
 ### API 支持
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 所需的 beta 请求头
 

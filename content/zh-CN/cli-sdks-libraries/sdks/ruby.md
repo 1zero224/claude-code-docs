@@ -119,7 +119,7 @@ anthropic.beta.messages.tool_runner(
 
 ## 结构化输出
 
-有关包含 Ruby 示例的完整结构化输出文档，请参阅[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
+有关第一个示例，请参阅[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。有关更多选项，请参阅 [Ruby SDK 辅助工具](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs/sdk-helpers#ruby)。
 
 ## 错误处理
 

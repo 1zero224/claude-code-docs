@@ -148,7 +148,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
 
   ```rust Rust
   // cargo add anthropic --features admin
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = OrganizationRetrieveParams::new();
   let organization = client.organization().retrieve(params).await?;
@@ -259,7 +259,7 @@ export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials \
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = OrganizationRetrieveParams::new();
   let organization = client.organization().retrieve(params).await?;
@@ -407,7 +407,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = UserListParams::new().limit(10);
   let mut users = client.organization().users().list(params).auto_pager();
@@ -534,18 +534,25 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::users::{UserUpdateParams, UserUpdateRole};
+  use anthropic::{
+      Client,
+      types::organization::users::{UserUpdateParams, UserUpdateRole},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = UserUpdateParams::builder()
-      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
-      .role(UserUpdateRole::Developer)
-      .build();
-  let user = client.organization().users().update(params).await?;
+      let params = UserUpdateParams::builder()
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .role(UserUpdateRole::Developer)
+          .build();
+      let user = client.organization().users().update(params).await?;
 
-  println!("id: {}", user.id);
-  println!("role: {}", user.role);
+      println!("id: {}", user.id);
+      println!("role: {}", user.role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -626,7 +633,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let removed_user = client
       .organization()
@@ -768,20 +775,27 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::invites::{InviteCreateParams, InviteCreateRole};
+  use anthropic::{
+      Client,
+      types::organization::invites::{InviteCreateParams, InviteCreateRole},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = InviteCreateParams::builder()
-      .email("user@example.com")
-      .role(InviteCreateRole::Developer)
-      .build();
-  let invite = client.organization().invites().create(params).await?;
+      let params = InviteCreateParams::builder()
+          .email("user@example.com")
+          .role(InviteCreateRole::Developer)
+          .build();
+      let invite = client.organization().invites().create(params).await?;
 
-  println!("id: {}", invite.id);
-  println!("email: {}", invite.email);
-  println!("status: {}", invite.status);
-  println!("expires_at: {}", invite.expires_at);
+      println!("id: {}", invite.id);
+      println!("email: {}", invite.email);
+      println!("status: {}", invite.status);
+      println!("expires_at: {}", invite.expires_at);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -796,7 +810,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```bash CLI
-  # 在终端中，视图会在您滚动时加载更多页面。通过管道输出或使用 `--format json` 时，由 `--limit` 限制结果数量。
+  # 在终端中，视图会随您滚动而获取更多页面。通过管道输出或使用 `--format json` 时，`--limit` 限制结果数量。
   ant organization:invites list --limit 10
   ```
 
@@ -840,7 +854,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   	Limit: anthropic.Int(10),
   })
 
-  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会按需自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
   for invites.Next() {
   	invite := invites.Current()
   	fmt.Printf("%s: %s (%s)\n", invite.ID, invite.Email, invite.Status)
@@ -861,7 +875,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
           .build();
       var invites = client.organization().invites().list(params);
 
-      // 会按需自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+      // 根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
       for (var invite : invites.autoPager()) {
           IO.println(invite.id() + ": " + invite.email() + " (" + invite.status().asString() + ")");
       }
@@ -891,12 +905,12 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = InviteListParams::new().limit(10);
   let mut invites = client.organization().invites().list(params).auto_pager();
 
-  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
   while let Some(invite) = invites.try_next().await? {
       println!("{}: {} ({})", invite.id, invite.email, invite.status);
   }
@@ -984,7 +998,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let deleted_invite = client
       .organization()
@@ -1140,26 +1154,31 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::workspaces::{
-      NoBillingWorkspaceRole, members::MemberAddParams,
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{NoBillingWorkspaceRole, members::MemberAddParams},
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = MemberAddParams::builder()
-      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
-      .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
-      .build();
-  let member = client
-      .organization()
-      .workspaces()
-      .members()
-      .add(params)
-      .await?;
+      let params = MemberAddParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(NoBillingWorkspaceRole::WorkspaceDeveloper)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .add(params)
+          .await?;
 
-  println!("user_id: {}", member.user_id);
-  println!("workspace_role: {}", member.workspace_role);
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1167,14 +1186,14 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 <CodeGroup>
   ```bash cURL
-  # 返回一页结果。
+  # 返回一页。
   curl "https://api.anthropic.com/v1/organizations/workspaces/wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ/members?limit=10" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  # 在终端中，视图会随您滚动加载更多页面。通过管道输出或使用 `--format json` 时，`--limit` 用于限制结果数量。
+  # 在终端中，视图会随您滚动而获取更多页面。通过管道输出或使用 `--format json` 时，`--limit` 限制结果数量。
   ant organization:workspaces:members list \
     --workspace-id wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ \
     --limit 10
@@ -1200,7 +1219,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
     { limit: 10 }
   );
 
-  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
   for await (const member of members) {
     console.log(`${member.user_id}: ${member.workspace_role}`);
   }
@@ -1214,7 +1233,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
       new() { Limit = 10 }
   );
 
-  // 会按需自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
   await foreach (var member in page.Paginate())
   {
       Console.WriteLine($"{member.UserID}: {member.WorkspaceRole.Raw()}");
@@ -1232,7 +1251,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   	},
   )
 
-  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会按需自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
   for members.Next() {
   	member := members.Current()
   	fmt.Printf("%s: %s\n", member.UserID, member.WorkspaceRole)
@@ -1254,7 +1273,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
       var members = client.organization().workspaces().members()
           .list("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ", params);
 
-      // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+      // 根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
       for (var member : members.autoPager()) {
           IO.println(member.userId() + ": " + member.workspaceRole().asString());
       }
@@ -1288,7 +1307,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberListParams::new("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ").limit(10);
   let mut members = client
@@ -1298,7 +1317,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
       .list(params)
       .auto_pager();
 
-  // 会按需自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
   while let Some(member) = members.try_next().await? {
       println!("{}: {}", member.user_id, member.workspace_role);
   }
@@ -1438,24 +1457,31 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams};
+  use anthropic::{
+      Client,
+      types::organization::workspaces::{WorkspaceRole, members::MemberUpdateParams},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = MemberUpdateParams::builder()
-      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
-      .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
-      .workspace_role(WorkspaceRole::WorkspaceAdmin)
-      .build();
-  let member = client
-      .organization()
-      .workspaces()
-      .members()
-      .update(params)
-      .await?;
+      let params = MemberUpdateParams::builder()
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
+          .user_id("user_01WxYzAbCdEfGhJkMnPqRsTu")
+          .workspace_role(WorkspaceRole::WorkspaceAdmin)
+          .build();
+      let member = client
+          .organization()
+          .workspaces()
+          .members()
+          .update(params)
+          .await?;
 
-  println!("user_id: {}", member.user_id);
-  println!("workspace_role: {}", member.workspace_role);
+      println!("user_id: {}", member.user_id);
+      println!("workspace_role: {}", member.workspace_role);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1563,7 +1589,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = MemberRemoveParams::builder()
       .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ")
@@ -1594,14 +1620,14 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
 
 <CodeGroup>
   ```bash cURL
-  # 返回一页结果。
+  # 返回一页。
   curl "https://api.anthropic.com/v1/organizations/api_keys?limit=10&status=active&workspace_id=wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```
 
   ```bash CLI
-  # 在终端中，视图会随您滚动获取更多页面。通过管道传输或使用 `--format json` 时，`--limit` 限制结果数量。
+  # 在终端中，视图会随您滚动而获取更多页面。通过管道输出或使用 `--format json` 时，`--limit` 限制结果数量。
   ant organization:api-keys list \
     --limit 10 \
     --status active \
@@ -1629,7 +1655,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
     workspace_id: "wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"
   });
 
-  // 会根据需要自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
+  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
   for await (const apiKey of apiKeys) {
     console.log(`${apiKey.id}: ${apiKey.name} (${apiKey.status})`);
   }
@@ -1663,7 +1689,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   	WorkspaceID: anthropic.String("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ"),
   })
 
-  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+  // 会按需自动获取更多页面，因此 `limit` 设置的是每页大小，而非总数。
   for apiKeys.Next() {
   	apiKey := apiKeys.Current()
   	fmt.Printf("%s: %s (%s)\n", apiKey.ID, apiKey.Name, apiKey.Status)
@@ -1686,7 +1712,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
           .build();
       var apiKeys = client.organization().apiKeys().list(params);
 
-      // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+      // 根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
       for (var apiKey : apiKeys.autoPager()) {
           IO.println(apiKey.id() + ": " + apiKey.name() + " (" + apiKey.status().asString() + ")");
       }
@@ -1727,19 +1753,26 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::api_keys::{ApiKeyListParams, ApiKeyListStatus};
+  use anthropic::{
+      Client,
+      types::organization::api_keys::{ApiKeyListParams, ApiKeyListStatus},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = ApiKeyListParams::new()
-      .limit(10)
-      .status(ApiKeyListStatus::Active)
-      .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ");
-  let mut api_keys = client.organization().api_keys().list(params).auto_pager();
+      let params = ApiKeyListParams::new()
+          .limit(10)
+          .status(ApiKeyListStatus::Active)
+          .workspace_id("wrkspc_01JwQvzr7rXLA5AGx3HKfFUJ");
+      let mut api_keys = client.organization().api_keys().list(params).auto_pager();
 
-  // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
-  while let Some(api_key) = api_keys.try_next().await? {
-      println!("{}: {} ({})", api_key.id, api_key.name, api_key.status);
+      // 会根据需要自动获取更多页，因此 `limit` 设置的是每页大小，而非总数。
+      while let Some(api_key) = api_keys.try_next().await? {
+          println!("{}: {} ({})", api_key.id, api_key.name, api_key.status);
+      }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1881,18 +1914,25 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  use anthropic::types::organization::api_keys::{ApiKeyUpdateParams, ApiKeyUpdateStatus};
+  use anthropic::{
+      Client,
+      types::organization::api_keys::{ApiKeyUpdateParams, ApiKeyUpdateStatus},
+  };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let params = ApiKeyUpdateParams::new("apikey_01Rj2N8SVvo6BePZj99NhmiT")
-      .status(ApiKeyUpdateStatus::Inactive)
-      .name("New Key Name");
-  let api_key = client.organization().api_keys().update(params).await?;
+      let params = ApiKeyUpdateParams::new("apikey_01Rj2N8SVvo6BePZj99NhmiT")
+          .status(ApiKeyUpdateStatus::Inactive)
+          .name("New Key Name");
+      let api_key = client.organization().api_keys().update(params).await?;
 
-  println!("id: {}", api_key.id);
-  println!("name: {}", api_key.name);
-  println!("status: {}", api_key.status);
+      println!("id: {}", api_key.id);
+      println!("name: {}", api_key.name);
+      println!("status: {}", api_key.status);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1990,7 +2030,7 @@ Claude Enterprise 组织具有一套不同的角色，包括所有者和主要�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let params = OrganizationRetrieveParams::new();
   let organization = client.organization().retrieve(params).await?;

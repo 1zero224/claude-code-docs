@@ -1698,13 +1698,11 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
 
 ### 扩展输出（beta）
 
-`output-300k-2026-03-24` beta 标头将使用 Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6 或 Claude Haiku 5.5 的批处理请求的 `max_tokens` 上限提高到 300,000。包含此标头即可在单轮中生成远超标准 128k `max_tokens` 限制的输出。
+扩展输出适用于较长的单轮响应，例如书籍篇幅的草稿、技术文档、详尽的数据提取、大型代码脚手架以及长推理链。发送 `output-300k-2026-03-24` beta 标头，即可将批处理请求的 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 上限从 128,000 提高到 300,000。
 
-扩展输出仅在 Message Batches API 上可用，同步 Messages API 不支持。
+扩展输出仅在 Message Batches API 上可用。请使用在[输出限制表](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#output-limits)中具有批处理上限的模型。
 
-扩展输出适用于长篇内容生成，例如书籍篇幅的草稿和技术文档、详尽的结构化数据提取、大型代码生成脚手架以及长推理链。
-
-单次 300k 令牌的生成可能需要超过一小时才能完成，因此请在规划批次提交时考虑 24 小时的处理窗口。适用标准批处理定价（标准 API 价格的 50%）。
+以下示例从 Claude Opus 5.5 请求扩展输出：
 
 <CodeGroup>
   ```bash cURL
@@ -1896,7 +1894,7 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
           [
               'custom_id' => 'long-form-request',
               'params' => [
-                  'model' => 'claude-opus-5-5',
+                  'model' => Model::CLAUDE_OPUS_5_5,
                   'max_tokens' => 300_000,
                   'messages' => [
                       ['role' => 'user', 'content' => 'Write a comprehensive technical guide to building distributed systems, covering architecture patterns, consistency models, fault tolerance, and operational best practices.']
@@ -1960,6 +1958,8 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
   println!("{message_batch:#?}");
   ```
 </CodeGroup>
+
+单个 300,000 令牌的响应可能需要超过一小时，因此请围绕 24 小时的处理窗口规划您的批次。适用标准[批处理定价](https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing#pricing)。
 
 ### 高效批处理的最佳实践
 
@@ -2039,17 +2039,13 @@ Message Batches API 支持提示缓存，可能帮助您降低批处理请求的
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
-
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
-
-* 可用性：不可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 ### 数据处理
 

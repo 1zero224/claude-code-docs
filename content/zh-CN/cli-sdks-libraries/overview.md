@@ -7,7 +7,7 @@ description: 用于基于 Claude API 进行构建的官方工具：客户端 SDK
 Anthropic 提供四类官方工具，用于基于 Claude API 进行构建：
 
 * **CLI：** `ant` 命令行工具，用于 shell 脚本编写和交互式使用。
-* **客户端 SDK：** 适用于 Python、TypeScript、C#、Go、Java、PHP、Ruby 和 Rust（beta 版） 的通用 Messages API 客户端。它们还涵盖了 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 和大部分 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)。每个 SDK 都提供符合语言习惯的接口、类型安全，以及对 “streaming”（流式传输）、重试、错误处理和 [OpenTelemetry 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)的内置支持。
+* **客户端 SDK：** 适用于 Python、TypeScript、C#、Go、Java、PHP、Ruby 和 Rust（beta 版）的通用 Messages API 客户端。它们还涵盖了 [Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) 和大部分 [Admin API](https://platform.claude.com/docs/zh-CN/manage-claude/admin-api)。每个 SDK 都提供符合语言习惯的接口、类型安全，以及对 “streaming”（流式传输）、重试、错误处理和 [OpenTelemetry 追踪](https://platform.claude.com/docs/zh-CN/manage-claude/opentelemetry/sdk)的内置支持。
 * **Terraform provider：** `anthropics/anthropic` [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform)，用于以代码形式管理 Claude Platform 资源，例如工作区和智能体。
 * **库和集成：** 在其他框架的 API 接口中公开 Claude 的软件包和兼容层，而不是直接公开 Messages API。
 
@@ -69,14 +69,14 @@ Anthropic 提供四类官方工具，用于基于 Claude API 进行构建：
 
 | 工具 | 最新版本 | 软件包 |
 | ----- | ----- | ----- |
-| ant CLI | `2.21.0` | [`github.com/anthropics/anthropic-cli`](https://github.com/anthropics/anthropic-cli/releases) |
-| Python | `2.22.0` | [PyPI 上的 `anthropic`](https://pypi.org/project/anthropic/) |
-| TypeScript | `1.22.0` | [`@anthropic-ai/sdk`](https://www.npmjs.com/package/@anthropic-ai/sdk) |
-| C# | `13.22.0` | [`Anthropic`](https://www.nuget.org/packages/Anthropic) |
-| Go | `2.24.0` | [`github.com/anthropics/anthropic-sdk-go/v2`](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2) |
-| Java | `3.24.0` | [`com.anthropic:anthropic-java`](https://central.sonatype.com/artifact/com.anthropic/anthropic-java) |
-| PHP | `1.22.0` | [`anthropic-ai/sdk`](https://packagist.org/packages/anthropic-ai/sdk) |
-| Ruby | `2.22.0` | [RubyGems 上的 `anthropic`](https://rubygems.org/gems/anthropic) |
+| ant CLI | `2.22.0` | [`github.com/anthropics/anthropic-cli`](https://github.com/anthropics/anthropic-cli/releases) |
+| Python | `2.23.0` | [PyPI 上的 `anthropic`](https://pypi.org/project/anthropic/) |
+| TypeScript | `1.23.0` | [`@anthropic-ai/sdk`](https://www.npmjs.com/package/@anthropic-ai/sdk) |
+| C# | `13.23.0` | [`Anthropic`](https://www.nuget.org/packages/Anthropic) |
+| Go | `2.25.0` | [`github.com/anthropics/anthropic-sdk-go/v2`](https://pkg.go.dev/github.com/anthropics/anthropic-sdk-go/v2) |
+| Java | `3.25.0` | [`com.anthropic:anthropic-java`](https://central.sonatype.com/artifact/com.anthropic/anthropic-java) |
+| PHP | `1.23.0` | [`anthropic-ai/sdk`](https://packagist.org/packages/anthropic-ai/sdk) |
+| Ruby | `2.23.0` | [RubyGems 上的 `anthropic`](https://rubygems.org/gems/anthropic) |
 
 相同的版本信息也以 JSON 格式提供，地址为 `https://platform.claude.com/docs/sdk-versions.json`。
 

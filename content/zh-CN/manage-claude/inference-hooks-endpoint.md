@@ -141,7 +141,7 @@ description: 构建 AI 安全服务器，用于接收已签名的推理钩子请
 
   ```rust Rust
   // 运行方式：cargo run
-  // 读取完整的响应体；转录内容可能达数 MB。
+  // 读取完整的请求体；转录内容可能达数 MB。
   async fn verdict(_body: Bytes) -> Json<Value> {
       Json(json!({ "action": "allow" }))
   }
@@ -933,7 +933,7 @@ Anthropic 最多读取响应体的 64 KiB，且响应体必须是未压缩的�
           return false; // replayed, or the clocks disagree
       }
 
-      let key = match BASE64_STANDARD.decode(secret.trim_start_matches("whsec_")) {
+      let key = match BASE64_STANDARD.decode(secret.trim_prefix("whsec_")) {
           Ok(key) if !key.is_empty() => key,
           _ => return false, // misconfigured secret: reject rather than crash
       };

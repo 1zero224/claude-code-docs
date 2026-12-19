@@ -146,9 +146,7 @@ After the move, these keys from the profile or its bootstrap server don't apply,
 
 `sshHostSandboxUnavailable` from the profile or its bootstrap server also stops applying, even where the console leaves it unset.
 
-To prevent the move, set [`deploymentMode`](https://claude.com/docs/third-party/claude-desktop/configuration#deploymentmode) to `3p` in the profile itself. For devices on versions that don't read `deploymentMode`, also set `disableDeploymentModeChooser` to `true`.
-
-To allow the move only to your organization, set `forceLoginOrgUUID` in the profile instead, and set the SSH settings that you rely on in the console too. Before you add any of these keys, read the version requirements and the warning under [Keep a device on its managed profile](https://claude.com/docs/third-party/claude-desktop/admin-console-sign-in.md#keep-a-device-on-its-managed-profile).
+To prevent the move, or to allow it only to your organization, follow [Keep a device on its managed profile](https://claude.com/docs/third-party/claude-desktop/admin-console-sign-in.md#keep-a-device-on-its-managed-profile). If you allow the move, set the SSH settings that you rely on in the console too.
 
 > [accordion] Devices that used the admin console before their profile arrived
 >

@@ -37,7 +37,7 @@ featureMetadata:
     Claude Models on Google Cloud (Anthropic managed): beta
 ---
 
-Claude Managed Agents 用托管基础设施取代您手写的智能体循环。本页介绍从基于 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 构建的自定义循环或从 [Claude Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview) 迁移时会发生哪些变化。
+Claude Managed Agents 用托管基础设施取代您手写的智能体循环。本页介绍从基于 [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) 构建的自定义循环或从 [Claude Agent SDK](https://code.claude.com/docs/zh-CN/agent-sdk/overview) 迁移时会发生哪些变化。本页还介绍如何[将智能体迁移到新模型](https://platform.claude.com/docs/zh-CN/managed-agents/migration#migrating-between-model-versions)。
 
 在 Amazon Bedrock 上，本页的部分内容并不完全按所述方式适用，因此请先阅读[适用于 Amazon Bedrock 的 Claude Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/amazon-bedrock#what-differs-from-the-other-guides)。
 
@@ -276,9 +276,12 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```
 
   ```rust Rust
-  let mut params =
-      MessageCreateParams::new(Model::ClaudeOpus5_5, [MessageParam::user(task)], 1024)
-          .tools(tools);
+  let mut params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([MessageParam::user(task)])
+      .tools(tools)
+      .build();
   loop {
       let response = client.messages().create(&params).await?;
       if response.stop_reason != Some(StopReason::ToolUse) {
@@ -1297,93 +1300,105 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
   ```
 
   ```rust Rust
-  use anthropic::types::beta::{
-      agents::{
-          AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
-          BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
-      },
-      environments::{BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams},
-      sessions::{
-          BetaManagedAgentsAgentParams, SessionCreateParams,
-          events::{
-              BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
-              BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
-              BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+  // cargo add serde --features derive
+  use anthropic::{
+      Client,
+      types::beta::{
+          agents::{
+              AgentCreateParams, BetaManagedAgentsCustomToolInputSchema,
+              BetaManagedAgentsCustomToolParams, BetaManagedAgentsModel,
+          },
+          environments::{BetaCloudConfigParams, BetaLimitedNetworkParams, EnvironmentCreateParams},
+          sessions::{
+              BetaManagedAgentsAgentParams, SessionCreateParams,
+              events::{
+                  BetaManagedAgentsAgentMessageContentBlock as Block, BetaManagedAgentsEventParams,
+                  BetaManagedAgentsSessionStatusIdleEventStopReason as StopReason,
+                  BetaManagedAgentsStreamSessionEvents as Event, EventSendParams,
+              },
           },
       },
   };
   use serde_json::json;
 
-  let client = anthropic::Client::from_env()?;
-
-  let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
-      "type": "object",
-      "properties": { "city": { "type": "string" } },
-      "required": ["city"],
-  }))?;
-  let tool = BetaManagedAgentsCustomToolParams::builder()
-      .name("get_weather")
-      .description("Get the current weather for a city.")
-      .input_schema(schema)
-      .build();
-  let params = AgentCreateParams::builder()
-      .name("weather-agent")
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5)
-      .system("You are a concise weather assistant.")
-      .add_tool(tool)
-      .build();
-  let agent = client.beta().agents().create(params).await?;
-
-  let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
-  let params = EnvironmentCreateParams::new("weather-env")
-      .config(BetaCloudConfigParams::new().networking(networking));
-  let environment = client.beta().environments().create(params).await?;
-
-  let params = SessionCreateParams::builder()
-      .agent(BetaManagedAgentsAgentParams::new(&agent.id).version(agent.version))
-      .environment_id(&environment.id)
-      .build();
-  let session = client.beta().sessions().create(params).await?;
+  #[derive(serde::Deserialize)]
+  struct GetWeather {
+      city: String,
+  }
 
   fn get_weather(city: &str) -> String {
       format!("{city}: 18°C, clear")
   }
 
-  let events = client.beta().sessions().events();
-  let mut stream = events.stream(&session.id).await?;
-  let message = BetaManagedAgentsEventParams::user_message("What's the weather in Tokyo?");
-  let params = EventSendParams::builder()
-      .session_id(&session.id)
-      .events([message])
-      .build();
-  events.send(params).await?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  while let Some(event) = stream.try_next().await? {
-      match event {
-          Event::AgentMessage(event) => {
-              for block in event.content {
-                  if let Block::Text(block) = block {
-                      print!("{}", block.text);
+      let schema = BetaManagedAgentsCustomToolInputSchema::try_from(json!({
+          "type": "object",
+          "properties": { "city": { "type": "string" } },
+          "required": ["city"],
+      }))?;
+      let tool = BetaManagedAgentsCustomToolParams::builder()
+          .name("get_weather")
+          .description("Get the current weather for a city.")
+          .input_schema(schema)
+          .build();
+      let params = AgentCreateParams::builder()
+          .name("weather-agent")
+          .model(BetaManagedAgentsModel::ClaudeOpus5_5)
+          .system("You are a concise weather assistant.")
+          .add_tool(tool)
+          .build();
+      let agent = client.beta().agents().create(params).await?;
+
+      let networking = BetaLimitedNetworkParams::new().allow_package_managers(true);
+      let params = EnvironmentCreateParams::new("weather-env")
+          .config(BetaCloudConfigParams::new().networking(networking));
+      let environment = client.beta().environments().create(params).await?;
+
+      let params = SessionCreateParams::builder()
+          .agent(BetaManagedAgentsAgentParams::new(&agent.id).version(agent.version))
+          .environment_id(&environment.id)
+          .build();
+      let session = client.beta().sessions().create(params).await?;
+
+      let events = client.beta().sessions().events();
+      let mut stream = events.stream(&session.id).await?;
+      let message = BetaManagedAgentsEventParams::user_message("What's the weather in Tokyo?");
+      let params = EventSendParams::builder()
+          .session_id(&session.id)
+          .events([message])
+          .build();
+      events.send(params).await?;
+
+      while let Some(event) = stream.try_next().await? {
+          match event {
+              Event::AgentMessage(event) => {
+                  for block in event.content {
+                      if let Block::Text(block) = block {
+                          print!("{}", block.text);
+                      }
                   }
+                  println!();
               }
-              println!();
-          }
-          Event::AgentCustomToolUse(call) => {
-              let output = get_weather(call.input["city"].as_str().unwrap_or_default());
-              let result = BetaManagedAgentsEventParams::user_custom_tool_result(call.id, output);
-              let params = EventSendParams::builder()
-                  .session_id(&session.id)
-                  .events([result])
-                  .build();
-              events.send(params).await?;
-          }
-          Event::SessionStatusIdle(idle) => {
-              if let StopReason::EndTurn(_) = idle.stop_reason {
+              Event::AgentCustomToolUse(call) => {
+                  let GetWeather { city } = serde_json::from_value(call.input)?;
+                  let output = get_weather(&city);
+                  let result = BetaManagedAgentsEventParams::user_custom_tool_result(call.id, output);
+                  let params = EventSendParams::builder()
+                      .session_id(&session.id)
+                      .events([result])
+                      .build();
+                  events.send(params).await?;
+              }
+              Event::SessionStatusIdle(idle) if let StopReason::EndTurn(_) = idle.stop_reason => {
                   break;
               }
+              _ => {}
           }
-          _ => {}
       }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -1412,18 +1427,65 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
 
 ## 在模型版本之间迁移
 
-当新的 Claude 模型发布时，迁移 Claude Managed Agents 集成通常只需更改一个字段：更新您[智能体定义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)上的 `model` (csharp, go: `Model`)，更改即会在您创建的下一个会话中生效。
+当新的 Claude 模型发布时，请更新您[智能体定义](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup)上的 `model` (csharp, go: `Model`)。更改会在您创建的下一个会话中生效，但[保留旧模型的情况](https://platform.claude.com/docs/zh-CN/managed-agents/migration#what-keeps-the-old-model)除外。
+
+### 为新模型做准备
+
+在更新智能体之前，请完成以下步骤：
+
+1. **检查您的访问权限。** 确保您的工作区可以使用新模型、拥有足够高的速率限制，并满足任何[数据保留要求](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)。如果没有所需的数据保留设置，更新可能会成功，但会话在调用模型时会报告 `session.error` 事件。
+2. **审查您的提示。** 使用[新模型的提示指南](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-engineering/claude-prompting-best-practices#model-specific-guidance)起草对智能体系统提示、其技能以及您发送的消息的更改。
+3. **处理拒绝。** 在 `session.status_idle` 事件上，如果 `stop_details` (java, php: `stopDetails`; csharp, go: `StopDetails`) 或 `stop_reason` (java, php: `stopReason`; csharp, go: `StopReason`) 的类型为 `refusal`，则将该轮次视为被拒绝。不提供详细信息的拒绝可能看起来像普通的轮次结束。
+4. **检查您的进度更新。** 在[某些模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)（例如 Claude Opus 5.5）上，智能体在工具调用之间编写的较长文本可能不会到达您的客户端。您会收到一个不含文本的 `agent.thinking` 事件，而不是 `agent.message` 事件。如果您向用户展示这些更新，请提示智能体将每条更新控制在一个简短的句子内。
+5. **在智能体副本上测试。** 为副本配置新模型、您起草的提示，以及您在接下来两节中选择的设置和顾问。在两个智能体上运行您的典型任务，并比较结果、成本和"latency"（延迟）。
+
+Claude Managed Agents 管理 `max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`)、`thinking` (csharp, go: `Thinking`) 和对话历史，因此您无需为新模型更改这些内容。有关新模型行为差异的背景信息，请参阅其[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)。
+
+### 保留模型的其他设置
+
+除了模型 ID 之外，`model` (csharp, go: `Model`) 字段还可以包含设置，例如推理地理位置固定（inference geo pin）。更新到新模型会替换整个 `model` (csharp, go: `Model`) 值，因此会重置更新中省略的每个设置：
+
+| 设置 | 作用 | 如果省略 |
+| ----- | ----- | ----- |
+| `effort` (csharp, go: `Effort`) | 设置模型的努力程度（effort level）。 | 如果新模型接受努力程度，则应用新模型的默认级别。该级别可能与该模型的 Messages API 默认值不同。 |
+| `speed` (csharp, go: `Speed`) | `"fast"` 以[快速模式](https://platform.claude.com/docs/zh-CN/build-with-claude/fast-mode)运行模型，按溢价价格计费。 | 其值为 `"standard"`。 |
+| `inference_geo` (java, php: `inferenceGeo`; csharp, go: `InferenceGeo`) | 固定[推理运行的位置](https://platform.claude.com/docs/zh-CN/managed-agents/agent-setup#pin-the-inference-geo)。 | 智能体会失去其固定设置。如果它[列出了其他具有相同固定设置的智能体](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#list-the-subagents)，API 会改为返回 400 错误，因此请在更新中发送该固定设置。 |
+
+[检索智能体](https://platform.claude.com/docs/zh-CN/api/beta/agents/retrieve)以查看其当前设置，并发送您想要保留的设置。从[新模型的推荐级别](https://platform.claude.com/docs/zh-CN/build-with-claude/effort#recommended-effort-levels)开始，重新选择努力程度。如果新模型不支持某个设置，API 会返回 400 错误，并保持智能体不变。
+
+### 如果您的智能体有顾问
+
+[智能体的顾问](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#give-the-session-an-advisor)是智能体会咨询的第二个模型。更新后，这两个模型必须构成[有效的配对](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#model-compatibility)，否则 API 会返回 400 错误。
+
+如果当前顾问无法与新模型配对，请在同一次更新中更改顾问的模型。您发送的内容取决于检索到的智能体的 `multiagent` (csharp, go: `Multiagent`) 块的类型：
+
+* **`multiagent_20261001` 类型：** 仅发送该块的 `type` 及其 `advisor` (csharp, go: `Advisor`) 设置。智能体会保留该块的其他设置。
+* **[`coordinator` 类型](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#move-from-the-coordinator-type)：** 按检索到的原样发送整个块，并附上顾问的新模型。您省略的每个设置都会采用其默认值。
+
+对于某些顾问模型，智能体会读取完整的建议，但您的客户端只能看到占位符（请参阅[结果变体](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/advisor-tool#result-variants)）。新模型可能只能与此类顾问配对。如果您的代码会读取建议，请在更改任一模型之前查看[咨询的工作方式](https://platform.claude.com/docs/zh-CN/managed-agents/multiagent-orchestration#how-consultations-work)。
+
+### 发送更新
+
+将 `model` (csharp, go: `Model`) 作为对象发送，其中包含新模型的 ID 以及您选择的每个设置。请在同一次更新中包含任何提示或顾问更改。
+
+如果您使用 [`ant apply`](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/cli/apply#edit-and-reapply) 管理智能体，请将该对象放入智能体的文件中。如果您以任何其他方式更新智能体，您下一次运行 `ant apply` 时会被拒绝执行。 使用 [Terraform provider](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/sdks/terraform) 时，请将该对象放入智能体的资源中，否则您下一次运行 `terraform apply` 时会将模型改回原样。
+
+以下示例使用努力程度和推理地理位置固定来更新您检索到的智能体。请更改或删除这些设置以匹配您的选择。要在支持快速模式的模型上保留快速模式，还需将 `speed` (csharp, go: `Speed`) 设置为 `"fast"`。
 
 <CodeGroup defaultLanguage="CLI">
   ```bash cURL
-  curl -sS --fail-with-body "https://api.anthropic.com/v1/agents/$AGENT_ID?beta=true" \
+  curl -sS --fail-with-body "https://api.anthropic.com/v1/agents/$AGENT_ID" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21" \
     -H "anthropic-beta: managed-agents-2026-04-01" \
     -H "content-type: application/json" \
     -d '{
       "version": '"$AGENT_VERSION"',
-      "model": "claude-opus-5-5"
+      "model": {
+        "id": "claude-opus-5-5",
+        "effort": "medium",
+        "inference_geo": "us"
+      }
     }'
   ```
 
@@ -1436,7 +1498,10 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
       ```markdown
       ---
       name: Task Runner
-      model: claude-opus-5-5
+      model:
+        id: claude-opus-5-5
+        effort: medium
+        inference_geo: us
       tools:
         - type: agent_toolset_20260401
       ---
@@ -1444,95 +1509,144 @@ Claude Managed Agents 用托管基础设施取代您手写的智能体循环。�
       You are a task automation agent. Complete the task you are given end to end.
       ```
     </File>
+
+    请在您创建智能体时所用的文件中进行此更改。应用新文件会创建第二个智能体。
   </CodeGroupItem>
 
   ```python Python
-  client.beta.agents.update(
+  updated_agent = client.beta.agents.update(
       agent.id,
       version=agent.version,
-      model="claude-opus-5-5",
+      model={
+          "id": "claude-opus-5-5",
+          "effort": "medium",
+          "inference_geo": "us",
+      },
   )
+
+  print(updated_agent.model)
   ```
 
   ```typescript TypeScript
-  await client.beta.agents.update(agent.id, {
+  const updatedAgent = await client.beta.agents.update(agent.id, {
     version: agent.version,
-    model: "claude-opus-5-5"
+    model: {
+      id: "claude-opus-5-5",
+      effort: "medium",
+      inference_geo: "us"
+    }
   });
+
+  console.log(updatedAgent.model);
   ```
 
   ```csharp C#
-  await client.Beta.Agents.Update(agent.ID, new()
+  var updatedAgent = await client.Beta.Agents.Update(agent.ID, new()
   {
       Version = agent.Version,
-      Model = BetaManagedAgentsModel.ClaudeOpus5_5,
+      Model = new BetaManagedAgentsModelConfigParams
+      {
+          ID = BetaManagedAgentsModel.ClaudeOpus5_5,
+          Effort = BetaManagedAgentsEffortLevel.Medium,
+          InferenceGeo = "us",
+      },
   });
+
+  Console.WriteLine(updatedAgent.Model);
   ```
 
   ```go Go
-  _, err = client.Beta.Agents.Update(ctx, agent.ID, anthropic.BetaAgentUpdateParams{
+  updatedAgent, err := client.Beta.Agents.Update(ctx, agent.ID, anthropic.BetaAgentUpdateParams{
   	Version: anthropic.Int(agent.Version),
   	Model: anthropic.BetaManagedAgentsModelConfigParams{
   		ID: anthropic.BetaManagedAgentsModelClaudeOpus5_5,
+  		Effort: anthropic.BetaManagedAgentsModelConfigParamsEffortUnion{
+  			OfBetaManagedAgentsEffortMedium: &anthropic.BetaManagedAgentsEffortMediumParam{},
+  		},
+  		InferenceGeo: anthropic.String("us"),
   	},
   })
   if err != nil {
   	panic(err)
   }
+
+  fmt.Println(updatedAgent.Model.RawJSON())
   ```
 
   ```java Java
-  client.beta().agents().update(
+  var updatedAgent = client.beta().agents().update(
       agent.id(),
       AgentUpdateParams.builder()
           .version(agent.version())
-          .model(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+          .model(
+              BetaManagedAgentsModelConfigParams.builder()
+                  .id(BetaManagedAgentsModel.CLAUDE_OPUS_5_5)
+                  .effort(
+                      BetaManagedAgentsModelConfigParams.Effort.BetaManagedAgentsEffortLevel.MEDIUM
+                  )
+                  .inferenceGeo("us")
+                  .build()
+          )
           .build()
   );
+
+  IO.println(updatedAgent.model());
   ```
 
   ```php PHP
-  $client->beta->agents->update(
+  $updatedAgent = $client->beta->agents->update(
       $agent->id,
       version: $agent->version,
-      model: 'claude-opus-5-5',
+      model: BetaManagedAgentsModelConfigParams::with(
+          id: BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+          effort: 'medium',
+          inferenceGeo: 'us',
+      ),
   );
+
+  echo json_encode($updatedAgent->model), PHP_EOL;
   ```
 
   ```ruby Ruby
-  client.beta.agents.update(
+  updated_agent = client.beta.agents.update(
     agent.id,
     version: agent.version,
-    model: "claude-opus-5-5"
+    model: {
+      id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_OPUS_5_5,
+      effort: "medium",
+      inference_geo: "us"
+    }
   )
+
+  puts updated_agent.model
   ```
 
   ```rust Rust
+  let model = BetaManagedAgentsModelConfigParams::new(BetaManagedAgentsModel::ClaudeOpus5_5)
+      .effort(BetaManagedAgentsEffortLevel::Medium)
+      .inference_geo("us");
   let params = AgentUpdateParams::new(&agent.id)
       .version(agent.version)
-      .model(BetaManagedAgentsModel::ClaudeOpus5_5);
-  client.beta().agents().update(params).await?;
+      .model(model);
+  let updated_agent = client.beta().agents().update(params).await?;
+
+  println!("{:#?}", updated_agent.model);
   ```
 
   ```hcl Terraform
-  resource "anthropic_beta_agent" "task_runner" {
-    name  = "Task Runner"
-    model = { id = "claude-opus-5-5" } # change this, then terraform apply
-    tools = [
-      { agent_toolset_20260401 = {} },
-    ]
-    system = "You are a task automation agent. Complete the task you are given end to end."
+  model = {
+    id            = "claude-opus-5-5"
+    effort        = { medium = {} }
+    inference_geo = "us"
   }
   ```
 </CodeGroup>
 
-[迁移指南](https://platform.claude.com/docs/zh-CN/about-claude/models/migration-guide)中记录的大多数模型级行为变化不需要您采取任何行动：
+### 保留旧模型的情况
 
-* **请求参数变化**（`max_tokens` (java, php: `maxTokens`; csharp, go: `MaxTokens`) 默认值、`thinking` (csharp, go: `Thinking`) 配置）无需您采取任何行动：Claude Managed Agents 运行时会处理它们。智能体定义不会公开这些字段。
-* **助手消息预填充**在基于事件的会话模型中不存在，因此迁移到拒绝预填充的模型无需您进行任何更改。
-* **工具参数 JSON 转义**无需您采取任何行动：运行时会在您收到 `agent.custom_tool_use` 事件之前解析这些参数。您看到的是结构化数据，而不是原始字符串。
+版本固定、定时部署以及列出该智能体的其他智能体会保留旧的智能体版本。请按照[当模型退役时](https://platform.claude.com/docs/zh-CN/managed-agents/migration#when-a-model-is-retired)中的说明，将每一项迁移到新版本。对于您在此过程中更新的每个智能体，都要重复此操作，因为它也会获得一个新版本。
 
-这些指南中的行为描述（模型有哪些不同的表现）仍然适用。迁移步骤（如何更改您的请求代码）则不适用。
+如果您的代码在创建会话时[覆盖模型](https://platform.claude.com/docs/zh-CN/managed-agents/sessions#override-agent-configuration-for-a-session)，请同时在那里设置新模型及其设置。
 
 ### 当模型退役时
 

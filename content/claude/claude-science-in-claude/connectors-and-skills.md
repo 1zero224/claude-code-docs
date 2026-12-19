@@ -31,7 +31,7 @@ The **Claude Science** plugin is in the **Claude Science: Research and analysis*
 | - | - |
 | Claude Science | Runs code on your data. Finds and checks papers, makes figures, reads long PDFs, and finds US federal funding opportunities on Grants.gov |
 | Biomedical literature | PubMed and bioRxiv |
-| Gene and protein lookup | Antibody Registry, Ensembl, Ensembl BioMart, Europe PMC, Human Protein Atlas, InterPro, MyGene.info, Ontology Lookup Service, QuickGO, and UniProt |
+| Gene and protein lookup | Alliance of Genome Resources, Antibody Registry, Ensembl, Ensembl BioMart, Europe PMC, Human Protein Atlas, InterPro, MyGene.info, Ontology Lookup Service, QuickGO, and UniProt |
 | Protein structure | AlphaFold DB, EMDB, and RCSB PDB |
 | Protein design | Sequence design with ProteinMPNN, SolubleMPNN, and LigandMPNN |
 | Small molecules | BindingDB, ChEBI, ChEMBL, PubChem, Rhea, and ZINC22 |
@@ -41,13 +41,22 @@ The **Claude Science** plugin is in the **Claude Science: Research and analysis*
 | Single cell | Combining and annotating cells with scvi-tools, plus CZ CELLxGENE CellGuide and GTEx Portal |
 | Pathways | Complex Portal, IntAct, Reactome, and STRING |
 | Omics datasets | ArrayExpress, GEO, MetaboLights, MGnify, and PRIDE |
-| Drug research | ChEMBL, ClinicalTrials.gov, Drugs\@FDA, Open Targets, openFDA drug labels, and PubMed. Builds a dossier on a disease or condition |
+| Drug research | ChEMBL, ClinicalTrials.gov, Drugs\@FDA, Open Targets, openFDA (drug labels, adverse event reports, recalls, shortages, and the National Drug Code Directory), and PubMed. Builds a dossier on a disease or condition |
 
 When you [connect your own compute](https://claude.com/docs/claude-science-in-claude/your-own-compute.md) with an NVIDIA GPU, Claude can run AlphaFold2, Boltz-2, DiffDock-L, ESM-2, Borzoi, scGPT, and other models. Claude can also run those six through a cloud GPU service's connector, and the service bills you for that use.
 
 Some plugins look things up on public websites. To reach them on a Pro, Max, or Ultra plan, Claude usually needs both **Allow plugin-listed web requests** and **Use the internet while making files** (in some accounts, **Allow network egress**) to be on in **Settings > Capabilities**. On Team and Enterprise plans, an Owner controls these settings.
 
 To see the websites a plugin uses and the terms for its databases and software, open the plugin in **Plugins** or **Customize**, whichever your sidebar shows.
+
+### Use plugins with a domain allowlist
+
+On Team and Enterprise plans, an Owner sets **Domain allowlist** in [**Organization settings > Capabilities**](https://claude.ai/admin-settings/capabilities). When the **Allow network egress** and **Allow plugin-listed web requests** toggles are both on there, code in the cloud can make the requests that a member's plugins list, even if **Domain allowlist** is **None**.
+
+* **To use R or install packages in the cloud**: turn on **Allow network egress**. If **Domain allowlist** is **None**, change it to **Package managers only**.
+* **To block package installs in the cloud**: set **Domain allowlist** to **None**, and leave package sites out of **Additional allowed domains**.
+
+**Domain allowlist** and **Additional allowed domains** also apply to Cowork tasks and to the virtual machine on members' computers. If members use a package mirror there, keep its host in **Additional allowed domains**.
 
 ### Allow a new site from a plugin update
 

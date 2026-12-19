@@ -24,6 +24,8 @@ description: 用户配置文件让 Anthropic 能够区分您各位客户的流�
 * [用户配置文件的工作原理](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/how-user-profiles-work)：如果您刚开始接触用户配置文件，或不确定是否需要它们。
 * [创建用户配置文件并归属请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests)：如果您负责编写创建用户配置文件并在每个请求中发送用户配置文件 ID 的代码。
 * [检查哪些终端客户符合条件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility)：如果您向终端客户提供零数据保留（ZDR），并且需要检查其中哪些客户符合条件。
+* [让终端客户申请零数据保留](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/end-customer-applications)：如果 Anthropic 告知您，您的终端客户需向 Anthropic 申请 ZDR，因此您无需自行检查他们。
 * [在云平台上使用用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms)：如果您通过云平台使用 Claude。
 * [管理用户配置文件](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/manage-profiles)：如果某个终端客户的详细信息发生了变化，或者 Anthropic 限制或封禁了您的某个用户配置文件。
 * [向终端客户发送 Verification Portal 链接](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal)：如果终端客户希望通过您的平台使用 Anthropic 计划（例如 Cyber Verification Program）。
+* [向您的客户提供 Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/platforms)：如果您接受 Enterprise Frontier Safeguards（EFS）条款，并向终端客户提供 EFS。

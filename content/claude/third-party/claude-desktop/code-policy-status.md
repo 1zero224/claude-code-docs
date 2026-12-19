@@ -20,7 +20,7 @@ Claude Desktop checks whether Claude Code managed settings replace your policy o
 >
 > These sessions have their own check:
 >
-> * **A session over SSH**: see [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#policy-status-on-the-remote-host)
+> * **A session over SSH**: see [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#policy-status-on-the-remote-host)
 > * **A Code session in WSL**: see [Policy status in WSL](#policy-status-in-wsl)
 
 ## How Claude Desktop reports a replaced policy
@@ -61,12 +61,12 @@ The `desktop_local_policy_check_failed` event carries these attributes:
 
 Claude Desktop sends the event when Claude Code first [answers no to the policy check](#how-claude-desktop-reports-a-replaced-policy), once for Code sessions and once for sessions in the Claude tab. It sends the event again if Claude Code answers no after a restart of Claude Desktop, or after it answered yes.
 
-The event doesn't name the device. To find the device, identify the user from the event's [user attribution](https://claude.com/docs/third-party/claude-desktop/telemetry.md#user-attribution) attributes, and ask that user.
+The event doesn't name the device. To find the device, identify the user from the event's [user attribution](https://claude.com/docs/third-party/claude-desktop/telemetry-export.md#user-attribution) attributes, and ask that user.
 
 ## Policy status in WSL
 
 In Claude Desktop 18.19841.0 or later, Claude Desktop asks Claude Code whether it applies your policy values in a Code session in WSL, once each time Claude Code starts there.
 
-If Claude Code answers no, the session continues and shows the message under [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-remote-sessions.md#policy-status-on-the-remote-host), with `wsl:<distribution>` in place of the host. Your collector receives the `desktop_ssh_policy_check_failed` event that the same section describes, with `backend_kind` set to `wsl`.
+If Claude Code answers no, the session continues and shows the message under [Policy status on the remote host](https://claude.com/docs/third-party/claude-desktop/ssh-policy.md#policy-status-on-the-remote-host), with `wsl:<distribution>` in place of the host. Your collector receives the [`desktop_ssh_policy_check_failed` event](https://claude.com/docs/third-party/claude-desktop/ssh-policy#policy-events-in-your-collector), with `backend_kind` set to `wsl`.
 
 To fix a distribution, set `parentSettingsBehavior` to `"merge"` in the Claude Code managed settings that the distribution uses. Claude Desktop doesn't ask again after each turn, so have the user start a new session to check the fix.

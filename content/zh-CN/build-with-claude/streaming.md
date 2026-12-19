@@ -408,25 +408,27 @@ data: {"type": "content_block_delta","index": 1,"delta": {"type": "input_json_de
 
 ### 思考增量
 
-在[启用流式传输的情况下使用思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)时，您将通过 `thinking_delta` 事件接收思考内容。这些增量对应于 `thinking` 内容块的 `thinking` 字段。
-
-对于思考内容，会在 `content_block_stop` 事件之前发送一个特殊的 `signature_delta` 事件。此签名用于验证思考块的完整性。
-
-当在思考配置中设置 `display: "omitted"` 时，不会流式传输任何思考文本。思考块会打开，接收一个 `thinking` 字符串为空的 `thinking_delta`，然后接收单个 `signature_delta`，随后关闭。使用 `display: "updates"`（beta）时，推理块以相同方式流式传输，只有某些模型在工具调用之间写入的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)才会流式传输携带文本的 `thinking_delta` 事件。请参阅[控制思考显示](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
-
-典型的思考增量如下所示：
+当您[在启用思考的情况下流式传输响应](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#streaming-thinking)时，`thinking_delta` 事件携带每个思考块 `thinking` 字段的文本：
 
 ```sse Thinking delta
 event: content_block_delta
 data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to find the GCD of 1071 and 462 using the Euclidean algorithm.\n\n1071 = 2 × 462 + 147"}}
 ```
 
-签名增量如下所示：
+在 `content_block_stop` 之前，会有一个 `signature_delta` 事件携带签名，API 使用该签名验证块的完整性：
 
 ```sse Signature delta
 event: content_block_delta
 data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b3hGgxBdjrkzLoky3dl1pkiMOYds..."}}
 ```
+
+[思考显示设置](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)决定思考增量携带哪些文本：
+
+* `"omitted"`：无文本。这是 Claude 4.7 及更高版本模型以及 Claude Mythos Preview 上的默认设置。
+* `"summarized"`：Claude 推理的摘要。
+* `"updates"`（beta）：仅包含某些模型在工具调用之间写入的[进度更新](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#progress-updates)。
+
+使用 `"omitted"` 或 `"updates"` 时，包含推理的思考块仍会流式传输至少一个 `thinking` 字符串为空的 `thinking_delta`，然后是其签名。
 
 ## 完整的 HTTP 流响应
 
@@ -1059,7 +1061,7 @@ data: {"type":"message_stop"}
 
 ### 带思考的流式传输请求
 
-此请求在流式传输中启用思考。`display: "summarized"` 设置会流式传输 Claude 推理的精简摘要，而不是完整的思维链。
+此请求使用[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)流式传输响应。它设置 `display: "summarized"` 以获取 Claude 推理的摘要，[许多模型默认会省略该摘要](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#controlling-thinking-display)。
 
 <CodeGroup>
   ```bash cURL
@@ -1078,7 +1080,7 @@ data: {"type":"message_stop"}
       "messages": [
         {
           "role": "user",
-          "content": "What is the greatest common divisor of 1071 and 462?"
+          "content": "Plan a no-downtime move of a 2 TB orders table."
         }
       ]
     }'
@@ -1089,7 +1091,7 @@ data: {"type":"message_stop"}
     --model claude-opus-5-5 \
     --max-tokens 20000 \
     --thinking '{type: adaptive, display: summarized}' \
-    --message '{role: user, content: What is the greatest common divisor of 1071 and 462?}'
+    --message '{role: user, content: Plan a no-downtime move of a 2 TB orders table.}'
   ```
 
   ```python Python
@@ -1102,7 +1104,7 @@ data: {"type":"message_stop"}
       messages=[
           {
               "role": "user",
-              "content": "What is the greatest common divisor of 1071 and 462?",
+              "content": "Plan a no-downtime move of a 2 TB orders table.",
           }
       ],
   ) as stream:
@@ -1126,7 +1128,7 @@ data: {"type":"message_stop"}
     messages: [
       {
         role: "user",
-        content: "What is the greatest common divisor of 1071 and 462?"
+        content: "Plan a no-downtime move of a 2 TB orders table."
       }
     ]
   });
@@ -1156,7 +1158,7 @@ data: {"type":"message_stop"}
       Model = Model.ClaudeOpus5_5,
       MaxTokens = 20000,
       Thinking = new ThinkingConfigAdaptive { Display = Display.Summarized },
-      Messages = [new UserMessageParam { Content = "What is the greatest common divisor of 1071 and 462?" }]
+      Messages = [new UserMessageParam { Content = "Plan a no-downtime move of a 2 TB orders table." }]
   };
 
   await foreach (var msg in client.Messages.CreateStreaming(parameters))
@@ -1177,7 +1179,7 @@ data: {"type":"message_stop"}
   		},
   	},
   	Messages: []anthropic.MessageParam{
-  		anthropic.NewUserMessage(anthropic.NewTextBlock("What is the greatest common divisor of 1071 and 462?")),
+  		anthropic.NewUserMessage(anthropic.NewTextBlock("Plan a no-downtime move of a 2 TB orders table.")),
   	},
   })
 
@@ -1207,7 +1209,7 @@ data: {"type":"message_stop"}
       .thinking(ThinkingConfigAdaptive.builder()
           .display(ThinkingConfigAdaptive.Display.SUMMARIZED)
           .build())
-      .addUserMessage("What is the greatest common divisor of 1071 and 462?")
+      .addUserMessage("Plan a no-downtime move of a 2 TB orders table.")
       .build();
 
   try (var streamResponse = client.messages().createStreaming(params)) {
@@ -1230,7 +1232,7 @@ data: {"type":"message_stop"}
   $stream = $client->messages->createStream(
       maxTokens: 20000,
       messages: [
-          ['role' => 'user', 'content' => 'What is the greatest common divisor of 1071 and 462?']
+          ['role' => 'user', 'content' => 'Plan a no-downtime move of a 2 TB orders table.']
       ],
       model: Model::CLAUDE_OPUS_5_5,
       thinking: ['type' => 'adaptive', 'display' => 'summarized'],
@@ -1249,7 +1251,7 @@ data: {"type":"message_stop"}
     max_tokens: 20000,
     thinking: { type: "adaptive", display: "summarized" },
     messages: [
-      { role: "user", content: "What is the greatest common divisor of 1071 and 462?" }
+      { role: "user", content: "Plan a no-downtime move of a 2 TB orders table." }
     ]
   )
 
@@ -1276,7 +1278,7 @@ data: {"type":"message_stop"}
 
   let client = anthropic::Client::from_env()?;
 
-  let question = MessageParam::user("What is the greatest common divisor of 1071 and 462?");
+  let question = MessageParam::user("Plan a no-downtime move of a 2 TB orders table.");
   let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 20_000)
       .thinking(ThinkingConfigAdaptive::new().display(ThinkingDisplayMode::Summarized));
 
@@ -1294,6 +1296,8 @@ data: {"type":"message_stop"}
   ```
 </CodeGroup>
 
+Claude 会决定是否进行思考。当它进行思考时，思考块会在文本之前流式传输，如以下精简后的响应所示：
+
 ```sse Response
 event: message_start
 data: {"type": "message_start", "message": {"id": "msg_01...", "type": "message", "role": "assistant", "content": [], "model": "claude-opus-5-5", "stop_reason": null, "stop_sequence": null}}
@@ -1302,16 +1306,7 @@ event: content_block_start
 data: {"type": "content_block_start", "index": 0, "content_block": {"type": "thinking", "thinking": "", "signature": ""}}
 
 event: content_block_delta
-data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to find the GCD of 1071 and 462 using the Euclidean algorithm.\n\n1071 = 2 × 462 + 147"}}
-
-event: content_block_delta
-data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "\n462 = 3 × 147 + 21"}}
-
-event: content_block_delta
-data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "\n147 = 7 × 21 + 0"}}
-
-event: content_block_delta
-data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "\nThe remainder is 0, so GCD(1071, 462) = 21."}}
+data: {"type": "content_block_delta", "index": 0, "delta": {"type": "thinking_delta", "thinking": "I need to plan a zero-downtime move of the 2TB orders table, but the database and target aren't specified. I'll state my assumptions and lay out a plan with branches for the likely cases."}}
 
 event: content_block_delta
 data: {"type": "content_block_delta", "index": 0, "delta": {"type": "signature_delta", "signature": "EqQBCgIYAhIM1gbcDa9GJwZA2b3hGgxBdjrkzLoky3dl1pkiMOYds..."}}
@@ -1323,7 +1318,7 @@ event: content_block_start
 data: {"type": "content_block_start", "index": 1, "content_block": {"type": "text", "text": ""}}
 
 event: content_block_delta
-data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "The greatest common divisor of 1071 and 462 is **21**."}}
+data: {"type": "content_block_delta", "index": 1, "delta": {"type": "text_delta", "text": "# No-downtime move of a 2 TB orders table\n\nI'm assuming Postgres or MySQL..."}}
 
 event: content_block_stop
 data: {"type": "content_block_stop", "index": 1}
@@ -1683,13 +1678,16 @@ data: {"type":"message_stop"}
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed), [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
-| 可用<sup>1</sup> | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) |
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用<sup>1</sup> | 所有模型 |
 
 1. Amazon Bedrock 的 `bedrock-runtime` 端点不以普通服务器发送事件的形式进行流式传输。

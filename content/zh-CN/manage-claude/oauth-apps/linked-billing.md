@@ -175,13 +175,11 @@ Linked billing在所有模型上处于 beta 阶段。
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta<sup>1</sup> | Claude API |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta<sup>1</sup> | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
 
 1. 只有发送 `billing_policy` 的请求才需要 beta 标头。
 

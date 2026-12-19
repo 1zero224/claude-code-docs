@@ -1,8 +1,8 @@
 # 在 Mac 上通过 Claude Desktop 使用快速输入
 
-快速输入是 Mac 上 Claude Desktop 的重新设计体验，让您可以从计算机上的任何位置即时访问 Claude。通过快速输入，您可以启动聊天、捕获屏幕截图、共享应用程序窗口，以及使用语音听写与 Claude 交互，而无需离开当前任务。
+快速输入是 Mac 版 Claude Desktop 的重新设计体验，让您可以从计算机上的任何位置即时访问 Claude。通过快速输入，您可以启动聊天、捕获屏幕截图、共享应用程序窗口，以及使用语音听写与 Claude 交互，而无需离开当前任务。
 
-快速输入适用于所有使用 macOS 上 Claude Desktop 的 Claude 用户（免费版、专业版、Max、Ultra、团队版和企业版计划）。
+快速输入适用于所有使用 macOS 版 Claude Desktop 的 Claude 用户（免费版、专业版、Max、Ultra、团队版和企业版计划）。
 
 ## 主要功能
 
@@ -40,7 +40,7 @@
 
 启用后，双击 Option 将打开一个文本框，您可以在其中输入消息并启动新聊天。您也可以点击“新聊天”查看您最近的五个对话。
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797509700&amp;signature=1b1c9a6555ac2ef1b958315c5e185865a7bdb1d0b072cb4246770363fbeb2611&amp;req=dSguFcl2lYJZXPMW1HO4zWggDtlUppWdRC8c%2FcM5c2L%2B%2BmByXH80Y7nBrzHl%0AQlyZLHWlp73LJxkWon0%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/1893088365/2ca4b782dda90abea1fe5f4150af/CleanShot+2025-12-18+at+13_14_30%402x.png?expires=1797678900&amp;signature=b8527d9dac4e090aa3224957ed183472092ff0f811fe603cfe21f54f6812e1ad&amp;req=dSguFcl2lYJZXPMW1HO4zWggDtlXoZSTRC8c%2FcM5c2J03Hpn9pes0jfUAYA0%0AlO%2Fw68fQ2FQ2ByI2Isc%3D%0A)
 
 ### 启用“听写新聊天消息”快捷键（可选）
 
@@ -136,7 +136,7 @@
 
 - **语音识别**：语音听写所需（仅限 macOS 14+）。
 
-您可以在系统设置 > 隐私和安全中查看或更改这些权限。
+您可以在系统设置 > 隐私与安全中查看或更改这些权限。
 
 ## 常见用例
 
@@ -158,7 +158,7 @@
 
 ### 我可以在 Windows 上使用快速输入吗？
 
-不可以。快速输入目前仅适用于 macOS 用户。Windows 用户仍可以访问 Claude Desktop，但没有快速输入功能。
+不可以。快速输入目前仅适用于 macOS 用户。Windows 用户仍可以访问 Claude Desktop，但没有快速输入功能。在免费版、专业版、Max 和 Ultra 计划上，您可以使用快速写入（测试版）在几乎任何应用中听写或要求 Claude 写作。了解更多关于**[在 Claude Desktop 中使用快速写入](https://support.claude.com/en/articles/18981055)**的信息。
 
 ### 使用听写时我的语音会被录制吗？
 

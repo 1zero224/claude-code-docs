@@ -84,7 +84,7 @@ You can serve a marketplace as static files from a web server, artifact reposito
 }
 ```
 
-Claude Desktop verifies each archive's `sha256` before unpacking it. If any archive in a fetch fails to download or fails its digest check, Claude Desktop installs nothing from that fetch and retries on the next sync.
+Claude Desktop verifies each archive's `sha256` before unpacking it. If an archive fails to download or fails its digest check, Claude Desktop doesn't install that archive, and the marketplace's other plugins stay available. A device that already has the plugin keeps the earlier version. Before Claude Desktop 19.39161.0, one failed archive makes the app install nothing from that fetch and retry on the next sync.
 
 A plugin's `source` can also point at a git repository. Claude Desktop clones that repository without a credential, so the device needs git and your perimeter firewall must allow the repository's host. The plugin installs automatically only when its `source` has a full commit SHA in `sha`.
 
@@ -239,7 +239,7 @@ Have the helper print one of these forms to stdout:
 The helper runs with these limits:
 
 * **Arguments**: the helper gets no arguments and isn't told which marketplace it runs for, so use a separate helper for each credential
-* **Path**: each entry takes one `credentialHelper` path, used on every operating system. To use a different path on some devices, give those devices their own configuration.
+* **Path**: each entry takes one `credentialHelper` path. Where device management delivers the configuration, put each operating system's path in that system's profile or registry policy. In the Enterprise Admin Console, give each group of users its own marketplace list with [per-group permission policies](https://claude.com/docs/third-party/claude-desktop/admin-console.md#per-group-permission-policies). Install the helper in a folder that only administrators can change, such as a folder under `C:\Program Files` on Windows.
 * **Proxy**: the executable gets `HTTPS_PROXY` and `HTTP_PROXY` for the marketplace's host. If the server that issues your token needs a different proxy, set it inside the executable.
 
 ## Roll out marketplace updates
@@ -247,7 +247,7 @@ The helper runs with these limits:
 Publish a new version in the way that matches your marketplace:
 
 * **Git marketplace**: push the change to the branch, or move the tag. If the marketplace is pinned, set `ref` to the new commit SHA and deploy the configuration.
-* **`url` marketplace**: publish the new archive, then update its `url` and `sha256` in `marketplace.json`. If the marketplace is pinned, update `manifestSha256` and deploy the configuration.
+* **`url` marketplace**: publish the new archive, then update its `url` and `sha256` in `marketplace.json`. If the marketplace is pinned, update `manifestSha256` and deploy the configuration. In Claude Desktop 19.39161.0 or later, users can't add plugins from the marketplace while their `manifestSha256` doesn't match the file.
 
 A pinned marketplace syncs when the device receives the new pin. An unpinned marketplace syncs at launch, about every 10 minutes, and when a user opens a new session, **Plugins**, or **Settings**.
 
@@ -258,7 +258,7 @@ In Claude Desktop 19.28495.1 or later, you can also withdraw one plugin by takin
 > [accordion] Server load and update delays for unpinned marketplaces
 >
 > * **What counts as a change**: a new commit, or any changed byte in a hosted `marketplace.json`, so keep timestamps out of that file. A new zip at the same URL goes unseen until `marketplace.json` changes.
-> * **What your server gets**: each device asks a git server for the latest commit, or requests `marketplace.json`, at most once every 10 seconds per marketplace. After any change, each device clones the repository again, or downloads every archive that `marketplace.json` lists
+> * **What your server gets**: each device asks a git server for the latest commit, or requests `marketplace.json`, at most once every 10 seconds per marketplace. After any change, each device clones the repository again, or downloads the archives that it needs for the plugins that it uses. Before Claude Desktop 19.39161.0, each device downloads every archive that `marketplace.json` lists
 > * **If the server is slow or an update fails**: a session waits up to 5 seconds for the marketplace's answer and up to 30 seconds in all, then starts with the copy it has. After a check that fails or gets no answer, or a new version that doesn't install, new sessions don't ask that marketplace again for five minutes. In Claude Desktop 19.28495.1 or later, once a marketplace's checks have failed for a day, the **Plugins** page shows "Couldn’t update this marketplace for over a day" under it, with the reason.
 > * **With `userGit` or `credentialHelper`**: when a user opens or returns to a new session, or opens Plugins or Settings, Claude Desktop checks at most once every five minutes. A new skill can be missing from the `/` list until the user sends the first message
 

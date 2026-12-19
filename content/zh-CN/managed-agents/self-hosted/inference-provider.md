@@ -27,7 +27,7 @@ description: 将模型调用从您自托管的 Claude Managed Agents 服务器�
 
 在除 `anthropic` 之外的所有取值下，服务器都不需要 Claude API 密钥。它会忽略 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN` 和 `ANTHROPIC_BASE_URL`。唯一的例外是您让服务器从这些变量之一读取其密钥的[模型网关](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)。
 
-智能体使用模型的 Claude API ID 来指定模型，例如 `claude-opus-5-5`。服务器会转换该 ID，因此同一个智能体定义无需修改即可在任何提供该模型的提供商下运行。
+智能体使用模型的 Claude API ID 来指定模型，例如 `claude-opus-5-5`。服务器会转换该 ID，因此同一个智能体定义无需修改即可在任何提供该模型的提供商下运行。如果该模型比您的服务器版本更新，您可能需要[将其添加到服务器的设置中](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#use-a-newer-model)。
 
 某些工具和智能体设置取决于提供商。在选择提供商之前，请查看[各推理提供商的功能支持](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider/feature-support)。
 
@@ -256,3 +256,22 @@ level=INFO msg="upstream credential resolved" provider=bedrock
 这一行并不能证明您的账户已启用某个模型。缺失的模型会在首次使用它的轮次中以 `session.error` 的形式出现。
 
 您在 `ANTHROPIC_BASE_URL` 中指定的网关可能会拒绝[服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback)字段或标头。如果每个轮次都因此失败，请在[设置文件](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#where-settings-go)中将 `inference.model_fallback` 设置为 `false`。
+
+## 使用更新的模型
+
+要使用比您的服务器版本更新的模型，请按照您的提供商对应的行操作。如果您更改了设置，请[重启您的服务器](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#apply-a-change-to-the-settings-file)。
+
+| `inference.provider` | 操作 |
+| ----- | ----- |
+| `anthropic` 或 `bedrock` | 通常无需任何操作。服务器会在提供商的模型列表中找到该模型。 |
+| `vertex` 或 `foundry` | 将该模型添加到 [`model_id_overrides`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#map-a-model-id-that-differs)。如果您的账户使用 Claude API ID，请将该 ID 映射到其自身。 |
+| `gateway` | 将该模型添加到 [`model_map`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#model-gateway)，与您对每个模型的操作相同。 |
+
+使用 `anthropic` 或 `bedrock` 时，如果服务器未找到该模型，保存智能体会失败并返回 `model is not supported`。请检查以下原因：
+
+* **服务器无法读取模型列表：** 使用 `bedrock` 时，请检查[列表权限和 `inference.list_models`](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#amazon-bedrock)。使用 `anthropic` 时，`ANTHROPIC_BASE_URL` 中的网关可能不提供该列表。要在没有列表的情况下使用该模型，请添加一个[模型条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#model-entries)。
+* **Amazon Bedrock 以另一个 ID 列出该模型：** 例如，该模型没有 ID 以您的 `model_id_prefix` 开头的[推理配置文件](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#api-model-ids)。请[映射该模型 ID](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/inference-provider#map-a-model-id-that-differs)。
+
+无论使用哪个提供商，对于更新的模型，`system.message` 事件默认处于关闭状态。在开启它们之前，请参阅[模型条目](https://platform.claude.com/docs/zh-CN/managed-agents/self-hosted/configuration-reference#model-entries)中的 `system_message_supported`。
+
+如果您添加了模型条目，请设置其 `effort_default`。否则，该模型可能会继承较早模型的默认 effort 级别。

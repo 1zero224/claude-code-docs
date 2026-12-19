@@ -110,7 +110,7 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 
 如需迁移，请参阅 Claude Opus 5.5 迁移指南中的[从 Claude Opus 4.5 或更早版本迁移](https://platform.claude.com/docs/zh-CN/models/opus-5-5/migration-guide#migrating-from-claude-opus-45)。
 
-如果您使用 Claude API 以外的平台，请参阅[概述](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)了解适用的日期。有关需要更改的内容，请参阅[迁移到替代方案](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#migrating-to-replacements)。
+如果您使用 Claude API 以外的平台，请参阅[哪些退役日期适用于您](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)。
 
 ### 2026-09-30：Claude Sonnet 4.5 模型
 
@@ -128,7 +128,7 @@ Anthropic 希望在未来某个时候能够再次公开提供过去的模型。�
 
 如需迁移，请参阅 Claude Sonnet 5.5 迁移指南中的[从 Claude Sonnet 4.5 或更早版本迁移](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/migration-guide#migrating-from-sonnet-45)。
 
-如果您使用 Claude API 以外的平台，请参阅[概述](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)了解适用的日期。
+如果您使用 Claude API 以外的平台，请参阅[哪些退役日期适用于您](https://platform.claude.com/docs/zh-CN/about-claude/model-deprecations#overview)。
 
 ### 2026-06-05：Claude Opus 4.1 模型
 

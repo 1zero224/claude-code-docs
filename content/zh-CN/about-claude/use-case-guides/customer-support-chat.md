@@ -181,9 +181,9 @@ pip install anthropic streamlit python-dotenv
 
 ### 选择合适的 Claude 模型
 
-模型的选择取决于成本、准确性和响应时间之间的权衡。
+模型的选择取决于成本、准确性和响应时间之间的权衡。若要在三者之间取得平衡，请从 Claude Opus 5.5 开始。它甚至适用于最复杂的支持场景，这些场景需要在长时间、多步骤对话中进行深度推理。
 
-对于客户支持聊天，Claude Opus 5.5 非常适合在智能、“latency”（延迟）和成本之间取得平衡，包括需要在长时间、多步骤对话中进行深度推理的最复杂支持场景。然而，如果您的对话流程包含多个提示，涉及 RAG、工具使用或长上下文提示，Claude Haiku 5.5 可能更适合优化延迟。[Effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 是其控制速度的主要手段：`low` 是最快的级别，适合聊天和简短的工具任务。
+如需更快的回复，请降低 [effort](https://platform.claude.com/docs/zh-CN/build-with-claude/effort) 级别。如果"retrieval-augmented generation"（检索增强生成，即 RAG）、工具使用或长提示仍然导致回复过慢，请尝试 Claude Haiku 5.5。该模型在 `low` effort 下速度最快，适合聊天和简短的工具任务。
 
 ### 构建强大的提示
 
@@ -1064,7 +1064,8 @@ def get_quote(make, model, year, mileage, driver_age):
   use anthropic::{
       Client,
       types::messages::{
-          Message, MessageCreateParams, MessageParam, StopReason, ToolResultBlockParam, ToolUseBlock,
+          Message, MessageCreateParams, MessageParam, Model, StopReason, Tool, ToolResultBlockParam,
+          ToolUseBlock,
       },
   };
 
@@ -1085,9 +1086,13 @@ def get_quote(make, model, year, mileage, driver_age):
       }
 
       async fn generate_message(&self, max_tokens: i64) -> anyhow::Result<Message> {
-          let params = MessageCreateParams::new(MODEL, self.messages.clone(), max_tokens)
+          let params = MessageCreateParams::builder()
+              .model(MODEL)
+              .max_tokens(max_tokens)
+              .messages(self.messages.clone())
               .system(IDENTITY)
-              .tools(tools());
+              .tools(tools())
+              .build();
           Ok(self.client.messages().create(params).await?)
       }
 
@@ -1106,17 +1111,16 @@ def get_quote(make, model, year, mileage, driver_age):
           }
 
           let response_text = response.text();
-          if response_text.is_empty() {
-              anyhow::bail!("An error occurred: Unexpected response type");
-          }
+          anyhow::ensure!(
+              !response_text.is_empty(),
+              "An error occurred: Unexpected response type"
+          );
           self.messages.push(MessageParam::assistant(&response_text));
           Ok(response_text)
       }
 
       fn handle_tool_use(call: &ToolUseBlock) -> anyhow::Result<ToolResultBlockParam> {
-          if call.name != "get_quote" {
-              anyhow::bail!("An unexpected tool was used");
-          }
+          anyhow::ensure!(call.name == "get_quote", "An unexpected tool was used");
 
           let premium = get_quote(call.parse_input()?);
           Ok(call.result(format!("Quote generated: ${premium:.2} per month")))

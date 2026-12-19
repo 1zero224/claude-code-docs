@@ -51,7 +51,7 @@ featureMetadata:
 ```json
 {
   "model": "claude-opus-5-5",
-  "max_tokens": 4096,
+  "max_tokens": 16000,
   "messages": [
     {
       "role": "user",
@@ -70,14 +70,22 @@ featureMetadata:
 
 以下程序是[在循环中压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand#compact-in-a-loop)中的循环，经过修改以保留最后两个轮次。高亮显示的行表示它与原循环的不同之处。
 
-<CodeGroup exclude="shell">
+<CodeGroup exclude="shell:cURL, shell:CLI">
+  <CodeGroupItem language="cURL">
+    此工作流需要的逻辑超出了单个 shell 命令的能力范围。请使用 Anthropic SDK 来运行它。
+  </CodeGroupItem>
+
+  <CodeGroupItem language="CLI">
+    此工作流需要的逻辑超出了单个 shell 命令的能力范围。请使用 Anthropic SDK 来运行它。
+  </CodeGroupItem>
+
   ```python Python
   from anthropic.types.beta import BetaMessageParam
 
   client = anthropic.Anthropic()
 
   # 请将此值设为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
-  COMPACT_AT_TOKENS = 2500
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
   KEEP_TURNS = 2
 
@@ -104,16 +112,16 @@ featureMetadata:
       )
       history.append({"role": "assistant", "content": response.content})
 
-      # 下一个请求也会发送此回复，因此需将其计入。
+      # 下一次请求也会发送此回复，因此需将其计入。
       conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
       if conversation_tokens > COMPACT_AT_TOKENS and KEEP_TURNS < turn < len(QUESTIONS):
-          # 一个轮次包含一条用户消息和一条助手回复，
+          # 一轮包含一条用户消息和一条助手回复，
           # 因此保留的轮次以用户消息开头。
           split = -2 * KEEP_TURNS
           older, recent = history[:split], history[split:]
           summary = client.beta.messages.create(
               model="claude-opus-5-5",
-              max_tokens=4096,
+              max_tokens=16000,
               system=SYSTEM,
               betas=["compact-2026-09-04"],
               messages=older,
@@ -127,8 +135,8 @@ featureMetadata:
   ```typescript TypeScript
   const client = new Anthropic();
 
-  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  const compactAtTokens = 2500;
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
+  const compactAtTokens = 2000;
   const systemPrompt = "You help design a recipe app's data model. Keep answers short.";
   const keepTurns = 2;
 
@@ -156,15 +164,15 @@ featureMetadata:
     });
     history.push({ role: "assistant", content: response.content });
 
-    // 下一个请求也会发送此回复，因此需将其计入。
+    // 下一个请求也会发送此回复，因此需要将其计入。
     const conversationTokens = response.usage.input_tokens + response.usage.output_tokens;
     if (conversationTokens > compactAtTokens && turn > keepTurns && turn < questions.length) {
-      // 一个轮次包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+      // 一轮包含一条用户消息和一条助手回复，因此保留的轮次从用户消息开始。
       const older = history.slice(0, -2 * keepTurns);
       const recent = history.slice(-2 * keepTurns);
       const summary = await client.beta.messages.create({
         model: "claude-opus-5-5",
-        max_tokens: 4096,
+        max_tokens: 16000,
         system: systemPrompt,
         betas: ["compact-2026-09-04"],
         messages: older,
@@ -185,8 +193,8 @@ featureMetadata:
 
   AnthropicClient client = new();
 
-  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  const int CompactAtTokens = 2500;
+  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const int CompactAtTokens = 2000;
   const string SystemPrompt = "You help design a recipe app's data model. Keep answers short.";
   const int KeepTurns = 2;
 
@@ -224,13 +232,13 @@ featureMetadata:
       var conversationTokens = response.Usage.InputTokens + response.Usage.OutputTokens;
       if (conversationTokens > CompactAtTokens && turn > KeepTurns && turn < questions.Length)
       {
-          // 一个轮次包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+          // 一轮包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
           var older = history[..^(2 * KeepTurns)];
           var recent = history[^(2 * KeepTurns)..];
           var summary = await client.Beta.Messages.Create(new MessageCreateParams
           {
               Model = Model.ClaudeOpus5_5,
-              MaxTokens = 4096,
+              MaxTokens = 16000,
               System = SystemPrompt,
               Betas = [AnthropicBeta.Compact2026_09_04],
               Messages = older,
@@ -256,8 +264,8 @@ featureMetadata:
   ctx := context.Background()
   client := anthropic.NewClient()
 
-  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  const compactAtTokens = 2500
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
+  const compactAtTokens = 2000
   system := []anthropic.BetaTextBlockParam{{Text: "You help design a recipe app's data model. Keep answers short."}}
   const keepTurns = 2
 
@@ -291,12 +299,12 @@ featureMetadata:
   	// 下一个请求也会发送此回复，因此需将其计入。
   	conversationTokens := response.Usage.InputTokens + response.Usage.OutputTokens
   	if conversationTokens > compactAtTokens && turn > keepTurns && turn < len(questions) {
-  		// 一轮对话包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+  		// 一轮包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
   		split := len(history) - 2*keepTurns
   		older, recent := history[:split], history[split:]
   		summary, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
   			Model:     anthropic.ModelClaudeOpus5_5,
-  			MaxTokens: 4096,
+  			MaxTokens: 16000,
   			System:    system,
   			Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaCompact2026_09_04},
   			Messages:  older,
@@ -322,8 +330,8 @@ featureMetadata:
   import com.anthropic.models.beta.messages.BetaStopReason;
   import com.anthropic.models.beta.messages.MessageCreateParams;
 
-  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  static final long COMPACT_AT_TOKENS = 2500;
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
+  static final long COMPACT_AT_TOKENS = 2000;
   static final String SYSTEM = "You help design a recipe app's data model. Keep answers short.";
   static final int KEEP_TURNS = 2;
 
@@ -354,14 +362,14 @@ featureMetadata:
           var response = client.beta().messages().create(params);
           history.add(response.toParam());
 
-          // 下一个请求也会发送此回复，因此需将其计入。
+          // 下一个请求也会发送此回复，因此要将其计入。
           long conversationTokens = response.usage().inputTokens() + response.usage().outputTokens();
           if (conversationTokens > COMPACT_AT_TOKENS && turn > KEEP_TURNS && turn < questions.size()) {
-              // 一个轮次包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+              // 一个轮次由一条用户消息和一条助手回复组成，因此保留的轮次以用户消息开头。
               var older = history.subList(0, history.size() - 2 * KEEP_TURNS);
               var summaryParams = MessageCreateParams.builder()
                   .model(Model.CLAUDE_OPUS_5_5)
-                  .maxTokens(4096)
+                  .maxTokens(16000)
                   .system(SYSTEM)
                   .addBeta(AnthropicBeta.COMPACT_2026_09_04)
                   .messages(older)
@@ -387,8 +395,8 @@ featureMetadata:
 
   $client = new Client();
 
-  // 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  const COMPACT_AT_TOKENS = 2500;
+  // 请将此值设为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+  const COMPACT_AT_TOKENS = 2000;
   const SYSTEM = "You help design a recipe app's data model. Keep answers short.";
   const KEEP_TURNS = 2;
 
@@ -416,15 +424,15 @@ featureMetadata:
       );
       $history[] = BetaMessageParam::with(role: Role::ASSISTANT, content: $response->content);
 
-      // 下一个请求也会发送此回复，因此需将其计入。
+      // 下一次请求也会发送此回复，因此需要将其计入。
       $conversationTokens = $response->usage->inputTokens + $response->usage->outputTokens;
       if ($conversationTokens > COMPACT_AT_TOKENS && $turn > KEEP_TURNS && $turn < count($questions)) {
-          // 一个轮次包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+          // 一轮包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
           $older = array_slice($history, 0, -2 * KEEP_TURNS);
           $recent = array_slice($history, -2 * KEEP_TURNS);
           $summary = $client->beta->messages->create(
               model: Model::CLAUDE_OPUS_5_5,
-              maxTokens: 4096,
+              maxTokens: 16000,
               system: SYSTEM,
               betas: [AnthropicBeta::COMPACT_2026_09_04],
               messages: $older,
@@ -441,8 +449,8 @@ featureMetadata:
   ```ruby Ruby
   client = Anthropic::Client.new
 
-  # 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短的对话也会触发压缩。
-  COMPACT_AT_TOKENS = 2500
+  # 请将此值设置为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
+  COMPACT_AT_TOKENS = 2000
   SYSTEM = "You help design a recipe app's data model. Keep answers short."
   KEEP_TURNS = 2
 
@@ -472,11 +480,11 @@ featureMetadata:
     # 下一个请求也会发送此回复，因此需将其计入。
     conversation_tokens = response.usage.input_tokens + response.usage.output_tokens
     if conversation_tokens > COMPACT_AT_TOKENS && turn > KEEP_TURNS && turn < questions.length
-      # 一个轮次包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
+      # 一轮包含一条用户消息和一条助手回复，因此保留的轮次以用户消息开头。
       older, recent = history[...-2 * KEEP_TURNS], history.last(2 * KEEP_TURNS)
       summary = client.beta.messages.create(
         model: Anthropic::Model::CLAUDE_OPUS_5_5,
-        max_tokens: 4096,
+        max_tokens: 16000,
         system_: SYSTEM,
         betas: [Anthropic::AnthropicBeta::COMPACT_2026_09_04],
         messages: older,
@@ -491,60 +499,71 @@ featureMetadata:
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaCompactionConfig, BetaMessageParam, BetaStopReason, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaCompactionConfig, BetaMessageParam, BetaStopReason, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  // 请将此值设为接近您实际的输入预算。此处设得较低，以便简短对话也会触发压缩。
-  const COMPACT_AT_TOKENS: i64 = 2500;
-  const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
-  const KEEP_TURNS: usize = 2;
+      // 请将此值设置为接近您实际的输入预算。此处设得较低，以便短对话也会触发压缩。
+      const COMPACT_AT_TOKENS: i64 = 2000;
+      const SYSTEM: &str = "You help design a recipe app's data model. Keep answers short.";
+      const KEEP_TURNS: usize = 2;
 
-  let questions = [
-      "What are the main entities in the data model?",
-      "Which fields should Recipe have?",
-      "Which fields should Ingredient have?",
-      "Which fields should RecipeIngredient have?",
-      "Which fields should Step have?",
-      "Which indexes should these tables have?",
-      "Which fields should be required?",
-      "Which fields should have default values?",
-  ];
+      let questions = [
+          "What are the main entities in the data model?",
+          "Which fields should Recipe have?",
+          "Which fields should Ingredient have?",
+          "Which fields should RecipeIngredient have?",
+          "Which fields should Step have?",
+          "Which indexes should these tables have?",
+          "Which fields should be required?",
+          "Which fields should have default values?",
+      ];
 
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 8192)
-      .system(SYSTEM)
-      .add_beta(AnthropicBeta::Compact2026_09_04);
-  for (turn, question) in (1..).zip(questions) {
-      params = params.add_message(BetaMessageParam::user(question));
-      let response = client.beta().messages().create(&params).await?;
-      // 下一个请求也会发送此回复，因此需将其计入。
-      let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
-      params = params.add_message(response);
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(8192)
+          .messages([])
+          .system(SYSTEM)
+          .add_beta(AnthropicBeta::Compact2026_09_04)
+          .build();
+      for (turn, question) in (1..).zip(questions) {
+          params = params.add_message(BetaMessageParam::user(question));
+          let response = client.beta().messages().create(&params).await?;
+          // 下一个请求也会发送此回复，因此需将其计入。
+          let conversation_tokens = response.usage.input_tokens + response.usage.output_tokens;
+          params = params.add_message(response);
 
-      if conversation_tokens > COMPACT_AT_TOKENS && KEEP_TURNS < turn && turn < questions.len() {
-          // 一个轮次包含一条用户消息和一条助手回复，
-          // 因此保留的轮次以用户消息开头。
-          let split = params.messages.len() - 2 * KEEP_TURNS;
-          let older = params.messages[..split].to_vec();
-          let summary_params = params
-              .clone()
-              .max_tokens(4096)
-              .messages(older)
-              .compaction(BetaCompactionConfig::summarize());
-          let summary = client.beta().messages().create(summary_params).await?;
-          if summary.stop_reason == Some(BetaStopReason::Compaction) {
-              params.messages.splice(..split, [summary.into()]);
-              println!("Kept {KEEP_TURNS} turns after the block");
+          if conversation_tokens > COMPACT_AT_TOKENS && KEEP_TURNS < turn && turn < questions.len() {
+              // 一轮（turn）由一条用户消息和一条助手回复组成，
+              // 因此保留的轮次以用户消息开头。
+              let split = params.messages.len() - 2 * KEEP_TURNS;
+              let older = params.messages[..split].to_vec();
+              let summary_params = params
+                  .clone()
+                  .max_tokens(16_000)
+                  .messages(older)
+                  .compaction(BetaCompactionConfig::summarize());
+              let summary = client.beta().messages().create(summary_params).await?;
+              if summary.stop_reason == Some(BetaStopReason::Compaction) {
+                  params.messages.splice(..split, [summary.into()]);
+                  println!("Kept {KEEP_TURNS} turns after the block");
+              }
           }
       }
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -558,7 +577,7 @@ featureMetadata:
 
 ## 保持保留轮次中的思考有效
 
-如果您在支持[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的模型上发回思考块，则保留轮次中的思考仅在[保留的思考保持有效的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)成立时才保持有效，其中一个条件限制了切分点可以落在的位置。
+本节适用于您在支持[保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking)的模型上发回思考块的情况。保留轮次中的思考仅在[保留的思考保持有效的条件](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-thinking-blocks#conditions-for-kept-thinking-to-stay-valid)成立时才保持有效。其中一个条件限制了切分点可以落在的位置。
 
 该程序的切分点位于一条回复与下一条 `user` 消息之间，满足该条件。在您已发出的某个请求的末尾进行切分同样满足该条件：精确压缩该请求的 `messages`，并保留您的历史记录自那以后新增的所有内容。
 
@@ -568,17 +587,35 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+#### Claude API
 
-* 可用性：可用
-
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| Beta | Claude API | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), Claude Mythos Preview, [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed), [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview) |
-| Beta | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、Claude Mythos Preview、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 5.5、Claude Sonnet 5、Claude Sonnet 4.6、Claude Haiku 5.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
 
 ### 所需的 beta 请求头
 

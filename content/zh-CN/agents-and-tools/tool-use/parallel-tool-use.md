@@ -839,74 +839,84 @@ featureMetadata:
       timezone: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  // 定义工具
-  let get_weather = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      // 定义工具
+      let get_weather = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let get_time = Tool::for_type::<GetTime>("get_time")
-      .description("Get the current time in a given timezone");
+      let get_time = Tool::for_type::<GetTime>("get_time")
+          .description("Get the current time in a given timezone");
 
-  // 测试包含并行工具调用的对话
-  let question =
-      MessageParam::user("What's the weather in SF and NYC, and what time is it there?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .tools([get_weather, get_time]);
+      // 测试包含并行工具调用的对话
+      let question =
+          MessageParam::user("What's the weather in SF and NYC, and what time is it there?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .tools([get_weather, get_time])
+          .build();
 
-  // 发起初始请求
-  println!("Requesting parallel tool calls...");
-  let response = client.messages().create(&params).await?;
+      // 发起初始请求
+      println!("Requesting parallel tool calls...");
+      let response = client.messages().create(&params).await?;
 
-  // 检查是否存在并行工具调用
-  let call_count = response.tool_uses().count();
-  println!("\n✓ Claude made {call_count} tool calls");
+      // 检查是否存在并行工具调用
+      let call_count = response.tool_uses().count();
+      println!("\n✓ Claude made {call_count} tool calls");
 
-  if call_count > 1 {
-      println!("✓ Parallel tool calls detected!");
-      for call in response.tool_uses() {
-          println!("  - {}: {}", call.name, call.input);
-      }
-  } else {
-      println!("✗ No parallel tool calls detected");
-  }
-
-  // 模拟工具执行并正确格式化结果
-  let mut tool_results = Vec::new();
-  for call in response.tool_uses() {
-      let result = if call.name == "get_weather" {
-          let input: GetWeather = call.parse_input()?;
-          if input.location.contains("San Francisco") {
-              "San Francisco: 68°F, partly cloudy"
-          } else {
-              "New York: 45°F, clear skies"
+      if call_count > 1 {
+          println!("✓ Parallel tool calls detected!");
+          for call in response.tool_uses() {
+              println!("  - {}: {}", call.name, call.input);
           }
       } else {
-          let input: GetTime = call.parse_input()?;
-          if input.timezone.contains("Los_Angeles") {
-              "2:30 PM PST"
-          } else {
-              "5:30 PM EST"
-          }
-      };
-      tool_results.push(call.result(result));
+          println!("✗ No parallel tool calls detected");
+      }
+
+      // 模拟工具执行并正确格式化结果
+      let tool_results = response
+          .tool_uses()
+          .map(|call| -> anthropic::Result<_> {
+              let result = if call.name == "get_weather" {
+                  let GetWeather { location } = call.parse_input()?;
+                  if location.contains("San Francisco") {
+                      "San Francisco: 68°F, partly cloudy"
+                  } else {
+                      "New York: 45°F, clear skies"
+                  }
+              } else {
+                  let GetTime { timezone } = call.parse_input()?;
+                  if timezone.contains("Los_Angeles") {
+                      "2:30 PM PST"
+                  } else {
+                      "5:30 PM EST"
+                  }
+              };
+              Ok(call.result(result))
+          })
+          .collect::<anthropic::Result<Vec<_>>>()?;
+
+      // 使用工具结果继续对话
+      let params = params
+          .add_message(response)
+          .add_message(MessageParam::user(tool_results)); // All results in one message!
+
+      // 获取最终响应
+      println!("\nGetting final response...");
+      let final_response = client.messages().create(params).await?;
+      println!("\nClaude's response:\n{}", final_response.text());
+
+      // 验证格式
+      println!("\n--- Verification ---");
+      println!("✓ Tool results sent in single user message: {call_count} results");
+      println!("✓ No text before tool results in content array");
+      println!("✓ Conversation formatted correctly for future parallel tool use");
+      Ok(())
   }
-
-  // 使用工具结果继续对话
-  let params = params
-      .add_message(response)
-      .add_message(MessageParam::user(tool_results)); // All results in one message!
-
-  // 获取最终响应
-  println!("\nGetting final response...");
-  let final_response = client.messages().create(params).await?;
-  println!("\nClaude's response:\n{}", final_response.text());
-
-  // 验证格式
-  println!("\n--- Verification ---");
-  println!("✓ Tool results sent in single user message: {call_count} results");
-  println!("✓ No text before tool results in content array");
-  println!("✓ Conversation formatted correctly for future parallel tool use");
   ```
 </CodeGroup>
 
@@ -1249,23 +1259,33 @@ featureMetadata:
       location: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let get_weather = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      let get_weather = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let question = MessageParam::user("What is the weather in San Francisco and New York?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
-      .add_tool(get_weather)
-      .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true));
-  let response = client.messages().create(params).await?;
-  println!("{:#?}", response.content);
+      let question = MessageParam::user("What is the weather in San Francisco and New York?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(get_weather)
+          .tool_choice(ToolChoiceAuto::new().disable_parallel_tool_use(true))
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{:#?}", response.content);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
 ### 恰好一次工具调用
 
-当 `tool_choice` 类型为 `any` 或 `tool` 时，设置 `disable_parallel_tool_use: true` 意味着 Claude 恰好调用一个工具。Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5 和 Claude Sonnet 5.5 不支持这些 `tool_choice` 类型（请参阅[强制工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)）。以下示例使用 `any`。同一字段也适用于 `tool`：
+当 `tool_choice` 类型为 `any` 或 `tool` 时，将 `disable_parallel_tool_use` (java, php: `disableParallelToolUse`; csharp, go: `DisableParallelToolUse`) 设置为 `true` 意味着 Claude 恰好调用一个工具。[不支持强制工具使用的模型](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#forcing-tool-use)对这些类型会返回 400 错误。在这些模型上，请改为允许[最多一次工具调用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/parallel-tool-use#at-most-one-tool-call)。
+
+以下示例在支持强制工具使用的 Claude Opus 5 上使用 `any`：
 
 <CodeGroup>
   ```bash cURL
@@ -1553,17 +1573,25 @@ featureMetadata:
       location: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let get_weather = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      let get_weather = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let question = MessageParam::user("What is the weather in San Francisco and New York?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5, [question], 1024)
-      .add_tool(get_weather)
-      .tool_choice(ToolChoiceAny::new().disable_parallel_tool_use(true));
-  let response = client.messages().create(params).await?;
-  println!("{:#?}", response.content);
+      let question = MessageParam::user("What is the weather in San Francisco and New York?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(get_weather)
+          .tool_choice(ToolChoiceAny::new().disable_parallel_tool_use(true))
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{:#?}", response.content);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1730,7 +1758,7 @@ featureMetadata:
   ```
 
   ```rust Rust
-  // 在您的运行过程中由 client.messages().create() 返回的消息
+  // 在整个运行过程中由 client.messages().create() 返回的消息
   let messages: Vec<Message> = Vec::new();
 
   let calls_per_message: Vec<_> = messages
@@ -1741,7 +1769,7 @@ featureMetadata:
   let total_tool_calls: usize = calls_per_message.iter().sum();
   let average = total_tool_calls as f64 / calls_per_message.len().max(1) as f64;
   println!("Average tools per message: {average}");
-  // 如果并行调用正常工作，该值应 > 1.0
+  // 如果并行调用正常工作，该值应大于 1.0
   ```
 </CodeGroup>
 
@@ -1771,19 +1799,18 @@ featureMetadata:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：默认开启。如需关闭，请在 `tool_choice` 中设置 `disable_parallel_tool_use: true`。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：始终开启。
 
-* 可用性：默认开启
-* 用法：如需关闭，请在 `tool_choice` 中设置 `disable_parallel_tool_use: true`。
+#### Claude API、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | Beta | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：始终开启
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| Beta | Claude API, [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |

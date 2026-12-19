@@ -275,8 +275,8 @@ featureMetadata:
           },
       ],
   )
-  # initial_events 不会在创建响应中回显；需从
-  # 会话的事件列表中读回它们。
+  # initial_events 不会在创建响应中回显；需从会话的
+  # 事件列表中读取。
   for event in client.beta.sessions.events.list(seeded_session.id):
       if event.type == "user.message":
           for block in event.content:
@@ -296,8 +296,8 @@ featureMetadata:
     ]
   });
 
-  // initial_events 不会在创建响应中回显；需列出会话的
-  // 事件才能读回预置的消息。
+  // initial_events 不会在创建响应中回显；请列出该会话的
+  // 事件以读回预置的消息。
   for await (const event of client.beta.sessions.events.list(seededSession.id)) {
     if (event.type === "user.message") {
       for (const block of event.content) {
@@ -328,8 +328,8 @@ featureMetadata:
           },
       ],
   });
-  // initial_events 不会在创建响应中回显；请从
-  // 会话的事件列表中读取它们。
+  // initial_events 不会在创建响应中回显；需要从
+  // 会话的事件列表中读回。
   var seededEvents = await client.Beta.Sessions.Events.List(seededSession.ID);
   await foreach (var sessionEvent in seededEvents.Paginate())
   {
@@ -391,7 +391,7 @@ featureMetadata:
           .addTextContent("List the files in the working directory.")
           .build())
       .build());
-  // initial_events 不会在创建响应中回显；列出
+  // initial_events 不会在创建响应中回显；需列出
   // 会话的事件以读回预置的 user.message。
   for (var event : client.beta().sessions().events().list(seededSession.id()).autoPager()) {
       if (event.isUserMessage()) {
@@ -416,8 +416,8 @@ featureMetadata:
       ],
   );
 
-  // initial_events 不会在创建响应中回显；需从会话的
-  // 事件列表中读取它们。
+  // initial_events 不会在创建响应中回显；需从
+  // 会话的事件列表中读取。
   $seededEvents = $client->beta->sessions->events->list($seededSession->id);
   foreach ($seededEvents->getItems() as $event) {
       if ($event->type === 'user.message') {
@@ -438,8 +438,8 @@ featureMetadata:
     ]
   )
 
-  # initial_events 不会在创建响应中回显；需要从
-  # 会话的事件列表中读回它们。
+  # initial_events 不会在创建响应中回显；需从
+  # 会话的事件列表中读回。
   client.beta.sessions.events.list(seeded_session.id).auto_paging_each do |event|
     next unless event.type == :"user.message"
     event.content.each do |block|
@@ -461,8 +461,8 @@ featureMetadata:
       .build();
   let seeded_session = client.beta().sessions().create(params).await?;
 
-  // initial_events 不会在创建响应中回显；请从
-  // 会话的事件列表中读回它们。
+  // initial_events 不会在创建响应中回显；需从
+  // 会话的事件列表中读回。
   let events = client.beta().sessions().events();
   let mut history = events.list(&seeded_session.id).auto_pager();
   while let Some(event) = history.try_next().await? {
@@ -556,7 +556,7 @@ featureMetadata:
       },
       environment_id=environment.id,
   )
-  # 响应中的 agent 是应用了覆盖后的已解析快照。
+  # 响应中的 agent 是应用了覆盖项后解析出的快照。
   print(f"Model: {override_session.agent.model.id}")
   print(f"System: {override_session.agent.system}")
   ```
@@ -571,7 +571,7 @@ featureMetadata:
     },
     environment_id: environment.id
   });
-  // 响应中的 agent 是应用了覆盖项后解析出的快照。
+  // 响应中的 agent 是应用了覆盖项后解析得到的快照。
   console.log(`Model: ${overrideSession.agent.model.id}`);
   console.log(`System: ${overrideSession.agent.system}`);
   ```
@@ -590,7 +590,7 @@ featureMetadata:
       },
       EnvironmentID = environment.ID,
   });
-  // 响应中的 agent 是应用了覆盖项后解析出的快照。
+  // 响应中的 agent 是已应用覆盖项的解析后快照。
   Console.WriteLine($"Model: {overrideSession.Agent.Model.ID.Raw()}");
   Console.WriteLine($"System: {overrideSession.Agent.System ?? "null"}");
   ```
@@ -603,7 +603,7 @@ featureMetadata:
   			Model: anthropic.BetaManagedAgentsModelConfigParams{
   				ID: anthropic.BetaManagedAgentsModelClaudeSonnet5_5,
   			},
-  			// 清除此会话的代理系统提示。
+  			// 为此会话清除 agent 的系统提示。
   			System: param.Null[string](),
   		},
   	},
@@ -612,7 +612,7 @@ featureMetadata:
   if err != nil {
   	panic(err)
   }
-  // 响应中的 agent 是应用了覆盖项后解析出的快照。
+  // 响应中的 agent 是已应用覆盖项的解析快照。
   fmt.Printf("Model: %s\n", overrideSession.Agent.Model.ID)
   fmt.Printf("System: %q\n", overrideSession.Agent.System)
   ```
@@ -628,7 +628,7 @@ featureMetadata:
           .build())
       .environmentId(environment.id())
       .build());
-  // 响应中的 agent 是应用了覆盖项后解析出的快照。
+  // 响应中的 agent 是已应用覆盖项的解析后快照。
   IO.println("Model: " + overrideSession.agent().model().id());
   IO.println("System: " + overrideSession.agent().system().orElse("null"));
   ```
@@ -636,34 +636,34 @@ featureMetadata:
   ```php PHP
   $overrides = BetaManagedAgentsAgentWithOverridesParams::with(
       id: $agent->id,
-      model: ['id' => 'claude-sonnet-5-5'],
+      model: ['id' => BetaManagedAgentsModel::CLAUDE_SONNET_5_5],
   );
-  // 清除此 session 的系统提示。此处必须使用数组访问：
-  // create() 会从原始数组中去除 null，而 ::with() 将 null 参数视为省略。
+  // 清除此会话的系统提示。此处必须使用数组访问：
+  // create() 会从原始数组中移除 null，而 ::with() 将 null 参数视为省略。
   $overrides['system'] = null;
 
   $overrideSession = $client->beta->sessions->create(
       agent: $overrides,
       environmentID: $environment->id,
   );
-  // 响应中的 agent 是应用了覆盖后的已解析快照。
+  // 响应中的 agent 是应用了覆盖项后解析出的快照。
   echo "Model: {$overrideSession->agent->model->id}\n";
   echo 'System: ' . ($overrideSession->agent->system ?? 'null') . "\n";
   ```
 
   ```ruby Ruby
-  # 系统提示覆盖项是 `system_`（带尾部下划线），因为普通的
-  # `system` 是 Ruby 的 Kernel#system。将其设为 nil 会清除该提示。
+  # 系统提示覆盖项为 `system_`（带尾部下划线），因为普通的
+  # `system` 是 Ruby 的 Kernel#system。将其设为 nil 会清除提示。
   override_session = client.beta.sessions.create(
     agent: Anthropic::Beta::BetaManagedAgentsAgentWithOverridesParams.new(
       type: :agent_with_overrides,
       id: agent.id,
-      model: {id: "claude-sonnet-5-5"},
+      model: {id: Anthropic::Beta::BetaManagedAgentsModel::CLAUDE_SONNET_5_5},
       system_: nil
     ),
     environment_id: environment.id
   )
-  # 响应中的代理是应用了覆盖项后解析出的快照。
+  # 响应中的 agent 是已应用覆盖项的解析后快照。
   puts "Model: #{override_session.agent.model.id}"
   puts "System: #{override_session.agent.system_.inspect}"
   ```

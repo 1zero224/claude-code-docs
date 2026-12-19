@@ -18,49 +18,215 @@ description: 在提供 Claude 的各个云平台上，应在何处创建用户�
 
 在将任何内容关联到组织之前，请谨慎选择该组织，因为您无法自行取消关联账户或项目。有关关联的限制，请参阅[如果您需要迁移或添加关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-need-to-move-or-add-a-link)。
 
+如果您为终端客户提供零数据保留（ZDR），请在关联任何内容之前，与您的 Anthropic 客户团队一起[规划如何分隔流量](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/check-eligibility#separate-eligible-traffic)。
+
 ## 如果您使用 Amazon Bedrock
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 Amazon Bedrock 发送携带用户配置文件 ID 的请求的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织，然后再从该账户发送用户配置文件 ID。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些账户。仅用于您自己的使用量的账户无需关联。
-* **ID 放在哪里：** 放在请求体顶层的 `user_profile_id` 字段中，而不是 `anthropic-user-profile-id` 标头中。请仅在[可以携带用户配置文件 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)中发送它。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
+* **需要先关联什么：** 每个向 Amazon Bedrock 发送用户配置文件 ID 的 AWS 账户。请将每个账户关联到您用于创建用户配置文件的组织。如果您希望为某个账户启用 [Enterprise Frontier Safeguards](https://platform.claude.com/docs/zh-CN/manage-claude/enterprise-frontier-safeguards/overview) 或 ZDR，请始终从 AWS 发起该账户的关联，并向您的 Anthropic 客户团队咨询具体方法。否则，请[从 Verification Portal 关联该账户](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些账户。
+* **ID 放在哪里：** [放在请求体中](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#send-the-id-on-amazon-bedrock)，用于[可以携带该 ID 的请求](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)。
 
 ### 可以携带用户配置文件 ID 的请求
 
-用户配置文件适用于 [Amazon Bedrock 中的 Claude（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)，以及 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)上的 `InvokeModel`，包括使用 `InvokeModelWithResponseStream` 进行的"streaming"（流式传输）。请仅在针对以下模型的请求中发送用户配置文件 ID，但并非每个模型都同时在两个端点上可用：
+用户配置文件适用于 [Amazon Bedrock 中的 Claude（`bedrock-mantle`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)。在 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)上，用户配置文件适用于 Messages API、`InvokeModel` 和 `Converse`，包括流式传输。
 
-* Claude 4.7 及更高版本的模型
-* Claude Sonnet 4.6
-* Claude Haiku 4.5
-
-对于任何其他模型的请求，请不要包含该 ID，因为携带该 ID 的请求可能会以 `400` 失败。如果某个 SDK 客户端会在其发送的每个请求上设置该 ID，请通过另一个不设置该 ID 的客户端发送其他模型的请求。Amazon Bedrock 批量推理作业中也请不要包含该 ID。
-
-不带 ID 的请求不会归属到任何终端客户。
-
-用户配置文件不适用于 `Converse` API。请改用 `InvokeModel` 或 `bedrock-mantle` 端点。
+除 Claude Opus 4.1 外，所有模型都接受用户配置文件 ID。对于该模型的请求，请不要包含该 ID，因为携带该 ID 的请求可能会以 `400` 失败。批量推理作业中也请不要包含该 ID。不带 ID 的请求不会归属到任何终端客户。
 
 ### 在请求体中发送 ID
 
-Amazon Bedrock 不会读取 `anthropic-user-profile-id` 标头，因此仅在标头中携带 ID 的请求不会被归属。请勿依赖错误来发现这一问题。
+Amazon Bedrock 不会读取 `anthropic-user-profile-id` 标头，因此仅在标头中携带 ID 的请求不会被归属。请勿依赖错误来发现这一问题。用于 Claude API 的 SDK 客户端会将 ID 放在标头中，因此请勿在此使用该客户端。
 
-以下展示了 ID 在 `bedrock-mantle` 请求体中的位置。对于 `bedrock-runtime` 请求体，请参阅下方列表中的最后两项。
+请在顶层 `user_profile_id` 字段中发送 ID。[最新的 `bedrock-mantle` SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#install-an-sdk)会为您将其放在该位置：
 
-```json
-{
-  "model": "anthropic.claude-opus-5-5",
-  "max_tokens": 1024,
-  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "messages": [{ "role": "user", "content": "Hello, Claude" }]
-}
-```
+<CodeGroup exclude="shell:CLI">
+  ```bash cURL
+  curl https://bedrock-mantle.us-east-1.api.aws/anthropic/v1/messages \
+    --aws-sigv4 "aws:amz:us-east-1:bedrock-mantle" \
+    -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+    -H "x-amz-security-token: $AWS_SESSION_TOKEN" \
+    -H "content-type: application/json" \
+    -H "anthropic-version: 2026-10-21" \
+    -d '{
+      "model": "anthropic.claude-opus-5-5",
+      "max_tokens": 1024,
+      "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+      "messages": [{"role": "user", "content": "Hello, Claude"}]
+    }'
+  ```
 
-ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
+  <CodeGroupItem language="CLI">
+    `ant` CLI 不会为 `bedrock-mantle` 端点的请求签名。请使用 cURL 或 SDK。
+  </CodeGroupItem>
 
-* **用于 Claude API 的 SDK 客户端：** 请勿通过此客户端向 Amazon Bedrock 发送用户配置文件 ID。无论您为该客户端提供什么基础 URL，它都会将 ID 放在标头中。
-* **用于 `bedrock-mantle` 的 SDK 客户端：** 请使用 [`bedrock-mantle` 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#install-an-sdk)的最新版本，您可以通过 `AnthropicBedrockMantle` (csharp: `AnthropicBedrockMantleClient`; go: `bedrock.NewMantleClient()`; java: `BedrockMantleBackend`; php: `MantleClient`; ruby: `Anthropic::BedrockMantleClient`) 创建它。在 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会将其放入请求体。
-* **用于 `bedrock-runtime` 的 SDK 客户端：** 如果您通过 `AnthropicBedrock` (csharp: `AnthropicBedrockClient`; go: `bedrock.WithLoadDefaultConfig()`; java: `BedrockBackend`; php: `Bedrock\Client`; ruby: `Anthropic::BedrockClient`) 调用 `InvokeModel`，[最新版本的 SDK](https://platform.claude.com/docs/zh-CN/cli-sdks-libraries/overview#latest-versions) 会为您将[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)放入请求体中。较早的版本不会这样做，因此除非您自行添加 ID，否则请求不会被归属。在 TypeScript 和 C# 中，起决定作用的是 Bedrock 包的版本，即 `@anthropic-ai/bedrock-sdk` 或 `Anthropic.Bedrock`。对于编号为 4.6 或更低的模型，或者要使用较早版本添加 ID，请参阅[如果您在 `bedrock-runtime` 上使用较早的 SDK](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-use-an-earlier-sdk-on-bedrock-runtime)。
-* **直接调用 `InvokeModel`：** 请将模型 ID 放在请求的 URL 中（在 AWS SDK 中为 `modelId`），而不是请求体中。请求体还需要包含 `anthropic_version` 字段，例如 `"anthropic_version": "bedrock-2023-05-31"`。
+  ```python Python
+  from anthropic import AnthropicBedrockMantle
 
-如果您从[发送请求](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#making-requests)中的示例开始，请将其模型更改为[接受用户配置文件 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models) 的模型。
+  client = AnthropicBedrockMantle(aws_region="us-east-1")
+
+  message = client.messages.create(
+      model="anthropic.claude-opus-5-5",
+      max_tokens=1024,
+      messages=[{"role": "user", "content": "Hello, Claude"}],
+      user_profile_id="uprof_011CZkZCu8hGbp5mYRQgUmz9",
+  )
+
+  print(message)
+  ```
+
+  ```typescript TypeScript
+  import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
+
+  const client = new AnthropicBedrockMantle({ awsRegion: "us-east-1" });
+
+  const message = await client.messages.create({
+    model: "anthropic.claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "Hello, Claude" }],
+    user_profile_id: "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+  });
+
+  console.log(message);
+  ```
+
+  ```csharp C#
+  using Anthropic.Bedrock;
+  using Anthropic.Models.Messages;
+
+  var client = new AnthropicBedrockMantleClient(new() { AwsRegion = "us-east-1" });
+
+  var message = await client.Messages.Create(new()
+  {
+      Model = "anthropic.claude-opus-5-5",
+      MaxTokens = 1024,
+      Messages = [new UserMessageParam { Content = "Hello, Claude" }],
+      UserProfileID = "uprof_011CZkZCu8hGbp5mYRQgUmz9",
+  });
+
+  Console.WriteLine(message);
+  ```
+
+  ```go Go
+  import (
+  	"context"
+  	"fmt"
+  	"log"
+
+  	"github.com/anthropics/anthropic-sdk-go/v2"
+  	"github.com/anthropics/anthropic-sdk-go/v2/bedrock"
+  )
+
+  func main() {
+  	client, err := bedrock.NewMantleClient(
+  		context.Background(),
+  		bedrock.MantleClientConfig{AWSRegion: "us-east-1"},
+  	)
+  	if err != nil {
+  		log.Fatal(err)
+  	}
+
+  	message, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
+  		Model:     "anthropic.claude-opus-5-5",
+  		MaxTokens: 1024,
+  		Messages: []anthropic.MessageParam{
+  			anthropic.NewUserMessage(anthropic.NewTextBlock("Hello, Claude")),
+  		},
+  		UserProfileID: anthropic.String("uprof_011CZkZCu8hGbp5mYRQgUmz9"),
+  	})
+  	if err != nil {
+  		log.Fatal(err)
+  	}
+
+  	fmt.Println(message.RawJSON())
+  }
+  ```
+
+  ```java Java
+  import com.anthropic.bedrock.backends.BedrockMantleBackend;
+  import com.anthropic.client.AnthropicClient;
+  import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+  import com.anthropic.models.messages.MessageCreateParams;
+  import software.amazon.awssdk.regions.Region;
+
+  void main() {
+      AnthropicClient client = AnthropicOkHttpClient.builder()
+          .backend(BedrockMantleBackend.builder()
+              .region(Region.US_EAST_1)
+              .fromEnv()
+              .build())
+          .build();
+
+      var params = MessageCreateParams.builder()
+          .model("anthropic.claude-opus-5-5")
+          .maxTokens(1024L)
+          .addUserMessage("Hello, Claude")
+          .userProfileId("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+          .build();
+      var message = client.messages().create(params);
+
+      IO.println(message);
+  }
+  ```
+
+  ```php PHP
+  use Anthropic\Bedrock\MantleClient;
+
+  $client = new MantleClient(awsRegion: 'us-east-1');
+
+  $message = $client->messages->create(
+      model: 'anthropic.claude-opus-5-5',
+      maxTokens: 1024,
+      messages: [['role' => 'user', 'content' => 'Hello, Claude']],
+      userProfileID: 'uprof_011CZkZCu8hGbp5mYRQgUmz9',
+  );
+
+  echo json_encode($message, JSON_PRETTY_PRINT), PHP_EOL;
+  ```
+
+  ```ruby Ruby
+  client = Anthropic::BedrockMantleClient.new(aws_region: "us-east-1")
+
+  message = client.messages.create(
+    model: "anthropic.claude-opus-5-5",
+    max_tokens: 1024,
+    messages: [{ role: "user", content: "Hello, Claude" }],
+    user_profile_id: "uprof_011CZkZCu8hGbp5mYRQgUmz9"
+  )
+
+  puts message
+  ```
+
+  ```rust Rust
+  use anthropic::{
+      platforms::bedrock_mantle,
+      types::messages::{MessageCreateParams, MessageParam},
+  };
+
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = bedrock_mantle::ClientBuilder::from_env()
+          .region("us-east-1")
+          .build()?;
+
+      let question = MessageParam::user("Hello, Claude");
+      let params = MessageCreateParams::builder()
+          .model("anthropic.claude-opus-5-5")
+          .max_tokens(1024)
+          .messages([question])
+          .user_profile_id("uprof_011CZkZCu8hGbp5mYRQgUmz9")
+          .build();
+      let message = client.messages().create(&params).await?;
+
+      println!("{message:#?}");
+      Ok(())
+  }
+  ```
+</CodeGroup>
+
+如果您以其他方式调用 Amazon Bedrock，请按如下方式发送 ID：
+
+* **用于 `bedrock-runtime` 的 SDK 客户端：** 来自同一 [Amazon Bedrock SDK 包](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock#install-an-sdk)的最新版本 `AnthropicBedrock` (csharp: `AnthropicBedrockClient`; go: `bedrock.WithLoadDefaultConfig()`; java: `BedrockBackend`; php: `Bedrock\Client`; ruby: `Anthropic::BedrockClient`; rust: `bedrock::Client`) 以相同的方式接受 ID。在升级之前，请检查[哪些模型需要较早的 SDK 版本](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)。除非您[自行添加 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-use-an-earlier-sdk-on-bedrock-runtime)，否则较早的版本会使请求无法被归属。
+* **`InvokeModel`：** 将 `user_profile_id` 放在请求体的顶层。
+* **`Converse`：** 将 `user_profile_id` 放在请求体的 `additionalModelRequestFields` 对象中。
 
 ## 如果您使用 Claude Platform on AWS
 
@@ -71,26 +237,26 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
 ## 如果您使用 Claude Models on Google Cloud (Anthropic managed)
 
-* **在何处创建用户配置文件：** 在您于 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上的组织中，您可以在其中创建、检索、列出和更新用户配置文件。请使用 Google Cloud 凭据而不是 API 密钥进行身份验证，并使用[适用于 Claude Models on Google Cloud (Anthropic managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#install-an-sdk)的最新版本或[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。
+* **在何处创建用户配置文件：** 在您于 [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) 上的组织中。请使用 Google Cloud 凭据而不是 API 密钥进行身份验证。请使用[适用于 Claude Models on Google Cloud (Anthropic managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#install-an-sdk)的最新版本或[组织级基础 URL](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests)。
 * **需要先关联什么：** 如果您在此组织中创建用户配置文件，则无需关联任何内容。如果用户配置文件由其他组织创建，请参阅[如果请求返回 `400`](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#if-a-request-returns-a-400)。
 * **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，该标头由 SDK 的[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)设置。
 
 ## 如果您使用 Claude Models on Google Cloud (Google managed)
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中，除非您[改为在 Claude Platform on AWS 上创建它们](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#if-you-create-profiles-on-claude-platform-on-aws)。
-* **需要先关联什么：** 每个向 [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) 发送携带用户配置文件 ID 的请求的 Google Cloud 项目。请将每个项目关联到您用于创建用户配置文件的组织，然后再从该项目发送用户配置文件 ID。有关步骤，请参阅[关联 AWS 账户或 Google Cloud 项目](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)。然后，告知您的客户团队您关联了哪些项目。仅用于您自己的使用量的项目无需关联。
-* **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，而不是请求体中。请参阅[各平台如何检查 ID](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#how-each-platform-checks-the-id)。
+* **需要先关联什么：** 每个向 Claude Models on Google Cloud (Google managed) 发送用户配置文件 ID 的 Google Cloud 项目。请将[每个项目关联](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project)到您用于创建用户配置文件的组织。然后，告知您的 Anthropic 客户团队您关联了哪些项目。
+* **ID 放在哪里：** 放在 `anthropic-user-profile-id` 标头中，而不是请求体中。
 
-使用 SDK 时，请使用[适用于 Claude Models on Google Cloud (Google managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#install-an-sdk-for-accessing-vertex-ai)的最新版本，您可以通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`) 创建它。在其[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会发送该标头。
+使用 SDK 时，请使用[适用于 Claude Models on Google Cloud (Google managed) 的 SDK 客户端](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed#install-an-sdk-for-accessing-vertex-ai)的最新版本，您可以通过 `AnthropicVertex` (csharp: `AnthropicVertexClient`; go: `vertex.WithGoogleAuth()`; java: `VertexBackend`; php: `Anthropic\Vertex\Client`; ruby: `Anthropic::VertexClient`; rust: `vertex::Client`) 创建它。在其[用户配置文件参数](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/attribute-requests#attribute-each-request)中传入 ID，客户端会发送该标头。
 
 新的用户配置文件可能需要一分钟或更长时间才能同步到 Claude Models on Google Cloud (Google managed)，因此请在终端客户注册时创建它，而不是在其首次请求之前才创建。
 
 ## 如果您使用 Microsoft Foundry
 
-以下详细信息适用于[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 部署。如果您的部署托管在 Azure 上，请在发送用户配置文件 ID 之前联系您的客户团队。
+以下详细信息适用于[托管在 Anthropic 上](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry#hosting-options)的 [Microsoft Foundry 中的 Claude](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) 部署。如果您的部署托管在 Azure 上，请在发送用户配置文件 ID 之前联系您的 Anthropic 客户团队。
 
 * **在何处创建用户配置文件：** 在 Claude API 上的组织中。`/v1/user_profiles` 端点在 Microsoft Foundry 上不可用。
-* **需要先关联什么：** 持有您 Foundry 资源的组织。该组织必须关联到您用于创建用户配置文件的组织。如需申请关联，请联系您的客户团队。请向他们提供您用于创建用户配置文件的组织的 ID 以及您 Foundry 资源的 Azure 租户 ID。然后，等待他们确认关联。
+* **需要先关联什么：** 持有您 Foundry 资源的组织。如需关联该组织，请将您 Foundry 资源的 Azure 租户 ID 以及您用于创建用户配置文件的组织的 ID 发送给您的 Anthropic 客户团队。然后，等待他们确认关联。
 * **ID 放在哪里：** 关联建立后，放在 `anthropic-user-profile-id` 标头中。在此之前，携带您 Claude API 组织中用户配置文件 ID 的请求会返回 `400`。
 
 ## 规则和特殊情况
@@ -101,13 +267,11 @@ ID 如何进入请求体取决于您调用 Amazon Bedrock 的方式：
 
 ### 如果您在 `bedrock-runtime` 上使用较早的 SDK
 
-在最新 SDK 所发送的 API 版本上，针对某些模型的 `InvokeModel` 请求可能会以 `400` 失败。这些模型是 [Amazon Bedrock 上的 Claude（`bedrock-runtime`）](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)模型表中编号为 4.6 或更低的模型。对于这些模型，请继续使用 SDK 的上一个主要版本。要安装该版本，请使用[安装用于访问 Bedrock 的 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#install-an-sdk-for-accessing-bedrock) 中的命令。
-
-使用较早版本时，请通过 `extra_body` (ruby: `request_options: {extra_body: {...}}`; typescript: `body`; php: `extraBodyParams`; java: `.putAdditionalBodyProperty()`; go: `option.WithJSONSet()`; csharp: `MessageCreateParams.FromRawUnchecked()`) 将 `user_profile_id` 添加到[接受该 ID 的模型](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles/platforms#amazon-bedrock-models)的请求体中。请保持请求体的其余部分不变，因为 SDK 会根据请求体中的 `model` 以及（如果您使用流式传输）`stream: true` 构建 URL。在 TypeScript 和 C# SDK 中，该选项会替换整个请求体，因此请将请求的每个字段连同 `user_profile_id` 一起包含在内。
+如果您使用了[安装用于访问 Bedrock 的 SDK](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy#install-an-sdk-for-accessing-bedrock) 中的命令，您使用的可能是较早的版本。使用该版本时，请通过 `extra_body` (ruby: `request_options: {extra_body: {...}}`; typescript: `body`; php: `extraBodyParams`; java: `.putAdditionalBodyProperty()`; go: `option.WithJSONSet()`; csharp: `MessageCreateParams.FromRawUnchecked()`; rust: `.extra_field()`) 自行将 `user_profile_id` 添加到请求体中。请保持请求体的其余部分不变，因为 SDK 会根据请求体中的 `model` 以及（如果您使用流式传输）`stream: true` 构建 URL。在 TypeScript 和 C# SDK 中，该选项会替换整个请求体，因此请将请求的每个字段连同 `user_profile_id` 一起包含在内。
 
 ### 如果您需要迁移或添加关联
 
-关联操作在 Anthropic 的 [Verification Portal](https://platform.claude.com/docs/zh-CN/manage-claude/user-profiles-verification-portal#link-an-aws-account-or-google-cloud-project) 中进行，它会拒绝已关联到其他组织的账户或项目，并限制您可以关联的数量。如需迁移某个账户或项目，或关联更多账户或项目，请联系您的客户团队。
+Verification Portal 会拒绝已关联到其他组织的账户或项目，并且会限制您可以关联的数量。如需迁移某个账户或项目，或关联更多账户或项目，请联系您的 Anthropic 客户团队。
 
 ### 各平台如何检查 ID
 

@@ -572,7 +572,7 @@ Here are the functions available in JSONSchema format:
   ```
 
   ```rust Rust
-  // cargo add anthropic schemars serde --features anthropic/schemars,serde/derive
+  // cargo add anthropic schemars --features anthropic/schemars
   #[derive(JsonSchema)]
   struct GetWeather {
       /// The city and state, e.g. San Francisco, CA
@@ -588,20 +588,29 @@ Here are the functions available in JSONSchema format:
       Fahrenheit,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let tool = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location")
-      .input_examples([
-          json!({ "location": "San Francisco, CA", "unit": "fahrenheit" }),
-          json!({ "location": "Tokyo, Japan", "unit": "celsius" }),
-          json!({ "location": "New York, NY" }), // 'unit' is optional
-      ]);
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location")
+          .input_examples([
+              json!({ "location": "San Francisco, CA", "unit": "fahrenheit" }),
+              json!({ "location": "Tokyo, Japan", "unit": "celsius" }),
+              json!({ "location": "New York, NY" }), // 'unit' is optional
+          ]);
 
-  let question = MessageParam::user("What's the weather like in San Francisco?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024).add_tool(tool);
-  let response = client.messages().create(params).await?;
-  println!("{response:#?}");
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -617,16 +626,18 @@ Here are the functions available in JSONSchema format:
 
 ### 强制工具使用
 
-在某些情况下，您可能希望 Claude 使用特定工具来回答用户的问题，即使 Claude 原本会在不调用工具的情况下直接回答。您可以通过在请求的 `tool_choice` 字段中指定工具来实现这一点。
+强制工具使用会让 Claude 调用工具，即使它本可以直接回答。要强制调用，请将 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 的类型设置为 `tool`（由您指定名称的工具）或 `any`（由 Claude 选择的工具）。
 
-并非所有模型和设置都支持强制工具使用。在不支持的情况下，`tool_choice: {"type": "any"}` 和 `tool_choice: {"type": "tool", "name": "..."}` 会失败，而 `tool_choice: {"type": "auto"}`（默认值）和 `tool_choice: {"type": "none"}` 仍然有效：
+在以下模型上，请使用[强制工具使用的替代方案](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools#alternatives-to-forced-tool-use)。无论思考设置如何，这些模型对这两种类型都会[返回 400 错误](https://platform.claude.com/docs/zh-CN/api/errors#forced-tool-use-not-supported)：
 
-| 模型或设置 | 限制 | 替代方案 |
-| ----- | ----- | ----- |
-| 手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`） | 不支持 `any` 和 `tool`，使用会导致错误 | `auto` 或 `none`。[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)本身不会阻止强制工具使用（默认开启思考的模型，例如 Claude Opus 5 和 Claude Haiku 5.5，接受强制工具使用，但强制调用会跳过思考：响应以工具调用开始，且没有 `thinking` 块）；下一行中的模型无论思考设置如何都会拒绝强制工具使用 |
-| Claude Fable 5.2、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、Claude Opus 5.5、Claude Sonnet 5.5、Claude Fable 5.1 和 [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview) | `any` 和 `tool` 会返回 400 错误。请参阅[不支持强制工具使用](https://platform.claude.com/docs/zh-CN/api/errors#forced-tool-use-not-supported) | 使用 `auto` 并结合[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)来保证工具输入符合模式，或者在需要固定 JSON 结构的响应时使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。提示仍会影响 `auto` 选择哪个工具。同样支持 `none` |
+* Claude Fable 5.2 和 Claude Fable 5.1
+* [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview) 和 [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)
+* Claude Opus 5.5
+* Claude Sonnet 5.5
 
-在支持该功能的模型上，高亮显示的行是与标准工具使用请求的唯一区别：
+其他模型接受强制工具使用。它可与[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking)配合使用，但与手动[扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking)（`thinking: {type: "enabled"}`）一起使用时会返回错误。
+
+以下请求在 Claude Opus 5 上强制调用 `get_weather`：
 
 <CodeGroup>
   ```bash cURL
@@ -908,30 +919,40 @@ Here are the functions available in JSONSchema format:
       location: String,
   }
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let tool = Tool::for_type::<GetWeather>("get_weather")
-      .description("Get the current weather in a given location");
+      let tool = Tool::for_type::<GetWeather>("get_weather")
+          .description("Get the current weather in a given location");
 
-  let question = MessageParam::user("What's the weather like in San Francisco?");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5, [question], 1024)
-      .add_tool(tool)
-      .tool_choice(ToolChoice::tool("get_weather"));
-  let response = client.messages().create(params).await?;
-  println!("{response:#?}");
+      let question = MessageParam::user("What's the weather like in San Francisco?");
+      let params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5)
+          .max_tokens(1024)
+          .messages([question])
+          .add_tool(tool)
+          .tool_choice(ToolChoice::tool("get_weather"))
+          .build();
+      let response = client.messages().create(params).await?;
+      println!("{response:#?}");
+      Ok(())
+  }
   ```
 </CodeGroup>
 
-使用 `tool_choice` 参数时，有四个可能的选项：
+强制响应以 `tool_use` 块开始。Claude 不会先写出任何解释，即使您要求它这样做。Anthropic 的测试表明这不会降低性能。Claude 还会跳过思考，因此响应中没有 `thinking` 块。
 
-* `auto` 允许 Claude 自行决定是否调用任何提供的工具。这是提供 `tools` 时的默认值。
-* `any` 告诉 Claude 必须使用所提供工具中的一个，但不强制使用特定工具。
-* `tool` 强制 Claude 始终使用特定工具。
-* `none` 阻止 Claude 使用任何工具。这是未提供 `tools` 时的默认值。
+要同时保证工具调用以及符合您模式的输入，请将 `any` 与[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)（在工具定义上设置 `strict: true`）结合使用。
 
-<Note>
-  使用[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#what-invalidates-the-cache)时，对 `tool_choice` 参数的更改会使已缓存的消息块失效。工具定义和系统提示仍保持缓存，但消息内容必须重新处理。
-</Note>
+#### 工具选择选项
+
+`tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 参数有四个选项：
+
+* **`auto`：** Claude 自行决定是否调用工具。这是您提供工具时的默认值。
+* **`any`：** Claude 必须调用其中一个工具，并由它选择调用哪个。
+* **`tool`：** Claude 必须调用您指定名称的工具。
+* **`none`：** Claude 不能调用工具。这是您未提供工具时的默认值。
 
 下图说明了 `auto`、`any` 和 `tool` 选项的工作方式：
 
@@ -962,17 +983,15 @@ Here are the functions available in JSONSchema format:
         * 不调用工具直接回答
 </Frame>
 
-当 `tool_choice` 为 `any` 或 `tool` 时，API 会让 Claude 的响应以工具调用开始。因此，Claude 不会在 `tool_use` 内容块之前输出自然语言响应或解释，即使您要求它这样做。
+使用[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching#what-invalidates-the-cache)时，在请求之间更改 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 会使已缓存的消息失效。工具定义和系统提示仍保持缓存。
 
-测试表明这不会降低性能。如果您希望模型在仍被要求使用特定工具的同时提供自然语言上下文或解释，可以将 `tool_choice` 设为 `{"type": "auto"}`（默认值），并在 `user` 消息中添加明确的指令。例如：`What's the weather like in London? Use the get_weather tool in your response.`
+### 强制工具使用的替代方案
 
-在所有接受强制工具使用的模型上，强制使用工具也会跳过思考：响应以 `tool_use` 块开始，且没有 `thinking` 块。若要让模型在调用工具之前进行思考，请以同样的方式使用 `auto`，并在提示中加入相应的指令。
+将 `tool_choice` (java, php: `toolChoice`; csharp, go: `ToolChoice`) 保持为 `auto`，它适用于所有模型，并允许 Claude 在调用工具之前进行思考或解释。然后，根据您的目标选择合适的方法：
 
-<Tip>
-  **使用严格工具保证工具调用**
-
-  在支持强制工具使用的模型上，将 `tool_choice: {"type": "any"}` 与[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)结合使用，既可保证调用您的某个工具，又可保证工具输入严格遵循您的模式。在工具定义上设置 `strict: true` 以启用模式验证。
-</Tip>
+* **调用特定工具：** 在 `user` 消息中要求使用该工具，例如 `What's the weather like in London? Use the get_weather tool in your response.` Claude 仍可能在不调用该工具的情况下直接回答，因此请检查响应中是否包含 `tool_use` 块。
+* **符合您模式的工具输入：** 使用[严格工具使用](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/strict-tool-use)。
+* **固定 JSON 结构的响应：** 使用[结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs)。
 
 ### 使用工具时的模型响应
 
@@ -1024,20 +1043,18 @@ Here are the functions available in JSONSchema format:
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)**：在请求的 `tools` 中定义它们。Claude 的响应包含 `tool_use` 块，您在下一个请求中以 `tool_result` 块发送结果。
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：在智能体上以 `type` `"custom"` 声明它们。调用以 `agent.custom_tool_use` 事件送达，对于被允许的调用，您以 `user.custom_tool_result` 事件进行回复。
 
-* 可用性：可用
-* 用法：在请求的 `tools` 中定义它们。Claude 的响应包含 `tool_use` 块，您在下一个请求中以 `tool_result` 块发送结果。
+#### Claude API、[Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)、[Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)
 
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | 所有支持的平台 |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [所有模型](https://platform.claude.com/docs/zh-CN/models/overview) |
+| [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview) | 可用 | 所有模型 |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-* 可用性：可用
-* 用法：在智能体上以 `type` `"custom"` 声明它们。调用以 `agent.custom_tool_use` 事件送达，对于被允许的调用，您以 `user.custom_tool_result` 事件进行回复。
-
-| 状态 | 云平台 |
-| ----- | ----- |
-| 可用 | Claude API, [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock), [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws), [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) |
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | 所有模型 |

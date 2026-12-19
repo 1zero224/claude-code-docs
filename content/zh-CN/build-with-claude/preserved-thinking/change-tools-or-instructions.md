@@ -22,9 +22,9 @@ featureMetadata:
     Microsoft Foundry: stable
 ---
 
-要更新工具、指令或其他上下文，请让您已发送的所有内容保持原样，并把更新添加到末尾，且一直留在那里。在具有 “preserved thinking”（保留思考）的模型上，更改您已发送的内容可能会使其后的思考失效，并且[请求可能失败](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)。
+要更新工具、指令或其他上下文，请让您已发送的所有内容保持原样。将更新添加到对话末尾，并在后续请求中将其保留在那里。
 
-具有"preserved thinking"（保留思考）的模型是 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5。
+在[具有 “preserved thinking”（保留思考）的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上，更改系统提示、工具或较早的消息可能会使其后的思考失效。该请求随后将无法通过[前缀检查](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#prefix-check)，并可能收到 400 错误。
 
 ## 原样发回助手轮次
 
@@ -34,13 +34,25 @@ featureMetadata:
 
 ## 更改指令
 
-在每个请求中保持 `system` 不变。将您自己的指令放在末尾的 `role: "system"` 消息中，并且仅在有内容发生变化时才发送。Claude 会将其视为来自您（即运营方）的指令。在对话的剩余部分中保留该消息，因为之后删除或改写它会使其后的思考失效。[您的用户的话语](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#user-words)有其单独的规则。
+在每个请求中保持顶层系统提示不变。在[接受系统消息的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#feature-availability)上，将新指令放在 `role: "system"` 消息中。Claude 会将其视为来自您（即运营方）的指令：
 
-必须随每个轮次一起发送的提醒则不同：[发送一个会自行清除的提醒](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#per-turn-reminders)。
+```json
+{
+  "role": "system",
+  "content": "Plan mode is off. You can edit files."
+}
+```
 
-系统消息放在最新的用户消息之后，即使该用户消息包含[工具结果](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#new-instructions-details)。包含文本或工具块的系统消息如果紧跟在 Claude 的轮次之后或紧挨在用户消息之前，会收到 400 错误。因此，当 Claude 的轮次位于最后时，请等到下一条用户消息就位之后再发送。
+将该消息添加在最新的用户消息之后，即使该用户消息[包含工具结果](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#new-instructions-details)。当 Claude 的轮次位于最后时，请等到下一条用户消息就位之后再发送。违反[放置规则](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#limitations)的请求会收到 400 错误。
 
-系统消息并不能保证 Claude 遵循某条指令，因此请在运行您的工具的代码中实施诸如只读模式之类的限制。部分模型[不接受系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
+仅在有内容发生变化时才发送系统消息，并在对话的剩余部分中将其保留在原位。删除或改写它会使其后的思考失效。
+
+系统消息并不能保证 Claude 遵循某条指令，因此请在运行您的工具的代码中实施诸如只读模式之类的限制。
+
+以下情况有其单独的指导：
+
+* **针对单个轮次的提醒：** [发送一条会自行清除的系统消息](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#per-turn-reminders)。
+* **您的用户在工具循环期间输入的话语：** [将其添加到用户消息中](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/change-tools-or-instructions#user-words)。
 
 ## 其他人可以编辑的文本
 
@@ -212,12 +224,12 @@ Claude 会失去您省略的推理。可以省略最早的块、最新的块或�
 
 ### 工具更改需要哪种块和 beta 标头
 
-关于接受各标头的平台，请参阅[对话中途的系统消息与工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages)。
+关于接受各标头的平台，请参阅[对话中途的工具变更](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#mid-conversation-tool-changes)。
 
 * **如果您在开始时就知道所有工具：** 在第一个请求中声明所有工具，并对您稍后才提供的工具设置 `defer_loading: true`。然后在系统消息的 `tool_addition` 或 `tool_removal` 块中按名称指定该工具。Beta 标头：`inline-tools-2026-09-15` 或 `mid-conversation-tool-changes-2026-07-01`。
 * **如果您稍后才得知某个工具，或者某个工具的 schema 会发生变化：** 在系统消息的 `tool_addition` 块中定义该工具。Beta 标头：`inline-tools-2026-09-15`。
 * **如果您稍后才得知某个工具，且所在平台不支持 `inline-tools-2026-09-15` 标头：** 将该工具添加到 `tools` 的末尾并设置 `defer_loading: true`（这不算更改），然后按名称提供它。Beta 标头：`mid-conversation-tool-changes-2026-07-01`。
-* **如果您通过 MCP 连接器较晚连接 MCP 服务器：** 在 `tool_addition` 块中定义其 `mcp_toolset`。Beta 标头：`inline-tools-2026-09-15` 和 `mcp-client-2026-09-15` 两者都需要。要检查您的平台是否接受第二个标头，请参阅[MCP 连接器的可用性](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#feature-availability)。
+* **如果您通过 MCP 连接器较晚连接 MCP 服务器：** 在 `tool_addition` 块中定义其 `mcp_toolset`。Beta 标头：`inline-tools-2026-09-15`，外加 `mcp-client-2026-09-15` 或 `mcp-client-2026-11-21`。有关平台支持情况和完整请求，请参阅[在对话中途添加 MCP 服务器](https://platform.claude.com/docs/zh-CN/build-with-claude/mid-conversation-system-messages#add-an-mcp-server-mid-conversation-beta)。
 
 如果 MCP 服务器的工具列表可能会变化，请参阅[固定 MCP 服务器的工具列表](https://platform.claude.com/docs/zh-CN/agents-and-tools/mcp-connector#pin-mcp-tool-list)。
 

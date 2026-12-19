@@ -94,6 +94,7 @@ agent:
 | [`sshClientPath`](#sshclientpath) | SSH client program | Capabilities | Admin Console |
 | [`sshTransport`](#sshtransport) | SSH connection engine | Capabilities | Admin Console |
 | [`sshHostSandboxUnavailable`](#sshhostsandboxunavailable) | When the sandbox cannot start on an SSH host | Capabilities | Admin Console |
+| [`codeModeWithSandboxEnabled`](#codemodewithsandboxenabled) | Allow Code Mode where the sandbox is required | Capabilities | |
 | [`remoteFileDownloads`](#remotefiledownloads) | SSH and WSL file downloads | Capabilities | Admin Console |
 | [`sshHostProgramsPreinstalled`](#sshhostprogramspreinstalled) | Use preinstalled programs on SSH hosts | Capabilities | |
 | [`chatTabEnabled`](#chattabenabled) | Allow Chat | Capabilities | Admin Console |
@@ -402,11 +403,11 @@ Since 1.44121.1
 
 > [accordion] More detail
 >
-> If the PAC file can't be fetched, the app goes direct. On macOS and Windows, Claude's VM gets a copy at each start. If that fails, it silently goes direct until the next. If that's unacceptable, block direct connections.
+> If the PAC file can't be fetched, the app goes direct. On macOS and Windows, Claude's VM gets a copy at each start. If that fails, it goes direct until the next. If that's unacceptable, block direct connections.
 >
-> For your inference endpoint, return HTTP `PROXY host:port`. `DIRECT` or only `SOCKS` means none. If `DIRECT` follows a down proxy, new Code sessions skip it fully until it's back. They can skip it per `DIRECT` host: plugin marketplaces, `api.`, `codeload.`, `uploads.`, `gist.github.com`. `github.com` and subdomains need all five `DIRECT`.
+> For your inference endpoint, return HTTP `PROXY host:port`. `DIRECT` or only `SOCKS` means none. If `DIRECT` follows a down proxy, new Code sessions skip it fully until it's back. They can skip it per `DIRECT` host: plugin marketplaces, `api.`, `codeload.`, `uploads.`, `gist.github.com`. `github.com` and other subdomains need `DIRECT` for it and all four.
 >
-> What skips `egressProxyUrl`, like EDR sensors, skips the PAC file too.
+> What skips `egressProxyUrl`, like EDR, skips the PAC file too.
 >
 > In an MDM profile of only app-behavior keys, the app ignores user or server values that could undo this key. Set any you use in MDM. [See which](https://claude.com/docs/third-party/claude-desktop/mdm.md#update-keys-and-managed-precedence).
 
@@ -758,19 +759,19 @@ integerRange: 300–1,800Since 1.44121.1
 
 booleanSince 4.16336.0
 
-**Server-side Auto mode checks.** Temporary setting: sends session details, such as folder paths and a user name, so your gateway’s provider checks risky Auto mode actions.
+**Server-side Auto mode checks.** Temporary setting: sends session details, such as folder paths and a user name, so your gateway’s provider checks risky actions.
 
 [Guide for this setting](https://claude.com/docs/third-party/claude-desktop/gateway.md#auto-mode-checks)
 
 > [accordion] More detail
 >
-> While off, a built-in check reviews risky actions. If Anthropic has ended that check for your organization, Code asks users to approve those actions or refuses them, and scheduled tasks can't run them.
+> While off, a built-in check reviews risky actions, but not the Claude tab's Manual shell commands. If Anthropic has ended it for you, Code asks users about risky actions or refuses them, and scheduled tasks can't run them.
 >
-> Once this setting is gone, only turning off **Allow Auto mode** avoids the provider's check.
+> Once this setting is gone, only Code with **Allow Auto mode** off skips the provider's check.
 >
-> While on, Auto mode requests carry a `safeguards` field with session details such as rules, folder paths and a user name. They add one `anthropic-beta` value, which a session keeps sending after it leaves Auto mode.
+> While on, Auto and Claude tab Manual requests carry a `safeguards` field with session details such as rules, folder paths and a user name. They add one `anthropic-beta` value, which Code keeps after Auto.
 >
-> Your gateway must pass both on, and `safeguard_results` and tool-use IDs back, unchanged. If it drops the result or answers 400, 403, 422, 500 or 502, the built-in check takes over. Other errors or an unreadable result can break every turn: turn this off and have users restart the app.
+> Your gateway must pass both on, and `safeguard_results` and tool-use IDs back, unchanged. If it drops the result or answers 400, 403, 422, 500 or 502, Auto uses the built-in check. Other errors or an unreadable result can break every turn: turn this off and restart the app.
 
 ***
 
@@ -1700,6 +1701,24 @@ One of: `warn`, `refuse`
 
 ***
 
+#### `codeModeWithSandboxEnabled`
+
+booleanSince 19.39161.0
+
+**Allow Code Mode where the sandbox is required.** Let people turn on Code Mode (experimental) in Code sessions that use the sandbox. Claude’s scripts then run outside the sandbox.
+
+[Admin Console](#the-works-with-column): Not available.
+
+> [accordion] More detail
+>
+> If a web page or file misleads Claude, a script could act with the user's full access and reach hosts outside `coworkEgressAllowedHosts`.
+>
+> Claude Code's managed settings, on the device or an SSH host, can require a sandbox too. In each file or profile that does, set `allowCodeMode` to `true` under `sandbox`.
+>
+> Code Mode stays off if you set `allowedWorkspaceFolders`, limit built-in tools, or connect through a gateway, a proxy, or the Claude API.
+
+***
+
 #### `remoteFileDownloads`
 
 enumSince 5.1231.0
@@ -1835,12 +1854,12 @@ booleanSince 2.7032.0
 
 > [accordion] More detail
 >
-> The launcher comes from the device's managed settings, not server-managed settings. SSH sessions to Linux or macOS use the host's managed-settings files.
+> The launcher comes from the device's managed settings, not server-managed settings. SSH to Linux or macOS uses the host's managed-settings files.
 >
-> * **Credentials:** have the launcher supply an inference credential, such as `ANTHROPIC_AUTH_TOKEN`, and have it keep `ANTHROPIC_BASE_URL` or set your gateway's. Without them, replies can fail.
-> * **Not used:** for sessions on a Windows device, in WSL, in tasks, and for the connection test and title generation.
+> * **Credentials:** have the launcher supply a credential, such as `ANTHROPIC_AUTH_TOKEN`, and have it keep `ANTHROPIC_BASE_URL` or set your gateway's. Otherwise replies can fail.
+> * **Not used:** for sessions on a Windows device or in WSL, tasks, connection tests, or title generation.
 >
-> To stop users bypassing the launcher, set this key in your MDM profile, with `disableDeploymentModeChooser` if that profile sets more than app-behavior keys.
+> To keep users from changing this key, set it in your MDM profile and on any bootstrap server named there. A profile with more than app-behavior keys also needs `disableDeploymentModeChooser`.
 
 ***
 
@@ -1916,11 +1935,11 @@ booleanSince 1.46388.1
 
 > [accordion] More detail
 >
-> * **File tools** refuse most reads outside the session folder and any `allowedWorkspaceFolders`, in every permission mode.
-> * **Shell commands:** where Claude Code's sandbox runs (see `allowedWorkspaceFolders`), most reads in the home folder and other user folders are refused. Elsewhere, Claude Code asks when it recognizes such a read. It cannot see what a script or program reads.
-> * **Users** can re-open folders, even their whole home folder, in their own Claude Code settings.
+> * **File tools** refuse most reads outside the session folder and any `allowedWorkspaceFolders`, in every mode.
+> * **Shell commands:** where Claude Code's sandbox runs (see `allowedWorkspaceFolders`), most reads in user folders are refused. Elsewhere, Claude Code asks when it spots such a read, except in Auto mode on Anthropic's API, where its check decides. It cannot see what a script or program reads.
+> * **Users** can re-open folders, even their home folder, in their Claude Code settings.
 >
-> The user's git configuration files stay readable and can hold credentials.
+> Git configuration stays readable and can hold credentials.
 >
 > Claude Code managed settings usually win without `parentSettingsBehavior: merge`.
 
@@ -1930,7 +1949,7 @@ booleanSince 1.46388.1
 
 booleanSince 1.10628.0
 
-**Allow Auto mode.** Offer Auto mode, where Claude decides which actions need approval. Unset: in Code only. True adds Cowork.
+**Allow Auto mode.** Offer Auto mode, where Claude decides which actions need approval. Unset: in Code only. True adds the Claude tab.
 
 > [accordion] More detail
 >
@@ -1938,7 +1957,7 @@ booleanSince 1.10628.0
 >
 > On a gateway, Auto mode's built-in check calls `claude-sonnet-5` by default. **Server-side Auto mode checks** says when it runs. Your gateway must accept that ID and the `anthropic-beta` value `context-1m-2025-08-07`. If you set `inferenceModels`, list that ID, or an Opus or older Sonnet entry tagged with its tier, there and in any group's model list. If not, Auto mode can block actions it would normally allow.
 >
-> In Cowork's Auto mode, each shell command waits for a check. If no check can be made, the command is refused. On a model that can't run Auto mode, the task switches to Manual mode and shell commands skip this check. A plugin whose start hook sends a task's first message turns this check off for that task.
+> In tasks, Auto mode refuses a shell command it can't check. A model that can't run it gets Manual mode. Even if `false`, your provider gets session details and can block the Claude tab's Manual shell commands. Older Bedrock models and gateways with **Server-side Auto mode checks** off skip it.
 
 ***
 
@@ -2862,9 +2881,9 @@ object\[]Since 1.2581.0
 > >
 > > > [accordion] More detail
 > > >
-> > > A person approves tools that change something per call or, outside Code, per task, unless `toolPolicy` says otherwise.
+> > > A person approves tools that change something per call or, outside Code, per task, unless `toolPolicy` says otherwise. In a task in Auto mode, the safety check decides.
 > > >
-> > > An `allow` for `"*"` or by wildcard leaves these tools at `ask`: `merge_pull_request`, `push_files`, `create_or_update_file`, `delete_file`, `actions_run_trigger`, `pull_request_review_write`, `delete_repository`. An `allow` that names one of them pre-approves it when MDM, a server that MDM names, or the Admin Console sets it.
+> > > A `"*"` or wildcard `allow` doesn't cover `merge_pull_request`, `push_files`, `create_or_update_file`, `delete_file`, `actions_run_trigger`, `pull_request_review_write`, `delete_repository`. An `allow` by name does, when MDM, a server that MDM names, or the Admin Console sets it.
 > >
 > > **readOnly** `boolean`
 > >
@@ -4301,7 +4320,7 @@ booleanDefault: falseSince 1.21459.0
 
 object\[]Since 1.17377.1
 
-**Plugin marketplaces.** Git repositories or hosted marketplace.json files shown as plugin marketplaces under Plugins → Discover.
+**Plugin marketplaces.** Git repositories or hosted marketplace.json files shown as plugin marketplaces on Claude Desktop’s Plugins page.
 
 > [accordion] Child attributes
 >
@@ -4323,7 +4342,7 @@ object\[]Since 1.17377.1
 >
 > > [accordion] More detail
 > >
-> > * `available` (default): users install from Plugins → Discover.
+> > * `available` (default): users add plugins in Claude Desktop.
 > > * `auto_install`: installs the marketplace’s plugins, also later ones. A plugin that a user removes stays removed.
 > > * `required`: reinstalls at every sync, so a plugin cannot stay removed.
 > >
@@ -4729,7 +4748,13 @@ These profiles are examples, not built-in presets. Adjust them for your environm
 
 > [tab] Locked down
 >
-> For air-gapped or maximally restricted environments. **The app's own traffic goes only to your inference endpoint and OTLP collector**, plus `downloads.claude.ai` for the VM bundle and Claude CLI binary at session start unless you deploy the [offline installer](https://claude.com/docs/third-party/claude-desktop/offline-installation.md), plus GitHub and a repository's `origin` for Code sessions. For those sessions, the app reads pull request status from GitHub with the user's own `gh` sign-in, and fetches from `origin`. Claude's virtual machine still [checks for its own updates](https://claude.com/docs/third-party/claude-desktop/telemetry.md#updates-inside-the-virtual-machine) directly. Code sessions on Windows, and on Linux without Claude Code's sandbox dependencies, [run shell commands unsandboxed](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy), so those commands can reach any host your network allows. To prevent that, [turn off Code](https://claude.com/docs/third-party/claude-desktop/code.md#disabling-code) on those devices. With this profile, Anthropic receives no telemetry or logs from the app and does not deliver updates, so your team owns log collection and update distribution. On Microsoft Foundry, the Claude models behind your inference endpoint run in an Anthropic-operated service, so conversation content still reaches Anthropic-operated infrastructure under this profile, as described under [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider).
+> For air-gapped or maximally restricted environments. **The app's own traffic goes only to your inference endpoint and OTLP collector**, plus `downloads.claude.ai` for the VM bundle and Claude CLI binary at session start unless you deploy the [offline installer](https://claude.com/docs/third-party/claude-desktop/offline-installation.md), plus GitHub and a repository's `origin` for Code sessions.
+>
+> * **Code sessions**: the app reads pull request status from GitHub with the user's own `gh` sign-in, and fetches from `origin`.
+> * **Virtual machine**: Claude's virtual machine still [checks for its own updates](https://claude.com/docs/third-party/claude-desktop/telemetry.md#updates-inside-the-virtual-machine) directly.
+> * **Shell commands**: Code sessions on Windows, and on Linux without Claude Code's sandbox dependencies, [run shell commands unsandboxed](https://claude.com/docs/third-party/claude-desktop/code.md#applied-as-managed-policy), so those commands can reach any host your network allows. To prevent that, [turn off Code](https://claude.com/docs/third-party/claude-desktop/code.md#disabling-code) on those devices.
+> * **Logs and updates**: with this profile, Anthropic receives no telemetry or logs from the app and does not deliver updates, so your team owns log collection and update distribution.
+> * **Conversation content**: on Microsoft Foundry, the Claude models behind your inference endpoint run in an Anthropic-operated service, so conversation content still reaches Anthropic-operated infrastructure under this profile, as described under [Data handling by provider](https://claude.com/docs/third-party/claude-desktop/overview.md#data-handling-by-provider). The same is true on Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed).
 >
 > | Key | Value |
 > | - | - |
@@ -4753,25 +4778,40 @@ These profiles are examples, not built-in presets. Adjust them for your environm
 
 ### Tool permissions for managed MCP servers
 
-Each [`managedMcpServers`](#managedmcpservers) entry can carry a `toolPolicy` that sets the approval state per tool, by the tool's name as the server lists it. In Claude Desktop 18.19841.0 or later, while a server is connected, the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report) lists each name in the server's `toolPolicy` that matches none of the server's tools. The report doesn't check an entry whose `transport` is `policy-only`. A `toolPolicy` takes these values:
+Each [`managedMcpServers`](#managedmcpservers) entry can carry a `toolPolicy` that sets the approval state per tool, by the tool's name as the server lists it. A `toolPolicy` takes these values:
 
-* `"allow"`: in tasks, the tool runs without an approval prompt, except that some of a built-in server's [irreversible actions](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#how-built-in-servers-behave) need an `"allow"` under the tool's exact name. In local Code sessions and Code sessions on an SSH host, `"allow"` doesn't pre-approve the tool, so the user can see an approval prompt for it. For a server that a plugin provides, see [Set tool permissions for a plugin server](https://claude.com/docs/third-party/claude-desktop/extensions.md#set-tool-permissions-for-a-plugin-server).
+* `"allow"`: in tasks, the tool runs without an approval prompt, except that some of a built-in server's [irreversible actions](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#approvals-for-built-in-tools) need an `"allow"` under the tool's exact name. In Claude Desktop 19.39161.1 or later, when a task runs in Auto mode, GitHub's irreversible actions don't need that entry: the safety classifier decides on them, and the user sees no prompt, as [Write tools in Auto mode](https://claude.com/docs/third-party/claude-desktop/built-in-connectors.md#write-tools-in-auto-mode) describes. In local Code sessions and Code sessions on an SSH host, `"allow"` doesn't pre-approve the tool, so the user can see an approval prompt for it. For a server that a plugin provides, see [Set tool permissions for a plugin server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#set-tool-permissions-for-a-plugin-server).
 * `"ask"`: every call that Claude makes needs approval; the prompt offers no approval that lasts for the session or longer. A plugin's [hook](https://claude.com/docs/third-party/claude-desktop/extensions.md#plugin-hooks) can answer the approval prompt in the user's place. To run only the hooks that your Claude Code managed settings provide, see [Turn off user hooks](https://claude.com/docs/third-party/claude-desktop/extensions.md#turn-off-user-hooks).
 * `"blocked"`: the tool is removed from Claude's session; connector settings show it as blocked by your organization.
 
-In [**Auto**](#automodeenabled) mode in the Claude tab, a safety classifier still reviews calls to a tool set to `"allow"`, and can block them. See [Run vetted connector tools without classifier review](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#run-vetted-connector-tools-without-classifier-review). In a task or scheduled run that Claude Desktop has switched to **Manual**, for example because the task's model doesn't support Auto mode, `"allow"` still applies with no classifier review.
+Managed policies take precedence over user grants, and enforcement happens in the desktop host process, not only in the prompt UI. See the [`managedMcpServers` reference](#managedmcpservers) for wildcard matching, precedence rules, and built-in connector defaults.
 
-In [**Auto**](#automodeenabled) mode in the Claude tab on macOS and Linux, the safety classifier, not a prompt, decides whether three of Claude's own actions go ahead. They are saving a skill, opening a folder by its path, and creating, changing, or deleting a scheduled task. A scheduled run still asks before it creates, changes, or deletes a scheduled task. Your `"ask"` and `"blocked"` policies still apply.
-
-Claude's calls to a tool with no policy entry stay under the user's control, though built-in connectors apply default policies to some tools, and the [built-in web search](https://claude.com/docs/third-party/claude-desktop/web-tools.md#built-in-web-search) runs without a prompt in the Claude tab. Outside [**Auto mode**](#automodeenabled) and bypass permissions mode, the user is prompted for the call and can approve once, approve for the rest of the task (offered for tools that can modify data), or grant a standing approval unless [`mcpPersistentAlwaysAllowEnabled`](#mcppersistentalwaysallowenabled) is `false`. To end standing approvals only for tools that their server doesn't mark as read-only, in the Claude tab, set [`mcpWriteToolsAlwaysAllowEnabled`](#mcpwritetoolsalwaysallowenabled) to `false`, which requires Claude Desktop 19.9903.0 or later. The user can still approve such a tool for the rest of the task. The key doesn't cover the runs of scheduled tasks, Code sessions, or a tool that your `toolPolicy` sets to `"allow"`. In **Auto mode**, the key adds no prompt, and the safety classifier still decides. The app reads a `toolPolicy` value other than `"allow"`, `"ask"`, or `"blocked"`, such as `"ask-session"`, as `"blocked"` for that tool and reports a configuration error, so write `"ask"` in place of `"ask-session"`. Managed policies take precedence over user grants, and enforcement happens in the desktop host process, not only in the prompt UI. A deny-by-default posture, `"*": "blocked"` plus exact `"allow"` entries for approved tools, is supported, including in Code sessions. A deny-by-default posture doesn't work on a [marketplace plugin's own server](https://claude.com/docs/third-party/claude-desktop/extensions.md#set-tool-permissions-for-a-plugin-server), where the wildcard `"blocked"` outranks an exact `"allow"`. See the [`managedMcpServers` reference](#managedmcpservers) for wildcard matching, precedence rules, and built-in connector defaults.
+A deny-by-default posture, `"*": "blocked"` plus exact `"allow"` entries for approved tools, is supported, including in Code sessions. A deny-by-default posture doesn't work on a [marketplace plugin's own server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#set-tool-permissions-for-a-plugin-server), where the wildcard `"blocked"` outranks an exact `"allow"`.
 
 > [!WARNING]
 >
 > Approval prompts, and the safety classifier's review in **Auto mode**, cover calls that Claude makes. Claude Code gives neither to a call from a [mod](https://claude.com/docs/third-party/claude-desktop/code-mods.md#what-a-mod-can-do-without-approval), which is code that a plugin runs inside Claude Code. A mod's call to a tool with no policy entry, or to one set to `"allow"`, can run without the user's approval. To stop a mod's own calls to a tool, set it to `"ask"` or `"blocked"`.
 
+#### Tool permissions in Auto mode
+
+In [**Auto**](#automodeenabled) mode in the Claude tab, a safety classifier still reviews calls to a tool set to `"allow"`, and can block them. See [Run vetted connector tools without classifier review](https://claude.com/docs/third-party/claude-desktop/auto-mode.md#run-vetted-connector-tools-without-classifier-review). In a task or scheduled run that Claude Desktop has switched to **Manual**, for example because the task's model doesn't support Auto mode, `"allow"` still applies with no classifier review.
+
+In [**Auto**](#automodeenabled) mode in the Claude tab on macOS and Linux, the safety classifier, not a prompt, decides whether three of Claude's own actions go ahead. They are saving a skill, opening a folder by its path, and creating, changing, or deleting a scheduled task. A scheduled run still asks before it creates, changes, or deletes a scheduled task. Your `"ask"` and `"blocked"` policies still apply.
+
+#### Tools with no policy entry
+
+Claude's calls to a tool with no policy entry stay under the user's control, though built-in connectors apply default policies to some tools, and the [built-in web search](https://claude.com/docs/third-party/claude-desktop/web-tools.md#built-in-web-search) runs without a prompt in the Claude tab. Outside [**Auto mode**](#automodeenabled) and bypass permissions mode, the user is prompted for the call and can approve once, approve for the rest of the task (offered for tools that can modify data), or grant a standing approval unless [`mcpPersistentAlwaysAllowEnabled`](#mcppersistentalwaysallowenabled) is `false`.
+
+To end standing approvals only for tools that their server doesn't mark as read-only, in the Claude tab, set [`mcpWriteToolsAlwaysAllowEnabled`](#mcpwritetoolsalwaysallowenabled) to `false`, which requires Claude Desktop 19.9903.0 or later. The user can still approve such a tool for the rest of the task. The key doesn't cover the runs of scheduled tasks, Code sessions, or a tool that your `toolPolicy` sets to `"allow"`. In **Auto mode**, the key adds no prompt, and the safety classifier still decides.
+
+#### Check a tool policy for mistakes
+
+* **Tool names**: in Claude Desktop 18.19841.0 or later, while a server is connected, the [diagnostic report](https://claude.com/docs/third-party/claude-desktop/installation-troubleshooting.md#generate-a-diagnostic-report) lists each name in the server's `toolPolicy` that matches none of the server's tools. The report doesn't check an entry whose `transport` is `policy-only`.
+* **Values**: the app reads a `toolPolicy` value other than `"allow"`, `"ask"`, or `"blocked"`, such as `"ask-session"`, as `"blocked"` for that tool and reports a configuration error, so write `"ask"` in place of `"ask-session"`.
+
 ### Tool approvals on scheduled tasks
 
-On a scheduled task, the approval prompt for an MCP tool that has no [`toolPolicy`](#tool-permissions-for-managed-mcp-servers) entry can offer a standing approval: **Allow for all scheduled runs** in the Claude tab, **Always allow** in the Code tab. Later runs of the task then use the tool without asking.
+On a scheduled task, the approval prompt for an MCP tool that has no [`toolPolicy`](#tool-permissions-for-managed-mcp-servers) entry can offer a standing approval: **Allow for all scheduled runs** in the Claude tab, **Always allow** in the Code tab. Later runs of the task then use the tool without asking. For a built-in connector's write tools, see [Approvals that last across runs](https://claude.com/docs/third-party/claude-desktop/scheduled-tasks.md#approvals-that-last-across-runs).
 
 To make these approvals expire, set [`mcpScheduledTaskApprovalLifetimeDays`](#mcpscheduledtaskapprovallifetimedays) to a whole number of days from `1` to `3650`. With a value of `30`, the option reads **Allow for 30 days**, the approval lasts 30 days from the moment the user chooses it, and after that the task asks again. Set the value comfortably longer than the time between a task's runs. The key requires Claude Desktop 2.7032.0 or later. Add it after your devices run that release.
 
@@ -4788,5 +4828,5 @@ In Code sessions, an allow rule already in Claude Code's own settings files keep
 The time limit doesn't cover:
 
 * **Folder access, browser, and other built-in tool approvals:** these approvals never expire.
-* **Account-wide grants in the Claude tab:** the account-wide **Always allow** and **Allow for all tasks** grants never expire. Of `mcpScheduledTaskApprovalLifetimeDays` and `mcpPersistentAlwaysAllowEnabled`, the second affects these grants. While `mcpScheduledTaskApprovalLifetimeDays` is set, scheduled runs don't use an **Allow for all tasks** approval for a [plugin's own server](https://claude.com/docs/third-party/claude-desktop/extensions.md#approvals-that-users-keep-for-a-plugin-server).
+* **Account-wide grants in the Claude tab:** the account-wide **Always allow** and **Allow for all tasks** grants never expire. Of `mcpScheduledTaskApprovalLifetimeDays` and `mcpPersistentAlwaysAllowEnabled`, the second affects these grants. While `mcpScheduledTaskApprovalLifetimeDays` is set, scheduled runs don't use an **Allow for all tasks** approval for a [plugin's own server](https://claude.com/docs/third-party/claude-desktop/plugin-mcp-servers.md#approvals-that-users-keep-for-a-plugin-server).
 * **Claude Code allow rules in Code sessions:** an allow rule in Claude Code's own settings files, such as one saved when a user chose **Always allow** before the key was set, keeps allowing the tool, even with a value of `0`, until someone removes it. For a scheduled task, look in the project's `.claude/settings.local.json` file.

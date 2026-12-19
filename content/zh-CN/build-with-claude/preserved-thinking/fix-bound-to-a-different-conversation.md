@@ -517,59 +517,70 @@ That setting requires the `thinking-binding-controls-2026-08-01` value in the `a
   ```
 
   ```rust Rust
-  use anthropic::types::{
-      beta::{
-          AnthropicBeta,
-          messages::{
-              BetaContentBlock, BetaInputTransformation, BetaMessageParam,
-              BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
-              BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+  use anthropic::{
+      Client,
+      types::{
+          beta::{
+              AnthropicBeta,
+              messages::{
+                  BetaContentBlock, BetaInputTransformation, BetaMessageParam,
+                  BetaThinkingBlockBinding, BetaThinkingConfigAdaptive,
+                  BetaThinkingPrefixMismatchBehavior, MessageCreateParams,
+              },
           },
+          messages::Model,
       },
-      messages::Model,
   };
 
-  let client = anthropic::Client::from_env()?;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let client = Client::from_env()?;
 
-  let user_turns = [
-      "How many positive integers below 500 have exactly 6 positive divisors?",
-      "How many have exactly 8?",
-      "How many have exactly 10?",
-  ];
+      let user_turns = [
+          "How many positive integers below 500 have exactly 6 positive divisors?",
+          "How many have exactly 8?",
+          "How many have exactly 10?",
+      ];
 
-  let binding = BetaThinkingBlockBinding::new()
-      .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
-  let mut params = MessageCreateParams::new(Model::ClaudeOpus5_5, [], 16_000)
-      .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
-      .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01);
+      let binding = BetaThinkingBlockBinding::new()
+          .prefix_mismatch_behavior(BetaThinkingPrefixMismatchBehavior::DropBlock);
+      let mut params = MessageCreateParams::builder()
+          .model(Model::ClaudeOpus5_5)
+          .max_tokens(16_000)
+          .messages([])
+          .thinking(BetaThinkingConfigAdaptive::new().block_binding(binding))
+          .add_beta(AnthropicBeta::ThinkingBindingControls2026_08_01)
+          .build();
 
-  for (turn, user_turn) in (1..).zip(user_turns) {
-      params = params.add_message(BetaMessageParam::user(user_turn));
-      // 只有最后一个请求添加了系统提示，这是有意改变前缀
-      if turn == user_turns.len() {
-          params = params.system("Answer briefly.");
-      }
-      let response = client.beta().messages().create(&params).await?;
-
-      let thinking_blocks = response
-          .content
-          .iter()
-          .filter(|block| matches!(block, BetaContentBlock::Thinking(_)))
-          .count();
-      let entries = response
-          .input_transformations
-          .as_deref()
-          .unwrap_or_default();
-      println!(
-          "thinking blocks: {thinking_blocks}, entries: {}",
-          entries.len()
-      );
-      for entry in entries {
-          if let BetaInputTransformation::ThinkingDropped(dropped) = entry {
-              println!("{} {} {}", entry.kind(), dropped.path, dropped.reason);
+      for (turn, user_turn) in (1..).zip(user_turns) {
+          params = params.add_message(BetaMessageParam::user(user_turn));
+          // 只有最后一个请求添加了系统提示，这是有意改变前缀
+          if turn == user_turns.len() {
+              params = params.system("Answer briefly.");
           }
+          let response = client.beta().messages().create(&params).await?;
+
+          let thinking_blocks = response
+              .content
+              .iter()
+              .filter(|block| matches!(block, BetaContentBlock::Thinking(_)))
+              .count();
+          let entries = response
+              .input_transformations
+              .as_deref()
+              .unwrap_or_default();
+          println!(
+              "thinking blocks: {thinking_blocks}, entries: {}",
+              entries.len()
+          );
+          for entry in entries {
+              if let BetaInputTransformation::ThinkingDropped(dropped) = entry {
+                  println!("{} {} {}", entry.kind(), dropped.path, dropped.reason);
+              }
+          }
+          params = params.add_message(response);
       }
-      params = params.add_message(response);
+      Ok(())
   }
   ```
 </CodeGroup>
@@ -582,7 +593,7 @@ thinking_dropped messages.1.content.0 prefix_binding_mismatch
 thinking_dropped messages.3.content.0 prefix_binding_mismatch
 ```
 
-将 `"drop_block"` 换成 `"error"` 后，第三个请求会收到 [400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#prefix-mismatch-error)。
+Claude 可能会在某一轮跳过思考，因此您的计数可能会更低。将 `"drop_block"` 换成 `"error"` 后，第三个请求会收到 [400 错误](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#prefix-mismatch-error)。
 
 ### 每个 `input_transformations` 条目的含义，以及哪些需要您修复
 

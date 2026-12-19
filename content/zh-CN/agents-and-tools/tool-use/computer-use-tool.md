@@ -6,7 +6,7 @@ featureMetadata:
   betaHeader: computer-use-2025-11-24, computer-use-2025-01-24
   zdr:
     eligibility: eligible
-    note: Excludes [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 客户端工具，截图和文件在您的环境中捕获和存储，而非由 Anthropic 存储。
+    note: Restrictions apply to [Covered Models](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements). 客户端工具，截图和文件在您的环境中捕获和存储，而非由 Anthropic 存储。
   supportedModels:
     - claude-fable-5-2
     - claude-mythos-5-2
@@ -34,8 +34,9 @@ featureMetadata:
     Claude Models on Google Cloud (Google managed): stable
     Microsoft Foundry: stable
   details:
-    - Claude Fable 5.2、Claude Mythos 5.2、Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 通过 `computer_toolset_20260801` 工具集支持计算机使用。对于它们不接受的任何计算机使用工具版本（例如 Claude API 上的 `computer_20251124`），它们会返回 400 错误。要将 `computer_20251124` 集成迁移到该工具集，请参阅[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)。要从 `computer_20250124` 迁移，请参阅 Claude Haiku 5.5 迁移指南中的[将计算机使用迁移到工具集](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/migration-guide#computer-use-toolset)。
+    - 某些模型（例如 Claude API 上的 Claude Opus 5.5）仅接受 `computer_toolset_20260801` 工具集，对较早的版本会返回 400 错误。[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)列出了可以使用较早版本的模型。
     - Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 4.6 和 Claude Opus 4.5 仅通过 `computer_20251124` 工具版本支持计算机使用，该版本需要 beta 标头；请参阅[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)。
+    - 要将 `computer_20251124` 或 `computer_20250124` 集成迁移到该工具集，请参阅[从 `computer_20251124` 迁移](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124)。
 ---
 
 <Note>
@@ -278,13 +279,17 @@ Anthropic 已训练模型抵御这些提示注入，并增加了一层额外的�
   ```
 
   ```rust Rust
-  let client = anthropic::Client::from_env()?;
+  let client = Client::from_env()?;
 
   let question = MessageParam::user("Save a picture of a cat to my desktop.");
-  let params = MessageCreateParams::new(Model::ClaudeOpus5_5, [question], 1024)
+  let params = MessageCreateParams::builder()
+      .model(Model::ClaudeOpus5_5)
+      .max_tokens(1024)
+      .messages([question])
       .add_tool(ComputerToolset20260801::new())
       .add_tool(ToolTextEditor20250728::new())
-      .add_tool(ToolBash20250124::new());
+      .add_tool(ToolBash20250124::new())
+      .build();
   let response = client.messages().create(params).await?;
   println!("{response:#?}");
   ```
@@ -719,13 +724,17 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   /// 运行计算机使用智能体循环，直到 Claude 不再请求工具
   /// 或达到迭代次数上限。
   async fn sampling_loop(
-      client: &anthropic::Client,
+      client: &Client,
       model: Model,
       messages: Vec<MessageParam>,
       max_iterations: usize,
   ) -> anthropic::Result<Vec<MessageParam>> {
-      let mut params =
-          MessageCreateParams::new(model, messages, 4096).add_tool(ComputerToolset20260801::new());
+      let mut params = MessageCreateParams::builder()
+          .model(model)
+          .max_tokens(4096)
+          .messages(messages)
+          .add_tool(ComputerToolset20260801::new())
+          .build();
 
       for _ in 0..max_iterations {
           let response = client.messages().create(&params).await?;
@@ -1915,9 +1924,7 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
   ```
 
   ```rust Rust
-  let (screen_width, screen_height) = (1512.0, 982.0);
-
-  /// 计算缩放因子以满足 API 约束。
+  /// 计算满足 API 约束所需的缩放因子。
   fn scale_factor(width: f64, height: f64) -> f64 {
       let long_edge_scale = 1568.0 / width.max(height);
       let total_pixels_scale = (1_150_000.0 / (width * height)).sqrt();
@@ -1925,16 +1932,22 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       long_edge_scale.min(total_pixels_scale).min(1.0)
   }
 
-  // 截取屏幕截图时
-  let scale = scale_factor(screen_width, screen_height);
-  let scaled_width = (screen_width * scale) as u32;
-  let scaled_height = (screen_height * scale) as u32;
+  #[tokio::main]
+  async fn main() -> anthropic::Result<()> {
+      let (screen_width, screen_height) = (1512.0, 982.0);
 
-  // 在发送给 Claude 之前，将图像调整为缩放后的尺寸
-  let screenshot = capture_and_resize(scaled_width, scaled_height);
+      // 截取屏幕截图时
+      let scale = scale_factor(screen_width, screen_height);
+      let scaled_width = (screen_width * scale) as u32;
+      let scaled_height = (screen_height * scale) as u32;
 
-  // 处理 Claude 返回的坐标时，将其按比例放大还原
-  let execute_click = |x: f64, y: f64| perform_click(x / scale, y / scale);
+      // 在发送给 Claude 之前，将图像调整为缩放后的尺寸
+      let screenshot = capture_and_resize(scaled_width, scaled_height);
+
+      // 处理 Claude 返回的坐标时，将其按比例放大还原
+      let execute_click = |x: f64, y: f64| perform_click(x / scale, y / scale);
+      Ok(())
+  }
   ```
 </CodeGroup>
 
@@ -1952,21 +1965,34 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 ### 管理截图历史
 
-长时间运行的智能体循环会迅速累积截图（每张大约 1,000–1,800 个输入令牌）。API 的[请求限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#request-limits)同样适用。
+每张截图大约会增加 1,000–1,800 个输入令牌。在长时间运行的智能体循环中，请在历史记录达到 API 的[图像数量和请求大小限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#request-limits)之前将其缩短：
 
-一旦单个请求携带超过 20 张图像，其中的每张图像都将受到更严格的单边尺寸限制。保留截图历史的循环可能会达到该数量。请调整每张截图的尺寸以保持在该限制之内，或者修剪较早的截图，使请求中保留 20 张或更少。
+* **在[保留思考的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#outcomes)上：** 使用[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)（目前为 beta 版）。避免修剪（移除较早的截图），因为这会[使后续思考失效](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#pruning-with-preserved-thinking)。
+* **在其他模型上：** [修剪较早的截图](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#pruning-without-preserved-thinking)。
 
-要在限制上下文的同时保持"prompt caching"（[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)）有效：
+[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#tool-result-clearing)可以在不使思考失效的情况下节省令牌，但被清除的截图仍计入这些限制。
 
-* 在系统提示和工具定义之后放置一个 `cache_control` 断点，并在最近几轮中每一轮的最后一个 `tool_result` 块上最多再放置三个，每轮向前推进这些断点。在一次[批量操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)中，多个块上的标记会作为单个断点生效，但每个标记仍计入四个断点的限制，因此任何一轮中最多使用一个。
+包含超过 20 张图像的请求还会受到[对每张图像宽度和高度的更严格限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#request-limits)。1920x1080 或更小的截图符合该限制。如果您的截图超出该限制，请在首次发送之前调整其尺寸。
 
-* 请*分批*修剪旧截图，而不是每轮修剪一张。每轮丢弃一张截图会使前缀每轮都发生变化，从而使缓存失效。一个合理的默认做法是保留最后三张截图，并每 25 轮修剪一次，这样在两次修剪之间前缀保持字节级一致；如果您的截图超出了更严格的限制，请选择一个能使每个请求保持 20 张或更少图像的间隔。
+要保持[提示缓存](https://platform.claude.com/docs/zh-CN/build-with-claude/prompt-caching)有效，请在系统提示和工具定义之后放置一个 `cache_control` 断点。在最近几轮上最多再放置三个，每轮的最后一个 `tool_result` 块上各放一个，并每轮向前推进这些断点。[批量操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#batch-actions)中的多个断点会作为一个断点生效，但每个都计入四个断点的限制。
 
-* 在 Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1 和 Claude Mythos 5.1 上，请避免在客户端进行修剪。Claude Opus 5.5、Claude Sonnet 5.5 和 Claude Haiku 5.5 也是如此。在这些模型上，从请求中移除较早的截图会使该请求以及之后每个请求中[历史记录里已有的所有后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。
+#### 修剪较早的截图
 
-  * **替代做法：** 调整截图尺寸以保持在更严格的限制之内。[工具结果清除](https://platform.claude.com/docs/zh-CN/build-with-claude/context-editing#tool-result-clearing)可以节省令牌，但被清除的截图仍计入[请求限制](https://platform.claude.com/docs/zh-CN/build-with-claude/vision#request-limits)，因此请在循环达到这些限制之前使用[按需压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-on-demand)。
-  * **如果您必须进行修剪：** 请从此以后一直设置 [`prefix_mismatch_behavior: "drop_block"`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls)。每次修剪后，API 会在该请求及之后的每个请求中丢弃已失效的思考块。因此，Claude 会在不包含其在被修剪的截图之后所产生的思考的情况下继续。
-  * **如果您必须在 Claude Sonnet 5.5 或 Claude Haiku 5.5 上进行修剪：** `prefix_mismatch_behavior` 仅适用于 `thinking: {"type": "adaptive"}`。在这些模型上使用任何其他思考设置时，请保持历史记录仅追加，或者删除被修剪的截图之后的每个 `thinking` 和 `redacted_thinking` 块。
+请一次移除多张截图，因为每轮移除一张会使缓存每轮都失效。一个合理的默认做法是保留最后三张截图，并每 25 轮修剪一次。如果您的截图超出了更严格的宽度和高度限制，请足够频繁地修剪，使图像保持在 20 张或更少。
+
+如果您必须在保留思考的模型上进行修剪，还需[丢弃因修剪而失效的思考](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#pruning-with-preserved-thinking)。
+
+#### 丢弃因修剪而失效的思考
+
+在保留思考的模型上，移除截图会[使历史记录中已有的所有后续思考块失效](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#preserved-in-conversation)。包含这些块的请求可能会收到 400 错误。如果您无法使用压缩，请[一次修剪多张截图](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#pruning-without-preserved-thinking)并丢弃无效的块。Claude 会在没有这些推理的情况下继续，这[可能会消耗更多输出令牌](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation#drop-block-cost)。
+
+要让 API 丢弃这些块，请在第一个经过修剪的请求及之后的每个请求中执行以下操作：
+
+1. 发送 `thinking-binding-controls-2026-08-01` beta 标头。
+2. 将 `thinking.type` 设置为 `"adaptive"`。
+3. 将 [`thinking.block_binding.prefix_mismatch_behavior`](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking/prefix-checks#preserved-thinking-controls) 设置为 `"drop_block"`。
+
+`"drop_block"` 设置不适用于 `"disabled"` 或 `"between_tools"` 的 `thinking.type`。如果您在[接受该类型的模型](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking#configuring-thinking)上使用其中之一，请改为删除最早被修剪的截图之后的每个 `thinking` 和 `redacted_thinking` 块。
 
 ### 诊断点击问题
 
@@ -2189,12 +2215,12 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
       const DISPLAY_HEIGHT: i64 = 768;
 
       fn validate_action(call: &ToolUseBlock) -> anyhow::Result<()> {
-          if call.name == "left_click" {
-              let input: ComputerLeftClickInput = call.parse_input()?;
-              if let Some([x, y]) = input.coordinate.as_deref() {
-                  let in_bounds = (0..DISPLAY_WIDTH).contains(x) && (0..DISPLAY_HEIGHT).contains(y);
-                  anyhow::ensure!(in_bounds, "Coordinates out of bounds");
-              }
+          if call.name == "left_click"
+              && let ComputerLeftClickInput { coordinate, .. } = call.parse_input()?
+              && let Some([x, y]) = coordinate.as_deref()
+          {
+              let in_bounds = (0..DISPLAY_WIDTH).contains(x) && (0..DISPLAY_HEIGHT).contains(y);
+              anyhow::ensure!(in_bounds, "Coordinates out of bounds");
           }
           Ok(())
       }
@@ -2282,11 +2308,11 @@ Claude 通常以 `screenshot` 结束一个批次，以便在决定下一步操�
 
 ## 从 `computer_20251124` 迁移
 
-`computer_20251124` 集成无需任何更改即可在[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)中为该版本列出的模型上运行。在将该集成迁移到不接受 `computer_20251124` 的模型（例如 Claude API 上的 Claude Opus 5.5）之前，请先升级该集成。
+`computer_20251124` 或 `computer_20250124` 集成无需任何更改即可在[较早的工具版本](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#earlier-tool-versions)中为其版本列出的模型上运行。在迁移到接受 `computer_toolset_20260801` 工具集但不接受您的版本的模型（例如 Claude API 上的 Claude Opus 5.5）之前，请先升级该集成。
 
-要进行升级，请同时进行以下更改：
+要从任一版本升级，请同时进行以下更改：
 
-1. **删除 beta 标头。** 从您的请求中去掉 `anthropic-beta: computer-use-2025-11-24`。使用 SDK 时，删除 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`)，并通过标准客户端而非 beta 命名空间调用 Messages API。
+1. **删除 beta 标头。** 从您的请求中去掉 `anthropic-beta: computer-use-2025-11-24` 或 `anthropic-beta: computer-use-2025-01-24`。使用 SDK 时，删除 `betas` (csharp, go: `Betas`; java: `.addBeta()`; rust: `.add_beta()`)，并通过标准客户端而非 beta 命名空间调用 Messages API。
 2. **更改 `tools` 条目。** 将 `type` 设置为 `computer_toolset_20260801`，并删除 `name`、`display_width_px`、`display_height_px`、`display_number` 和 `enable_zoom`。工具集会拒绝这些字段中的每一个。
 3. **选择是否保持缩放启用。** 工具集默认启用缩放，而 `enable_zoom` 默认为 `false`。如果您的环境未实现缩放，请添加 `"configs": {"zoom": {"enabled": false}}` 以保持之前的行为；否则请实现它（请参阅[可用操作](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#available-actions)）。
 4. **处理一轮中的每个块。** 更新您的智能体循环，使其遍历响应中的每个 `tool_use` 块，而不是只读取第一个，并根据块的 `name` 和 `toolset_name` 进行分派，而不是根据 `input.action`。成员输入不再包含 `action` 字段；其余字段保持不变。
@@ -2431,24 +2457,42 @@ Claude Opus 4.5 已在 [Anthropic 运营的平台](https://platform.claude.com/d
 
 ### API 支持
 
-#### [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages)
+* **[Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)**：不可用。
 
-* 可用性：可用
+#### Claude API、[Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed)、[Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed)、[Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
 
-| 状态 | 云平台 | 模型 |
+| API | 状态 | 模型 |
 | ----- | ----- | ----- |
-| 可用 | Claude API, [Claude Models on Google Cloud (Google managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/google-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-models-on-google-cloud/anthropic-managed) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Microsoft Foundry (hosted on Anthropic)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock) | [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| 可用 | [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy) | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview), [Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview), [Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview), [Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview), [Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview), [Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview), [Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview), [Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview), [Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview), [Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview), [Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview) |
-| Beta | 所有支持的平台 | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview), [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | [Claude Fable 5.2](https://platform.claude.com/docs/zh-CN/models/fable-5-2/overview)、[Claude Mythos 5.2](https://platform.claude.com/docs/zh-CN/models/mythos-5-2/overview)、[Claude Fable 5.1](https://platform.claude.com/docs/zh-CN/models/fable-5-1/overview)、[Claude Mythos 5.1](https://platform.claude.com/docs/zh-CN/models/mythos-5-1/overview)、[Claude Fable 5](https://platform.claude.com/docs/zh-CN/models/fable-5/overview)、[Claude Mythos 5](https://platform.claude.com/docs/zh-CN/models/mythos-5/overview)、[Claude Opus 5.5](https://platform.claude.com/docs/zh-CN/models/opus-5-5/overview)、[Claude Opus 5](https://platform.claude.com/docs/zh-CN/models/opus-5/overview)、[Claude Opus 4.8](https://platform.claude.com/docs/zh-CN/models/opus-4-8/overview)、[Claude Sonnet 5.5](https://platform.claude.com/docs/zh-CN/models/sonnet-5-5/overview)、[Claude Sonnet 5](https://platform.claude.com/docs/zh-CN/models/sonnet-5/overview)、[Claude Haiku 5.5](https://platform.claude.com/docs/zh-CN/models/haiku-5-5/overview) |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview)、[Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview)、[Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview)、[Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview)、[Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
 
-#### [Managed Agents](https://platform.claude.com/docs/zh-CN/managed-agents/overview)
+#### [Amazon Bedrock](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-amazon-bedrock)
 
-* 可用性：不可用
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Mythos 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 4.7、Claude Haiku 4.5 |
+
+#### [Amazon Bedrock (bedrock-runtime)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-on-amazon-bedrock-legacy)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Mythos 5.2、Claude Fable 5.1、Claude Mythos 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 4.6、Claude Haiku 4.5 |
+
+#### [Claude Platform on AWS](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-platform-on-aws)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Fable 5.2、Claude Fable 5.1、Claude Fable 5、Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Opus 4.7、Claude Opus 4.6、Claude Opus 4.5、Claude Sonnet 4.6、Claude Haiku 4.5 |
+
+#### [Microsoft Foundry (hosted on Azure)](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry)
+
+| API | 状态 | 模型 |
+| ----- | ----- | ----- |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | 可用 | Claude Opus 5.5、Claude Opus 5、Claude Opus 4.8、Claude Sonnet 5.5、Claude Sonnet 5、Claude Haiku 5.5 |
+| [Messages API](https://platform.claude.com/docs/zh-CN/build-with-claude/working-with-messages) | Beta | Claude Haiku 4.5 |
 
 ### 所需的 beta 请求头
 
@@ -2458,8 +2502,8 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | 模型 |
 | ----- | ----- |
-| `computer-use-2025-11-24` | [Claude Opus 4.7](https://platform.claude.com/docs/zh-CN/models/opus-4-7/overview), [Claude Opus 4.6](https://platform.claude.com/docs/zh-CN/models/opus-4-6/overview), [Claude Sonnet 4.6](https://platform.claude.com/docs/zh-CN/models/sonnet-4-6/overview), [Claude Opus 4.5](https://platform.claude.com/docs/zh-CN/models/opus-4-5/overview) |
-| `computer-use-2025-01-24` | [Claude Haiku 4.5](https://platform.claude.com/docs/zh-CN/models/haiku-4-5/overview) |
+| `computer-use-2025-11-24` | Claude Opus 4.7、Claude Opus 4.6、Claude Sonnet 4.6、Claude Opus 4.5 |
+| `computer-use-2025-01-24` | Claude Haiku 4.5 |
 
 ### 数据处理
 
@@ -2467,7 +2511,7 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 项目 | 零数据保留 | HIPAA |
 | ----- | ----- | ----- |
-| 状态 | 具备资格（不包括 [涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements)） | 具备资格 |
+| 状态 | 具备资格（[涵盖的模型](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#model-specific-data-retention-requirements) 受限制） | 具备资格 |
 | 详细信息 | 客户端工具，截图和文件在您的环境中捕获和存储，而非由 Anthropic 存储。 [了解更多](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool#data-retention) | — |
 
 适用的端点：

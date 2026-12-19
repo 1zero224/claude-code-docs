@@ -170,25 +170,30 @@ Claude Code 将最新报告写入 `~/.claude/usage-data/report.html`，并在同
 
 默认情况下，Claude Code 向开发者显示的每个成本数字都按标价计算，因此如果您的组织支付的是合同费率，`/usage`、状态栏和 OpenTelemetry 中的数字将与您的账单不符。要使其一致，请将 [`modelPricing`](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing) 托管设置设为您的费率。该设置改变的是 Claude Code 报告的内容，而不是 Anthropic 收取的费用。需要 Claude Code v2.1.242 或更高版本。
 
-**1. 从合同中获取费率**
+**1. 编写设置**
 
-输入合同中的每百万 token 费率。Claude Code 不会从 Claude Console 获取这些费率，因此合同变更时请更新该设置。
+在以下一个或两个字段中输入合同中的条款。[`modelPricing` 条目](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing)中提供了示例。
 
-**2. 编写设置**
+* **`overrides`**：每个模型的每百万 token 费率
+* **`multiplier`**：小于 1 表示统一折扣，大于 1 表示加价。加价需要 Claude Code v2.1.271 或更高版本。
 
-将 `multiplier` 设为小于 1 的值以获得统一折扣，或设为大于 1 的值以进行加价；也可以在 `overrides` 下列出每个模型的四项按 token 费率，或两者同时使用。加价需要 Claude Code v2.1.271 或更高版本。[`modelPricing` 条目](https://code.claude.com/docs/zh-CN/settings-reference#modelpricing)中提供了结构说明和可直接粘贴的示例。
+**2. 通过托管设置部署**
 
-**3. 通过托管设置部署**
+将其作为[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)下发：服务器托管设置、MDM 策略、`managed-settings.json` 或[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)。
 
-将其作为[托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md)下发：服务器托管设置、MDM 策略、`managed-settings.json` 或[策略辅助程序](https://code.claude.com/docs/zh-CN/managed-settings.md#compute-the-policy-with-a-helper-program)。Claude Code 会忽略用户、项目和本地设置以及 `--settings` 中的该键。
+**3. 确认设置已加载**
 
-要确认该设置已加载，请在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`：Session 区块的 `Estimated cost` 行会附带注释 `at your organization's configured rates`。这些数字是估算值。`/model` 选择器中的每百万 token 价格仍保持标价。
+在[已收到托管设置](https://code.claude.com/docs/zh-CN/managed-settings.md#read-the-source-in-%2Fstatus)的会话中运行 `/usage`。Session 区块的 `Estimated cost` 行会显示 `at your organization's configured rates`。
+
+合同变更时请更新该设置。
+
+这些数字是估算值。`/model` 选择器中的每百万 token 价格仍保持标价。
 
 ### Claude for Teams 和 Enterprise
 
 在 Claude for Teams 和 Enterprise 套餐中，您通过 claude.ai 管理 Claude Code 支出。有关各套餐的用量限制和计费，请参阅[在 Team 或 Enterprise 套餐中使用 Claude Code](https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan)。
 
-* **查看支出**：[组织分析中的支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)按用户和按模型显示估算支出，支持 CSV 导出，每日更新。在 Team 套餐以及具有 Standard 和 Premium 席位的按席位计费 Enterprise 套餐中，该报告涵盖使用额度支出，并在 Owner 启用[使用额度](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans)后显示。
+* **查看支出**：[组织分析中的支出报告](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)按用户和按模型显示估算支出，支持 CSV 导出，每日更新。在 Team 套餐以及具有 Standard 和 Premium 席位的按席位计费 Enterprise 套餐中，该报告涵盖使用额度支出，并在 Owner 启用[使用额度](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans)后显示。要在符合条件的 Enterprise 套餐中按成本代码查看支出，请参阅[使用项目标签按成本代码跟踪支出](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags)。
 * **查看采用情况**：[分析仪表板](https://claude.ai/analytics/claude-code)显示每日活跃用户、会话和贡献指标，并支持以 CSV 导出贡献数据。请参阅[使用分析跟踪团队用量](https://code.claude.com/docs/zh-CN/analytics.md)。
 * **限制支出**：在 [**Organization settings > Usage**](https://claude.ai/admin-settings/usage) 中设置支出限制。有关支出限制的工作方式，请参阅适用于 [Team 和按席位计费 Enterprise 套餐](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans)或[按用量计费 Enterprise 套餐](https://support.claude.com/en/articles/11526368-how-am-i-billed-for-my-enterprise-plan)的帮助中心文章。
 * **获取按用户统计的数据**：在 Enterprise 套餐中，[Enterprise Analytics API](https://platform.claude.com/docs/en/api/admin/analytics) 返回跨各 Claude 使用入口（包括 Claude Code）的按用户用量和成本报告。Primary Owner 可在 [claude.ai/analytics/api-keys](https://claude.ai/analytics/api-keys) 创建具有 `read:analytics` 作用域的密钥。在 Teams 套餐中，请导出[支出报告 CSV](https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans)，其中列出了按用户和按模型的 token 用量及估算支出。
@@ -203,7 +208,7 @@ API 组织通过组织的[支出限制](https://platform.claude.com/docs/en/api/
 >
 > 当某位成员首次登录、Claude Code 为其[创建 API 密钥](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)时，系统会在您的 Console 组织中自动创建一个名为"Claude Code"的工作区。您无法自行为该工作区创建 API 密钥；它专门用于 Claude Code 的身份验证和使用。
 >
-> 对于具有自定义速率限制的组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。您可以在 Claude Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)，以限制该工作区的占用份额。
+> 对于大多数组织，该工作区中的 Claude Code 流量会计入您组织的整体 API 速率限制。要限制该工作区的占用份额，您可以在 Console 的 [Rate limits 页面](https://platform.claude.com/usage/limits)上设置[该工作区的速率限制](https://platform.claude.com/docs/en/api/rate-limits#setting-lower-limits-for-workspaces)。
 
 在 Console 的 [Cost](https://platform.claude.com/spending/cost) 和 [Usage](https://platform.claude.com/spending/api-usage) 页面上，**No API key** 条目包含[未使用 API 密钥登录](https://code.claude.com/docs/zh-CN/authentication.md#sign-in-without-an-api-key)的开发者的 Claude Code 使用量。
 
