@@ -1809,7 +1809,13 @@ Delete a Credential
 
   - `type: :vault_credential_deleted`
 
+  - `vault_credential_id: String`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `id: String`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -1833,7 +1839,8 @@ puts(beta_managed_agents_deleted_credential)
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 
@@ -2745,7 +2752,13 @@ puts(beta_managed_agents_credential_validation)
 
   - `type: :vault_credential_deleted`
 
+  - `vault_credential_id: String`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `id: String`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 

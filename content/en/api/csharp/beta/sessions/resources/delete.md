@@ -147,7 +147,13 @@ Delete Session Resource
 
   - `JsonElement Type = "session_resource_deleted"`
 
+  - `required string SessionResourceID`
+
+    ID of the deleted session resource.
+
   - `required string ID`
+
+    **Deprecated**: Use `session_resource_id` instead; `id` always has the same value.
 
 ## Example
 
@@ -173,6 +179,7 @@ Console.WriteLine(betaManagedAgentsDeleteSessionResource);
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```

@@ -147,7 +147,13 @@ Delete a Vault
 
   - `Type VaultDeletedResponseType`
 
+  - `VaultID string`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `ID string`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -185,6 +191,7 @@ func main() {
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```

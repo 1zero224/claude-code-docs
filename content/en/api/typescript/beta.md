@@ -7,20 +7,6 @@ url: https://platform.claude.com/docs/en/api/typescript/beta
 
 ## Errors
 
-### BetaCMEKNotApprovedError
-
-HTTP status 400, error code `cmek_not_approved`
-
-- `class BetaCMEKNotApprovedError extends BadRequestError`
-
-  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
-
-  - `errorCode: "cmek_not_approved"`
-
-  - `details: BetaCMEKNotApprovedErrorDetails`
-
-    - `error_code: "cmek_not_approved"`
-
 ### BetaCMEKNotRuledOutError
 
 HTTP status 400, error code `cmek_not_ruled_out`
@@ -1106,6 +1092,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
 
+- `CMEKNotApprovedError` (HTTP status 400, error code `cmek_not_approved`)
+
+  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
+
 - `CompactionBlockAmbiguousError` (HTTP status 400, error code `compaction_block_ambiguous`)
 
   `messages` holds more than one `compaction` block with content. Send only the block the conversation returned last.
@@ -1504,7 +1494,7 @@ interface BetaRefusalStopDetails {
    * The policy category that triggered the refusal. `null` when the refusal doesn't map to a named category.
    * - `"cyber"`: The request could enable cyber harm, such as malware or exploit development. Benign cybersecurity work can also trigger this category.
    * - `"bio"`: The request could enable biological harm, such as dangerous lab methods. Beneficial life sciences work can also trigger this category.
-   * - `"frontier_llm"`: The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+   * - `"frontier_llm"`: The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
    * - `"reasoning_extraction"`: The request asks the model to reproduce its internal reasoning in the response text. To get reasoning in a structured form instead, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking?sdk_languages=typescript).
    * - `"general_harms"`: The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
    * - `"cryptanalysis"`: The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
@@ -2880,7 +2870,7 @@ interface BetaFallbackRefusalTrigger {
    * The policy category that triggered the `from` model's refusal at this hop. `null` when the refusal doesn't map to a named category. Same vocabulary as `stop_details.category`.
    * - `"cyber"`: The request could enable cyber harm, such as malware or exploit development. Benign cybersecurity work can also trigger this category.
    * - `"bio"`: The request could enable biological harm, such as dangerous lab methods. Beneficial life sciences work can also trigger this category.
-   * - `"frontier_llm"`: The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+   * - `"frontier_llm"`: The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
    * - `"reasoning_extraction"`: The request asks the model to reproduce its internal reasoning in the response text. To get reasoning in a structured form instead, use [adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking?sdk_languages=typescript).
    * - `"general_harms"`: The request could be related to an area that was determined as harmful. Benign work might sometimes trigger this category.
    * - `"cryptanalysis"`: The request could help with research aimed at breaking widely used cryptography deployed in real-world systems, including legacy or deprecated schemes, or at solving the math problems that this cryptography relies on. Benign math and cybersecurity work can also trigger this category.
@@ -9698,7 +9688,7 @@ interface BetaManagedAgentsAgentCustomToolUseEvent {
   /** Timestamp when this tool use was processed. */
   processed_at: string; // format: date-time
   /** The server's permission decision for this call. allow: the call waits for the client to run the tool and send `user.custom_tool_result`. ask: the call waits for a `user.tool_confirmation` naming this event's id; if the client allows the call, it then runs the tool and sends `user.custom_tool_result` for the same id, and no new `agent.custom_tool_use` event comes for it. deny: the call is not for the client to run; the server closes it with an error result itself, and any result the client sends for this id has no effect. Can be absent, for example on events recorded before custom tools carried a permission policy. An absent value is not a decision, and the server may have refused the call: run such a call only once a `session.status_idle` lists its id in `stop_reason.event_ids`. If `evaluated_permission` is present, do not wait for an idle event. */
-  evaluated_permission?: BetaManagedAgentsAgentEvaluatedPermission; // beta header: managed-agents-2026-04-01
+  evaluated_permission?: BetaManagedAgentsAgentEvaluatedPermission;
   /** Which resolved permission_policy produced evaluated_permission: always_allow, always_ask, or auto (with the server's per-invocation judgement). Absent when evaluated_permission is absent, and when the server refused the call before any policy applied (for example, the tool was removed from the session); such a refusal has evaluated_permission deny. */
   evaluation?: BetaManagedAgentsAgentToolEvaluation; // beta header: managed-agents-2026-04-01
   /** When set, this event was cross-posted from a subagent's thread to surface its custom tool use on the primary thread's stream. Empty on the thread's own events. Informational only: the server routes the matching `user.custom_tool_result` by `custom_tool_use_id`, so clients do not send it back. */
@@ -11157,6 +11147,7 @@ console.log(betaManagedAgentsDeleteSessionResource.id);
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```
@@ -11181,6 +11172,9 @@ interface ResourceDeleteParams {
 /** Confirmation of resource deletion. */
 interface BetaManagedAgentsDeleteSessionResource {
   type: "session_resource_deleted";
+  /** ID of the deleted session resource. */
+  session_resource_id: string;
+  /** @deprecated Use `session_resource_id` instead; `id` always has the same value. */
   id: string;
 }
 ```
@@ -13324,7 +13318,8 @@ console.log(betaManagedAgentsDeletedVault.id);
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -13349,6 +13344,11 @@ interface VaultDeleteParams {
 interface BetaManagedAgentsDeletedVault {
   type: "vault_deleted";
   /** The unique ID of the deleted vault (`vlt_...`). */
+  vault_id: string;
+  /**
+   * The unique ID of the deleted vault (`vlt_...`).
+   * @deprecated Use `vault_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```
@@ -13955,7 +13955,8 @@ console.log(betaManagedAgentsDeletedCredential.id);
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 
@@ -13982,6 +13983,11 @@ interface CredentialDeleteParams {
 interface BetaManagedAgentsDeletedCredential {
   type: "vault_credential_deleted";
   /** The unique ID of the deleted credential (`vcrd_...`). */
+  vault_credential_id: string;
+  /**
+   * The unique ID of the deleted credential (`vcrd_...`).
+   * @deprecated Use `vault_credential_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```
@@ -17658,7 +17664,8 @@ console.log(betaDeletedUserProfile.id);
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -17683,6 +17690,11 @@ interface BetaDeletedUserProfile {
   /** Object type. Always `user_profile_deleted`. */
   type: "user_profile_deleted";
   /** Identifier of the deleted user profile, prefixed `uprof_`. */
+  user_profile_id: string;
+  /**
+   * Identifier of the deleted user profile, prefixed `uprof_`.
+   * @deprecated Use `user_profile_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```
@@ -20047,13 +20059,15 @@ interface BetaComplianceReviewNoticeKind {
 - Signature: `client.beta.compliance.review.items.retrieve(itemID: string, params?: ItemRetrieveParams, options?: RequestOptions): BetaComplianceReviewItem`
 - Endpoint: `GET /v1/compliance/review/items/{item_id}`
 
-Read one message that Anthropic flagged for your organization to review, with its request and response.
+Get a message that Anthropic flagged for your organization to review, including its request and response. If the message was recorded with a user profile, send the profile's ID in the `anthropic-user-profile-id` header.
 
-A message that the API key can't read, or that isn't flagged, returns the same 404 as one that doesn't exist. For a message recorded with a user profile, send that profile's ID in the `anthropic-user-profile-id` header. A flagged message can also return 404 if it belongs to another organization than the key's own, or to your end customer's user profile or Workspace.
+In a Claude Console organization, use an OAuth token with the `flagged_messages:read` scope. Its user or service account must have the Admin role.
 
-If your encryption key or storage bucket refuses the read, the API returns a 400 with `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed` in `error.details.error_code`.
+For a Compliance Access Key, use the `read:compliance_review_items` scope. If the key belongs to a parent organization or to an organization under one, you can use `read:compliance_user_data` or `read:org_audit` instead.
 
-The API key must have the `read:compliance_review_items`, `read:compliance_user_data` or `read:org_audit` scope. A key of an organization with no parent organization must have `read:compliance_review_items`.
+You'll get the same 404 whether the message doesn't exist, isn't flagged or can't be read with your credential. You may also get a 404 if a flagged message is outside your credential's organization or belongs to your end customer's user profile or Workspace.
+
+If your encryption key or storage bucket refuses the read, you'll get a 400 with `error.details.error_code` set to `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed`.
 
 #### Example request
 
@@ -20617,65 +20631,6 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `APIKeyRequesterUnconfirmedError` (HTTP status 403, error code `api_key_requester_unconfirmed`)
 
   The API could not confirm that this request came from your organization, so it refused a change to an API key. If you were updating an API key, the key did not change. If you were archiving a service account, it is archived, but some of its API keys are not. If you were removing a user, they are still a member, but they may be signed out and some of their API keys may be turned off. It is safe to send the same request again. If the error continues, contact Anthropic support and give them the `request_id` from this response.
-
-- `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
-
-  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
-
-### Delete Admin API Key
-
-- Signature: `client.beta.organization.apiKeys.delete(apiKeyID: string, options?: RequestOptions): BetaDeletedAPIKey`
-- Endpoint: `DELETE /v1/organizations/api_keys/{api_key_id}`
-
-Only an Admin API key can be deleted. Archive any other API key instead.
-
-Requires an API key that acts as a user or service account.
-
-#### Example request
-
-```ts
-import Anthropic from "@anthropic-ai/sdk";
-
-const client = new Anthropic({
-  apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
-});
-
-const betaDeletedAPIKey = await client.beta.organization.apiKeys.delete("api_key_id");
-
-console.log(betaDeletedAPIKey.api_key_id);
-```
-
-#### Example response (200)
-
-```json
-{
-  "api_key_id": "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz",
-  "type": "api_key_deleted"
-}
-```
-
-#### Parameters
-
-```ts
-/** ID of the API key. */
-apiKeyID: string; // path parameter
-```
-
-#### Returns
-
-```ts
-/** A deleted Admin API key. */
-interface BetaDeletedAPIKey {
-  /** Deleted object type. Always `"api_key_deleted"`. */
-  type: "api_key_deleted";
-  /** ID of the deleted API key. */
-  api_key_id: string;
-}
-```
-
-#### Errors
-
-Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=typescript).
 
 - `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
 
@@ -24339,7 +24294,7 @@ interface DataControlUpdateParams {
 
 Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=typescript).
 
-- `BetaCMEKNotApprovedError` (HTTP status 400, error code `cmek_not_approved`)
+- `CMEKNotApprovedError` (HTTP status 400, error code `cmek_not_approved`)
 
   Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
 
@@ -33761,6 +33716,149 @@ Any method can also return the general [HTTP errors](https://platform.claude.com
 - `SandboxEgressRestrictedError` (HTTP status 403, error code `sandbox_egress_restricted`)
 
   The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
+
+## Beta › Organization › Academy › Enrollments
+
+### List Academy Enrollments
+
+- Signature: `client.beta.organization.academy.enrollments.list(params?: EnrollmentListParams, options?: RequestOptions): PageCursor<BetaAcademyEnrollment>`
+- Endpoint: `GET /v1/organizations/academy/enrollments`
+
+List the Academy Enrollments of the organization's members. Each one shows a member's progress in one Claude Academy course.
+
+The list includes only current members' enrollments that count toward the organization. An enrollment usually counts toward the organization that the member was signed in to when they enrolled. An enrollment can leave the list without notice, such as when a member leaves the organization or deletes their Claude Academy data.
+
+**Accepted credentials:** an Admin API key with the `read:academy` scope.
+
+This endpoint is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Example request
+
+```ts
+import Anthropic from "@anthropic-ai/sdk";
+
+const client = new Anthropic({
+  apiKey: process.env["ANTHROPIC_API_KEY"] // This is the default and can be omitted
+});
+
+// Automatically fetches more pages as needed.
+for await (const betaAcademyEnrollment of client.beta.organization.academy.enrollments.list()) {
+  console.log(betaAcademyEnrollment.id);
+}
+```
+
+#### Example response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "acen_01HXYZABCDEFGH",
+      "actor": {
+        "email_address": "user@example.com",
+        "type": "user_actor",
+        "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+      },
+      "badge_issued_at": "2026-12-08T18:04:10Z",
+      "course_id": "acco_tk9do23ky8ac",
+      "course_title": "Claude Code 101",
+      "created_at": "2026-12-03T16:20:00Z",
+      "status": {
+        "type": "enrolled"
+      },
+      "type": "academy_enrollment",
+      "updated_at": "2026-12-08T18:04:10Z"
+    }
+  ],
+  "next_page": "next_page"
+}
+```
+
+#### Parameters
+
+```ts
+interface EnrollmentListParams {
+  /** Number of items to return per page. Defaults to `20`. Ranges from `1` to `1000`. */
+  limit?: number; // query parameter, minimum: 1, maximum: 1000
+  /** Sort direction. Defaults to `desc`, newest first. */
+  order?: "asc" | "desc"; // query parameter
+  /** Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`. */
+  order_by?: "created_at" | "updated_at"; // query parameter
+  /** Optionally set to the `next_page` token from the previous response. */
+  page?: string | null; // query parameter, minLength: 1, maxLength: 1024
+  /** Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp. */
+  "updated_at[gt]"?: string | null; // query parameter, format: date-time
+  /** Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp. */
+  "updated_at[gte]"?: string | null; // query parameter, format: date-time
+  /** Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp. */
+  "updated_at[lt]"?: string | null; // query parameter, format: date-time
+  /** Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp. */
+  "updated_at[lte]"?: string | null; // query parameter, format: date-time
+  /** Optional header to specify the beta version(s) you want to use. */
+  betas?: Array<AnthropicBeta>; // header parameter
+}
+```
+
+#### Returns
+
+```ts
+/** One member's record in one Claude Academy course. */
+interface BetaAcademyEnrollment {
+  type: "academy_enrollment";
+  /** Tagged ID of the enrollment (`acen_` prefix). */
+  id: string;
+  /** The member whose enrollment this is. Check `type` before reading the other fields, because other types can be added. */
+  actor: BetaAcademyEnrollmentUserActor;
+  /** RFC 3339 timestamp of when the member's badge for the course was issued; null while the member has no badge. */
+  badge_issued_at: string | null; // format: date-time
+  /** ID of the course (`acco_` prefix). */
+  course_id: string;
+  /** The course's current title, in English; null when the course is no longer offered to the organization. */
+  course_title: string | null;
+  /** RFC 3339 timestamp of when the member first enrolled. */
+  created_at: string; // format: date-time
+  /** How far the member got. Treat a `type` that you do not recognize as not completed. */
+  status: BetaAcademyEnrollmentStatus;
+  /** RFC 3339 timestamp of the latest of: when Claude Academy recorded the enrollment, the last change to `status` or `badge_issued_at`, and when the member moved the enrollment to this organization. */
+  updated_at: string; // format: date-time
+}
+```
+
+#### Types
+
+```ts
+interface BetaAcademyEnrollmentUserActor {
+  type: "user_actor";
+  /** The member's email address; null if they have no verified one. */
+  email_address: string | null;
+  /** Tagged ID of the user (`user_` prefix). */
+  user_id: string;
+}
+
+type BetaAcademyEnrollmentStatus = BetaAcademyEnrollmentEnrolledStatus | BetaAcademyEnrollmentInProgressStatus | BetaAcademyEnrollmentCompletedStatus | BetaAcademyEnrollmentWithdrawnStatus;
+
+/** The member has enrolled. */
+interface BetaAcademyEnrollmentEnrolledStatus {
+  type: "enrolled";
+}
+
+/** The member has started a lesson. */
+interface BetaAcademyEnrollmentInProgressStatus {
+  type: "in_progress";
+}
+
+/** The member has completed the course. */
+interface BetaAcademyEnrollmentCompletedStatus {
+  type: "completed";
+  /** RFC 3339 timestamp of when the member completed the course; null when the date is not known. */
+  completed_at: string | null; // format: date-time
+}
+
+/** The member has withdrawn from the course. */
+interface BetaAcademyEnrollmentWithdrawnStatus {
+  type: "withdrawn";
+}
+```
 
 ## Beta › Organization › Connectors
 
@@ -43629,11 +43727,6 @@ interface BedrockMemoryVersionRedactParams {
 ## Types
 
 ```ts
-/** Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic. */
-interface BetaCMEKNotApprovedErrorDetails {
-  error_code: "cmek_not_approved";
-}
-
 /** The request is not supported for an organization that may use customer-managed encryption keys. */
 interface BetaCMEKNotRuledOutErrorDetails {
   error_code: "cmek_not_ruled_out";

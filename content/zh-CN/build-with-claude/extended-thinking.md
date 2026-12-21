@@ -24,8 +24,8 @@ featureMetadata:
 
   扩展思考（`thinking.type: "enabled"` 搭配 `budget_tokens`）已弃用。Claude 4.7 及更高版本的模型不支持该功能，并会拒绝使用它的请求，返回 400 错误。
 
-  * 推荐替代方案：[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost)
-  * 迁移指南：[迁移到自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking#migrating-to-adaptive-thinking)
+  * 推荐替代方案：[自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive)
+  * 迁移指南：[迁移指南](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking/migration)
 </Warning>
 
 手动模式下的 “extended thinking”（扩展思考）让您可以直接控制 Claude 的思考量。您在每个请求上通过 `thinking: {type: "enabled", budget_tokens: N}` 设置思考令牌预算，Claude 会在开始给出最终答案之前依据该预算进行思考。当您的工作负载需要可预测的延迟或对思考成本的精确控制时，手动模式仍然很有用。本页介绍如何设置和调整预算、手动模式如何与交错思考和 “prompt caching”（提示缓存）交互，以及如何迁移到自适应思考。

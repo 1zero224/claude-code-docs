@@ -282,7 +282,8 @@ console.log(betaManagedAgentsDeletedVault.id);
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -307,6 +308,11 @@ interface VaultDeleteParams {
 interface BetaManagedAgentsDeletedVault {
   type: "vault_deleted";
   /** The unique ID of the deleted vault (`vlt_...`). */
+  vault_id: string;
+  /**
+   * The unique ID of the deleted vault (`vlt_...`).
+   * @deprecated Use `vault_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```
@@ -913,7 +919,8 @@ console.log(betaManagedAgentsDeletedCredential.id);
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 
@@ -940,6 +947,11 @@ interface CredentialDeleteParams {
 interface BetaManagedAgentsDeletedCredential {
   type: "vault_credential_deleted";
   /** The unique ID of the deleted credential (`vcrd_...`). */
+  vault_credential_id: string;
+  /**
+   * The unique ID of the deleted credential (`vcrd_...`).
+   * @deprecated Use `vault_credential_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```

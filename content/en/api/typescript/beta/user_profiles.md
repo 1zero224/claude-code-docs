@@ -611,7 +611,8 @@ console.log(betaDeletedUserProfile.id);
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -636,6 +637,11 @@ interface BetaDeletedUserProfile {
   /** Object type. Always `user_profile_deleted`. */
   type: "user_profile_deleted";
   /** Identifier of the deleted user profile, prefixed `uprof_`. */
+  user_profile_id: string;
+  /**
+   * Identifier of the deleted user profile, prefixed `uprof_`.
+   * @deprecated Use `user_profile_id` instead; `id` always has the same value.
+   */
   id: string;
 }
 ```

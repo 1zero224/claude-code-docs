@@ -42,7 +42,7 @@ The migration never changes or deletes the Claude (third-party) data. Nothing mi
 **Migrated after one step:**
 
 * Skills, and plugins users uploaded, after you turn on the [skills settings](#before-you-begin)
-* Plugin marketplaces users added over HTTPS from github.com, gitlab.com, bitbucket.org, or a GitHub Enterprise host your organization connected to Claude, after the [skills settings](#before-you-begin). Claude must be able to access the repository. Users then install the plugins they want in **Customize > Plugins**.
+* Plugin marketplaces users added over HTTPS from github.com, gitlab.com, bitbucket.org, or a GitHub Enterprise host your organization connected to Claude, after the [skills settings](#before-you-begin). Claude must be able to access the repository. Users then install the plugins they want in [**Plugins**](https://claude.ai/customize/plugins) or **Customize > Plugins**, whichever the sidebar shows.
 * Personal instructions the account doesn't have yet, after **Add instructions** in **Settings > Privacy > Import**
 * [Memory](https://claude.com/docs/third-party/claude-desktop/data-storage.md#memory), after the [memory settings](#before-you-begin) and **Add to memory** in **Settings > Privacy > Import**. Claude saves what's useful to the user's memory, in its own words.
 * Code sessions in untrusted folders on this computer, after the user trusts the folder and adds the sessions in **Settings > Privacy > Import**
@@ -305,8 +305,8 @@ Your chats (now tasks), sessions, projects, and scheduled tasks appear. Your Cla
 * If a session or project is missing its folder, your files are still where they were. Attach the folder again. If Claude refuses it, ask your IT team which folders are allowed, and move the files there.
 * On Windows, a migrated project can list a folder inside the Claude app's own data folder. Claude leaves such a folder out of every session in the project and doesn't show a message. To check a project, open it and hold the pointer over each folder name under **Context**. If the path of a folder contains `cowork-user-files\Projects`, add the folder that you want to use under **Context**. Then move any files from the incorrect folder into the new folder, and remove the incorrect folder from the project.
 * Turn on [memory](https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context#h_c9b905eb3f) in your settings, if it isn't on yet. You can add **Notes from Cowork** to your memory only while memory is on.
-* In **Settings > Privacy > Import**, click **Add instructions** for each set of instructions listed, **Add to memory** until **Notes from Cowork** disappears, and **Import…** if a skill is missing from **Customize > Skills**. Claude may leave out notes on how it should respond, so add those to your [instructions](https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features).
-* Set up remote connectors and any missing plugin marketplaces again, install the plugins you want in **Customize > Plugins**, and add any keys or sign-ins your plugins and extensions need.
+* In **Settings > Privacy > Import**, click **Add instructions** for each set of instructions listed, **Add to memory** until **Notes from Cowork** disappears, and **Import…** if a skill is missing from **Plugins** or **Customize > Skills**, whichever your sidebar shows. Claude may leave out notes on how it should respond, so add those to your [instructions](https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features).
+* Set up remote connectors and any missing plugin marketplaces again, install the plugins you want in [**Plugins**](https://claude.ai/customize/plugins) or **Customize > Plugins**, whichever your sidebar shows, and add any keys or sign-ins your plugins and extensions need.
 
 If your IT team kept your cloud provider available, you can switch between it and Claude Enterprise:
 

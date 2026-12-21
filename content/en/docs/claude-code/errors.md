@@ -273,6 +273,7 @@ The following table lists error messages and the section or step for each.
 | `Can't switch to the default model` | [Request errors](#cant-switch-to-the-default-model) |
 | `Model switch ... blocked by a PreModelSwitch hook` | [Request errors](#model-switch-was-blocked-by-a-premodelswitch-hook) |
 | `couldn't save it as your default` / `couldn't confirm it was saved as your default` | [Request errors](#couldnt-save-it-as-your-default) |
+| `Advisor is deprecated` / `Advisor turned off` / `The advisor is turned off` | [Advisor tool](https://code.claude.com/docs/en/advisor.md) |
 | `is less capable than the current main model` / `Advisor will not activate on the main model` / `cannot advise` | [Request errors](#advisor-is-less-capable-than-the-current-main-model) |
 | `Fast mode needs Vertex region global, us or eu` | [Use fast mode on Agent Platform](https://code.claude.com/docs/en/fast-mode.md#use-fast-mode-on-agent-platform) |
 | `thinking.type.enabled is not supported for this model` | [Request errors](#thinking-type-enabled-is-not-supported-for-this-model) |
@@ -1169,7 +1170,7 @@ This is an entitlement check, not a quota exhaustion. It fires even when your se
 
 The steps below apply when you explicitly selected a `[1m]` model.
 
-* Run `/model` and select the variant without the `[1m]` suffix to fall back to the standard context window
+* Run `/model` and select a model without the `[1m]` suffix to clear the error
 * Where the message names `/usage-credits`, run it to turn on metered billing for the 1M variant on Pro, Max, and Ultra, or to request usage credits from your admin on Team and Enterprise. Once usage credits are on, restart Claude Code or start a new session, whichever the message says. Until then, the session stays at the standard context limit.
 * If the error persists after `/model`, a 1M model ID may be set elsewhere. See [Setting your model](https://code.claude.com/docs/en/model-config.md#setting-your-model) for the configuration locations to check in priority order.
 * To remove 1M variants from the model picker entirely, set [`CLAUDE_CODE_DISABLE_1M_CONTEXT=1`](https://code.claude.com/docs/en/env-vars)
@@ -2978,7 +2979,7 @@ Before v2.1.281, the overlong name stayed in the history and the API rejected ev
 
 ### There's an issue with the selected model
 
-The configured model name was not recognized or your account lacks access to it. As of v2.1.160 the trailing hint, shown here in its interactive form, varies by surface.
+The configured model name was not recognized or your account lacks access to it. The trailing hint, shown here in its interactive form, varies by surface.
 
 ```text theme={null}
 There's an issue with the selected model (claude-...). It may not exist or you may not have access to it. Run /model to pick a different model.
@@ -3217,7 +3218,7 @@ Note: Opus 4.8 is less capable than the current main model (Sonnet 5.5), so the 
 
 Other messages report the same condition:
 
-* In an interactive session, a notification reads `Advisor will not activate on the main model (advisor is less capable); subagents may still use it and may use more tokens · /advisor`.
+* In an interactive session, a notification reads `Advisor will not activate on the main model (advisor is less capable). Subagents may still use it and may use more tokens · /advisor`.
 * When you launch with the `--advisor` flag in [non-interactive mode](https://code.claude.com/docs/en/headless.md), and the run isn't a [background session](https://code.claude.com/docs/en/agent-view.md), a warning goes to stderr and the run starts anyway. It reads `"<advisor>" cannot advise "<main model>" (the advisor must be at least as capable as the main model). The advisor will not be used for the main model.` An interactive session writes that warning only to the [debug log](#configuration-warnings).
 
 **What to do:**

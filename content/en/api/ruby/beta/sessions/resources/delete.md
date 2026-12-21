@@ -147,7 +147,13 @@ Delete Session Resource
 
   - `type: :session_resource_deleted`
 
+  - `session_resource_id: String`
+
+    ID of the deleted session resource.
+
   - `id: String`
+
+    **Deprecated**: Use `session_resource_id` instead; `id` always has the same value.
 
 ## Example
 
@@ -169,6 +175,7 @@ puts(beta_managed_agents_delete_session_resource)
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```

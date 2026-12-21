@@ -20,7 +20,7 @@ This glossary defines Claude Code terminology. Each entry links to the page wher
 
 ### Advisor
 
-A second, typically stronger model that Claude consults at key moments in a task, such as before committing to an approach. To turn it on, choose a model with `/advisor`. The advisor is experimental.
+A second, typically stronger model that Claude consults at key moments in a task, such as before committing to an approach. The advisor is deprecated and turns off starting in January 2027.
 
 Learn more: [Escalate hard decisions with the advisor tool](https://code.claude.com/docs/en/advisor.md)
 
@@ -337,7 +337,7 @@ Learn more: [Remote Control](https://code.claude.com/docs/en/remote-control.md)
 
 ### Rules
 
-Modular instruction files in `.claude/rules/` that load alongside CLAUDE.md. A rule can be path-scoped with YAML `paths:` frontmatter so it only loads when Claude reads, writes, or edits a matching file, keeping context lean until it's relevant.
+Modular instruction files in `.claude/rules/` that load alongside CLAUDE.md. A rule can be path-scoped with YAML `paths:` frontmatter so it only loads [on demand](https://code.claude.com/docs/en/memory.md#path-specific-rules) for matching files, keeping context lean.
 
 Learn more: [Organize rules with `.claude/rules/`](https://code.claude.com/docs/en/memory#organize-rules-with-claude/rules/)
 

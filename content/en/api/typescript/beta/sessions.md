@@ -3643,6 +3643,7 @@ console.log(betaManagedAgentsDeleteSessionResource.id);
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```
@@ -3667,6 +3668,9 @@ interface ResourceDeleteParams {
 /** Confirmation of resource deletion. */
 interface BetaManagedAgentsDeleteSessionResource {
   type: "session_resource_deleted";
+  /** ID of the deleted session resource. */
+  session_resource_id: string;
+  /** @deprecated Use `session_resource_id` instead; `id` always has the same value. */
   id: string;
 }
 ```

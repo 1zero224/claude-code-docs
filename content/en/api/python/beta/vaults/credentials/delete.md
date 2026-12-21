@@ -151,7 +151,13 @@ Delete a Credential
 
   - `type: Literal["vault_credential_deleted"]`
 
+  - `vault_credential_id: str`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `id: str`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -178,6 +184,7 @@ print(beta_managed_agents_deleted_credential.id)
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```

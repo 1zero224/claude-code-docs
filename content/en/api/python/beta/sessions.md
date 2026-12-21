@@ -28903,7 +28903,13 @@ Delete Session Resource
 
   - `type: Literal["session_resource_deleted"]`
 
+  - `session_resource_id: str`
+
+    ID of the deleted session resource.
+
   - `id: str`
+
+    **Deprecated**: Use `session_resource_id` instead; `id` always has the same value.
 
 #### Example
 
@@ -28928,6 +28934,7 @@ print(beta_managed_agents_delete_session_resource.id)
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```

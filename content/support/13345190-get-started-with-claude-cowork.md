@@ -198,7 +198,7 @@ To set global instructions:
 
 3. Type your instructions in the text box and click "Save":
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1797678900&amp;signature=ea2935759922c31e24437d9076fe612344cf5f9bd0a26154844f33cf723ec380&amp;req=diUlE8B8m4lYXfMW1HO4zcDl69%2FqMVm58iWjaktE940uQYYqUisXHlFRP3V%2F%0AW7Pe7CkSgsNMslpRxPo%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2525926874/15324ac4155d7802272e8bdef04b/ec66cd09-a4db-4f1d-8f30-226c9d126333?expires=1797859800&amp;signature=cf311ddb8fa3d48e76cea408263d79b3806e79db53f54b8b089fb231b4928785&amp;req=diUlE8B8m4lYXfMW1HO4zcDl69%2FkM1i48iWjaktE943dP9sv4JinBrXBqhNZ%0AUzTMhybuq2b%2F%2BR5sBm4%3D%0A)
 
 ### Folder instructions
 

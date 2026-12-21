@@ -782,5 +782,5 @@ Beta 请求头让您可以在实验性功能和新模型能力成为标准 API �
 
 | 请求头 | 云平台 |
 | ----- | ----- |
-| `fallback-credit-2026-07-01`或`server-side-fallback-2026-07-01`或`fallback-credit-2026-06-01` | Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
+| `fallback-credit-2026-07-01`或`server-side-fallback-2026-07-01`或`fallback-credit-2026-06-01`或`server-side-fallback-2026-06-01` | Claude API、Claude Platform on AWS、Claude Models on Google Cloud (Anthropic managed)、[Microsoft Foundry](https://platform.claude.com/docs/zh-CN/build-with-claude/claude-in-microsoft-foundry) |
 | `fallback-credit-2026-07-01`或`fallback-credit-2026-06-01` | Amazon Bedrock、Amazon Bedrock (bedrock-runtime)、Claude Models on Google Cloud (Google managed) |

@@ -147,7 +147,13 @@ Delete a Vault
 
   - `JsonElement Type = "vault_deleted"`
 
+  - `required string VaultID`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `required string ID`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -169,6 +175,7 @@ Console.WriteLine(betaManagedAgentsDeletedVault);
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```

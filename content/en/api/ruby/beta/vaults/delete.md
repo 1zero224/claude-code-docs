@@ -147,7 +147,13 @@ Delete a Vault
 
   - `type: :vault_deleted`
 
+  - `vault_id: String`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `id: String`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -168,6 +174,7 @@ puts(beta_managed_agents_deleted_vault)
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```

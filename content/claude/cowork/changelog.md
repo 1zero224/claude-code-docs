@@ -31,6 +31,8 @@ For administrators of SSH hosts: SSH helper version b1ed95ffed62b0c8bc4407649caf
 
 **Code**
 
+* Added to each session window: its own sidebar for switching sessions, its own split view, and a name and a color that you can choose. To open a session window, choose File > New Window. Third-party deployments don't get these additions in this version.
+* Added a way to reopen a session window that you just closed, with its sessions and layout: in the Code tab, press Cmd+Shift+T (Ctrl+Shift+T on Windows and Linux). Third-party deployments don't get this addition in this version.
 * Changed what SSH hosts need: Claude Code 2.1.353. The SSH helper is the same as in 19.39161.1. If you install Claude Code on SSH hosts yourself, or serve it from your own mirror, add this version before computers update. Until you do, sessions on those hosts might not start.
 * Fixed Claude's `find` commands on macOS and Linux deleting files in folders that the command was meant to skip. A command with both `-prune` and `-delete` now stops and deletes nothing.
 * Fixed every command in a session waiting for very slow login files, such as `~/.zprofile`, on macOS and Linux. Now usually only the first commands wait. In sessions with the sandbox on, every command still waits.

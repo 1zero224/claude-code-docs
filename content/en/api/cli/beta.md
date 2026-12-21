@@ -43,12 +43,6 @@ url: https://platform.claude.com/docs/en/api/cli/beta
 
     A human-readable explanation of the error. Its wording can change, so don't match on it.
 
-### Beta CMEK Not Approved Error Details
-
-- `beta_cmek_not_approved_error_details: object`
-
-  - `error_code: "cmek_not_approved"`
-
 ### Beta CMEK Not Ruled Out Error Details
 
 - `beta_cmek_not_ruled_out_error_details: object`
@@ -428,18 +422,6 @@ url: https://platform.claude.com/docs/en/api/cli/beta
   - `error_code: "storage_not_approved"`
 
 ## Errors
-
-### cmek_not_approved
-
-HTTP status 400
-
-- `error_code: "cmek_not_approved"`
-
-  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
-
-  - `details: object`
-
-    - `error_code: "cmek_not_approved"`
 
 ### cmek_not_ruled_out
 
@@ -8986,7 +8968,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           - `"frontier_llm"`
 
-            The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+            The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
           - `"reasoning_extraction"`
 
@@ -9177,7 +9159,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `"frontier_llm"`
 
-        The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+        The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
       - `"reasoning_extraction"`
 
@@ -10040,6 +10022,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `cmek_key_network_blocked` (HTTP status 400)
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `cmek_not_approved` (HTTP status 400)
+
+  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
 
 - `compaction_block_ambiguous` (HTTP status 400)
 
@@ -23326,7 +23312,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `"frontier_llm"`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                  The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                 - `"reasoning_extraction"`
 
@@ -23517,7 +23503,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `"frontier_llm"`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `"reasoning_extraction"`
 
@@ -54694,7 +54680,13 @@ Delete Session Resource
 
   - `type: "session_resource_deleted"`
 
+  - `session_resource_id: string`
+
+    ID of the deleted session resource.
+
   - `id: string`
+
+    **Deprecated**: Use `session_resource_id` instead; `id` always has the same value.
 
 #### Example
 
@@ -54709,6 +54701,7 @@ ant beta:sessions:resources delete \
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```
@@ -72963,7 +72956,13 @@ Delete a Vault
 
   - `type: "vault_deleted"`
 
+  - `vault_id: string`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `id: string`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -72979,7 +72978,8 @@ ant beta:vaults delete \
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -74952,7 +74952,13 @@ Delete a Credential
 
   - `type: "vault_credential_deleted"`
 
+  - `vault_credential_id: string`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `id: string`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -74969,7 +74975,8 @@ ant beta:vaults:credentials delete \
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 
@@ -84506,7 +84513,13 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     Object type. Always `user_profile_deleted`.
 
+  - `user_profile_id: string`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `id: string`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 
@@ -84522,7 +84535,8 @@ ant beta:user-profiles delete \
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -92176,13 +92190,15 @@ ant beta:compliance:review:notices list
 
 **GET** `/v1/compliance/review/items/{item_id}`
 
-Read one message that Anthropic flagged for your organization to review, with its request and response.
+Get a message that Anthropic flagged for your organization to review, including its request and response. If the message was recorded with a user profile, send the profile's ID in the `anthropic-user-profile-id` header.
 
-A message that the API key can't read, or that isn't flagged, returns the same 404 as one that doesn't exist. For a message recorded with a user profile, send that profile's ID in the `anthropic-user-profile-id` header. A flagged message can also return 404 if it belongs to another organization than the key's own, or to your end customer's user profile or Workspace.
+In a Claude Console organization, use an OAuth token with the `flagged_messages:read` scope. Its user or service account must have the Admin role.
 
-If your encryption key or storage bucket refuses the read, the API returns a 400 with `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed` in `error.details.error_code`.
+For a Compliance Access Key, use the `read:compliance_review_items` scope. If the key belongs to a parent organization or to an organization under one, you can use `read:compliance_user_data` or `read:org_audit` instead.
 
-The API key must have the `read:compliance_review_items`, `read:compliance_user_data` or `read:org_audit` scope. A key of an organization with no parent organization must have `read:compliance_review_items`.
+You'll get the same 404 whether the message doesn't exist, isn't flagged or can't be read with your credential. You may also get a 404 if a flagged message is outside your credential's organization or belongs to your end customer's user profile or Workspace.
+
+If your encryption key or storage bucket refuses the read, you'll get a 400 with `error.details.error_code` set to `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed`.
 
 #### Parameters
 
@@ -95401,7 +95417,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 - `"frontier_llm"`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                  The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                 - `"reasoning_extraction"`
 
@@ -95592,7 +95608,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
             - `"frontier_llm"`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `"reasoning_extraction"`
 
@@ -96985,62 +97001,6 @@ ant beta:organization:api-keys update \
   },
   "status": "active",
   "type": "api_key"
-}
-```
-
-### Delete Admin API Key
-
-`$ ant beta:organization:api-keys delete`
-
-**DELETE** `/v1/organizations/api_keys/{api_key_id}`
-
-Only an Admin API key can be deleted. Archive any other API key instead.
-
-Requires an API key that acts as a user or service account.
-
-#### Parameters
-
-- `--api-key-id: string` (path parameter)
-
-  ID of the API key.
-
-#### Returns
-
-- `beta_deleted_api_key: object`
-
-  A deleted Admin API key.
-
-  - `type: "api_key_deleted"`
-
-    Deleted object type. Always `"api_key_deleted"`.
-
-  - `api_key_id: string`
-
-    ID of the deleted API key.
-
-#### Errors
-
-Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=cli).
-
-Each code below is the value of `error.details.error_code` in the response body.
-
-- `sandbox_egress_restricted` (HTTP status 403)
-
-  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
-
-#### Example
-
-```bash
-ant beta:organization:api-keys delete \
-  --api-key-id api_key_id
-```
-
-##### Response (200)
-
-```json
-{
-  "api_key_id": "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz",
-  "type": "api_key_deleted"
 }
 ```
 
@@ -128481,6 +128441,315 @@ ant beta:organization:plugin-marketplaces validate-archive \
   "total_plugin_count": 0,
   "type": "plugin_marketplace_validation_report",
   "valid": false
+}
+```
+
+## Beta › Organization › Academy › Enrollments
+
+### List Academy Enrollments
+
+`$ ant beta:organization:academy:enrollments list`
+
+**GET** `/v1/organizations/academy/enrollments`
+
+List the Academy Enrollments of the organization's members. Each one shows a member's progress in one Claude Academy course.
+
+The list includes only current members' enrollments that count toward the organization. An enrollment usually counts toward the organization that the member was signed in to when they enrolled. An enrollment can leave the list without notice, such as when a member leaves the organization or deletes their Claude Academy data.
+
+**Accepted credentials:** an Admin API key with the `read:academy` scope.
+
+This endpoint is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Parameters
+
+- `--limit: optional number` (query parameter)
+
+  Number of items to return per page.
+
+  Defaults to `20`. Ranges from `1` to `1000`.
+
+  minimum: 1, maximum: 1000
+
+- `--order: optional "asc" or "desc"` (query parameter)
+
+  Sort direction. Defaults to `desc`, newest first.
+
+  - `"asc"`
+
+  - `"desc"`
+
+- `--order-by: optional "created_at" or "updated_at"` (query parameter)
+
+  Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`.
+
+  - `"created_at"`
+
+  - `"updated_at"`
+
+- `--page: optional string` (query parameter)
+
+  Optionally set to the `next_page` token from the previous response.
+
+  minLength: 1, maxLength: 1024
+
+- `--updated-at-gt: optional string` (query parameter)
+
+  Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+  format: date-time
+
+- `--updated-at-gte: optional string` (query parameter)
+
+  Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+  format: date-time
+
+- `--updated-at-lt: optional string` (query parameter)
+
+  Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+  format: date-time
+
+- `--updated-at-lte: optional string` (query parameter)
+
+  Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+  format: date-time
+
+- `--beta: optional array of AnthropicBeta` (header parameter)
+
+  Optional header to specify the beta version(s) you want to use.
+
+  - `"computer-use-2024-10-22"`
+
+  - `"computer-use-2025-01-24"`
+
+  - `"output-128k-2025-02-19"`
+
+  - `"mcp-client-2025-04-04"`
+
+  - `"mcp-client-2025-11-20"`
+
+  - `"dev-full-thinking-2025-05-14"`
+
+  - `"interleaved-thinking-2025-05-14"`
+
+  - `"code-execution-2025-05-22"`
+
+  - `"context-1m-2025-08-07"`
+
+  - `"context-management-2025-06-27"`
+
+  - `"model-context-window-exceeded-2025-08-26"`
+
+  - `"fast-mode-2026-02-01"`
+
+  - `"output-300k-2026-03-24"`
+
+  - `"user-profiles-2026-03-24"`
+
+  - `"user-profiles-2026-08-18"`
+
+  - `"user-profiles-2026-09-04"`
+
+  - `"advisor-tool-2026-03-01"`
+
+  - `"managed-agents-2026-04-01"`
+
+  - `"dreaming-2026-04-21"`
+
+  - `"thinking-token-count-2026-05-13"`
+
+  - `"server-side-fallback-2026-06-01"`
+
+  - `"server-side-fallback-2026-07-01"`
+
+  - `"fallback-credit-2026-06-01"`
+
+  - `"fallback-credit-2026-07-01"`
+
+  - `"agent-memory-2026-07-22"`
+
+  - `"mid-conversation-tool-changes-2026-07-01"`
+
+  - `"compact-2026-01-12"`
+
+  - `"computer-use-2025-11-24"`
+
+  - `"mcp-tunnels-2026-06-22"`
+
+  - `"structured-outputs-2025-11-13"`
+
+  - `"task-budgets-2026-03-13"`
+
+  - `"thinking-display-updates-2026-08-18"`
+
+  - `"mid-conversation-output-config-2026-07-01"`
+
+  - `"thinking-binding-controls-2026-08-01"`
+
+  - `"mid-conversation-system-clear-at-2026-08-21"`
+
+  - `"compact-2026-09-04"`
+
+  - `"inline-tools-2026-09-15"`
+
+  - `"mcp-client-2026-09-15"`
+
+  - `"ce-plugins-2026-09-01"`
+
+  - `"spend-limit-reads-2026-09-26"`
+
+  - `"telemetry-destinations-2026-08-11"`
+
+  - `"webhooks-2026-10-07"`
+
+  - `"admin-user-sign-out-2026-10-08"`
+
+  - `"message-threads-2026-08-12"`
+
+  - `"analytics-usage-cost-2026-08-24"`
+
+  - `"experimental-claude-tag-2026-10-21"`
+
+  - `"admin-ip-allowlist-2026-10-22"`
+
+  - `"ce-claude-code-managed-settings-2026-10-06"`
+
+  - `"ce-connectors-2026-09-16"`
+
+  - `"ce-project-tags-2026-10-09"`
+
+  - `"efs-2026-10-01"`
+
+  - `"google-managed-data-controls-2026-09-01"`
+
+  - `"mcp-client-2026-11-21"`
+
+  - `"platform-efs-attestation-2026-11-05"`
+
+  - `"user-profiles-billing-2026-10-01"`
+
+#### Returns
+
+- `BetaAcademyEnrollmentListResponse: object`
+
+  - `data: array of BetaAcademyEnrollment`
+
+    - `type: "academy_enrollment"`
+
+    - `id: string`
+
+      Tagged ID of the enrollment (`acen_` prefix).
+
+    - `actor: object`
+
+      The member whose enrollment this is. Check `type` before reading the other fields, because other types can be added.
+
+      - `type: "user_actor"`
+
+      - `email_address: string`
+
+        The member's email address; null if they have no verified one.
+
+      - `user_id: string`
+
+        Tagged ID of the user (`user_` prefix).
+
+    - `badge_issued_at: string`
+
+      RFC 3339 timestamp of when the member's badge for the course was issued; null while the member has no badge.
+
+      format: date-time
+
+    - `course_id: string`
+
+      ID of the course (`acco_` prefix).
+
+    - `course_title: string`
+
+      The course's current title, in English; null when the course is no longer offered to the organization.
+
+    - `created_at: string`
+
+      RFC 3339 timestamp of when the member first enrolled.
+
+      format: date-time
+
+    - `status: BetaAcademyEnrollmentEnrolledStatus or BetaAcademyEnrollmentInProgressStatus or BetaAcademyEnrollmentCompletedStatus or BetaAcademyEnrollmentWithdrawnStatus`
+
+      How far the member got. Treat a `type` that you do not recognize as not completed.
+
+      - `beta_academy_enrollment_enrolled_status: object`
+
+        The member has enrolled.
+
+        - `type: "enrolled"`
+
+      - `beta_academy_enrollment_in_progress_status: object`
+
+        The member has started a lesson.
+
+        - `type: "in_progress"`
+
+      - `beta_academy_enrollment_completed_status: object`
+
+        The member has completed the course.
+
+        - `type: "completed"`
+
+        - `completed_at: string`
+
+          RFC 3339 timestamp of when the member completed the course; null when the date is not known.
+
+          format: date-time
+
+      - `beta_academy_enrollment_withdrawn_status: object`
+
+        The member has withdrawn from the course.
+
+        - `type: "withdrawn"`
+
+    - `updated_at: string`
+
+      RFC 3339 timestamp of the latest of: when Claude Academy recorded the enrollment, the last change to `status` or `badge_issued_at`, and when the member moved the enrollment to this organization.
+
+      format: date-time
+
+  - `next_page: string`
+
+    Token to provide in as `page` in the subsequent request to retrieve the next page of data.
+
+#### Example
+
+```bash
+ant beta:organization:academy:enrollments list
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "acen_01HXYZABCDEFGH",
+      "actor": {
+        "email_address": "user@example.com",
+        "type": "user_actor",
+        "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+      },
+      "badge_issued_at": "2026-12-08T18:04:10Z",
+      "course_id": "acco_tk9do23ky8ac",
+      "course_title": "Claude Code 101",
+      "created_at": "2026-12-03T16:20:00Z",
+      "status": {
+        "type": "enrolled"
+      },
+      "type": "academy_enrollment",
+      "updated_at": "2026-12-08T18:04:10Z"
+    }
+  ],
+  "next_page": "next_page"
 }
 ```
 

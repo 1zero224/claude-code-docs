@@ -3178,7 +3178,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `FrontierLlm("frontier_llm")`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                  The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                 - `ReasoningExtraction("reasoning_extraction")`
 
@@ -3369,7 +3369,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `FrontierLlm("frontier_llm")`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `ReasoningExtraction("reasoning_extraction")`
 

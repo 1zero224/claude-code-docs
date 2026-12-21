@@ -2252,7 +2252,13 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     Object type. Always `user_profile_deleted`.
 
+  - `UserProfileID string`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `ID string`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 
@@ -2290,7 +2296,8 @@ func main() {
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -2501,7 +2508,13 @@ func main() {
 
     Object type. Always `user_profile_deleted`.
 
+  - `UserProfileID string`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `ID string`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 

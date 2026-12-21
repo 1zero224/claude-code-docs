@@ -20,7 +20,7 @@ agent:
 
 ### Advisor
 
-第二个通常更强的模型，Claude 会在任务的关键时刻（例如在确定某种方法之前）向其咨询。要启用它，请使用 `/advisor` 选择一个模型。advisor 是实验性功能。
+第二个通常更强的模型，Claude 会在任务的关键时刻（例如在确定某种方法之前）向其咨询。advisor 已弃用，并将从 2027 年 1 月起关闭。
 
 了解更多：[借助 advisor 工具处理困难决策](https://code.claude.com/docs/zh-CN/advisor.md)
 
@@ -337,7 +337,7 @@ Hook 配置有三个级别：
 
 ### Rules
 
-`.claude/rules/` 中的模块化指令文件，与 CLAUDE.md 一起加载。规则可以使用 YAML `paths:` frontmatter 进行路径范围限定，因此它仅在 Claude 读取、写入或编辑匹配文件时加载，保持上下文精简直到相关。
+`.claude/rules/` 中的模块化指令文件，与 CLAUDE.md 一起加载。规则可以使用 YAML `paths:` frontmatter 进行路径范围限定，使其仅针对匹配的文件[按需](https://code.claude.com/docs/zh-CN/memory.md#path-specific-rules)加载，从而保持上下文精简。
 
 了解更多：[使用 `.claude/rules/` 组织规则](https://code.claude.com/docs/zh-CN/memory#organize-rules-with-claude/rules/)
 

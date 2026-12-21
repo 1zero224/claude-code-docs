@@ -151,7 +151,13 @@ Delete a Credential
 
   - `JsonValue type = "vault_credential_deleted"`
 
+  - `String vaultCredentialId`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `String id`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -185,6 +191,7 @@ public final class Main {
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```

@@ -270,7 +270,7 @@ ZDR 资格并不等同于您 BAA 的涵盖范围。例如，Web fetch 工具在 
 | [搜索结果](https://platform.claude.com/docs/zh-CN/build-with-claude/search-results) | `/v1/messages` 使用 `search_results` 源 | 是 | 是 |  |
 | [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | `/v1/messages` | 是（有条件） | 是 | 您的提示和 Claude 的输出不会被存储。仅缓存 JSON schema，自上次使用起最长保留 24 小时。这也涵盖严格工具使用（工具上的 `strict: true`），它使用相同的语法管道。 [了解更多](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs#data-retention) 在 EFS ZDR 下，客户管理的密钥会关闭 Claude Fable 和 Claude Mythos 模型的结构化输出。 [了解更多](https://platform.claude.com/docs/zh-CN/manage-claude/cmek-coverage-claude-platform#turned-off-or-changed) JSON schema 定义中不得包含 PHI；请参阅 PHI 处理指南。 [了解更多](https://platform.claude.com/docs/zh-CN/manage-claude/api-and-data-retention#phi-handling-guidelines) |
 | [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | `/v1/messages` 使用 `thinking` | 是 | 是 |  |
-| ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost) | `/v1/messages` | 是 | 是 |  |
+| ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive) | `/v1/messages` | 是 | 是 |  |
 | [阈值压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) | `/v1/messages` 使用 `context_management` | 是 | 否 | 服务器端压缩结果通过 API 响应以无状态方式返回和往返传递。 |
 | [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | `/v1/messages/count_tokens` | 是 | 是 | 在发送请求之前计算令牌数。 |
 | [工具搜索工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-search-tool) | `/v1/messages` 使用 `tool_search` 工具 | 是 | 否 | 由 Anthropic 运行的服务器端工具；每次调用时在内存中搜索请求中的工具定义，响应后不存储任何内容。 |

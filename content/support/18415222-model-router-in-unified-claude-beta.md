@@ -12,7 +12,7 @@ The model router is in beta for Enterprise plan organizations. It's available on
 
 The router shows up as "auto," a new option in the model picker. When someone starts a new chat on "auto," Claude reads their first message and picks the model and effort level for that conversation, choosing among Haiku 5.5, Sonnet 5.5, and Opus 5.5.
 
-![Model picker in Claude with Auto selected above Opus 5.5, Sonnet 5.5, and Haiku 5.5](https://downloads.intercomcdn.com/i/o/lupk8zyo/2805786853/5e167a5fecf506e42326b211b40e/f1893e30-6fae-4a0f-9293-08df2186c69f?expires=1797678900&amp;signature=b1851e47b783d752282a527aa3ec3c9885c62042456c97b27b56858c3216b06e&amp;req=dignE852m4laWvMW1HO4zTVLtVkfbBGUI8rUAU%2BobJVicpoYGEtgVDRizpea%0A%2FR7sgwFyvxrNMkZIuyU%3D%0A)
+![Model picker in Claude with Auto selected above Opus 5.5, Sonnet 5.5, and Haiku 5.5](https://downloads.intercomcdn.com/i/o/lupk8zyo/2805786853/5e167a5fecf506e42326b211b40e/f1893e30-6fae-4a0f-9293-08df2186c69f?expires=1797859800&amp;signature=9ccecdb9a6947405ba9323db2a0b860d3d63915a2d8e52cbb756ecd027c4eda5&amp;req=dignE852m4laWvMW1HO4zTVLtVkRbhCVI8rUAU%2BobJUOejbdhggYn9vuxeCT%0A79vPcHXjf4jeVjYo9Zs%3D%0A)
 
 - **More details:** Simpler tasks tend to route to smaller models, and more complex tasks to larger ones. If the first message has no task yet, like a greeting, the chat usually starts on Sonnet 5.5. If Auto can't match a task, it uses the member's default model. The chat stays on the model it picked to preserve the prompt cache. It can change if the member switches models.
 
@@ -36,7 +36,7 @@ To start with fewer members, turn it on for a **[custom role](https://support.cl
 
 Auto now appears in the model picker for those members and becomes their default. Members can still choose any other model they have access to.
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2880573103/0b9cc4f44fdc102a86aae65d7d18/image.png?expires=1797678900&amp;signature=863821a820233a3588d9dddc8cfe64e3b138068d6f6d7b422bd94bb80a5a6a68&amp;req=digvFsx5noBfWvMW1HO4zZTx18FD7IB8K7czIeFSQgH8JLRRt%2BV1S2gCc%2Bs%2B%0Aahqowh%2BvQbqU3Jupfag%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2880573103/0b9cc4f44fdc102a86aae65d7d18/image.png?expires=1797859800&amp;signature=83d8261ecc8867d281fcc4925c608defabb07f42820709838de4dc5d6d44d768&amp;req=digvFsx5noBfWvMW1HO4zZTx18FN7oF9K7czIeFSQgGpG0yiGEuMjGGZS5Db%0AYxuYBnKqhSUA3CCaCpk%3D%0A)
 
 **Don’t see "auto"?** Members with a role that has Efficient mode on don’t get Auto, and Auto and Efficient mode can’t both be on for the whole organization, so turn Efficient mode off and save first. Check that your users have one of the roles you selected under **[Organization settings > Members](https://claude.ai/admin-settings/members)**. Users should also reload Claude after enabling the router.
 
@@ -86,4 +86,4 @@ To pick a model, Auto has a Claude model read up to 2,000 characters of a chat�
 
 Once Auto is on, tell us what's working and what isn't. Go to the Analytics tab for Auto model, and scroll to the bottom of the page, where you'll see a box that asks **How is Auto working for your organization?**
 
-![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2880607540/d7918a26f6e85e0d72ffa6e13f69/0683deed-b19d-4924-918c-bddf17f5ad1c?expires=1797678900&amp;signature=c9daf6ec7db390f40854a917c3edc61574bb538a0a0826d1b6700b792505b2fb&amp;req=digvFs9%2BmoRbWfMW1HO4zRi8EHpbiYyJIZWKsnl4KlCLTGdYbl2Cz1eveC7A%0AiVHzmY05r0xnlRPxqAA%3D%0A)
+![](https://downloads.intercomcdn.com/i/o/lupk8zyo/2880607540/d7918a26f6e85e0d72ffa6e13f69/0683deed-b19d-4924-918c-bddf17f5ad1c?expires=1797859800&amp;signature=596113fa5f219bd56a5f160fc43583cf5122d0714f1bea750f1486b5190f77eb&amp;req=digvFs9%2BmoRbWfMW1HO4zRi8EHpVi42IIZWKsnl4KlA%2Bdp5tHyKu0ULco9tB%0AdHFyFKxbPpl6rpZgnu4%3D%0A)

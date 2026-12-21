@@ -1027,7 +1027,13 @@ Delete a Vault
 
   - `JsonValue type = "vault_deleted"`
 
+  - `String vaultId`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `String id`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -1057,7 +1063,8 @@ public final class Main {
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -1282,7 +1289,13 @@ public final class Main {
 
   - `JsonValue type = "vault_deleted"`
 
+  - `String vaultId`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `String id`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -3169,7 +3182,13 @@ Delete a Credential
 
   - `JsonValue type = "vault_credential_deleted"`
 
+  - `String vaultCredentialId`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `String id`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -3203,7 +3222,8 @@ public final class Main {
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 

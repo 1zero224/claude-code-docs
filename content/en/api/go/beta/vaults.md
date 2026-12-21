@@ -1050,7 +1050,13 @@ Delete a Vault
 
   - `Type VaultDeletedResponseType`
 
+  - `VaultID string`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `ID string`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -1088,7 +1094,8 @@ func main() {
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -1321,7 +1328,13 @@ func main() {
 
   - `Type VaultDeletedResponseType`
 
+  - `VaultID string`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `ID string`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -3235,7 +3248,13 @@ Delete a Credential
 
   - `Type VaultCredentialDeletedResponseType`
 
+  - `VaultCredentialID string`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `ID string`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -3275,7 +3294,8 @@ func main() {
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 

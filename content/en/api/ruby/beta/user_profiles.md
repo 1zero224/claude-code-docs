@@ -2308,7 +2308,13 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     Object type. Always `user_profile_deleted`.
 
+  - `user_profile_id: String`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `id: String`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 
@@ -2329,7 +2335,8 @@ puts(beta_deleted_user_profile)
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -2525,7 +2532,13 @@ puts(beta_user_profile_enrollment_url)
 
     Object type. Always `user_profile_deleted`.
 
+  - `user_profile_id: String`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `id: String`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 

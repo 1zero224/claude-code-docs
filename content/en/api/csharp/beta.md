@@ -43,12 +43,6 @@ url: https://platform.claude.com/docs/en/api/csharp/beta
 
     A human-readable explanation of the error. Its wording can change, so don't match on it.
 
-### Beta CMEK Not Approved Error Details
-
-- `class BetaCmekNotApprovedErrorDetails`
-
-  - `JsonElement ErrorCode = "cmek_not_approved"`
-
 ### Beta CMEK Not Ruled Out Error Details
 
 - `class BetaCmekNotRuledOutErrorDetails`
@@ -428,20 +422,6 @@ url: https://platform.claude.com/docs/en/api/csharp/beta
   - `JsonElement ErrorCode = "storage_not_approved"`
 
 ## Errors
-
-### AnthropicBetaCmekNotApprovedException
-
-HTTP status 400, error code `cmek_not_approved`
-
-- `class AnthropicBetaCmekNotApprovedException : AnthropicBadRequestException`
-
-  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
-
-  - `string ErrorCode = "cmek_not_approved"`
-
-  - `BetaCmekNotApprovedErrorDetails Details`
-
-    - `JsonElement ErrorCode = "cmek_not_approved"`
 
 ### AnthropicBetaCmekNotRuledOutException
 
@@ -8681,7 +8661,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
           - `FrontierLlm("frontier_llm")`
 
-            The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+            The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
           - `ReasoningExtraction("reasoning_extraction")`
 
@@ -8872,7 +8852,7 @@ Learn more about the Messages API in our [user guide](https://platform.claude.co
 
       - `FrontierLlm("frontier_llm")`
 
-        The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+        The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
       - `ReasoningExtraction("reasoning_extraction")`
 
@@ -9756,6 +9736,10 @@ On a streaming call, the errors listed below apply when the API rejects the requ
 - `AnthropicCmekKeyNetworkBlockedException` (HTTP status 400, error code `cmek_key_network_blocked`)
 
   The key management service's network access controls blocked the request to the workspace's customer-managed encryption key. The key itself may be healthy.
+
+- `AnthropicCmekNotApprovedException` (HTTP status 400, error code `cmek_not_approved`)
+
+  Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
 
 - `AnthropicCompactionBlockAmbiguousException` (HTTP status 400, error code `compaction_block_ambiguous`)
 
@@ -23045,7 +23029,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
                 - `FrontierLlm("frontier_llm")`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                  The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                 - `ReasoningExtraction("reasoning_extraction")`
 
@@ -23236,7 +23220,7 @@ Learn more about the Message Batches API in our [user guide](https://platform.cl
 
             - `FrontierLlm("frontier_llm")`
 
-              The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+              The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
             - `ReasoningExtraction("reasoning_extraction")`
 
@@ -53719,7 +53703,13 @@ Delete Session Resource
 
   - `JsonElement Type = "session_resource_deleted"`
 
+  - `required string SessionResourceID`
+
+    ID of the deleted session resource.
+
   - `required string ID`
+
+    **Deprecated**: Use `session_resource_id` instead; `id` always has the same value.
 
 #### Example
 
@@ -53745,6 +53735,7 @@ Console.WriteLine(betaManagedAgentsDeleteSessionResource);
 ```json
 {
   "id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
+  "session_resource_id": "sesrsc_011CZkZBJq5dWxk9fVLNcPht",
   "type": "session_resource_deleted"
 }
 ```
@@ -72057,7 +72048,13 @@ Delete a Vault
 
   - `JsonElement Type = "vault_deleted"`
 
+  - `required string VaultID`
+
+    The unique ID of the deleted vault (`vlt_...`).
+
   - `required string ID`
+
+    **Deprecated**: Use `vault_id` instead; `id` always has the same value.
 
     The unique ID of the deleted vault (`vlt_...`).
 
@@ -72079,7 +72076,8 @@ Console.WriteLine(betaManagedAgentsDeletedVault);
 ```json
 {
   "id": "vlt_011CZkZDLs7fYzm1hXNPeRjv",
-  "type": "vault_deleted"
+  "type": "vault_deleted",
+  "vault_id": "vlt_011CZkZDLs7fYzm1hXNPeRjv"
 }
 ```
 
@@ -74101,7 +74099,13 @@ Delete a Credential
 
   - `JsonElement Type = "vault_credential_deleted"`
 
+  - `required string VaultCredentialID`
+
+    The unique ID of the deleted credential (`vcrd_...`).
+
   - `required string ID`
+
+    **Deprecated**: Use `vault_credential_id` instead; `id` always has the same value.
 
     The unique ID of the deleted credential (`vcrd_...`).
 
@@ -74127,7 +74131,8 @@ Console.WriteLine(betaManagedAgentsDeletedCredential);
 ```json
 {
   "id": "vcrd_011CZkZEMt8gZan2iYPQfSkw",
-  "type": "vault_credential_deleted"
+  "type": "vault_credential_deleted",
+  "vault_credential_id": "vcrd_011CZkZEMt8gZan2iYPQfSkw"
 }
 ```
 
@@ -83712,7 +83717,13 @@ Stop sending the profile's ID first. See the [User profiles guide](https://platf
 
     Object type. Always `user_profile_deleted`.
 
+  - `required string UserProfileID`
+
+    Identifier of the deleted user profile, prefixed `uprof_`.
+
   - `required string ID`
+
+    **Deprecated**: Use `user_profile_id` instead; `id` always has the same value.
 
     Identifier of the deleted user profile, prefixed `uprof_`.
 
@@ -83734,7 +83745,8 @@ Console.WriteLine(betaDeletedUserProfile);
 ```json
 {
   "id": "uprof_011CZkZCu8hGbp5mYRQgUmz9",
-  "type": "user_profile_deleted"
+  "type": "user_profile_deleted",
+  "user_profile_id": "uprof_011CZkZCu8hGbp5mYRQgUmz9"
 }
 ```
 
@@ -91504,13 +91516,15 @@ await foreach (var item in page.Paginate())
 
 **GET** `/v1/compliance/review/items/{item_id}`
 
-Read one message that Anthropic flagged for your organization to review, with its request and response.
+Get a message that Anthropic flagged for your organization to review, including its request and response. If the message was recorded with a user profile, send the profile's ID in the `anthropic-user-profile-id` header.
 
-A message that the API key can't read, or that isn't flagged, returns the same 404 as one that doesn't exist. For a message recorded with a user profile, send that profile's ID in the `anthropic-user-profile-id` header. A flagged message can also return 404 if it belongs to another organization than the key's own, or to your end customer's user profile or Workspace.
+In a Claude Console organization, use an OAuth token with the `flagged_messages:read` scope. Its user or service account must have the Admin role.
 
-If your encryption key or storage bucket refuses the read, the API returns a 400 with `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed` in `error.details.error_code`.
+For a Compliance Access Key, use the `read:compliance_review_items` scope. If the key belongs to a parent organization or to an organization under one, you can use `read:compliance_user_data` or `read:org_audit` instead.
 
-The API key must have the `read:compliance_review_items`, `read:compliance_user_data` or `read:org_audit` scope. A key of an organization with no parent organization must have `read:compliance_review_items`.
+You'll get the same 404 whether the message doesn't exist, isn't flagged or can't be read with your credential. You may also get a 404 if a flagged message is outside your credential's organization or belongs to your end customer's user profile or Workspace.
+
+If your encryption key or storage bucket refuses the read, you'll get a 400 with `error.details.error_code` set to `cmek_key_disabled`, `storage_bucket_unreadable` or `customer_storage_refusal_unattributed`.
 
 #### Parameters
 
@@ -94741,7 +94755,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                     - `FrontierLlm("frontier_llm")`
 
-                      The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                      The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                     - `ReasoningExtraction("reasoning_extraction")`
 
@@ -94932,7 +94946,7 @@ The API key must have the `read:compliance_review_items`, `read:compliance_user_
 
                 - `FrontierLlm("frontier_llm")`
 
-                  The request could assist the development of competing AI models, which is restricted under [Anthropic's commercial terms](https://www.anthropic.com/legal/commercial-terms). Benign machine learning work can also trigger this category.
+                  The request may involve work that could speed up frontier AI development. Adjacent AI research work can also trigger this category.
 
                 - `ReasoningExtraction("reasoning_extraction")`
 
@@ -96357,68 +96371,6 @@ Console.WriteLine(betaApiKey);
   },
   "status": "active",
   "type": "api_key"
-}
-```
-
-### Delete Admin API Key
-
-`BetaDeletedApiKey Beta.Organization.ApiKeys.Delete(parameters, cancellationToken = default)`
-
-**DELETE** `/v1/organizations/api_keys/{api_key_id}`
-
-Only an Admin API key can be deleted. Archive any other API key instead.
-
-Requires an API key that acts as a user or service account.
-
-#### Parameters
-
-- `ApiKeyDeleteParams parameters`
-
-  - `required string apiKeyID` (path parameter)
-
-    ID of the API key.
-
-#### Returns
-
-- `class BetaDeletedApiKey`
-
-  A deleted Admin API key.
-
-  - `JsonElement Type = "api_key_deleted"`
-
-    Deleted object type. Always `"api_key_deleted"`.
-
-  - `required string ApiKeyID`
-
-    ID of the deleted API key.
-
-#### Errors
-
-Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=csharp).
-
-- `AnthropicSandboxEgressRestrictedException` (HTTP status 403, error code `sandbox_egress_restricted`)
-
-  The request came from a Claude sandbox with restricted network access, which is not allowed to make this request. Send it from outside the sandbox, or from a sandbox with unrestricted network access.
-
-#### Example
-
-```csharp
-using System;
-using Anthropic.Models.Beta.Organization.ApiKeys;
-
-ApiKeyDeleteParams parameters = new() { ApiKeyID = "api_key_id" };
-
-var betaDeletedApiKey = await client.Beta.Organization.ApiKeys.Delete(parameters);
-
-Console.WriteLine(betaDeletedApiKey);
-```
-
-##### Response (200)
-
-```json
-{
-  "api_key_id": "admin_api_key_01BcDeFgHjKmNpQrStUvWxYz",
-  "type": "api_key_deleted"
 }
 ```
 
@@ -106909,7 +106861,7 @@ Your organization must have proved that it owns the project. Only one organizati
 
 Any method can also return the general [HTTP errors](https://platform.claude.com/docs/en/api/errors?sdk_languages=csharp).
 
-- `AnthropicBetaCmekNotApprovedException` (HTTP status 400, error code `cmek_not_approved`)
+- `AnthropicCmekNotApprovedException` (HTTP status 400, error code `cmek_not_approved`)
 
   Anthropic has not approved customer-managed encryption keys for the organization, project or user profile this request applies to, or has paused or withdrawn its approval. If you did not expect this, contact Anthropic.
 
@@ -128213,6 +128165,326 @@ Console.WriteLine(betaPluginMarketplaceValidationReport);
   "total_plugin_count": 0,
   "type": "plugin_marketplace_validation_report",
   "valid": false
+}
+```
+
+## Beta › Organization › Academy › Enrollments
+
+### List Academy Enrollments
+
+`EnrollmentListPage Beta.Organization.Academy.Enrollments.List(parameters, cancellationToken = default)`
+
+**GET** `/v1/organizations/academy/enrollments`
+
+List the Academy Enrollments of the organization's members. Each one shows a member's progress in one Claude Academy course.
+
+The list includes only current members' enrollments that count toward the organization. An enrollment usually counts toward the organization that the member was signed in to when they enrolled. An enrollment can leave the list without notice, such as when a member leaves the organization or deletes their Claude Academy data.
+
+**Accepted credentials:** an Admin API key with the `read:academy` scope.
+
+This endpoint is available to Claude Enterprise organizations only. It is not available to Claude Platform (Claude Console) organizations, or to organizations with HIPAA readiness enabled.
+
+#### Parameters
+
+- `EnrollmentListParams parameters`
+
+  - `long limit` (query parameter)
+
+    Number of items to return per page.
+
+    Defaults to `20`. Ranges from `1` to `1000`.
+
+    minimum: 1, maximum: 1000
+
+  - `BetaAcademyEnrollmentListOrder order` (query parameter)
+
+    Sort direction. Defaults to `desc`, newest first.
+
+    - `Asc("asc")`
+
+    - `Desc("desc")`
+
+  - `BetaAcademyEnrollmentListOrderBy orderBy` (query parameter)
+
+    Timestamp field to sort by. Defaults to `created_at`. Enrollments with the same timestamp are sorted by `id`.
+
+    - `CreatedAt("created_at")`
+
+    - `UpdatedAt("updated_at")`
+
+  - `string? page` (query parameter)
+
+    Optionally set to the `next_page` token from the previous response.
+
+    minLength: 1, maxLength: 1024
+
+  - `DateTimeOffset? updatedAtGt` (query parameter)
+
+    Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+    format: date-time
+
+  - `DateTimeOffset? updatedAtGte` (query parameter)
+
+    Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+    format: date-time
+
+  - `DateTimeOffset? updatedAtLt` (query parameter)
+
+    Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+    format: date-time
+
+  - `DateTimeOffset? updatedAtLte` (query parameter)
+
+    Filter by `updated_at`, as an RFC 3339 timestamp. Set `order_by=updated_at` too. You can combine [gte], [gt], [lte] and [lt]. [gte] and [gt] also return enrollments updated slightly before the timestamp.
+
+    format: date-time
+
+  - `IReadOnlyList<AnthropicBeta> betas` (header parameter)
+
+    Optional header to specify the beta version(s) you want to use.
+
+    - `ComputerUse2024_10_22("computer-use-2024-10-22")`
+
+    - `ComputerUse2025_01_24("computer-use-2025-01-24")`
+
+    - `Output128k2025_02_19("output-128k-2025-02-19")`
+
+    - `McpClient2025_04_04("mcp-client-2025-04-04")`
+
+    - `McpClient2025_11_20("mcp-client-2025-11-20")`
+
+    - `DevFullThinking2025_05_14("dev-full-thinking-2025-05-14")`
+
+    - `InterleavedThinking2025_05_14("interleaved-thinking-2025-05-14")`
+
+    - `CodeExecution2025_05_22("code-execution-2025-05-22")`
+
+    - `Context1m2025_08_07("context-1m-2025-08-07")`
+
+    - `ContextManagement2025_06_27("context-management-2025-06-27")`
+
+    - `ModelContextWindowExceeded2025_08_26("model-context-window-exceeded-2025-08-26")`
+
+    - `FastMode2026_02_01("fast-mode-2026-02-01")`
+
+    - `Output300k2026_03_24("output-300k-2026-03-24")`
+
+    - `UserProfiles2026_03_24("user-profiles-2026-03-24")`
+
+    - `UserProfiles2026_08_18("user-profiles-2026-08-18")`
+
+    - `UserProfiles2026_09_04("user-profiles-2026-09-04")`
+
+    - `AdvisorTool2026_03_01("advisor-tool-2026-03-01")`
+
+    - `ManagedAgents2026_04_01("managed-agents-2026-04-01")`
+
+    - `Dreaming2026_04_21("dreaming-2026-04-21")`
+
+    - `ThinkingTokenCount2026_05_13("thinking-token-count-2026-05-13")`
+
+    - `ServerSideFallback2026_06_01("server-side-fallback-2026-06-01")`
+
+    - `ServerSideFallback2026_07_01("server-side-fallback-2026-07-01")`
+
+    - `FallbackCredit2026_06_01("fallback-credit-2026-06-01")`
+
+    - `FallbackCredit2026_07_01("fallback-credit-2026-07-01")`
+
+    - `AgentMemory2026_07_22("agent-memory-2026-07-22")`
+
+    - `MidConversationToolChanges2026_07_01("mid-conversation-tool-changes-2026-07-01")`
+
+    - `Compact2026_01_12("compact-2026-01-12")`
+
+    - `ComputerUse2025_11_24("computer-use-2025-11-24")`
+
+    - `McpTunnels2026_06_22("mcp-tunnels-2026-06-22")`
+
+    - `StructuredOutputs2025_11_13("structured-outputs-2025-11-13")`
+
+    - `TaskBudgets2026_03_13("task-budgets-2026-03-13")`
+
+    - `ThinkingDisplayUpdates2026_08_18("thinking-display-updates-2026-08-18")`
+
+    - `MidConversationOutputConfig2026_07_01("mid-conversation-output-config-2026-07-01")`
+
+    - `ThinkingBindingControls2026_08_01("thinking-binding-controls-2026-08-01")`
+
+    - `MidConversationSystemClearAt2026_08_21("mid-conversation-system-clear-at-2026-08-21")`
+
+    - `Compact2026_09_04("compact-2026-09-04")`
+
+    - `InlineTools2026_09_15("inline-tools-2026-09-15")`
+
+    - `McpClient2026_09_15("mcp-client-2026-09-15")`
+
+    - `CEPlugins2026_09_01("ce-plugins-2026-09-01")`
+
+    - `SpendLimitReads2026_09_26("spend-limit-reads-2026-09-26")`
+
+    - `TelemetryDestinations2026_08_11("telemetry-destinations-2026-08-11")`
+
+    - `Webhooks2026_10_07("webhooks-2026-10-07")`
+
+    - `AdminUserSignOut2026_10_08("admin-user-sign-out-2026-10-08")`
+
+    - `MessageThreads2026_08_12("message-threads-2026-08-12")`
+
+    - `AnalyticsUsageCost2026_08_24("analytics-usage-cost-2026-08-24")`
+
+    - `ExperimentalClaudeTag2026_10_21("experimental-claude-tag-2026-10-21")`
+
+    - `AdminIPAllowlist2026_10_22("admin-ip-allowlist-2026-10-22")`
+
+    - `CEClaudeCodeManagedSettings2026_10_06("ce-claude-code-managed-settings-2026-10-06")`
+
+    - `CEConnectors2026_09_16("ce-connectors-2026-09-16")`
+
+    - `CEProjectTags2026_10_09("ce-project-tags-2026-10-09")`
+
+    - `Efs2026_10_01("efs-2026-10-01")`
+
+    - `GoogleManagedDataControls2026_09_01("google-managed-data-controls-2026-09-01")`
+
+    - `McpClient2026_11_21("mcp-client-2026-11-21")`
+
+    - `PlatformEfsAttestation2026_11_05("platform-efs-attestation-2026-11-05")`
+
+    - `UserProfilesBilling2026_10_01("user-profiles-billing-2026-10-01")`
+
+#### Returns
+
+- `class BetaAcademyEnrollment`
+
+  One member's record in one Claude Academy course.
+
+  - `JsonElement Type = "academy_enrollment"`
+
+  - `required string ID`
+
+    Tagged ID of the enrollment (`acen_` prefix).
+
+  - `required BetaAcademyEnrollmentActor Actor`
+
+    The member whose enrollment this is. Check `type` before reading the other fields, because other types can be added.
+
+    - `class BetaAcademyEnrollmentUserActor`
+
+      The member whose enrollment this is.
+
+      - `JsonElement Type = "user_actor"`
+
+      - `required string? EmailAddress`
+
+        The member's email address; null if they have no verified one.
+
+      - `required string UserID`
+
+        Tagged ID of the user (`user_` prefix).
+
+  - `required DateTimeOffset? BadgeIssuedAt`
+
+    RFC 3339 timestamp of when the member's badge for the course was issued; null while the member has no badge.
+
+    format: date-time
+
+  - `required string CourseID`
+
+    ID of the course (`acco_` prefix).
+
+  - `required string? CourseTitle`
+
+    The course's current title, in English; null when the course is no longer offered to the organization.
+
+  - `required DateTimeOffset CreatedAt`
+
+    RFC 3339 timestamp of when the member first enrolled.
+
+    format: date-time
+
+  - `required BetaAcademyEnrollmentStatus Status`
+
+    How far the member got. Treat a `type` that you do not recognize as not completed.
+
+    - `class BetaAcademyEnrollmentEnrolledStatus`
+
+      The member has enrolled.
+
+      - `JsonElement Type = "enrolled"`
+
+    - `class BetaAcademyEnrollmentInProgressStatus`
+
+      The member has started a lesson.
+
+      - `JsonElement Type = "in_progress"`
+
+    - `class BetaAcademyEnrollmentCompletedStatus`
+
+      The member has completed the course.
+
+      - `JsonElement Type = "completed"`
+
+      - `required DateTimeOffset? CompletedAt`
+
+        RFC 3339 timestamp of when the member completed the course; null when the date is not known.
+
+        format: date-time
+
+    - `class BetaAcademyEnrollmentWithdrawnStatus`
+
+      The member has withdrawn from the course.
+
+      - `JsonElement Type = "withdrawn"`
+
+  - `required DateTimeOffset UpdatedAt`
+
+    RFC 3339 timestamp of the latest of: when Claude Academy recorded the enrollment, the last change to `status` or `badge_issued_at`, and when the member moved the enrollment to this organization.
+
+    format: date-time
+
+#### Example
+
+```csharp
+using System;
+using Anthropic.Models.Beta.Organization.Academy.Enrollments;
+
+EnrollmentListParams parameters = new();
+
+var page = await client.Beta.Organization.Academy.Enrollments.List(parameters);
+await foreach (var item in page.Paginate())
+{
+    Console.WriteLine(item);
+}
+```
+
+##### Response (200)
+
+```json
+{
+  "data": [
+    {
+      "id": "acen_01HXYZABCDEFGH",
+      "actor": {
+        "email_address": "user@example.com",
+        "type": "user_actor",
+        "user_id": "user_01WxYzAbCdEfGhJkMnPqRsTu"
+      },
+      "badge_issued_at": "2026-12-08T18:04:10Z",
+      "course_id": "acco_tk9do23ky8ac",
+      "course_title": "Claude Code 101",
+      "created_at": "2026-12-03T16:20:00Z",
+      "status": {
+        "type": "enrolled"
+      },
+      "type": "academy_enrollment",
+      "updated_at": "2026-12-08T18:04:10Z"
+    }
+  ],
+  "next_page": "next_page"
 }
 ```
 

@@ -27,9 +27,9 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [浏览器使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/browser-use-tool) | 让 Claude 在您自己的浏览器环境中导航、读取网页并与之交互。 |
 | [引用](https://platform.claude.com/docs/zh-CN/build-with-claude/citations) | Claude 关于您文档的回答会引用支持每个论点的确切段落。 |
 | [分类器拒绝](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback) | 某些模型上的安全分类器可能会拒绝请求；拒绝以正常响应返回，而不是错误。 |
-| ↳ [客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#client-side-fallback) | Anthropic SDK 中的一个中间件，使用您列出的回退模型重试被拒绝的请求。 |
+| ↳ [客户端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/client-side-fallback) | Anthropic SDK 中的一个中间件，使用您列出的回退模型重试被拒绝的请求。 |
 | ↳ [回退抵扣](https://platform.claude.com/docs/zh-CN/build-with-claude/fallback-credit) | 对在另一个模型上重试被拒绝请求的计费方式，视同对话从一开始就在该模型上进行，因此您无需为提示缓存写入支付两次费用。 |
-| ↳ [服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback#server-side-fallback) | API 在同一次调用中使用回退模型重试被拒绝的请求，并返回一个响应。 |
+| ↳ [服务器端回退](https://platform.claude.com/docs/zh-CN/build-with-claude/refusals-and-fallback/server-side-fallback) | API 在同一次调用中使用回退模型重试被拒绝的请求，并返回一个响应。 |
 | [计算机使用工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/computer-use-tool) | 让 Claude 通过截图、鼠标和键盘控制桌面环境。 |
 | [自定义工具](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/define-tools) | 您使用名称、描述和输入 schema 定义的工具。Claude 请求调用它们；您的代码运行它们并返回结果。 |
 | [数据驻留](https://platform.claude.com/docs/zh-CN/manage-claude/data-residency) | 用于控制模型推理的运行位置（推理地域）以及静态数据的存储位置（工作区地域）的设置。 |
@@ -64,9 +64,12 @@ Claude Platform 中可跨其各个 API 使用的功能。每项功能的页面�
 | [结构化输出](https://platform.claude.com/docs/zh-CN/build-with-claude/structured-outputs) | 使 Claude 的响应遵循您提供的 JSON schema，从而让输出有效且可解析。 |
 | [任务预算](https://platform.claude.com/docs/zh-CN/build-with-claude/task-budgets) | 告知 Claude 完整智能体循环可用的令牌数，使其能够规划工作并在预算用完之前完成。 |
 | [思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking) | Claude 在写出答案之前，先在思考块中逐步解决问题。 |
-| ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking-steering-and-cost) | 一种思考模式，由 Claude 针对每个请求决定是否思考以及思考多少。 |
+| ↳ [自适应思考](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/adaptive) | 一种思考模式，由 Claude 针对每个请求决定是否思考以及思考多少。 |
 | ↳ [扩展思考](https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking) | 一种手动思考模式，您在每个请求上设置固定的思考令牌预算（`budget_tokens`）。 |
+| ↳ [Interleaved thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/interleaved) | Claude thinks between tool calls, about each result, before it acts. |
 | ↳ [保留思考](https://platform.claude.com/docs/zh-CN/build-with-claude/preserved-thinking) | 仅当当前模型能够读取先前轮次中的思考块，且它们之前的内容（系统提示、工具、先前的消息）均未更改时，Claude 才会使用这些思考块。 |
+| ↳ [Progress updates](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/progress-updates) | Short notes that Claude writes between tool calls, returned as text while the reasoning stays hidden. |
+| ↳ [Turning off thinking](https://platform.claude.com/docs/zh-CN/build-with-claude/thinking/turn-off) | Answer with no up-front thinking, on the models that allow it. |
 | [阈值压缩](https://platform.claude.com/docs/zh-CN/build-with-claude/compaction-threshold) | 自动压缩：当对话达到令牌阈值时，API 在请求内对较早的上下文进行摘要。 |
 | [令牌计数](https://platform.claude.com/docs/zh-CN/build-with-claude/token-counting) | 在将消息发送给 Claude 之前计算其中的令牌数。 |
 | [工具运行器](https://platform.claude.com/docs/zh-CN/agents-and-tools/tool-use/tool-runner) | 一个 SDK 辅助工具，为您运行工具使用循环：在 Claude 调用您的工具时运行它们，并将结果发回。 |
